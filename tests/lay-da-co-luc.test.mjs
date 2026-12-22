@@ -1,4 +1,4 @@
-// Owner 22/12/2026 ("Soi tướng nào thiếu đà", "quay lại việc tạo đòn có lực"): seven heroes had a wind-up pose that
+// Owner 22/12/2026 ("Soi tướng nào thiếu đà", "quay lại việc tạo đòn có lực"): eight heroes had a wind-up pose that
 // flashed by, or threw after the foe was already hit. Their basic clip runs on its own schedule (AUTHORED_BASIC_WINDUP.frames) with a
 // small backward slide while the pose is held (pull). Release, hits, sound and the total stay as they were.
 import test from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 // slug -> [cocked drawing, first drawing of the blow, latest source ms marker the blow may start at]
-const HEROES={'qua-nhan-khong-mat':[14,15,'release'],'tam-ti-lao-mau':[14,15,'release'],'thanh-de-xuan-than':[8,9,'release'],'mong-diep-lang':[11,12,'release'],
+const HEROES={'tieu-linh':[6,7,'release'],'qua-nhan-khong-mat':[14,15,'release'],'tam-ti-lao-mau':[14,15,'release'],'thanh-de-xuan-than':[8,9,'release'],'mong-diep-lang':[11,12,'release'],
  'ho-lo-thon-thien-dong':[10,11,'release'],'nghiep-hoa-tu-la':[8,9,'hit'],'dinh-ba-hai-tac-cam':[6,7,'hit']};
 const src=readFileSync('src/runtime/authored-hero.js','utf8');
 const grab=name=>{const i=src.indexOf('function '+name+'(');return src.slice(i,src.indexOf('\n}',i)+2);};

@@ -5264,11 +5264,27 @@ function kyVanFrame(durations,elapsed,loop){
  const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
  for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
 }
+// Lấy đà (owner 22/12/2026 "Làm cả 3 tướng"): the basic used to stand, then jab. The drawings of the needle raised behind
+// the head come from his own ultimate: [ms on the action clock, clip, drawing]. The needle is drawn back and held, then
+// thrown at 650, where the bolt starts; from there the basic clip runs as before. Release, impact, sound and total stay.
+const KY_VAN_BASIC_WINDUP=[[0,'basic',0],[70,'ultimate',2],[140,'ultimate',3],[220,'ultimate',4],[320,'ultimate',6],[420,'ultimate',7],[600,'ultimate',8],[650,'basic',3]];
+const KY_VAN_BASIC_PULL={from:220,to:600,back:.035};
+function kyVanBasicWindup(elapsed){
+ if(elapsed>=KY_VAN_BASIC_WINDUP.at(-1)[0])return null;
+ let p=KY_VAN_BASIC_WINDUP[0];for(const q of KY_VAN_BASIC_WINDUP){if(elapsed<q[0])break;p=q;}
+ return {key:p[1],frame:p[2]};
+}
+// How far the body slides back from the foe, in body heights: eases out while the pose is held, gone as the throw starts.
+function kyVanWindupBack(elapsed){
+ const p=KY_VAN_BASIC_PULL;if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+ const q=(elapsed-p.from)/(p.to-p.from);if(q<=1)return p.back*(1-(1-q)**2);
+ return Math.max(0,p.back*(1-(elapsed-p.to)/50));
+}
 function kyVanFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
 function drawKyVanHero(ctx,u,time){
  if(!isKyVan(u))return false;
  const info=u._kyVanAction,active=info&&info.battleId===state.battleId;
- let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null,back=0;
  if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*KY_VAN_META.clips['fall-die'].durationMs/(u.defeatFallDuration||kyVanFallDuration());loop=false;}
  else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<KY_VAN_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
  else if(active){key=info.action;elapsed=kyVanElapsed(info);loop=false;}
@@ -5277,8 +5293,13 @@ function drawKyVanHero(ctx,u,time){
   frame=kyVanFrame(KY_VAN_META.idleVisual.frameDurationsMs,(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,elapsed,KY_VAN_META.idleVisual.durationMs):elapsed),true);key='idle-authored-'+Math.floor(frame/KY_VAN_META.idleVisual.pageFrames);frame%=KY_VAN_META.idleVisual.pageFrames;
   // Paint the visible page before admitting speculative work to the shared LRU.
   nextPage='idle-authored-'+((Number(key.slice(14))+1)%KY_VAN_META.idleVisual.pages);
- }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
- ctx.save();ctx.translate(u.x,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ }else{
+  const windup=active&&key==='basic'?kyVanBasicWindup(elapsed):null;
+  if(windup){key=windup.key;frame=windup.frame;back=kyVanWindupBack(elapsed);}
+  else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
+ }
+ if(back)back*=battleCharacterBody(u).height*(u.team===TEAM_ENEMY?1:-1);
+ ctx.save();ctx.translate(u.x+back,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
  // Keep a canonical, unscaled body frame in the shared visibility owner.
  // The outer transform owns position, depth and enemy mirroring exactly once.
  // Clip registration is data-driven and fixed for the whole animation.
@@ -5293,7 +5314,7 @@ async function beginKyVanAction(actor,action,target,battleId){
  const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};kyVanActive.add(info);
  try{
   if(!__hvIsSkipping()){
-   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([normalized,'standing','bolt','impact'].map(kyVanClip),{scope:'battle',owner:'ky-van:'+actor.id,signal:info.abort.signal}),battleId);
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([...new Set([normalized,'ultimate','standing','bolt','impact'])].map(kyVanClip),{scope:'battle',owner:'ky-van:'+actor.id,signal:info.abort.signal}),battleId);
    if(__hvIsSkipping())info.abort.abort();
    await window.HonVietSfx?.prepare('ky-van-'+normalized+'-x'+speed,{signal:info.abort.signal});
   }
@@ -5782,6 +5803,22 @@ function hongThuongElapsed(info){return Math.max(0,(performance.now()-info.start
 function hongThuongFrame(durations,elapsed,loop){
  const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
  for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;}
+// Lấy đà (owner 22/12/2026 "Làm cả 3 tướng"): the first thrust used to start with the spear already level. The drawn-back
+// spear comes from the finisher her ultimate no longer plays: [ms on the action clock, clip, drawing]. The three hits land
+// 100 ms later so the pose can be read; the still drawings at the end give that time back, so the attack is as long as before.
+const HONG_THUONG_BASIC_LEAD=100;
+const HONG_THUONG_BASIC_PLAN=[[0,'basic',0],[40,'ult-finisher',1],[90,'ult-finisher',0],[265,'ult-finisher',2],[300,'ult-finisher',3],[350,'basic',3],[420,'basic',4],[500,'basic',5],[580,'basic',6],[660,'basic',7],[740,'basic',8],[820,'basic',9],[900,'basic',10],[960,'basic',11],[1020,'basic',12],[1070,'basic',13]];
+const HONG_THUONG_BASIC_PULL={from:-60,to:265,back:.22};
+function hongThuongBasicPose(elapsed){
+ let p=HONG_THUONG_BASIC_PLAN[0];for(const q of HONG_THUONG_BASIC_PLAN){if(elapsed<q[0])break;p=q;}
+ return {key:p[1],frame:p[2]};
+}
+// How far the body slides back from the foe, in body heights: eases out while the spear is drawn back, gone with the thrust.
+function hongThuongWindupBack(elapsed){
+ const p=HONG_THUONG_BASIC_PULL;if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+ const q=(elapsed-p.from)/(p.to-p.from);if(q<=1)return p.back*(1-(1-q)**2);
+ return Math.max(0,p.back*(1-(elapsed-p.to)/45));
+}
 function hongThuongFallDuration(){return HONG_THUONG_META.clips['fall-die'].durationMs/Math.max(1,Math.min(3,Number(state.speed)||1));}
 // Melee presenter: park in front of the victim, glide home at the tail. The
 // finisher parks on the spear side so the reverse thrust points INTO the
@@ -5963,7 +6000,7 @@ function hongThuongBodyPos(u,elapsed,key){
 function drawHongThuongHero(ctx,u,time){
  if(!isHongThuong(u))return false;
  const info=u._hongThuongAction,active=info&&info.battleId===state.battleId;
- let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null,slide=0;
  if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*HONG_THUONG_META.clips['fall-die'].durationMs/(u.defeatFallDuration||hongThuongFallDuration());loop=false;}
  else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<HONG_THUONG_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
  else if(active){key=info.action;elapsed=hongThuongElapsed(info);loop=info.loop===true;}
@@ -5979,14 +6016,17 @@ function drawHongThuongHero(ctx,u,time){
   const local=seg?elapsed-seg.start:Math.max(0,Math.min(elapsed,HONG_THUONG_META.clips['ult-prep'].durationMs-1));
   frame=hongThuongFrame(HONG_THUONG_META.clips[clipKey].frameDurationsMs,local,clipKey==='run');
   key=clipKey;
+ }else if(key==='basic'&&active){
+  const pose=hongThuongBasicPose(elapsed);key=pose.key;frame=pose.frame;
+  const back=info.spot?hongThuongWindupBack(elapsed):0;if(back)slide=back*battleCharacterBody(u).height*(u.team===TEAM_ENEMY?1:-1);
  }else{
   const clipKey=key==='basic'?'basic':key;
   frame=hongThuongFrame(HONG_THUONG_META.clips[clipKey].frameDurationsMs,elapsed,loop&&clipKey!=='basic');
   key=clipKey;
  }
  const bodyPos=hongThuongBodyPos(u,elapsed,info&&info.action);
- ctx.save();ctx.translate(bodyPos?bodyPos.x:u.x,bodyPos?bodyPos.y:u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);// Behind-target finisher faces back into the victim; other clips keep team facing.
- const facing=(u.team===TEAM_ENEMY?-1:1)*(key==='ult-finisher'?-1:1);
+ ctx.save();ctx.translate((bodyPos?bodyPos.x:u.x)+slide,bodyPos?bodyPos.y:u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);// Behind-target finisher faces back into the victim; other clips keep team facing.
+ const facing=(u.team===TEAM_ENEMY?-1:1)*(key==='ult-finisher'&&info?.action==='ultimate'?-1:1);
  // Owner 2026-10-26: lúc ở trên cao thì chếch người xuống theo hướng địch.
  let tilt=0;
  if(active&&info.action==='ultimate'&&info.ultHover&&key==='ult-cluster'){
@@ -6008,7 +6048,7 @@ async function beginHongThuongAction(actor,action,target,battleId,engine){
   if(!__hvIsSkipping()){
    const clips=normalized==='ultimate'
     ?['ult-prep','ult-cluster','ult-finisher','run','standing'].map(hongThuongClip)
-    :[...['basic','standing'].map(hongThuongClip)];
+    :[...['basic','ult-finisher','standing'].map(hongThuongClip)];
    clips.push(hongThuongVfxClip('impact'));
    info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire(clips,{scope:'battle',owner:'hong-thuong:'+actor.id,signal:info.abort.signal}),battleId);
    if(__hvIsSkipping())info.abort.abort();
@@ -6018,7 +6058,7 @@ async function beginHongThuongAction(actor,action,target,battleId,engine){
   info.startedAt=performance.now();actor._hongThuongAction=info;
   window.__HV_HONG_THUONG_ACTION={actorId:actor.id,action:normalized,phase:'playing',battleId};
   const tl=HONG_THUONG_META.ultimateTimeline;
-  info.impactMs=normalized==='basic'?(tl.hitMsBasic?.[0]??384):tl.prepMs+(tl.clusterHitsAt?.[0]??96);
+  info.impactMs=normalized==='basic'?(tl.hitMsBasic?.[0]??384)+HONG_THUONG_BASIC_LEAD:tl.prepMs+(tl.clusterHitsAt?.[0]??96);
   info.actionTotalMs=normalized==='basic'
    ?HONG_THUONG_META.clips.basic.durationMs
    :tl.prepMs+6*(tl.clusterMs+140)+260+tl.finisherMs+420; // provisional — resolve() overrides with the real segment plan
@@ -6107,7 +6147,7 @@ function drawHongThuongVfx(context,time){
   const result=e.act(actor.id,action,target?.id,{deferHongThuong:true});if(!result.ok)return result;
   const victimUnit=getUnit(target?.id)||actor;
   info.spot=hongThuongSpotFor(actor,victimUnit);
-  const t=HONG_THUONG_META.ultimateTimeline.hitMsBasic||[384,816,864];
+  const t=(HONG_THUONG_META.ultimateTimeline.hitMsBasic||[384,816,864]).map(ms=>ms+HONG_THUONG_BASIC_LEAD);
   for(let i=0;i<3;i++){
    if(!await hitAt(t[i]))return {ok:false};
    e.resolveHongThuongHit(actor.id,result.castId,victimUnit.id,i);
@@ -7928,6 +7968,7 @@ function authoredJumpOffset(def,m,elapsed,target){
 // the foe (share of its height). Source ms on the action clock, so release, hits, sound and the total length stay as they are.
 // Kept here like AUTHORED_BASIC_IMPACT_START: hero.json stays exactly as authored.
 var AUTHORED_BASIC_WINDUP={
+ 'tieu-linh':{frames:[[0,0],[190,1],[381,2],[571,3],[746,4],[905,5],[1024,6],[1425,7],[1600,8],[1819,9],[2038,10],[2258,11],[2477,12],[2697,13],[2916,14],[3136,15],[3355,16],[3574,17]],pull:{from:1024,to:1400,back:0.035}},
  'qua-nhan-khong-mat':{frames:[[0,0],[144,1],[288,2],[432,3],[576,4],[720,5],[864,6],[1008,7],[1152,8],[1312,9],[1472,10],[1648,11],[1824,12],[2048,13],[2272,14],[2750,15],[2998,16],[3245,17],[3642,0],[3779,1],[3917,2]],pull:{from:2272,to:2724,back:0.035}},
  'tam-ti-lao-mau':{frames:[[0,0],[144,1],[288,2],[432,3],[576,4],[720,5],[864,6],[1008,7],[1152,8],[1312,9],[1456,10],[1632,11],[1824,12],[2016,13],[2208,14],[2733,15],[2833,16],[3258,17],[3697,0],[3834,1],[3971,2]],pull:{from:2208,to:2715,back:0.035}},
  'thanh-de-xuan-than':{frames:[[0,0],[224,1],[448,2],[672,3],[896,4],[1120,5],[1344,6],[1568,7],[1888,8],[2595,9],[2672,10],[2750,11],[2822,13],[3039,14],[3286,15],[3533,16],[3779,17]],pull:{from:1888,to:2578,back:0.035}},
