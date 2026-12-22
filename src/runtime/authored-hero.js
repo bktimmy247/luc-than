@@ -4236,7 +4236,7 @@ function drawAuthoredSpearTubes(ctx,time){
    const hit=spec.hits[i],local=age-(hit-lead);if(local<0)continue;
    const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
    const t=tid?getUnit(tid):null;if(!t)continue;
-   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*.45,sy=o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5;
+   const th=authoredBodyHeight(t),fr=Array.isArray(st.from)?st.from[i]:null,sx=fr?o.x+o.f*o.bh*fr[0]:o.x+o.f*o.bh*.45,sy=fr?o.y+o.bh*fr[1]:o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5; // st.from[i]: where spear i sits on the tube ring at launch (owner 22/12/2026 reference frame)
    const vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
    if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
    const mirror=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(mirror?-1:1);

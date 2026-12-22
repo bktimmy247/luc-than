@@ -238,7 +238,7 @@
           "tubeScale": 2.5,
           "spearScale": 0.27,
           "lead": 180,
-          "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s (21/12), sau đó owner 22/12/2026 \"ulti xoay thêm 1 giây nhưng là từ xoay nhanh thành xoay chậm rồi mới phóng đi\": ống quay nhanh rồi chậm dần gần dừng (thêm 1 s), lùi lại rồi giật tới khi bắn giáo đầu; owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây để ulti cảm thấy hoành tráng hơn\": vòng giáo mở đầu quay chậm thêm 1 s rồi mới thành ống",
+          "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s (21/12), sau đó owner 22/12/2026 \"ulti xoay thêm 1 giây nhưng là từ xoay nhanh thành xoay chậm rồi mới phóng đi\": ống quay nhanh rồi chậm dần gần dừng (thêm 1 s), lùi lại rồi giật tới khi bắn giáo đầu; owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây để ulti cảm thấy hoành tráng hơn\": vòng giáo mở đầu quay chậm thêm 1 s rồi mới thành ống; owner 22/12/2026 ảnh tham khảo \"vòng giáo chuẩn bị phi xuống sẽ xếp như này nha còn vòng đầu thì e thêm hiệu ứng hội tụ cả tinh tuý ánh sáng vào vòng đầu tiên nhé\": ống giáo thành vòng bầu dục nhìn nghiêng, giáo nằm ngang chĩa về địch, gần to xa nhỏ, giữa trống; vòng đầu có hạt và vệt sáng xoáy hội tụ vào tâm; `from` là chỗ từng cây giáo nằm trên vòng lúc phóng (đơn vị chiều cao thân, x theo hướng mặt)",
           "fieldBooms": {
             "perHit": 2,
             "finale": 5,
@@ -246,7 +246,65 @@
             "alpha": 0.7,
             "stagger": 45,
             "source": "owner 22/12/2026 \"các vụ nổ cần to và nhân rộng hơn ko chỉ trên người địch để cảm giác chiêu hoành tráng hơn\": nổ thêm rải khắp phía địch mỗi nhát, nổ lớn ở nhát cuối; chỉ là hình, không đổi sát thương"
-          }
+          },
+          "from": [
+            [
+              -0.697,
+              -0.293
+            ],
+            [
+              0.104,
+              0.76
+            ],
+            [
+              0.603,
+              -0.585
+            ],
+            [
+              0.77,
+              -0.28
+            ],
+            [
+              -0.765,
+              -0.091
+            ],
+            [
+              0.293,
+              0.674
+            ],
+            [
+              -0.418,
+              0.709
+            ],
+            [
+              0.737,
+              0.179
+            ],
+            [
+              0.517,
+              0.511
+            ],
+            [
+              0.175,
+              -0.773
+            ],
+            [
+              -0.148,
+              -0.735
+            ],
+            [
+              0.538,
+              -0.636
+            ],
+            [
+              -0.786,
+              0.019
+            ],
+            [
+              -0.756,
+              0.327
+            ]
+          ]
         }
       }
     },

@@ -49,18 +49,18 @@
       "bytes": 68742
     },
     "vfx-ult-tube": {
-      "file": "vfx-ult-tube-e0914f48.webp",
+      "file": "vfx-ult-tube-94900628.webp",
       "frames": 72,
       "cols": 8,
       "rows": 9,
       "cellW": 205,
-      "cellH": 205,
+      "cellH": 202,
       "atlasWidth": 1640,
-      "atlasHeight": 1845,
+      "atlasHeight": 1818,
       "frameMs": 62,
       "blend": "source-over",
-      "pivot": 102,
-      "foot": 102,
+      "pivot": 104,
+      "foot": 101,
       "sourceClip": "tube.mp4",
       "sourceFrames": [
         0,
@@ -138,15 +138,15 @@
       ],
       "sourceFrameCount": 135,
       "sourceRect": [
-        284,
+        275,
         4,
         996,
         715
       ],
       "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
-      "role": "ultimate: 14 banner-spears burst into a slowly turning wheel (owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây\"), turn into a tube that spins fast with light trails, slows to a near stop while it gathers (pulls back), kicks forward on the first shot, then the spears leave one by one (hits - 180 ms); owner 22/12/2026 \"ulti xoay thêm 1 giây nhưng là từ xoay nhanh thành xoay chậm rồi mới phóng đi\"",
-      "sha256": "e0914f481fb7110e506d5e8cf5e5394898754e92a8ac221993648d47bd86aa03",
-      "bytes": 761802
+      "role": "ultimate: 14 banner-spears burst into a slowly turning wheel (owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây\"), turn into a tube that spins fast with light trails, slows to a near stop while it gathers (pulls back), kicks forward on the first shot, then the spears leave one by one (hits - 180 ms); owner 22/12/2026 \"ulti xoay thêm 1 giây nhưng là từ xoay nhanh thành xoay chậm rồi mới phóng đi\"; owner 22/12/2026 reference frame \"vòng giáo chuẩn bị phi xuống sẽ xếp như này ... vòng đầu thì e thêm hiệu ứng hội tụ cả tinh tuý ánh sáng\": the side-on ring is a wide oval seen at an angle, every spear flat and aimed at the enemy, near side larger, far side smaller, hollow middle; gold and cyan light motes and streaks spiral into the first ring while it turns slowly (no white)",
+      "sha256": "9490062850f2f5a12adcf439a5a0c2b74b9118bcd443e0c728c3e7ea180e6575",
+      "bytes": 983662
     },
     "vfx-ult-spear": {
       "file": "vfx-ult-spear-01cbb0e0.webp",
