@@ -1239,7 +1239,7 @@ const ROLE_ART_SHEETS=Object.freeze({
   striker:'assets/heroes-concept/poses/striker-poses.webp'
 });
 const ROLE_ART_CROPS=Object.freeze(Object.fromEntries(Object.entries(ROLE_ART_SHEETS).map(([role])=>[role,Array.from({length:8},(_,i)=>`assets/heroes-concept/crops/${role}-${String(i).padStart(2,'0')}.png`)])));
-const ROLE_ART_ALIAS=Object.freeze({support:'duelist',controller:'mystic'});
+const ROLE_ART_ALIAS=Object.freeze({support:'duelist',controller:'mystic',marksman:'ranger',assassin:'duelist'});
 function resolvedRoleArt(heroId){
   const h=typeof DATA!=='undefined'&&DATA.heroes?DATA.heroes[heroId]:null;
   const raw=h&&(h.archetype||(typeof inferArchetype==='function'?inferArchetype(h):null));
@@ -2621,7 +2621,7 @@ function masteryPathDefs(id){const a=masteryArchetype(id);const defs={
  ranger:[{id:'pure',name:'Thần Xạ',desc:'+5% Công.',bonus:{atk:.05}},{id:'flex',name:'Truy Kích',desc:'+2 Tốc, +2% Công.',bonus:{spd:2,atk:.02}}],
  mystic:[{id:'pure',name:'Trấn Nhịp',desc:'+3 Tốc, +4 MP tối đa.',bonus:{spd:3,mp:4}},{id:'flex',name:'Hào Khí',desc:'+4% Công, +1 Tốc.',bonus:{atk:.04,spd:1}}],
  striker:[{id:'pure',name:'Phá Quân',desc:'+5% Công.',bonus:{atk:.05}},{id:'flex',name:'Bền Chiến',desc:'+3% HP, +3% Công.',bonus:{hp:.03,atk:.03}}]
-};return defs[a]||defs.striker;}
+};return defs[a]||defs[{support:'healer',marksman:'ranger',assassin:'duelist'}[a]]||defs.striker;}
 function masteryBonus(id){const st=masteryState(id),xp=st.xp;let hp=0,atk=0,def=0,spd=0,mp=0;if(xp>=12){hp+=.01;atk+=.01;def+=.01;}if(xp>=30&&st.path){const d=masteryPathDefs(id).find(x=>x.id===st.path);if(d){hp+=d.bonus.hp||0;atk+=d.bonus.atk||0;def+=d.bonus.def||0;spd+=d.bonus.spd||0;mp+=d.bonus.mp||0;}}if(xp>=60){hp+=.01;atk+=.01;def+=.01;spd+=1;}return {hp,atk,def,spd,mp};}
 function masteryChoosePath(id,path){const st=masteryState(id);if(st.xp<30)return {ok:false,msg:'Cần 30 Tinh Thông để chọn Võ Lộ.'};const d=masteryPathDefs(id).find(x=>x.id===path);if(!d)return {ok:false,msg:'Võ Lộ không hợp lệ.'};if(st.path===path)return {ok:false,msg:'Võ Lộ này đang được sử dụng.'};if(st.path&&P.gold<120)return {ok:false,msg:'Đổi Võ Lộ cần 120 vàng.'};if(st.path)P.gold-=120;st.path=path;persist();return {ok:true,name:d.name};}
 function masteryClaimContract(id,cid){const st=masteryState(id),c=MASTERY_CONTRACTS.find(x=>x.id===cid);if(!c)return {ok:false,msg:'Không có Khế Ước này.'};if(st.claimed.includes(cid))return {ok:false,msg:'Đã nhận Khế Ước.'};if(!c.ready(id,st))return {ok:false,msg:'Chưa hoàn thành điều kiện.'};st.claimed.push(cid);st.xp=Math.min(100,st.xp+c.xp);P.gold+=c.gold;persist();return {ok:true,xp:c.xp,gold:c.gold};}
@@ -3830,8 +3830,11 @@ function hvHitChanceVs(a,t){
 }
 function inferArchetype(def){
   if(def.archetype) return def.archetype;
-  // Ông Phở is a tank; the word "Khống chế" in his role line used to send him into battle as a mage (22/12/2026).
-  if((def.sourceHeroId||def.heroId||def.id)==='ong_hang_pho') return 'guardian';
+  // Owner 22/12/2026 ("xếp nhầm vai thì phải sửa"): a roster hero always enters battle in the role its own entry declares.
+  // The words in the role line are only a guess for story enemies that have no hero entry.
+  const source=String(def.sourceHeroId||def.heroId||def.id||'').replace(/^hero_splus_/,'');
+  const declared=typeof DATA!=='undefined'&&DATA.heroes?.[source]?.archetype;
+  if(declared) return declared;
   const role=String(def.role||'').toLowerCase(); const kind=def.skill?.fx?.kind||def.skill?.vfx||'';
   if(kind==='heal'||/hồi máu|hồi sinh/.test(role)) return 'healer';
   if(kind==='shield'||/đỡ đòn|khiên|thủ lĩnh/.test(role)) return 'guardian';
@@ -7002,6 +7005,9 @@ setInterval(()=>{ if(ST.screen!=='battle') refreshResbar(); },1000);
     healer: "fan",
     striker: "gauntlet",
     duelist: "sword",
+    assassin: "sword",
+    marksman: "bow",
+    support: "fan",
     mystic: "staff"
   });
 

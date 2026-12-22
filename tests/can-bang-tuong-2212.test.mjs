@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
+import Core from '../src/domain/combat/hon-viet-core.mjs';
+import {SPLUS_HEROES,SPLUS_EXTRA_HEROES} from '../src/domain/hero/splus-catalog.mjs';
 import {HERO_TIERS} from '../src/domain/hero/hero-tiers.mjs';
 import {loadCampaignContent} from '../scripts/campaign-progression-audit.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -48,11 +50,37 @@ test('a disarmed S+ hero short of rage has no action, and the battle gate skips 
   assert.match(battle,/if\(!state\.locked&&state\.mode==='battle'&&actor\.id===state\.currentId&&!splusCombat\(\)\.canUse\(actor,action\)\)\{const chosen=splusCombat\(\)\.chooseAction\(actor\);[^\n]*if\(!chosen\)return authoredSkipTurn\(actor\);/);
 });
 
-test('Ông Phở goes into battle as a tank',()=>{
-  const i=index.indexOf('function inferArchetype(def){'),fn=index.slice(i,index.indexOf('\n}',i)+2);
-  const infer=vm.runInNewContext(fn+';inferArchetype');
-  assert.equal(infer({id:'ong_hang_pho',role:'Hộ vệ / Khống chế'}),'guardian');
-  assert.equal(infer({id:'thay_mo',role:'Pháp sư / Khống chế / AOE'}),'mystic');
+// Owner 22/12/2026: "xếp nhầm vai thì phải sửa". A new hero that breaks one of these fails here, before players see it.
+const ROLES=['guardian','striker','duelist','assassin','ranger','marksman','mystic','healer','support'];
+test('every roster hero enters battle in the role its own entry declares, whatever its role line says',()=>{
+  const heroes=loadCampaignContent(index).data.heroes,i=index.indexOf('function inferArchetype(def){'),fn=index.slice(i,index.indexOf('\n}',i)+2);
+  const infer=vm.runInNewContext(fn+';inferArchetype',{DATA:{heroes}});
+  for(const id of Object.keys(HERO_TIERS)){
+    const h=heroes[id];assert.ok(ROLES.includes(h.archetype),`${id} declares no known role: ${h.archetype}`);
+    // the squad hands over a copy without the archetype, as S.allies does
+    for(const key of [id,'hero_splus_'+id])assert.equal(infer({id:key,role:h.role,skill:h.skill}),h.archetype,id);
+  }
+  assert.equal(infer({id:'be_an',archetype:'healer'}),'healer');
+  assert.equal(infer({id:'son_tac',role:'Hộ vệ / Khiên'}),'guardian');
+});
+
+test('the battle engine and the hero entry agree on the role of every S+ hero',()=>{
+  const heroes=loadCampaignContent(index).data.heroes;
+  let seen=0;
+  for(const kit of [...SPLUS_EXTRA_HEROES,...SPLUS_HEROES]){if(!HERO_TIERS[kit.key])continue;seen++;assert.equal(kit.role,heroes[kit.key].archetype,kit.key);}
+  assert.ok(seen>=60,`${seen} kits`);
+});
+
+test('every role has its own line of base accuracy, evasion and crit, and a place in the team bonuses',()=>{
+  const row=battle.slice(battle.indexOf('const ARCHETYPE_STATS = '),battle.indexOf('function combatKit(')),stats=vm.runInNewContext(row.replace('const ARCHETYPE_STATS = ','(').replace(/;\s*$/,')'));
+  for(const role of ROLES)assert.ok(stats[role],role);
+  assert.deepEqual(stats.marksman,stats.ranger);assert.deepEqual(stats.assassin,stats.duelist);assert.deepEqual(stats.support,stats.healer);
+  for(const role of ROLES){const t=Core.buildTeamSynergy([{id:'a',sourceId:'a',team:'player',slot:0,name:'A',archetype:role}],'player');assert.ok(t.leaderAura,`${role} leads without an aura`);}
+  const three=['assassin','marksman','striker'].map((archetype,slot)=>({id:'u'+slot,sourceId:'u'+slot,team:'player',slot,name:'U',archetype}));
+  assert.ok(Core.buildTeamSynergy(three,'player').active.some(x=>x.startsWith('Mũi Nhọn')));
+  const i=index.indexOf('function masteryPathDefs(id){'),paths=vm.runInNewContext('('+index.slice(i,index.indexOf('\nfunction masteryBonus(',i))+')',{masteryArchetype:x=>x});
+  for(const [role,as] of [['support','healer'],['marksman','ranger'],['assassin','duelist']])assert.equal(paths(role)[0].name,paths(as)[0].name,role);
+  assert.equal(Core.enemyRoleFor({archetype:'support'}),'support');assert.equal(Core.enemyRoleFor({archetype:'marksman'}),'artillery');
 });
 
 test('owner rule: tanks stay the sturdiest class, and hero.json agrees with the game on every base stat',()=>{
