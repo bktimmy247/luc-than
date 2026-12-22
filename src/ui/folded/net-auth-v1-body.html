@@ -143,13 +143,21 @@ function createCloudSession(deps) {
     disconnect: () => cloud.disconnect(),
     inspect: () => cloud.inspect()
   };
+  let saveInsaneNotified = false;
   netUploadSave = async function netUploadSaveSafely(quiet) {
     if (!cloud.readyFor(NET)) return false;
+    if (saveInsaneNotified) return false;
     try {
       const saved = await cloud.upload();
       if (saved && !quiet && typeof toast === 'function') toast('☁ Đã lưu tiến trình trên mây.');
       return saved;
     } catch (error) {
+      // Ke hoach #543 viec 1.3: may chu tu choi ban luu vo ly -> bao mot lan, khong thu lai lien tuc.
+      if (error.code === 'SAVE_INSANE') {
+        if (!saveInsaneNotified && typeof toast === 'function') toast('Bản lưu có số liệu không hợp lệ, không đồng bộ được.');
+        saveInsaneNotified = true;
+        return false;
+      }
       if (error.code !== 'SESSION_CHANGED' && typeof toast === 'function') toast(error.message + ' Bản lưu trên máy được giữ nguyên.');
       return false;
     }

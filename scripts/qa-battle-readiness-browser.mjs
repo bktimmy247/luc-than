@@ -57,9 +57,10 @@ export async function startBrowser() {
   if(!existsSync(active)){mkdirSync('evidence/browser',{recursive:true});writeFileSync('evidence/browser/chrome-startup.log',errors);chrome.kill();server.close();throw new Error('Chromium startup failed; see evidence/browser/chrome-startup.log');}
   const port=readFileSync(active,'utf8').split('\n')[0];
   async function page(width=1280,height=800,dpr=1) {
-    const target=await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT'}).then(r=>r.json());
+    // Moi buoc mo tab deu co han: mot Chrome treo khong duoc phep lam thanh QA treo vo han.
+    const target=await fetch('http://127.0.0.1:'+port+'/json/new?about:blank',{method:'PUT',signal:AbortSignal.timeout(20000)}).then(r=>r.json());
     const ws=new WebSocket(target.webSocketDebuggerUrl),pending=new Map(),events=[];let seq=0;
-    await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
+    await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error('CDP websocket open timeout')),20000);ws.onopen=()=>{clearTimeout(t);resolve();};ws.onerror=e=>{clearTimeout(t);reject(new Error('CDP websocket error: '+(e?.message||'error')));};});
     ws.onmessage=event=>{const m=JSON.parse(event.data);if(m.id){const p=pending.get(m.id);if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(new Error(JSON.stringify(m.error))):p.resolve(m.result);}}else events.push(m);};
     function send(method,params={}){return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(new Error('CDP timeout: '+method));},45000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});}
     await send('Page.enable');await send('Runtime.enable');await send('Network.enable');
