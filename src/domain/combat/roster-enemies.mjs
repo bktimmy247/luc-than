@@ -20,9 +20,12 @@ export function npcStandIn(id, roster) {
   const standIn = Object.hasOwn(NPC_STAND_INS, id) ? NPC_STAND_INS[id] : null;
   return standIn && roster?.[standIn] ? standIn : null;
 }
+// Tướng thêm sau khi các ải đã cân (22/12/2026) không vào vòng bốc tên theo mã trận: thêm một tên là đổi quái của mọi ải.
+// Ải nào gọi đích danh thì tướng vẫn ra trận bình thường.
+export const NPC_POOL_LATER = Object.freeze(['huyet_anh']);
 // Encounter stats own difficulty; roster definitions own identity and skills.
 export function rosterEnemy(def, roster, seed = '') {
-  const ids = Object.keys(roster || {});
+  const ids = Object.keys(roster || {}).filter(id => !NPC_POOL_LATER.includes(id));
   if (!def || !ids.length) return def;
   const source = def.sourceHeroId || def.heroId || def.id;
   const old = roster[source], standIn = npcStandIn(source, roster);

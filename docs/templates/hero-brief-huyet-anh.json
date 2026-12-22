@@ -1,0 +1,53 @@
+{
+  "_help": "Thiết kế chủ dự án gửi 22/12/2026. Nội tại, mức trần rút máu và các con số là đề xuất chờ chủ dự án chốt; chỉnh ở HUYET_ANH trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "huyet_anh",
+  "slug": "huyet-anh",
+  "name": "Huyết Ảnh",
+  "fullName": "Huyết Ảnh - Song Kiếm Đoạt Mệnh",
+  "he": "tho",
+  "faction": "an_ba_dao",
+  "archetype": "assassin",
+  "rarity": "ssr",
+  "color": "#b3222e",
+  "role": "Sát thủ song kiếm",
+  "weapon": "Song kiếm",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Sát thủ song kiếm đi trong khói máu. Kẻ nào mang Huyết Ấn, hắn sẽ đứng sau lưng trước khi kịp quay đầu.",
+  "voice": {
+    "lobby": "Kiếm đã tra vào vỏ, ngươi mới biết mình trúng đòn.",
+    "ultimate": "Huyết Nguyệt Vô Ảnh!"
+  },
+  "stats": {
+    "hp": 1100,
+    "mp": 60,
+    "atk": 170,
+    "def": 58,
+    "spd": 116
+  },
+  "kit": {
+    "passive": {
+      "name": "Huyết Ấn Truy Hồn",
+      "desc": "Hạ gục địch đang mang [Huyết Ấn], kể cả khi địch gục vì rút máu: hồi 20 nộ."
+    },
+    "basic": {
+      "name": "Song Ảnh Đoạt Mệnh",
+      "power": 1.4,
+      "target": "enemy",
+      "hits": 2,
+      "desc": "Rút song kiếm lướt tới địch hàng sau còn % máu thấp nhất, chém chéo 2 nhát rồi tra kiếm ngay, mỗi nhát 70% Công. Nhát thứ hai đặt [Huyết Ấn] 2 hiệp: mỗi hiệp rút 5% máu tối đa (nhiều nhất bằng 100% Công)."
+    },
+    "ultimate": {
+      "name": "Huyết Nguyệt Vô Ảnh",
+      "power": 2.8,
+      "target": "enemy",
+      "hits": 5,
+      "desc": "Tan vào khói đen đỏ, gọi bốn bóng máu vây quanh mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Mỗi bóng lao qua chém 1 nhát, rồi chính hắn lao tới chém một chữ X lớn: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương."
+    }
+  }
+}
