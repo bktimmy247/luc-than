@@ -283,7 +283,9 @@ function authoredBodyFrame(def,m,elapsed){
  // NYX follow-up strike (authoredRunFollowUps): her slash frames replay on their own wall schedule.
  if(m.follow){const ff=authoredFollowFrame(m,performance.now());if(ff>=0)return Math.min(c.frames-1,ff);}
  const ch=m.kind==='ultimate'?def.battle.actions?.ultimate?.castHold:null;
- if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
+ // castHold.from (optional, owner 22/12/2026 Long Kỳ "chỉ đứng yên chỉ giáo ra trước còn bỏ frame bước đi"): start at that frame, so
+ // the drawings before it (the steps in place) are never shown.
+ if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,(Number(ch.from)||0)+Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail

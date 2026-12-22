@@ -217,8 +217,9 @@
         "holdLastMs": 1770,
         "castHold": {
           "frame": 9,
-          "frameMs": 160,
-          "why": "owner 22/12/2026 \"bỏ frame bước đi của long kỳ lúc ulti đi chỉ đứng yên chỉ giáo về phía trước\" + \"chỉ giáo về phía trước đến khi hết vfx là được\": giơ giáo (khung 0-7), chĩa giáo (khung 8-9) trước lúc ra chiêu, rồi đứng yên ở khung 9 tới hết VFX; bỏ khung 10-17 có bước chân"
+          "frameMs": 200,
+          "why": "owner 22/12/2026 \"bỏ frame bước đi của long kỳ lúc ulti đi chỉ đứng yên chỉ giáo về phía trước\" + \"chỉ giáo về phía trước đến khi hết vfx là được\": giơ giáo (khung 0-7), chĩa giáo (khung 8-9) trước lúc ra chiêu, rồi đứng yên ở khung 9 tới hết VFX; bỏ khung 10-17 có bước chân; owner 22/12/2026 sau khi #631 vào game: \"ulti thì đứng yên thôi hiện tại đang bị bước đi tại chỗ nhìn vô lý e ạ chỉ đứng yên chỉ giáo ra trước còn bỏ frame bước đi nhé\": khung 1-6 là bước chân tại chỗ nên bỏ luôn, bắt đầu từ khung 7 (đứng, giáo dựng), khung 8-9 chĩa giáo về trước rồi đứng yên ở khung 9 tới hết VFX",
+          "from": 7
         },
         "impact": {
           "vfx": "vfx-ult-boom",
