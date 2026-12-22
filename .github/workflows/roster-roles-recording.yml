@@ -49,8 +49,8 @@ jobs:
           HV_EMIT_FRAMES: '1'
           HV_REC_W: '960'
           HV_REC_H: '540'
-          # the shield branch (owner 22/12/2026 "khiên bền hơn") records only Thiết Thi's shield scene
-          HV_RR_SCENES: ${{ github.head_ref == 'feat/khien-thiet-thi-ben-hon' && 'thiet-thi-khien' || '' }}
+          # the shield branch (owner 22/12/2026 "khiên bền hơn", "mặt trước phải quay về phía địch") records only the shield scenes
+          HV_RR_SCENES: ${{ github.head_ref == 'feat/khien-thiet-thi-ben-hon' && 'thiet-thi-khien,khien-hai-ben' || '' }}
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-roster-roles-recording.mjs ${{ matrix.side }}

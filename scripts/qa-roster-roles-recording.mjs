@@ -25,12 +25,13 @@ const W=Number(process.env.HV_REC_W)||1280,Hh=Number(process.env.HV_REC_H)||720;
 const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,slot,hp:extra.hp||2400,atk:extra.atk||220,def:80,speed:extra.speed||120,
   accuracy:10000,evasion:0,crit:0,energy:extra.energy??100,level:30,stars:6,rarity:5});
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
+const TANKS=['thiet_thi_ma_quan','da_diep','be_an','ong_hang_pho'];
 const SFX_LOG=`(()=>{const S=window.HonVietSfx;if(!S||S.__qaLog)return !!S;window.__sfxLog=[];
   S.play=(cue,o={})=>{window.__sfxLog.push({cue,date:Date.now(),now:performance.now(),gain:o.gain??null,accent:o.accent||null,at:o.cuePerformanceMs??null});return Promise.resolve(false);};
   S.prepare=()=>Promise.resolve(true);S.__qaLog=1;return true;})()`;
 
 const browser=await startBrowser();
-async function openBattle(scene,actor){
+async function openBattle(scene,actor,foes=FOES){
   const page=await browser.page(W,Hh,1);
   const session='rr-'+scene+'-'+label;
   const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
@@ -40,7 +41,7 @@ async function openBattle(scene,actor){
       unit('qa-ally-3','linh_dong','player',3),unit('qa-ally-4','bach_dien','player',4),unit('qa-ally-5','ky_van','player',5),
       // the shield scene starts the enemies at 0 energy, so only their basics hit the shield and no enemy AOE ultimate
       // lands in the middle of the count
-      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:220,energy:scene==='thiet-thi-khien'?0:100}))]};
+      ...foes.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:220,energy:scene==='thiet-thi-khien'||(scene==='khien-hai-ben'&&!TANKS.includes(f))?0:100}))]};
   await page.send('Page.navigate',{url:browser.origin+'/__rr_blank'});await sleep(400);
   await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
   await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
@@ -83,9 +84,9 @@ async function record(page,clip,run){
   report.clips[clip]=row;
   console.log('CLIP',clip,JSON.stringify({...row,sfx:row.sfx.length}));
 }
-async function scene(name,actor,run){
+async function scene(name,actor,run,foes){
   let page;
-  try{page=await openBattle(name,actor);await record(page,name,()=>run(page));report.paints[name]=await paints(page);}
+  try{page=await openBattle(name,actor,foes);await record(page,name,()=>run(page));report.paints[name]=await paints(page);}
   catch(error){report.errors.push(name+': '+String(error.stack||error));}
   finally{if(page){report.clips[name]??={};report.clips[name].exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);await page.close().catch(()=>{});}}
 }
@@ -123,6 +124,16 @@ async function shieldHold(page){
 const only=(process.env.HV_RR_SCENES||'').split(',').filter(Boolean);
 const want=name=>!only.length||only.includes(name);
 if(want('thiet-thi-khien'))await scene('thiet-thi-khien','thiet_thi_ma_quan',shieldHold);
+// Owner 22/12/2026: "nếu là khiên thì mặt trước phải quay về phía địch chứ ko phải quay ra màn hình". Tank shields on both
+// sides of the field: our Dạ Diệp, then the enemy's Thiết Thi Ma Quân and Ông Phở raise theirs, and the field idles so each
+// shield's face can be seen turned towards the other team.
+if(want('khien-hai-ben'))await scene('khien-hai-ben','da_diep',async page=>{
+  await sleep(400);
+  const ours=await act(page,'qa-actor','ultimate');await sleep(3200);
+  const theirs=await act(page,'qa-foe-5','ultimate');await sleep(3200);
+  const pho=await act(page,'qa-foe-4','ultimate');await sleep(3600);
+  return {ours,theirs,pho,shieldsShown:await shields(page)};
+},['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','ong_hang_pho','thiet_thi_ma_quan']);
 for(const [name,actor] of [['thiet-thi-ulti','thiet_thi_ma_quan'],['da-diep-ulti','da_diep'],['be-an-ulti','be_an'],['ong-pho-ulti','ong_hang_pho']])
   if(want(name))await scene(name,actor,tank);
 for(const [name,actor] of [['nguyet-diep-ulti','nguyet_diep'],['co-nuong-ulti','co_nuong']])

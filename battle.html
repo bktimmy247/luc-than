@@ -14232,16 +14232,28 @@ function drawBattleFootShadow(context,unit,time){
     }else context.ellipse(0,0,w*.5,h*.5,0,0,Math.PI*2);
     context.closePath();
   }
-  function drawTankShieldArt(context,look,cx,cy,size,t,appear){
+  // Owner 22/12/2026: "nếu là khiên thì mặt trước phải quay về phía địch chứ ko phải quay ra màn hình". The shield is held
+  // out towards the other team and seen from the side: its face is turned about 65 degrees away from the camera, towards the
+  // enemy (mirrored for the enemy team), and its thick rim shows on the hero's side, behind the face.
+  const TANK_SHIELD_TURN=.42,TANK_SHIELD_TILT=.10,TANK_SHIELD_DEPTH=.16;
+  function drawTankShieldArt(context,look,cx,cy,size,t,appear,facing=1){
     const k=Math.max(0,Math.min(1,appear)),grow=k<1?(1-Math.pow(1-k,3))*(1+.12*Math.sin(k*Math.PI)):1;
     const h=size*grow,w=h*look.aspect;if(h<2)return;
     const C=(rgb,a)=>"rgba("+rgb+","+a.toFixed(3)+")";
+    const f=facing<0?-1:1;
     context.save();context.translate(cx,cy+Math.sin(t*2.1+look.phase)*size*.018);context.globalAlpha*=Math.min(1,k*1.6);
+    // turn the face towards the enemy: squeeze across, and let the far (enemy-side) edge drop a little for depth
+    context.transform(TANK_SHIELD_TURN*f,TANK_SHIELD_TILT*f,0,1,0,0);
     // soft coloured halo behind the shield (on the shield, not around the hero)
     context.save();
     const halo=context.createRadialGradient(0,0,h*.2,0,0,h*.72);
     halo.addColorStop(0,C(look.base,.20));halo.addColorStop(.6,C(look.base,.09));halo.addColorStop(1,C(look.glow,0));
     context.fillStyle=halo;context.beginPath();context.ellipse(0,0,w*.78,h*.66,0,0,Math.PI*2);context.fill();context.restore();
+    // the shield's thickness, seen on the hero's side behind the face: the back of the rim
+    context.save();context.translate(-h*TANK_SHIELD_DEPTH,0);
+    tankShieldPath(context,look.shape,w,h);context.fillStyle=C(look.dark,.95);context.fill();
+    context.lineWidth=Math.max(2,h*.04);context.strokeStyle=C(look.rim,.7);context.stroke();
+    context.restore();
     // body
     tankShieldPath(context,look.shape,w,h);
     const face=context.createLinearGradient(-w*.5,-h*.5,w*.4,h*.5);
@@ -14339,7 +14351,7 @@ function drawBattleFootShadow(context,unit,time){
     const body=typeof battleCharacterBody==="function"?battleCharacterBody(u):{centerX:u.x,topY:u.y-140,footY:u.y,height:140};
     const h=Math.max(60,Number(body.height)||140),cx=body.centerX??u.x,foot=body.footY??u.y,facing=u.team===TEAM_ENEMY?-1:1;
     context.save();context.globalAlpha*=.84;
-    drawTankShieldArt(context,BATTLE_TANK_ARMOR[src],cx+facing*h*.26,foot-h*.44,h*.52,time/1000,appear);
+    drawTankShieldArt(context,BATTLE_TANK_ARMOR[src],cx+facing*h*.32,foot-h*.44,h*.56,time/1000,appear,facing);
     context.restore();
     if(typeof window!=="undefined"){window.__HV_TANK_ARMOR_PAINTS=(window.__HV_TANK_ARMOR_PAINTS||0)+1; // QA counters, read-only
       window.__HV_TANK_SHIELDS.push({id:u.id,src,x:Math.round(cx),foot:Math.round(foot),h:Math.round(h),paintedAfter:window.__HV_ROSTER_ORDER.length});}

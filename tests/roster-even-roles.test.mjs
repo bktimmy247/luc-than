@@ -152,6 +152,24 @@ test('battle: tank shields are shield objects painted right after their own hero
   assert.match(block,/src==="hero_splus_be_an"&&typeof beAnPassiveShield==="function"&&beAnPassiveShield\(u\)\)return;/);
 });
 
+test('battle: a tank shield faces the enemy, turned side-on and mirrored per team, not flat to the screen',()=>{
+  // owner 22/12/2026: "nếu là khiên thì mặt trước phải quay về phía địch chứ ko phải quay ra màn hình"
+  const start=battle.indexOf('function drawTankShieldArt('),end=battle.indexOf('const battleTankShieldSince');
+  const art=battle.slice(start,end);
+  assert.match(battle,/const TANK_SHIELD_TURN=\.42,TANK_SHIELD_TILT=\.10,TANK_SHIELD_DEPTH=\.16;/);
+  assert.match(art,/function drawTankShieldArt\(context,look,cx,cy,size,t,appear,facing=1\)/);
+  assert.match(art,/context\.transform\(TANK_SHIELD_TURN\*f,TANK_SHIELD_TILT\*f,0,1,0,0\)/);
+  // the rim's thickness sits on the hero's side, behind the face
+  assert.ok(art.indexOf('context.translate(-h*TANK_SHIELD_DEPTH,0)')<art.indexOf('// body'));
+  assert.match(battle,/drawTankShieldArt\(context,BATTLE_TANK_ARMOR\[src\],cx\+facing\*h\*\.32,foot-h\*\.44,h\*\.56,time\/1000,appear,facing\);/);
+  assert.match(battle,/facing=u\.team===TEAM_ENEMY\?-1:1;/);
+  // the turned shield is drawn with the real canvas transform: face squeezed to 42% and mirrored for the enemy team
+  const calls=[];const ctx=new Proxy({},{get:(o,k)=>k==='transform'?(...a)=>calls.push(a):(k in o?o[k]:(typeof k==='string'&&/^(create)/.test(k)?()=>({addColorStop(){}}):()=>{})),set:(o,k,v)=>{o[k]=v;return true;}});
+  const run=new Function('ctx','facing',battle.slice(battle.indexOf('function tankShieldPath('),end).replace(/^/,'')+';const look={shape:"kite",aspect:.78,kind:"iron",base:"1,2,3",light:"1,2,3",dark:"1,2,3",rim:"1,2,3",glow:"1,2,3",motifs:2,spin:.5,phase:0};drawTankShieldArt(ctx,look,0,0,100,1,1,facing);');
+  ctx.globalAlpha=1;run(ctx,1);run(ctx,-1);
+  assert.deepEqual(calls,[[.42,.1,0,1,0,0],[-.42,-.1,0,1,0,0]]);
+});
+
 test('Ông Phở (legacy battle) ultimate raises the front-row guard and taunts',()=>{
   assert.match(battle,/settleLegacyShield\(actor,friend,Math\.max\(1,Math\.round\(actor\.maxHp\*\.18\)\)[^\n]*sourceHeroId:"ong_hang_pho"/);
   assert.match(battle,/addStatus\(actor,\{type:"taunt",turns:2,sourceId:actor\.id,sourceHeroId:"ong_hang_pho"\}\)/);
