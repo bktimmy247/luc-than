@@ -102,23 +102,23 @@
         "clip": "ultimate",
         "release": 1570,
         "hits": [
-          3050,
-          3135,
-          3220,
-          3305,
-          3390,
-          3475,
-          3560,
-          3645,
-          3730,
-          3815,
-          3900,
-          3985,
-          4070,
-          4155
+          4050,
+          4135,
+          4220,
+          4305,
+          4390,
+          4475,
+          4560,
+          4645,
+          4730,
+          4815,
+          4900,
+          4985,
+          5070,
+          5155
         ],
-        "vfxEnd": 4800,
-        "recovery": 4800,
+        "vfxEnd": 5800,
+        "recovery": 5800,
         "sfx": [
           {
             "cue": "long-ky-lenh-chu-ultimate",
@@ -131,31 +131,37 @@
             "lead": 0
           },
           {
+            "cue": "long-ky-lenh-chu-ultimate",
+            "at": "hit",
+            "hit": 0,
+            "lead": 160
+          },
+          {
             "cue": "long-ky-lenh-chu-ultimate-hit",
             "at": "hit"
           }
         ],
         "hitTargets": "spread",
         "cinematic": {
-          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (3050 + 85 ms x 13; +500 ms wind-up, owner 21/12/2026 \"xoay thêm 1 chút tạo cảm giác lấy đà\"), release and sfx unchanged",
+          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (4050 + 85 ms x 13; wind-up +1 s more, fast spin slowing to a near stop, owner 22/12/2026 \"từ xoay nhanh thành xoay chậm rồi mới phóng đi\"), release and sfx unchanged",
           "dim": {
             "color": "#06101e",
             "alpha": 0.4,
             "from": 970,
             "full": 1570,
-            "to": 4200,
+            "to": 5200,
             "out": 400
           },
           "zoom": {
-            "from": 3020,
-            "full": 3050,
-            "to": 3310,
+            "from": 4020,
+            "full": 4050,
+            "to": 4310,
             "out": 450,
             "amount": 0.06,
             "focus": "enemies"
           },
           "slowmo": {
-            "at": 3050,
+            "at": 4050,
             "ms": 6,
             "factor": 0.06
           },
@@ -177,7 +183,7 @@
             "push": {
               "from": 470,
               "full": 1490,
-              "to": 3050,
+              "to": 4050,
               "out": 260,
               "amount": 0.05
             },
@@ -206,7 +212,7 @@
             "color": "#2f9dff",
             "from": 1300,
             "full": 1800,
-            "to": 4200,
+            "to": 5200,
             "out": 500,
             "ground": 0.35,
             "tint": 0.25,
@@ -214,7 +220,7 @@
             "source": "owner 21/12/2026 (Long Kỳ Lệnh Chủ vào hệ Thủy; \"ko được dùng chớp trắng nữa\"): phủ màu hệ thủy, thân địch lóe xanh thay cho trắng"
           }
         },
-        "holdLastMs": 770,
+        "holdLastMs": 1770,
         "impact": {
           "vfx": "vfx-ult-boom",
           "anchor": "body",
@@ -232,7 +238,7 @@
           "tubeScale": 2.5,
           "spearScale": 0.27,
           "lead": 180,
-          "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s, lùi lại rồi giật tới khi bắn giáo đầu"
+          "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s (21/12), sau đó owner 22/12/2026 \"ulti xoay thêm 1 giây nhưng là từ xoay nhanh thành xoay chậm rồi mới phóng đi\": ống quay nhanh rồi chậm dần gần dừng (thêm 1 s), lùi lại rồi giật tới khi bắn giáo đầu"
         }
       }
     },
