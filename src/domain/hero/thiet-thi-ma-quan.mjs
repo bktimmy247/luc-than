@@ -25,7 +25,7 @@ export const THIET_THI_MA_QUAN_HERO = Object.freeze({
     basic: Object.freeze({ id: 'thiet_thi_ma_quan.basic', name: "Đòn Thiết", description: "Ma quân giơ đại kiếm sắt đen lên cao rồi bổ mạnh xuống về bên phải: 90% Công; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'thiet_thi_ma_quan.skill', name: "Đòn Thiết", description: "Alias hiển thị của đòn thường, Thiết Thi Ma Quân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'thiet_thi_ma_quan.ultimate', name: "Tuyệt Kỹ Thiết", description: "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy: 100% Công lên toàn bộ địch, giảm giáp 20% và khiêu khích mọi địch trúng đòn 1 lượt. Bản thân +30% Giáp và khiên 15% máu tối đa trong 2 lượt.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'thiet_thi_ma_quan.ultimate', name: "Tuyệt Kỹ Thiết", description: "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy: 100% Công lên toàn bộ địch, giảm giáp 20% và khiêu khích mọi địch trúng đòn 1 lượt. Bản thân +30% Giáp và khiên 35% máu tối đa trong 2 lượt.", target: 'Toàn bộ địch',
       effects: [{"do":"status","who":"target","status":"armorDown","value":0.2,"turns":2}], cost: 60, cooldown: 0 })
   })
 });

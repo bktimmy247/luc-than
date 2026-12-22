@@ -223,6 +223,8 @@ export function createSplusMechanics(options={}) {
   //          Mục tiêu dưới preyHp máu nhận thêm preyBonus sát thương. Hạ gục -> vồ con mồi kế 1 đòn thường (1 lần/hành động).
   // Hổ Ấn:   Basic (và cú vồ) để 1 vết vuốt, tối đa maxMarks. Tuyệt kỹ tiêu hết vết: nổ thêm burstPerMark x số vết.
   // Con số là đề xuất chưa cân bằng — chỉnh ở đây.
+  // Thiết Thi Ma Quân's self shield on his ultimate, as a share of his max HP (owner 22/12/2026: "khiên bền hơn").
+  const THIET_THI_SHIELD=.35;
   const BACH_HO={preyHp:.30,preyBonus:.25,pounce:1.1,maxMarks:3,markTurns:3,burstPerMark:.40};
   function bachHoMarks(target){
     const m=target?.splus?.memory;if(!m)return 0;
@@ -945,11 +947,13 @@ export function createSplusMechanics(options={}) {
     // Owner 21/12/2026 ("tank thì phải trâu máu hoặc trâu giáp"): the Kim SSR tank. Basic 90%; the ultimate raises the
     // corpse army over EVERY enemy for 100% (half of a 200% team ult), taunts each one it hits for a turn, and once per
     // cast armours him up (+30% armour, shield 15% max HP, 2 turns). Armour-down 20% stays in the declared effects.
+    // Owner 22/12/2026 ("e làm cho khiên bền hơn"): his shield was 15% max HP and broke on the 3rd enemy basic, because
+    // the ultimate taunts every enemy onto him. 35% holds through about one full enemy round (6 basics) and breaks in the next.
     thiet_thi_ma_quan(actor,target,cast,index){
       if(cast.kind==='basic'){damage(actor,target,{multiplier:.9/cast.hits,action:'basic',type:'elemental'});return;}
       damage(actor,target,{multiplier:1/cast.hits,action:'ultimate',type:'elemental'});
       if(index===cast.hits-1&&alive(target)&&alive(actor))buff(actor,target,'taunted',0,1,{polarity:'debuff'});
-      if(!cast.thietThiGuard&&alive(actor)){cast.thietThiGuard=true;buff(actor,actor,'armorUp',.3,2);shield(actor,actor,actor.maxHp*.15,{turns:2});emit('thiGiap',actor,actor,{});}
+      if(!cast.thietThiGuard&&alive(actor)){cast.thietThiGuard=true;buff(actor,actor,'armorUp',.3,2);shield(actor,actor,actor.maxHp*THIET_THI_SHIELD,{turns:2});emit('thiGiap',actor,actor,{});}
     },
     // Thanh Đế Xuân Thần (scaffold): default rule 110% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/thanh-de-xuan-than.test.mjs.

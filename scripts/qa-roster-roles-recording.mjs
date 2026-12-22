@@ -23,14 +23,15 @@ const W=Number(process.env.HV_REC_W)||1280,Hh=Number(process.env.HV_REC_H)||720;
 // Owner 21/12/2026: "hồi máu là thanh máu phải tăng trở lại thật". Heroes now carry game-sized HP (2400) so a hit takes a
 // visible bite out of the bar and a heal visibly fills it back; the enemies still have a deep pool so nobody falls.
 const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,slot,hp:extra.hp||2400,atk:extra.atk||220,def:80,speed:extra.speed||120,
-  accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6,rarity:5});
+  accuracy:10000,evasion:0,crit:0,energy:extra.energy??100,level:30,stars:6,rarity:5});
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
+const TANKS=['thiet_thi_ma_quan','da_diep','be_an','ong_hang_pho'];
 const SFX_LOG=`(()=>{const S=window.HonVietSfx;if(!S||S.__qaLog)return !!S;window.__sfxLog=[];
   S.play=(cue,o={})=>{window.__sfxLog.push({cue,date:Date.now(),now:performance.now(),gain:o.gain??null,accent:o.accent||null,at:o.cuePerformanceMs??null});return Promise.resolve(false);};
   S.prepare=()=>Promise.resolve(true);S.__qaLog=1;return true;})()`;
 
 const browser=await startBrowser();
-async function openBattle(scene,actor){
+async function openBattle(scene,actor,foes=FOES){
   const page=await browser.page(W,Hh,1);
   const session='rr-'+scene+'-'+label;
   const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
@@ -38,7 +39,9 @@ async function openBattle(scene,actor){
     // a full six on our side, so the front row (0-2) and the back row (3-5) overlap and the shield draw order shows
     heroes:[unit('qa-actor',actor,'player',1,{speed:400}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','hong_thuong','player',2),
       unit('qa-ally-3','linh_dong','player',3),unit('qa-ally-4','bach_dien','player',4),unit('qa-ally-5','ky_van','player',5),
-      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:220}))]};
+      // the shield scene starts the enemies at 0 energy, so only their basics hit the shield and no enemy AOE ultimate
+      // lands in the middle of the count
+      ...foes.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:220,energy:scene==='thiet-thi-khien'||(scene==='khien-hai-ben'&&!TANKS.includes(f))?0:100}))]};
   await page.send('Page.navigate',{url:browser.origin+'/__rr_blank'});await sleep(400);
   await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
   await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
@@ -81,9 +84,9 @@ async function record(page,clip,run){
   report.clips[clip]=row;
   console.log('CLIP',clip,JSON.stringify({...row,sfx:row.sfx.length}));
 }
-async function scene(name,actor,run){
+async function scene(name,actor,run,foes){
   let page;
-  try{page=await openBattle(name,actor);await record(page,name,()=>run(page));report.paints[name]=await paints(page);}
+  try{page=await openBattle(name,actor,foes);await record(page,name,()=>run(page));report.paints[name]=await paints(page);}
   catch(error){report.errors.push(name+': '+String(error.stack||error));}
   finally{if(page){report.clips[name]??={};report.clips[name].exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);await page.close().catch(()=>{});}}
 }
@@ -102,12 +105,41 @@ async function healer(page){
   const pending=act(page,'qa-actor','ultimate');const bars=await track(page,6000);const ok=await pending;
   return {hurt,ok,before,after:await team(page),bars};
 }
+// Owner 22/12/2026: "e làm cho khiên bền hơn". Thiết Thi Ma Quân's ultimate taunts every enemy onto him, then the six
+// enemies swing one by one (and keep going) so the clip shows how many hits his shield takes before it breaks.
+const me=page=>page.evaluate(`(()=>{const u=__HON_VIET__.getUnits().find(x=>x.id==='qa-actor');return {hp:Math.round(u.hp),maxHp:Math.round(u.maxHp),shield:Math.round(u.shield||0)};})()`).catch(()=>null);
+async function shieldHold(page){
+  await sleep(400);
+  const ok=await act(page,'qa-actor','ultimate');await sleep(3600);
+  const hits=[{after:'ultimate',...await me(page)}];
+  for(let i=0;i<12;i++){
+    const foe='qa-foe-'+(i%6);const r=await act(page,foe,'basic');await sleep(1500);
+    const row={after:foe+' basic',ok:r,...await me(page)};hits.push(row);
+    if(i>=6&&row.shield<=0)break;
+  }
+  await sleep(1200);
+  const broke=hits.findIndex((h,i)=>i>0&&h.shield<=0);
+  return {ok,hits,brokeOnHit:broke>0?broke:null};
+}
+const only=(process.env.HV_RR_SCENES||'').split(',').filter(Boolean);
+const want=name=>!only.length||only.includes(name);
+if(want('thiet-thi-khien'))await scene('thiet-thi-khien','thiet_thi_ma_quan',shieldHold);
+// Owner 22/12/2026: "nếu là khiên thì mặt trước phải quay về phía địch chứ ko phải quay ra màn hình". Tank shields on both
+// sides of the field: our Dạ Diệp, then the enemy's Thiết Thi Ma Quân and Ông Phở raise theirs, and the field idles so each
+// shield's face can be seen turned towards the other team.
+if(want('khien-hai-ben'))await scene('khien-hai-ben','da_diep',async page=>{
+  await sleep(400);
+  const ours=await act(page,'qa-actor','ultimate');await sleep(3200);
+  const theirs=await act(page,'qa-foe-5','ultimate');await sleep(3200);
+  const pho=await act(page,'qa-foe-4','ultimate');await sleep(3600);
+  return {ours,theirs,pho,shieldsShown:await shields(page)};
+},['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','ong_hang_pho','thiet_thi_ma_quan']);
 for(const [name,actor] of [['thiet-thi-ulti','thiet_thi_ma_quan'],['da-diep-ulti','da_diep'],['be-an-ulti','be_an'],['ong-pho-ulti','ong_hang_pho']])
-  await scene(name,actor,tank);
+  if(want(name))await scene(name,actor,tank);
 for(const [name,actor] of [['nguyet-diep-ulti','nguyet_diep'],['co-nuong-ulti','co_nuong']])
-  await scene(name,actor,healer);
+  if(want(name))await scene(name,actor,healer);
 // reference for the owner's "học khiên Đình Lôi": Đình Lôi's basic raises his drum shield on himself and the weakest ally
-await scene('dinh-loi-tham-khao','dinh_loi',async page=>{const ok=await act(page,'qa-actor','basic');await sleep(3000);return {ok,shieldsShown:await shields(page)};});
+if(want('dinh-loi-tham-khao'))await scene('dinh-loi-tham-khao','dinh_loi',async page=>{const ok=await act(page,'qa-actor','basic');await sleep(3000);return {ok,shieldsShown:await shields(page)};});
 
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
 writeSync(1,'HV_REPORT '+JSON.stringify({...report,clips:Object.fromEntries(Object.entries(report.clips).map(([k,v])=>[k,{...v,sfx:(v.sfx||[]).length}]))})+'\n');

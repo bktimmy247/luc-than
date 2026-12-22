@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Thiết",
       "cost": 60,
-      "desc": "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy: 100% Công lên toàn bộ địch, giảm giáp 20% và khiêu khích mọi địch trúng đòn 1 lượt. Bản thân +30% Giáp và khiên 15% máu tối đa trong 2 lượt.",
+      "desc": "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy: 100% Công lên toàn bộ địch, giảm giáp 20% và khiêu khích mọi địch trúng đòn 1 lượt. Bản thân +30% Giáp và khiên 35% máu tối đa trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",

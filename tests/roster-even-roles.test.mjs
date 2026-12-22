@@ -75,6 +75,15 @@ for(const [name,make] of Object.entries(engines)){
     assert.equal(r.hitTargets.size,4);assert.equal(r.taunted.size,4);assert.ok(r.shielded.has(r.src));
     assert.ok(r.e.unit(r.src).statuses.some(s=>s.type==='armorUp'));
   });
+  test(`${name}: Thiết Thi Ma Quân's shield is 35% max HP and holds through one round of six taunted basics`,()=>{
+    // owner 22/12/2026: "e làm cho khiên bền hơn" -- at 15% it broke on the third enemy basic
+    const T=(key,team,slot,x)=>({id:`${team}:${key}${slot}`,sourceId:`hero_splus_${key}`,team,slot,hp:1500,maxHp:1500,atk:110,def:135,speed:100-slot,energy:100,crit:0,accuracy:100,evasion:0,statuses:[],...x});
+    const units=[T('thiet_thi_ma_quan',1,0,{}),...Array.from({length:6},(_,i)=>T('dummy',2,i,{hp:1e6,maxHp:1e6,atk:170,def:60,energy:0}))];
+    const e=make({units,rng:()=>.5});e.start();e.act('1:thiet_thi_ma_quan0','ultimate','2:dummy0');
+    const me=e.unit('1:thiet_thi_ma_quan0');assert.equal(me.shield,525);
+    for(let i=0;i<6;i++)e.act(`2:dummy${i}`,'basic','1:thiet_thi_ma_quan0');
+    assert.ok(me.shield>0,'shield still up after six basics: '+me.shield);
+  });
   test(`${name}: Dạ Diệp ultimate taunts, shields her, and hitting her plants Ma Nhãn`,()=>{
     const r=run(make,'da_diep','ultimate');
     assert.equal(r.hitTargets.size,4);assert.equal(r.taunted.size,4);assert.ok(r.shielded.has(r.src));
@@ -141,6 +150,24 @@ test('battle: tank shields are shield objects painted right after their own hero
   for(const id of ['hero_splus_thiet_thi_ma_quan','hero_splus_da_diep','hero_splus_be_an','ong_hang_pho'])assert.ok(block.includes(id),id);
   // Bé An shielding herself keeps her authored water shield
   assert.match(block,/src==="hero_splus_be_an"&&typeof beAnPassiveShield==="function"&&beAnPassiveShield\(u\)\)return;/);
+});
+
+test('battle: a tank shield faces the enemy, turned side-on and mirrored per team, not flat to the screen',()=>{
+  // owner 22/12/2026: "nếu là khiên thì mặt trước phải quay về phía địch chứ ko phải quay ra màn hình"
+  const start=battle.indexOf('function drawTankShieldArt('),end=battle.indexOf('const battleTankShieldSince');
+  const art=battle.slice(start,end);
+  assert.match(battle,/const TANK_SHIELD_TURN=\.42,TANK_SHIELD_TILT=\.10,TANK_SHIELD_DEPTH=\.16;/);
+  assert.match(art,/function drawTankShieldArt\(context,look,cx,cy,size,t,appear,facing=1\)/);
+  assert.match(art,/context\.transform\(TANK_SHIELD_TURN\*f,TANK_SHIELD_TILT\*f,0,1,0,0\)/);
+  // the rim's thickness sits on the hero's side, behind the face
+  assert.ok(art.indexOf('context.translate(-h*TANK_SHIELD_DEPTH,0)')<art.indexOf('// body'));
+  assert.match(battle,/drawTankShieldArt\(context,BATTLE_TANK_ARMOR\[src\],cx\+facing\*h\*\.32,foot-h\*\.44,h\*\.56,time\/1000,appear,facing\);/);
+  assert.match(battle,/facing=u\.team===TEAM_ENEMY\?-1:1;/);
+  // the turned shield is drawn with the real canvas transform: face squeezed to 42% and mirrored for the enemy team
+  const calls=[];const ctx=new Proxy({},{get:(o,k)=>k==='transform'?(...a)=>calls.push(a):(k in o?o[k]:(typeof k==='string'&&/^(create)/.test(k)?()=>({addColorStop(){}}):()=>{})),set:(o,k,v)=>{o[k]=v;return true;}});
+  const run=new Function('ctx','facing',battle.slice(battle.indexOf('function tankShieldPath('),end).replace(/^/,'')+';const look={shape:"kite",aspect:.78,kind:"iron",base:"1,2,3",light:"1,2,3",dark:"1,2,3",rim:"1,2,3",glow:"1,2,3",motifs:2,spin:.5,phase:0};drawTankShieldArt(ctx,look,0,0,100,1,1,facing);');
+  ctx.globalAlpha=1;run(ctx,1);run(ctx,-1);
+  assert.deepEqual(calls,[[.42,.1,0,1,0,0],[-.42,-.1,0,1,0,0]]);
 });
 
 test('Ông Phở (legacy battle) ultimate raises the front-row guard and taunts',()=>{
