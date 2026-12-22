@@ -226,12 +226,56 @@
           "tube": "vfx-ult-tube",
           "spear": "vfx-ult-spear",
           "at": [
-            -0.5,
-            1.8
+            -1.05,
+            1.2
           ],
           "tubeScale": 2.5,
           "spearScale": 0.27,
           "lead": 180,
+          "fitExtent": 0.5,
+          "fitExtentX": 0.45,
+          "fitSlide": [
+            0.15,
+            0.7
+          ],
+          "ring": {
+            "r": 0.42,
+            "rx": 0.44,
+            "len": 0.78,
+            "far": [
+              0.78,
+              0.5
+            ],
+            "burst": 420,
+            "spin": [
+              [
+                0,
+                0.25
+              ],
+              [
+                420,
+                0.3
+              ],
+              [
+                900,
+                1.5
+              ],
+              [
+                1220,
+                0.22
+              ],
+              [
+                9999,
+                0.2
+              ]
+            ],
+            "pull": [
+              1000,
+              1300
+            ],
+            "kick": 0.12,
+            "source": "owner 22/12/2026 \"vòng thương sau mày làm thành elip ... tao còn gửi hình game mẫu\" + \"về thời gian 3 giây tao thấy oke rồi\": 14 giáo nằm ngang song song, mũi hướng về địch, xếp trên một elip dựng đứng nhìn chéo từ bên cạnh (cung gần to và sáng, cung xa nhỏ và mờ, hai đầu khép lại, giữa rỗng), mọi pha đều là elip; giáo đầu phóng 1300 ms sau ra chiêu như cũ"
+          },
           "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s, lùi lại rồi giật tới khi bắn giáo đầu"
         }
       }
