@@ -21,30 +21,34 @@ test('battle.html carries the module verbatim, and every body painter goes throu
  assert.ok((battle.match(/idleSway\.paint\(/g)||[]).length>=9);
  assert.ok((battle.match(/idleSway\.elapsed\(/g)||[]).length>=12);
 });
-test('bé An is the reference: she is never bent and keeps her clock',()=>{
+test('bé An is the reference: she never enters and keeps her clock',()=>{
  const L=load(),u=unit('hero_splus_be_an');assert.equal(L.S.enter(L.ctx,u,1000),false);assert.equal(L.S.elapsed(u,1234,2833),1234);
 });
-test('soles stay planted, bands meet without gap or overlap, the head travels as far as bé An\'s',()=>{
- const L=load(),u=unit('hero_new');let minX=1e9,maxX=-1e9;
- for(let t=0;t<P;t+=40){
-  assert.ok(paint(L,u,t));
-  const bands=L.draws.slice().sort((a,b)=>b.dy-a.dy);
-  for(let i=1;i<bands.length;i++){assert.ok(Math.abs(bands[i].dy+bands[i].dh-bands[i-1].dy)<1e-6,'bands meet');assert.ok(Number.isInteger(bands[i-1].dy),'seam on a whole pixel');}
-  const shift=(b,y)=>b.m.c*y+b.m.e;
-  for(let i=1;i<bands.length;i++)assert.ok(Math.abs(shift(bands[i],bands[i-1].dy)-shift(bands[i-1],bands[i-1].dy))<1e-6,'no sideways step at a seam');
-  const foot=bands.find(b=>b.dy<=500&&b.dy+b.dh>=500);assert.ok(Math.abs(shift(foot,500))<1e-6,'soles do not slide');assert.ok(bands.some(b=>b.dy===500),'ground line stays at the soles');
-  const head=bands.find(b=>b.dy<=330&&b.dy+b.dh>=330);const x=shift(head,330);minX=Math.min(minX,x);maxX=Math.max(maxX,x);
+test('the body bobs in one undistorted piece: no sideways move, soles planted, only the legs fold, as deep as bé An',()=>{
+ const L=load(),u=unit('hero_new');let lo=1e9,hi=-1e9;
+ for(let t=0;t<P;t+=20){
+  assert.ok(paint(L,u,t));const parts=L.draws.slice().sort((a,b)=>a.dy-b.dy);assert.equal(parts.length,3);
+  for(const b of parts){assert.deepEqual(b.m,{a:1,b:0,c:0,d:1,e:0,f:0});assert.equal(b.dx,parts[0].dx);assert.equal(b.dw,parts[0].dw);}
+  const q=2,[body,legs,feet]=parts;
+  assert.ok(Math.abs(body.sh/q-body.dh)<1e-6,'body keeps its height');assert.ok(Math.abs(feet.sh/q-feet.dh)<1e-6&&Math.abs(feet.dy-(300+feet.sy/q))<1e-6,'feet do not move');
+  assert.ok(Math.abs(body.dy+body.dh-legs.dy)<1e-6&&Math.abs(legs.dy+legs.dh-feet.dy)<1e-6,'pieces meet');
+  assert.ok(Number.isInteger(legs.dy)&&Number.isInteger(feet.dy),'seams on whole pixels');
+  const fold=legs.dh/(legs.sh/q);assert.ok(fold>.9&&fold<1.06,'legs '+fold);
+  lo=Math.min(lo,body.dy-300);hi=Math.max(hi,body.dy-300);
  }
- const swing=(maxX-minX)/200*100;assert.ok(swing>4.5&&swing<8,'head swing '+swing.toFixed(1)+'% of the body');
+ const bob=(hi-lo)/200*100;assert.ok(bob>2.8&&bob<4.2,'bob '+bob.toFixed(1)+'% of the body');assert.ok(hi>-lo,'dips more than it stretches');
 });
-test('an action takes over: the bend is gone within 90 ms, comes back gently, and the context is left untouched',()=>{
+test('a hero that floats goes up and down whole',()=>{
+ const L=load(),u=unit('hero_splus_khaos');for(let t=0;t<P;t+=100){assert.ok(paint(L,u,t));assert.equal(L.draws.length,1);assert.ok(Math.abs(L.draws[0].sh/2-L.draws[0].dh)<1e-6);}
+});
+test('an action takes over: the bob is gone within 90 ms, comes back gently, and the context is left untouched',()=>{
  const L=load(),u=unit('hero_new');for(let t=0;t<200;t+=16)paint(L,u,t);
  assert.equal(L.S.weightOf(u),1);u.state='attack';for(let t=200;t<=312;t+=16)paint(L,u,t);
  assert.equal(L.S.weightOf(u),0);assert.equal(paint(L,u,330),false);
  u.state='idle';paint(L,u,346);paint(L,u,362);assert.ok(L.S.weightOf(u)<.1);for(let t=378;t<900;t+=16)paint(L,u,t);assert.equal(L.S.weightOf(u),1);
  assert.deepEqual(L.matrix(),{a:1,b:0,c:0,d:1,e:0,f:0});assert.equal(L.ctx.imageSmoothingQuality,'high');
 });
-test('away from its slot, dead or in its own action a hero is not bent; outside drawUnit nothing is',()=>{
+test('away from its slot, dead or in its own action a hero does not bob; outside drawUnit nothing is',()=>{
  for(const extra of [{x:180},{hp:0},{_tichDaoAction:{}},{state:'hurt'},{state:'run'}]){const L=load();assert.equal(paint(L,unit('hero_new',extra),0),false);}
  const L=load();assert.equal(L.S.paint(L.ctx,img,0,0,1,1,0,0,1,1),false);
 });
@@ -56,6 +60,6 @@ test('one own-idle loop per bé An loop, never slower than 5 of 6 or faster than
 });
 test('?idleSway=0 and reduced motion leave the old idle alone; tuned strengths stay within bé An\'s range',()=>{
  for(const o of [{search:'?idleSway=0'},{reduced:true}]){const L=load(o),u=unit('hero_new');assert.equal(L.S.enter(L.ctx,u,0),false);assert.equal(L.S.elapsed(u,777,3000),777);}
- const T=load().S.TUNE;assert.ok(Object.keys(T).length>=69);for(const [k,v] of Object.entries(T))assert.ok(v[0]>=.35&&v[0]<=1&&v[1]>=0&&v[1]<1,k);
+ const T=load().S.TUNE;assert.ok(Object.keys(T).length>=69);for(const [k,v] of Object.entries(T))assert.ok(v[0]>=.4&&v[0]<=1.1&&v[1]>=0&&v[1]<1,k);
  assert.equal(T.hero_splus_be_an,undefined);
 });

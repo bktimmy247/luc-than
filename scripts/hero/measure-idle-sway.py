@@ -38,25 +38,23 @@ def main():
     names = sorted(meta)
     with ProcessPoolExecutor(4) as ex: T = dict(zip(names, ex.map(trace, [f'{d}/{n}.png' for n in names])))
     src = open(ROOT + '/src/runtime/idle-sway.js', encoding='utf8').read()
-    nodes = json.loads(re.search(r'NODES=(\[[^\]]*\])', src)[1].replace('[.', '[0.').replace(',.', ',0.'))
-    num = re.sub(r'(?<![\d])\.', '0.', re.search(r'PATH=(\[\[.*?\]\]);', src, re.S)[1]); path = np.array(json.loads(num))
-    ph = np.arange(N) / N * 2 * np.pi; basis = np.stack([f(k * ph) for k in (1, 2, 3) for f in (np.cos, np.sin)], 1)
-    ref = np.stack([np.stack([basis @ np.array([np.interp(h, nodes, path[:, o + j]) for j in range(6)]) for o in (0, 6)], 1) for h in HEIGHTS], 1)
+    path = np.array(json.loads(re.sub(r'(?<![\d])\.', '0.', re.search(r'PATH=(\[[^\]]*\])', src)[1])))
+    ph = np.arange(N) / N * 2 * np.pi; ref = np.stack([f(k * ph) for k in (1, 2, 3) for f in (np.cos, np.sin)], 1) @ path
+    ref = np.stack([ref, ref], 1)  # hips and head move together
     rows, tune = [], {}
     for n in names:
-        t, face = T[n].copy(), -1 if meta[n]['team'] == 'enemy' else 1
-        t[..., 0] *= face
+        t = T[n]
         rows.append((n, np.ptp(T[n], axis=0)))
         if n == 'be_an' or meta[n].get('ph') is None: continue
-        own = np.roll(t, int(round(meta[n]['ph'] * N)), 0)[:, 2:]; R = ref[:, 2:]   # sample k = phase k/N of the own loop
+        own = np.roll(t, int(round(meta[n]['ph'] * N)), 0)[:, 2:, 1]; R = ref   # sample k = phase k/N of the own loop
         best = None
         for s in range(N):
             r = np.roll(R, -s, 0); c = (own * r).sum()
             if best is None or c > best[0]: best = (c, s, r)
         c, s, r = best; own_e, ref_e = (own ** 2).sum(), (R ** 2).sum()
-        # strength g so that own + g*path carries as much motion as bé An: g²·ref + 2g·c + own = ref
+        # strength g so that own + g*path carries as much motion as bé An: g²·ref + 2g·c + own = ref (vertical only)
         disc = c * c - ref_e * (own_e - ref_e); g = (-c + disc ** .5) / ref_e if disc > 0 else 0
-        tune[meta[n]['src']] = [round(float(np.clip(g, .35, 1)), 2), round(s / N, 2)]
+        tune[meta[n]['src']] = [round(float(np.clip(g * 1.1, .4, 1.1)), 2), round(s / N, 2)]
     for n, p in sorted(rows, key=lambda r: -r[1][3].sum()):
         print(f'{n:24s} feet {p[0][0]:4.1f},{p[0][1]:4.1f}  hips {p[2][0]:4.1f},{p[2][1]:4.1f}  head {p[3][0]:4.1f},{p[3][1]:4.1f}  ', tune.get(meta[n]['src'], ''))
     p = np.array([r[1] for r in rows if r[0] != 'be_an']); print('median of the others      ', np.round(np.median(p, 0).ravel(), 1))

@@ -1,23 +1,26 @@
 // Idle rhythm of the whole roster (owner 22/12/2026: "đưa mọi tướng dáng idle trong trận đấu về đúng nhịp điệu idle của
 // nhân vật bé An vì bé An đang có nhịp idle giống game thương mại dùng spine2D, còn lại ... khá là nhẹ nhàng").
 //
-// Measured on the idle frames (optical flow, % of body height): bé An's head swings 7% sideways and her hips dip and rise
-// 3.5%, twice per 2.83 s loop, on planted feet, the head arriving a beat after the hips. The other heroes' frames move 1-2%.
-// So every other hero (1) plays its own idle frames once per bé An loop and (2) is bent, on top of those frames, along bé
-// An's own measured path: the sprite is cut into horizontal bands and each band is sheared and stretched so the soles stay
-// where they are and the head travels furthest. Nothing here touches unit.x/y, the clips of any action, the HP bar, the
-// shields or the foot shadow. Bé An herself never enters. ?idleSway=0 turns it off.
+// He then saw a first version that also leaned the bodies: "idle thì chỉnh nhịp nhún chân lên xuống chứ ko lắc lư làm méo
+// hình nhân vật". So nothing ever moves sideways or bends here.
+//
+// Measured on the idle frames (optical flow, % of body height): bé An's hips dip and rise 3.5%, twice per 2.83 s loop, one
+// dip deeper than the other, on planted feet; the other heroes' frames bob under 2%. So every other hero (1) plays its own
+// idle frames once per bé An loop and (2) bobs, on top of those frames, along bé An's own measured hip path: everything
+// above the hips goes up and down in one piece, exactly as painted, the soles stay put and only the legs in between fold
+// and straighten. A hero that floats or rides something goes up and down whole. Nothing here touches unit.x/y, the clips of
+// any action, the HP bar, the shields or the foot shadow. Bé An herself never enters. ?idleSway=0 turns it off.
 var idleSway=(function createIdleSway(){
  const PERIOD=2833.333,BE_AN='hero_splus_be_an';
- // height above the soles (1 = body height) -> [dx cos1,sin1,cos2,sin2,cos3,sin3, dy ...] in % of body height, dx forward,
- // dy down. Harmonics of bé An's 30 idle frames, zero mean, so the average pose is the hero's own.
- const NODES=[0,.18,.35,.5,.65,.8,.95],PATH=[[0,0,0,0,0,0,0,0,0,0,0,0],
-  [.35,.27,-.42,-.03,.02,.03,.22,-.12,-.26,.50,.05,-.08],[.68,.52,-.70,-.04,.01,.08,.53,-.08,-.59,1.03,.08,-.11],
-  [1.01,.74,-.98,-.05,.01,.09,.54,-.08,-.76,1.03,.09,-.10],[1.33,.97,-1.36,-.14,.03,.12,.54,-.10,-.86,1.08,.12,-.09],
-  [1.56,1.16,-1.91,-.38,.06,.21,.55,-.12,-.86,1.15,.13,-.08],[1.67,1.37,-2.38,-.67,.07,.26,.55,-.14,-.80,1.20,.13,-.08]];
- // sourceId -> [strength, start of bé An's path on this hero's own idle loop (0..1)]: measured per hero by
+ // bé An's hips, down = plus, % of body height: cos1,sin1,cos2,sin2,cos3,sin3 of one loop. LIFT moves the path a little
+ // lower: folding legs reads as a knee bend, stretched legs do not.
+ const PATH=[.54,-.08,-.83,1.05,.11,-.10],LIFT=.35;
+ // The legs: from the ankles to the hips, share of body height. Below nothing moves, above everything moves as one piece.
+ const ANKLE=.05,HIP=.34;
+ const FLOATS={hero_splus_bich_diep_thuyen_phu:1,hero_splus_khaos:1,hero_splus_thiet_hac_dao_nhan:1,hero_splus_van_phong:1,hero_splus_ngu_cot_kiem_co:1,hero_splus_kho_lau_cham_nu:1};
+ // sourceId -> [strength, where bé An's path starts on this hero's own idle loop (0..1)]: measured per hero by
  // scripts/hero/measure-idle-sway.py so a hero that already moves gets less and the two motions add up instead of cancelling.
- const TUNE={dinh_loi:[0.81,0.08],hero_splus_bach_dien:[0.67,0.37],hero_splus_bach_ho_sat_than:[0.9,0.17],hero_splus_bach_nhan_dong_nhan:[0.73,0.8],hero_splus_bich_diep_thuyen_phu:[0.35,0.05],hero_splus_can_hon_phan_quan:[0.71,0.7],hero_splus_chi_dien_hon_su:[0.8,0.42],hero_splus_chu_tuoc_hoa_than:[0.85,0.7],hero_splus_chuc_long_hoa_dong:[0.71,0.48],hero_splus_co_nuong:[0.71,0.97],hero_splus_cot_luan_thiet_nu:[0.49,0.08],hero_splus_da_diep:[0.88,0.98],hero_splus_dang_lung_ngu_nu:[0.75,0.82],hero_splus_dang_phat_yeu_co:[0.35,0.17],hero_splus_dao_ngau_tuong_quan:[0.79,0.25],hero_splus_dinh_ba_hai_tac_cam:[0.68,0.68],hero_splus_hai_nhan_dong_tu:[0.88,0.25],hero_splus_hau_tho_dia_mau:[1,0.63],hero_splus_ho_lo_thon_thien_dong:[0.52,0.05],hero_splus_hoa_nghiet_nu:[0.68,0.67],hero_splus_hoa_tinh_lan:[0.77,0.55],hero_splus_hong_thuong:[0.96,0.1],hero_splus_huong_hoa_vo_dau_tang:[0.63,0.72],hero_splus_khac_an_lao_tuong:[0.67,0.07],hero_splus_khaos:[0.43,0.97],hero_splus_khiet_dan:[0.71,0.02],hero_splus_kho_lau_cham_nu:[0.87,0.55],hero_splus_kim_o_chien_than:[0.44,0.6],hero_splus_kinh_ho_yeu:[0.93,0.6],hero_splus_ky_van:[0.63,0.2],hero_splus_lang_chan:[0.75,0.02],hero_splus_lang_nguyet:[0.82,0.6],hero_splus_lang_tieu:[0.87,0.03],hero_splus_lang_van:[0.83,0.3],hero_splus_linh_dong:[0.79,0.72],hero_splus_long_ky_lenh_chu:[0.86,0.75],hero_splus_mo_bia_kiem_khach:[0.87,0.08],hero_splus_mong_diep_lang:[0.62,0.02],hero_splus_nam_doc_tieu_vu:[0.58,0.87],hero_splus_nghiep_hoa_tu_la:[0.91,0.13],hero_splus_ngu_cot_kiem_co:[0.79,0.85],hero_splus_nguyet_diep:[0.77,0.3],hero_splus_nyx:[0.45,0.02],hero_splus_qua_nhan_khong_mat:[0.35,0.53],hero_splus_sa_lau_lao_quy:[0.92,0.77],hero_splus_tam_lo_hong_nu:[0.59,0.45],hero_splus_tam_ti_lao_mau:[0.85,0.67],hero_splus_thach_dien_phat_tu:[0.64,0.68],hero_splus_thach_thai_mau:[0.77,0.15],hero_splus_thanh_de_xuan_than:[0.89,0.07],hero_splus_thiet_hac_dao_nhan:[0.35,0.35,1],hero_splus_thiet_phien_ke_nu:[0.45,0.17],hero_splus_thiet_thi_ma_quan:[0.88,0.07],hero_splus_tho_a:[0.55,0.35],hero_splus_tich_dao:[0.8,0.53],hero_splus_tieu_linh:[0.48,0.22],hero_splus_tieu_phong:[0.84,0.4],hero_splus_tinh_mac:[0.62,0],hero_splus_toa_lien_tu_nu:[0.35,0.38],hero_splus_toan_ban_thuong_nhan:[0.8,0.82],hero_splus_trieu_cot_ba_bong:[0.85,0.62],hero_splus_truc_nhan_vo_cot:[0.35,0.35],hero_splus_trung_co_dong_tu:[0.84,0.12],hero_splus_van_phong:[0.35,0.57],hero_splus_van_tuong_son_nhan:[0.74,0.05],hero_splus_xich_nhat_dao_dong:[0.74,0.05],luc_anh:[0.44,0.05],ong_hang_pho:[0.81,0.35],thay_mo:[0.35,0.43]};
+ const TUNE={dinh_loi:[0.55,0.12],hero_splus_bach_dien:[0.9,0.37],hero_splus_bach_ho_sat_than:[0.77,0.18],hero_splus_bach_nhan_dong_nhan:[0.4,0.78],hero_splus_bich_diep_thuyen_phu:[0.4,0.02],hero_splus_can_hon_phan_quan:[0.65,0.72],hero_splus_chi_dien_hon_su:[0.73,0.5],hero_splus_chu_tuoc_hoa_than:[0.59,0.83],hero_splus_chuc_long_hoa_dong:[0.52,0],hero_splus_co_nuong:[0.79,0.02],hero_splus_cot_luan_thiet_nu:[0.4,0.1],hero_splus_da_diep:[0.88,0.13],hero_splus_dang_lung_ngu_nu:[0.84,0.83],hero_splus_dang_phat_yeu_co:[0.92,0.18],hero_splus_dao_ngau_tuong_quan:[0.79,0.25],hero_splus_dinh_ba_hai_tac_cam:[0.5,0.65],hero_splus_hai_nhan_dong_tu:[0.79,0.22],hero_splus_hau_tho_dia_mau:[1.1,0.65],hero_splus_ho_lo_thon_thien_dong:[0.4,0.03],hero_splus_hoa_nghiet_nu:[0.4,0.63],hero_splus_hoa_tinh_lan:[0.62,0.03],hero_splus_hong_thuong:[1.03,0.03],hero_splus_huong_hoa_vo_dau_tang:[0.5,0.7],hero_splus_khac_an_lao_tuong:[0.42,0.07],hero_splus_khaos:[0.4,0.1],hero_splus_khiet_dan:[0.69,0.03],hero_splus_kho_lau_cham_nu:[0.95,0.47],hero_splus_kim_o_chien_than:[0.88,0.62],hero_splus_kinh_ho_yeu:[0.67,0.72],hero_splus_ky_van:[0.78,0.15],hero_splus_lang_chan:[0.77,0.98],hero_splus_lang_nguyet:[0.84,0.6],hero_splus_lang_tieu:[0.74,0.05],hero_splus_lang_van:[0.81,0.25],hero_splus_linh_dong:[0.4,0],hero_splus_long_ky_lenh_chu:[0.94,0.7],hero_splus_mo_bia_kiem_khach:[0.7,0.15],hero_splus_mong_diep_lang:[0.4,0.02],hero_splus_nam_doc_tieu_vu:[0.7,0.8],hero_splus_nghiep_hoa_tu_la:[0.76,0.13],hero_splus_ngu_cot_kiem_co:[0.4,0.82],hero_splus_nguyet_diep:[0.7,0.28],hero_splus_nyx:[0.44,0.98],hero_splus_qua_nhan_khong_mat:[0.9,0.17],hero_splus_sa_lau_lao_quy:[0.81,0.45],hero_splus_tam_lo_hong_nu:[0.99,0.52],hero_splus_tam_ti_lao_mau:[0.71,0.7],hero_splus_thach_dien_phat_tu:[0.4,0.18],hero_splus_thach_thai_mau:[0.4,0.13],hero_splus_thanh_de_xuan_than:[0.76,0.03],hero_splus_thiet_hac_dao_nhan:[0.4,0.88,1],hero_splus_thiet_phien_ke_nu:[0.4,0.17],hero_splus_thiet_thi_ma_quan:[0.89,0.05],hero_splus_tho_a:[0.4,0.33],hero_splus_tich_dao:[0.93,0.03],hero_splus_tieu_linh:[0.43,0.2],hero_splus_tieu_phong:[0.78,0.35],hero_splus_tinh_mac:[0.58,0.93],hero_splus_toa_lien_tu_nu:[0.4,0.33],hero_splus_toan_ban_thuong_nhan:[0.4,0.75],hero_splus_trieu_cot_ba_bong:[0.79,0.63],hero_splus_truc_nhan_vo_cot:[0.4,0.57],hero_splus_trung_co_dong_tu:[0.4,0.68],hero_splus_van_phong:[0.4,0.55],hero_splus_van_tuong_son_nhan:[0.4,0.83],hero_splus_xich_nhat_dao_dong:[0.57,0.03],luc_anh:[0.4,0.02],ong_hang_pho:[0.81,0.32],thay_mo:[0.86,0.53]};
  const FALLBACK=[.9,0];
  const EASE_IN=420,EASE_OUT=90;
  const off=typeof location!=='undefined'&&/[?&]idleSway=0\b/.test(String(location.search||''));
@@ -56,36 +59,28 @@ var idleSway=(function createIdleSway(){
   if(v>.002){
    const m=ctx.getTransform(),body=battleCharacterBody(u),tune=TUNE[u.sourceId]||FALLBACK,h=body.height*m.d;
    if(h>4&&!m.b&&!m.c){
-    const p=((now+offset(u))/PERIOD+tune[1])*Math.PI*2,t=[Math.cos(p),Math.sin(p),Math.cos(2*p),Math.sin(2*p),Math.cos(3*p),Math.sin(3*p)];
-    const k=v*tune[0]*h/100,face=u.team==='enemy'?-1:1,foot=body.footY*m.d+m.f;
-    pose=PATH.map((c,i)=>{let x=0,y=0;for(let j=0;j<6;j++){x+=c[j]*t[j];y+=c[j+6]*t[j];}return {y0:foot-NODES[i]*h,y1:foot-NODES[i]*h+y*k,x:x*k*face};});
+    const p=((now+offset(u))/PERIOD+tune[1])*Math.PI*2,foot=body.footY*m.d+m.f;
+    const y=PATH[0]*Math.cos(p)+PATH[1]*Math.sin(p)+PATH[2]*Math.cos(2*p)+PATH[3]*Math.sin(2*p)+PATH[4]*Math.cos(3*p)+PATH[5]*Math.sin(3*p)+LIFT;
+    pose={ankle:foot-ANKLE*h,hip:foot-HIP*h,dy:y*v*tune[0]*h/100,whole:!!FLOATS[u.sourceId]};
    }
   }
   stack.push(cur);cur={u,ctx,pose,v};return true;
  }
  function leave(){cur=stack.pop()||null;}
- // Bend one figure. Everything here is device pixels: `img` is the plain figure as the painter would have drawn it, with its
- // top left corner at ox,oy. The seams between bands sit on whole pixels, so nothing shows there.
- // `q` = how many plate pixels stand for one screen pixel.
+ // Everything here is device pixels: `img` is the plain figure as the painter would have drawn it, with its top left corner
+ // at ox,oy and `q` plate pixels to one screen pixel. The seams sit on whole pixels, so nothing shows there.
  function bands(g,pose,img,ox,oy,w,h,q){
-  const n=pose.length,a=pose[n-2],b=pose[n-1],top=oy,bottom=oy+h,rise=b.y0-top;
-  // above the last node the lean goes on in a straight line (a tall staff stays straight), the height no longer changes
-  const pts=rise>0?pose.concat({y0:top,y1:top+b.y1-b.y0,x:b.x+(b.x-a.x)/(a.y0-b.y0)*rise}):pose;
-  const band=(lo,hi,from,to,xLo,xHi)=>{ // rows hi..lo on screen show the figure's rows to..from
-   const c0=Math.max(top,to),c1=Math.min(bottom,from);if(!(lo>hi)||!(c1>c0))return;
-   const f=(lo-hi)/(from-to),d0=hi+(c0-to)*f,d1=lo-(from-c1)*f,k=(xLo-xHi)/(lo-hi);
-   g.setTransform(1,0,k,1,xHi-k*hi,0);g.drawImage(img,0,(c0-oy)*q,w*q,(c1-c0)*q,ox,d0,w,d1-d0);
+  const band=(from,to,at,end)=>{ // the figure's rows from..to, shown on rows at..end
+   if(to>from&&end>at)g.drawImage(img,0,(from-oy)*q,w*q,(to-from)*q,ox,at,w,end-at);
   };
-  let lo=Math.round(pts[0].y1),from=pts[0].y0+(lo-pts[0].y1),x=0;
-  band(bottom,lo,bottom,from,0,0); // whatever hangs below the soles stays put
-  for(let i=1;i<pts.length&&from>top;i++){
-   const p=pts[i-1],e=pts[i],hi=i===pts.length-1&&rise>0?e.y1:Math.round(e.y1);if(hi>=lo)continue;
-   const t=(p.y1-hi)/(p.y1-e.y1||1),to=p.y0+(e.y0-p.y0)*t,next=p.x+(e.x-p.x)*t;
-   band(lo,hi,from,to,x,next);lo=hi;from=to;x=next;
-  }
+  const top=oy,bottom=oy+h,dy=pose.dy;g.setTransform(1,0,0,1,0,0);
+  if(pose.whole||pose.ankle>=bottom){band(top,bottom,top+dy,bottom+dy);return;}
+  const ground=Math.round(pose.ankle),knee=Math.round(pose.hip+dy),hip=knee-dy;
+  if(hip<=top){band(top,bottom,top,bottom);return;}
+  band(top,hip,top+dy,knee);band(hip,ground,knee,ground);band(ground,bottom,ground,bottom);
  }
  // The plain figure (glow included) is painted once per idle frame, about 11 times a second, at screen size with the
- // painter's own quality; every painted frame then only moves its bands, which costs less than resampling the atlas did.
+ // painter's own quality; every painted frame then only moves its three pieces, which costs less than resampling the atlas did.
  const plates=new WeakMap();
  function plate(ctx,m,u,img,sx,sy,sw,sh,dx,dy,dw,dh){
   const pad=ctx.shadowBlur>0?Math.ceil(ctx.shadowBlur*2):0,xa=dx*m.a+m.e,xb=(dx+dw)*m.a+m.e;
@@ -114,5 +109,5 @@ var idleSway=(function createIdleSway(){
   ctx.setTransform(m);ctx.imageSmoothingQuality=quality;if(blur)ctx.shadowBlur=blur;return true;
  }
  const bending=ctx=>!!(cur&&cur.pose&&cur.ctx===ctx);
- return {enter,leave,paint,bending,elapsed,off:still,weightOf:u=>weights.get(u)?.v??0,PERIOD,TUNE,PATH,NODES};
+ return {enter,leave,paint,bending,elapsed,off:still,weightOf:u=>weights.get(u)?.v??0,PERIOD,TUNE,PATH,FLOATS};
 })();
