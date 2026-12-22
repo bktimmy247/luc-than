@@ -4151,42 +4151,68 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
     }
     return true;});}
 
-  // v3.13: authored status icon art generated for the Hồn Việt combat HUD.
-  // Keep one persistent Image per icon so canvas markers never flash back to procedural dots.
-  const STATUS_ICON_SOURCES = Object.freeze({
- inkMark:"assets/ui/status/ink-mark.svg",soulRend:"assets/ui/status/soul-rend.svg",
- sealPaw:"assets/ui/status/seal-paw.svg",sealSulks:"assets/ui/status/seal-paw.svg",
-    hoaAn: "assets/ui/status/hoa-an.svg",
-    soHo: "assets/ui/status/so-ho.svg",loDiemYeu: "assets/ui/status/so-ho.svg",
-    spiritMark: "assets/ui/status/spirit-mark.svg",
-    stealth: "assets/ui/status/stealth.svg",
-    anhDan: "assets/ui/status/anh-dan.svg",
-    joyMask: "assets/ui/status/joy-mask.svg",
-    rageMask: "assets/ui/status/rage-mask.svg",
-    buffBan: "assets/ui/status/buff-ban.svg",
-    statusGeneric: "assets/ui/status/status-generic.svg",
-    nemVi: "assets/ui/status/nemvi.png",
-    stun: "assets/ui/status/stun.png",
-    defDown: "assets/ui/status/defdown.png", armorBreak: "assets/ui/status/defdown.png", healDown: "assets/ui/status/defdown.png",
-    atkDown: "assets/ui/status/atkdown.png", bleed: "assets/ui/status/atkdown.png", taunt: "assets/ui/status/atkdown.png",
-    slow: "assets/ui/status/slow.png", speedDown: "assets/ui/status/slow.png", accuracyDown: "assets/ui/status/slow.png",
-    fear: "assets/ui/status/energylock.png", energyLock: "assets/ui/status/energylock.png", silence: "assets/ui/status/energylock.png",
-    root: "assets/ui/status/root.png", marked: "assets/ui/status/root.png", anTran: "assets/ui/status/root.png",
-    poison: "assets/ui/status/poison.png",
-    guard: "assets/ui/status/guard.png", defUp: "assets/ui/status/guard.png",
-    atkUp: "assets/ui/status/atkup.png",
-    haste: "assets/ui/status/haste.png", speedUp: "assets/ui/status/haste.png", evasionUp: "assets/ui/status/haste.png",
-    regen: "assets/ui/status/regen.png",
-    rageUp: "assets/ui/status/energyup.png", burn: "assets/ui/status/energyup.png"
-  });
-  const STATUS_ICON_IMAGES = Object.fromEntries(Object.entries(STATUS_ICON_SOURCES).map(([type, src]) => {
-    const image = new Image(); image.decoding = "async"; image.src = src; return [type, image];
-  }));
+  // v3.13: status icons above the fighters. One painted atlas, one persistent Image.
+  /* HV_STATUS_ICONS_V2 begin: generated from src/render/combat-status-presentation.mjs by scripts/ui/sync-status-icons.mjs */
+  const STATUS_ICON_ATLAS = Object.freeze({"src":"assets/ui/status/status-icons-b7c8cec6.webp","cell":96,"cols":9,"families":{"buff":["atkUp","defUp","magicArmorUp","speedUp","critUp","critDamage","evasionUp","resistUp","rageUp","lifesteal","mitigation","regen","guard","shieldLayer","waterShield","bubble","controlImmune","stealth","counter","taunt"],"debuff":["atkDown","defDown","magicArmorDown","speedDown","accuracyDown","critDown","resistDown","damageDown","healDown","rageSlow","antiHeal","shieldBan","buffBan","rageBan","cooldownDelay","burn","brimstone","poison","viperPoison","parasite","bleed"],"control":["stun","sleep","fear","confusion","silence","root","disarm","taunted","timeFreeze","paralysis"],"mark":["nemVi","anhDan","anTran","spiritMark","hoaAn","hoAn","soHo","loDiemYeu","maNhan","inkMark","soulRend","sealPaw","sealSulks","windSeal","marked","joyMask","rageMask","statusGeneric"]}});
+  const STATUS_ICON_IMAGE = new Image(); STATUS_ICON_IMAGE.decoding = "async"; STATUS_ICON_IMAGE.src = STATUS_ICON_ATLAS.src;
   function combatStatusIconType(type){
- const aliases={attackUp:'atkUp',attackDown:'atkDown',armorUp:'defUp',armorDown:'defDown',magicArmorDown:'defDown',shield:'guard',waterShield:'guard',worldSubstitute:'guard',mitigation:'guard',deathWard:'guard',immortal:'guard',controlImmune:'guard',speedDown:'slow',moveSlow:'slow',blind:'accuracyDown',taunted:'taunt',hardSilence:'silence',sleep:'stun',fear:'stun',paralysis:'stun',timeFreeze:'stun',entangle:'root',rageSlow:'energyLock',antiHeal:'healDown',resinBleed:'bleed',bloodDebt:'bleed',resinPoison:'poison',viperPoison:'poison',parasite:'poison',brimstone:'burn',thornsDot:'bleed'};
+ const aliases={
+  // same effect, two engine generations
+  attackUp:'atkUp',attackDown:'atkDown',armorUp:'defUp',armorDown:'defDown',armorBreak:'defDown',haste:'speedUp',slow:'speedDown',moveSlow:'speedDown',actionSlow:'speedDown',coldSteel:'speedDown',
+  blind:'accuracyDown',energyLock:'rageSlow',rageRate:'rageUp',damageToRage:'rageUp',magicResist:'magicArmorUp',freeze:'timeFreeze',stasis:'timeFreeze',entangle:'root',hardSilence:'silence',
+  // protections and counters
+  shield:'shieldLayer',worldSubstitute:'guard',deathWard:'guard',immortal:'guard',damageImmune:'guard',cocoon:'guard',interception:'guard',hardControlImmune:'controlImmune',antiCrit:'resistUp',
+  counterCap2:'counter',ccReflect:'counter',reflectAll:'counter',reflectSkills:'counter',reflectPhysical:'counter',
+  // damage over time
+  bloodDebt:'bleed',resinBleed:'bleed',thornsDot:'bleed',wound:'bleed',resinPoison:'poison',ink:'inkMark',
+  // bans
+  suppression:'damageDown',noExtraTurn:'cooldownDelay',stealthBan:'marked',
+  // passives kept in the label list
+  focus:'critUp',berserk:'atkUp',cadence:'speedUp',resentment:'rageUp',gears:'mitigation',clone:'evasionUp',passive:'statusGeneric'};
  return aliases[type]||type;
 }
-  function statusIconImage(type){ const image=STATUS_ICON_IMAGES[type]; return image && image.complete && image.naturalWidth>0 ? image : null; }
+  function combatStatusLane(entries,atlas,limit=4){
+ const rank={control:3,mark:2},family={};
+ for(const name of Object.keys(atlas.families))for(const id of atlas.families[name])family[id]=name;
+ const unique=[];
+ for(const status of entries){
+  if(!status||!status.type)continue;
+  let icon=combatStatusIconType(status.type);if(!family[icon])icon='statusGeneric';
+  const stacks=Math.max(1,Number(status.stacks)||1),counted=stacks>1||Number(status.maxStacks)>1||['nemVi','anTran','anhDan'].includes(status.type);
+  const same=unique.find(entry=>entry.icon===icon);
+  if(same){same.stacks=Math.max(same.stacks,stacks);same.counted=same.counted||counted;}
+  else unique.push({type:status.type,icon,family:family[icon],stacks,counted,order:unique.length});
+ }
+ if(unique.length<=limit)return {shown:unique,hidden:0};
+ const shown=unique.slice().sort((a,b)=>(rank[b.family]||0)-(rank[a.family]||0)||a.order-b.order).slice(0,limit).sort((a,b)=>a.order-b.order);
+ return {shown,hidden:unique.length-shown.length};
+}
+  function drawCombatStatusLane(context,image,atlas,lane,{x,y,size,gap}){
+ const ids=[];for(const name of Object.keys(atlas.families))ids.push(...atlas.families[name]);
+ const ready=Boolean(image&&image.complete&&image.naturalWidth>0),left=x-(lane.shown.length-1)*gap/2;
+ const badge=(text,cx,cy,r,color)=>{
+  context.font=`900 ${Math.round(r*1.62)}px system-ui,sans-serif`;context.textAlign='center';context.textBaseline='middle';
+  const w=Math.max(r*2,context.measureText(text).width+r*.9);
+  context.fillStyle='rgba(8,6,12,.94)';context.strokeStyle=color;context.lineWidth=1.2;
+  context.beginPath();context.roundRect(cx-w/2,cy-r,w,r*2,r);context.fill();context.stroke();
+  context.fillStyle='#fff';context.fillText(text,cx,cy+r*.08);
+ };
+ context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
+ lane.shown.forEach((entry,index)=>{
+  const sx=left+index*gap;
+  if(ready){
+   const cell=ids.indexOf(entry.icon);
+   context.drawImage(image,(cell%atlas.cols)*atlas.cell,Math.floor(cell/atlas.cols)*atlas.cell,atlas.cell,atlas.cell,sx-size/2,y-size/2,size,size);
+  }else{
+   context.fillStyle=entry.family==='buff'?'#4ed6ad':'#ec775d';context.strokeStyle='#fff1ce';context.lineWidth=1.3;
+   context.beginPath();context.moveTo(sx,y-size*.36);context.lineTo(sx+size*.28,y);context.lineTo(sx,y+size*.36);context.lineTo(sx-size*.28,y);context.closePath();context.fill();context.stroke();
+  }
+  if(entry.counted)badge(String(entry.stacks),sx+size*.33,y+size*.31,size*.27,{buff:'#5fe0ae',debuff:'#ff7d68',control:'#c58bff',mark:'#ffc95c'}[entry.family]);
+ });
+ if(lane.hidden>0)badge('+'+lane.hidden,left+(lane.shown.length-1)*gap+size*.40,y-size*.36,size*.25,'#d8d2c4');
+ context.restore();
+}
+  /* HV_STATUS_ICONS_V2 end */
   function restartOngPhoAttackImage() {
     // Sprite sheets have no playback cursor to restart. State time selects the frame.
     // Keeping this as a no-op preserves the action call-site without invalidating the loaded asset.
@@ -19315,6 +19341,15 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     return { dx, sx, sy };
   }
 
+  // World y of the score ribbon's lower edge, measured at most twice a second (layout reads are not free).
+  const ribbonEdge={at:-1e9,y:-Infinity};
+  function battleRibbonBottom(now){
+    if(now-ribbonEdge.at<500)return ribbonEdge.y;
+    ribbonEdge.at=now;
+    const ribbon=document.querySelector('.battle-ribbon')?.getBoundingClientRect(),area=dom.viewport?.getBoundingClientRect();
+    ribbonEdge.y=ribbon&&area&&ribbon.height>0&&view.scale>0?(ribbon.bottom-area.top-view.offsetY)/view.scale:-Infinity;
+    return ribbonEdge.y;
+  }
   function drawUnitHud(context, unit, time, visibilityAlpha = 1) {
     if (typeof authoredHudGate === 'function' && !authoredHudGate(unit, time)) return;
     if (visibilityAlpha <= 0) return;
@@ -19331,59 +19366,15 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     context.fillStyle="rgba(255,255,255,.08)";context.fillRect(unit.x-width/2+3,y+3,width-6,4);drawHpBarFeel(context,unit,unit.x-width/2+3,y+3,width-6,4,hp,hpNow);
     context.fillStyle="rgba(255,255,255,.07)";context.fillRect(unit.x-width/2+3,y+8,width-6,2);context.fillStyle="#f6c64e";context.fillRect(unit.x-width/2+3,y+8,(width-6)*rage,2);
     context.restore();
-    const tasteStacks=nemViStacks(unit);
-    // v3.14.1: every visible combat status lives on ONE horizontal lane above the unit.
-    // Nêm Vị keeps its authored identity and stack pips, but no longer occupies a second row.
-    const visibleStatuses=splusCombat()?splusCombat().hud(unit).slice(0,4):[];
-    if(tasteStacks>0 && unit.team===TEAM_ENEMY) visibleStatuses.push({type:"nemVi",stacks:tasteStacks,turns:Number(nemViStatus(unit)?.turns)||3});
-    for(const status of [...(unit.statuses||[])].sort((a,b)=>(b.displayPriority||0)-(a.displayPriority||0))){
-      if(status.type==="nemVi") continue;
-      if(visibleStatuses.length>=4) break;
-      if(visibleStatuses.some(shown=>shown.type===status.type)) continue;
-      visibleStatuses.push(status);
-    }
-    const iconSize=compact?16:23, signatureSize=compact?18:26, gap=compact?18:28;
-    const statusY=y-(compact?17:28);
-    const baseX=unit.x-((visibleStatuses.length-1)*gap)/2;
-    for(let i=0;i<visibleStatuses.length;i++){
-      const status=visibleStatuses[i], sx=baseX+i*gap, sy=statusY, icon=statusIconImage(combatStatusIconType(status.type))||statusIconImage("statusGeneric");
-      const isNemVi=status.type==="nemVi";
-      const size=isNemVi?signatureSize:iconSize;
-      const beneficial=status.polarity==='buff'||['regen','guard','haste','speedUp','evasionUp','atkUp','defUp','rageUp'].includes(status.type);
-      context.save();
-      if(icon){
-        context.shadowColor=isNemVi?(tasteStacks>=3?'#ffc84a':'rgba(255,202,90,.72)'):(beneficial?'rgba(77,220,176,.78)':'rgba(255,105,78,.72)');
-        context.shadowBlur=isNemVi?(tasteStacks>=3?(compact?8:9):(compact?5:6)):(compact?4.2:4.8);
-        context.drawImage(icon,sx-size/2,sy-size/2,size,size);
-      }else{
-        context.fillStyle=isNemVi?'#f3bd52':(beneficial?'#4ed6ad':'#ec775d');
-        context.beginPath();context.moveTo(sx,sy-size*.42);context.lineTo(sx+size*.34,sy);context.lineTo(sx,sy+size*.42);context.lineTo(sx-size*.34,sy);context.closePath();context.fill();
-        context.strokeStyle='#fff1ce';context.lineWidth=1.3;context.stroke();
-      }
-      if(status.type==='hoaAn'){
-        context.shadowBlur=0;context.font='bold 11px sans-serif';context.textAlign='center';context.textBaseline='middle';
-        context.fillStyle='#21112f';context.beginPath();context.arc(sx+size*.34,sy+size*.30,7,0,Math.PI*2);context.fill();
-        context.fillStyle='#ffe0fa';context.fillText(String(status.stacks||1),sx+size*.34,sy+size*.30);
-      }
-      if(status.type==='soHo'||status.type==='loDiemYeu'){
-        context.shadowBlur=0;context.font='bold 11px sans-serif';context.textAlign='center';context.textBaseline='middle';
-        context.fillStyle=status.type==='loDiemYeu'?'#5c1420':'#2a1512';context.beginPath();context.arc(sx+size*.34,sy+size*.30,7,0,Math.PI*2);context.fill();
-        context.fillStyle=status.type==='loDiemYeu'?'#ffd2d8':'#ffe3c4';context.fillText(String(status.stacks||1),sx+size*.34,sy+size*.30);
-      }
-      if(status.type==='inkMark'){context.fillStyle='#fff';context.font='bold 11px sans-serif';context.textAlign='center';context.fillText(String(status.stacks||1),sx+size*.3,sy+size*.4);}
-      if(status.type==='sealPaw'||status.type==='sealSulks'){context.fillStyle='#fff';context.font='bold 11px sans-serif';context.textAlign='center';context.fillText(String(status.stacks||1),sx+size*.3,sy+size*.4);}
-      if(isNemVi){
-        context.shadowBlur=0;
-        const pipGap=compact?5.1:5.5, pipY=sy+size*.30;
-        for(let pip=0;pip<tasteStacks;pip++){
-          const px=sx+(pip-(tasteStacks-1)/2)*pipGap;
-          context.fillStyle=tasteStacks>=3?'#fff1a4':'#ffd66c';
-          context.strokeStyle='rgba(28,12,4,.96)'; context.lineWidth=.8;
-          context.beginPath(); context.arc(px,pipY,compact?1.9:2.1,0,Math.PI*2); context.fill(); context.stroke();
-        }
-      }
-      context.restore();
-    }
+    // Every active effect lives on ONE lane above the unit: one icon per picture, four at most, "+n" for the rest.
+    const laneEntries=splusCombat()?splusCombat().hud(unit).slice():[],tasteStacks=nemViStacks(unit);
+    if(tasteStacks>0)laneEntries.push({...nemViStatus(unit),type:"nemVi",stacks:tasteStacks});
+    for(const status of [...(unit.statuses||[])].sort((a,b)=>(b.displayPriority||0)-(a.displayPriority||0)))if(status.type!=="nemVi"&&!(status.splus&&splusCombat()))laneEntries.push(status);
+    const lane=combatStatusLane(laneEntries,STATUS_ICON_ATLAS);
+    const size=compact?20:30, gap=compact?20.5:31;
+    // the score ribbon floats over the back row on short screens (iPhone ngang): there the lane hangs under the HP bar instead
+    const above=y-(compact?17:29), laneY=above-size/2<battleRibbonBottom(hpNow)?y+barH+size/2+3:above;
+    if(lane.shown.length)drawCombatStatusLane(context,STATUS_ICON_IMAGE,STATUS_ICON_ATLAS,lane,{x:unit.x,y:laneY,size,gap});
     context.restore();
   }
 
@@ -20255,7 +20246,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
       setUnitState(unit,"idle",900); unit.x=ox; unit.y=oy;
       state.locked=false; updateActorHud(null); return true;
     },
-    getStatusIconLoadState: () => Object.fromEntries(Object.entries(STATUS_ICON_IMAGES).map(([key,image]) => [key, Boolean(image.complete && image.naturalWidth > 1)])),
+    getStatusIconLoadState: () => ({ atlas: Boolean(STATUS_ICON_IMAGE.complete && STATUS_ICON_IMAGE.naturalWidth > 1) }),
     qaStatusIcons: STATUS_ICON_QA ? () => applyStatusIconQaFixtures() : undefined,
     qaFreezeThayMoHit: () => {
       const actor=getUnit("van-chi"); if(!actor||state.mode!=="battle")return false;
