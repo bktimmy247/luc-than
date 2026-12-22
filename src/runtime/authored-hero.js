@@ -280,6 +280,10 @@ function authoredJumpOffset(def,m,elapsed,target){
 // the blow is fast and a thrown shot has left the hand by release. pull = while the pose is held the body slides back from
 // the foe (share of its height). Source ms on the action clock, so release, hits, sound and the total length stay as they are.
 // Kept here like AUTHORED_BASIC_IMPACT_START: hero.json stays exactly as authored.
+// A third value names another clip of the same hero (owner 22/12/2026 "auto pilot làm các tướng còn lại"): these heroes have no
+// cocked drawing in the basic clip, but their ultimate draws one (Lăng Nguyệt: her run, bow lowered, since she stands with it drawn).
+// scale evens out a borrowed drawing whose body is painted smaller or larger than the basic's. Lăng Nguyệt's basic also stops at drawing 7:
+// from 8 on her body slides out of the cell, so she vanished for almost a second after the shot.
 var AUTHORED_BASIC_WINDUP={
  'tieu-linh':{frames:[[0,0],[190,1],[381,2],[571,3],[746,4],[905,5],[1024,6],[1425,7],[1600,8],[1819,9],[2038,10],[2258,11],[2477,12],[2697,13],[2916,14],[3136,15],[3355,16],[3574,17]],pull:{from:1024,to:1400,back:0.035}},
  'qua-nhan-khong-mat':{frames:[[0,0],[144,1],[288,2],[432,3],[576,4],[720,5],[864,6],[1008,7],[1152,8],[1312,9],[1472,10],[1648,11],[1824,12],[2048,13],[2272,14],[2750,15],[2998,16],[3245,17],[3642,0],[3779,1],[3917,2]],pull:{from:2272,to:2724,back:0.035}},
@@ -288,8 +292,25 @@ var AUTHORED_BASIC_WINDUP={
  'mong-diep-lang':{frames:[[0,0],[192,1],[384,2],[576,3],[768,4],[928,5],[1088,6],[1248,7],[1408,8],[1568,9],[1728,10],[1920,11],[2564,12],[2718,13],[3013,14],[3287,15],[3547,16],[3808,17]],pull:{from:1920,to:2546,back:0.035}},
  'ho-lo-thon-thien-dong':{frames:[[0,0],[160,1],[320,2],[480,3],[640,4],[800,5],[960,6],[1120,7],[1280,8],[1456,9],[1664,10],[2251,11],[2478,12],[2738,13],[2999,14],[3259,15],[3520,16],[3781,17]],pull:{from:1664,to:2234,back:0.035}},
  'nghiep-hoa-tu-la':{frames:[[0,0],[208,1],[416,2],[624,3],[832,4],[1040,5],[1248,6],[1412,7],[1584,8],[2038,9],[2168,10],[2408,11],[2655,12],[2902,13],[3135,14],[3360,15],[3585,16],[3808,17]],pull:{from:1584,to:2024,back:0.035}},
+ 'nguyet-diep':{frames:[[0,0,'ultimate'],[110,1,'ultimate'],[240,2,'ultimate'],[1010,3],[1090,4],[1222,5],[1333,6],[1556,7],[1778,8],[2000,9],[2222,10],[2444,11],[2667,12],[2889,13],[3111,14],[3333,15],[3556,16],[3778,17]],pull:{from:240,to:1000,back:0.035}},
+ 'kinh-ho-yeu':{frames:[[0,3,'ultimate'],[90,4,'ultimate'],[180,5,'ultimate'],[280,6,'ultimate'],[790,13,'ultimate'],[880,4],[960,5],[1050,6],[1178,7],[1346,8],[1515,9],[1683,10],[1851,11],[2020,12],[2188,13],[2356,14],[2524,15],[2693,16],[2861,17]],pull:{from:280,to:780,back:0.035},scale:1.16},
+ 'lang-nguyet':{frames:[[0,9,'run'],[110,10,'run'],[230,11,'run'],[660,2],[1200,5],[1333,6],[1556,7],[1700,4]],pull:{from:660,to:1190,back:0.05},scale:0.88},
+ 'toan-ban-thuong-nhan':{frames:[[0,2,'ultimate'],[100,3,'ultimate'],[200,4,'ultimate'],[850,5],[950,6],[1030,7],[1346,8],[1515,9],[1683,10],[1851,11],[2020,12],[2188,13],[2356,14],[2524,15],[2693,16],[2861,17]],pull:{from:200,to:840,back:0.035}},
+ 'khaos':{frames:[[0,2,'ultimate'],[250,3,'ultimate'],[480,4,'ultimate'],[700,7,'ultimate'],[880,8,'ultimate'],[1740,9,'ultimate'],[1840,15,'ultimate'],[1920,16,'ultimate'],[1990,17,'ultimate'],[2060,9],[2222,10],[2444,11],[2667,12],[2889,13],[3111,14],[3333,15],[3556,16],[3778,17]],pull:{from:880,to:1730,back:0.035},scale:1.055},
  'dinh-ba-hai-tac-cam':{frames:[[0,0],[256,1],[512,2],[768,3],[963,4],[1101,5],[1239,6],[1678,7],[1890,8],[2096,9],[2302,10],[2507,11],[2713,12],[2919,13],[3136,14],[3360,15],[3584,16],[3808,17]],pull:{from:1239,to:1664,back:0.035}}
 };
+// The clip the body is drawn from: the action's own, except while a wind-up step borrows a drawing (third value above).
+function authoredBodyClip(def,m,elapsed){
+ const w=m.kind==='basic'&&!m.fall&&!m.volley&&!m.follow&&typeof AUTHORED_BASIC_WINDUP!=='undefined'?AUTHORED_BASIC_WINDUP[def.slug]?.frames:null;
+ if(!w)return m.kind;
+ let k=w[0][2];for(const s of w){if(elapsed<s[0])break;k=s[2];}
+ return k&&def.clips[k]?k:m.kind;
+}
+function authoredWindupScale(def,m,elapsed){return authoredBodyClip(def,m,elapsed)===m.kind?1:Number(AUTHORED_BASIC_WINDUP[def.slug]?.scale)||1;}
+function authoredWindupClips(def,kind){
+ const w=kind==='basic'&&typeof AUTHORED_BASIC_WINDUP!=='undefined'?AUTHORED_BASIC_WINDUP[def.slug]?.frames:null;
+ return w?[...new Set(w.map(s=>s[2]).filter(Boolean))]:[];
+}
 function authoredBodyFrame(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  // Opt-in fall reaction (battle.reactions.fallOnHit): only the first half of the fall-die clip is used, spread
@@ -311,7 +332,7 @@ function authoredBodyFrame(def,m,elapsed){
  const bf=m.kind==='basic'&&typeof AUTHORED_BASIC_WINDUP!=='undefined'?AUTHORED_BASIC_WINDUP[def.slug]?.frames:null;
  if(Array.isArray(bf)&&bf.length){
   let f=bf[0][1];for(const [at,n] of bf){if(elapsed<at)break;f=n;}
-  return Math.max(0,Math.min(c.frames-1,Number(f)||0));
+  return Math.max(0,Math.min((def.clips[authoredBodyClip(def,m,elapsed)]||c).frames-1,Number(f)||0));
  }
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
@@ -696,10 +717,10 @@ function drawAuthoredHero(ctx,u,time){
  const def=authoredDef(u);
  let m=authoredMotions.get(u.id),elapsed=m?(m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed):0;
  if(m&&authoredMotionExpired(m,elapsed)){authoredMotions.delete(u.id);m=null;}
- const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
+ const idle=def.clips.idle,scale=authoredScale(u)*(m?authoredWindupScale(def,m,elapsed):1),mirror=u.team===TEAM_ENEMY;
  if(u.hp<=0&&m?.kind!=='fall-die')return;
  if(m?.acting&&drawAuthoredActingBody(ctx,u,def,m,elapsed,time))return;
- const kind=m?m.kind:'idle';
+ const kind=m?authoredBodyClip(def,m,elapsed):'idle';
  // Idle frames run on the roster's shared idle rhythm (idle-sway.js); actions keep their own clock.
  const idleTime=typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,time,idle.durationMs):time;
  const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames;
@@ -707,7 +728,7 @@ function drawAuthoredHero(ctx,u,time){
  // volley (Thổ A ultimate): own hover window and its own crop of the spear already drawn flying in the ATK frames.
  const hoverY=m?.volley?authoredVolleyHover(u,m.volley,elapsed,m.duration):hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
  const clipRight=m?.volley?authoredVolleyClipRight(m.volley,frame):hover&&frame===hover.afterReleaseFrame?hover.afterReleaseClipRight:undefined;
- const jumpY=m&&def.battle.actions?.[kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
+ const jumpY=m&&def.battle.actions?.[m.kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
  // Knocked-down jerk: while the collapse is being cut short the body is drawn a little higher (10-15% of its
  // height) on top of the frame roll-back, so the stutter reads as "giật lên chút rồi ngã tiếp".
  const jerkY=m&&m.fall?authoredFallJerk(m,elapsed)*authoredBodyHeight(u)*0.10:0;
@@ -3624,7 +3645,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
-  if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  if(!await awaitAuthoredClips(def,[spec.clip,...authoredWindupClips(def,action),...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
