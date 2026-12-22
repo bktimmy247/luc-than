@@ -26,7 +26,16 @@ test('L103: hall chức năng nền kem, jpg chỉ dải trên; không đụng l
   assert.match(files.jobs, /jobs-lacquer-frame\.png/);
   assert.doesNotMatch(files.jobs, /#hvJobsRoot\{[^}]*background:#f3e4c4;/);
   // Owner 2026-11-01: Hom thu dung khung go son mai (concept 2) thay cho nen kem.
-  assert.match(files.mail, /mail-lacquer-frame\.png/);
+  // Thư Niêm Sáp keeps the lacquer-wood look with a flowing live reader,
+  // not the old full-screen plate with fixed hitboxes.
+  assert.match(files.mail, /#hvMailRoot \.hv-mail-frame\{[^}]*wood\.webp/);
+  assert.match(files.mail, /#hvMailRoot \.mx-read\{[^}]*parchment\.webp/);
+  assert.match(files.mail, /#hvMailRoot #mailBody\{[^}]*position:static;[^}]*display:grid/);
+  assert.match(files.mail, /#hvMailRoot \.mx-list\{[^}]*max-height:clamp\([^;]+;overflow:auto/);
+  assert.doesNotMatch(files.mail, /mail-lacquer-frame\.png/);
+  const mailSelectors = files.mail.match(/^[^ \t\n/][^{\n]*\{/gm) ?? [];
+  assert.ok(mailSelectors.length > 10 && mailSelectors.every(selector => selector.startsWith('#hvMailRoot')),
+    'Mail styles must stay scoped to the mail overlay, not login or hub');
   const chat = read('src/ui/chat-hall.css');
   const bag = read('src/ui/bag-hall.css');
   assert.match(chat, /#hvChatRoot \.hv-chat-panel\{[^}]*background:#f3e4c4;/);
