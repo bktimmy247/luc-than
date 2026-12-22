@@ -192,7 +192,7 @@ async function runViewport(browser, out, name, width, height, dpr) {
           const recipientIds = action==='ultimate' ? livingPlayers.map(u=>u.id) : [...new Set([spec.id, protectedAlly.id])];
           row.recipients = recipientIds.map(id=>{
             const b = unitIn(captured.before,id), a = unitIn(captured.after,id);
-            const expectedShield = Math.max(Number(b?.shield||0), Math.round(Number(b?.maxHp||0)*(action==='ultimate'?0.28:0.20)));
+            const expectedShield = Math.max(Number(b?.shield||0), Math.round(Number(b?.maxHp||0)*(action==='ultimate'?0.06:0.20)));
             const guard = (a?.statuses||[]).some(s=>s.type==='guard'&&s.sourceHeroId==='dinh_loi');
             return { id, shieldBefore:b?.shield??null, shieldAfter:a?.shield??null, expectedShield, guard };
           });

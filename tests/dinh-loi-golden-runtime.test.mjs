@@ -57,7 +57,7 @@ test('Đình Lôi gameplay grants targeted shield, team shield, counter and enem
   assert.match(battle,/if \(isDinhLoi\(actor\) && action === "skill"\) return;/);
   assert.match(battle,/friend\.maxHp\*\.20/);
   assert.match(battle,/isDinhLoi\(actor\)&&action==="ultimate"/);
-  assert.match(battle,/friend\.maxHp\*\.28/);
+  assert.match(battle,/friend\.maxHp\*\.06/);
   assert.match(battle,/friend\.counterReady=true/);
   assert.match(battle,/foes\.forEach\(foe=>\{total\+=applyDamage/);
 });

@@ -24,7 +24,8 @@ test('regression: opening destination is read-only and respects targeting restri
  assert.equal(e.tichDaoOpeningTarget('shadow','basic')?.id,'e5');
  assert.equal(JSON.stringify(e.units),before,'preview must not spend rage or deal damage');
  e.addStatus('e1','shadow',{type:'taunted',turns:2});
- assert.equal(e.tichDaoOpeningTarget('shadow','ultimate')?.id,'e1');
+ assert.equal(e.tichDaoOpeningTarget('shadow','basic')?.id,'e1','a taunt pulls the single-target basic');
+ assert.equal(e.tichDaoOpeningTarget('shadow','ultimate')?.id,'e5','the multi-target ultimate keeps its own targets (22/12/2026)');
 });
 
 test('Hồ Nương registry: locked kit — Basic Ảnh Bộ + Ultimate Tam Ảnh Đoạt Mệnh + passive Hoa Ấn',()=>{
@@ -86,12 +87,12 @@ test('Tam Ảnh Đoạt Mệnh: 3 nhịp chém 3 mục tiêu hàng sau KHÁC nha
   const step=e.resolveTichDaoImpact('shadow',r.castId,strike);
   assert.equal(step.ok,true,'nhịp '+(strike+1)+' resolves once');
  }
- // Nhịp 1 → e5 (xa nhất, 3 dấu): 100 × 1.22 × (1+0.35×3) = 250; dấu bị xoá.
- assert.equal(e.unit('e5').hp,6000-Math.round(100*1.22*(1+.35*3)));
+ // Nhịp 1 → e5 (xa nhất, 3 dấu): 100 × 2,4 × 1.22 × (1+0.35×3) = 600; dấu bị xoá.
+ assert.equal(e.unit('e5').hp,6000-Math.round(100*2.4*1.22*(1+.35*3)));
  assert.equal(marks(e,'e5'),0,'dấu bị ultimate tiêu thụ');
  // Nhịp 2 → e4, nhịp 3 → e3 (3 mục tiêu hàng sau khác nhau, không đánh ô trống).
- assert.equal(e.unit('e4').hp,9000-Math.round(100*1.22));
- assert.equal(e.unit('e3').hp,9000-Math.round(100*1.22));
+ assert.equal(e.unit('e4').hp,9000-Math.round(100*2.4*1.22));
+ assert.equal(e.unit('e3').hp,9000-Math.round(100*2.4*1.22));
  // Hàng trước không dính đòn khi hàng sau còn sống.
  for(const other of ['e0','e1','e2'])assert.equal(e.unit(other).hp,9000);
  // Hàng sau chỉ còn 2 tướng: nhịp 3 đánh tướng còn sống (không bỏ nhịp).
@@ -197,7 +198,7 @@ test('Mưa kiếm: mỗi Hồ Nương có lần kết liễu đầu riêng',()=>
 });
 
 test('Mưa kiếm: đúng 1/3 máu ĐƯỢC chọn (ngưỡng là ≤1/3, không phải <1/3)',()=>{
- const e=setup(.5,units(['e5',3455]));   // 3455 − 122 (nhịp 1) ≈ 3333.33 = đúng 1/3
+ const e=setup(.5,units(['e5',3626]));   // 3626 − 293 (nhịp 1) ≈ 3333.33 = đúng 1/3
  const r=e.act('shadow','ultimate','e0',{deferTichDao:true});
  for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r.castId,strike);
  assert.ok(Math.abs(e.unit('e5').hp-10000/3)<1,'đúng 1/3 sau nhịp chém');

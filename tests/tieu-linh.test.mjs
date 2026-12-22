@@ -20,11 +20,17 @@ test("Tiểu Linh basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:tieu_linh','2:b','basic').length,0);
 });
 
-test("Tiểu Linh ultimate: 1 hit(s), every enemy",()=>{
-  const e=make([H('tieu_linh',1,0),H('a',2,0),H('b',2,1)]);
+// 22/12/2026: a leftover copy used to replace her real kit, so she dealt a plain 210% hit and never healed.
+test("Tiểu Linh ultimate: heals the team, detonates poison and confuses every enemy",()=>{
+  const e=make([H('tieu_linh',1,0),H('ally',1,1,{hp:4e5}),H('a',2,0),H('b',2,1)]);
+  e.act('1:tieu_linh','basic','2:a');
+  const from=e.events.length,hp=e.unit('1:ally').hp;e.unit('1:tieu_linh').energy=100;
   e.act('1:tieu_linh','ultimate','2:a');
-  assert.equal(hits(e,'1:tieu_linh','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:tieu_linh','2:b','ultimate').length,1);
+  const ult=e.events.slice(from);
+  assert.ok(e.unit('1:ally').hp-hp>=6e4,'heals 6% of her max HP');
+  assert.ok(e.hasStatus('1:ally','attackUp'));
+  assert.ok(ult.some(x=>x.type==='damage'&&x.targetId==='2:a'&&x.amount>0),'the poisoned enemy is detonated');
+  for(const id of ['2:a','2:b'])assert.ok(e.hasStatus(id,'confusion'),id);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

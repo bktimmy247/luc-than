@@ -15060,7 +15060,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       gainEnergy(actor,15);
       const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;
       const recipients=[actor,protectedAlly].filter((unit,index,list)=>unit&&list.indexOf(unit)===index);
-      recipients.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.20)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`HỒI VĂN +${shield}`,"#e7bd68",true);});
+      recipients.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.20)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:1,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`HỒI VĂN +${shield}`,"#e7bd68",true);});
       actor.counterReady=true;actor._dinhLoiCounterSource=protectedAlly.id;
       addLog(`◉ ${actor.name} dựng Hồi Văn Hộ Trận cho ${protectedAlly.name} và bản thân; mở thế Phản Vệ.`);return;
     }
@@ -15108,10 +15108,10 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       let total=0;foes.forEach(foe=>{if(foe.hp<=0)return;total+=applyDamage(actor,foe,multiplier*.72,{color:"#75684f",forceHit:true});if(foe.hp>0){addStatus(foe,{type:"speedDown",turns:2,power:.20,sourceId:actor.id,sourceHeroId:LUC_ANH_ID});addFloater(foe,"HÌNH NHÂN · TỐC ▼","#b8a56d",true);}});addLog(`◈ ${actor.name} Kéo Đèn Lục Ảnh: sáu hình nhân nhập vị, gây ${total} sát thương và giảm Tốc 2 lượt.`);return;
     }
     if(isLucAnh(actor)&&action==="ultimate"){
-      let total=0;let markedTargets=0;foes.forEach(foe=>{if(foe.hp<=0)return;const marks=isVersionedLucAnh(actor)?lucAnhMarkStacks(foe):0;const markBonus=1+marks*.08;const dealt=applyDamage(actor,foe,multiplier*.44*markBonus,{color:"#536044",forceHit:true});total+=dealt;if(isVersionedLucAnh(actor)&&marks>0){markedTargets+=1;consumeLucAnhMark(foe);addFloater(foe,"ẢNH TAN · "+marks,"#c9b27b",false);}if(foe.hp>0){const dot=Math.max(1,Math.round(foe.maxHp*.06));addStatus(foe,{type:"poison",turns:3,power:dot,sourceId:actor.id,sourceHeroId:LUC_ANH_ID,percentMaxHp:.06});addFloater(foe,"ĐỘC VÂN · 6% HP","#98a86d",false);}});addLog(`☠ ${actor.name} khai Độc Vân Phủ Thế: độc khí phủ toàn đội, gây ${total} sát thương và Độc 3 lượt (6% HP tối đa/lượt)${markedTargets?`; giải ${markedTargets} dấu Ảnh Dẫn`:""}.`);return;
+      let total=0;let markedTargets=0;foes.forEach(foe=>{if(foe.hp<=0)return;const marks=isVersionedLucAnh(actor)?lucAnhMarkStacks(foe):0;const markBonus=1+marks*.08;const dealt=applyDamage(actor,foe,multiplier*.8*markBonus,{color:"#536044",forceHit:true});total+=dealt;if(isVersionedLucAnh(actor)&&marks>0){markedTargets+=1;consumeLucAnhMark(foe);addFloater(foe,"ẢNH TAN · "+marks,"#c9b27b",false);}if(foe.hp>0){const dot=Math.max(1,Math.round(foe.maxHp*.06));addStatus(foe,{type:"poison",turns:3,power:dot,sourceId:actor.id,sourceHeroId:LUC_ANH_ID,percentMaxHp:.06});addFloater(foe,"ĐỘC VÂN · 6% HP","#98a86d",false);}});addLog(`☠ ${actor.name} khai Độc Vân Phủ Thế: độc khí phủ toàn đội, gây ${total} sát thương và Độc 3 lượt (6% HP tối đa/lượt)${markedTargets?`; giải ${markedTargets} dấu Ảnh Dẫn`:""}.`);return;
     }
     if(isDinhLoi(actor)&&action==="ultimate"){
-      let total=0;friends.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.28)),{combat:typeof splusCombat==='function'?splusCombat():null});friend.counterReady=true;addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`ĐÔNG SƠN +${shield}`,"#f0c66f",true);});
+      let total=0;friends.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.06)),{combat:typeof splusCombat==='function'?splusCombat():null});friend.counterReady=true;addStatus(friend,{type:"guard",turns:1,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`ĐÔNG SƠN +${shield}`,"#f0c66f",true);});
       foes.forEach(foe=>{total+=applyDamage(actor,foe,multiplier*.62,{color:"#d6ad61",forceHit:true});});
       addLog(`⚡ ${actor.name} khai Đông Sơn Lôi Trận: dựng khiên toàn đội và gây ${total} sát thương chấn động.`);return;
     }
@@ -15192,7 +15192,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
         // sweep also raises a broth-steam guard: up to 3 front allies (him when none stand there) get a shield worth 18%
         // of HIS max HP for 2 turns, and he taunts for 2 turns so the enemy swings at him.
         const ongPhoFront=friends.filter(f=>f.hp>0&&Number(f.slot)<3).slice(0,3);
-        (ongPhoFront.length?ongPhoFront:[actor]).forEach(friend=>{settleLegacyShield(actor,friend,Math.max(1,Math.round(actor.maxHp*.18)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:"ong_hang_pho"});});
+        (ongPhoFront.length?ongPhoFront:[actor]).forEach(friend=>{settleLegacyShield(actor,friend,Math.max(1,Math.round(actor.maxHp*.08)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:1,sourceId:actor.id,sourceHeroId:"ong_hang_pho"});});
         addStatus(actor,{type:"taunt",turns:2,sourceId:actor.id,sourceHeroId:"ong_hang_pho"});
       }
       addLog(`${actor.name} quét toàn trận, gây ${total} sát thương${isOngPhoUltimate?" • Nêm Vị khuếch đại":""}${kind==="aoeDebuff"?" và giảm công":""}.`); return;
@@ -15395,7 +15395,8 @@ function legacyReactionEffects(combat,grantLegacyStatus){
     if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
     if(usesFacingTarget(actor,action))target=preferredTargetFor(actor,action);
     if(actor?.kitVersion==='splus42-v2'&&splusCombat()){
-      if(isAuthoredHero(actor)&&!state.locked&&state.mode==='battle'&&actor.id===state.currentId&&!splusCombat().canUse(actor,action)){const chosen=splusCombat().chooseAction(actor);authoredLog.push(actor.id+':gate:'+action+'->'+(chosen||'none'));if(!chosen)return authoredSkipTurn(actor);action=chosen;target=splusCombat().targets(actor,action)[0]||target;}
+      // Any S+ hero with no usable action (e.g. Bạch Diện disarmed below 80 rage) must lose the turn, or the battle stops here.
+      if(!state.locked&&state.mode==='battle'&&actor.id===state.currentId&&!splusCombat().canUse(actor,action)){const chosen=splusCombat().chooseAction(actor);authoredLog.push(actor.id+':gate:'+action+'->'+(chosen||'none'));if(!chosen)return authoredSkipTurn(actor);action=chosen;target=splusCombat().targets(actor,action)[0]||target;}
       if(state.locked||state.mode!=='battle'||actor.id!==state.currentId||!splusCombat().canUse(actor,action))return;
       return typeof deathHold!=='undefined'?deathHold.during(()=>performSplusAction(actor,action,target)):performSplusAction(actor,action,target); // DEATH_HOLD_V1: one hold per S+ action
     }
