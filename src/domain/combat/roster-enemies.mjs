@@ -51,7 +51,7 @@ export function npcRivalFit(heroes, ids) {
   }
   return fit;
 }
-// NPC hộ tống mượn hình một tướng không có trong đội, vì mỗi tướng chỉ đứng một chỗ trong đội.
+// NPC hộ tống mượn hình một tướng chưa có mặt ở cả hai bên, để không trùng người với đội hay với quái.
 export const NPC_ESCORTS = Object.freeze(['luc_anh', 'toan_ban_thuong_nhan', 'mo_bia_kiem_khach', 'truc_nhan_vo_cot', 'xich_nhat_dao_dong', 'thiet_hac_dao_nhan']);
 export function npcEscortId(takenIds) {
   const taken = new Set(takenIds || []);

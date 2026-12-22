@@ -3893,7 +3893,7 @@ function npcRivalFit(heroes, ids) {
   }
   return fit;
 }
-// NPC hộ tống mượn hình một tướng không có trong đội, vì mỗi tướng chỉ đứng một chỗ trong đội.
+// NPC hộ tống mượn hình một tướng chưa có mặt ở cả hai bên, để không trùng người với đội hay với quái.
 const NPC_ESCORTS = Object.freeze(['luc_anh', 'toan_ban_thuong_nhan', 'mo_bia_kiem_khach', 'truc_nhan_vo_cot', 'xich_nhat_dao_dong', 'thiet_hac_dao_nhan']);
 function npcEscortId(takenIds) {
   const taken = new Set(takenIds || []);
@@ -3960,7 +3960,7 @@ function runBattle(battleId, onEnd){
   const encounter=openingCampaignEncounter(__enc,battleId,P,ST,S.allies);
   S.foes=uniqueTeamCombatants(encounter.map(e=>makeCombatant(e,'foe',false)));
   S.challenge=(ST.mode==='challenge')?(ST.challengeConfig||challengeDef(ST.challengeId)):null; S.challengeWave=ST.challenge?1:null; S.challengeForcedLoss=false; S.challengeTimedOut=false; S.challengeRoundLimit=15; S.roundNo=0; S.roundSeen=new Set(); S.challengeJudgement=null; S.escortUnit=null;
-  if(S.challenge&&S.challenge.escort){ const removed=S.allies.pop(); const esc=makeCombatant({id:'escort_dreamer_npc',name:'Người Kể Chuyện',col:'#e8c977',row:'back',role:'NPC hộ tống',stats:{hp:2600,mp:0,atk:35,def:105,spd:42},skill:{name:'Nín Thở',cost:0,fx:{kind:'shield',target:'self',amt:.12,dur:1}}},'ally',false); esc._escort=true; esc.lv=1; esc.stars=1; esc.sourceHeroId=npcEscortId(S.allies.map(a=>a.sourceHeroId)); S.allies.push(esc); S.escortUnit=esc; if(removed)logLine('🛡 Slot 6 tạm nhường cho Người Kể Chuyện trong ải hộ tống.'); }
+  if(S.challenge&&S.challenge.escort){ const removed=S.allies.pop(); const esc=makeCombatant({id:'escort_dreamer_npc',name:'Người Kể Chuyện',col:'#e8c977',row:'back',role:'NPC hộ tống',stats:{hp:2600,mp:0,atk:35,def:105,spd:42},skill:{name:'Nín Thở',cost:0,fx:{kind:'shield',target:'self',amt:.12,dur:1}}},'ally',false); esc._escort=true; esc.lv=1; esc.stars=1; esc.sourceHeroId=npcEscortId([...S.allies,...S.foes].map(a=>a.sourceHeroId)); S.allies.push(esc); S.escortUnit=esc; if(removed)logLine('🛡 Slot 6 tạm nhường cho Người Kể Chuyện trong ải hộ tống.'); }
   /* Campaign balance is the reference baseline. Optional world choices are
      still recorded for the extra Giang Hồ systems, but never silently alter
      the core stage encounter. */
