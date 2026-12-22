@@ -49,10 +49,11 @@ for(const v of VIEWS)for(const slot of SLOTS){
     const t0=Date.now(),shots=[];
     while(Date.now()-t0<6500){
       const z=await page.evaluate(`Number(document.querySelector('canvas')?.dataset?.cameraZoom||0)`).catch(()=>0);
-      const t=Date.now()-t0,img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:72,clip:{x:0,y:0,width:v.w,height:v.h,scale:Math.min(1,960/v.w)/v.d*Math.max(1,v.w<600?2:1)}});
+      const t=Date.now()-t0,img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:72,clip:{x:0,y:0,width:v.w,height:v.h,scale:Math.min(1,(Number(process.env.HV_FIT_W)||960)/v.w)/v.d*Math.max(1,v.w<600?2:1)}});
       const file=join(dir,String(shots.length).padStart(3,'0')+'.jpg');writeFileSync(file,Buffer.from(img.data,'base64'));shots.push({t,z,file});
       await sleep(60);
     }
+    if(process.env.HV_EMIT_FRAMES==='1'&&process.env.HV_FIT_ALL==='1')for(const s of shots)appendFileSync(join(out,'hv_fit.txt'),`HV_FIT:${label}:${name}-f${String(s.t).padStart(5,'0')}:${readFileSync(s.file).toString('base64')}\n`);
     const ok=await done,push=shots.find(s=>s.z>0.001)?.t??null,keep={};
     for(const [k,ms] of KEEP){
       if(push==null)break;

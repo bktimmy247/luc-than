@@ -48,6 +48,10 @@ jobs:
         continue-on-error: true
         env:
           HV_EMIT_FRAMES: '1'
+          HV_FIT_ALL: '1'
+          HV_FIT_W: '560'
+          HV_FIT_VIEWS: 'web1920:1920:940:1,web1280:1280:720:1,iphone-ngang:844:390:2,iphone-doc:390:844:2'
+          HV_FIT_SLOTS: '0,1,3'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           cp ../pr/scripts/qa-long-ky-fit-shots.mjs scripts/qa-long-ky-fit-shots.mjs
