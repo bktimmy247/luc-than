@@ -290,6 +290,14 @@ function authoredBodyFrame(def,m,elapsed){
  // castHold.from (optional, owner 22/12/2026 Long Kỳ "chỉ đứng yên chỉ giáo ra trước còn bỏ frame bước đi"): start at that frame, so
  // the drawings before it (the steps in place) are never shown.
  if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,(Number(ch.from)||0)+Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
+ // Lấy đà (owner 22/12/2026 "quay lại việc tạo đòn có lực"): battle.actions.basic.bodyFrames = [[source ms, frame], ...]
+ // is the basic clip on its own schedule. The near-still opening drawings go by quicker, the cocked pose is held, the
+ // swing is fast and the throw pose lands on release. Source ms, so release, hits, sound and the total stay as they are.
+ const bf=m.kind==='basic'?def.battle.actions?.basic?.bodyFrames:null;
+ if(Array.isArray(bf)&&bf.length){
+  let f=bf[0][1];for(const [at,n] of bf){if(elapsed<at)break;f=n;}
+  return Math.max(0,Math.min(c.frames-1,Number(f)||0));
+ }
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
@@ -724,7 +732,7 @@ function drawAuthoredHero(ctx,u,time){
  // cinematic.feel victim knock-back (opt-in, set only by an attacker's feel block): offsets the whole draw.
  const kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
  // Đòn đánh thường có lực: the attacker drives into the blow (melee) or kicks back on release (ranged).
- const bp=typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0;
+ const bp=(typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0)+(m&&typeof authoredWindupOffset==='function'?authoredWindupOffset(u,def,m,elapsed):0);
  if(bp){ctx.save();ctx.translate(bp,0);}
  if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);if(kn.sx){ctx.translate(u.x,u.y);ctx.transform(1,0,kn.sk,1,0,0);ctx.scale(kn.sx,kn.sy);ctx.translate(-u.x,-u.y);}}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
@@ -2941,6 +2949,17 @@ function authoredBasicPushOffset(u,time){
  const q=(d-p.ms)/p.back;
  if(q>=1){authoredBasicPush.delete(u.id);return 0;}
  return p.dir*p.amt*(1-authoredFeelSm(q)-Math.sin(Math.PI*q)*.1);
+}
+// Lấy đà (battle.actions.basic.windupPull {from,to,back}, source ms and body heights): while the cocked pose is held the
+// whole body keeps drifting back from the foe, then snaps forward again as the swing starts. A slide only: the drawing
+// is never stretched or tilted. Source ms, so it follows the battle speed with the frames.
+function authoredWindupOffset(u,def,m,elapsed){
+ const p=m&&m.kind==='basic'?def.battle.actions?.basic?.windupPull:null;
+ if(!p||!(p.to>p.from)||elapsed<=p.from||authoredBasicFeelReduced())return 0;
+ const amt=(Number(p.back)||0)*authoredBodyHeight(u)*(u.team===TEAM_ENEMY?1:-1),q=(elapsed-p.from)/(p.to-p.from);
+ if(q<=1)return amt*(1-Math.pow(1-q,2));
+ const s=(elapsed-p.to)/((p.to-p.from)*.25);
+ return s>=1?0:amt*(1-s);
 }
 // Under the units (from drawAuthoredCinematic): camera lean-in on the caster during the wind-up, floor scorch.
 function drawAuthoredFeelUnder(ctx,info,f,age,time){
