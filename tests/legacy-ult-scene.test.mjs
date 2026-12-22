@@ -23,7 +23,7 @@ test('the clip table in the runtime is the baked scenes.json, and every atlas it
 });
 test('the runtime ships verbatim inside battle.html and paints under and over the roster',()=>{
  assert.ok(battle.includes(src));
- const r=battle.indexOf('function render(time)');const under=battle.indexOf('drawLegacyUltSceneUnder(ctx, time)',r),units=battle.indexOf('.forEach((unit) => { drawBattleHealBack(ctx, unit, time); drawUnit(ctx, unit, time);',r),over=battle.indexOf('drawLegacyUltSceneOver(ctx, time)',r);
+ const r=battle.indexOf('function render(time)');const under=battle.indexOf('drawLegacyUltSceneUnder(ctx, time)',r),units=battle.indexOf('.forEach((unit) => { drawBattleHealBack(ctx, unit, time); drawHeroShieldBack(ctx, unit, time); drawUnit(ctx, unit, time);',r),over=battle.indexOf('drawLegacyUltSceneOver(ctx, time)',r);
  assert.ok(r>0&&under>r&&units>under&&over>units);
  assert.ok(battle.includes("legacyUltScene.reset()"),'a battle reset drops the scene');
 });
