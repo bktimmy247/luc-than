@@ -186,13 +186,24 @@ function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false,f
   if(!(typeof idleSway!=='undefined'&&idleSway.paint(context,image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h)))context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
   return true;
 }
+// Lấy đà (owner 22/12/2026): the basic kept the bow on the strings all the way to the shot. The drawings of the bow drawn wide
+// come from her own ultimate: [ms on the action clock, clip, drawing]. Release (600), hits, sound and the total length stay.
+const CO_NUONG_BASIC_WINDUP=[[0,'ultimate',11],[60,'ultimate',12],[130,'ultimate',13],[330,'ultimate',14],[540,'basic',6],[570,'basic',8],[600,'basic',9],[660,'basic',10]];
+const CO_NUONG_BASIC_PULL={from:130,to:540,back:.035};
+function coNuongWindup(elapsed){let p=CO_NUONG_BASIC_WINDUP[0];for(const q of CO_NUONG_BASIC_WINDUP){if(elapsed<q[0])break;p=q;}return {kind:p[1],frame:p[2]};}
+// How far the body slides back from the foe, in body heights: eases out while the pose is held, gone as the shot starts.
+function coNuongWindupBack(elapsed){
+  const p=CO_NUONG_BASIC_PULL;if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+  const q=(elapsed-p.from)/(p.to-p.from);return q<=1?p.back*(1-(1-q)**2):Math.max(0,p.back*(1-(elapsed-p.to)/50));
+}
 function coNuongRender(context,unit,time){
   const motion=coNuongMotion.get(unit.id),elapsed=motion?Math.max(0,time-motion.start)*(motion.speed||1):0;
   if(motion&&elapsed>=motion.duration&&motion.kind!=='fall-die')coNuongMotion.delete(unit.id);
-  const kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle';
+  let kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle',frame=null,back=0;
+  if(kind==='basic'){const w=coNuongWindup(elapsed);kind=w.kind;frame=w.frame;back=coNuongWindupBack(elapsed)*coNuongBody(unit).height*(unit.team===TEAM_ENEMY?1:-1);}
   const scale=typeof battleCharacterScale==='function'&&typeof battleCharacterDepthScale==='function'?battleCharacterScale(unit)*battleCharacterDepthScale(unit):(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
   const correction=typeof CO_NUONG_ALPHA_SCALE==='undefined'?1:(CO_NUONG_ALPHA_SCALE[kind]??1);
-  coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,3000):time):elapsed,scale*correction,unit.team===TEAM_ENEMY,kind!=='idle');
+  coNuongAtlas(context,kind,unit.x+back,unit.y,kind==='idle'?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,3000):time):elapsed,scale*correction,unit.team===TEAM_ENEMY,kind!=='idle',frame);
   if(unit.hp>0)drawUnitHud(context,unit,time,1);
 }
 // Choreography is presentation-only: three blades, two complete out/back cycles each.
@@ -268,7 +279,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
   try{
     if(!__hvIsSkipping()){
       let timer;try{await Promise.race([
-        Promise.all([kind,'vfx-'+kind,'vfx-parasite'].map(key=>coNuongImage(coNuongClips[key][0]).decode().catch(()=>{}))),
+        Promise.all([kind,...(kind==='basic'?['ultimate']:[]),'vfx-'+kind,'vfx-parasite'].map(key=>coNuongImage(coNuongClips[key][0]).decode().catch(()=>{}))),
         new Promise(resolve=>{timer=setTimeout(resolve,2000);})
       ]);}finally{clearTimeout(timer);}
       if(!current())return;

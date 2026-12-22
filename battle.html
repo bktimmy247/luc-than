@@ -4129,7 +4129,16 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";
     if(!(typeof idleSway!=='undefined'&&idleSway.paint(context,image,sx,sy,cellW,cellH,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH))))context.drawImage(image,sx,sy,cellW,cellH,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH));
     context.restore();return true;}
-function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,meta.frames*meta.ms/lucAnhPlaybackRate()):time):Math.max(0,time-(unit.stateStarted||time)),elapsed=(unit.hp>0&&["attack","skill1","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??rawElapsed*(unit.hp<=0?(unit.defeatFallPlaybackRate||lucAnhPlaybackRate()):lucAnhPlaybackRate()),frame=lucAnhFrame(key,elapsed,loop);context.save();{const f=CUSTOM_ALPHA["luc-anh"][key],b=lucAnhDisplayBaseline(key);context.translate(0,b);context.scale(f,f);context.translate(0,-b);}context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);const drawn=drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return __hvHeroVisibility.finish(context,'luc-anh',unit,time,drawn,drawLucAnhHero);}
+// Lấy đà (owner 22/12/2026): the scissors only stabbed forward 0.3s after the foe was hit. The same drawings on a new schedule: he
+// draws the scissors in to the chest and holds, then stabs as the shot leaves (460): [ms on the action clock, drawing].
+const LUC_ANH_BASIC_WINDUP=[[0,4],[40,7],[80,10],[120,13],[160,18],[230,24],[300,30],[370,36],[410,56],[435,57],[455,58],[480,59],[520,60],[560,61],[610,62],[670,63],[1000,57],[1060,50]];
+const LUC_ANH_BASIC_PULL={from:120,to:405,back:.05};
+function lucAnhWindupFrame(elapsed){let f=LUC_ANH_BASIC_WINDUP[0][1];for(const [at,n] of LUC_ANH_BASIC_WINDUP){if(elapsed<at)break;f=n;}return f;}
+function lucAnhWindupBack(elapsed){
+  const p=LUC_ANH_BASIC_PULL;if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+  const q=(elapsed-p.from)/(p.to-p.from);return q<=1?p.back*(1-(1-q)**2):Math.max(0,p.back*(1-(elapsed-p.to)/50));
+}
+function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,meta.frames*meta.ms/lucAnhPlaybackRate()):time):Math.max(0,time-(unit.stateStarted||time)),elapsed=(unit.hp>0&&["attack","skill1","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??rawElapsed*(unit.hp<=0?(unit.defeatFallPlaybackRate||lucAnhPlaybackRate()):lucAnhPlaybackRate()),windup=key==="attack"&&!!unit._legacyFixedVfx,frame=windup?lucAnhWindupFrame(elapsed):lucAnhFrame(key,elapsed,loop);context.save();if(windup)context.translate(-lucAnhWindupBack(elapsed)*LUC_ANH_SPATIAL.displayHeight,0);{const f=CUSTOM_ALPHA["luc-anh"][key],b=lucAnhDisplayBaseline(key);context.translate(0,b);context.scale(f,f);context.translate(0,-b);}context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);const drawn=drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return __hvHeroVisibility.finish(context,'luc-anh',unit,time,drawn,drawLucAnhHero);}
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),plannedAt:actor?._legacyFixedVfx?.plannedAt,duration:Math.max(1,duration)});}
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0)return true;if(elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;if(!fx.shown){fx.shown=true;if(typeof __hvNoteVfxShown==='function')__hvNoteVfxShown(actor,fx.plannedAt,({basicProjectile:'basic',skill1Vfx:'skill',ultimateVfx:'ultimate'})[fx.kind]);}const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
@@ -5075,13 +5084,24 @@ function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false,f
   if(!(typeof idleSway!=='undefined'&&idleSway.paint(context,image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h)))context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
   return true;
 }
+// Lấy đà (owner 22/12/2026): the basic kept the bow on the strings all the way to the shot. The drawings of the bow drawn wide
+// come from her own ultimate: [ms on the action clock, clip, drawing]. Release (600), hits, sound and the total length stay.
+const CO_NUONG_BASIC_WINDUP=[[0,'ultimate',11],[60,'ultimate',12],[130,'ultimate',13],[330,'ultimate',14],[540,'basic',6],[570,'basic',8],[600,'basic',9],[660,'basic',10]];
+const CO_NUONG_BASIC_PULL={from:130,to:540,back:.035};
+function coNuongWindup(elapsed){let p=CO_NUONG_BASIC_WINDUP[0];for(const q of CO_NUONG_BASIC_WINDUP){if(elapsed<q[0])break;p=q;}return {kind:p[1],frame:p[2]};}
+// How far the body slides back from the foe, in body heights: eases out while the pose is held, gone as the shot starts.
+function coNuongWindupBack(elapsed){
+  const p=CO_NUONG_BASIC_PULL;if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+  const q=(elapsed-p.from)/(p.to-p.from);return q<=1?p.back*(1-(1-q)**2):Math.max(0,p.back*(1-(elapsed-p.to)/50));
+}
 function coNuongRender(context,unit,time){
   const motion=coNuongMotion.get(unit.id),elapsed=motion?Math.max(0,time-motion.start)*(motion.speed||1):0;
   if(motion&&elapsed>=motion.duration&&motion.kind!=='fall-die')coNuongMotion.delete(unit.id);
-  const kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle';
+  let kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle',frame=null,back=0;
+  if(kind==='basic'){const w=coNuongWindup(elapsed);kind=w.kind;frame=w.frame;back=coNuongWindupBack(elapsed)*coNuongBody(unit).height*(unit.team===TEAM_ENEMY?1:-1);}
   const scale=typeof battleCharacterScale==='function'&&typeof battleCharacterDepthScale==='function'?battleCharacterScale(unit)*battleCharacterDepthScale(unit):(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
   const correction=typeof CO_NUONG_ALPHA_SCALE==='undefined'?1:(CO_NUONG_ALPHA_SCALE[kind]??1);
-  coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,3000):time):elapsed,scale*correction,unit.team===TEAM_ENEMY,kind!=='idle');
+  coNuongAtlas(context,kind,unit.x+back,unit.y,kind==='idle'?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,3000):time):elapsed,scale*correction,unit.team===TEAM_ENEMY,kind!=='idle',frame);
   if(unit.hp>0)drawUnitHud(context,unit,time,1);
 }
 // Choreography is presentation-only: three blades, two complete out/back cycles each.
@@ -5158,7 +5178,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
   try{
     if(!__hvIsSkipping()){
       let timer;try{await Promise.race([
-        Promise.all([kind,'vfx-'+kind,'vfx-parasite'].map(key=>coNuongImage(coNuongClips[key][0]).decode().catch(()=>{}))),
+        Promise.all([kind,...(kind==='basic'?['ultimate']:[]),'vfx-'+kind,'vfx-parasite'].map(key=>coNuongImage(coNuongClips[key][0]).decode().catch(()=>{}))),
         new Promise(resolve=>{timer=setTimeout(resolve,2000);})
       ]);}finally{clearTimeout(timer);}
       if(!current())return;
@@ -7967,6 +7987,10 @@ function authoredJumpOffset(def,m,elapsed,target){
 // the blow is fast and a thrown shot has left the hand by release. pull = while the pose is held the body slides back from
 // the foe (share of its height). Source ms on the action clock, so release, hits, sound and the total length stay as they are.
 // Kept here like AUTHORED_BASIC_IMPACT_START: hero.json stays exactly as authored.
+// A third value names another clip of the same hero (owner 22/12/2026 "auto pilot làm các tướng còn lại"): these heroes have no
+// cocked drawing in the basic clip, but their ultimate draws one (Lăng Nguyệt: her run, bow lowered, since she stands with it drawn).
+// scale evens out a borrowed drawing whose body is painted smaller or larger than the basic's. Lăng Nguyệt's basic also stops at drawing 7:
+// from 8 on her body slides out of the cell, so she vanished for almost a second after the shot.
 var AUTHORED_BASIC_WINDUP={
  'tieu-linh':{frames:[[0,0],[190,1],[381,2],[571,3],[746,4],[905,5],[1024,6],[1425,7],[1600,8],[1819,9],[2038,10],[2258,11],[2477,12],[2697,13],[2916,14],[3136,15],[3355,16],[3574,17]],pull:{from:1024,to:1400,back:0.035}},
  'qua-nhan-khong-mat':{frames:[[0,0],[144,1],[288,2],[432,3],[576,4],[720,5],[864,6],[1008,7],[1152,8],[1312,9],[1472,10],[1648,11],[1824,12],[2048,13],[2272,14],[2750,15],[2998,16],[3245,17],[3642,0],[3779,1],[3917,2]],pull:{from:2272,to:2724,back:0.035}},
@@ -7975,8 +7999,25 @@ var AUTHORED_BASIC_WINDUP={
  'mong-diep-lang':{frames:[[0,0],[192,1],[384,2],[576,3],[768,4],[928,5],[1088,6],[1248,7],[1408,8],[1568,9],[1728,10],[1920,11],[2564,12],[2718,13],[3013,14],[3287,15],[3547,16],[3808,17]],pull:{from:1920,to:2546,back:0.035}},
  'ho-lo-thon-thien-dong':{frames:[[0,0],[160,1],[320,2],[480,3],[640,4],[800,5],[960,6],[1120,7],[1280,8],[1456,9],[1664,10],[2251,11],[2478,12],[2738,13],[2999,14],[3259,15],[3520,16],[3781,17]],pull:{from:1664,to:2234,back:0.035}},
  'nghiep-hoa-tu-la':{frames:[[0,0],[208,1],[416,2],[624,3],[832,4],[1040,5],[1248,6],[1412,7],[1584,8],[2038,9],[2168,10],[2408,11],[2655,12],[2902,13],[3135,14],[3360,15],[3585,16],[3808,17]],pull:{from:1584,to:2024,back:0.035}},
+ 'nguyet-diep':{frames:[[0,0,'ultimate'],[110,1,'ultimate'],[240,2,'ultimate'],[1010,3],[1090,4],[1222,5],[1333,6],[1556,7],[1778,8],[2000,9],[2222,10],[2444,11],[2667,12],[2889,13],[3111,14],[3333,15],[3556,16],[3778,17]],pull:{from:240,to:1000,back:0.035}},
+ 'kinh-ho-yeu':{frames:[[0,3,'ultimate'],[90,4,'ultimate'],[180,5,'ultimate'],[280,6,'ultimate'],[790,13,'ultimate'],[880,4],[960,5],[1050,6],[1178,7],[1346,8],[1515,9],[1683,10],[1851,11],[2020,12],[2188,13],[2356,14],[2524,15],[2693,16],[2861,17]],pull:{from:280,to:780,back:0.035},scale:1.16},
+ 'lang-nguyet':{frames:[[0,9,'run'],[110,10,'run'],[230,11,'run'],[660,2],[1200,5],[1333,6],[1556,7],[1700,4]],pull:{from:660,to:1190,back:0.05},scale:0.88},
+ 'toan-ban-thuong-nhan':{frames:[[0,2,'ultimate'],[100,3,'ultimate'],[200,4,'ultimate'],[850,5],[950,6],[1030,7],[1346,8],[1515,9],[1683,10],[1851,11],[2020,12],[2188,13],[2356,14],[2524,15],[2693,16],[2861,17]],pull:{from:200,to:840,back:0.035}},
+ 'khaos':{frames:[[0,2,'ultimate'],[250,3,'ultimate'],[480,4,'ultimate'],[700,7,'ultimate'],[880,8,'ultimate'],[1740,9,'ultimate'],[1840,15,'ultimate'],[1920,16,'ultimate'],[1990,17,'ultimate'],[2060,9],[2222,10],[2444,11],[2667,12],[2889,13],[3111,14],[3333,15],[3556,16],[3778,17]],pull:{from:880,to:1730,back:0.035},scale:1.055},
  'dinh-ba-hai-tac-cam':{frames:[[0,0],[256,1],[512,2],[768,3],[963,4],[1101,5],[1239,6],[1678,7],[1890,8],[2096,9],[2302,10],[2507,11],[2713,12],[2919,13],[3136,14],[3360,15],[3584,16],[3808,17]],pull:{from:1239,to:1664,back:0.035}}
 };
+// The clip the body is drawn from: the action's own, except while a wind-up step borrows a drawing (third value above).
+function authoredBodyClip(def,m,elapsed){
+ const w=m.kind==='basic'&&!m.fall&&!m.volley&&!m.follow&&typeof AUTHORED_BASIC_WINDUP!=='undefined'?AUTHORED_BASIC_WINDUP[def.slug]?.frames:null;
+ if(!w)return m.kind;
+ let k=w[0][2];for(const s of w){if(elapsed<s[0])break;k=s[2];}
+ return k&&def.clips[k]?k:m.kind;
+}
+function authoredWindupScale(def,m,elapsed){return authoredBodyClip(def,m,elapsed)===m.kind?1:Number(AUTHORED_BASIC_WINDUP[def.slug]?.scale)||1;}
+function authoredWindupClips(def,kind){
+ const w=kind==='basic'&&typeof AUTHORED_BASIC_WINDUP!=='undefined'?AUTHORED_BASIC_WINDUP[def.slug]?.frames:null;
+ return w?[...new Set(w.map(s=>s[2]).filter(Boolean))]:[];
+}
 function authoredBodyFrame(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  // Opt-in fall reaction (battle.reactions.fallOnHit): only the first half of the fall-die clip is used, spread
@@ -7998,7 +8039,7 @@ function authoredBodyFrame(def,m,elapsed){
  const bf=m.kind==='basic'&&typeof AUTHORED_BASIC_WINDUP!=='undefined'?AUTHORED_BASIC_WINDUP[def.slug]?.frames:null;
  if(Array.isArray(bf)&&bf.length){
   let f=bf[0][1];for(const [at,n] of bf){if(elapsed<at)break;f=n;}
-  return Math.max(0,Math.min(c.frames-1,Number(f)||0));
+  return Math.max(0,Math.min((def.clips[authoredBodyClip(def,m,elapsed)]||c).frames-1,Number(f)||0));
  }
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
@@ -8383,10 +8424,10 @@ function drawAuthoredHero(ctx,u,time){
  const def=authoredDef(u);
  let m=authoredMotions.get(u.id),elapsed=m?(m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed):0;
  if(m&&authoredMotionExpired(m,elapsed)){authoredMotions.delete(u.id);m=null;}
- const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
+ const idle=def.clips.idle,scale=authoredScale(u)*(m?authoredWindupScale(def,m,elapsed):1),mirror=u.team===TEAM_ENEMY;
  if(u.hp<=0&&m?.kind!=='fall-die')return;
  if(m?.acting&&drawAuthoredActingBody(ctx,u,def,m,elapsed,time))return;
- const kind=m?m.kind:'idle';
+ const kind=m?authoredBodyClip(def,m,elapsed):'idle';
  // Idle frames run on the roster's shared idle rhythm (idle-sway.js); actions keep their own clock.
  const idleTime=typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,time,idle.durationMs):time;
  const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames;
@@ -8394,7 +8435,7 @@ function drawAuthoredHero(ctx,u,time){
  // volley (Thổ A ultimate): own hover window and its own crop of the spear already drawn flying in the ATK frames.
  const hoverY=m?.volley?authoredVolleyHover(u,m.volley,elapsed,m.duration):hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
  const clipRight=m?.volley?authoredVolleyClipRight(m.volley,frame):hover&&frame===hover.afterReleaseFrame?hover.afterReleaseClipRight:undefined;
- const jumpY=m&&def.battle.actions?.[kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
+ const jumpY=m&&def.battle.actions?.[m.kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
  // Knocked-down jerk: while the collapse is being cut short the body is drawn a little higher (10-15% of its
  // height) on top of the frame roll-back, so the stutter reads as "giật lên chút rồi ngã tiếp".
  const jerkY=m&&m.fall?authoredFallJerk(m,elapsed)*authoredBodyHeight(u)*0.10:0;
@@ -11311,7 +11352,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
-  if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  if(!await awaitAuthoredClips(def,[spec.clip,...authoredWindupClips(def,action),...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
@@ -16942,6 +16983,15 @@ function drawBachDienBody(context,key,frame,flip){
   context.restore();return drawn;
 }
 
+// Lấy đà (owner 22/12/2026): the drawings of the fan swung up behind the head sat after the thrust, shown once the foe was already hit.
+// The basic now opens on them and holds, then thrusts: [ms on the action clock, drawing]. Release, impact, sound and total stay.
+const BACH_DIEN_BASIC_WINDUP=[[0,10],[30,11],[175,5],[205,6],[250,7],[310,8],[370,9],[450,13],[490,14],[530,15],[570,16],[610,17]];
+const BACH_DIEN_BASIC_PULL={from:30,to:170,back:.05};
+function bachDienWindupFrame(elapsed){let f=BACH_DIEN_BASIC_WINDUP[0][1];for(const [at,n] of BACH_DIEN_BASIC_WINDUP){if(elapsed<at)break;f=n;}return f;}
+function heroWindupBack(p,elapsed){
+  if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+  const q=(elapsed-p.from)/(p.to-p.from);return q<=1?p.back*(1-(1-q)**2):Math.max(0,p.back*(1-(elapsed-p.to)/50));
+}
 function drawBachDienHero(context,unit,time){
   if(!isBachDien(unit))return false;
   let key='idle',loop=true;
@@ -16953,8 +17003,8 @@ function drawBachDienHero(context,unit,time){
   if(key==='idle') bachDienImage('idle');
   const actionClock=unit._bachDienAction?.clock;
   const elapsed=actionClock&&['attack','ultimate'].includes(key)?actionClock.elapsedMs():key==='idle'?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,BACH_DIEN_CLIPS.idle.durationMs):time):Math.max(0,time-(unit.stateStarted||time));
-  const frame=bachDienFrame(key,elapsed,loop);
-  context.save();context.shadowColor='rgba(180,40,50,.28)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
+  const windup=key==='attack'&&!!actionClock,frame=windup?bachDienWindupFrame(elapsed):bachDienFrame(key,elapsed,loop);
+  context.save();if(windup)context.translate(heroWindupBack(BACH_DIEN_BASIC_PULL,elapsed)*426*(unit.team===TEAM_ENEMY?1:-1),0);context.shadowColor='rgba(180,40,50,.28)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
   const drawn=drawBachDienBody(context,key,frame,unit.team===TEAM_ENEMY) || (key!=='idle' && drawBachDienBody(context,'idle',bachDienFrame('idle',time,true),unit.team===TEAM_ENEMY));context.restore();return __hvHeroVisibility.finish(context,'bach-dien',unit,time,drawn,drawBachDienHero,true);
 }
 let bachDienFx=null;
