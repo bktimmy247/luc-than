@@ -102,12 +102,31 @@ async function healer(page){
   const pending=act(page,'qa-actor','ultimate');const bars=await track(page,6000);const ok=await pending;
   return {hurt,ok,before,after:await team(page),bars};
 }
+// Owner 22/12/2026: "e làm cho khiên bền hơn". Thiết Thi Ma Quân's ultimate taunts every enemy onto him, then the six
+// enemies swing one by one (and keep going) so the clip shows how many hits his shield takes before it breaks.
+const me=page=>page.evaluate(`(()=>{const u=__HON_VIET__.getUnits().find(x=>x.id==='qa-actor');return {hp:Math.round(u.hp),maxHp:Math.round(u.maxHp),shield:Math.round(u.shield||0)};})()`).catch(()=>null);
+async function shieldHold(page){
+  await sleep(400);
+  const ok=await act(page,'qa-actor','ultimate');await sleep(3600);
+  const hits=[{after:'ultimate',...await me(page)}];
+  for(let i=0;i<12;i++){
+    const foe='qa-foe-'+(i%6);const r=await act(page,foe,'basic');await sleep(1500);
+    const row={after:foe+' basic',ok:r,...await me(page)};hits.push(row);
+    if(i>=6&&row.shield<=0)break;
+  }
+  await sleep(1200);
+  const broke=hits.findIndex((h,i)=>i>0&&h.shield<=0);
+  return {ok,hits,brokeOnHit:broke>0?broke:null};
+}
+const only=(process.env.HV_RR_SCENES||'').split(',').filter(Boolean);
+const want=name=>!only.length||only.includes(name);
+if(want('thiet-thi-khien'))await scene('thiet-thi-khien','thiet_thi_ma_quan',shieldHold);
 for(const [name,actor] of [['thiet-thi-ulti','thiet_thi_ma_quan'],['da-diep-ulti','da_diep'],['be-an-ulti','be_an'],['ong-pho-ulti','ong_hang_pho']])
-  await scene(name,actor,tank);
+  if(want(name))await scene(name,actor,tank);
 for(const [name,actor] of [['nguyet-diep-ulti','nguyet_diep'],['co-nuong-ulti','co_nuong']])
-  await scene(name,actor,healer);
+  if(want(name))await scene(name,actor,healer);
 // reference for the owner's "học khiên Đình Lôi": Đình Lôi's basic raises his drum shield on himself and the weakest ally
-await scene('dinh-loi-tham-khao','dinh_loi',async page=>{const ok=await act(page,'qa-actor','basic');await sleep(3000);return {ok,shieldsShown:await shields(page)};});
+if(want('dinh-loi-tham-khao'))await scene('dinh-loi-tham-khao','dinh_loi',async page=>{const ok=await act(page,'qa-actor','basic');await sleep(3000);return {ok,shieldsShown:await shields(page)};});
 
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
 writeSync(1,'HV_REPORT '+JSON.stringify({...report,clips:Object.fromEntries(Object.entries(report.clips).map(([k,v])=>[k,{...v,sfx:(v.sfx||[]).length}]))})+'\n');

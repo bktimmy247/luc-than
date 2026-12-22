@@ -75,6 +75,15 @@ for(const [name,make] of Object.entries(engines)){
     assert.equal(r.hitTargets.size,4);assert.equal(r.taunted.size,4);assert.ok(r.shielded.has(r.src));
     assert.ok(r.e.unit(r.src).statuses.some(s=>s.type==='armorUp'));
   });
+  test(`${name}: Thiết Thi Ma Quân's shield is 35% max HP and holds through one round of six taunted basics`,()=>{
+    // owner 22/12/2026: "e làm cho khiên bền hơn" -- at 15% it broke on the third enemy basic
+    const T=(key,team,slot,x)=>({id:`${team}:${key}${slot}`,sourceId:`hero_splus_${key}`,team,slot,hp:1500,maxHp:1500,atk:110,def:135,speed:100-slot,energy:100,crit:0,accuracy:100,evasion:0,statuses:[],...x});
+    const units=[T('thiet_thi_ma_quan',1,0,{}),...Array.from({length:6},(_,i)=>T('dummy',2,i,{hp:1e6,maxHp:1e6,atk:170,def:60,energy:0}))];
+    const e=make({units,rng:()=>.5});e.start();e.act('1:thiet_thi_ma_quan0','ultimate','2:dummy0');
+    const me=e.unit('1:thiet_thi_ma_quan0');assert.equal(me.shield,525);
+    for(let i=0;i<6;i++)e.act(`2:dummy${i}`,'basic','1:thiet_thi_ma_quan0');
+    assert.ok(me.shield>0,'shield still up after six basics: '+me.shield);
+  });
   test(`${name}: Dạ Diệp ultimate taunts, shields her, and hitting her plants Ma Nhãn`,()=>{
     const r=run(make,'da_diep','ultimate');
     assert.equal(r.hitTargets.size,4);assert.equal(r.taunted.size,4);assert.ok(r.shielded.has(r.src));
