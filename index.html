@@ -7210,7 +7210,7 @@ function mapLegacyCombatSkill(combatant) {
       level: combatant.lv||(combatant.rosterEnemy?1:heroLevel(sourceId))||1,
       stars: combatant.stars||(combatant.rosterEnemy?1:heroStars(sourceId))||1,
       rarity: combatRarityValue(definition.rarity),
-      progression: (team === "enemy" && combatant.rosterEnemy) || combatant._escort ? null : heroBattleProgression(sourceId),
+      progression: combatant._escort || team === "enemy" && combatant.rosterEnemy ? null : heroBattleProgression(sourceId),
       huntForm: combatant.rosterEnemy ? null : (combatant.huntForm || null),
       huntScale: Number(combatant.huntScale) || 1,
       ...mapSkill({...combatant,skill:combatant.skill||definition.skill||null,ultimate:combatant.ultimate||definition.ultimate||null})
