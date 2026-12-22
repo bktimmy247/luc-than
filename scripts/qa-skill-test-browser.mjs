@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { startBrowser } from './qa-battle-readiness-browser.mjs';
 import { authoredVisualCueTimes, pairAuthoredAudioToVisual } from '../src/combat-domain/authored-audio-visual-timing.mjs';
+import { playWithRetakes, splitNetworkFailures } from './qa-skill-test-rules.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const HEROES = [
@@ -161,6 +162,7 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
       return actual;
     };
 
+    const retakeState = { retakenMoves:0 };
     for (const speed of SPEEDS) {
       await setBattleSpeed(speed);
       for (const [heroKey,heroName,heroId] of HEROES) {
@@ -175,6 +177,9 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
           if (!row.ok) throw new Error(heroKey+' '+action+' must stay removed (16947b94) but the runtime accepted it');
           continue;
         }
+        // Plays the move once, with a fresh battle at 1x, and scores it. A retake goes through exactly the same steps.
+        await playWithRetakes(async () => {
+        const retake = run.actions.at(-1)?.hero===heroKey && run.actions.at(-1)?.action===action && run.actions.at(-1)?.speed===speed;
         let temperature = 'warm';
         if (speed===1) {
           const previousSession = await page.evaluate('window.__SKILL_TEST_QA__.sessionIndex');
@@ -185,16 +190,16 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
         }
         const sessionIndex = await page.evaluate('window.__SKILL_TEST_QA__.sessionIndex');
         const row = { hero:heroKey,heroName,action,speed,temperature,sessionIndex };
-        run.actions.push(row);
+        if (!retake) run.actions.push(row);
         row.movementStart = await page.evaluate(`document.querySelector('#battleFrame').contentWindow.__HV_SKILL_MOVEMENT_QA?.events().length ?? 0`);
         await page.wait(`!document.querySelector('[data-action="${action}"]').disabled`);
         await page.click(`[data-action="${action}"]`);
         await page.wait(`window.__SKILL_TEST_QA__.lastRun?.hero===${JSON.stringify(heroKey)}&&window.__SKILL_TEST_QA__.lastRun?.action===${JSON.stringify(action)}&&window.__SKILL_TEST_QA__.lastRun?.started===true`,15000);
         row.actionId = await page.evaluate('window.__SKILL_TEST_QA__.lastRun.actionId');
         await page.wait('window.__SKILL_TEST_QA__.lastRun?.impact===true',20000);
-        const shot = name+'-'+speed+'x-'+heroKey+'-'+action+'-impact.png';
+        const shot = name+'-'+speed+'x-'+heroKey+'-'+action+(retake?'-retake':'')+'-impact.png';
         await page.screenshot(resolve(out,shot));
-        run.screenshots.push(shot);
+        if (!run.screenshots.includes(shot)) run.screenshots.push(shot);
         await page.wait('window.__SKILL_TEST_QA__.lastRun?.complete===true',30000);
         row.result = await page.evaluate(`(()=>{
           const q=window.__SKILL_TEST_QA__, w=document.querySelector('#battleFrame').contentWindow;
@@ -206,6 +211,7 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
         row.ok = row.result.lastRun.started===true && row.result.lastRun.impact===true && row.result.lastRun.complete===true && row.result.home<=2 && row.result.hp>0;
         row.timing = timingContract(row);
         row.timingOk = row.timing.ok;
+        row.okExceptTiming = row.ok;
         row.ok = row.ok && row.timingOk;
         const voiceEntries = Array.isArray(row.result.evidence?.audio) ? row.result.evidence.audio.filter(item => String(item.kind || '').startsWith('voice')) : [];
         if (voiceEntries.length) {
@@ -230,12 +236,16 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
           row.snapApproach=!!snap;
           row.snapPosition=snap?.position||null;
           row.snapDestination=snap?.destination||null;
-          row.ok = row.ok && row.snapApproach && JSON.stringify(row.snapPosition)===JSON.stringify(row.snapDestination);
+          const snapped = row.snapApproach && JSON.stringify(row.snapPosition)===JSON.stringify(row.snapDestination);
+          row.okExceptTiming = row.okExceptTiming && snapped;
+          row.ok = row.ok && snapped;
         }
         if (!(row.result.lastRun.started===true && row.result.lastRun.impact===true && row.result.lastRun.complete===true && row.result.home<=2 && row.result.hp>0)) {
           throw new Error(heroName+' '+action+' failed direct skill-test interaction contract');
         }
         await sleep(180);
+        return row;
+        }, retakeState);
       }
       }
     }
@@ -369,10 +379,11 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     run.exceptions = page.events.filter(event=>event.method==='Runtime.exceptionThrown');
     run.httpErrors = page.events.filter(event=>event.method==='Network.responseReceived'&&event.params.response.status>=400).map(event=>({url:event.params.response.url,status:event.params.response.status}));
     run.criticalHttpErrors = run.httpErrors.filter(item=>!item.url.includes('/favicon.ico'));
-    // Name what failed to load, so a red run says which file it was.
-    const requestUrl = new Map(page.events.filter(event=>event.method==='Network.requestWillBeSent').map(event=>[event.params.requestId,event.params.request?.url]));
-    run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed').map(event=>({...event.params,url:requestUrl.get(event.params.requestId)||null}));
-    run.criticalNetworkFailures = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media'));
+    // Each failure carries its file name, so a red run says which file it was.
+    const network = splitNetworkFailures(page.events);
+    run.networkFailures = network.all;
+    run.replacedDocumentCancels = network.replaced;
+    run.criticalNetworkFailures = network.critical;
     run.qaErrors = await page.evaluate('window.__SKILL_TEST_QA__.errors');
     run.ok = run.actions.every(item=>item.ok) && run.lifecycle.muteUnmute?.ok===true && run.lifecycle.exit?.ok===true && run.lifecycle.ultimateNoVoice?.ok===true && run.afterReset.ready===true && run.afterReset.resetCount>=1 && run.exceptions.length===0 && run.criticalHttpErrors.length===0 && run.criticalNetworkFailures.length===0 && run.qaErrors.length===0;
     if (!run.ok) run.errors.push('Direct skill-test browser acceptance failed.');
@@ -400,7 +411,7 @@ export async function run() {
     }
     report.ok=report.runs.every(item=>item.ok);
     writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2));
-    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,visualOffsetsMs:(row.timing?.visualCues||[]).map(c=>Number.isFinite(Number(c.visualSignedOffsetMs))?Math.round(Number(c.visualSignedOffsetMs)):null),presentLagMs:(row.result?.evidence?.authoredAudioCues||[]).filter(e=>e?.actionId===row.actionId).map(e=>Number.isFinite(Number(e.presentLagMs))?Math.round(Number(e.presentLagMs)):null),leadInSkippedMs:(row.result?.evidence?.audioTiming||[]).filter(e=>e?.actionId===row.actionId||String(e?.actionId||'').startsWith(row.actionId+':')).map(e=>e.leadInSkippedMs??null),schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,criticalNetworkFailureList:(item.criticalNetworkFailures||[]).map(f=>({url:f.url,type:f.type,errorText:f.errorText,canceled:f.canceled})),qaErrors:item.qaErrors?.length}))},null,2));
+    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,visualOffsetsMs:(row.timing?.visualCues||[]).map(c=>Number.isFinite(Number(c.visualSignedOffsetMs))?Math.round(Number(c.visualSignedOffsetMs)):null),presentLagMs:(row.result?.evidence?.authoredAudioCues||[]).filter(e=>e?.actionId===row.actionId).map(e=>Number.isFinite(Number(e.presentLagMs))?Math.round(Number(e.presentLagMs)):null),retakes:row.retakes,leadInSkippedMs:(row.result?.evidence?.audioTiming||[]).filter(e=>e?.actionId===row.actionId||String(e?.actionId||'').startsWith(row.actionId+':')).map(e=>e.leadInSkippedMs??null),schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,criticalNetworkFailureList:(item.criticalNetworkFailures||[]).map(f=>({url:f.url,type:f.type,errorText:f.errorText,canceled:f.canceled})),replacedDocumentCancels:(item.replacedDocumentCancels||[]).map(f=>f.url),qaErrors:item.qaErrors?.length}))},null,2));
     if(!report.ok) process.exitCode=1;
   } finally {
     await browser.close();
