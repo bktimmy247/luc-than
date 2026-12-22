@@ -4304,6 +4304,8 @@ const HERO_VOICE_LINES={
   lang_tieu:{hero:'assets/audio/voice-lang-tieu-hero-v2.mp3'},
   lang_van:{hero:'assets/audio/voice-lang-van-hero-v2.mp3'},
   long_ky_lenh_chu:{hero:'assets/audio/voice-long-ky-lenh-chu-hero.mp3'},
+  huyet_anh:{hero:'assets/audio/voice-huyet-anh-hero.mp3'},
+  tu_diep_tien:{hero:'assets/audio/voice-tu-diep-tien-hero.mp3'},
   thay_mo:{hero:'assets/audio/voice-thay-mo-hero-v2.mp3'},
   tieu_phong:{hero:'assets/audio/voice-tieu-phong-hero-v2.mp3'},
   tinh_mac:{hero:'assets/audio/voice-tinh-mac-hero-v2.mp3'},
@@ -4561,6 +4563,7 @@ function unlockBgm(){ if(!bgmUnlocked) playBgm(desiredBgm(ST.screen)); }
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBgm,{once:true,passive:true}));
 window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:playBgm};window.__HV_BGM_RETRY=()=>playBgm(window.__HV_BGM_TRACK_KEY||desiredBgm(ST.screen));
 function showScreen(name){ if(name!=='heroDetail')window.__HV_LINH_DONG_CACHE?.clear();
+  if(name!=='heroDetail'&&ST.screen==='heroDetail'&&_lucAnhVoice)_lucAnhVoice.pause(); // a hero's line ends with their screen
   window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); syncVnStars(name); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }

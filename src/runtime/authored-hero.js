@@ -106,7 +106,7 @@ function warmAuthoredBattle(){
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
- for(const d of defs)for(const key of [d.battle?.perch?.vfx,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then])])if(key&&d.clips[key])authoredPage(d,key,0);
+ for(const d of defs)for(const key of [d.battle?.perch?.vfx,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx)])if(key&&d.clips[key])authoredPage(d,key,0);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -833,7 +833,7 @@ function authoredHeroEvent(event){
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
  for(const def of new Set([authoredDef(source),authoredDef(target)].filter(Boolean))){
   const spec=def.battle.events?.[event.type];
-  if(spec&&target){authoredBursts.push({def,spec,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
+  if(spec&&target){authoredBursts.push({def,spec,type:event.type,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
  }
  if((event.type==='damage'||event.type==='shieldAbsorb')&&typeof authoredLegacyBasicHit==='function')authoredLegacyBasicHit(event,source,target);
  if(!isAuthoredHero(target))return;

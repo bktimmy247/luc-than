@@ -1,7 +1,7 @@
 // Tử Điệp Tiên (bộ chiêu chủ dự án duyệt 22/12/2026): Điệp Vũ Truyền Sinh, Vạn Điệp Hóa Kén, nội tại Phấn Điệp. Thuần hồi máu.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
@@ -78,7 +78,7 @@ test('one butterfly, three legs: each leg lands exactly on its heal',()=>{
 });
 test('the cocoon is shut before it blooms, and every clip and cue the actions name is packaged',()=>{
  const u=acts.ultimate,K=u.cocoon,w=vfx[K.wrap];assert.ok(K.wrapAt>u.release&&K.wrapAt+w.frames*w.frameMs<=u.hits[0]);
- for(const id of [acts.basic.flutter.vfx,K.swarm,K.wrap,K.bloom,hero.battle.perch.vfx,...Object.values(hero.battle.events).flatMap(e=>[e.vfx,e.then]).filter(Boolean)])assert.ok(vfx[id],id);
+ for(const id of [acts.basic.flutter.vfx,K.swarm,K.wrap,K.bloom,hero.battle.perch.vfx,...Object.values(hero.battle.events).flatMap(e=>[e.vfx,e.then]).filter(Boolean),...Object.values(hero.battle.healArt).map(a=>a.vfx)])assert.ok(vfx[id],id);
  for(const cue of [...Object.values(acts).flatMap(a=>a.sfx.map(s=>s.cue)),...Object.values(hero.battle.events).map(e=>e.sfx)])assert.ok(hero.sfx[cue],cue);
 });
 test('no white flash, no shake and no blow on her own team',()=>{
@@ -91,4 +91,22 @@ test('her heals use their own rite, on every path a number can take',()=>{
  assert.equal(hero.battle.healRite,'butterfly');
  for(const s of [html,read('src/runtime/splus-battle-bridge.js')]){assert.match(s,/battleHealFrom=a;splusFloater\(t,event\.amount,true\);battleHealFrom=null;/);assert.match(s,/battleHealFrom=hit\.from\|\|null;/);}
  assert.match(html,/if\(f\.g\.style==='butterfly'\)return drawBattleHealWingsBack/);assert.match(html,/drawBonusHp\(context,unit,/);
+});
+test('the owner\'s four heal clips: one painted rite each for her basic, her ultimate and the rescue',()=>{
+ const A=hero.battle.healArt;assert.deepEqual(Object.keys(A),['basic','ultimate','kenHoiSinh']);assert.ok(hero.battle.events.kenHoiSinh);
+ for(const a of Object.values(A)){const c=vfx[a.vfx];assert.ok(a.ms<=c.frames*c.frameMs+200,a.vfx+' never freezes on its last frame');assert.ok(a.front>0&&a.front<1);assert.equal(c.blend,'source-over');assert.ok(c.atlasWidth*c.atlasHeight*4<=9*2**20,a.vfx);}
+ assert.ok(A.ultimate.front<=.4,'six columns at once: the heroes stay readable');
+ // which rite a heal gets
+ const body=html.slice(html.indexOf('  function battleHealArtFor('),html.indexOf('  function drawBattleHealArt('));assert.ok(body.length>300);
+ const def={clips:vfx,battle:hero.battle},u={},box={performance:{now:()=>1000},authoredDef:()=>def,battleHealFrom:'p4',authoredBursts:[],authoredActions:new Set()};vm.createContext(box);vm.runInContext(body,box);
+ assert.equal(box.battleHealArtFor(u),null,'a perched butterfly that pops keeps the light rite');
+ box.authoredActions.add({actor:{id:'p4'},kind:'ultimate'});assert.equal(box.battleHealArtFor(u).vfx,A.ultimate.vfx);
+ box.authoredBursts.push({def,target:u,type:'kenHoiSinh',start:900});assert.equal(box.battleHealArtFor(u).vfx,A.kenHoiSinh.vfx);assert.equal(box.battleHealArtFor(u).vfx,A.ultimate.vfx,'one cocoon, one rescue rite');
+ box.battleHealFrom=null;assert.equal(box.battleHealArtFor(u),null);
+});
+test('both new heroes speak on their own hero screen only, and the line stops when it closes',()=>{
+ const index=read('index.html');
+ for(const [id,slug] of [['huyet_anh','huyet-anh'],['tu_diep_tien','tu-diep-tien']]){assert.ok(index.includes(`${id}:{hero:'assets/audio/voice-${slug}-hero.mp3'}`),id);assert.ok(existsSync(new URL('../assets/audio/voice-'+slug+'-hero.mp3',import.meta.url)));}
+ assert.match(index,/ST\.screen==='heroDetail'&&_lucAnhVoice\)_lucAnhVoice\.pause\(\)/);
+ assert.ok(!JSON.stringify(hero.sfx).includes('voice'));
 });
