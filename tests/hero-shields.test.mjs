@@ -96,10 +96,13 @@ test('hidden while its hero is away from its slot, gone with a dead hero, and it
  const L=load();const S=L.sb.S;let away=false;L.sb.window.authoredShieldShownAtIdleSlot=()=>!away;
  const u={id:'u',x:500,y:600,hp:100,team:'player',statuses:[{type:'shieldLayer',sourceId:'s',sourceHeroId:'hero_splus_be_an',shieldRemaining:500}]};L.units.push(u);
  paint(L,u,1000);paint(L,u,1300);const before=L.draws;assert.ok(before>0);
- away=true;paint(L,u,1316);assert.equal(L.draws,before,'nothing painted while away');
- away=false;paint(L,u,1332);assert.equal(S.states.get('u').shownAt,1332,'raised again when it is back on its slot');
- u.hp=0;paint(L,u,1348);assert.equal(S.states.has('u'),false);
- u.hp=10;paint(L,u,1364);L.sb.state.battleId=2;paint(L,u,1380);assert.equal(S.states.get('u').shownAt,1380);
+ // a short hide only dips the glass: it is not raised again
+ away=true;paint(L,u,1316);paint(L,u,1416);away=false;paint(L,u,1432);assert.equal(S.states.get('u').shownAt,1000,'a short hide keeps it up');
+ // away from its slot for longer: it fades out, nothing is painted, and it is raised anew when back
+ away=true;for(let t=1448;t<=2200;t+=16)paint(L,u,t);const gone=L.draws;paint(L,u,2216);assert.equal(L.draws,gone,'nothing painted while away');
+ away=false;paint(L,u,2232);assert.equal(S.states.get('u').shownAt,2232,'raised again when it is back on its slot');
+ u.hp=0;paint(L,u,2248);assert.equal(S.states.has('u'),false);
+ u.hp=10;paint(L,u,2264);L.sb.state.battleId=2;paint(L,u,2280);assert.equal(S.states.get('u').shownAt,2280);
 });
 
 test('reduced motion: still shows the shield, without the swell, the shudder or the flicker',()=>{
