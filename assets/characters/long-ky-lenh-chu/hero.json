@@ -102,23 +102,23 @@
         "clip": "ultimate",
         "release": 1570,
         "hits": [
-          5050,
-          5135,
-          5220,
-          5305,
-          5390,
-          5475,
-          5560,
-          5645,
-          5730,
-          5815,
-          5900,
-          5985,
-          6070,
-          6155
+          4550,
+          4635,
+          4720,
+          4805,
+          4890,
+          4975,
+          5060,
+          5145,
+          5230,
+          5315,
+          5400,
+          5485,
+          5570,
+          5655
         ],
-        "vfxEnd": 6800,
-        "recovery": 6800,
+        "vfxEnd": 6300,
+        "recovery": 6300,
         "sfx": [
           {
             "cue": "long-ky-lenh-chu-ultimate",
@@ -143,25 +143,25 @@
         ],
         "hitTargets": "spread",
         "cinematic": {
-          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (5050 + 85 ms x 13; slow opening wheel +1 s, owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây\"; wind-up +1 s more, fast spin slowing to a near stop, owner 22/12/2026 \"từ xoay nhanh thành xoay chậm rồi mới phóng đi\"), release and sfx unchanged",
+          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (4550 + 85 ms x 13; slow opening wheel +1 s, owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây\", then trimmed 0.5 s \"cái vòng đó đầu đó giảm khoảng nửa 1/3 giây\"; wind-up +1 s more, fast spin slowing to a near stop, owner 22/12/2026 \"từ xoay nhanh thành xoay chậm rồi mới phóng đi\"), release and sfx unchanged",
           "dim": {
             "color": "#06101e",
             "alpha": 0.4,
             "from": 970,
             "full": 1570,
-            "to": 6200,
+            "to": 5700,
             "out": 400
           },
           "zoom": {
-            "from": 5020,
-            "full": 5050,
-            "to": 5310,
+            "from": 4520,
+            "full": 4550,
+            "to": 4810,
             "out": 450,
             "amount": 0.06,
             "focus": "enemies"
           },
           "slowmo": {
-            "at": 5050,
+            "at": 4550,
             "ms": 6,
             "factor": 0.06
           },
@@ -183,7 +183,7 @@
             "push": {
               "from": 470,
               "full": 1490,
-              "to": 5050,
+              "to": 4550,
               "out": 260,
               "amount": 0.05
             },
@@ -212,7 +212,7 @@
             "color": "#2f9dff",
             "from": 1300,
             "full": 1800,
-            "to": 6200,
+            "to": 5700,
             "out": 500,
             "ground": 0.35,
             "tint": 0.25,
@@ -220,7 +220,7 @@
             "source": "owner 21/12/2026 (Long Kỳ Lệnh Chủ vào hệ Thủy; \"ko được dùng chớp trắng nữa\"): phủ màu hệ thủy, thân địch lóe xanh thay cho trắng"
           }
         },
-        "holdLastMs": 2770,
+        "holdLastMs": 2270,
         "impact": {
           "vfx": "vfx-ult-boom",
           "anchor": "body",
