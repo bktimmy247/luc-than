@@ -13,7 +13,8 @@ const WAITING = ['lang-van', 'bach-dien']; // Lang Van: PR #521. Bach Dien: batt
 const BESPOKE = ['chu-tuoc-hoa-than', 'kim-o-chien-than']; // owner-approved sweep / solar looks: feel only
 // Owner 15/12/2026: Tho A's ultimate now throws javelin volleys at every enemy (it used to only shield allies), so it
 // takes the full feel layer like everyone else.
-const ALLY_ONLY = [];
+// Tử Điệp Tiên (22/12/2026) heals her own team and strikes nobody: no hit-stop, knock-back, ground wave or scorch.
+const ALLY_ONLY = ['tu-diep-tien'];
 const runtime = readFileSync(new URL('../src/runtime/authored-hero.js', import.meta.url), 'utf8');
 
 test('each rolled-out ultimate declares a feel block with impact weight and follow-through', () => {

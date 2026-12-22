@@ -29,6 +29,7 @@ ICONS = [
     ('guard', 17, 0, 'buff', None), ('shieldLayer', 9, 0, 'buff', None), ('waterShield', 9, 1, 'buff', None),
     ('bubble', 9, 2, 'buff', None), ('controlImmune', 9, 3, 'buff', None), ('stealth', 8, 3, 'buff', None),
     ('counter', 19, 1, 'buff', None), ('taunt', 18, 3, 'buff', None),
+    ('diepLac', 21, 0, 'buff', None), ('diepKen', 21, 1, 'buff', None), ('phanDiep', 21, 2, 'buff', 'up'),
     ('atkDown', 1, 0, 'debuff', 'down'), ('defDown', 1, 1, 'debuff', 'down'), ('magicArmorDown', 1, 3, 'debuff', 'down'),
     ('speedDown', 2, 0, 'debuff', 'down'), ('accuracyDown', 7, 0, 'debuff', 'down'), ('critDown', 11, 0, 'debuff', 'down'),
     ('resistDown', 8, 1, 'debuff', 'down'), ('damageDown', 8, 2, 'debuff', 'down'), ('healDown', 3, 1, 'debuff', 'down'),
