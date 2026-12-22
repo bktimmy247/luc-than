@@ -1,0 +1,53 @@
+{
+  "_help": "Bộ chiêu chủ dự án duyệt 22/12/2026. Con số nằm ở TU_DIEP trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "tu_diep_tien",
+  "slug": "tu-diep-tien",
+  "name": "Tử Điệp Tiên",
+  "fullName": "Tử Điệp Tiên - Vạn Điệp Hóa Kén",
+  "he": "kim",
+  "faction": "an_ba_dao",
+  "archetype": "healer",
+  "rarity": "ssr",
+  "color": "#8f5fd6",
+  "role": "Hồi máu",
+  "weapon": "Linh điệp",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Tiên tử cánh bướm tím chưa từng ra đòn. Mỗi cánh bướm nàng thả đi mang theo một phần sinh khí, và ai gục xuống cũng có một chiếc kén đợi sẵn.",
+  "voice": {
+    "lobby": "Bướm đậu vai ai, người ấy sẽ bình an.",
+    "ultimate": "Vạn Điệp Hóa Kén!"
+  },
+  "stats": {
+    "hp": 1100,
+    "mp": 70,
+    "atk": 130,
+    "def": 62,
+    "spd": 108
+  },
+  "kit": {
+    "passive": {
+      "name": "Phấn Điệp",
+      "desc": "Máu nàng hồi dư không mất đi mà thành máu tối đa cộng thêm trong 2 hiệp, nhiều nhất bằng 15% máu tối đa của người được hồi."
+    },
+    "basic": {
+      "name": "Điệp Vũ Truyền Sinh",
+      "power": 0.45,
+      "target": "ally",
+      "hits": 3,
+      "desc": "Thả một cánh bướm xanh bay tới đồng đội còn ít % máu nhất, rồi chuyền sang hai người kế tiếp: hồi máu bằng 45%, 30% và 20% Công. Bướm đậu lại trên vai 2 hiệp: khi người đó trúng đòn, bướm tan ra và hồi thêm 15% Công. Khi chỉ còn một mình, bướm bay sang tấn công địch bằng 100% Công."
+    },
+    "ultimate": {
+      "name": "Vạn Điệp Hóa Kén",
+      "power": 0.8,
+      "target": "aoe_ally",
+      "hits": 1,
+      "desc": "Khép cánh rồi bung ra, đàn bướm quấn từng đồng đội vào kén. Kén nở, cả đội hồi máu bằng 80% Công. Trong 2 hiệp, đồng đội đầu tiên gục ngã sẽ hóa kén và sống lại với 25% máu."
+    }
+  }
+}

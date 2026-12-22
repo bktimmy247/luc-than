@@ -105,6 +105,8 @@ function warmAuthoredBattle(){
  // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
+ for(const d of defs)for(const key of [d.battle?.perch?.vfx,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx)])if(key&&d.clips[key])authoredPage(d,key,0);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -831,7 +833,7 @@ function authoredHeroEvent(event){
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
  for(const def of new Set([authoredDef(source),authoredDef(target)].filter(Boolean))){
   const spec=def.battle.events?.[event.type];
-  if(spec&&target){authoredBursts.push({def,spec,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
+  if(spec&&target){authoredBursts.push({def,spec,type:event.type,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
  }
  if((event.type==='damage'||event.type==='shieldAbsorb')&&typeof authoredLegacyBasicHit==='function')authoredLegacyBasicHit(event,source,target);
  if(!isAuthoredHero(target))return;
@@ -3257,16 +3259,20 @@ function drawAuthoredHeroVfx(ctx,time){
    ctx.restore();
   }
  }
+ if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time);
  for(let i=authoredBursts.length-1;i>=0;i--){
-  const b=authoredBursts[i],c=b.def.clips[b.spec.vfx],age=(time-b.start)*b.speed;
+  // spec.then: a second clip follows the first (the reviving cocoon opens); spec.at: spot on the body [x,y] in body heights
+  const b=authoredBursts[i],first=b.def.clips[b.spec.vfx],firstMs=first?first.frames*(first.frameMs||60):0,all=(time-b.start)*b.speed,next=!!b.spec.then&&all>=firstMs;
+  const key=next?b.spec.then:b.spec.vfx,c=b.def.clips[key],age=next?all-firstMs:all;
   if(b.battleId!==state.battleId||!c||age>c.frames*(c.frameMs||60)){authoredBursts.splice(i,1);continue;}
-  const h=authoredBodyHeight(b.target);drawAuthoredVfxClip(ctx,b.def,b.spec.vfx,age,b.target.x,b.target.y-h*.5,h*(b.spec.scale||1));
+  const h=authoredBodyHeight(b.target),at=b.spec.at||[0,.5];drawAuthoredVfxClip(ctx,b.def,key,age,b.target.x+at[0]*h*authoredFacing(b.target),b.target.y-h*at[1],h*(b.spec.scale||1));
  }
  for(const info of authoredActions){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
   if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
   if(spec.cinematic?.strike)drawAuthoredFlourishStrikes(ctx,info,age,'over');
+  if(spec.flutter||spec.cocoon)drawAuthoredButterflies(ctx,info,age);
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
@@ -3471,6 +3477,7 @@ function drawAuthoredHeroVfx(ctx,time){
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
+ bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
   // owner 2026-12-01: shield aura visibility is idle-slot only; expose the decision so QA can assert it.
@@ -3577,11 +3584,12 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
  const trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':'+def.slug+':'+state.actionCount+':'+actor.id;
  state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
- const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
+ const before=Number(intelUnit(actor)?.damage)||0,healedBefore=Number(intelUnit(actor)?.healing)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
+  if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
@@ -3862,7 +3870,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    (window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'vfx-end',at:performance.now()});
   }
   if(!await wait(duration))return;
-  if(typeof showActionTotal==='function')showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before));
+  if(typeof showActionTotal==='function')showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before),def.battle.healRite?Math.max(0,(Number(intelUnit(actor)?.healing)||0)-healedBefore):0);
   // Own action total above; keep the spaced form so action-damage-total-v1 only owns legacy/Co Nuong.
   if(info.blink){
    if(state.battleId===battleId){
@@ -5011,3 +5019,84 @@ function drawAuthoredWheelBeats(ctx,info,o,w,age,reduced){
 }
 function drawAuthoredWheelsUnder(ctx,time){drawAuthoredWheelsPart(ctx,time,true);}
 function drawAuthoredWheels(ctx,time){drawAuthoredWheelsPart(ctx,time,false);}
+// ---- butterflies (opt-in: hero.json battle.actions.<kind>.flutter / .cocoon and battle.perch; Tử Điệp Tiên, owner
+// design 22/12/2026: "thuần buff máu luôn ... cả atk và ulti a đều muốn là buff máu và hồi máu xịn luôn") --------------
+// flutter  one blue butterfly leaves her hand at `release`, lands on target 0 at hits[0], then hops on to target 1, 2 ...
+//          at the next hits. {vfx,scale,from:[x,y],arc,perch:[x,y]}: sizes and spots in body heights.
+// perch    while an ally carries the status `perch.status`, a butterfly sits on that shoulder. It is read from the live
+//          status, so it leaves the moment the engine takes the status away.
+// cocoon   a swarm leaves her at `release` and closes in on every ally, `wrap` folds round each of them from `wrapAt` and
+//          stays shut until hits[0], then `bloom` opens. She herself is not wrapped: folding and opening her own wings is
+//          her cocoon. {swarm,count,swarmScale,from,wrap,wrapAt,bloom,scale}
+// Draws only: who is healed, how much and when stays with the engine and `hits`. No white, no additive layer, no flash.
+function authoredButterflyClips(spec){return [spec.flutter?.vfx,spec.cocoon?.swarm,spec.cocoon?.wrap,spec.cocoon?.bloom].filter(Boolean);}
+function authoredSpot(u,at){const h=authoredBodyHeight(u);return {x:u.x+at[0]*h*authoredFacing(u),y:u.y-at[1]*h};}
+/** Which leg of the flight `age` falls in (pure, tests call it): {leg,p} or null outside the flight. */
+function authoredFlutterLeg(spec,count,age){
+ let from=spec.release;
+ for(let leg=0;leg<Math.min(count,spec.hits.length);leg++){const to=spec.hits[leg];if(age>=from&&age<to)return {leg,p:(age-from)/Math.max(1,to-from)};from=to;}
+ return null;
+}
+// ease in and out, a high arc and a small flutter up and down: a butterfly, not an arrow
+function authoredFlutterPath(a,b,p,lift,bob){
+ const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+ return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-lift*4*p*(1-p)+Math.sin(p*Math.PI*5)*bob*(1-p)};
+}
+function authoredButterfly(ctx,def,key,time,at,size,mirror,alpha,slow){
+ const c=def.clips[key];if(!c)return;
+ const frame=Math.floor(time/((c.frameMs||42)*(slow||1)))%c.frames;
+ authoredSprite(ctx,def,key,frame<0?0:frame,at.x,at.y,size/c.cellH,mirror,alpha==null?{}:{alpha});
+}
+/** Motes of pollen behind a flying butterfly: small blue-violet and gold dots that fade, on the same path. */
+function authoredPollen(ctx,pathAt,p,size,n){
+ for(let i=1;i<=n;i++){const q=p-i*.035;if(q<=0)break;const o=pathAt(q),k=1-i/(n+1);
+  ctx.save();ctx.globalAlpha=.75*k;ctx.fillStyle=i%3===0?'rgb(240,200,104)':i%2?'rgb(104,150,246)':'rgb(150,110,226)';
+  const r=Math.max(1.2,size*.05*k);ctx.beginPath();ctx.arc(o.x+Math.sin(i*2.3)*size*.12,o.y+Math.cos(i*1.7)*size*.1+(i*.9),r,0,Math.PI*2);ctx.fill();ctx.restore();}
+}
+function drawAuthoredButterflies(ctx,info,age){
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
+ const {def,spec,actor}=info,time=performance.now(),still=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ if(spec.flutter){
+  const F=spec.flutter,ts=info.targets.map(getUnit),leg=authoredFlutterLeg(spec,ts.length,age);
+  if(leg&&ts[leg.leg]){
+   const t=ts[leg.leg],h=authoredBodyHeight(actor),size=h*(Number(F.scale)||.4),foe=t.team!==actor.team;
+   const a=leg.leg===0?authoredSpot(actor,F.from||[.2,1]):authoredSpot(ts[leg.leg-1]||actor,F.perch||[-.2,.8]),b=foe?{x:t.x,y:t.y-h*.5}:authoredSpot(t,F.perch||[-.2,.8]);
+   const pathAt=q=>authoredFlutterPath(a,b,q,h*(Number(F.arc)||.3),still?0:h*.05),at=pathAt(leg.p);
+   if(!still)authoredPollen(ctx,pathAt,leg.p,size,10);
+   authoredButterfly(ctx,def,F.vfx,time,at,size*(leg.leg===0?.55+.45*Math.min(1,leg.p*3):1),b.x<a.x);
+  }
+ }
+ if(spec.cocoon){
+  const K=spec.cocoon,bloomAt=spec.hits[0],wrap=def.clips[K.wrap],bloom=def.clips[K.bloom],n=still?3:Math.max(1,Number(K.count)||8),h0=authoredBodyHeight(actor),src=authoredSpot(actor,K.from||[0,.6]);
+  info.targets.forEach((id,ti)=>{
+   const t=getUnit(id);if(!t||t.id===actor.id)return;
+   const h=authoredBodyHeight(t),size=h*(Number(K.scale)||1.4),cy=t.y-h*.5;
+   if(age>=bloomAt){if(bloom&&age-bloomAt<bloom.frames*(bloom.frameMs||58))drawAuthoredVfxClip(ctx,def,K.bloom,age-bloomAt,t.x,cy,size);return;}
+   if(age>=K.wrapAt&&wrap)drawAuthoredVfxClip(ctx,def,K.wrap,age-K.wrapAt,t.x,cy,size); // the last painted frame is the shut cocoon: it holds
+   for(let i=0;i<n;i++){
+    const r=k=>{const v=Math.sin((ti*31+i*17+k*7.3)*12.9898)*43758.5453;return v-Math.floor(v);};
+    const from=spec.release+r(1)*260,to=K.wrapAt+180+r(2)*300,p=(age-from)/(to-from);if(p<=0||p>=1)continue;
+    // out of her wings in a fan, then a closing spiral round the ally
+    const e=p*p*(3-2*p),spin=(r(3)<.5?-1:1)*(1-e)*Math.PI*2.2+r(4)*Math.PI*2,rad=h*(.95*(1-e)+.2)*Math.min(1,p*2.4);
+    const x=src.x+(t.x-src.x)*e+Math.cos(spin)*rad*.8,y=src.y+(cy-src.y)*e+Math.sin(spin)*rad*.42-h0*.35*4*p*(1-p)*r(5);
+    const size2=h*(Number(K.swarmScale)||.3)*(.7+.6*r(6));
+    authoredButterfly(ctx,def,K.swarm,time+i*97,{x,y},size2,Math.sin(spin)>0,Math.min(1,p*6,(1-p)*5));
+   }
+  });
+ }
+}
+/** Butterflies sitting on shoulders. Resting wings open and close slowly; the body under it moves, the butterfly follows. */
+function drawAuthoredPerches(ctx,time){
+ for(const u of (typeof units==='undefined'?[]:units)){
+  if(!(u.hp>0))continue;
+  for(const s of u.statuses||[]){
+   const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type)continue;
+   if(typeof isCombatFocusUnitVisible==='function'&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))continue;
+   const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);
+   at.x+=k?.dx||0;at.y+=(k?.dy||0)+(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION?0:Math.sin(time/620+u.slot)*h*.012);
+   authoredButterfly(ctx,def,P.vfx,time+u.slot*173,at,h*(Number(P.scale)||.3),authoredFacing(u)<0,null,3.2);
+   if(typeof window!=='undefined')window.__HV_PERCH_PAINTS=(window.__HV_PERCH_PAINTS||0)+1; // QA counter, read-only
+   break;
+  }
+ }
+}

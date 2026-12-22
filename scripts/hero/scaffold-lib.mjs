@@ -7,7 +7,7 @@ const js = v => JSON.stringify(v);
 
 // Owner 2026-11-03: gom hệ về ngũ hành — tên hiển thị chỉ còn 5 hệ.
 export const ELEMENT = { soul: ['soul', 'Hỏa'], moc: ['wood', 'Mộc'], thuy: ['water', 'Thủy'], hoa: ['fire', 'Hỏa'], kim: ['metal', 'Kim'], mong: ['dream', 'Thổ'], tho: ['earth', 'Thổ'] };
-export const TARGETS = { enemy: '1 địch', aoe_enemy: 'Toàn bộ địch' };
+export const TARGETS = { enemy: '1 địch', aoe_enemy: 'Toàn bộ địch', ally: 'Đồng đội ít máu', aoe_ally: 'Toàn đội' };
 
 export function validateBrief(b) {
   const errs = [];

@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_tu_diep_tien",
+  "aliases": [
+    "tu-diep-tien",
+    "hero_splus_tu_diep_tien",
+    "tu_diep_tien"
+  ],
+  "referenceBodyHeight": 180,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 180,
+      "footX": 128,
+      "footY": 204
+    },
+    "run": {
+      "bodyHeight": 180,
+      "footX": 128,
+      "footY": 204
+    },
+    "basic": {
+      "bodyHeight": 180,
+      "footX": 180,
+      "footY": 204
+    },
+    "ultimate": {
+      "bodyHeight": 180,
+      "footX": 180,
+      "footY": 204
+    },
+    "hit": {
+      "bodyHeight": 180,
+      "footX": 140,
+      "footY": 204
+    },
+    "fall-die": {
+      "bodyHeight": 180,
+      "footX": 180,
+      "footY": 204
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261222-123753: one shared scale for every state; body 360px / foot line 408px measured from idle alpha at full cell, x0.5."
+}

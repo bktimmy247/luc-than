@@ -383,6 +383,14 @@
     "hit": 0.9730880599557145,
     "fall-die": 1.022735409953455
   },
+  "tu-diep-tien": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
+  },
   "toa-lien-tu-nu": {
     "idle": 0.9940620782726044,
     "run": 0.99,
