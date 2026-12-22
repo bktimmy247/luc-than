@@ -4248,7 +4248,8 @@ function drawAuthoredSpearTubes(ctx,time){
 // spearTube.fieldBooms (owner 22/12/2026 "các vụ nổ cần to và nhân rộng hơn ko chỉ trên người địch"): purely visual
 // extra explosions spread over the enemy side of the field on every hit (seeded, so a replay draws the same field),
 // plus a wider burst on the last hit. They never touch damage or targets. Painted with the impact clip at `alpha`, so
-// heroes and HP bars stay readable under them; no additive blend (no white).
+// heroes and HP bars stay readable under them; they land from the waist down (never over the HP bars); no additive
+// blend (no white).
 function drawAuthoredSpearFieldBooms(ctx,info,spec,st,def,age,o){
  const fb=st.fieldBooms,key=fb.vfx||spec.impact?.vfx,c=key&&def.clips[key];if(!c)return;
  const dur=c.frames*(c.frameMs||60);
@@ -4256,7 +4257,7 @@ function drawAuthoredSpearFieldBooms(ctx,info,spec,st,def,age,o){
   const ids=new Set();(info.plan||[]).forEach(p=>(p?.targets||[]).forEach(id=>ids.add(id)));(info.targets||[]).forEach(id=>ids.add(id));
   const us=[...ids].map(getUnit).filter(Boolean);if(!us.length)return;
   const hs=us.map(authoredBodyHeight),bh=hs.reduce((a,b)=>a+b,0)/hs.length;
-  info.spearField={x0:Math.min(...us.map(t=>t.x))-bh*.35,x1:Math.max(...us.map(t=>t.x))+bh*.35,y0:Math.min(...us.map((t,k)=>t.y-hs[k]*.6)),y1:Math.max(...us.map(t=>t.y))+bh*.1,bh};
+  info.spearField={x0:Math.min(...us.map(t=>t.x))-bh*.35,x1:Math.max(...us.map(t=>t.x))+bh*.35,y0:Math.min(...us.map((t,k)=>t.y-hs[k]*.35)),y1:Math.max(...us.map(t=>t.y))+bh*.1,bh};
  }
  const F=info.spearField,rnd=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
  const per=Math.max(0,Math.floor(Number(fb.perHit)||2)),last=spec.hits.length-1,fin=Math.max(0,Math.floor(Number(fb.finale)||0));
