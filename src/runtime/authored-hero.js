@@ -4221,11 +4221,15 @@ function authoredSpreadSync(info,e,actor,from,initial){
 // toàn bộ các vòng"): the tube is fitted into the part of the world the screen shows. `fitExtent` is how far the painted
 // rings reach from the pivot, as a share of the drawn height (the burst wheel fills its cell: 0.49). The rings shrink
 // about their own centre first, down to `fitMin` of their authored size, and only then slide down/sideways, so a hero
-// on any slot, on a wide desktop window or a phone, sees every ring whole. `size` is the drawn height, `k` the shrink.
+// on any slot, on a wide desktop window or a phone, sees every ring whole, below the score ribbon. `size` is the drawn height, `k` the shrink.
 function authoredVisibleWorldRect(){
  const W=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H=(typeof WORLD!=='undefined'&&WORLD.height)||900;
  if(typeof view==='undefined'||!(view.scale>0)||!(view.width>0)||!(view.height>0))return {l:0,t:0,r:W,b:H,px:1};
- const s=view.scale;return {l:Math.max(0,-view.offsetX/s),t:Math.max(0,-view.offsetY/s),r:Math.min(W,(view.width-view.offsetX)/s),b:Math.min(H,(view.height-view.offsetY)/s),px:1/s};
+ const s=view.scale;let top=0;
+ // the score ribbon (team counts + round) floats over the top of the arena: the rings must clear it too
+ try{const vp=document.getElementById('gameViewport'),rb=document.querySelector('.battle-ribbon');
+  if(vp&&rb&&rb.offsetParent!==null){const a=vp.getBoundingClientRect(),c=rb.getBoundingClientRect();if(c.height>0&&c.bottom>a.top&&c.top<a.top+a.height*.4)top=Math.min(view.height*.3,c.bottom-a.top);}}catch(_){}
+ return {l:Math.max(0,-view.offsetX/s),t:Math.max(0,(top-view.offsetY)/s),r:Math.min(W,(view.width-view.offsetX)/s),b:Math.min(H,(view.height-view.offsetY)/s),px:1/s};
 }
 function authoredSpearTubeOrigin(u,st,info){
  const bh=authoredBodyHeight(u),f=authoredFacing(u),at=st.at||[-.5,1.8],hx=Number.isFinite(u.homeAnchor?.x)?u.homeAnchor.x:u.x,hy=Number.isFinite(u.homeAnchor?.y)?u.homeAnchor.y:u.y;
