@@ -58,7 +58,7 @@ test('Long Ky ring is an upright ellipse that stays inside the fitted reach', ()
   for (let t = 0; t <= last; t += 10) for (let i = 0; i < n; i++) {
     const p = ctx.authoredSpearRingPose(info, st, o, t, i);
     maxX = Math.max(maxX, Math.abs(p.x) + len * p.scale / 2);
-    maxY = Math.max(maxY, Math.abs(p.y) + len * p.scale * 40 / 100 / 2);
+    maxY = Math.max(maxY, Math.abs(p.y) + len * p.scale * 40 / 100 / 2 * (st.ring.thick || 1));
   }
   assert.ok(maxY <= st.fitExtent * o.size, `vertical reach ${maxY} <= ${st.fitExtent * o.size}`);
   assert.ok(maxX <= st.fitExtentX * o.size, `horizontal reach ${maxX} <= ${st.fitExtentX * o.size}`);

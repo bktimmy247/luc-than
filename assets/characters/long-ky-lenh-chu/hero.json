@@ -215,6 +215,11 @@
           }
         },
         "holdLastMs": 770,
+        "castHold": {
+          "frame": 9,
+          "frameMs": 160,
+          "why": "owner 22/12/2026 \"bỏ frame bước đi của long kỳ lúc ulti đi chỉ đứng yên chỉ giáo về phía trước\" + \"chỉ giáo về phía trước đến khi hết vfx là được\": giơ giáo (khung 0-7), chĩa giáo (khung 8-9) trước lúc ra chiêu, rồi đứng yên ở khung 9 tới hết VFX; bỏ khung 10-17 có bước chân"
+        },
         "impact": {
           "vfx": "vfx-ult-boom",
           "anchor": "body",
@@ -226,22 +231,23 @@
           "tube": "vfx-ult-tube",
           "spear": "vfx-ult-spear",
           "at": [
-            -1.05,
+            -1.2,
             1.2
           ],
           "tubeScale": 2.5,
           "spearScale": 0.27,
           "lead": 180,
-          "fitExtent": 0.5,
-          "fitExtentX": 0.45,
+          "fitExtent": 0.54,
+          "fitExtentX": 0.47,
           "fitSlide": [
             0.15,
             0.7
           ],
           "ring": {
             "r": 0.42,
-            "rx": 0.44,
-            "len": 0.78,
+            "rx": 0.5,
+            "len": 0.95,
+            "thick": 1.35,
             "far": [
               0.78,
               0.5

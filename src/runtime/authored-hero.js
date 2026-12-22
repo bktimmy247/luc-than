@@ -4315,17 +4315,18 @@ function authoredSpearRingPose(info,st,o,t,i){
 }
 // the spear-and-banner part of the flying-spear cell, `len` long, centred on (x,y): from cell x `headFrom` the thin
 // shaft (rows above `shaftRows`, the cyan flight trail runs below it) and from the pivot on the whole height (banner + tip)
-function drawAuthoredRingSpear(ctx,def,key,x,y,len,mirror,alpha,blend,t){
+function drawAuthoredRingSpear(ctx,def,key,x,y,len,mirror,alpha,blend,t,thick){
  const c=def.clips[key];if(!c||!(len>0)||!(alpha>0))return;
  const head=Number(c.headFrom)||200,rows=Number(c.shaftRows)||13,s=len/(c.cellW-head),m=mirror?-1:1;
  const X=cx=>x+m*(cx-c.pivot)*s,Y=cy=>y+(cy-c.foot)*s,box=(a,b,top,bot)=>{const l=Math.min(X(a),X(b));ctx.rect(l,Y(top),Math.abs(X(b)-X(a)),Y(bot)-Y(top));};
- ctx.save();ctx.beginPath();box(head,c.pivot,0,rows);box(c.pivot,c.cellW,0,c.cellH);ctx.clip();
+ // `thick` (ring.thick) draws the spear chunkier than its flight sprite, about its own centre line
+ ctx.save();if(thick&&thick!==1){ctx.translate(x,y);ctx.scale(1,thick);ctx.translate(-x,-y);}ctx.beginPath();box(head,c.pivot,0,rows);box(c.pivot,c.cellW,0,c.cellH);ctx.clip();
  const frame=Math.floor(Math.max(0,t)/(c.frameMs||60))%Math.max(1,c.frames);
  authoredSprite(ctx,def,key,frame,x,y,s,mirror,{alpha,blend});ctx.restore();
 }
 function drawAuthoredSpearRing(ctx,info,st,o,t,rel){
  const spec=info.spec,def=info.def,g=st.ring,n=spec.hits.length,lead=Math.max(60,Number(st.lead)||180),sc=def.clips[st.spear];if(!sc)return;
- const R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),len=R*(Number(g.len)||.75),mirror=o.f<0;
+ const R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),len=R*(Number(g.len)||.75),mirror=o.f<0,thick=Number(g.thick)||1;
  const W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900,loopMs=sc.frames*(sc.frameMs||60);
  const launchAt=i=>spec.hits[i]-lead-rel,pull=g.pull||[1000,1300];
  // light gathers in the hollow core while the ring opens, and again while it pulls back before the first shot
@@ -4338,9 +4339,9 @@ function drawAuthoredSpearRing(ctx,info,st,o,t,rel){
  // painted after-images trail the spears while the ring spins fast
  const knots=g.spin||[[0,.35],[9999,.35]],w=(authoredRingSpin(knots,t+20)-authoredRingSpin(knots,t))*50,ghost=Math.max(0,Math.min(1,(w-.7)/.8));
  for(const [i,p] of ring){
-  if(ghost>0)for(const [back,a] of [[28,.34],[56,.17]]){const q=authoredSpearRingPose(info,st,o,t-back,i);drawAuthoredRingSpear(ctx,def,st.spear,q.x,q.y,len*q.scale,mirror,a*ghost*q.alpha,'lighter',t);}
-  drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha,null,t+i*37);
-  if(p.d>.2)drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha*.4*(p.d-.2)/.8,'lighter',t+i*37);   // near arc reads bright
+  if(ghost>0)for(const [back,a] of [[28,.34],[56,.17]]){const q=authoredSpearRingPose(info,st,o,t-back,i);drawAuthoredRingSpear(ctx,def,st.spear,q.x,q.y,len*q.scale,mirror,a*ghost*q.alpha,'lighter',t,thick);}
+  drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha,null,t+i*37,thick);
+  if(p.d>.2)drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha*.55*(p.d-.2)/.8,'lighter',t+i*37,thick);   // near arc reads bright
  }
  // launched spears: from their own place on the ring to the planned target, then straight on out of the world
  for(let i=0;i<n;i++){
