@@ -4,7 +4,7 @@ import {getSplusHero} from '../src/domain/hero/splus-catalog.mjs';
 import {splusProfilePayload} from '../src/domain/hero/splus-profiles.mjs';
 const an={id:'an',sourceId:'hero_splus_be_an',team:'player',slot:3,hp:10000,maxHp:10000,atk:100,def:0,energy:0,accuracy:100,crit:0};
 const enemy=i=>({id:'e'+i,team:'enemy',slot:i,hp:20000,maxHp:20000,atk:20,energy:0,accuracy:100,crit:0});
-const setup=()=>createSplusCombat({units:[an,...Array.from({length:6},(_,i)=>enemy(i))],rng:()=>.5});
+const setup=(freeze=0)=>createSplusCombat({units:[an,...Array.from({length:6},(_,i)=>enemy(i))],rng:site=>site==='splus.be-an-freeze'?freeze:.5});
 test('canonical identity, skill alias blocked, and shared UI profile',()=>{const e=setup();assert.equal(getSplusHero('be-an').name,'Bé An');assert.equal(e.canUse('an','skill'),false);assert.equal(e.chooseAction('an'),'basic');assert.ok(splusProfilePayload().profiles.find(p=>p.id===an.sourceId).skills.ultimate);});
 test('basic defers HP, resolves exactly two contacts and one mark, grants rage once',()=>{
  const e=setup(),hp=e.unit('e0').hp,c=e.act('an','basic','e0',{deferBeAn:true});assert.equal(e.unit('e0').hp,hp);
@@ -24,8 +24,13 @@ test('four natural basics earn ultimate; six AoE contacts consume marks and free
  for(const id of c.targetIds){assert.ok(e.hasStatus(id,'timeFreeze'));assert.equal(e.hasStatus(id,'sealPaw'),false);}
  assert.equal(e.events.filter(x=>x.type==='damage'&&x.action==='ultimate').length,36);
 });
+test('three footprints freeze only 15% of the time (balance 22/12/2026)',()=>{
+ for(const [roll,frozen] of [[.14,true],[.15,false]]){const e=setup(roll);e.unit('an').energy=100;for(let i=0;i<2;i++)e.act('an','basic','e0');
+  e.unit('an').energy=100;const c=e.act('an','ultimate',null,{deferBeAn:true});for(let hit=0;hit<6;hit++)for(const id of c.targetIds)e.resolveBeAnImpact('an',c.castId,id,hit);
+  assert.equal(e.hasStatus('e0','timeFreeze'),frozen,'roll '+roll);}
+});
 test('owner 19/12 "Cach 1": the giant slam and its three bounces share the old final hit, smaller each bounce',()=>{
- const e=setup();e.unit('an').energy=100;const c=e.act('an','ultimate',null,{deferBeAn:true});assert.ok(c.ok);
+ const e=setup();e.unit('an').atk=1000;e.unit('an').energy=100;const c=e.act('an','ultimate',null,{deferBeAn:true});assert.ok(c.ok);
  for(const hit of [0,1])for(const id of c.targetIds)e.resolveBeAnImpact('an',c.castId,id,hit);
  const hp=()=>e.unit('e1').hp,parts=[];
  for(const hit of [2,3,4,5]){const before=hp();e.resolveBeAnImpact('an',c.castId,'e1',hit);parts.push(before-hp());
@@ -33,9 +38,9 @@ test('owner 19/12 "Cach 1": the giant slam and its three bounces share the old f
   if(hit===3){assert.equal(e.hasStatus('e1','sealPaw'),false,'bounce 1 detonates the footprints');assert.equal(e.hasStatus('e1','timeFreeze'),false);}
   if(hit===4)assert.ok(e.hasStatus('e1','timeFreeze'),'bounce 2 freezes (three footprints)');}
  assert.ok(parts.every(p=>p>0));for(let k=1;k<4;k++)assert.ok(parts[k]<parts[k-1],'each bounce lands smaller');
- // the old single final hit: (1 + 3 x 40%) ATK, 40% armor pierce; halved on 21/12/2026 when Bé An became the Thủy tank:
- // (0.5 + 3 x 20%) ATK
- const old=setup(),before=old.unit('e1').hp;old.damage('an','e1',{multiplier:1.1,armorPierce:.4,action:'ultimate',type:'elemental'});
+ // the old single final hit: (1 + 3 x 40%) ATK, 40% armor pierce; halved on 21/12/2026 when Bé An became the Thủy tank,
+ // then (0.25 + 3 x 8%) ATK in the balance pass of 22/12/2026
+ const old=setup();old.unit('an').atk=1000;const before=old.unit('e1').hp;old.damage('an','e1',{multiplier:.49,armorPierce:.4,action:'ultimate',type:'elemental'});
  const total=parts.reduce((a,b)=>a+b,0),ref=before-old.unit('e1').hp;assert.ok(Math.abs(total-ref)<=4,total+' vs '+ref);
 });
 test('dead victim is not replaced mid-combo and invalid target cannot be damaged',()=>{
@@ -51,9 +56,9 @@ test('three incoming actions trigger counter once and shield, not three hits of 
  }
  assert.equal(e.events.filter(x=>x.type==='sealCounter').length,1);assert.ok(e.unit('an').shield>0);assert.equal(e.unit('an').splus.memory.sealSulks,0);
 });
-test('once-per-battle rescue cleanses, restores exactly 35%, fills rage, no extra turn',()=>{
+test('once-per-battle rescue cleanses, restores exactly 20%, gives no rage, no extra turn',()=>{
  const e=setup();e.addStatus('e0','an',{type:'stun',turns:3});e.damage('e0','an',{raw:20000});
- assert.equal(e.unit('an').hp,3500);assert.equal(e.unit('an').energy,100);assert.equal(e.hasStatus('an','stun'),false);assert.equal(e.hasStatus('an','controlImmune'),true);
+ assert.equal(e.unit('an').hp,2000);assert.equal(e.unit('an').energy,0);e.unit('an').energy=100;assert.equal(e.hasStatus('an','stun'),false);assert.equal(e.hasStatus('an','controlImmune'),true);
  assert.equal(e.events.some(x=>x.type==='extraTurn'),false);e.act('an','ultimate');assert.equal(e.hasStatus('an','controlImmune'),false);
  e.damage('e0','an',{raw:20000});assert.equal(e.unit('an').hp,0);assert.equal(e.events.filter(x=>x.type==='sealRescue').length,1);
 });

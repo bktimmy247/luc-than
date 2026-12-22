@@ -13,17 +13,17 @@
     "role": "Cận chiến song thương, dồn sát thương và khống chế bằng băng–thủy",
     "col": "#5fb8d8",
     "stats": {
-      "hp": 1150,
+      "hp": 1010,
       "mp": 60,
-      "atk": 158,
-      "def": 65,
+      "atk": 125,
+      "def": 57,
       "spd": 102
     }
   },
   "kit": {
     "passive": {
       "name": "Song Thần Tiễn Ảnh",
-      "desc": "Mỗi đòn đánh trúng địch — chuỗi 3 nhịp tính là MỘT đòn — hoặc mỗi lần phản đòn trúng, gắn 1 tầng Thủy Chú: giảm 10% tốc, tối đa 3 tầng, 2 hiệp. Đủ 3 tầng: tiêu hết tầng, đóng băng mục tiêu 1 hiệp; khi tan băng chịu thêm 120% Công. Cuối mỗi lượt của mình, Lăng Vân vào Thủ Thế: giảm 25% sát thương phải chịu và phản đòn kẻ đầu tiên đánh mình (80% Công + 1 tầng Thủy Chú), 1 lần mỗi hiệp.",
+      "desc": "Mỗi đòn đánh trúng địch — chuỗi 3 nhịp tính là MỘT đòn — hoặc mỗi lần phản đòn trúng, gắn 1 tầng Thủy Chú: giảm 10% tốc, tối đa 3 tầng, 2 hiệp. Đủ 3 tầng: tiêu hết tầng, đóng băng mục tiêu 1 hiệp; khi tan băng chịu thêm 80% Công. Cuối mỗi lượt của mình, Lăng Vân vào Thủ Thế: giảm 10% sát thương phải chịu và phản đòn kẻ đầu tiên đánh mình (80% Công + 1 tầng Thủy Chú), 1 lần mỗi hiệp.",
       "effects": [
         {
           "when": "receive",
@@ -47,7 +47,7 @@
     "basic": {
       "name": "Thủy Triều Trảm Kích",
       "cost": 0,
-      "desc": "Ba nhịp song thương: hai nhát chém rồi quét. 110% Công lên mục tiêu chính và 40% Công lan sang 2 địch liền kề; hồi 20 Nộ; gắn 1 tầng Thủy Chú. Nếu mục tiêu đang đóng băng: +50% tỉ lệ bạo kích và hút máu 30% sát thương gây ra.",
+      "desc": "Ba nhịp song thương: hai nhát chém rồi quét. 110% Công lên mục tiêu chính và 40% Công lan sang 2 địch liền kề; hồi 5 Nộ; gắn 1 tầng Thủy Chú. Nếu mục tiêu đang đóng băng: +50% tỉ lệ bạo kích và hút máu 30% sát thương gây ra.",
       "fx": {
         "kind": "damage",
         "target": "enemy",

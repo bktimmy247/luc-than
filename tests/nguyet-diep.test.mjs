@@ -18,17 +18,17 @@ test('Nguyet Diep ultimate: three sword waves per target, each half the previous
  const hits=e.events.filter(x=>x.type==='damage'&&x.targetId==='2:a'&&x.action==='ultimate').map(x=>x.amount);
  assert.equal(hits.length,3);assert.ok(Math.abs(hits[1]/hits[0]-.5)<.02&&Math.abs(hits[2]/hits[1]-.5)<.02,JSON.stringify(hits));
 });
-test('Nguyet Diep ultimate: all enemies, pierce on armor-broken, 40% silence, +100 rage to top-damage ally',()=>{
+test('Nguyet Diep ultimate: all enemies, pierce on armor-broken, 40% silence, +15 rage to top-damage ally',()=>{
  const e=make([H('nguyet_diep',1,4),H('carry',1,0,{energy:0}),H('weak',1,1,{energy:0}),H('a',2,0,{maxHp:1e6,hp:1e6}),H('b',2,1,{maxHp:1e6,hp:1e6})],()=>.1);
  e.damage('1:carry','2:a',{raw:500});
  e.act('1:nguyet_diep','basic','2:a');
  const a0=e.unit('2:a').hp,b0=e.unit('2:b').hp;e.unit('1:nguyet_diep').energy=100;e.act('1:nguyet_diep','ultimate');
  assert.ok(e.unit('2:a').hp<a0&&e.unit('2:b').hp<b0,'every enemy hit');
  assert.ok(status(e,'2:a','silence')&&status(e,'2:b','silence'),'rng .1 < .4 silences');
- assert.ok(e.unit('1:carry').energy>=100,'top-damage ally refilled');assert.ok(e.unit('1:weak').energy<100);
+ assert.ok(e.unit('1:carry').energy>=15&&e.unit('1:carry').energy<60,'top-damage ally gets 15 rage, not a full bar (22/12/2026)');assert.ok(e.unit('1:weak').energy<e.unit('1:carry').energy);
  assert.equal(e.events.filter(x=>x.type==='linhKinhRage').length,1);
 });
-test('Nguyet Diep passive: round start cleanses 2 allies (controlled first), +15% evasion and heal 60% atk',()=>{
+test('Nguyet Diep passive: round start cleanses 2 allies (controlled first), +15% evasion and heal 30% atk',()=>{
  const e=make([H('nguyet_diep',1,4),H('stunned',1,0,{hp:9000}),H('low',1,1,{hp:2000}),H('fine',1,2,{hp:3000}),H('enemy',2,0)]);
  for(const id of ['1:stunned','1:low','1:fine'])e.addStatus('2:enemy',id,{type:'attackDown',power:.2,turns:3});
  e.addStatus('2:enemy','1:stunned',{type:'stun',turns:3});

@@ -24,7 +24,7 @@ export const THACH_THAI_MAU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'thach_thai_mau.basic', name: "Đòn Thạch", description: "Thai mẫu ôm chặt thai đá, xoay người dùng vai húc mạnh về bên phải; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'thach_thai_mau.skill', name: "Đòn Thạch", description: "Alias hiển thị của đòn thường, Thạch Thai Mẫu không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'thach_thai_mau.ultimate', name: "Tuyệt Kỹ Thạch", description: "Thai mẫu nâng thai đá lên cao, thai đá phát sáng, rồi đặt mạnh xuống đất; tạo khiên 15% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',
-      effects: [{"do":"shield","who":"allies","pctMaxHp":0.15,"turns":2}], cost: 60, cooldown: 0 })
+    ultimate: Object.freeze({ id: 'thach_thai_mau.ultimate', name: "Tuyệt Kỹ Thạch", description: "Thai mẫu nâng thai đá lên cao, thai đá phát sáng, rồi đặt mạnh xuống đất; tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',
+      effects: [{"do":"shield","who":"allies","pctMaxHp":0.08,"turns":2}], cost: 60, cooldown: 0 })
   })
 });

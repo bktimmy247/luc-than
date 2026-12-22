@@ -78,7 +78,7 @@ test('L139-T4 skill manifests register isolated ATK and ULT passes', () => {
   assert.equal(vfx.layout.frameCount, LINH_DONG_CLIPS.ultimateVfx.frames);
 });
 
-test('L139-T5 catalog art is authored; combat numbers stay frozen', () => {
+test('L139-T5 catalog art is authored; combat numbers stay as set (ultimate 200% since 22/12/2026)', () => {
   const hero = getSplusHero('hero_splus_linh_dong');
   assert.equal(hero.key, 'linh_dong');
   assert.equal(hero.art.status, 'authored-rgba-v1');
@@ -86,7 +86,8 @@ test('L139-T5 catalog art is authored; combat numbers stay frozen', () => {
   assert.equal(hero.art.atlas, 'assets/characters/linh-dong/idle-atlas.webp');
   const mechanics = read('src/domain/combat/splus-mechanics.mjs');
   assert.match(mechanics, /case 'linh_dong':D\(opp\);B\(opp,'confusion',0,1,\{chance:rules\(actor,action\)\.confusionChance\}\);return;/);
-  assert.match(mechanics, /case 'linh_dong':D\(all\);B\(all,'silence',0,1\);return;/);
+  assert.match(mechanics, /case 'linh_dong':D\(all,LINH_DONG_ULT\);B\(all,'silence',0,1\);return;/);
+  assert.match(mechanics, /const LINH_DONG_ULT=2;/);
   assert.match(mechanics, /healDown',\.2/);
   assert.equal(SPLUS_REVIEW_DEFAULTS.skillCost, 25);
   assert.equal(SPLUS_REVIEW_DEFAULTS.ultimateCost, 60);

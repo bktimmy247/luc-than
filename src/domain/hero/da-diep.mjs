@@ -21,13 +21,13 @@ export const DA_DIEP_HERO = Object.freeze({
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/da-diep/portrait-f7726a7c.webp' }),
   iconId: 'splus.da_diep.ultimate', passiveName: "Ánh Nhìn Ác Mộng",
   passive: Object.freeze({ id: 'da_diep.passive', name: "Ánh Nhìn Ác Mộng", target: 'Bản thân',
-    description: "Kẻ địch tấn công Dạ Diệp bị gieo 1 tầng Ma Nhãn. Mỗi tầng giảm 8% Công và 8% Thủ của mục tiêu (tối đa 3 tầng). Khi mục tiêu mang Ma Nhãn bị hạ gục, Dạ Diệp nhận khiên 12% HP tối đa và +6% Công cộng dồn (tối đa 5 lần).",
+    description: "Kẻ địch tấn công Dạ Diệp bị gieo 1 tầng Ma Nhãn. Mỗi tầng giảm 3% Công và 3% Thủ của mục tiêu (tối đa 3 tầng). Khi mục tiêu mang Ma Nhãn bị hạ gục, Dạ Diệp nhận khiên 12% HP tối đa và +6% Công cộng dồn (tối đa 5 lần).",
     effects: [], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
     basic: Object.freeze({ id: 'da_diep.basic', name: "Điệp Nhận Trảm Hồn", description: "Chém quét 2 mục tiêu hàng trước, 80% Công. Gieo 1 tầng Ma Nhãn lên mục tiêu (tối đa 3 tầng). Nếu mục tiêu đã có Ma Nhãn, Dạ Diệp hồi 25% lượng sát thương đã gây ra.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'da_diep.skill', name: "Điệp Nhận Trảm Hồn", description: "Alias hiển thị của đòn thường, Dạ Diệp không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'da_diep.ultimate', name: "Vạn Nhãn Huyết Điệp", description: "82,5% Công lên toàn bộ địch. Gieo thêm 1 tầng Ma Nhãn lên mỗi địch và khiêu khích chúng 1 lượt. Địch đủ 3 tầng bị kích nổ: nhận 12% HP tối đa làm sát thương (giới hạn theo Công của Dạ Diệp), 40% cơ hội Mê Hoặc trong 1 lượt. Dạ Diệp nhận khiên 18% HP tối đa trong 2 lượt.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'da_diep.ultimate', name: "Vạn Nhãn Huyết Điệp", description: "82,5% Công lên toàn bộ địch. Gieo thêm 1 tầng Ma Nhãn lên mỗi địch và khiêu khích chúng 1 lượt. Địch đủ 3 tầng bị kích nổ: nhận 12% HP tối đa làm sát thương (giới hạn theo Công của Dạ Diệp), 40% cơ hội Mê Hoặc trong 1 lượt. Dạ Diệp nhận khiên 6% HP tối đa trong 2 lượt.", target: 'Toàn bộ địch',
       effects: [], cost: 60, cooldown: 0 })
   })
 });

@@ -13,10 +13,10 @@
     "role": "Pháp sư (triệu hồi)",
     "col": "#a07a4a",
     "stats": {
-      "hp": 1100,
+      "hp": 1000,
       "mp": 70,
-      "atk": 155,
-      "def": 60,
+      "atk": 138,
+      "def": 56,
       "spd": 101
     }
   },
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Vạn",
       "cost": 60,
-      "desc": "Sơn nhân xoay người khoát tay rộng như đang vẽ cả dãy núi; thêm sát thương 40% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.",
+      "desc": "Sơn nhân xoay người khoát tay rộng như đang vẽ cả dãy núi; thêm sát thương 20% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",

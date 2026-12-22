@@ -13,17 +13,17 @@
     "role": "Hỗ trợ / Thanh tẩy / Hồi máu",
     "col": "#5f8fb8",
     "stats": {
-      "hp": 1040,
+      "hp": 960,
       "mp": 60,
-      "atk": 150,
-      "def": 54,
+      "atk": 124,
+      "def": 50,
       "spd": 112
     }
   },
   "kit": {
     "passive": {
       "name": "Âm Dương Linh Kính",
-      "desc": "Đầu mỗi hiệp, Linh Kính xóa tối đa 2 hiệu ứng bất lợi cho 2 đồng minh đang bị khống chế hoặc ít máu nhất; đồng minh được thanh tẩy +15% Né tránh 1 hiệp và hồi máu bằng 60% Công của Nguyệt Diệp. Bản thân kháng 30% khống chế."
+      "desc": "Đầu mỗi hiệp, Linh Kính xóa tối đa 2 hiệu ứng bất lợi cho 2 đồng minh đang bị khống chế hoặc ít máu nhất; đồng minh được thanh tẩy +15% Né tránh 1 hiệp và hồi máu bằng 30% Công của Nguyệt Diệp. Bản thân kháng 30% khống chế."
     },
     "basic": {
       "name": "Thừa Phong Xuất Hồn",
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Nhân Kiếm Hợp Nhất",
       "cost": 60,
-      "desc": "Kiếm từ trời rơi lần lượt xuống vị trí 1-2-3-6-5-4, lặp 3 vòng, vòng sau bằng nửa vòng trước (tổng 92,5% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi máu cả đội bằng 80% Công của Nguyệt Diệp và hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
+      "desc": "Kiếm từ trời rơi lần lượt xuống vị trí 1-2-3-6-5-4, lặp 3 vòng, vòng sau bằng nửa vòng trước (tổng 92,5% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi máu cả đội bằng 40% Công của Nguyệt Diệp và hồi 15 Nộ cho đồng minh gây nhiều sát thương nhất.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",

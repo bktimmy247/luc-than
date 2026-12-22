@@ -15,7 +15,7 @@
     "stats": {
       "hp": 1600,
       "mp": 60,
-      "atk": 110,
+      "atk": 75,
       "def": 110,
       "spd": 92
     }
@@ -28,7 +28,7 @@
     "basic": {
       "name": "Thương Phá Sa Trường",
       "cost": 0,
-      "desc": "Thổ A ném ba mũi trường thương bạc vào một mục tiêu; mỗi mũi gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.",
+      "desc": "Thổ A ném ba mũi trường thương bạc vào một mục tiêu; mỗi mũi gây sát thương chuẩn (bỏ qua giáp) bằng 2,5% máu tối đa mục tiêu, tổng 7,5%.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -40,7 +40,7 @@
     "ultimate": {
       "name": "Sa Trường Thiết Bích",
       "cost": 60,
-      "desc": "Thổ A bật nhảy lên không, xoay thương gom gió rồi ném bốn đợt lao vào toàn bộ địch: đợt 1 mỗi địch một mũi (2,5% máu tối đa), đợt 2 hai mũi gồm một mũi thẳng và một bóng lao vàng vòng cao (1,5% + 1,5%), đợt 3 ném vút lên trời cho lao trút xuống như mưa (2,5%), đợt cuối phóng một ngọn trường thương khổng lồ cắm giữa đội hình địch (4%). Tất cả là sát thương chuẩn (bỏ qua giáp), tổng 12% máu tối đa mỗi địch. Mũi lao đầu tiên chạm địch thì khiên 12% máu tối đa Thổ A bung lên che 3 đồng minh hàng trước trong 2 lượt.",
+      "desc": "Thổ A bật nhảy lên không, xoay thương gom gió rồi ném bốn đợt lao vào toàn bộ địch: đợt 1 mỗi địch một mũi (1,5% máu tối đa), đợt 2 hai mũi gồm một mũi thẳng và một bóng lao vàng vòng cao (0,9% + 0,9%), đợt 3 ném vút lên trời cho lao trút xuống như mưa (1,5%), đợt cuối phóng một ngọn trường thương khổng lồ cắm giữa đội hình địch (2,4%). Tất cả là sát thương chuẩn (bỏ qua giáp), tổng 7,2% máu tối đa mỗi địch. Mũi lao đầu tiên chạm địch thì khiên 5% máu tối đa Thổ A bung lên che 3 đồng minh hàng trước trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
