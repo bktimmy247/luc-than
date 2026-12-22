@@ -462,5 +462,13 @@
     "ultimate": 1.1,
     "hit": 1.04,
     "fall-die": 1
+  },
+  "huyet-anh": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 0.7143,
+    "hit": 1,
+    "fall-die": 1
   }
 }

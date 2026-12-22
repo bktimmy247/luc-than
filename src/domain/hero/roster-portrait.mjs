@@ -85,6 +85,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/lang-chan/portrait-*.webp':[66,31,12],
   'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,28,15], // Eye centre from portrait grid.
   'assets/characters/tho-a/portrait-*.webp':[60,33,11], // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
+  'assets/characters/huyet-anh/portrait-*.webp':[55,23,9], // Eye centre above the mask, from the 1% portrait grid 2026-12-22.
   'assets/characters/long-ky-lenh-chu/portrait-*.webp':[54,31,10] // Eye centre from the 1% portrait grid 2026-12-21 (Long Kỳ Lệnh Chủ).
 });
 

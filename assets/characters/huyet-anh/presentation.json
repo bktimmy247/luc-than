@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_huyet_anh",
+  "aliases": [
+    "huyet-anh",
+    "hero_splus_huyet_anh",
+    "huyet_anh"
+  ],
+  "referenceBodyHeight": 190,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 190,
+      "footX": 120,
+      "footY": 204
+    },
+    "run": {
+      "bodyHeight": 190,
+      "footX": 120,
+      "footY": 204
+    },
+    "basic": {
+      "bodyHeight": 190,
+      "footX": 180,
+      "footY": 204
+    },
+    "ultimate": {
+      "bodyHeight": 190,
+      "footX": 180,
+      "footY": 204
+    },
+    "hit": {
+      "bodyHeight": 190,
+      "footX": 120,
+      "footY": 204
+    },
+    "fall-die": {
+      "bodyHeight": 190,
+      "footX": 180,
+      "footY": 204
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261222-111212: one shared scale for every state; body 379px / foot line 408px measured from idle alpha at full cell, x0.5."
+}
