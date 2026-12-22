@@ -60,7 +60,7 @@ function drawKyVanHero(ctx,u,time){
  else if(active){key=info.action;elapsed=kyVanElapsed(info);loop=false;}
  else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
  if(key==='idle'){
-  frame=kyVanFrame(KY_VAN_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/KY_VAN_META.idleVisual.pageFrames);frame%=KY_VAN_META.idleVisual.pageFrames;
+  frame=kyVanFrame(KY_VAN_META.idleVisual.frameDurationsMs,(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,elapsed,KY_VAN_META.idleVisual.durationMs):elapsed),true);key='idle-authored-'+Math.floor(frame/KY_VAN_META.idleVisual.pageFrames);frame%=KY_VAN_META.idleVisual.pageFrames;
   // Paint the visible page before admitting speculative work to the shared LRU.
   nextPage='idle-authored-'+((Number(key.slice(14))+1)%KY_VAN_META.idleVisual.pages);
  }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);

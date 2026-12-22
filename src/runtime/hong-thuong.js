@@ -224,7 +224,7 @@ function drawHongThuongHero(ctx,u,time){
  else if(active){key=info.action;elapsed=hongThuongElapsed(info);loop=info.loop===true;}
  else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
  if(key==='idle'){
-  frame=hongThuongFrame(HONG_THUONG_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/HONG_THUONG_META.idleVisual.pageFrames);frame%=HONG_THUONG_META.idleVisual.pageFrames;
+  frame=hongThuongFrame(HONG_THUONG_META.idleVisual.frameDurationsMs,(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,elapsed,HONG_THUONG_META.idleVisual.durationMs):elapsed),true);key='idle-authored-'+Math.floor(frame/HONG_THUONG_META.idleVisual.pageFrames);frame%=HONG_THUONG_META.idleVisual.pageFrames;
   nextPage='idle-authored-'+((Number(key.slice(14))+1)%HONG_THUONG_META.idleVisual.pages);
  }else if(key==='ultimate'&&active){
   // Module playback: each authored module plays its own local clock.

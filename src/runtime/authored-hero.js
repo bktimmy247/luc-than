@@ -66,6 +66,10 @@ function authoredSprite(ctx,def,key,frame,x,y,scale,mirror,opts={}){
  const pageIndex=Math.floor(frame/c.pageFrames),page=c.pages[pageIndex],local=frame-pageIndex*c.pageFrames;
  if(c.pages.length>1)authoredPage(def,key,(pageIndex+1)%c.pages.length,undefined,c);
  const image=authoredPage(def,key,pageIndex,page,c);if(!authoredReady(image))return false;
+ if(typeof idleSway!=='undefined'&&idleSway.bending(ctx)&&!opts.rotate&&!c.blend&&opts.alpha==null&&!Number.isFinite(opts.clipRight)){
+  ctx.save();ctx.translate(x,y);ctx.scale(mirror?-scale:scale,scale);
+  const bent=idleSway.paint(ctx,image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();if(bent)return true;
+ }
  if(typeof authoredCellCached==='function'&&typeof document!=='undefined'&&!opts.rotate&&!c.blend&&opts.alpha==null&&!Number.isFinite(opts.clipRight)){
   const bmp=authoredCellCached(image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,!!mirror);
   if(bmp){const w=c.cellW*scale,h=c.cellH*scale,dx=mirror?x-(c.cellW-c.pivot)*scale:x-c.pivot*scale,dy=y-c.foot*scale;ctx.drawImage(bmp,dx,dy,w,h);return true;}
@@ -672,7 +676,9 @@ function drawAuthoredHero(ctx,u,time){
  const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
  if(u.hp<=0&&m?.kind!=='fall-die')return;
  const kind=m?m.kind:'idle';
- const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(time*idle.frames/idle.durationMs)%idle.frames;
+ // Idle frames run on the roster's shared idle rhythm (idle-sway.js); actions keep their own clock.
+ const idleTime=typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,time,idle.durationMs):time;
+ const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames;
  const hover=m?.volley?null:(m?.kind==='basic'?def.battle.actions?.basic?.hover:null);
  // volley (Thổ A ultimate): own hover window and its own crop of the spear already drawn flying in the ATK frames.
  const hoverY=m?.volley?authoredVolleyHover(u,m.volley,elapsed,m.duration):hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
@@ -730,7 +736,7 @@ function drawAuthoredHero(ctx,u,time){
  if(kn){if(kn.flash>0.01&&painted)authoredFeelFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,kn.flash,kn.color);ctx.restore();}
  if(bp)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
- if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
+ if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
  // is still decoding the slot shows only its HUD; pages are small enough to arrive in <1 s.
  if(!painted)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;

@@ -25,7 +25,7 @@ function drawTieuPhongHero(ctx,u,time){
  else if(active){key=info.action;elapsed=tieuPhongElapsed(info);loop=false;}
  else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
  if(key==='idle'){
-  frame=tieuPhongFrame(TIEU_PHONG_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/TIEU_PHONG_META.idleVisual.pageFrames);frame%=TIEU_PHONG_META.idleVisual.pageFrames;
+  frame=tieuPhongFrame(TIEU_PHONG_META.idleVisual.frameDurationsMs,(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,elapsed,TIEU_PHONG_META.idleVisual.durationMs):elapsed),true);key='idle-authored-'+Math.floor(frame/TIEU_PHONG_META.idleVisual.pageFrames);frame%=TIEU_PHONG_META.idleVisual.pageFrames;
   // Paint the visible page before admitting speculative work to the shared LRU.
   nextPage='idle-authored-'+((Number(key.slice(14))+1)%TIEU_PHONG_META.idleVisual.pages);
  }else frame=tieuPhongFrame(TIEU_PHONG_META.clips[key].frameDurationsMs,elapsed,loop);
