@@ -24,7 +24,7 @@ function fixture(extra = {}) {
   return e;
 }
 
-test('L152-T1 aliases resolve extra Bạch Diện; 42 catalog and 7 soul stay locked', () => {
+test('L152-T1 aliases resolve extra Bạch Diện; S+ kit catalog stays locked at 3 after the 21/12/2026 cleanup', () => {
   assert.equal(BACH_DIEN_CANONICAL_ID, 'hero_splus_bach_dien');
   for (const id of ['hero_splus_bach_dien', 'bach_dien', 'bach-dien', 'BACH_DIEN']) {
     assert.equal(normalizeBachDienId(id), 'hero_splus_bach_dien', id);
@@ -38,19 +38,19 @@ test('L152-T1 aliases resolve extra Bạch Diện; 42 catalog and 7 soul stay lo
   assert.equal(hero.weapon, 'Huyễn Hồn Phiến');
   assert.equal(hero.actions.skill.name, 'Huyễn Diện Trảm');
   assert.equal(hero.actions.ultimate.name, 'Ly Hồn Đoạt Phách');
-  assert.equal(hero.actions.ultimate.cost, 100);
+  assert.equal(hero.actions.ultimate.cost, 80);
   assert.equal(hero.voice.lobby, 'Đời người như vở kịch ngắn ngủi... Đến khi hạ màn, ai mới là kẻ đeo mặt nạ?');
   assert.equal(hero.voice.ultimate, 'Mượn xác tráo hồn... Khúc ca tuyệt mệnh!');
   assert.equal(hero.voice.basic, 'Nhát quạt đoạn trần duyên!');
   assert.equal(hero.voice.skill, 'Hý biến vô thường... Xem ngươi diễn tiếp ra sao!');
   assert.equal(hero.voice.defeat, 'Mặt nạ... vỡ rồi...');
   assert.deepEqual(validateSplusCatalog().errors, []);
-  assert.equal(SPLUS_HEROES.length, 42);
-  assert.equal(SPLUS_HEROES.filter(h => h.element === 'soul').length, 7);
+  assert.equal(SPLUS_HEROES.length, 3);
+  assert.equal(SPLUS_HEROES.filter(h => h.element === 'soul').length, 2);
   assert.equal(SPLUS_HEROES.some(h => h.key === 'bach_dien'), false);
   assert.equal(SPLUS_EXTRA_HEROES.some(h => h.id === 'hero_splus_bach_dien'), true);
-  assert.equal(SPLUS_PROFILES.length, 42);
-  assert.equal(SPLUS_SKILL_ICONS.length, 126);
+  assert.equal(SPLUS_PROFILES.length, 3);
+  assert.equal(SPLUS_SKILL_ICONS.length, 9);
 });
 
 test('L152-T2 mask swaps Joy then Rage on skill; incoming miss also swaps', () => {
@@ -122,11 +122,11 @@ test('L152-T4 S1 hits lowest HP, execute crit and Mê Loạn under 40%', () => {
   assert.equal(full.unit('2:1').statuses.some(s => s.type === 'magicArmorDown'), false);
 });
 
-test('L152-T5 Ult costs 100, hits highest ATK, steals and locks', () => {
+test('L152-T5 Ult costs 80, hits highest ATK, steals and locks', () => {
   const e = fixture();
-  e.unit('1:0').energy = 99;
+  e.unit('1:0').energy = 79;
   assert.equal(e.canUse('1:0', 'ultimate'), false);
-  e.unit('1:0').energy = 100;
+  e.unit('1:0').energy = 80;
   assert.equal(e.canUse('1:0', 'ultimate'), true);
   assert.deepEqual(e.targets('1:0', 'ultimate').map(u => u.id), ['2:0']);
   e.events.length = 0;

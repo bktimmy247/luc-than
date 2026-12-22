@@ -5,18 +5,22 @@
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic-5c9b527d.webp",
+      "file": "vfx-basic-b6974d1d.webp",
       "frames": 16,
       "cols": 8,
       "rows": 2,
-      "cellW": 300,
-      "cellH": 169,
-      "atlasWidth": 2400,
-      "atlasHeight": 338,
+      "cellW": 420,
+      "padLeft": 48,
+      "padRight": 72,
+      "padTop": 64,
+      "padBottom": 48,
+      "cellH": 281,
+      "atlasWidth": 3360,
+      "atlasHeight": 562,
       "frameMs": 60,
       "blend": "source-over",
-      "pivot": 150,
-      "foot": 84,
+      "pivot": 198,
+      "foot": 148,
       "sourceClip": "vfxatk_5---6cf67e41-37a8-4c9a-a403-080c754dcd7b.mp4",
       "sourceFrames": [
         0,
@@ -43,10 +47,10 @@
         1920,
         1080
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; corner edges filled by mirror, axis per frame (frame:x 6:151,8:150,9:150,10:184,11:150,12:150,13:150), corner 39px, no pad; right edge widened 72px with the frame mirrored about its own axis (frame:x 10:184,12:150,13:150); still-cut borders filled by mirror from the uncut part (owner 20/12/2026, pads L48,T64,B48: axis/diagonal/disc mirror, or border mirror thinning out for trails)",
       "role": "basic VFX (owner clip vfxatk)",
-      "sha256": "5c9b527d0145c2c8d039a62277f551422538f124937c693c6db22da74444cb49",
-      "bytes": 473080
+      "sha256": "b6974d1d837e7afdd377293dfea18f742214ecc69e832dc623cc1fa4e6452439",
+      "bytes": 507938
     },
     "vfx-ultimate": {
       "file": "vfx-ultimate-2e946104.webp",

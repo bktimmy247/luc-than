@@ -115,12 +115,22 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
       context.lineWidth=1.5;context.strokeText(label,left+8,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+8,ly);
     }
   }
+  // A shield line (what a shield ate, owner 19/12/2026): same number, teal, with a small vector shield before it.
+  const shield=Boolean(floater.isShield)&&!crit;
+  if(shield){
+    const sx=left-9,sy=-fontPx*.34,w=5.5,h=7;
+    context.lineWidth=2;context.strokeStyle='rgba(6,40,36,.96)';context.fillStyle='#9ff0dd';
+    context.beginPath();context.moveTo(sx-w,sy-h*.75);context.quadraticCurveTo(sx,sy-h*1.05,sx+w,sy-h*.75);
+    context.lineTo(sx+w,sy-h*.05);context.quadraticCurveTo(sx+w*.8,sy+h*.7,sx,sy+h);
+    context.quadraticCurveTo(sx-w*.8,sy+h*.7,sx-w,sy-h*.05);context.closePath();context.stroke();context.fill();
+  }
   context.lineWidth=crit?4.5*k:3;
-  context.strokeStyle=crit?'#ffe6c4':'rgba(45,14,7,.96)';
+  context.strokeStyle=crit?'#ffe6c4':shield?'rgba(6,40,36,.96)':'rgba(45,14,7,.96)';
   let fill='#ffffff';
   if(!flash){
     fill=context.createLinearGradient(0,-fontPx*.55,0,fontPx*.45);
-    fill.addColorStop(0,crit?'#ff5577':'#fff3a1');fill.addColorStop(.4,crit?'#d4264c':'#ffd34b');fill.addColorStop(1,crit?'#7a0f2c':'#ffb52e');
+    if(shield){fill.addColorStop(0,'#e4fff8');fill.addColorStop(.4,'#7de3d0');fill.addColorStop(1,'#2f9e8a');}
+    else{fill.addColorStop(0,crit?'#ff5577':'#fff3a1');fill.addColorStop(.4,crit?'#d4264c':'#ffd34b');fill.addColorStop(1,crit?'#7a0f2c':'#ffb52e');}
   }
   context.fillStyle=fill;
   context.font=font(fontPx);

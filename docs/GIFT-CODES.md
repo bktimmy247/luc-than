@@ -83,3 +83,9 @@ Tướng mới (wave 72): ghi đúng `id` lúc mở, không sửa module này.
 `ong_hang_pho` `thay_mo` `lac_yen` `cung_thu_tre` `co_dao_ganh_hoi` `phong_tu` `thuy_nuong_roi_nuoc` `hong_lien_dao_nuong` `thach_quyen` `dinh_loi` `luc_anh` `to_diep`
 
 Mã sẵn trong game: `MONGGIOI` `ONGHANGPHO` `XOMDEM` `CATRUCDEM` `LUCTHAN` `THANHCHINH`.
+
+## TODO chống gian lận (kế hoạch #543 việc 1.1)
+
+- Người đã đăng nhập: máy chủ ghi nhận mã đã nhận (bảng `hv_gift_claims`), nhận lần 2 trả 409 `GIFT_ALREADY_CLAIMED`. `GET /api/gift/claims` trả danh sách để máy khách hợp nhất vào `P.codes`.
+- Các mã `GIFTCODES` (index.html) và `EXTRA` (src/ui/profile-runtime.js) đã có trong `EXTRA_GIFTCODES` của máy chủ. Vẫn giữ ở máy khách cho khách chưa đăng nhập; TODO: gỡ khỏi máy khách khi bỏ chế độ khách.
+- Phần thưởng vẫn do máy khách cộng vào bản lưu, nên người sửa bản lưu vẫn tự cộng được (chặn thật ở giai đoạn 4).

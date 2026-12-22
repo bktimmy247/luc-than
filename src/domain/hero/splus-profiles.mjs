@@ -8,6 +8,7 @@ export const SPLUS_ATLASES=Object.freeze(Object.fromEntries(Object.entries({
   water:[0,251,500,748,997,1250,1503,1765],fire:[0,254,497,740,984,1228,1471,1740],
   wood:[0,259,511,766,1020,1274,1529,1800],dream:[0,255,512,775,1035,1294,1555,1865]
 }).map(([element,rows])=>[element,Object.freeze({src:`/assets/skill-buttons/splus-v2/${element}.webp`,source:`assets/skill-buttons/splus-v2/${element}.png`,width:821,height:element==='water'?1915:1916,rows})])));
+export const SPLUS_ATLAS_ROW=Object.freeze({linh_dong:0,co_nuong:5,khaos:0});
 const slots=['passive','skill','ultimate'];
 const frames={passive:'circle-silver-bronze',skill:'octagon-gold-cooldown',ultimate:'lotus-dragon-gold-rage'};
 // The generated atlas has touching alpha-fringed ornaments between rows and
@@ -15,7 +16,9 @@ const frames={passive:'circle-silver-bronze',skill:'octagon-gold-cooldown',ultim
 // CSS overflow cannot hide pixels that are still inside that viewBox.
 const crop=Object.freeze({x:12,y:12});
 export const SPLUS_SKILL_ICONS=Object.freeze(SPLUS_HEROES.flatMap(h=>{
-  const row=SPLUS_HEROES.filter(x=>x.element===h.element).findIndex(x=>x.id===h.id),atlas=SPLUS_ATLASES[h.element];
+  // Atlas rows follow the original 7-per-element S+ order; the 39 unused S+ heroes were removed (owner 21/12/2026),
+  // so the kept heroes keep their original row instead of shifting up.
+  const row=SPLUS_ATLAS_ROW[h.key],atlas=SPLUS_ATLASES[h.element];
   return slots.map((slot,column)=>Object.freeze({id:`splus.button.${h.key}.${slot}`,heroId:h.id,slot,element:h.element,
     ...SPLUS_BUTTON_BRIEFS[h.key][column],frame:frames[slot],atlas:atlas.src,width:atlas.width,height:atlas.height,
     crop,

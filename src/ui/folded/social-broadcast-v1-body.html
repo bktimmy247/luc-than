@@ -1,5 +1,6 @@
 <script id="hv-chat-channels-js">// Owner 2026-11-04 09:05: khung chat theo concept da duyet (kieu game quoc te) + kenh Hảo Hữu.
-// Kenh that qua server: Thế Giới / Bang Hội / Gia Tộc / Hảo Hữu / Hệ Thống. Offline -> giu man chat cu.
+// Kenh that qua server: Thế Giới / Bang Hội / Gia Tộc / Hảo Hữu / Hệ Thống. Offline -> man chat cu bao chua noi may chu.
+// Owner 21/12/2026 "ko chat giả nữa": bo cap Lv. bịa theo ten (may chu khong gui cap that).
 (() => {
   if (typeof document === 'undefined' || typeof renderChat !== 'function') return;
   const A = 'assets/ui/chat/v2/';
@@ -23,7 +24,6 @@
     let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) | 0;
     return AV[Math.abs(h) % AV.length];
   }
-  const levelOf = name => { let h = 7; for (const c of String(name)) h = (h * 17 + c.charCodeAt(0)) | 0; return 20 + Math.abs(h) % 80; };
   const hhmm = t => { const d = new Date(Number(t) || Date.now()); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
   async function info(kind) { const j = await api('/api/guild?kind=' + kind); S.mine.guild = j.guild || null; S.list[kind] = j.list || []; }
@@ -53,7 +53,7 @@
     const mine = m.user === me();
     const av = avatarOf(m.user);
     return `<div class="c2-row${mine ? ' me' : ''}">
-      <div class="c2-av">${av ? `<img src="${esc(av)}" alt="">` : `<b>${esc(String(m.user).slice(0, 1))}</b>`}<i>Lv.${levelOf(m.user)}</i></div>
+      <div class="c2-av">${av ? `<img src="${esc(av)}" alt="">` : `<b>${esc(String(m.user).slice(0, 1))}</b>`}</div>
       <div class="c2-col"><div class="c2-meta"><b>${esc(m.user)}</b><time>${hhmm(m.t)}</time></div>
         <div class="c2-bub">${esc(m.text)}</div></div></div>`;
   }

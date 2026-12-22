@@ -13,10 +13,10 @@
     "role": "Đấu sĩ (chém vỡ khiên)",
     "col": "#c9a641",
     "stats": {
-      "hp": 1350,
+      "hp": 1280,
       "mp": 60,
-      "atk": 150,
-      "def": 85,
+      "atk": 142,
+      "def": 81,
       "spd": 100
     }
   },
@@ -78,9 +78,6 @@
             "at": "hit"
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
         "projectile": {
           "vfx": "vfx-basic",
           "from": [

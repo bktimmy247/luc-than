@@ -10,7 +10,12 @@ const ACCOUNT_PET_IDS = new Set(ACCOUNT_PETS.map(p => p.id));
 export const EXTRA_GIFTCODES = Object.freeze({
   ANBADAO: { label: 'An Bá Đạo khai môn', gold: 5000, gems: 300, stam: 40 },
   LUCTHAN: { label: 'An Bá Đạo khai môn (mã cũ)', gold: 5000, gems: 300, stam: 40 },
-  THANHCHINH: { label: 'Cổng Thành Chính', gold: 2200, gems: 180, stam: 25 }
+  THANHCHINH: { label: 'Cổng Thành Chính', gold: 2200, gems: 180, stam: 25 },
+  // Ma truoc day chi co o may khach (GIFTCODES trong index.html), dua len may chu de ghi nhan (ke hoach #543 viec 1.1).
+  MONGGIOI: { label: 'Quà chào sân', gold: 2000, gems: 200, stam: 20 },
+  ONGHANGPHO: { label: 'Nồi nước lèo', gold: 3000, gems: 120, stam: 30 },
+  XOMDEM: { label: 'Đêm xóm nhỏ', gold: 1500, gems: 150, stam: 15 },
+  CATRUCDEM: { label: 'Ca trực đêm', gold: 2500, gems: 80, stam: 40 }
 });
 
 export function normalizeGiftKey(str) {

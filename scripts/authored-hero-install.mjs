@@ -72,10 +72,10 @@ export function battleDescriptor({ hero, meta, vfx, bodyBounds, base }) {
     const vfxPages = Array.isArray(c.pages) && c.pages.length
       ? c.pages.map(p => ({ src: hero.vfxBase + p.file, cols: p.cols, rows: p.rows, atlasWidth: p.atlasWidth, atlasHeight: p.atlasHeight, frames: p.frames }))
       : [{ src: hero.vfxBase + c.file, cols: c.cols, rows: c.rows, atlasWidth: c.atlasWidth, atlasHeight: c.atlasHeight, frames: c.frames }];
-    clips[key] = { frames: c.frames, cellW: c.cellW, cellH: c.cellH, pivot: c.pivot, foot: c.foot, frameMs: c.frameMs, blend: c.blend || null, ...(c.biteAnchor ? { biteAnchor: c.biteAnchor } : {}),
+    clips[key] = { frames: c.frames, cellW: c.cellW, cellH: c.cellH, pivot: c.pivot, foot: c.foot, frameMs: c.frameMs, blend: c.blend || null, ...(c.biteAnchor ? { biteAnchor: c.biteAnchor } : {}), ...(c.padRight ? { padRight: c.padRight } : {}), ...(c.padLeft ? { padLeft: c.padLeft } : {}), ...(c.padTop ? { padTop: c.padTop } : {}), ...(c.padBottom ? { padBottom: c.padBottom } : {}),
       pageFrames: c.pageFrames || c.frames, pages: vfxPages };
   }
-  return { id: hero.id, sourceId: hero.sourceId, slug: hero.slug, name: hero.host.name, portrait: hero.art.portrait,
+  return { id: hero.id, sourceId: hero.sourceId, slug: hero.slug, name: hero.host.name, ...(hero.host?.col ? { col: hero.host.col } : {}), portrait: hero.art.portrait,
     battle: hero.battle, ...(bodyBounds ? { bodyBounds } : {}), sfxCues: Object.keys(hero.sfx || {}), clips };
 }
 

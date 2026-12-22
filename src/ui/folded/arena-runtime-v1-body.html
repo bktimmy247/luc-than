@@ -554,8 +554,16 @@ const LIVE_ARENA = Object.freeze({
     renderArena();
   }
 
+  // Đối thủ máy chỉ lấy tướng đang có trong game.
+  function npcHeroIds() {
+    return typeof activeRosterIds === 'function' ? activeRosterIds() : Object.keys((typeof DATA === 'object' && DATA.heroes) || {});
+  }
+
   function ensureRivals() {
-    if (P.arena?.rivals?.length) return;
+    // Save cũ còn đối thủ máy là nhân vật đã bỏ: bốc lại từ tướng đang có.
+    const active = new Set(npcHeroIds());
+    const stale = (P.arena?.rivals || []).some(r => !r.net && (r.team || []).some(x => !active.has(typeof x === 'string' ? x : x?.id)));
+    if (P.arena?.rivals?.length && !stale) return;
     if (typeof genRivals === 'function') genRivals();
     else if (typeof genRivalsLocal === 'function') genRivalsLocal();
   }
@@ -869,7 +877,7 @@ const LIVE_ARENA = Object.freeze({
   const baseRivals = typeof genRivalsLocal === 'function' ? genRivalsLocal : null;
   genRivalsLocal = function honVietGenRivalsLocal() {
     const names = ((typeof ARENA === 'object' && ARENA.names) || ARENA_NAMES).slice().sort(() => Math.random() - 0.5);
-    const ids = Object.keys((typeof DATA === 'object' && DATA.heroes) || {});
+    const ids = npcHeroIds();
     const teams = [0, 1, 2].map(() => ids.slice().sort(() => Math.random() - 0.5).slice(0, 6));
     const result = prepareRivalsLocal(P, { names, teams });
     // Ma lenh phai khac nhau moi lan doi doi thu: ma cu chi theo hang -> lan bam thu 2 bi coi la trung lap, nut "Doi doi thu" khong doi gi.

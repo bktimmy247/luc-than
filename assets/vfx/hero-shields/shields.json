@@ -1,0 +1,474 @@
+{
+ "be-an": {
+  "clips": {
+   "back": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-back-bf239ae3.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "break": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-break-b6ebe4bc.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-crack-8c6790bf.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-front-4e2cf25e.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "hit": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 3,
+    "file": "hs-hit-11d292c1.webp",
+    "frames": 6,
+    "rows": 2
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-c90c56cc.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "bubble",
+  "sphere": 0.39
+ },
+ "da-diep": {
+  "base": 0.2,
+  "clips": {
+   "break": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 8,
+    "file": "hs-break-ceb73de3.webp",
+    "frames": 8,
+    "rows": 1
+   },
+   "crack": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 1,
+    "file": "hs-crack-69563198.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 8,
+    "file": "hs-front-3b303204.webp",
+    "frames": 8,
+    "rows": 1
+   },
+   "hit": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 6,
+    "file": "hs-hit-91b25a46.webp",
+    "frames": 6,
+    "rows": 1
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-3b316bea.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "arc",
+  "half": 0.46
+ },
+ "dao-ngau": {
+  "clips": {
+   "back": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-back-07c5b35d.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "break": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-break-8aface7a.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-crack-3d7366f5.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-front-e2597842.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "hit": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 3,
+    "file": "hs-hit-e4ec853f.webp",
+    "frames": 6,
+    "rows": 2
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-f49e69e6.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "bubble",
+  "sphere": 0.39
+ },
+ "huong-hoa": {
+  "clips": {
+   "back": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-back-cc1757d2.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "break": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-break-240428bd.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-crack-9841e8be.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-front-f59c2bc2.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "hit": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 3,
+    "file": "hs-hit-bbfce278.webp",
+    "frames": 6,
+    "rows": 2
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-a7ed16e2.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "bubble",
+  "sphere": 0.39
+ },
+ "ong-pho": {
+  "clips": {
+   "back": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-back-38b4523f.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "break": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-break-39807c20.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-crack-b37a7903.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-front-970ce76d.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "hit": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 3,
+    "file": "hs-hit-40390a39.webp",
+    "frames": 6,
+    "rows": 2
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-53cffa17.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "bubble",
+  "sphere": 0.39
+ },
+ "thach-dien-phat-tu": {
+  "clips": {
+   "back": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-back-ad5233de.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "break": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-break-33dae6a6.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-crack-a7b3afa5.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-front-a3ffb173.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "hit": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 3,
+    "file": "hs-hit-1ff11da4.webp",
+    "frames": 6,
+    "rows": 2
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-221ec85e.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "bubble",
+  "sphere": 0.39
+ },
+ "thach-thai-mau": {
+  "clips": {
+   "back": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-back-32f41489.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "break": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-break-921e03cb.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-crack-930b4e03.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-front-0530efb2.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "hit": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 3,
+    "file": "hs-hit-1859175d.webp",
+    "frames": 6,
+    "rows": 2
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-2ca13daa.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "bubble",
+  "sphere": 0.39
+ },
+ "thiet-thi": {
+  "base": 0.2,
+  "clips": {
+   "break": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 8,
+    "file": "hs-break-e86afc78.webp",
+    "frames": 8,
+    "rows": 1
+   },
+   "crack": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 1,
+    "file": "hs-crack-04632d2e.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 8,
+    "file": "hs-front-81d78927.webp",
+    "frames": 8,
+    "rows": 1
+   },
+   "hit": {
+    "cellH": 352,
+    "cellW": 176,
+    "cols": 6,
+    "file": "hs-hit-01fd2c19.webp",
+    "frames": 6,
+    "rows": 1
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-7aae1f76.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "arc",
+  "half": 0.46
+ },
+ "van-tuong": {
+  "clips": {
+   "back": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-back-1fee75bc.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "break": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-break-b637b835.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 1,
+    "file": "hs-crack-4d2ed048.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 4,
+    "file": "hs-front-a975e2ac.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "hit": {
+    "cellH": 320,
+    "cellW": 320,
+    "cols": 3,
+    "file": "hs-hit-5b232751.webp",
+    "frames": 6,
+    "rows": 2
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-050029da.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "bubble",
+  "sphere": 0.39
+ }
+}

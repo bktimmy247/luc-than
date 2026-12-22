@@ -59,6 +59,9 @@ function authoredCellCached(image,sx,sy,cw,ch,mirror){
 }
 function authoredSprite(ctx,def,key,frame,x,y,scale,mirror,opts={}){
  const c=def.clips[key];if(!c)return false;
+ // Edge-filled VFX clips (owner 19-20/12/2026: the effect's own mirror fills what its cell border cut) carry margins
+ // padTop/padBottom around the painted cell; callers size the clip by cellH, so scale back to the painted cell.
+ if(c.padTop||c.padBottom)scale*=c.cellH/(c.cellH-(Number(c.padTop)||0)-(Number(c.padBottom)||0));
  frame=Math.max(0,Math.min(c.frames-1,Math.floor(frame)));
  const pageIndex=Math.floor(frame/c.pageFrames),page=c.pages[pageIndex],local=frame-pageIndex*c.pageFrames;
  if(c.pages.length>1)authoredPage(def,key,(pageIndex+1)%c.pages.length,undefined,c);
@@ -235,7 +238,7 @@ function authoredReactionMotion(def,prev,now,r){
   fallSegs:segs,fallEnd:delayMs+fallMs};
 }
 // A falling reaction clears itself; the real death clip stays on screen forever.
-function authoredMotionExpired(m,elapsed){return !!m&&elapsed>=m.duration&&(m.kind!=='fall-die'||!!m.fall);}
+function authoredMotionExpired(m,elapsed){return !!m&&elapsed>=m.duration&&(m.kind!=='fall-die'||!!m.fall)&&!m.followActive&&!(m.follow&&typeof authoredFollowLive==='function'&&authoredFollowLive(m,performance.now()));}
 function authoredClipProgress(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  let progress=elapsed/(c.durationMs||1);
@@ -277,8 +280,12 @@ function authoredBodyFrame(def,m,elapsed){
  // Thổ A volley ultimate (hero.json battle.actions.ultimate.volley, owner 15/12/2026): the ATK clip played on its
  // own frame schedule (throw poses on each wave). Heroes without `volley` never reach this line.
  if(m.volley&&typeof authoredVolleyFrame==='function')return authoredVolleyFrame(m.volley,elapsed,c.frames);
+ // NYX follow-up strike (authoredRunFollowUps): her slash frames replay on their own wall schedule.
+ if(m.follow){const ff=authoredFollowFrame(m,performance.now());if(ff>=0)return Math.min(c.frames-1,ff);}
  const ch=m.kind==='ultimate'?def.battle.actions?.ultimate?.castHold:null;
- if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
+ // castHold.from (optional, owner 22/12/2026 Long Kỳ "chỉ đứng yên chỉ giáo ra trước còn bỏ frame bước đi"): start at that frame, so
+ // the drawings before it (the steps in place) are never shown.
+ if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,(Number(ch.from)||0)+Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
@@ -501,6 +508,162 @@ function authoredPounceTween(actor,from,to,ms,battleId,opts={}){
   requestAnimationFrame(step);
  });
 }
+// ---- Cú lướt có lực (owner 19/12/2026, video tham khảo "cách làm cú lướt nhanh và mạnh hơn") ----------------
+// Every generic lunge (hero.json battle.actions.<kind>.lunge with no mode) and NYX's ultimate blink get six
+// procedural layers, all coloured with the hero's own host.col and never white (owner rule 17/12/2026):
+//  1 stretch + forward lean on the first dash frame, easing out over the dash;
+//  2 a short colour body flash (the reference's white flash, recoloured) + a ground ring at the start spot;
+//  3 a few short tinted afterimages along the path;
+//  4 dust + floor streaks thrown backwards from the feet;
+//  5 a tapered slash from the start spot to the body, fading right after arrival;
+//  6 a hard stop: narrow/tall squash leaning forward, then a damped spring back to the normal pose.
+// Path, dashMs, hits, damage and every marker are unchanged; the dash curve only front-loads its speed (ease-out)
+// so the body leaves hard and still lands on time. Bạch Hổ's pounce and Tu La's step keep their own code paths.
+// Opt-out per action: lunge.dashFeel:false. Off under reduced motion.
+var authoredDashPose=new Map(),authoredDashFx=[];
+function authoredDashReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
+// Hero colour, optionally lifted toward its own pale shade; channels are capped at 235 so it never reads white.
+function authoredDashTint(def,lift){
+ // def is the battle descriptor (AUTHORED_HEROES row): its col is hero.json host.col (battleDescriptor).
+ const hx=String(def?.col||def?.host?.col||'#c9a641').replace('#','');
+ let rgb=[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16));
+ if(!rgb.every(Number.isFinite))rgb=[201,166,65];
+ const L=Math.max(0,Math.min(0.5,Number(lift)||0));
+ rgb=rgb.map(c=>Math.min(235,Math.round(c+(235-c)*L)));
+ return {r:rgb[0],g:rgb[1],b:rgb[2],hex:'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('')};
+}
+function authoredDashRgba(c,a){return `rgba(${c.r},${c.g},${c.b},${Math.max(0,Math.min(1,a)).toFixed(3)})`;}
+function authoredDashKick(x,y,dir,h,col,n){
+ const now=performance.now();
+ for(let i=0;i<n;i++)authoredDashFx.push({kind:'dust',x:x-dir*Math.random()*10,y:y-1,vx:-dir*(40+Math.random()*90),vy:-(12+Math.random()*30),r:2+Math.random()*3.2,at:now,ms:320+Math.random()*200});
+ for(let i=0;i<Math.ceil(n/2);i++)authoredDashFx.push({kind:'streak',x:x-dir*4,y:y-1-Math.random()*Math.max(3,h*0.05),vx:-dir*(170+Math.random()*120),len:14+Math.random()*26,at:now+i*18,ms:200+Math.random()*80,col});
+ if(authoredDashFx.length>220)authoredDashFx.splice(0,authoredDashFx.length-220);
+}
+// Layers 1, 2, 4 and the live slash (5) at the first dash frame.
+function authoredDashStart(actor,def,from,to,ms){
+ if(authoredDashReduced()||!actor)return;
+ const now=performance.now(),dir=to.x>=from.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0),pale=authoredDashTint(def,0.42);
+ authoredDashPose.set(actor.id,{at:now,ms:Math.max(1,ms),dir,stopped:false,stopAt:0,col});
+ authoredDashFx.push({kind:'ring',x:from.x,y:from.y,at:now,ms:320,r0:h*0.08,r1:h*0.55,col});
+ authoredDashFx.push({kind:'slash',actor,x0:from.x,y0:from.y-h*0.45,dir,h,at:now,live:Math.max(1,ms),fade:120,col:pale,core:col});
+ authoredDashKick(from.x,from.y,dir,h,col,7);
+}
+// Layer 6 on arrival (and the slash stops following the body).
+function authoredDashStop(actor){
+ const p=actor&&authoredDashPose.get(actor.id);if(!p)return;
+ const now=performance.now();p.stopped=true;p.stopAt=now;
+ for(const f of authoredDashFx)if(f.kind==='slash'&&f.actor===actor&&!f.end)f.end={x:actor.x,y:actor.y,at:now};
+ authoredDashKick(actor.x,actor.y,-p.dir,authoredBodyHeight(actor),p.col,3);
+}
+function authoredDashAbort(actor){if(actor)authoredDashPose.delete(actor.id);}
+// Generic lunge tween: same from/to/ms as tweenUnit, ease-out cubic (hard start, soft landing on time), with
+// afterimages and running dust. Resolves false when the battle changed mid-dash.
+function authoredDashTween(actor,to,ms,battleId,def){
+ if(authoredDashReduced()||(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){actor.x=to.x;actor.y=to.y;return Promise.resolve(battleId===state.battleId);}
+ const from={x:actor.x,y:actor.y},dur=Math.max(1,typeof motionDuration==='function'?motionDuration(ms):ms),t0=performance.now();
+ authoredDashStart(actor,def,from,to,dur);
+ const dir=to.x>=from.x?1:-1,ghostAt=[0.18,0.42,0.66];let gi=0,lastDust=t0;
+ return new Promise(resolve=>{
+  function step(now){
+   if(battleId!==state.battleId){authoredDashAbort(actor);return resolve(false);}
+   const p=(typeof __hvIsSkipping==='function'&&__hvIsSkipping())?1:Math.min(1,(now-t0)/dur);
+   const e=1-Math.pow(1-p,3);
+   actor.x=from.x+(to.x-from.x)*e;actor.y=from.y+(to.y-from.y)*e;
+   const pose=authoredDashPose.get(actor.id);
+   if(gi<ghostAt.length&&p>=ghostAt[gi]&&pose){
+    authoredPushGhost(actor,{x:actor.x,y:actor.y,at:now,ms:150,holdMs:0,kind:pose.kind||'idle',frame:pose.frame||0,dirX:actor.team===TEAM_ENEMY?-1:1,scale:authoredScale(actor),tint:pose.col.hex,alpha:0.34-gi*0.07});
+    gi++;
+   }
+   if(now-lastDust>50&&p<0.9){lastDust=now;authoredDashKick(actor.x,actor.y,dir,authoredBodyHeight(actor),pose?.col||authoredDashTint(def,0),2);}
+   if(p>=1){authoredDashStop(actor);return resolve(true);}
+   requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+ });
+}
+// NYX ultimate blink has no tween: ring + dust where she vanishes, the slash drawn straight to where she appears,
+// and the hard stop on arrival.
+function authoredDashBlinkOut(actor,def,origin,anchor){
+ if(authoredDashReduced()||!actor)return;
+ const now=performance.now(),dir=anchor.x>=origin.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0);
+ authoredDashFx.push({kind:'ring',x:origin.x,y:origin.y,at:now,ms:320,r0:h*0.08,r1:h*0.55,col});
+ authoredDashKick(origin.x,origin.y,dir,h,col,7);
+}
+function authoredDashBlinkIn(actor,def,origin,anchor){
+ if(authoredDashReduced()||!actor)return;
+ const now=performance.now(),dir=anchor.x>=origin.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0);
+ authoredDashFx.push({kind:'slash',actor,x0:origin.x,y0:origin.y-h*0.45,dir,h,at:now,live:1,fade:220,col:authoredDashTint(def,0.42),core:col,end:{x:anchor.x,y:anchor.y,at:now}});
+ authoredDashPose.set(actor.id,{at:now,ms:1,dir,stopped:true,stopAt:now,col});
+ authoredDashKick(anchor.x,anchor.y,-dir,h,col,4);
+}
+// Body pose for drawAuthoredHero: {sx,sy,sk,flash} or null. Also remembers the painted clip/frame for the ghosts.
+function authoredDashTransform(u,now,kind,frame){
+ const p=authoredDashPose.get(u.id);if(!p)return null;
+ p.kind=kind;p.frame=frame;
+ if(!p.stopped){
+  const t=now-p.at,k=Math.min(1,t/p.ms),a=Math.pow(1-k,1.6);
+  return {sx:1+0.24*a,sy:1-0.15*a,sk:-p.dir*0.2*a,flash:t<60?0.38*(1-t/60):0,col:p.col};
+ }
+ const s=now-p.stopAt;
+ if(s>340){authoredDashPose.delete(u.id);return null;}
+ const w=Math.exp(-s/95)*Math.cos(s/150*Math.PI*2);
+ return {sx:1-0.15*w,sy:1+0.12*w,sk:-p.dir*0.08*w,flash:0,col:p.col};
+}
+// Colour silhouette over the body (source-over, never additive, so it cannot burn to white).
+function authoredDashFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha,col){
+ const key=def.clips[kind]?kind:'idle',g=authoredGhostSprite(def,key,Math.floor(frame),col.hex);if(!g)return;
+ const c=g.clip,w=c.cellW*scale,h=c.cellH*scale,dx=mirror?x-(c.cellW-c.pivot)*scale:x-c.pivot*scale,dy=y-c.foot*scale;
+ ctx.save();ctx.globalAlpha*=Math.min(1,alpha);
+ if(mirror){ctx.translate(dx+w,dy);ctx.scale(-1,1);ctx.drawImage(g.canvas,0,0,w,h);}else ctx.drawImage(g.canvas,dx,dy,w,h);
+ ctx.restore();
+}
+// Front layer (drawAuthoredClones): rings, slashes, dust and floor streaks.
+function drawAuthoredDashLayer(ctx){
+ if(authoredDashReduced()){authoredDashFx.length=0;authoredDashPose.clear();return;}
+ if(!authoredDashFx.length)return;
+ const now=performance.now();
+ for(let i=authoredDashFx.length-1;i>=0;i--){
+  const f=authoredDashFx[i],age=now-f.at;
+  if(age<0)continue;
+  ctx.save();
+  if(f.kind==='ring'){
+   if(age>f.ms){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const k=age/f.ms,e=1-Math.pow(1-k,2.2),r=f.r0+(f.r1-f.r0)*e;
+   ctx.strokeStyle=authoredDashRgba(f.col,0.85*(1-k));ctx.lineWidth=Math.max(0.6,4.2*(1-k));
+   ctx.beginPath();ctx.ellipse(f.x,f.y-2,r,r*0.32,0,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle=authoredDashRgba(f.col,0.45*(1-k));ctx.lineWidth=Math.max(0.5,2*(1-k));
+   ctx.beginPath();ctx.ellipse(f.x,f.y-2,r*0.62,r*0.2,0,0,Math.PI*2);ctx.stroke();
+  }else if(f.kind==='slash'){
+   const endAt=f.end?f.end.at:0,fadeK=f.end?(now-endAt)/f.fade:0;
+   if(fadeK>=1||(!f.end&&age>f.live+600)){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const tip=f.end||f.actor,tx=tip.x-f.dir*f.h*0.16,ty=tip.y-f.h*0.45;
+   const len=Math.hypot(tx-f.x0,ty-f.y0);
+   if(len>4){
+    const a=0.8*(1-Math.max(0,fadeK)),wid=f.h*0.085*(1-0.5*Math.max(0,fadeK)),nx=-(ty-f.y0)/len,ny=(tx-f.x0)/len;
+    const g=ctx.createLinearGradient(f.x0,f.y0,tx,ty);
+    g.addColorStop(0,authoredDashRgba(f.col,0));g.addColorStop(0.55,authoredDashRgba(f.col,a*0.55));g.addColorStop(1,authoredDashRgba(f.col,a));
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(f.x0,f.y0);ctx.lineTo(tx+nx*wid,ty+ny*wid);
+    ctx.quadraticCurveTo(tx+f.dir*wid*1.2,ty,tx-nx*wid,ty-ny*wid);ctx.closePath();ctx.fill();
+    // thin saturated core line so the slash keeps the hero's hue at its brightest point
+    const g2=ctx.createLinearGradient(f.x0,f.y0,tx,ty);
+    g2.addColorStop(0,authoredDashRgba(f.core,0));g2.addColorStop(1,authoredDashRgba(f.core,a*0.9));
+    ctx.strokeStyle=g2;ctx.lineWidth=Math.max(0.8,wid*0.35);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(f.x0+(tx-f.x0)*0.25,f.y0+(ty-f.y0)*0.25);ctx.lineTo(tx,ty);ctx.stroke();
+   }
+  }else if(f.kind==='dust'){
+   if(age>f.ms){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const k=age/f.ms,dt=age/1000;
+   ctx.globalAlpha=0.36*(1-k);ctx.fillStyle='rgb(176,160,134)';
+   ctx.beginPath();ctx.arc(f.x+f.vx*dt*(1-k*0.4),f.y+f.vy*dt+40*dt*dt,f.r*(1+k*1.4),0,Math.PI*2);ctx.fill();
+  }else if(f.kind==='streak'){
+   if(age>f.ms){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const k=age/f.ms,dt=age/1000,x=f.x+f.vx*dt,l=f.len*(1-k*0.6);
+   ctx.strokeStyle=authoredDashRgba(f.col,0.75*(1-k));ctx.lineWidth=Math.max(0.6,1.8*(1-k));ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x,f.y);ctx.lineTo(x-Math.sign(f.vx)*l,f.y);ctx.stroke();
+  }
+  ctx.restore();
+ }
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
@@ -553,11 +716,19 @@ function drawAuthoredHero(ctx,u,time){
  const pnActive=!!pn&&(pnSX!==1||pnSY!==1||pnX!==0||pnY!==0);
  // cinematic.feel victim knock-back (opt-in, set only by an attacker's feel block): offsets the whole draw.
  const kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
- if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);}
+ // Đòn đánh thường có lực: the attacker drives into the blow (melee) or kicks back on release (ranged).
+ const bp=typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0;
+ if(bp){ctx.save();ctx.translate(bp,0);}
+ if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);if(kn.sx){ctx.translate(u.x,u.y);ctx.transform(1,0,kn.sk,1,0,0);ctx.scale(kn.sx,kn.sy);ctx.translate(-u.x,-u.y);}}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
+ // Cú lướt (see authoredDashTransform): stretch/lean on the dash, squash-and-spring on the stop, around the foot.
+ const dsh=!pnActive&&authoredDashPose.size?authoredDashTransform(u,performance.now(),def.clips[kind]?kind:'idle',frame):null;
+ if(dsh){ctx.save();ctx.translate(u.x,u.y);ctx.transform(1,0,dsh.sk,1,0,0);ctx.scale(dsh.sx,dsh.sy);ctx.translate(-u.x,-u.y);}
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
+ if(dsh){if(dsh.flash>0.01&&painted)authoredDashFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,dsh.flash,dsh.col);ctx.restore();}
  if(pnActive)ctx.restore();
  if(kn){if(kn.flash>0.01&&painted)authoredFeelFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,kn.flash,kn.color);ctx.restore();}
+ if(bp)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
@@ -598,6 +769,8 @@ function drawAuthoredClones(ctx,time){
  const list=(typeof units!=='undefined'&&Array.isArray(units))?units:[];
  // Pounce dust / claw arcs / embers paint on the front layer, after every unit (opt-in particles only).
  drawAuthoredPounceLayer(ctx,time);
+ // Cú lướt rings / slashes / dust / floor streaks (generic lunges and NYX blink).
+ drawAuthoredDashLayer(ctx);
  // Blink afterimages paint here, on the front layer, after every unit: drawn inside drawAuthoredHero they sat in
  // NYX's depth slot, so a nearer ally painted over the ghost's legs and the afterimage looked sunk into the floor.
  for(const u of list){
@@ -608,7 +781,7 @@ function drawAuthoredClones(ctx,time){
  // that hid the victim's topple. Repaint that victim's own body above her for the whole fall. Opt-in: only when
  // the attacker declares battle.drawOnTop, so every other hero keeps the normal depth order.
  for(const v of list){
-  if(!v||v.hp<=0)continue;
+  if(!v||(v.hp<=0&&!v.deathHeld))continue; // a body held up by the death hold (owner 21/12/2026) still topples on top
   const m=authoredMotions.get(v.id);if(!m||!m.fall||!m.by)continue;
   const a=typeof getUnit==='function'?getUnit(m.by):null;if(!a||a.id===v.id)continue;
   const ad=authoredDef(a);if(!ad||ad.battle?.drawOnTop!==true)continue;
@@ -634,6 +807,18 @@ function drawAuthoredClones(ctx,time){
   for(const v of authoredCloneTargets(u))if(v.id!==m.lungeId)authoredSprite(ctx,def,'ultimate',frame,v.x,v.y,authoredScale(v)*authoredClipFix(def,'ultimate'),mirror);
  }
 }
+// ---- Tướng chết sau khi đòn diễn xong (owner 21/12/2026: "Tướng chết thì phải đợi đòn đánh diễn hoạt xong mới được biến
+// mất khỏi trận") -----------------------------------------------------------------------------------------------------
+// The battle's death hold (DEATH_HOLD_V1 in battle.html) keeps a foe killed mid-action standing until the action's last
+// strike on it. These are the authored hooks: the hit plan says when a held body is spent, and a held body still plays
+// its own hit reaction (hit clip, or the attacker's fallOnHit topple) on every strike that reaches it. Presentation only.
+function authoredDeathHold(){return typeof deathHold!=='undefined'&&deathHold?deathHold:null;}
+function authoredHeldHit(target,source){
+ if(!target||!isAuthoredHero(target)||!(target.deathHeld))return false;
+ authoredHeroEvent({type:'damage',targetId:target.id,sourceId:source?source.id:null,amount:0,heldDeath:true});
+ return true;
+}
+function authoredHeldRelease(ids){const h=authoredDeathHold();if(h)h.release(ids);}
 function authoredHeroEvent(event){
  if(!authoredBursts)return;
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
@@ -641,10 +826,14 @@ function authoredHeroEvent(event){
   const spec=def.battle.events?.[event.type];
   if(spec&&target){authoredBursts.push({def,spec,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
  }
+ if((event.type==='damage'||event.type==='shieldAbsorb')&&typeof authoredLegacyBasicHit==='function')authoredLegacyBasicHit(event,source,target);
  if(!isAuthoredHero(target))return;
  const def=authoredDef(target),tempo=Math.max(1,Number(def.battle.reactions?.tempo)||2),speed=authoredSpeed()*tempo;
  if(event.type==='death')authoredMotions.set(target.id,{kind:'fall-die',start:performance.now(),speed,duration:def.clips['fall-die']?.durationMs||1});
- else if(event.type==='damage'&&target.hp>0){
+ else if(event.type==='miss'&&target.hp>0&&source&&source.id!==target.id)authoredDodge(target,source);
+ // a hit fully eaten by a shield is still a hit: the body reacts the same (only the number differs)
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&(target.hp>0||event.heldDeath)&&authoredAoeReaction(target,source,def))return;
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&(target.hp>0||event.heldDeath)){
   const prev=authoredMotions.get(target.id);
   // Opt-in fall (owner 03/12/2026): every slash while the target is still going down adds a jerk (progress pulls
   // back a little, then continues — never swallowed, never restarted mid-fall); a slash that lands when the body
@@ -668,6 +857,52 @@ function authoredHeroEvent(event){
   // The reaction clip is a motion, not a cue: play the hero's own hit sound once per reaction.
   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed,0);
  }
+}
+// ---- AOE reactions in sync (owner 19/12/2026: "đồng bộ animation hit và fall nếu 1 tướng có skill AOE thì toàn bộ hoặc
+// 1 phần team địch chịu ảnh hưởng bởi skill đó sẽ cùng đồng bộ animation hit hoặc là fall trừ khi nhân vật né được thì
+// sẽ chỉ lùi và trở lại vị trí đầu") ------------------------------------------------------------------------------------
+// Before: in one AOE each victim reacted on its own terms: a hero with its own fallOnHit toppled while the rest played
+// a hit clip at their own tempo (2x of clips of different lengths), a victim still inside the hit clip of the previous
+// pass did not react to the next one, and a dodge showed nothing. Now, when an authored action has two or more victims:
+//  - the ATTACKER decides the reaction for all of them: its reactions.fallOnHit makes every victim fall (the fall path
+//    and its jerk/restart rules), otherwise every victim plays its hit clip (a victim's own fallOnHit waits for a
+//    single-target hit);
+//  - every hit clip lasts the same AUTHORED_AOE_HIT_MS and restarts on every pass, so the line moves as one;
+//  - a victim that dodges (engine 'miss') does not take the hit: it steps back from the attacker and slides home, with
+//    no flash and no hit pose (authoredDodge), and shows NÉ like the legacy path.
+// Victims of an area.stage / sweep wave still react when the wave reaches them (the hit itself travels).
+var AUTHORED_AOE_HIT_MS=520;
+function authoredActionOf(source){
+ if(!source||!authoredActions)return null;
+ for(const i of authoredActions)if(i.actor===source&&i.battleId===state.battleId)return i;
+ return null;
+}
+function authoredAoeReaction(target,source,def){
+ const info=authoredActionOf(source);
+ if(!info||!Array.isArray(info.targets)||info.targets.length<2||!info.targets.includes(target.id))return false;
+ const now=performance.now(),prev=authoredMotions.get(target.id),atk=authoredDef(source);
+ const r=atk&&atk.battle&&atk.battle.reactions&&atk.battle.reactions.fallOnHit?atk.battle.reactions:null;
+ if(r){
+  const fall=authoredReactionMotion(def,prev||null,now,r);
+  if(fall){fall.by=source.id;authoredMotions.set(target.id,fall);if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,authoredSpeed(),0);}
+  return true;
+ }
+ if(prev&&(prev.fall||(prev.kind!=='hit'&&prev.kind!=='idle')))return true; // already down, or busy with its own action
+ const clip=def.clips.hit;if(!clip)return true;
+ const wall=AUTHORED_AOE_HIT_MS/authoredSpeed();
+ authoredMotions.set(target.id,{kind:'hit',start:now,speed:clip.durationMs/wall,duration:clip.durationMs,aoe:info});
+ if(def.battle.reactions?.hitCue&&!(prev&&prev.aoe===info))authoredPlay(def.battle.reactions.hitCue,null,authoredSpeed(),0);
+ return true;
+}
+// A dodge: step back away from the attacker and slide home, nothing that reads as a hit.
+var AUTHORED_DODGE={step:.16,outMs:150,backMs:360};
+function authoredDodge(target,source){
+ if(typeof authoredFeel==='undefined')return;
+ const h=authoredBodyHeight(target),dir=target.x>=source.x?1:-1,D=AUTHORED_DODGE;
+ const prev=authoredFeel.knocks.get(target.id),now=performance.now();
+ if(prev&&prev.battleId===state.battleId&&!prev.dodge&&now-prev.at<prev.delay+prev.knockMs+prev.recoverMs)return;
+ authoredFeel.knocks.set(target.id,{at:now,dir,h,flash:0,flashMs:1,knock:D.step*h,lift:0,delay:0,knockMs:D.outMs,recoverMs:D.backMs,battleId:state.battleId,dodge:true});
+ if(typeof addFloater==='function')addFloater(target,'NÉ','#9fe8ff',true);
 }
 // ---- hero.json area.stage (owner 14/12/2026: "thiên biến vạn hoá các ulti ... rất nhiều tướng có ulti kiểu nhân ra
 // nhiều vfx ở mỗi tướng địch ... nhìn rất đơn điệu") ------------------------------------------------------------------
@@ -1452,9 +1687,38 @@ var AUTHORED_VFX_HOLD={
  'chuc-long-hoa-dong|vfx-ultimate':{12:11,13:14}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
+// Basic-attack edges (owner 19/12/2026 "ko để chiếu bị dính mép frame"): a few painted frames still run into their own cell
+// border after the corner/right-edge fills. Like AUTHORED_VFX_HOLD, such a frame is drawn as its clean neighbour, but only
+// where the clip is drawn as a projectile/impact (drawAuthoredVfxClip); frame 0 of a static projectile is the first whole
+// frame of the thrown object. Opt-in by hero slug + clip key: {frame: shown frame}.
+var AUTHORED_VFX_EDGE_FRAME={
+ 'can-hon-phan-quan|vfx-basic':{11:10},
+ 'chi-dien-hon-su|vfx-basic':{0:3},
+ 'cot-luan-thiet-nu|vfx-basic':{0:4},
+ 'dang-lung-ngu-nu|vfx-basic':{0:5},
+ 'dao-ngau-tuong-quan|vfx-basic':{12:13},
+ 'ho-lo-thon-thien-dong|vfx-basic':{12:11},
+ 'hoa-nghiet-nu|vfx-basic':{8:9},
+ 'khac-an-lao-tuong|vfx-basic':{0:4},
+ 'kim-o-chien-than|vfx-basic':{0:1},
+ 'lang-nguyet|vfx-basic':{0:1,9:8,13:14},
+ 'lang-tieu|vfx-basic':{0:1},
+ 'mong-diep-lang|vfx-basic':{0:4},
+ 'nam-doc-tieu-vu|vfx-basic':{0:2},
+ 'ngu-cot-kiem-co|vfx-basic':{0:3},
+ 'thanh-de-xuan-than|vfx-basic':{0:3,9:8,11:12},
+ 'thiet-thi-ma-quan|vfx-basic':{0:2},
+ 'trieu-cot-ba-bong|vfx-basic':{0:2},
+ 'trung-co-dong-tu|vfx-basic':{7:6}
+};
+// Where a basic attack's impact clip opens with the painted strike still travelling in from its cell border (the art
+// enters from the edge of the frame), the impact starts on the first whole frame instead: the projectile or the lunge
+// has already brought the strike to the victim. Same rule as hero.json impact.startFrame, which wins when it is set.
+var AUTHORED_BASIC_IMPACT_START={'can-hon-phan-quan':2,'chi-dien-hon-su':3,'cot-luan-thiet-nu':4,'dang-lung-ngu-nu':5,'dao-ngau-tuong-quan':5,'khac-an-lao-tuong':4,'kim-o-chien-than':1,'lang-nguyet':1,'lang-tieu':1,'mong-diep-lang':4,'nam-doc-tieu-vu':2,'nghiep-hoa-tu-la':3,'ngu-cot-kiem-co':3,'tam-ti-lao-mau':2,'thanh-de-xuan-than':3,'thiet-hac-dao-nhan':2,'thiet-thi-ma-quan':2,'trieu-cot-ba-bong':2,'trung-co-dong-tu':6};
+function authoredEdgeFrame(def,key,frame){const t=def&&AUTHORED_VFX_EDGE_FRAME[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const c=def.clips[key];if(!c)return;
- const frame=authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60))));
+ const frame=authoredEdgeFrame(def,key,authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)))));
  authoredSprite(ctx,def,key,frame,x,y,heightPx/c.cellH,!!opts.mirror,opts);
  if(def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key])authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
 }
@@ -2231,7 +2495,9 @@ function authoredFlourishCell(def,key,frame,crop,feather,tint,harden){
  const hit=authoredFlourishCells.get(k);if(hit)return hit;
  const f=Math.max(0,Math.min(c.frames-1,Math.floor(frame))),pi=Math.floor(f/c.pageFrames),page=c.pages[pi],local=f-pi*c.pageFrames;
  const image=authoredPage(def,key,pi,page,c);if(!authoredReady(image))return null;
- const cr=Array.isArray(crop)?crop:[0,0,1,1],sx=Math.round(cr[0]*c.cellW),sy=Math.round(cr[1]*c.cellH),w=Math.max(1,Math.round((cr[2]-cr[0])*c.cellW)),h=Math.max(1,Math.round((cr[3]-cr[1])*c.cellH));
+ // padLeft/padTop/padRight/padBottom: cells widened by an edge fill (basic-attack edges, owner 19-20/12/2026); crops keep
+ // meaning the original cell so ultimate flourishes cut the same pieces as before.
+ const pl=Number(c.padLeft)||0,pt=Number(c.padTop)||0,cw=c.cellW-pl-(Number(c.padRight)||0),chh=c.cellH-(Number(c.padTop)||0)-(Number(c.padBottom)||0),cr=Array.isArray(crop)?crop:[0,0,1,1],sx=pl+Math.round(cr[0]*cw),sy=pt+Math.round(cr[1]*chh),w=Math.max(1,Math.round((cr[2]-cr[0])*cw)),h=Math.max(1,Math.round((cr[3]-cr[1])*chh));
  let cv;try{
   cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');if(!g)return null;
   const src=[local%page.cols*c.cellW+sx,Math.floor(local/page.cols)*c.cellH+sy,w,h];g.drawImage(image,...src,0,0,w,h);
@@ -2454,7 +2720,8 @@ function authoredFeelImpact(info,hit,onlyId){
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
    // too (Dạ Diệp, owner 18/12/2026 "e làm tiếp 545 548 đi"); every other hero keeps the white body flash
-   color:(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
+   // feel.victim.color (NYX basic, owner 19/12/2026): an action with no wash/laps names its own body-flash colour.
+   color:(v&&v.color)||(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
   if(f.scorch)authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
   if(authoredFeelReduced())continue;
   if(f.shock)authoredFeel.shocks.push({x:t.x,y:t.y-h*.12,h,at:now+(Number(f.shock.delay)||0),ms:Number(f.shock.ms)||520,radius:(Number(f.shock.radius)||1.6)*h,strength:Number(f.shock.strength)||.06,squash:Number(f.shock.squash)||.42,battleId:state.battleId});
@@ -2492,7 +2759,7 @@ function authoredLapImpact(info,b){
  if(!b||!info)return;
  const now=performance.now(),actor=info.actor;
  for(const t of (info.targets||[]).map(getUnit).filter(Boolean)){
-  if(!(t.hp>0))continue;
+  if(!(t.hp>0||t.deathHeld))continue; // a body held up by the death hold still takes the pass (owner 21/12/2026)
   const h=authoredBodyHeight(t);
   authoredFeel.knocks.set(t.id,{at:now,dir:(t.x>=actor.x?1:-1)*b.dir,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
    delay:0,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,
@@ -2519,7 +2786,23 @@ function authoredFeelKnock(u,time){
   else{const p=Math.min(1,(q-k.knockMs)/k.recoverMs),e=authoredFeelSm(p),over=Math.sin(Math.PI*p)*.12;dx=k.knock*(1-e-over);}
  }
  const flash=d<k.flashMs?k.flash*Math.pow(1-d/k.flashMs,1.4):0;
- return {dx:dx*k.dir,dy,flash,color:k.color||null};
+ const out={dx:dx*k.dir,dy,flash,color:k.color||null};
+ if(k.basic&&!authoredFeelReduced())authoredBasicHitPose(k,out);
+ return out;
+}
+// Đòn đánh thường: the victim must read as HIT, not as stepping aside (owner 19/12/2026 "lùi nhưng vẫn phải dính hit
+// chứ lùi mà ko có hit thì là né"). On top of the push, the body takes the blow: during the hit-stop it shudders on the
+// spot (the classic hit-shake, on the REAL clock so it keeps going while the frame holds), it snaps into a flinch
+// (head thrown back away from the attacker, body squashed down) at the moment of contact, and springs back while it
+// slides home. The flash holds at full strength through the freeze. Pose is around the foot, so the feet stay put.
+function authoredBasicHitPose(k,out){
+ const real=performance.now()-k.at,P=AUTHORED_BASIC_FEEL;
+ const shakeEnd=k.delay+P.shudderTail;
+ if(real<shakeEnd){const a=k.h*P.shudder*(1-Math.max(0,real-k.delay)/Math.max(1,P.shudderTail)*.8);out.dx+=(Math.floor(real/P.shudderStep)%2?1:-1)*a*k.dir;}
+ const f=real<P.flinchIn?real/P.flinchIn:Math.exp(-(real-P.flinchIn)/P.flinchOut)*Math.cos((real-P.flinchIn)/(P.flinchOut*2.2)*Math.PI);
+ if(Math.abs(f)>.01){out.sx=1+P.flinchSx*f;out.sy=1-P.flinchSy*f;out.sk=-k.dir*P.flinchLean*f;}
+ if(real<k.delay)out.flash=Math.max(out.flash,k.flash);
+ return out;
 }
 function authoredFeelFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha,color){
  const key=def.clips[kind]?kind:'idle',g=authoredGhostSprite(def,key,Math.floor(frame),color||'#ffffff');if(!g)return;
@@ -2527,6 +2810,129 @@ function authoredFeelFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha,color){
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=Math.min(1,alpha);
  if(mirror){ctx.translate(dx+w,dy);ctx.scale(-1,1);ctx.drawImage(g.canvas,0,0,w,h);}else ctx.drawImage(g.canvas,dx,dy,w,h);
  ctx.restore();
+}
+// ---- Đòn đánh thường có lực (owner 19/12/2026 "e chuyển qua rà soát làm atk có lực hơn") ---------------------------
+// Audit of the basic attack before this block: on the hit the victim only played its own hit clip (at 2x, and not at
+// all when it was busy with an action of its own), the canvas jolted 4px in a fixed pattern with no direction, the
+// frame never held (only crits had a hit-stop) and the attacker stood still. The ultimate feel layer
+// (cinematic.feel / laps) already had every piece needed; this block gives a basic hit the same weight, smaller:
+//  1. impact     a short render hold (hit-stop, the CRIT_FEEL_V1 clock), only on the last hit of the basic, with a
+//                gap between holds so a full 6v6 at x2/x3 never stutters.
+//  2. victim     pushed away from the attacker, eased back with a small overshoot (follow-through), and lit for a
+//                moment in the ATTACKER's colour (hero.json host.col, channels capped at 235: never white).
+//  3. camera     the hero's own impact.shake, now pushed in the direction of the blow instead of a fixed wobble
+//                (heroes with no impact.shake keep no jolt; Hoả Tinh Lân keeps her own quake).
+//  4. attacker   melee: the body drives a little further into the blow, then settles; ranged: a small kick back on
+//                release.
+//  5. floor      a few dust puffs and floor streaks at the victim's feet, in the push direction.
+// Weight follows the hero's own tuning: impact.shake / 4 (most heroes 1.0, Bạch Hổ / Khaos 1.6). In a multi-hit
+// basic the earlier hits are lighter and only the last one holds. Opt-out per hero: battle.actions.basic.feel:false;
+// an object there overrides any key of AUTHORED_BASIC_FEEL. Damage, timing and hit markers are not touched: the
+// hold freezes only the render clock, the action clock keeps its wall time. No ctx.filter, no shadowBlur, no white.
+// Values after the first real-battle recording (19/12/2026): at the phone scale a body is ~70 px tall, so the first
+// pass (knock .085, hold 62 ms) moved a victim ~6 px and read as nothing; these are roughly doubled.
+var AUTHORED_BASIC_FEEL={
+ hold:80,holdRanged:58,holdGap:180,
+ knock:.18,knockRanged:.12,lift:.02,knockMs:70,recoverMs:340,
+ flash:.75,flashMs:200,tint:.22,
+ jolt:1.25,joltMs:200,
+ push:.075,pushMs:75,pushBackMs:260,recoil:.05,recoilMs:60,recoilBackMs:240,
+ dust:6,
+ early:.55,
+ // hit reaction of the victim (authoredBasicHitPose): shudder during the hold, flinch pose, spring back
+ shudder:.03,shudderStep:22,shudderTail:60,flinchIn:40,flinchOut:120,flinchSx:.07,flinchSy:.1,flinchLean:.2
+};
+var authoredBasicPush=new Map(),authoredBasicHoldAt=-1e9;
+function authoredBasicFeelReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
+function authoredBasicFeelOn(spec){return !!spec&&spec.feel!==false;}
+function authoredBasicCfg(spec){
+ const o=spec&&spec.feel&&typeof spec.feel==='object'?spec.feel:null;
+ return o?Object.assign({},AUTHORED_BASIC_FEEL,o):AUTHORED_BASIC_FEEL;
+}
+function authoredBasicMelee(spec){return !!(spec&&spec.lunge&&!spec.blink);}
+// Pure (tests call it): the beat of hit index `hit` of a basic attack, or null when the hero opted out.
+// speed = state.speed (x1/x2/x3): the hold gets shorter as the battle runs faster (sqrt, so x3 still reads).
+function authoredBasicBeat(spec,hit,speed){
+ if(!authoredBasicFeelOn(spec)||!Array.isArray(spec.hits)||!(hit>=0&&hit<spec.hits.length))return null;
+ const C=authoredBasicCfg(spec),melee=authoredBasicMelee(spec),last=hit===spec.hits.length-1;
+ const shake=Number(spec.impact&&spec.impact.shake)||0,w=Math.max(.75,Math.min(1.6,(shake||4)/4)),k=(last?1:C.early)*w;
+ const sp=Math.max(1,Math.min(3,Number(speed)||1));
+ return {hit,last,melee,weight:+w.toFixed(3),
+  hold:last?Math.round((melee?C.hold:C.holdRanged)*Math.min(1.25,w)/Math.sqrt(sp)):0,
+  knock:+((melee?C.knock:C.knockRanged)*k).toFixed(4),lift:+(C.lift*k).toFixed(4),knockMs:C.knockMs,recoverMs:C.recoverMs,
+  flash:+Math.min(.8,C.flash*(last?1:.7)).toFixed(3),flashMs:C.flashMs,
+  // the shake keeps the hero's own px; heroes without one (or with their own quake branch) get none
+  jolt:spec.quake?0:+(shake*C.jolt*(last?1:.6)).toFixed(2),joltMs:C.joltMs,
+  push:melee?+(C.push*k).toFixed(4):0,pushMs:C.pushMs,pushBackMs:C.pushBackMs,
+  dust:Math.round(C.dust*(last?1:.5))};
+}
+// Directional camera jolt: first push along the blow, a smaller rebound, settle (no fixed wobble).
+function authoredBasicJoltFrames(j,dir){
+ return [{transform:'translate(0,0)'},{transform:`translate(${(dir*j).toFixed(1)}px,${(-j*.3).toFixed(1)}px)`},
+  {transform:`translate(${(-dir*j*.45).toFixed(1)}px,${(j*.18).toFixed(1)}px)`},{transform:`translate(${(dir*j*.18).toFixed(1)}px,0px)`},{transform:'translate(0,0)'}];
+}
+function authoredBasicImpact(info,b){
+ if(!b||!info||authoredFlourishSkip())return;
+ const now=performance.now(),actor=info.actor,reduced=authoredBasicFeelReduced(),def=info.def;
+ const col=authoredDashTint(def,AUTHORED_BASIC_FEEL.tint),dust=authoredDashTint(def,0);
+ const hold=!reduced&&b.hold>0&&now-authoredBasicHoldAt>=AUTHORED_BASIC_FEEL.holdGap?b.hold:0;
+ const step=info.plan&&info.plan[b.hit],ids=step?step.targets:(info.targets||[]);
+ let dir=0;
+ for(const t of ids.map(getUnit).filter(Boolean)){
+  if(!(t.hp>0||t.deathHeld))continue; // a body held up by the death hold still takes the blow (owner 21/12/2026)
+  const h=authoredBodyHeight(t),d=t.x>=actor.x?1:-1;dir=dir||d;
+  // an ultimate's bigger knock that is still travelling is never cut short by a basic
+  if(!reduced&&b.dust>0)authoredDashKick(t.x-d*h*.06,t.y,-d,h,dust,b.dust);
+  if(!isAuthoredHero(t))continue; // legacy-runtime bodies keep their own hurt jitter
+  const prev=authoredFeel.knocks.get(t.id);
+  if(prev&&prev.battleId===state.battleId&&!prev.basic&&!prev.dodge&&now-prev.at<prev.delay+prev.knockMs+prev.recoverMs)continue;
+  authoredFeel.knocks.set(t.id,{at:now,dir:d,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
+   delay:hold,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,color:col.hex,basic:true});
+ }
+ if(!dir)dir=actor.team===TEAM_ENEMY?-1:1;
+ if(hold){authoredBasicHoldAt=now;if(typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,now+hold);}
+ if(!reduced&&b.push>0)authoredBasicPush.set(actor.id,{at:now,delay:hold,dir,amt:b.push*authoredBodyHeight(actor),ms:b.pushMs,back:b.pushBackMs,battleId:state.battleId});
+ if(!reduced&&b.jolt>0){const cv=document.querySelector('canvas');if(cv&&cv.animate)cv.animate(authoredBasicJoltFrames(b.jolt,dir),{duration:b.joltMs,easing:'ease-out'});}
+ // QA evidence (the real-battle recording reads it): what this hit did, capped.
+ if(typeof window!=='undefined'){const L=window.__HV_BASIC_FEEL_LOG||(window.__HV_BASIC_FEEL_LOG=[]);L.push({hero:def&&def.slug,hit:b.hit,hold,knock:+b.knock.toFixed(3),jolt:b.jolt,push:b.push,n:ids.length});if(L.length>40)L.splice(0,L.length-40);}
+}
+// Legacy-runtime attackers (Bé An, Lục Ảnh, Đinh Lợi, Kỷ Vân... no hero.json action, owner 20/12/2026 "e làm đủ 68
+// tướng chưa"): their basic swing gets the same beat from the S+ damage event itself. One beat per swing (splash and
+// multi-target hits inside 120 ms share it); melee when the attacker stands within ~1.3 bodies of the victim, else the
+// ranged values. Hit-stop, directional jolt, dust and the victim's knock/flinch (authored victims) as for any basic;
+// the attacker's own body is drawn by its legacy path, so no push. Damage, timing and sound are untouched.
+var authoredLegacyBasicAt=new Map();
+function authoredLegacyBasicHit(event,source,target){
+ if(!source||!target||source.id===target.id||source.team===target.team||!(target.hp>0))return null;
+ if(isAuthoredHero(source)||event.action!=='basic'||event.dot||event.reflection||event.secondary)return null;
+ const now=performance.now(),last=authoredLegacyBasicAt.get(source.id);
+ if(last&&last.battleId===state.battleId&&now-last.at<120)return null;
+ authoredLegacyBasicAt.set(source.id,{at:now,battleId:state.battleId});
+ const melee=Math.abs(target.x-source.x)<authoredBodyHeight(source)*1.3;
+ const spec={hits:[0],impact:{shake:4},...(melee?{lunge:{dashMs:0}}:{})};
+ const b=authoredBasicBeat(spec,0,authoredSpeed());if(!b)return null;
+ b.push=0;
+ authoredBasicImpact({actor:source,def:{slug:String(source.heroId||source.id),col:source.col||source.color},targets:[target.id],plan:null},b);
+ return b;
+}
+// Ranged basics: the body kicks back a little on the release frame.
+function authoredBasicRelease(info){
+ const spec=info&&info.spec;
+ if(!authoredBasicFeelOn(spec)||authoredBasicMelee(spec)||authoredBasicFeelReduced()||authoredFlourishSkip())return;
+ const C=authoredBasicCfg(spec),actor=info.actor,t=getUnit((info.targets||[])[0]);
+ const dir=t?(t.x>=actor.x?1:-1):(actor.team===TEAM_ENEMY?-1:1);
+ authoredBasicPush.set(actor.id,{at:performance.now(),delay:0,dir:-dir,amt:C.recoil*authoredBodyHeight(actor),ms:C.recoilMs,back:C.recoilBackMs,battleId:state.battleId});
+}
+// Body offset (px) for drawAuthoredHero: out fast (ease-out), back slow with a small overshoot.
+function authoredBasicPushOffset(u,time){
+ const p=authoredBasicPush.get(u.id);if(!p)return 0;
+ if(p.battleId!==state.battleId){authoredBasicPush.delete(u.id);return 0;}
+ const d=time-p.at-p.delay;
+ if(d<0)return 0;
+ if(d<p.ms){const q=d/p.ms;return p.dir*p.amt*(1-Math.pow(1-q,3));}
+ const q=(d-p.ms)/p.back;
+ if(q>=1){authoredBasicPush.delete(u.id);return 0;}
+ return p.dir*p.amt*(1-authoredFeelSm(q)-Math.sin(Math.PI*q)*.1);
 }
 // Under the units (from drawAuthoredCinematic): camera lean-in on the caster during the wind-up, floor scorch.
 function drawAuthoredFeelUnder(ctx,info,f,age,time){
@@ -3039,12 +3445,15 @@ function drawAuthoredHeroVfx(ctx,time){
    }
   }
   if(spec.impact)for(const hit of spec.hits){
-   const local=age-hit,c=def.clips[spec.impact.vfx];if(!c||local<0||local>c.frames*(c.frameMs||60))continue;
+   const local=age-hit,c=def.clips[spec.impact.vfx];if(!c||local<0)continue;
+   const edge=spec.impact.startFrame==null&&info.kind==='basic'&&AUTHORED_BASIC_IMPACT_START[def.slug]||0,sf=spec.impact.startFrame!=null?Number(spec.impact.startFrame)||0:edge;
+   if(local>(c.frames-edge)*(c.frameMs||60))continue; // an edge start ends with the clip's last frame, it does not hold it
    const hitIdx=spec.hits.indexOf(hit),onto=info.plan&&spec.hitTargets?info.plan[hitIdx].targets.map(getUnit).filter(Boolean):victims;
-   for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+(Number(spec.impact.startFrame)||0)*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
+   for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
   }
  }
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
+ if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
  if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
@@ -3068,6 +3477,88 @@ async function authoredSkipTurn(actor){
  if(checkBattleEnd())return;if(await sleep(TIMING.turnRest,battleId))void advanceTurn();
 }
 function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();authoredPounceDust.length=0;authoredPounceFx.length=0;}
+// ---- NYX đánh thêm + truy kích (owner 19/12/2026) --------------------------------------------------------------
+// "có 50% xác xuất đánh thêm lần nữa" (anh chọn: đánh thường) and "atk hay ulti kết liễu địch sẽ liên kích sang tướng
+// khác". The engine decides and resolves each follow-up strike (splus-mechanics nextAuthoredFollowUp /
+// resolveAuthoredFollowUp); this only stages it with her own painted frames, before the cast finishes:
+//  extra  the same foe again: her slash frames replay on the spot;
+//  chain  truy kích: back to her own square, then the cú lướt dash onto the next foe, and slash. A chained kill
+//         chains again (engine queue, at most 8).
+// Opt-in: hero.json battle.actions.<kind>.followUp {extra?, chain?}: {frames:[a,b], strike, ms, hold, gap,
+// shake, flash, knock, lift, label, chain: returnMs, homeMs, dashMs, dashFrames, cues:[{cue, at:'strike'|'dash', gain, accent}]}.
+// Colours: host.col, never white.
+// Skip (and reduced motion for the camera jolt) resolves the strikes with no drawing.
+function authoredFollowFrame(m,now){
+ const f=m&&m.follow;if(!f)return -1;
+ const t=now-f.at;if(t<0||t>=f.ms+f.hold)return -1;
+ const span=f.to-f.from+1;return t>=f.ms?f.to:Math.max(f.from,Math.min(f.to,f.from+Math.floor(t/Math.max(1,f.ms)*span)));
+}
+function authoredFollowLive(m,now){const f=m&&m.follow;return !!f&&now<f.at+f.ms+f.hold;}
+function authoredFollowCue(info,s,wallAt){
+ if(!s||!s.cue||typeof state==='undefined'||!state.sound||(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))return;
+ const gain=Number.isFinite(Number(s.gain))?Number(s.gain):undefined;
+ if(s.accent)void window.HonVietSfx?.play(s.cue,{group:'combat',signal:info.abort?.signal,maxDelayMs:400,priority:.8,gain,
+  accent:{before:AUTHORED_RHYTHM.before,after:AUTHORED_RHYTHM.after},sampleCue:'dominant',cuePerformanceMs:wallAt,cue:'follow-up'});
+ else void window.HonVietSfx?.play(s.cue,{group:'combat',signal:info.abort?.signal,maxDelayMs:400,priority:.8,...(gain===undefined?{}:{gain})});
+}
+// Plays every queued follow-up. Returns false when the battle changed, else {moved} (she left her strike spot).
+async function authoredRunFollowUps(info,cast,e,current){
+ const cfg=info.spec&&info.spec.followUp,actor=info.actor,def=info.def,battleId=info.battleId;
+ if(!cfg||!e||typeof e.nextAuthoredFollowUp!=='function'||typeof e.resolveAuthoredFollowUp!=='function')return {moved:false};
+ // The action's motion stays alive (and keeps NYX on the front layer, authoredDrawPriority) for the whole follow-up
+ // phase, also while she runs home and dashes out between strikes; a short basic would otherwise expire under her.
+ const motion=authoredMotions.get(actor.id);
+ if(motion)motion.followActive=true;
+ try{
+ let moved=false;
+ for(let n=0;n<8;n++){
+  const f=e.nextAuthoredFollowUp(actor.id,cast.castId);if(!f)break;
+  const c=cfg[f.type],target=getUnit(f.targetId);
+  const skipping=typeof __hvIsSkipping==='function'&&__hvIsSkipping();
+  if(!c||!target||skipping||!Array.isArray(c.frames)){e.resolveAuthoredFollowUp(actor.id,cast.castId);authoredHeldRelease();updateTeamCounters();splusStateView();continue;}
+  const sp=Math.max(.2,authoredSpeed()),ms=x=>Math.max(0,Number(x)||0)/sp,reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+  if(!await sleepVisualMilliseconds(ms(c.gap),battleId)||!current())return false;
+  if(motion&&authoredMotions.get(actor.id)!==motion&&!authoredMotions.has(actor.id))authoredMotions.set(actor.id,motion);
+  const col=authoredDashTint(def,0),mo=authoredMotions.get(actor.id);
+  if(f.type==='chain'){
+   // Truy kích (owner 19/12/2026 "nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp"): she steps back to her
+   // own square first, then the cú lướt dash carries her onto the next foe.
+   const home=info.followHome||actor.homeAnchor;
+   if(home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+    if(!await tweenUnit(actor,home.x,home.y,Math.max(90,Number(c.returnMs)||200),battleId)||!current())return false;
+    if(info.blink)info.blink.anchor={x:home.x,y:home.y};
+    if(!await sleepVisualMilliseconds(ms(c.homeMs),battleId)||!current())return false;
+   }
+   const anchor=authoredMeleeAnchor(actor,target,{distanceBodies:Number(c.distanceBodies)||0.45}),dashMs=Math.max(120,Number(c.dashMs)||240);
+   const now=performance.now();
+   for(const s of (c.cues||[]))if(s.at==='dash')authoredFollowCue(info,s,now);
+   if(mo&&Array.isArray(c.dashFrames))mo.follow={at:now,from:Number(c.dashFrames[0])||0,to:Number(c.dashFrames[1])||0,ms:dashMs/sp,hold:dashMs/sp};
+   if(!await authoredDashTween(actor,anchor,dashMs,battleId,def)||!current())return false;
+   moved=true;if(info.blink)info.blink.anchor={x:anchor.x,y:anchor.y};
+  }
+  if(c.label&&typeof addFloater==='function')addFloater(actor,String(c.label),authoredDashTint(def,.3).hex,true);
+  const a=Number(c.frames[0])||0,b=Math.max(a,Number(c.frames[1])||a),strike=Math.max(a,Math.min(b,Number(c.strike)||a));
+  const playMs=Math.max(1,ms(c.ms)),holdMs=ms(c.hold),strikeIn=playMs*(strike-a)/(b-a+1);
+  const at=performance.now();
+  if(mo)mo.follow={at,from:a,to:b,ms:playMs,hold:holdMs};
+  for(const s of (c.cues||[]))if(s.at!=='dash')authoredFollowCue(info,s,at+strikeIn);
+  if(!await sleepVisualMilliseconds(strikeIn,battleId)||!current())return false;
+  const res=e.resolveAuthoredFollowUp(actor.id,cast.castId);
+  authoredHeldRelease(); // a follow-up is one strike: what it kills falls on it
+  if(res&&res.ok){
+   const h=authoredBodyHeight(target),dir=target.x>=actor.x?1:-1;
+   authoredFeel.knocks.set(target.id,{at:performance.now(),dir,h,flash:Number(c.flash)||0,flashMs:140,knock:(Number(c.knock)||0)*h,lift:(Number(c.lift)||0)*h,
+    delay:0,knockMs:90,recoverMs:300,battleId:state.battleId,color:col.hex});
+   const j=Number(c.shake)||0,cv=j&&!reduced?document.querySelector('canvas'):null;
+   if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${j}px,${-j*.6}px)`},{transform:`translate(${-j*.8}px,${j*.5}px)`},{transform:'translate(0,0)'}],{duration:170,easing:'ease-out'});
+   if(!reduced&&Number(c.stop)>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+Number(c.stop));
+  }
+  updateTeamCounters();splusStateView();
+  if(!await sleepVisualMilliseconds(Math.max(0,playMs+holdMs-strikeIn),battleId)||!current())return false;
+ }
+ return {moved};
+ }finally{if(motion){motion.followActive=false;}}
+}
 async function performAuthoredAction(actor,action,target,e,battleId){
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
@@ -3080,6 +3571,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -3087,7 +3579,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
@@ -3176,13 +3668,21 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
     if(clipLeads)armMotion();
     authoredTrace(info,'lunge');
-    if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    // Cú lướt có lực (owner 19/12/2026): same anchor and dashMs, ease-out + the six dash layers. lunge.mode:"step"
+    // (Tu La: a short step, not a dash) and lunge.dashFeel:false keep the plain tweenUnit slide.
+    const dashFeel=lungeSpec.mode!=='step'&&lungeSpec.dashFeel!==false;
+    if(!await (dashFeel?authoredDashTween(actor,anchor,dashMs,battleId,def):tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId))){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
     if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    }
   }
   if(!clipLeads)armMotion();
   // volley (Thổ A ultimate): the body runs the ATK clip on the volley's own frame schedule and hover window.
   if(spec.volley){const mo=authoredMotions.get(actor.id);if(mo)mo.volley=spec.volley;}
+  // Owner 21/12/2026 ("1 và 2 nhé" after the audit of the ultimates that only flash once): ten authored heroes cast
+  // their ultimate inside a scene of their own (legacy-ult-scene.js). The scene opens with the wind-up, beats on
+  // each victim's stage hit and fades out after the action; it draws only, damage stays the domain's.
+  if(kind==='ultimate'&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+   if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Ultimate name banner (see drawAuthoredBanner): stacks the skill name over the battlefield like the reference
@@ -3207,9 +3707,10 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // never inherit the target coordinates.
    info.blink.outPos={x:actor.x,y:actor.y};
    info.blink.vanishedAt=info.blink.vanishedAt||performance.now();
+   authoredDashBlinkOut(actor,def,info.blink.outPos,info.blink.anchor);
    if(!await wait(info.blink.arriveAt))return;
    const bl=info.blink,ta=getUnit(bl.targetId);
-   if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();}
+   if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();authoredDashBlinkIn(actor,def,bl.outPos||bl.origin,bl.anchor);}
   }
   // A release cue's `lead` is the audio's own run-up: keep it the same number of wall ms before release as before
   // (lead/speed), so a sped-up wind-up never shifts the sound's peak off the release frame.
@@ -3218,6 +3719,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
+  if(kind==='basic')authoredBasicRelease(info);
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
   if(spec.solar){if(!await authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId))return;}
   else if(spec.volley){if(!await authoredVolleyHits(info,cast,e,wait,trace,presentationId))return;}
@@ -3242,11 +3744,13 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!await wait(H.at))return;
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'stage-hit',target:H.id,at:performance.now()});
     if(!step.targets.includes(H.id))continue;
-    e.resolveAuthoredImpact(actor.id,cast.castId,H.id,step.index);done.add(H.id);
+    e.resolveAuthoredImpact(actor.id,cast.castId,H.id,step.index);done.add(H.id);authoredHeldRelease([H.id]);
+    if(info.scene)try{legacyUltScene.hit(actor,{targets:[H.id]});}catch(_){}
     if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,H.id);
     updateTeamCounters();splusStateView();
    }
-   for(const id of step.targets)if(!done.has(id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,id);}
+   for(const id of step.targets)if(!done.has(id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);if(info.scene)try{legacyUltScene.hit(actor,{targets:[id]});}catch(_){}if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,id);}
+   authoredHeldRelease();
    updateTeamCounters();splusStateView();
   }
   else if(spec.area?.sweep){
@@ -3260,7 +3764,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     const jolt=Math.min(2,Number(spec.area.shake)||0),cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
     if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
-    e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);
+    e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);authoredHeldRelease([hT.id]);
     if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,hT.id); // cinematic.feel, per target as the bird passes
      authoredSweepBurns.push({id:hT.id,def,at:performance.now(),speed:info.clock?.rate||info.speed||1,seed:info.sweep.hits.indexOf(hT),battleId});
     updateTeamCounters();splusStateView();
@@ -3271,6 +3775,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    // cinematic.laps: the pass's cue starts `ahead` ms early so its loudest moment lands on the pass.
    const lap=authoredLapBeat(spec,hit);
+   // Đòn đánh thường có lực: hit-stop, victim push + colour flash, directional jolt, attacker drive (see AUTHORED_BASIC_FEEL).
+   const basicBeat=kind==='basic'?authoredBasicBeat(spec,hit,state.speed):null;
    if(lap&&lap.cue){if(!await wait(Math.max(0,spec.hits[hit]-AUTHORED_RHYTHM.ahead)))return;authoredLapStrike(info,lap,info.start+vfxClockWall(info.clock,spec.hits[hit]));}
    if(!await wait(spec.hits[hit]))return;
    trace?.marker('impact',{actionId:presentationId,hit});
@@ -3278,7 +3784,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate);
    // hero.json impact.shake (px): short canvas jolt so a heavy hit lands with weight.
    // (a cinematic.laps pass uses its own, smaller jolt; the finale keeps impact/area.shake)
-   const jolt=lap?lap.shake:Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
+   const jolt=basicBeat?0:lap?lap.shake:Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
    // hero.json quake = {hit,shake,ms,repeat}: Hoả Tinh Lân's OWN ground-shake branch (owner 02/12/2026 forbade
    // sharing shake code with Nguyet Diep). Params are a copy of her ultimate (5px x 190ms), repeated `repeat`
    // times from the frame-13 slam, but it goes through authoredQuakeFrames and never touches Nguyet Diep's path.
@@ -3290,12 +3796,27 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // cinematic.feel (opt-in): victim flash/knock-back, ground wave, floor debris and scorch on this hit.
    if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,hit);
    if(lap)authoredLapImpact(info,lap);
+   if(basicBeat)authoredBasicImpact(info,basicBeat);
    if(lap&&window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'lap',hit,at:performance.now()});
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
-   const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
+   const step=info.plan[hit],held=authoredDeathHold(),heldBefore=held?step.targets.filter(id=>held.isHeld(id)):[];
+   for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
+   if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,hit+1,false);
+   // Death hold (owner 21/12/2026): a foe killed by an earlier strike is still standing here and takes this one too;
+   // once no later strike of the plan reaches it, it falls.
+   if(held){held.hit(heldBefore,actor.id);held.spent(info.plan.slice(hit+1).flatMap(s=>s.targets));}
    updateTeamCounters();splusStateView();
+  }
+  // every strike of the cast has landed: whoever it killed goes down now, before any follow-up
+  authoredHeldRelease();
+  authoredHeldRelease(); // death hold: the cast's strikes are over (solar / volley release here)
+  // NYX đánh thêm / truy kích (opt-in spec.followUp): staged before the cast closes; a basic that chased a foe still
+  // steps back home with the returnEarly tween below, an ultimate blinks back home at the end as before.
+  if(spec.followUp){
+   info.followHome=homeSlot||(info.blink&&info.blink.origin)||null;
+   const fu=await authoredRunFollowUps(info,cast,e,current);if(fu===false)return;
   }
   e.finishAuthoredCast(actor.id,cast.castId);state.actionCount++;state.actionBreakdown[kind]=(state.actionBreakdown[kind]||0)+1;
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
@@ -3348,6 +3869,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!completed)authoredTrace(info,'aborted');
   authoredPending.splice(authoredPending.indexOf(info)>>>0,1);
   info.abort.abort();authoredActions.delete(info);
+  if(info.scene)try{legacyUltScene.end(actor);}catch(_){}
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
   if(cast?.ok&&!completed)e.finishAuthoredCast?.(actor.id,cast.castId);
   if(!completed&&state.battleId===battleId&&abortHome){actor.x=abortHome.x;actor.y=abortHome.y;}
@@ -3668,6 +4190,226 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
  for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
  return true;
 }
+// hitTargets 'spread' (Long Kỳ Lệnh Chủ, owner 21/12/2026): hit i lands on ONE foe with the engine's hit index i. The plan
+// follows the engine's own plan (marked foes first, later spears of a fallen foe to the living foe with the lowest HP ratio),
+// so the spear, the burst and the damage all land on the same foe. Kept outside authoredHitPlan, whose code is pinned.
+function authoredSpreadSync(info,e,actor,from,initial){
+ if(!info||!info.plan||!e)return;
+ const ids=(info.targets||[]).slice(),eu=id=>typeof e.unit==='function'?e.unit(id):null;
+ const alive=id=>{const u=eu(id);return u?u.hp>0:(getUnit(id)?.hp>0);},ratio=id=>{const u=eu(id);return u?u.hp/Math.max(1,u.maxHp):1;};
+ const cast=eu(actor.id)?.splus?.memory?.authoredCast,live=cast&&Array.isArray(cast.targetPlan)?cast.targetPlan:null;
+ if(initial&&!live){
+  const has=id=>typeof e.hasStatus==='function'&&!!e.hasStatus(id,'armorDown');
+  const slot=id=>{const u=eu(id);return u?u.slot:0;};
+  const list=ids.filter(alive).sort((a,b)=>slot(a)-slot(b)||String(a).localeCompare(String(b),'en'));
+  const marked=list.filter(has),order=[...marked,...list.filter(id=>!has(id))],n=info.plan.length;
+  const plan=info.plan.map((_,i)=>order.length?order[i%order.length]:null),ms=new Set(marked);
+  if(order.length&&!ms.has(plan[n-1]))for(let j=n-2;j>=0;j--)if(ms.has(plan[j])){const t=plan[j];plan[j]=plan[n-1];plan[n-1]=t;break;}
+  plan.forEach((id,i)=>{info.plan[i]={targets:id?[id]:[],index:i};});return;
+ }
+ for(let j=from;j<info.plan.length;j++){
+  let id=live&&live[j]?live[j]:info.plan[j].targets[0];
+  if(!id||!alive(id)){const l=ids.filter(alive);id=l.length?l.reduce((a,b)=>ratio(b)<ratio(a)?b:a):null;}
+  info.plan[j]={targets:id?[id]:[],index:j};
+ }
+}
+// ---- hero.json battle.actions.ultimate.spearTube (Long Kỳ Lệnh Chủ, owner 21/12/2026) ---------------------------
+// Owner's reference video: "giáo nó xoay trong hình ống thế kìa rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình
+// luôn tạo vụ nổ khi xuyên địch". The `tube` clip (14 banner-spears: wheel -> spinning tube, one spear leaving per hit)
+// hangs above and behind the caster's home slot from release; for every hit i one `spear` clip leaves the tube `lead` ms
+// before the hit, reaches the hit's planned target exactly on the hit (the impact clip bursts there) and keeps its
+// speed straight on until it leaves the world. Heroes without `spearTube` never reach this code.
+// Owner 22/12/2026 ("các vòng thương đang bị to quá nên vượt mép trên bản web e co nhỏ các vòng lại đảm bảo nhìn thấy
+// toàn bộ các vòng"): the tube is fitted into the part of the world the screen shows. `fitExtent` is how far the painted
+// rings reach from the pivot, as a share of the drawn height (the burst wheel fills its cell: 0.49). The rings shrink
+// about their own centre first, down to `fitMin` of their authored size, and only then slide down (and as far back), so a hero
+// on any slot, on a wide desktop window or a phone, sees every ring whole, below the score ribbon. `size` is the drawn height, `k` the shrink.
+function authoredVisibleWorldRect(){
+ const W=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H=(typeof WORLD!=='undefined'&&WORLD.height)||900;
+ if(typeof view==='undefined'||!(view.scale>0)||!(view.width>0)||!(view.height>0))return {l:0,t:0,r:W,b:H,px:1};
+ const s=view.scale;let top=0;
+ // the score ribbon (team counts + round) floats over the top of the arena: the rings must clear it too
+ try{const vp=document.getElementById('gameViewport'),rb=document.querySelector('.battle-ribbon');
+  if(vp&&rb&&rb.offsetParent!==null){const a=vp.getBoundingClientRect(),c=rb.getBoundingClientRect();if(c.height>0&&c.bottom>a.top&&c.top<a.top+a.height*.4)top=Math.min(view.height*.3,c.bottom-a.top);}}catch(_){}
+ return {l:Math.max(0,-view.offsetX/s),t:Math.max(0,(top-view.offsetY)/s),r:Math.min(W,(view.width-view.offsetX)/s),b:Math.min(H,(view.height-view.offsetY)/s),px:1/s};
+}
+function authoredSpearTubeOrigin(u,st,info){
+ const bh=authoredBodyHeight(u),f=authoredFacing(u),at=st.at||[-.5,1.8],hx=Number.isFinite(u.homeAnchor?.x)?u.homeAnchor.x:u.x,hy=Number.isFinite(u.homeAnchor?.y)?u.homeAnchor.y:u.y;
+ const size0=bh*(Number(st.tubeScale)||2.5);let x0=hx+f*bh*at[0],y0=hy-bh*at[1];
+ if(st.fit===false)return {x:x0,y:y0,bh,f,size:size0,k:1};
+ const E=Number(st.fitExtent)||.49,minK=Math.min(1,Math.max(.2,Number(st.fitMin)||.55)),v=authoredVisibleWorldRect(),m=(Number(st.fitMarginPx)||10)*v.px;
+ let l=v.l+m,t=v.t+m,r=v.r-m,b=v.b-m;
+ // The cast's own camera moves (feel.push on the caster, zoom on the foes) crop the screen further: fit inside the
+ // rect every one of them still shows at full strength, so the rings never pump with the camera.
+ const cin=info&&info.spec&&info.spec.cinematic,cams=[];
+ if(cin&&cin.feel&&cin.feel.push)cams.push([Number(cin.feel.push.amount)||.05,{x:hx,y:hy-bh*.55}]);
+ if(cin&&cin.zoom){const list=(cin.zoom.focus==='enemies'?(info.targets||[]).map(getUnit):[u]).filter(Boolean);
+  if(list.length)cams.push([Number(cin.zoom.amount)||.08,{x:list.reduce((n,q)=>n+q.x,0)/list.length,y:list.reduce((n,q)=>n+q.y,0)/list.length-42}]);}
+ for(const [z0,F] of cams){const z=1+Math.min(.11,Math.max(0,z0));l=Math.max(l,F.x-(F.x-l)/z);r=Math.min(r,F.x+(r-F.x)/z);t=Math.max(t,F.y-(F.y-t)/z);b=Math.min(b,F.y+(b-F.y)/z);}
+ // `fitExtentX` (optional): the horizontal reach when it differs from the vertical one (the upright spear ellipse).
+ const R0=E*size0,X0=(Number(st.fitExtentX)||E)*size0;
+ // `fitSlide` [x, y] (optional, body heights): before shrinking, the ring may first move up to this far to fit whole
+ const sl=Array.isArray(st.fitSlide)?st.fitSlide:[0,Number(st.fitSlide)||0],near=(v,lo,hi)=>lo<=hi?Math.min(Math.max(v,lo),hi):(lo+hi)/2;
+ const step=(v,w,d)=>v+Math.max(-d,Math.min(d,w-v));
+ x0=step(x0,near(x0,l+X0,r-X0),(Number(sl[0])||0)*bh);y0=step(y0,near(y0,t+R0,b-R0),(Number(sl[1])||0)*bh);
+ let k=Math.min(1,(x0-l)/X0,(r-x0)/X0,(y0-t)/R0,(b-y0)/R0);
+ k=Math.min(Math.max(k,minK),(r-l)/(2*X0),(b-t)/(2*R0));
+ // a ring that had to slide down slides as far behind the caster too, so it hangs beside the body, not over it
+ const R=R0*k,RX=X0*k,y=Math.min(Math.max(y0,t+R),b-R),x=Math.min(Math.max(x0-f*Math.max(0,y-y0),l+RX),r-RX);
+ return {x,y,bh,f,size:size0*k,k};
+}
+function drawAuthoredSpearTubes(ctx,time){
+ if(typeof authoredActions==='undefined'||!authoredActions||typeof state==='undefined')return;
+ for(const info of authoredActions){
+  const spec=info.spec,st=spec&&spec.spearTube;if(!st||!info.start||info.battleId!==state.battleId)continue;
+  const def=info.def,u=info.actor;if(!def||!u)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  const rel=Number(spec.release)||0,end=Number(spec.vfxEnd)||Number(spec.recovery)||0;if(age<rel||age>end)continue;
+  const o=info.tubeFit||(info.tubeFit=authoredSpearTubeOrigin(u,st,info)),tc=def.clips[st.tube];
+  if(st.ring){drawAuthoredSpearRing(ctx,info,st,o,age-rel,rel);continue;}
+  if(tc&&age-rel<tc.frames*(tc.frameMs||60))drawAuthoredVfxClip(ctx,def,st.tube,age-rel,o.x,o.y,o.size,{mirror:o.f<0});
+  const sc=def.clips[st.spear];if(!sc)continue;
+  const lead=Math.max(60,Number(st.lead)||180),loopMs=sc.frames*(sc.frameMs||60),W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900;
+  for(let i=0;i<spec.hits.length;i++){
+   const hit=spec.hits[i],local=age-(hit-lead);if(local<0)continue;
+   const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
+   const t=tid?getUnit(tid):null;if(!t)continue;
+   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*o.k*.45,sy=o.y+Math.sin(i*2.1)*o.bh*o.k*.45,ex=t.x,ey=t.y-th*.5;
+   const vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
+   if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
+   const mirror=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(mirror?-1:1);
+   drawAuthoredVfxClip(ctx,def,st.spear,local%loopMs,x,y,o.bh*(Number(st.spearScale)||.27),{mirror,rotate:angle});
+  }
+ }
+}
+// ---- spearTube.ring (Long Kỳ Lệnh Chủ, owner 22/12/2026) ----------------------------------------------------------
+// Owner: "vòng thương sau mày làm thành elip ... tao còn gửi hình game mẫu" (and earlier the same day: "vòng giáo chuẩn
+// bị phi xuống sẽ xếp như này"). The 14 painted banner-spears (the `spear` clip's spear-and-banner part, without its
+// flight trail) stand on an upright ellipse beside and behind the caster: a ring seen from the side at an angle, every
+// spear level and parallel, tip toward the enemy, the near arc large and bright, the far arc smaller and dimmer, both
+// arcs closing at the top and bottom, hollow middle. Every phase is that ellipse: the spears burst out of its core onto
+// it (light gathers in the core), it turns slowly, spins up with painted after-images, slows and pulls back while it
+// gathers, kicks toward the enemy on the first shot, then each spear leaves from its own place on the ring `lead` ms
+// before its hit and flies on as the full painted spear (trail included). Hits, damage and sound are untouched.
+// ring: {r: half height as a share of the fitted size, rx: width / height, len: spear length / half height,
+//        far: [scale, alpha] of the far arc, spin: [[ms after release, turns per second], ...], burst: ms,
+//        pull: [from, to] ms of the gather pull-back (to = first shot), kick: share of r}
+function authoredRingSpin(knots,t){
+ // turns done by `t` ms after release: the integral of the piecewise-linear turns-per-second curve
+ let a=0;
+ for(let j=1;j<knots.length;j++){
+  const [t0,w0]=knots[j-1],[t1,w1]=knots[j];if(t<=t0)break;
+  const e=Math.min(t,t1),d=e-t0,w=w0+(w1-w0)*(d/Math.max(1,t1-t0));a+=(w0+w)*.5*d/1000;if(t<=t1)return a;
+ }
+ const last=knots[knots.length-1];return a+(t>last[0]?last[1]*(t-last[0])/1000:0);
+}
+function authoredSpearRingPose(info,st,o,t,i){
+ const g=st.ring,n=info.spec.hits.length,R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),f=o.f;
+ const burst=Number(g.burst)||420,stg=g.wheel?1:Math.min(1,Math.max(0,(t-i*16)/Math.max(1,burst-n*16)));   // with `wheel` the spears arrive from the first ring, already open
+ const open=stg<=0?0:1+2.2*Math.pow(stg-1,3)+1.2*Math.pow(stg-1,2);   // ease-out with a small overshoot
+ const th=2*Math.PI*(authoredRingSpin(g.spin||[[0,.35],[9999,.35]],t)+i/n),d=Math.cos(th);
+ const pull=g.pull||[1000,1300],kick=Number(g.kick)||.12;
+ let dx=0;
+ if(t>pull[0]&&t<pull[1])dx=-f*R*.1*Math.sin(Math.PI*.5*(t-pull[0])/(pull[1]-pull[0]));
+ else if(t>=pull[1])dx=f*R*(kick+.1)*Math.exp(-(t-pull[1])/160)-f*R*.1*Math.exp(-(t-pull[1])/60);
+ const far=g.far||[.78,.5],sc=far[0]+(1-far[0])*(d+1)*.5,al=far[1]+(1-far[1])*(d+1)*.5;
+ return {x:o.x+dx+f*RX*d*open,y:o.y+R*Math.sin(th)*open,d,scale:sc*Math.max(.35,Math.min(1,open)),alpha:al*Math.min(1,stg*2.5)};
+}
+// ring.wheel (owner 22/12/2026, Long Kỳ Lệnh Chủ): the FIRST spear ring. "cái vòng đầu tiên này cũng cần chậm 1 giây để ulti
+// cảm thấy hoành tráng hơn", trimmed with "cái vòng đó đầu đó giảm khoảng nửa 1/3 giây đi", "vòng đầu thì e thêm hiệu ứng hội
+// tụ cả tinh tuý ánh sáng vào vòng đầu tiên", and after the ellipse went in "cái vòng thương thứ nhất đang bị bỏ qua": a
+// round, face-on wheel of the 14 spears, tips outward, bursting from the core and turning slowly while light gathers into
+// its heart; over its last `turn` ms every spear swings level and slides onto its place on the upright ellipse
+// ("vòng thương sau mày làm thành elip"), which then plays exactly as before, `ms` later. t: ms after release, < ms.
+// wheel: {ms, turn, r: radius / ring.r, len: spear length / ring.r, spin: turns per second, burst: ms, gather: [from, to] ms}
+function authoredSpearWheelPose(info,st,o,t,i){
+ const g=st.ring,w=g.wheel,n=info.spec.hits.length,R=(Number(g.r)||.42)*o.size,f=o.f,W=Number(w.ms)||1000,T=Math.min(W,Number(w.turn)||300);
+ const burst=Number(w.burst)||380,stg=Math.min(1,Math.max(0,(t-i*14)/Math.max(1,burst-n*14)));
+ const open=stg<=0?0:1+2.2*Math.pow(stg-1,3)+1.2*Math.pow(stg-1,2);
+ const th=2*Math.PI*(i/n-(Number(w.spin)||.12)*(W-t)/1000);          // lands on the ellipse's own starting angle at t = ms
+ const u0=Math.min(1,Math.max(0,(t-(W-T))/T)),u=u0*u0*(3-2*u0),r0=Math.min(1,u0*1.5),ur=r0*r0*(3-2*r0);   // level first, then slide and grow
+ const e=authoredSpearRingPose(info,st,o,0,i),rw=(Number(w.r)||.75)*R*open;
+ const wx=o.x+f*rw*Math.cos(th),wy=o.y+rw*Math.sin(th);
+ let rot=Math.atan2(Math.sin(th),f*Math.cos(th))-(f<0?Math.PI:0);rot=Math.atan2(Math.sin(rot),Math.cos(rot));
+ const lw=(Number(w.len)||.5)/(Number(g.len)||.75);
+ return {x:wx+(e.x-wx)*u,y:wy+(e.y-wy)*u,d:e.d*u,rot:rot*(1-ur),scale:(lw*(1-u)+e.scale*u)*Math.max(.35,Math.min(1,open)),alpha:(1-u+e.alpha*u)*Math.min(1,stg*2.5)};
+}
+// the spear-and-banner part of the flying-spear cell, `len` long, centred on (x,y): from cell x `headFrom` the thin
+// shaft (rows above `shaftRows`, the cyan flight trail runs below it) and from the pivot on the whole height (banner + tip)
+function drawAuthoredRingSpear(ctx,def,key,x,y,len,mirror,alpha,blend,t,thick){
+ const c=def.clips[key];if(!c||!(len>0)||!(alpha>0))return;
+ const head=Number(c.headFrom)||200,rows=Number(c.shaftRows)||13,s=len/(c.cellW-head),m=mirror?-1:1;
+ const X=cx=>x+m*(cx-c.pivot)*s,Y=cy=>y+(cy-c.foot)*s,box=(a,b,top,bot)=>{const l=Math.min(X(a),X(b));ctx.rect(l,Y(top),Math.abs(X(b)-X(a)),Y(bot)-Y(top));};
+ // `thick` (ring.thick) draws the spear chunkier than its flight sprite, about its own centre line
+ ctx.save();if(thick&&thick!==1){ctx.translate(x,y);ctx.scale(1,thick);ctx.translate(-x,-y);}ctx.beginPath();box(head,c.pivot,0,rows);box(c.pivot,c.cellW,0,c.cellH);ctx.clip();
+ const frame=Math.floor(Math.max(0,t)/(c.frameMs||60))%Math.max(1,c.frames);
+ authoredSprite(ctx,def,key,frame,x,y,s,mirror,{alpha,blend});ctx.restore();
+}
+function drawAuthoredSpearRing(ctx,info,st,o,t,rel){
+ const spec=info.spec,def=info.def,g=st.ring,n=spec.hits.length,lead=Math.max(60,Number(st.lead)||180),sc=def.clips[st.spear];if(!sc)return;
+ const R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),len=R*(Number(g.len)||.75),mirror=o.f<0,thick=Number(g.thick)||1;
+ const W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900,loopMs=sc.frames*(sc.frameMs||60);
+ const wh=g.wheel,WM=wh?Number(wh.ms)||1000:0;
+ if(wh&&t<WM){drawAuthoredSpearWheel(ctx,info,st,o,t,len,mirror,thick);return;}
+ t-=WM;   // the ellipse keeps its own timeline, starting when the first ring has turned onto it
+ const launchAt=i=>spec.hits[i]-lead-rel-WM,pull=g.pull||[1000,1300];
+ // light gathers in the hollow core while the ring opens, and again while it pulls back before the first shot
+ const glow=Math.max(wh?0:Math.max(0,1-Math.abs(t-260)/320),Math.max(0,1-Math.abs(t-pull[1]+60)/260)*.85);
+ if(glow>0&&launchAt(n-1)>t){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(o.x,o.y);ctx.scale(Math.max(.2,RX/R),1);
+  const gr=ctx.createRadialGradient(0,0,0,0,0,R*.9);gr.addColorStop(0,`rgba(255,236,170,${.5*glow})`);gr.addColorStop(.35,`rgba(95,211,255,${.3*glow})`);gr.addColorStop(1,'rgba(40,120,255,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,R*.9,0,Math.PI*2);ctx.fill();ctx.restore();}
+ const ring=[];for(let i=0;i<n;i++)if(t<launchAt(i))ring.push([i,authoredSpearRingPose(info,st,o,t,i)]);
+ ring.sort((a,b)=>a[1].d-b[1].d);
+ // painted after-images trail the spears while the ring spins fast
+ const knots=g.spin||[[0,.35],[9999,.35]],w=(authoredRingSpin(knots,t+20)-authoredRingSpin(knots,t))*50,ghost=Math.max(0,Math.min(1,(w-.7)/.8));
+ for(const [i,p] of ring){
+  if(ghost>0)for(const [back,a] of [[28,.34],[56,.17]]){const q=authoredSpearRingPose(info,st,o,t-back,i);drawAuthoredRingSpear(ctx,def,st.spear,q.x,q.y,len*q.scale,mirror,a*ghost*q.alpha,'lighter',t,thick);}
+  drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha,null,t+i*37,thick);
+  if(p.d>.2)drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha*.55*(p.d-.2)/.8,'lighter',t+i*37,thick);   // near arc reads bright
+ }
+ // launched spears: from their own place on the ring to the planned target, then straight on out of the world
+ for(let i=0;i<n;i++){
+  const local=t-launchAt(i);if(local<0)continue;
+  const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
+  const tu=tid?getUnit(tid):null;if(!tu)continue;
+  const from=(info.spearFrom||(info.spearFrom={}))[i]||(info.spearFrom[i]=authoredSpearRingPose(info,st,o,launchAt(i),i));
+  const th=authoredBodyHeight(tu),sx=from.x,sy=from.y,ex=tu.x,ey=tu.y-th*.5,vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
+  if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
+  const fm=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(fm?-1:1),grow=Math.min(1,local/120);
+  const h0=len*from.scale*sc.cellH/(sc.cellW-(Number(sc.headFrom)||200)),h1=o.bh*(Number(st.spearScale)||.27);
+  drawAuthoredVfxClip(ctx,def,st.spear,local%loopMs,x,y,h0+(h1-h0)*grow,{mirror:fm,rotate:angle});
+ }
+}
+// the first ring (ring.wheel): light motes and streaks spiral in from all around and gather into a soft heart, painted
+// source-over in water blue and gold at capped alpha so nothing turns white; then the 14 spears on the wheel.
+function drawAuthoredSpearWheel(ctx,info,st,o,t,len,mirror,thick){
+ const def=info.def,g=st.ring,w=g.wheel,n=info.spec.hits.length,R=(Number(g.r)||.42)*o.size,ga=w.gather||[60,880];
+ const env=Math.min(1,Math.max(0,(t-ga[0])/150))*Math.min(1,Math.max(0,(ga[1]-t)/180));
+ if(env>0){
+  const hash=k=>{const v=Math.sin(k*12.9898+78.233)*43758.5453;return v-Math.floor(v);};
+  ctx.save();ctx.lineCap='round';
+  for(let k=0;k<56;k++){
+   const ph=hash(k),a0=hash(k+.37)*Math.PI*2,r0=R*(.95+.25*hash(k+.71)),life=520+260*hash(k+.13),sp=(hash(k+.5)<.5?-1:1)*(.7+.7*hash(k+.9)),big=hash(k+.3)<.3;
+   if(t-ga[0]<ph*life)continue;
+   const q=((t-ga[0])/life+ph)%1,at=x=>{const v=Math.pow(Math.max(0,x),1.7),r=r0*(1-v)+R*.06*v,a=a0+sp*v;return [o.x+Math.cos(a)*r,o.y+Math.sin(a)*r];};
+   const fade=env*Math.min(1,q*5)*(1-Math.min(1,Math.max(0,(q-.85)/.15)));if(fade<=0)continue;
+   const p0=at(q),p1=at(q-.07);
+   ctx.strokeStyle=`rgba(80,190,255,${(.55*fade).toFixed(3)})`;ctx.lineWidth=Math.max(1,R*(big?.022:.014));ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p0[0],p0[1]);ctx.stroke();
+   ctx.fillStyle=`rgba(255,200,85,${(.8*fade).toFixed(3)})`;ctx.beginPath();ctx.arc(p0[0],p0[1],R*(big?.024:.014)*(1+q),0,Math.PI*2);ctx.fill();
+  }
+  const gg=Math.pow(Math.min(1,Math.max(0,(t-ga[0])/(ga[1]-ga[0]))),.8),hr=R*(.14+.2*gg);
+  const gr=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,hr);gr.addColorStop(0,`rgba(255,196,90,${(.42*env*gg).toFixed(3)})`);gr.addColorStop(.45,`rgba(70,170,255,${(.3*env*gg).toFixed(3)})`);gr.addColorStop(1,'rgba(40,110,250,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(o.x,o.y,hr,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ const ring=[];for(let i=0;i<n;i++)ring.push([i,authoredSpearWheelPose(info,st,o,t,i)]);
+ ring.sort((a,b)=>a[1].d-b[1].d);
+ for(const [i,p] of ring){
+  ctx.save();if(p.rot){ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.translate(-p.x,-p.y);}
+  drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha,null,t+i*37,thick);
+  if(p.d>.2)drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha*.55*(p.d-.2)/.8,'lighter',t+i*37,thick);
+  ctx.restore();
+ }
+}
 // ---- hero.json battle.actions.ultimate.volley (Thổ A, owner 15/12/2026) ------------------------------------------
 // Owner: "dùng chiêu đánh thường ATK để làm thành ulti có thể ném nhiều người nhiều lượt hay nhiều lao hơn", with no
 // portrait cut-in. The body plays the ATK clip (basic) on its own frame schedule (volley.frames): crouch, jump, a
@@ -3805,7 +4547,7 @@ function authoredVolleyBurst(ctx,def,v,local,t,th,small,mirror){
  const c=def.clips[b.vfx];if(!c||local<0)return;
  const fm=c.frameMs||60,start=Number(b.start)||0,end=Math.min(c.frames-1,Number.isFinite(Number(b.end))?Number(b.end):c.frames-1);
  const pos=local/fm,fr=start+Math.floor(pos);if(fr>end)return;
- const s=th*(Number(b.scale)||.9)*(small?.8:1)/c.cellH,at=b.at||[c.pivot,c.foot];
+ const s=th*(Number(b.scale)||.9)*(small?.8:1)/c.cellH,at=b.at?[(Number(b.at[0])||0)+(Number(c.padLeft)||0),(Number(b.at[1])||0)+(Number(c.padTop)||0)]:[c.pivot,c.foot];
  const ox=((Number(at[0])||c.pivot)-c.pivot)*s*(mirror?-1:1),oy=((Number(at[1])||c.foot)-c.foot)*s;
  const left=end-start+1-pos,alpha=left<1?Math.max(0,left):1;
  authoredSprite(ctx,def,b.vfx,fr,t.x-ox,t.y-th*.5-oy,s,mirror,alpha<1?{alpha}:{});

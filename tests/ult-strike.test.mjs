@@ -57,6 +57,8 @@ test('the change is additive: everything main had is unchanged except the stage 
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
       assert.equal(u.area.stageVariant.kind, w.area.stageVariant.kind, slug + ': same variant kind');
     }
+    // host and kit are balance data (22/12/2026 balance pass); this test guards the ulti presentation.
+    delete now.host; delete was.host; delete now.kit; delete was.kit;
     assert.deepEqual(now, was, slug);
   }
 });

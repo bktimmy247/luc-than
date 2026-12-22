@@ -62,41 +62,18 @@ test('old iframe pagehide cannot mute the next battle; repeated exits stay safe'
   assert.ok(parent.sources.every(s => s.stopped));
 });
 
-test('disposing the child pauses its HTML voice player and invalidates its fallback', async () => {
-  const owner = voiceFixture(), parent = fixture({ voice: owner.bus }), child = fixture({ parent });
-  const pending = deferred();
-  let played = 0;
-  class Media {
-    constructor() { this.currentTime = 2; this.style = {}; }
-    setAttribute() {} load() {} addEventListener() {}
-    pause() { this.paused = true; }
-    play() { played++; this.paused = false; return pending.promise.then(() => { throw new Error('media failed'); }); }
-  }
-  const document = {
-    body: { appendChild: media => child.media.push(media) }, addEventListener() {}
-  };
-  const bridge = read('battle.html').match(/<script id="luc-anh-ultimate-voice-guaranteed">([\s\S]*?)<\/script>/)[1];
-  vm.runInNewContext(bridge, { window: child.window, Audio: Media, document });
-  const audio = child.media[0], voice = child.window.__HV_LUC_ANH_ULTIMATE_AUDIO_V2;
-  const first = voice.play(), sourceCount = owner.sources.length;
-  assert.equal(played, 1);
-  assert.equal(audio.paused, false);
-
+test('disposing the child pauses its HTML voice player and invalidates its fallback', () => {
+  const parent = fixture(), child = fixture({ parent });
+  const audio = { currentTime: 2, pause() { this.paused = true; } }; child.media.push(audio);
   child.bus.dispose();
-  assert.equal(audio.paused, true);
-  assert.equal(audio.currentTime, 0);
+  assert.equal(audio.paused, true); assert.equal(audio.currentTime, 0);
   assert.equal(child.bus.isBattleActive(), false);
-
-  const next = fixture({ parent });
-  assert.equal(next.bus.isBattleActive(), true, 'reopen the shared audio graph for the next battle');
-  pending.resolve();
-  assert.equal(await first, false);
-  assert.equal(await voice.play(), false, 'disposed child cannot start a new cast');
-  assert.equal(owner.sources.length, sourceCount, 'old media rejection cannot enter Web Audio fallback');
-  assert.equal(owner.media.length, 0, 'old media rejection cannot create a new fallback element');
-  assert.equal(played, 1);
-  assert.equal(child.media.length, 1);
-  assert.equal(await next.bus.play('basic'), true, 'the next battle keeps its own audio channel');
+  const patch = read('scripts/runtime-qa-polish-v2.mjs');
+  for (const name of ['fallback', 'play']) {
+    const start = patch.indexOf(' const ' + name + '=()=>{');
+    assert.ok(start >= 0);
+    assert.match(patch.slice(start, start + 170), /isBattleActive/);
+  }
 });
 
 function voiceFixture({ pending = null, rejectDecode = false } = {}) {

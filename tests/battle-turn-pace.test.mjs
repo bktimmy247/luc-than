@@ -10,7 +10,7 @@ test('L149-T1: live battles play at full timing; QA and S+ fixtures stay compres
   const index = read('index.html');
   assert.match(index, /timingScale:\s*qaMode\s*\?\s*0\.035\s*:\s*1/);
   assert.doesNotMatch(index, /timingScale:\s*qaMode\s*\?\s*0\.035\s*:\s*0\.45/);
-  const other = createSplusFixture(SPLUS_HEROES, 'hero_splus_mang_xa');
+  const other = createSplusFixture(SPLUS_HEROES, 'hero_splus_khaos');
   const linh = createSplusFixture(SPLUS_HEROES, 'hero_splus_linh_dong');
   assert.equal(other.timingScale, 0.35);
   assert.equal(linh.timingScale, 0.35);

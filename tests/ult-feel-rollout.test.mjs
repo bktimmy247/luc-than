@@ -118,17 +118,23 @@ test('Da Diep keeps the even dim with no screen flash (owner 03/12/2026)', () =>
   assert.ok(c.zoom.to - c.zoom.from <= 400, 'zoom is a short punch-in at the hit');
 });
 
-test('NYX (owner 14/12/2026 "Làm tiếp NYX") keeps her blink, single hit and cues; the feel follows the painted frames', () => {
+// Owner 19/12/2026 ("giữ 3 nhát chém đó"): three hits on the painted slashes (f7 X, f11 slash, f13 thrust burst); the
+// burst keeps the old timing, cues (same lead before it) and the feel finale.
+test('NYX (owner 14/12/2026 "Làm tiếp NYX", 19/12/2026 three slashes) keeps her blink and cues; the feel follows the painted frames', () => {
   const u = ult('nyx');
   assert.deepEqual(u.blink, {afterimageMs: 1100, outAt: 0, arriveAt: 140, inAt: 6000, tint: '#8f2bff', alpha: 0.65, afterimageHoldMs: 600});
-  assert.deepEqual(u.hits, [4380]);
-  assert.equal(u.release, 3980);
-  assert.deepEqual(u.sfx.map(s => s.cue), ['nyx-ultimate', 'nyx-ultimate-vfx', 'nyx-ultimate-hit']);
+  assert.deepEqual(u.hits, [2400, 3720, 4380]);
+  assert.ok(u.release <= u.hits[0], 'release before the first slash');
+  const burst = u.sfx.filter(s => s.hit === 2).map(s => s.cue);
+  assert.deepEqual(burst, ['nyx-ultimate', 'nyx-ultimate-vfx', 'nyx-ultimate-hit']);
+  for (const s of u.sfx.filter(s => s.hit === 2 && s.cue !== 'nyx-ultimate-hit')) assert.equal(u.hits[2] - s.lead, 3980, 'the old release cues start where they used to');
   const c = u.cinematic, f = c.feel;
-  assert.equal(c.slowmo.at, u.hits[0], 'hitstop lands on the void burst');
+  assert.equal(f.hit, 2, 'the feel finale is the burst');
+  assert.equal(c.impact.hit, 2, 'the big impact is the burst');
+  assert.equal(c.slowmo.at, u.hits[2], 'hitstop lands on the void burst');
   assert.ok(c.slowmo.ms / c.slowmo.factor <= 120, 'hitstop stays short (about 100 ms of real time)');
   assert.ok(f.charge.from >= 670 && f.charge.to <= 1677, 'anticipation pull rides the lightning gather frames');
-  assert.ok(f.push.from < u.release && f.push.to === u.hits[0], 'camera leans in through the thrust, up to the hit');
+  assert.ok(f.push.from < u.hits[2] && f.push.to === u.hits[2], 'camera leans in through the thrust, up to the hit');
   assert.ok(c.zoom.to - c.zoom.from <= 400, 'zoom is a short punch-in at the hit');
   assert.ok(c.impact.flash <= 0.15 && c.dim.alpha <= 0.5, 'the painted burst stays the brightest thing, no white-out');
   assert.equal(f.debris, undefined, 'a blade strike throws no floor rubble');

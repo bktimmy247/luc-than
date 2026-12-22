@@ -7,16 +7,16 @@
   "host": {
     "he": "soul",
     "faction": "am_hon",
-    "archetype": "mystic",
+    "archetype": "assassin",
     "rarity": "ssr",
     "name": "Bạch Diện",
     "role": "Sát thủ / Đổi mặt / Đoạt Phách",
     "col": "#9855b8",
     "stats": {
-      "hp": 1050,
+      "hp": 1210,
       "mp": 60,
-      "atk": 155,
-      "def": 50,
+      "atk": 179,
+      "def": 65,
       "spd": 115
     }
   },
@@ -37,7 +37,7 @@
     },
     "ultimate": {
       "name": "Ly Hồn Đoạt Phách",
-      "cost": 100,
+      "cost": 80,
       "desc": "Ném mặt nạ chính diện, gây 420% Công, cắp 25% Công. Nếu mục tiêu sống: Hoảng loạn, mất 1 lượt. Nếu mục tiêu chết: cả đội địch hoảng loạn 1 lượt (70% mất lượt, 30% đánh đồng đội).",
       "fx": {
         "kind": "damage",

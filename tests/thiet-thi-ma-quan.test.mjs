@@ -20,11 +20,12 @@ test("Thiết Thi Ma Quân basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:thiet_thi_ma_quan','2:b','basic').length,0);
 });
 
-test("Thiết Thi Ma Quân ultimate: 1 hit(s), one target",()=>{
+// Owner 21/12/2026: Thiết Thi Ma Quân became the Kim SSR tank, the corpse army now rises over every enemy.
+test("Thiết Thi Ma Quân ultimate: 1 hit(s) on every enemy",()=>{
   const e=make([H('thiet_thi_ma_quan',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:thiet_thi_ma_quan','ultimate','2:a');
   assert.equal(hits(e,'1:thiet_thi_ma_quan','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:thiet_thi_ma_quan','2:b','ultimate').length,0);
+  assert.equal(hits(e,'1:thiet_thi_ma_quan','2:b','ultimate').length,1);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

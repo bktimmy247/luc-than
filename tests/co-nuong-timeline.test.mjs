@@ -24,7 +24,7 @@ for(const speed of [1,2,3])test(`Cổ Nương x${speed}: authored impact/recover
  assert.ok(Math.abs(f.hits[0]-1560/speed)<.01,`impact ${f.hits[0]}`);
  assert.ok(Math.abs(f.calls.find(x=>x.type==='next').at-4500/speed)<.01);
  const cues=f.calls.filter(x=>x.type==='audio');assert.equal(cues.length,3);assert.equal(cues[0].key,'co-nuong-ultimate');assert.ok(Math.abs(cues[0].at-1560/speed)<.01);assert.equal(cues[0].options.playbackRate,speed);
- assert.equal(f.effects().filter(x=>x.kind==='vfx-ultimate').length,18);assert.equal(f.hits.length,9);for(let i=0;i<3;i++)assert.ok(Math.abs(cues[i].at-(1560+i*900)/speed)<.01);
+ assert.equal(f.effects().filter(x=>x.kind==='vfx-ultimate').length,18);assert.equal(f.hits.length,18);for(let i=0;i<3;i++)assert.ok(Math.abs(cues[i].at-(1560+i*900)/speed)<.01);
  assert.equal(f.calls.filter(x=>['fallback','raw-audio'].includes(x.type)).length,0);
 });
 test('mute and skip do not create an independent audio player',async()=>{for(const mode of ['mute','skip']){const f=fixture(1,mode!=='mute');if(mode==='skip')f.setSkip();await f.run('basic');assert.equal(f.calls.filter(x=>/audio/.test(x.type)).length,0);if(mode==='skip')assert.equal(f.effects().length,0);}});
@@ -63,8 +63,12 @@ test('leaving after first ultimate wave cancels remaining waves and turn advance
  await f.run('ultimate');assert.equal(f.hits.length,3);assert.equal(f.calls.filter(c=>c.type==='audio').length,1);assert.equal(f.calls.filter(c=>c.type==='next').length,0);assert.ok(f.calls.find(c=>c.type==='audio').options.signal.aborted);
 });
 
-test('skipped ultimate resolves all contact tokens and advances once with no waves or audio',async()=>{const f=fixture();f.setSkip();await f.run('ultimate');assert.equal(f.hits.length,9);assert.equal(f.effects().length,0);assert.equal(f.calls.filter(c=>c.type==='audio').length,0);assert.equal(f.calls.filter(c=>c.type==='next').length,1);});
+test('skipped ultimate resolves all contact tokens and advances once with no waves or audio',async()=>{const f=fixture();f.setSkip();await f.run('ultimate');assert.equal(f.hits.length,18);assert.equal(f.effects().length,0);assert.equal(f.calls.filter(c=>c.type==='audio').length,0);assert.equal(f.calls.filter(c=>c.type==='next').length,1);});
 
 for(const speed of [1,2,3])test(`all twelve sword crossings have audio x${speed}`,async()=>{const f=fixture(speed);await f.run('basic');const cues=f.calls.filter(c=>c.key==='co-nuong-pierce');assert.equal(cues.length,12);const expected=Array.from({length:3},(_,blade)=>Array.from({length:4},(_,pass)=>600+.85*(blade*120+360+100+pass*200))).flat().sort((a,b)=>a-b);for(let i=0;i<12;i++)assert.ok(Math.abs(cues[i].at-expected[i]/speed)<.01);assert.equal(f.hits.length,36);});
 test('each ultimate victim receives three pairs, echo delayed 300 authored ms',async()=>{const f=fixture(3);await f.run('ultimate');for(const victim of f.foes){const fx=f.effects().filter(x=>x.target===victim).sort((a,b)=>a.start-b.start);assert.equal(fx.length,6);for(let i=0;i<6;i+=2)assert.ok(Math.abs(fx[i+1].start-fx[i].start-100)<.01);}});
 
+test('owner 19/12 "Lam ca hai dot": every ultimate wave lands twice, the echo 300 authored ms after, one cue per wave',async()=>{for(const speed of [1,2,3]){const f=fixture(speed);await f.run('ultimate');
+ const times=[...new Set(f.hits.map(t=>t.toFixed(3)))].map(Number);assert.equal(times.length,6);
+ for(let w=0;w<3;w++)for(let echo=0;echo<2;echo++)assert.ok(Math.abs(times[w*2+echo]-(1560+w*900+echo*300)/speed)<.01,`wave ${w} echo ${echo} at ${times[w*2+echo]}`);
+ assert.equal(f.calls.filter(x=>x.type==='audio').length,3);}});

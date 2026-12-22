@@ -24,7 +24,7 @@ export const TIEU_LINH_HERO = Object.freeze({
     basic: Object.freeze({ id: 'tieu_linh.basic', name: "Khô Mộc Đập Đất & Phóng Khói", description: "Đập gậy xuống đất rồi phóng sương bùa: 90% Công, gắn 1 tầng Độc Mộc Chú, hồi 20 Nộ. 40% tỉ lệ giảm 15% tốc mục tiêu trong 1 hiệp.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'tieu_linh.skill', name: "Khô Mộc Đập Đất & Phóng Khói", description: "Alias hiển thị của đòn thường, Tiểu Linh không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'tieu_linh.ultimate', name: "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận", description: "Hồ lô phun bão khói đào: hồi 22% HP tối đa của Tiểu Linh cho cả đội, giải sạch hiệu ứng xấu cho đồng đội dưới 50% HP, ban Hưng Phấn 2 hiệp (+20% Công, +10% bạo kích). Với địch: kích nổ toàn bộ sát thương độc còn lại (không mất tầng) và gây Hỗn Loạn 1 hiệp (giảm 30% kháng hiệu ứng, giảm 20% sát thương gây ra).", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'tieu_linh.ultimate', name: "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận", description: "Hồ lô phun bão khói đào: hồi 6% HP tối đa của Tiểu Linh cho cả đội, giải sạch hiệu ứng xấu cho đồng đội dưới 50% HP, ban Hưng Phấn 2 hiệp (+10% Công, +10% bạo kích). Với địch: kích nổ toàn bộ sát thương độc còn lại (không mất tầng) và gây Hỗn Loạn 1 hiệp (15% cơ hội đánh nhầm đồng đội, giảm 30% kháng hiệu ứng, giảm 10% sát thương gây ra).", target: 'Toàn bộ địch',
       effects: [{"when":"hit","action":"ultimate","do":"status","who":"target","status":"confusion","value":0.2,"turns":1}], cost: 60, cooldown: 0 })
   })
 });

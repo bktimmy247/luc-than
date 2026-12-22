@@ -13,10 +13,10 @@
     "role": "Hỗ trợ hồi máu và rút độc: hồ lô cứu đồng đội yếu nhất, bùa độc chuyển thành máu cho cả đội",
     "col": "#e08cc0",
     "stats": {
-      "hp": 1180,
+      "hp": 1040,
       "mp": 60,
-      "atk": 132,
-      "def": 70,
+      "atk": 105,
+      "def": 62,
       "spd": 100
     }
   },
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận",
       "cost": 60,
-      "desc": "Hồ lô phun bão khói đào: hồi 22% HP tối đa của Tiểu Linh cho cả đội, giải sạch hiệu ứng xấu cho đồng đội dưới 50% HP, ban Hưng Phấn 2 hiệp (+20% Công, +10% bạo kích). Với địch: kích nổ toàn bộ sát thương độc còn lại (không mất tầng) và gây Hỗn Loạn 1 hiệp (giảm 30% kháng hiệu ứng, giảm 20% sát thương gây ra).",
+      "desc": "Hồ lô phun bão khói đào: hồi 6% HP tối đa của Tiểu Linh cho cả đội, giải sạch hiệu ứng xấu cho đồng đội dưới 50% HP, ban Hưng Phấn 2 hiệp (+10% Công, +10% bạo kích). Với địch: kích nổ toàn bộ sát thương độc còn lại (không mất tầng) và gây Hỗn Loạn 1 hiệp (15% cơ hội đánh nhầm đồng đội, giảm 30% kháng hiệu ứng, giảm 10% sát thương gây ra).",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
