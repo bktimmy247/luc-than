@@ -3845,19 +3845,66 @@ function inferArchetype(def){
 }
 
 /* HV_ROSTER_ENEMIES_V1 */
+// Owner 22/12/2026: không còn nhân vật prototype trong game, quái thường là chính các tướng.
+// 8 tướng đã nghỉ (RETIRED_HERO_IDS) chỉ có hình mẫu chung, nên khi ra trận phe địch thì một tướng thật
+// cùng hệ, bậc S hoặc SR, vai gần giống đứng thay. Chỉ số của ải giữ nguyên nên độ khó không đổi theo người.
+const NPC_STAND_INS = Object.freeze({
+  lac_yen: 'bach_nhan_dong_nhan',
+  cung_thu_tre: 'nam_doc_tieu_vu',
+  co_dao_ganh_hoi: 'chuc_long_hoa_dong',
+  phong_tu: 'truc_nhan_vo_cot',
+  thuy_nuong_roi_nuoc: 'dang_lung_ngu_nu',
+  hong_lien_dao_nuong: 'xich_nhat_dao_dong',
+  thach_quyen: 'thach_dien_phat_tu',
+  to_diep: 'hoa_nghiet_nu'
+});
+// Bộ chiêu của tướng thật mạnh hơn bộ mẫu cũ của tướng nghỉ, nên cùng chỉ số thì ải khó hẳn lên. Hệ số này nhân vào
+// máu và công của người đứng thay để ải khó như trước (đo bằng giả lập trận thật).
+const NPC_STAND_IN_FIT = Object.freeze({ lac_yen: 0.55, cung_thu_tre: 0.62, co_dao_ganh_hoi: 0.86, phong_tu: 0.62, thuy_nuong_roi_nuoc: 0.82, hong_lien_dao_nuong: 0.68, thach_quyen: 0.5, to_diep: 0.58 });
+// Màn 1-11 dễ hẳn đi với bộ ba thay ở trên nên nâng thêm; nhân với hệ số riêng của từng người, khóa là mã trận.
+const NPC_STAGE_FIT = Object.freeze({ lt_seal_0_10: 1.15 });
+function npcStandIn(id, roster) {
+  const standIn = Object.hasOwn(NPC_STAND_INS, id) ? NPC_STAND_INS[id] : null;
+  return standIn && roster?.[standIn] ? standIn : null;
+}
 // Encounter stats own difficulty; roster definitions own identity and skills.
 function rosterEnemy(def, roster, seed = '') {
   const ids = Object.keys(roster || {});
   if (!def || !ids.length) return def;
   const source = def.sourceHeroId || def.heroId || def.id;
-  if (roster[source]) return def;
+  const old = roster[source], standIn = npcStandIn(source, roster);
+  if (old && !standIn) return def;
   let hash = 0;
   for (const char of String(seed || def.id || def.name || 'enemy')) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
-  const heroId = ids[hash % ids.length], hero = roster[heroId];
-  return { ...def, sourceHeroId: heroId, heroId, name: 'Tàn Ảnh · ' + hero.name,
+  const picked = ids[hash % ids.length];
+  const from = standIn ? source : picked, heroId = npcStandIn(from, roster) || picked, hero = roster[heroId];
+  const fit = heroId === from ? 1 : (NPC_STAND_IN_FIT[from] || 1) * (NPC_STAGE_FIT[String(def.id || '').replace(/_\d+$/, '')] || 1);
+  const stats = { ...def.stats };
+  if (fit !== 1) for (const key of ['hp', 'atk']) if (Number.isFinite(stats[key])) stats[key] = Math.max(1, Math.round(stats[key] * fit));
+  // Tên và chiêu riêng của ải (Chúa Tầng, Đầu Lĩnh) vẫn giữ khi đổi người.
+  const name = standIn && def.name && old?.name ? String(def.name).replace(old.name, hero.name) : 'Tàn Ảnh · ' + hero.name;
+  const ownSkill = standIn && def.skill?.name && def.skill.name !== old?.skill?.name;
+  return { ...def, sourceHeroId: heroId, heroId, name,
     col: hero.col, he: hero.he, archetype: hero.archetype, role: hero.role,
-    skill: hero.skill, ultimate: hero.ultimate, stats: { ...def.stats },
+    skill: ownSkill ? def.skill : hero.skill, ultimate: hero.ultimate, stats,
     huntForm: null, huntScale: 1, rosterEnemy: true };
+}
+// Đối thủ máy ở Đấu Trường bốc từ tướng đang có. Mốc này là chỉ số trung bình của nhóm bốc cũ (tính cả nhân vật
+// đã bỏ), nên đổi người hay chỉnh số tướng về sau không làm đối thủ mạnh lên hay yếu đi.
+const NPC_RIVAL_BASE = Object.freeze({ hp: 1054, atk: 117, def: 63, spd: 100 });
+function npcRivalFit(heroes, ids) {
+  const list = (ids || []).map(id => heroes?.[id]?.stats).filter(Boolean), fit = {};
+  for (const key of Object.keys(NPC_RIVAL_BASE)) {
+    const sum = list.reduce((total, stats) => total + (Number(stats[key]) || 0), 0);
+    fit[key] = sum > 0 ? NPC_RIVAL_BASE[key] * list.length / sum : 1;
+  }
+  return fit;
+}
+// NPC hộ tống mượn hình một tướng chưa có mặt ở cả hai bên, để không trùng người với đội hay với quái.
+const NPC_ESCORTS = Object.freeze(['luc_anh', 'toan_ban_thuong_nhan', 'mo_bia_kiem_khach', 'truc_nhan_vo_cot', 'xich_nhat_dao_dong', 'thiet_hac_dao_nhan']);
+function npcEscortId(takenIds) {
+  const taken = new Set(takenIds || []);
+  return NPC_ESCORTS.find(id => !taken.has(id)) || NPC_ESCORTS[0];
 }
 
 const HV_STORY_BOSS_RE=/Sơn Tặc Đầu Đảng|Hộ Pháp Ba Đầu|Thủy Trại Chúa|Cua Hoàng Đế|Hương Chủ|Giám Đốc Máy Ấp Mơ|Thiên Ảnh|Khaos|Người Gác Mộng/;
@@ -3920,7 +3967,7 @@ function runBattle(battleId, onEnd){
   const encounter=openingCampaignEncounter(__enc,battleId,P,ST,S.allies);
   S.foes=uniqueTeamCombatants(encounter.map(e=>makeCombatant(e,'foe',false)));
   S.challenge=(ST.mode==='challenge')?(ST.challengeConfig||challengeDef(ST.challengeId)):null; S.challengeWave=ST.challenge?1:null; S.challengeForcedLoss=false; S.challengeTimedOut=false; S.challengeRoundLimit=15; S.roundNo=0; S.roundSeen=new Set(); S.challengeJudgement=null; S.escortUnit=null;
-  if(S.challenge&&S.challenge.escort){ const removed=S.allies.pop(); const esc=makeCombatant({id:'escort_dreamer_npc',name:'Người Kể Chuyện',col:'#e8c977',row:'back',role:'NPC hộ tống',stats:{hp:2600,mp:0,atk:35,def:105,spd:42},skill:{name:'Nín Thở',cost:0,fx:{kind:'shield',target:'self',amt:.12,dur:1}}},'ally',false); esc._escort=true; esc.sourceHeroId='escort_dreamer_npc'; S.allies.push(esc); S.escortUnit=esc; if(removed)logLine('🛡 Slot 6 tạm nhường cho Người Kể Chuyện trong ải hộ tống.'); }
+  if(S.challenge&&S.challenge.escort){ const removed=S.allies.pop(); const esc=makeCombatant({id:'escort_dreamer_npc',name:'Người Kể Chuyện',col:'#e8c977',row:'back',role:'NPC hộ tống',stats:{hp:2600,mp:0,atk:35,def:105,spd:42},skill:{name:'Nín Thở',cost:0,fx:{kind:'shield',target:'self',amt:.12,dur:1}}},'ally',false); esc._escort=true; esc.lv=1; esc.stars=1; esc.sourceHeroId=npcEscortId([...S.allies,...S.foes].map(a=>a.sourceHeroId)); S.allies.push(esc); S.escortUnit=esc; if(removed)logLine('🛡 Slot 6 tạm nhường cho Người Kể Chuyện trong ải hộ tống.'); }
   /* Campaign balance is the reference baseline. Optional world choices are
      still recorded for the extra Giang Hồ systems, but never silently alter
      the core stage encounter. */
@@ -5905,7 +5952,7 @@ function seasonOpponentBan(){ const cand=(P.squad||[]).slice().sort((a,b)=>{ con
 function seasonDraftStart(i,enemyBan){ const r=(P.arena.rivals||[])[i]; if(!r)return; ensureSeason(); const foeTeam=(r.team||[]).map(x=>typeof x==='string'?x:x.id).filter(Boolean); if(!foeTeam.length)return;
   const eban=enemyBan&&foeTeam.includes(enemyBan)?enemyBan:foeTeam[0]; const pban=seasonOpponentBan();
   ST.seasonMatch=true; ST.seasonEnemyBan=eban; ST.seasonPlayerBan=pban; ST.seasonOriginalSquad=(P.squad||[]).map(x=>({...x})); P.squad=seasonalSquadWithBan(pban);
-  const clone={...r,team:(r.team||[]).filter(x=>(typeof x==='string'?x:x.id)!==eban)}; const used=clone.team.map(x=>typeof x==='string'?x:x.id); const bench=Object.keys(DATA.heroes).filter(id=>!used.includes(id)&&id!==eban); if(!clone.net&&clone.team.length<6&&bench.length) clone.team.push(bench[(Math.random()*bench.length)|0]); ST.seasonRival=clone;
+  const clone={...r,team:(r.team||[]).filter(x=>(typeof x==='string'?x:x.id)!==eban)}; const used=clone.team.map(x=>typeof x==='string'?x:x.id); const bench=activeRosterIds().filter(id=>!used.includes(id)&&id!==eban); if(!clone.net&&clone.team.length<6&&bench.length) clone.team.push(bench[(Math.random()*bench.length)|0]); ST.seasonRival=clone;
   refreshStamina(); if(!spendStamina(ARENA.cost)){ P.squad=ST.seasonOriginalSquad; ST.seasonOriginalSquad=null; ST.seasonMatch=false; toast('Không đủ Độ Tỉnh Táo ⚡'); return; }
   refreshResbar(); questProgress('arena',1); DATA.encounters.__arena=rivalDefs(clone); ST.mode='arena'; ST.rival=r;
   runBattle('__arena',(win)=>{ const restore=ST.seasonOriginalSquad; if(restore)P.squad=restore; ST.seasonOriginalSquad=null; ST.mode=null; seasonSettle(win,r); navTo('arena'); });
@@ -5949,7 +5996,7 @@ function rivalPower(rank){ const lvl=Math.max(1,Math.min(30,1+Math.floor((1000-r
 function genRivalsLocal(){ const my=P.arena.rank;
   const cand=[...new Set([Math.max(1,Math.floor(my*0.78)),Math.max(1,Math.floor(my*0.9)),Math.max(1,my-1)])];
   const names=ARENA.names.slice().sort(()=>Math.random()-0.5);
-  const ids=Object.keys(DATA.heroes);
+  const ids=activeRosterIds();
   P.arena.rivals=cand.map((rk,i)=>{ const team=ids.slice().sort(()=>Math.random()-0.5).slice(0,6);
     return {rank:rk,name:names[i%names.length],team}; });
   persist(); }
@@ -5959,9 +6006,10 @@ function rivalDefs(r){ if(r.net&&Array.isArray(r.team)&&r.team.length){
         stats:{hp:(m.stats.hp|0)||1,atk:(m.stats.atk|0)||1,def:(m.stats.def|0)||0,spd:(m.stats.spd|0)||60},
         skill:hh.skill?Object.assign({},hh.skill,{cd:3}):null}; }); }
   const pw=rivalPower(r.rank), lm=1+0.08*(pw.lvl-1), sm=1+0.12*(pw.stars-1);
+  const fit=npcRivalFit(DATA.heroes,activeRosterIds());
   return r.team.map((id,i)=>{ const hh=DATA.heroes[id], b=hh.stats;
     return {id:'rv'+i+'_'+id, sourceHeroId:id, name:hh.name, col:hh.col, row:i<3?'front':'back',
-      stats:{hp:Math.round(b.hp*lm*sm),atk:Math.round(b.atk*lm*sm),def:Math.round(b.def*lm*sm),spd:b.spd},
+      stats:{hp:Math.round(b.hp*fit.hp*lm*sm),atk:Math.round(b.atk*fit.atk*lm*sm),def:Math.round(b.def*fit.def*lm*sm),spd:Math.round(b.spd*fit.spd)},
       skill:Object.assign({},hh.skill,{cd:3})}; }); }
 function startArena(i){ const r=(P.arena.rivals||[])[i]; if(!r) return;
   refreshStamina(); if(!spendStamina(ARENA.cost)){ toast('Không đủ Độ Tỉnh Táo ⚡'); return; }
@@ -7172,7 +7220,7 @@ function mapLegacyCombatSkill(combatant) {
       level: combatant.lv||(combatant.rosterEnemy?1:heroLevel(sourceId))||1,
       stars: combatant.stars||(combatant.rosterEnemy?1:heroStars(sourceId))||1,
       rarity: combatRarityValue(definition.rarity),
-      progression: team === "enemy" && combatant.rosterEnemy ? null : heroBattleProgression(sourceId),
+      progression: combatant._escort || team === "enemy" && combatant.rosterEnemy ? null : heroBattleProgression(sourceId),
       huntForm: combatant.rosterEnemy ? null : (combatant.huntForm || null),
       huntScale: Number(combatant.huntScale) || 1,
       ...mapSkill({...combatant,skill:combatant.skill||definition.skill||null,ultimate:combatant.ultimate||definition.ultimate||null})

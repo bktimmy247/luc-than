@@ -979,6 +979,21 @@ function preparationEnemyArt(pick, enemies) {
   return { src: 'assets/battle-runtime/embedded-04.webp', cols: 3, rows: 2,
     column: pick.slot % 3, row: Math.floor(pick.slot / 3), mirror: true };
 }
+// Boss cốt truyện có clip riêng trong trận (assets/hunt); Bày trận dùng đúng clip đứng đó thay cho hình mẫu chung.
+const STORY_BOSS_IDLE = Object.freeze([
+  [/Sơn Tặc Đầu Đảng/, 'son-tac', 195, 138, false],
+  [/Hộ Pháp Ba Đầu/, 'ho-phap-ba-dau', 189, 155, true],
+  [/Thủy Trại Chúa|Cua Hoàng Đế/, 'thuy-trai-chua', 198, 150, true],
+  [/Hương Chủ|Giám Đốc Máy Ấp Mơ/, 'huong-chu-luyen-dan', 183, 123, false],
+  [/Thiên Ảnh/, 'thien-anh', 188, 146, true],
+  [/Khaos|Người Gác Mộng/, 'khaos', 197, 146, false]
+]);
+function storyBossSpec(pick) {
+  if (!pick?.enemy || pick.huntForm !== 'story_boss') return null;
+  const row = STORY_BOSS_IDLE.find(([name]) => name.test(String(pick.name || '')));
+  return row ? { src: 'assets/hunt/' + row[1] + '/idle.webp', frames: 30, cols: 6, cellW: 240, cellH: 220, ms: 3042 / 30,
+    pivot: 120, foot: row[2], body: row[3], facesParty: !row[4] } : null;
+}
 const escapeScene = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sceneNumber = value => new Intl.NumberFormat('vi-VN').format(Math.max(0, Number(value) || 0));
 const sceneClock = value => { const s = Math.max(0, Math.floor(value)); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
@@ -1009,7 +1024,6 @@ const spriteSpecs = {
 // Filled by the build from the final authored descriptors. Each page preserves
 // complete source cells; only current/next pages and one small idle are leased.
 const preparationIdlePacks = {};
-Object.assign(spriteSpecs,{"lac_yen":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"cung_thu_tre":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"co_dao_ganh_hoi":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"phong_tu":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"thuy_nuong_roi_nuoc":{"src":"assets/battle-runtime/embedded-10.webp","frames":1,"cols":4,"cellW":384,"cellH":455,"ms":1000,"pivot":192,"foot":455,"body":411},"hong_lien_dao_nuong":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"thach_quyen":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"to_diep":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332}});
 Object.assign(spriteSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":83,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"durations":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333]}});
 Object.assign(preparationIdlePacks,{ky_van:{"pageFrames":16,"pages":[{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-1.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-2.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-3.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-4.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-5.webp","frames":3,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1}],"poster":{"src":"assets/characters/ky-van/campaign/idle-poster.webp","frames":1,"cols":1,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1,"frameIndex":0}}});
 Object.assign(spriteSpecs,{tieu_phong:{"src":"assets/characters/tieu-phong/campaign/idle-0.webp","frames":87,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"durations":[33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.356]}});
@@ -1417,15 +1431,16 @@ function drawCampaignBasicVfx(ctx,actor,farm,w,h,size) {
   ctx.drawImage(image,frame%spec.cols*(spec.strideW||spec.cellW)+(spec.pad||0),Math.floor(frame/spec.cols)*(spec.strideH||spec.cellH)+(spec.pad||0),spec.cellW,spec.cellH,-spec.pivot*scale,-spec.foot*scale,spec.cellW*scale,spec.cellH*scale);ctx.restore();
 }
 
-// Ambient enemies use the same roster bodies as formation/combat.
-CAMPAIGN_CHAPTER_WORLDS.forEach((world,index)=>{const id=['lac_yen','co_dao_ganh_hoi','thuy_nuong_roi_nuoc','hong_lien_dao_nuong','to_diep','cung_thu_tre'][index],spec=spriteSpecs[id];world.monster={...spec,heroId:id,width:spec.cellW,height:spec.cellH,motion:'step'};});
+// Quái trên bản đồ là tướng của game, mỗi chương một tướng hợp cảnh (đình làng, rừng trúc, bến sông, lò đan, ải cao thủ, Hắc Liên Đài).
+const CAMPAIGN_MAP_FOES=Object.freeze(['huong_hoa_vo_dau_tang','truc_nhan_vo_cot','dinh_ba_hai_tac_cam','tam_lo_hong_nu','mo_bia_kiem_khach','can_hon_phan_quan']);
+CAMPAIGN_CHAPTER_WORLDS.forEach((world,index)=>{const id=CAMPAIGN_MAP_FOES[index],spec=spriteSpecs[id];world.monster={...spec,heroId:id,width:spec.cellW,height:spec.cellH,motion:'step'};});
 function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   if (!farm) return;
   const map=campaignMapView(w,h,farm.center);
   const project=m=>({x:map.left+m.worldX*map.width,y:map.top+m.worldY*map.height});
   const size=Math.min(52,w*.115,h*.085);
   const monster=farm.world.monster;
-  const image=imageForScene(monster.src);
+  const image=imageForScene(monster.src,monster);
   const ready=image.complete&&image.naturalWidth>0;
   if(layer==='monsters-back'||layer==='monsters-front') {
     // Attack atlases are requested with their spec only by the attacking actor.
@@ -1438,8 +1453,9 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
       const pulse=Math.sin(age/240)*(monster.motion==='jelly'?.025:0),scale=size/monster.body;
       ctx.save();ctx.globalAlpha=mob.alpha;
       ctx.fillStyle='#14231644';ctx.beginPath();ctx.ellipse(p.x,p.y,size*.36,size*.075,0,0,Math.PI*2);ctx.fill();
-      ctx.translate(p.x,p.y-hop);ctx.scale((farm.direction.x<0?-1:1)*(1+pulse),Math.max(.1,mob.alpha)*(1-pulse));
-      ctx.drawImage(image,0,0,monster.cellW,monster.cellH,-monster.pivot*scale,-monster.foot*scale,monster.width*scale,monster.height*scale);ctx.restore();
+      ctx.translate(p.x,p.y-hop);ctx.scale((farm.direction.x<0?1:-1)*(1+pulse),Math.max(.1,mob.alpha)*(1-pulse));
+      const frame=frameAt(monster,age);
+      ctx.drawImage(image,frame%monster.cols*monster.cellW,Math.floor(frame/monster.cols)*monster.cellH,monster.cellW,monster.cellH,-monster.pivot*scale,-monster.foot*scale,monster.width*scale,monster.height*scale);ctx.restore();
       if(mob.hp>0&&age>650){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#302d26';ctx.fillRect(p.x-size*.34,p.y-size-6,size*.68,3);ctx.fillStyle='#cb6845';ctx.fillRect(p.x-size*.34,p.y-size-6,size*.68*mob.hp,3);ctx.restore();}
     }
     return;
@@ -1555,7 +1571,7 @@ function drawSceneContents(time) {
       const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,idleTime):null;
       const running=pose?.moving||farm?.phase==='march';
       const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(time%(runBase.frames*runBase.ms))):null;
-      const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId];
+      const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId]||storyBossSpec(pick);
       const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
       let drawSpec = spec;
       // Request the small, full-body idle first; a portrait is not an idle pose.
@@ -1584,7 +1600,7 @@ function drawSceneContents(time) {
         const lean = Math.sin(actor.attackTime / actor.duration * Math.PI) * .08;
         ctx.translate(x,y); ctx.rotate(lean); ctx.translate(-x,-y);
       }
-      if ((pose && pose.facing < 0) || pick.enemy) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
+      if ((pose && pose.facing < 0) || (pick.enemy && !drawSpec?.facesParty)) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
       if (drawSpec) {
         const frame = drawSpec.frameIndex ?? frameAt(drawSpec, readyAttack ? pose.castTime : time), scale = bodyH / drawSpec.body;
         const sx = frame % drawSpec.cols * (drawSpec.strideW || drawSpec.cellW) + (drawSpec.pad || 0);

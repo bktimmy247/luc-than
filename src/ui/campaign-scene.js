@@ -67,6 +67,21 @@ function preparationEnemyArt(pick, enemies) {
   return { src: 'assets/battle-runtime/embedded-04.webp', cols: 3, rows: 2,
     column: pick.slot % 3, row: Math.floor(pick.slot / 3), mirror: true };
 }
+// Boss cốt truyện có clip riêng trong trận (assets/hunt); Bày trận dùng đúng clip đứng đó thay cho hình mẫu chung.
+const STORY_BOSS_IDLE = Object.freeze([
+  [/Sơn Tặc Đầu Đảng/, 'son-tac', 195, 138, false],
+  [/Hộ Pháp Ba Đầu/, 'ho-phap-ba-dau', 189, 155, true],
+  [/Thủy Trại Chúa|Cua Hoàng Đế/, 'thuy-trai-chua', 198, 150, true],
+  [/Hương Chủ|Giám Đốc Máy Ấp Mơ/, 'huong-chu-luyen-dan', 183, 123, false],
+  [/Thiên Ảnh/, 'thien-anh', 188, 146, true],
+  [/Khaos|Người Gác Mộng/, 'khaos', 197, 146, false]
+]);
+function storyBossSpec(pick) {
+  if (!pick?.enemy || pick.huntForm !== 'story_boss') return null;
+  const row = STORY_BOSS_IDLE.find(([name]) => name.test(String(pick.name || '')));
+  return row ? { src: 'assets/hunt/' + row[1] + '/idle.webp', frames: 30, cols: 6, cellW: 240, cellH: 220, ms: 3042 / 30,
+    pivot: 120, foot: row[2], body: row[3], facesParty: !row[4] } : null;
+}
 const escapeScene = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sceneNumber = value => new Intl.NumberFormat('vi-VN').format(Math.max(0, Number(value) || 0));
 const sceneClock = value => { const s = Math.max(0, Math.floor(value)); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
@@ -541,7 +556,7 @@ function drawScene(time) {
       const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,idleTime):null;
       const running=pose?.moving||farm?.phase==='march';
       const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(time%(runBase.frames*runBase.ms))):null;
-      const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId];
+      const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId]||storyBossSpec(pick);
       const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
       let drawSpec = spec;
       // Request the small, full-body idle first; a portrait is not an idle pose.
@@ -570,7 +585,7 @@ function drawScene(time) {
         const lean = Math.sin(actor.attackTime / actor.duration * Math.PI) * .08;
         ctx.translate(x,y); ctx.rotate(lean); ctx.translate(-x,-y);
       }
-      if ((pose && pose.facing < 0) || pick.enemy) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
+      if ((pose && pose.facing < 0) || (pick.enemy && !drawSpec?.facesParty)) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
       if (drawSpec) {
         const frame = drawSpec.frameIndex ?? frameAt(drawSpec, readyAttack ? pose.castTime : time), scale = bodyH / drawSpec.body;
         const sx = frame % drawSpec.cols * (drawSpec.strideW || drawSpec.cellW) + (drawSpec.pad || 0);
