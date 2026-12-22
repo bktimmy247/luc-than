@@ -76,7 +76,7 @@ function drawTichDaoHero(ctx,u,time){
  else if(active){key=info.action;elapsed=tichDaoElapsed(info);if(info.rainDelay&&elapsed>=3150)elapsed-=Math.min(elapsed-3150,info.rainDelay);loop=false;}
  else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
  if(key==='idle'){
-  frame=tichDaoFrame(TICH_DAO_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/TICH_DAO_META.idleVisual.pageFrames);frame%=TICH_DAO_META.idleVisual.pageFrames;
+  frame=tichDaoFrame(TICH_DAO_META.idleVisual.frameDurationsMs,(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,elapsed,TICH_DAO_META.idleVisual.durationMs):elapsed),true);key='idle-authored-'+Math.floor(frame/TICH_DAO_META.idleVisual.pageFrames);frame%=TICH_DAO_META.idleVisual.pageFrames;
   // Paint the visible page before admitting speculative work to the shared LRU.
   nextPage='idle-authored-'+((Number(key.slice(14))+1)%TICH_DAO_META.idleVisual.pages);
  }else if(key==='ultimate'&&active){
