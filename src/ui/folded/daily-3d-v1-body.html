@@ -64,7 +64,7 @@
     root.classList.toggle('is-open', open);
     document.body.classList.toggle('daily-3d-active', open);
     if (open) {
-      ensureCity(root);
+      if (!root.classList.contains('hv-dream-log')) ensureCity(root);
       if (scrollTop !== null) root.scrollTop = scrollTop;
     }
   };

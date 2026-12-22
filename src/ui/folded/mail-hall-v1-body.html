@@ -5,19 +5,16 @@
 
   const root = document.createElement('section');
   root.id = 'hvMailRoot';
-  root.setAttribute('aria-label', 'Hòm thư');
+  root.setAttribute('aria-labelledby', 'hvMailTitle');
   root.innerHTML = `<div class="hv-mail-frame">
-    <header class="hv-mail-top"><b>Hòm thư</b><span></span></header>
-    <button type="button" class="hv-mail-back" data-mail-close aria-label="Đóng">×</button>
+    <header class="hv-mail-top"><button type="button" class="hv-mail-back" data-mail-close aria-label="Về Thành Chính"><span aria-hidden="true">‹</span></button><h2 id="hvMailTitle">Hòm thư</h2></header>
     <div class="hv-mail-stage"></div>
   </div>`;
   root.querySelector('.hv-mail-stage').append(body);
   document.body.append(root);
 
-  /* Owner 2026-11-01 — concept 2: lacquered wood frame, scroll plaque, system/gift tabs,
-     mail rows with wax-sealed envelopes, parchment reader with rarity item slots.
-     Claiming still goes through the frozen claimMail()/claimAllMail() commands. */
-  const ui = { tab: null, sel: null };
+  // Thư Niêm Sáp: the presentation does not own any reward writes.
+  const ui = { tab: null, sel: null, scroll: { gift: 0, sys: 0 } };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ago = t => {
     if (!t) return '';
@@ -29,7 +26,6 @@
     return Math.round(h / 24) + ' ngày trước';
   };
   const ENV = '<svg viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="1" width="42" height="30" rx="3" fill="#f3e3bf" stroke="#a7834a"/><path d="M1.5 2.5 22 18 42.5 2.5" fill="none" stroke="#a7834a" stroke-width="1.6"/><circle cx="22" cy="17" r="6.2" fill="#8e1d14" stroke="#5a0f08"/><circle cx="22" cy="17" r="3.2" fill="none" stroke="#e08a6a" stroke-width="1"/></svg>';
-  const GIFT = '<svg class="gf" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="7" width="15" height="9.5" rx="1.5" fill="#d63b2a" stroke="#6a1208"/><rect x="1" y="4.5" width="16" height="3.5" rx="1" fill="#f0503a" stroke="#6a1208"/><rect x="7.6" y="4.5" width="2.8" height="12" fill="#f6d36a"/><path d="M9 4.5C6 1 3.5 2.6 5 4.5M9 4.5c3-3.5 5.5-1.9 4 0" fill="none" stroke="#f6d36a" stroke-width="1.4"/></svg>';
   const heroName = id => {
     try { const h = DATA.heroes[id]; return (h && (h.name || h.n)) || id; } catch (_) { return id; }
   };
@@ -40,12 +36,21 @@
     if (rw.gems) out.push({ img: 'assets/ui/menu-v3233/icons/resource-gem-imagen.png', n: rw.gems, label: 'Ngọc', r: 'r-blue' });
     if (rw.tinh) out.push({ img: 'assets/items/materials/tinh-luc.png', n: rw.tinh, label: 'Tinh lực', r: 'r-blue' });
     if (rw.hoat) out.push({ img: 'assets/items/materials/hoat-luc.png', n: rw.hoat, label: 'Hoạt lực', r: 'r-green' });
-    if (rw.shards && rw.shardHero) out.push({ img: '', n: rw.shards, label: 'Mảnh ' + heroName(rw.shardHero), r: 'r-purple', glyph: 'M' });
+    if (rw.shards && rw.shardHero) out.push({ img: 'assets/result-v7/icons/icon-manh-806cb26a.webp', n: rw.shards, label: 'Mảnh ' + heroName(rw.shardHero), r: 'r-purple' });
     return out;
   };
-  const fmtN = n => (n >= 10000 ? Math.round(n / 1000) + 'K' : String(n));
-
-  function draw() {
+  // Legacy saves keep their original letter and receipt. Only the built-in
+  // welcome letter (reserved id/timestamp and original copy) gets new display text.
+  function mailStoryCopy(letter) {
+    if (letter.id === 1 && letter.t === 0 && letter.from === 'Giang Hồ' &&
+        letter.title === 'Chào mừng Kẻ Mất Ngủ mới' &&
+        letter.body === 'Thành phố ngủ mãi cần một người còn thức. Quà nhập môn gửi kèm — nhận rồi đi cứu giấc ngủ nào.') {
+      return { title: 'Quà nhập môn Giang Hồ',
+        body: 'Bé An vừa rời nhà đi tìm Ba. Giang Hồ gửi chút lộ phí cho chuyến đi. Hẹn gặp ở Trấn Đình Làng!' };
+    }
+    return letter;
+  }
+  function draw({ focus } = {}) {
     const all = (typeof P === 'object' && P && P.mail) || [];
     const gift = all.filter(m => m.reward);
     const sys = all.filter(m => !m.reward);
@@ -53,54 +58,69 @@
     const list = ui.tab === 'gift' ? gift : sys;
     if (!list.some(m => m.id === ui.sel)) ui.sel = list.length ? list[0].id : null;
     const sel = list.find(m => m.id === ui.sel) || null;
-    const giftOpen = gift.filter(m => !m.claimed).length;
+    if (sel && !sel.read) sel.read = true;
+    const openGifts = gift.filter(m => !m.claimed);
     const sysNew = sys.filter(m => !m.read).length;
-    const unclaimed = typeof mailUnclaimed === 'function' ? mailUnclaimed() : giftOpen;
 
     const rows = list.map(m => {
-      const open = m.reward && !m.claimed;
-      return `<button type="button" class="mx-row${m.id === ui.sel ? ' on' : ''}${m.claimed && m.reward ? ' done' : ''}" data-mail="${m.id}">
-        <span class="mx-env">${ENV}${open ? '<span class="bd">1</span>' : ''}${m.reward ? GIFT : ''}</span>
-        <span class="mx-tx"><span class="mx-t">${esc(m.title)}</span><span class="mx-f"><span>${esc(m.from)}</span><span>${esc(ago(m.t))}</span></span></span>
+      const pending = m.reward && !m.claimed;
+      const {title} = mailStoryCopy(m);
+      return `<button type="button" class="mx-row${m.id === ui.sel ? ' on' : ''}" data-mail="${esc(m.id)}" aria-pressed="${m.id === ui.sel}" aria-controls="hvMailReader">
+        <span class="mx-env">${ENV}${pending || !m.read ? '<span class="mx-unread"></span>' : ''}</span>
+        <span class="mx-tx"><span class="mx-t">${esc(title)}</span><span class="mx-f"><span>${esc(m.from)}</span><span>${esc(ago(m.t))}</span></span></span>
+        ${m.reward ? `<small class="mx-row-state">${m.claimed ? 'Đã nhận' : 'Có quà'}</small>` : ''}
       </button>`;
     }).join('');
 
-    let reader = '';
+    let reader = '', action = '';
     if (sel) {
       const its = items(sel.reward);
-      const slots = its.slice(0, 3).map((it, i) => `<span class="mx-slot s${i} ${it.r || 'r-gold'}" title="${esc(it.label)}">${it.img ? `<img src="${it.img}" alt="${esc(it.label)}">` : `<u>${it.glyph || '?'}</u>`}<em>x${fmtN(it.n)}</em></span>`).join('');
-      const more = its.length > 3 ? `<span class="mx-more">+${its.length - 3} vật phẩm khác</span>` : '';
-      const one = !sel.reward
-        ? '<button type="button" class="mx-btn one" disabled>ĐÃ ĐỌC</button>'
-        : sel.claimed
-          ? '<button type="button" class="mx-btn one" disabled>ĐÃ NHẬN</button>'
-          : `<button type="button" class="mx-btn one" data-claim="${sel.id}">NHẬN</button>`;
-      reader = `<div class="mx-read"><div class="mx-dt">${esc(sel.title)}</div><div class="mx-from">Từ: ${esc(sel.from)}</div><div class="mx-db">${esc(sel.body)}</div></div>${slots}${more}${one}`;
+      const copy = mailStoryCopy(sel);
+      const slots = its.map(it => `<span class="mx-slot ${it.r}">
+        <img src="${it.img}" width="54" height="54" alt="" decoding="async">
+        <strong>×${Number(it.n).toLocaleString('vi-VN')}</strong><span>${esc(it.label)}</span>
+      </span>`).join('');
+      reader = `<article id="hvMailReader" class="mx-read" aria-labelledby="hvMailLetterTitle">
+        <h3 id="hvMailLetterTitle" class="mx-dt">${esc(copy.title)}</h3><div class="mx-rule" aria-hidden="true">◆</div>
+        <div class="mx-from">Từ: ${esc(sel.from)}</div><div class="mx-db">${esc(copy.body)}</div>
+        ${slots ? `<div class="mx-slots" aria-label="Quà đính kèm">${slots}</div>` : ''}
+      </article>`;
+      action = !sel.reward ? '' : sel.claimed
+        ? '<span class="mx-claimed" role="status">Đã nhận quà</span>'
+        : `<button type="button" class="mx-btn one" data-claim="${esc(sel.id)}">Nhận quà</button>`;
     }
-
-    body.innerHTML = `<button type="button" class="mx-tab${ui.tab === 'sys' ? ' on' : ''}" data-tab="sys" aria-label="Thư hệ thống">Thư hệ thống${sysNew ? `<i>${sysNew}</i>` : ''}</button>
-      <button type="button" class="mx-tab${ui.tab === 'gift' ? ' on' : ''}" data-tab="gift" aria-label="Thư quà">Thư quà${giftOpen ? `<i>${giftOpen}</i>` : ''}</button>
-      <div class="mx-list">${rows || '<div class="mx-empty">Chưa có thư nào.</div>'}</div>
-      ${reader}
-      <button type="button" class="mx-btn all" data-claim-all ${unclaimed ? '' : 'disabled'}>NHẬN TẤT CẢ</button>`;
-    if (sel && !sel.read) sel.read = true;
+    const badge = count => count ? `<i>${count}</i>` : '';
+    body.innerHTML = `<div class="mx-tabs" role="group" aria-label="Loại thư">
+      <button type="button" class="mx-tab" data-tab="sys" aria-pressed="${ui.tab === 'sys'}">Thư hệ thống${badge(sysNew)}</button>
+      <button type="button" class="mx-tab" data-tab="gift" aria-pressed="${ui.tab === 'gift'}">Thư quà${badge(openGifts.length)}</button>
+      </div><div class="mx-list" role="region" aria-label="Danh sách thư" tabindex="0">${rows || '<p class="mx-empty">Chưa có thư nào.</p>'}</div>
+      ${reader}${action || (ui.tab === 'gift' && openGifts.length > 1) ? `<footer class="mx-actions">${action}
+      ${ui.tab === 'gift' && openGifts.length > 1 ? '<button type="button" class="mx-btn all" data-claim-all>Nhận tất cả</button>' : ''}</footer>` : ''}`;
+    const scroll = body.querySelector('.mx-list');
+    scroll.scrollTop = ui.scroll[ui.tab];
+    if (focus === 'tab') body.querySelector(`[data-tab="${ui.tab}"]`)?.focus({ preventScroll: true });
+    if (focus === 'row' || focus === 'claim') {
+      const target = focus === 'claim' ? body.querySelector('[data-claim], [data-claim-all]') : null;
+      (target || body.querySelector('.mx-row.on'))?.focus({ preventScroll: true });
+    }
   }
 
   body.addEventListener('click', ev => {
     const t = ev.target.closest('[data-tab],[data-mail],[data-claim],[data-claim-all]');
     if (!t || !body.contains(t)) return;
-    if (t.dataset.tab) { ui.tab = t.dataset.tab; ui.sel = null; draw(); return; }
-    if (t.dataset.mail) { ui.sel = +t.dataset.mail; draw(); return; }
+    ui.scroll[ui.tab] = body.querySelector('.mx-list')?.scrollTop || 0;
+    if (t.dataset.tab) { ui.tab = t.dataset.tab; ui.sel = null; draw({ focus: 'tab' }); return; }
+    if (t.dataset.mail) { ui.sel = +t.dataset.mail; draw({ focus: 'row' }); return; }
     if (t.dataset.claim) {
       if (typeof claimMail === 'function' && claimMail(+t.dataset.claim)) {
         if (typeof toast === 'function') toast('Đã nhận quà thư.');
       }
-      draw(); return;
+      draw({ focus: 'claim' }); return;
     }
     if (t.hasAttribute('data-claim-all')) {
       const n = typeof claimAllMail === 'function' ? claimAllMail() : 0;
       if (n && typeof toast === 'function') toast('Nhận ' + n + ' thư.');
-      draw();
+      draw({ focus: 'claim' });
     }
   });
 
