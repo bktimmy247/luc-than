@@ -46,6 +46,27 @@ for(const v of VIEWS)for(const slot of SLOTS){
     await page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor','ultimate').then(()=>true,e=>String(e))`,true).catch(()=>{});
     await sleep(2500);
     const done=page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor','ultimate').then(()=>true,e=>String(e))`,true).catch(e=>String(e));
+    if(process.env.HV_FIT_VIDEO==='1'){
+      // x1 video: the page's own screencast frames (compositor timestamps), so motion plays at the real game speed.
+      const from=page.events.length,frames=[],clocks=[];
+      await page.send('Page.startScreencast',{format:'jpeg',quality:Number(process.env.HV_FIT_Q)||62,maxWidth:Math.min(v.w,Number(process.env.HV_FIT_W)||960),maxHeight:v.h,everyNthFrame:1});
+      const done=page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor','ultimate').then(()=>true,e=>String(e))`,true).catch(e=>String(e));
+      let seen=from;const t0=Date.now();
+      while(Date.now()-t0<Number(process.env.HV_FIT_MS||7500)){
+        for(;seen<page.events.length;seen++){const e=page.events[seen];if(e.method!=='Page.screencastFrame')continue;
+          frames.push({ts:e.params.metadata.timestamp,data:e.params.data});page.send('Page.screencastFrameAck',{sessionId:e.params.sessionId}).catch(()=>{});}
+        const c=await page.evaluate(`(()=>{try{const a=(typeof authoredActions!=='undefined'?authoredActions:[]).find(i=>i.spec&&i.spec.spearTube);return a&&a.clock?{rate:a.clock.rate,duration:a.clock.duration,original:a.clock.original,speed:a.clock.speed}:null;}catch(_){return null}})()`).catch(()=>null);
+        if(c)clocks.push(c);
+        await sleep(15);
+      }
+      await page.send('Page.stopScreencast').catch(()=>{});
+      const ok=await done;
+      const base=frames.length?frames[0].ts:0;
+      for(const f of frames)appendFileSync(join(out,'hv_fit.txt'),`HV_VID:${label}:${name}:${Math.round((f.ts-base)*1000)}:${f.data}\n`);
+      report.scenes[name]={view:v,slot,ok,frames:frames.length,spanMs:frames.length?Math.round((frames.at(-1).ts-base)*1000):0,clock:clocks[0]||null};
+      console.log('SCENE',name,JSON.stringify(report.scenes[name]));
+      continue;
+    }
     const t0=Date.now(),shots=[];
     while(Date.now()-t0<6500){
       const z=await page.evaluate(`Number(document.querySelector('canvas')?.dataset?.cameraZoom||0)`).catch(()=>0);
