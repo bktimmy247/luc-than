@@ -219,6 +219,18 @@
         if (!btn) return;
         if (document.getElementById('hvChestFx')?.open) return;
         const kind = btn.getAttribute('data-vault-open');
+        if (kind === 'supreme') {
+          const count = Number(P.bachBao?.supreme || 0);
+          window.HonVietSupremeChest?.show(() => {
+            const result = openBachBaoChest('supreme');
+            const live = document.getElementById('hvFestivalRoot') || root;
+            paintVault(live);
+            const city = live.querySelector('#hvFestCity');
+            if (city) paintCitySummary(live, city);
+            return result;
+          }, count);
+          return;
+        }
         let result = null;
         if (typeof openBachBaoChest === 'function') result = openBachBaoChest(kind);
         else if (typeof honVietOpen === 'function') result = honVietOpen(kind);
