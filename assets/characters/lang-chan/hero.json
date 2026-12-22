@@ -13,10 +13,10 @@
     "role": "Sát thủ đột kích cận chiến, sát thương bùng nổ",
     "col": "#7fd8e8",
     "stats": {
-      "hp": 1180,
+      "hp": 1420,
       "mp": 60,
-      "atk": 168,
-      "def": 58,
+      "atk": 191,
+      "def": 66,
       "spd": 118
     }
   },

@@ -16,6 +16,7 @@ export function createMemoryStore() {
   // Owner 2026-11-04: Bang hoi / Gia toc tren server (kenh Bang + Gia toc that)
   const guilds = new Map();   // id -> { id, name, kind: 'guild'|'clan', owner, createdAt }
   const members = new Map();  // userId -> { guild, clan, updatedAt }
+  const giftClaims = new Map(); // userId -> Set<code> (ke hoach #543 viec 1.1)
 
   return {
     kind: 'memory',
@@ -40,6 +41,21 @@ export function createMemoryStore() {
     },
     async getSave(userId) {
       return saves.has(userId) ? clone(saves.get(userId)) : null;
+    },
+    async claimGiftCode(userId, codeKey) {
+      const key = String(codeKey || '');
+      if (!userId || !key) return false;
+      let set = giftClaims.get(userId);
+      if (!set) { set = new Set(); giftClaims.set(userId, set); }
+      if (set.has(key)) return false;
+      set.add(key);
+      return true;
+    },
+    async listGiftClaims(userId) {
+      return [...(giftClaims.get(userId) || [])];
+    },
+    async listAllGiftClaims() {
+      return [...giftClaims].map(([id, set]) => [id, [...set]]);
     },
     async putSave(userId, save, version = (saveVersions.get(userId) || 0) + 1) {
       saves.set(userId, clone(save));
@@ -169,7 +185,8 @@ export function createFileStore(filePath) {
       profiles: [],
       chat: [],
       oauthState: [],
-      oauthCodes: []
+      oauthCodes: [],
+      giftClaims: []
     };
   }
 
@@ -186,6 +203,7 @@ export function createFileStore(filePath) {
     const gs = await mem.listGuildState();
     data.guilds = gs.guilds;
     data.members = gs.members;
+    data.giftClaims = await mem.listAllGiftClaims();
     const saves = [];
     for (const u of data.users) {
       const save = await mem.getSave(u.id);
@@ -216,6 +234,7 @@ export function createFileStore(filePath) {
       for (const g of raw.guilds || []) mem.createGuild(g);
       for (const [id, m] of raw.members || []) mem.setMembership(id, m);
       for (const msg of raw.chat || []) mem.appendChat(msg);
+      for (const [id, codes] of raw.giftClaims || []) for (const code of codes || []) mem.claimGiftCode(id, code);
     } catch {
       void snapshot;
     }
@@ -242,7 +261,8 @@ export function createFileStore(filePath) {
     patchProfileStats: persist(mem.patchProfileStats.bind(mem)),
     appendChat: persist(mem.appendChat.bind(mem)),
     createGuild: persist(mem.createGuild.bind(mem)),
-    setMembership: persist(mem.setMembership.bind(mem))
+    setMembership: persist(mem.setMembership.bind(mem)),
+    claimGiftCode: persist(mem.claimGiftCode.bind(mem))
   };
 }
 
@@ -309,6 +329,12 @@ export async function createPostgresStore(databaseUrl, sqlImpl) {
   await sql`ALTER TABLE hv_oauth_state ADD COLUMN IF NOT EXISTS payload JSONB`;
   await sql`ALTER TABLE hv_profiles ADD COLUMN IF NOT EXISTS friends JSONB DEFAULT '[]'::jsonb`;
   await sql`ALTER TABLE hv_profiles ADD COLUMN IF NOT EXISTS friend_inbox JSONB DEFAULT '[]'::jsonb`;
+  await sql`CREATE TABLE IF NOT EXISTS hv_gift_claims (
+    user_id TEXT NOT NULL,
+    code TEXT NOT NULL,
+    claimed_at BIGINT NOT NULL,
+    PRIMARY KEY (user_id, code)
+  )`;
   await sql`CREATE TABLE IF NOT EXISTS hv_oauth_codes (
     code TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -328,6 +354,17 @@ export async function createPostgresStore(databaseUrl, sqlImpl) {
 
   return {
     kind: 'postgres',
+    async claimGiftCode(userId, codeKey) {
+      const key = String(codeKey || '');
+      if (!userId || !key) return false;
+      const rows = await sql`INSERT INTO hv_gift_claims (user_id, code, claimed_at) VALUES (${userId}, ${key}, ${Date.now()})
+        ON CONFLICT DO NOTHING RETURNING code`;
+      return Array.isArray(rows) && rows.length > 0;
+    },
+    async listGiftClaims(userId) {
+      const rows = await sql`SELECT code FROM hv_gift_claims WHERE user_id = ${userId} ORDER BY claimed_at ASC`;
+      return (rows || []).map(r => r.code);
+    },
     async findUserByName(name) {
       const rows = await sql`SELECT * FROM hv_users WHERE lower(username) = ${String(name || '').toLowerCase()} LIMIT 1`;
       return mapUser(rows[0]);

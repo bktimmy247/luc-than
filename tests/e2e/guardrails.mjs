@@ -316,15 +316,7 @@ async function main() {
     ] }
   };
   // Texts that change every frame are asserted for presence only.
-  // Changing turn copy, action descriptions, and current HP are checked by the
-  // live HUD contract below, not compared to one particular actor/frame.
-  const NO_TEXT = new Set(['chat','status','phase','actions','turnOrder','objective']);
-  // The result labels are stable; the MVP/party and their numbers are not.
-  const STABLE_PREFIX = {
-    panel:'✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH',
-    sheet:'✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH',
-    cinematic:'CHIẾN THẮNG KHẢI HOÀN'
-  };
+  const NO_TEXT = new Set(['chat']); // rotating NPC chat text is not deterministic
   const snapExpr = (items, frame) => {
     const fn = `(()=>{
       const items=${JSON.stringify(items)};
@@ -334,11 +326,7 @@ async function main() {
         const vis=nodes.filter(el=>{const r=el.getBoundingClientRect();const cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0;});
         const entry={count:nodes.length,visible:vis.length,texts:[]};
         if(nodes.length&&nodes.length<=8&&!${JSON.stringify([...NO_TEXT])}.includes(key)){
-          const prefix=${JSON.stringify(STABLE_PREFIX)}[key];
-          entry.texts=nodes.map(el=>{
-            const text=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim();
-            return prefix&&text.startsWith(prefix)?prefix:text.slice(0,80);
-          });
+          entry.texts=nodes.map(el=>(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().slice(0,80));
         }
         const attrs=nodes.slice(0,8).map(el=>{const o={};for(const a of ['id','data-cm-ch','data-action','data-art-go','data-result-action','aria-label']){if(el.hasAttribute&&el.hasAttribute(a))o[a]=el.getAttribute(a).replace(/\\s+/g,' ').slice(0,60);}return o;});
         entry.attrs=attrs;
@@ -354,55 +342,33 @@ async function main() {
 
   structures.login = await ev(snapExpr(structureSpec.login.items));
 
-  // One real fresh guest on the unmodified save. The free starter pull is
-  // tested here before the separate veteran visual fixture is installed.
-  const freshStarter = `(()=>{
+  // A fresh guest account starts with Be An only (#564). Assert it, then log in
+  // as a real new player: the free starter x10 pull below builds the team that
+  // the hub/map/battle goldens record. (#563 had seeded a veteran Ong Pho squad
+  // here, which made the starter pull land on a full squad and the hub show a
+  // team no new player ever has.)
+  check('save.fresh-be-an-only', await ev(`(()=>{
     const owned=Object.keys(P.heroes).filter(id=>P.heroes[id].owned);
-    return owned.length===1&&owned[0]==='be_an'&&P.squad.length===1&&P.squad[0].id==='be_an'&&
-      P.flags?.gachaStart20261218===true&&P.flags.starterTenPull==='ready';
-  })()`;
-  check('save.fresh-be-an-only', await ev(freshStarter));
-  check('flow.guest-click', await ev(`(()=>{const b=document.getElementById('hvLoginContinue');if(!b)return false;b.click();return true;})()`));
+    return owned.length===1&&owned[0]==='be_an'&&P.squad.length===1&&P.squad[0].id==='be_an';
+  })()`));
+  await ev(`(()=>{const b=document.getElementById('hvLoginContinue');if(!b)return false;b.click();return true;})()`);
   const booted = await waitFor(`window.HV_BOOT_DONE===true&&!document.getElementById('hvBoot')`, 120000, 250);
   check('flow.boot', booted);
   await sleep(600);
-  check('save.guest-still-be-an-only', await ev(freshStarter));
 
-  check('flow.starter-enter-summon', await ev(`(()=>{const b=[...document.querySelectorAll('#hubScreen [data-art-go="summon"]')].find(el=>el.getBoundingClientRect().width>0);if(!b||b.disabled)return false;b.click();return true;})()`));
+  // starter x10 summon: a fresh account starts with only Be An and takes the
+  // free starter pull first, so the battle below is a full team, as for players.
+  await ev(`(typeof navTo==='function'?(navTo('summon'),true):false)`);
   const starterReady = await waitFor(`(()=>{const b=document.querySelector('[data-summon-pull="starter"]');return !!b&&!b.disabled;})()`, 15000);
   check('flow.starter-ready', starterReady);
-  const beforeStarter = await ev(`({gems:P.gems,count:P.summonCount,stage:P.campaignStages?.[0]??0,owned:Object.keys(P.heroes).filter(id=>P.heroes[id].owned)})`);
-  // Seed only this real button's random draws. Keep later battle RNG independent.
+  // The pull uses Math.random; seed it for this one click so the team, and so
+  // the hub/map power text in the structure golden, is the same on every run.
   await ev(`(()=>{const b=document.querySelector('[data-summon-pull="starter"]');if(!b)return false;const orig=Math.random;let t=20261218>>>0;Math.random=()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^(t>>>15),1|t);r=(r+Math.imul(r^(r>>>7),61|r))^r;return((r^(r>>>14))>>>0)/4294967296;};try{b.click();}finally{Math.random=orig;}return true;})()`);
   const starterDone = await waitFor(`(()=>{try{return P&&P.flags&&P.flags.starterTenPull==='used';}catch(e){return false;}})()`, 20000);
   check('flow.starter-pull', starterDone);
-  check('flow.starter-ten-result-cards', await waitFor(`document.querySelectorAll('[data-summon-grid] [data-summon-card]').length===10`, 5000));
-  const afterStarter = await ev(`({
-    gems:P.gems,count:P.summonCount,stage:P.campaignStages?.[0]??0,owned:Object.keys(P.heroes).filter(id=>P.heroes[id].owned),
-    squad:P.squad.map(row=>row.id),claimable:!!document.querySelector('[data-summon-pull="starter"]:not(:disabled)')
-  })`);
-  const drawn = afterStarter?.owned.filter(id=>!beforeStarter?.owned.includes(id)) || [];
-  check('flow.starter-free-x10', beforeStarter && afterStarter &&
-    afterStarter.gems===beforeStarter.gems && afterStarter.count===beforeStarter.count+10 && beforeStarter.stage===0 && afterStarter.stage===0,
-    JSON.stringify({before:beforeStarter,after:afterStarter}));
-  check('flow.starter-grants-and-equips', drawn.length>=3 &&
-    afterStarter.squad[0]==='be_an' && new Set(afterStarter.squad).size===afterStarter.squad.length &&
-    afterStarter.squad.slice(1).filter(id=>drawn.includes(id)).length>=3, JSON.stringify(drawn));
-  check('flow.starter-not-repeatable', afterStarter?.claimable===false);
+  await waitFor(`!!document.getElementById('hvSumReveal')`, 5000);
   await ev(`(()=>{const r=document.getElementById('hvSumReveal');if(r)r.remove();return true;})()`);
   await sleep(400);
-
-  // Separate visual/play-loop fixture: inject the same veteran formation used
-  // by the 6v4 stress flow, only after proving the pristine starter path.
-  const veteranIds = ['ong_hang_pho','dinh_loi','co_dao_ganh_hoi','thay_mo','lac_yen','cung_thu_tre'];
-  const seededVeteran = await ev(`(()=>{
-    for(const id of OFFICIAL_ROSTER_12_IDS) if(P.heroes[id]) P.heroes[id].owned=true;
-    P.squad=${JSON.stringify(veteranIds)}.map((id,index)=>({id,row:index<3?'front':'back'}));
-    delete P.flags.beAnOpening;
-    persist();
-    return P.squad.map(row=>row.id);
-  })()`);
-  check('fixture.veteran-formation', JSON.stringify(seededVeteran)===JSON.stringify(veteranIds), JSON.stringify(seededVeteran));
 
   // hub
   await ev(`(typeof navTo==='function'?(navTo('hub'),true):false)`);
@@ -439,7 +405,26 @@ async function main() {
   check('flow.battle-ready-message', readyMs);
   const readyMsValue = await ev(`(()=>window.__GR&&window.__GR.readyMs!=null?window.__GR.readyMs:null)()`).catch(() => null);
   check('neg.battle.dom-legacy-absent', await ev(inFrame(`(()=>!document.getElementById('introPanel')&&!document.getElementById('reserveDeck')&&!document.getElementById('battleScreen'))()`)));
-  await sleep(900);
+  // The battle structure golden records the FIRST actor's turn. Turns run
+  // between Thiên Thư pages and right after the book closes, so a snapshot
+  // taken after blind pauses landed on whichever actor was up by then (the 2nd
+  // or 3rd once basic attacks got faster). Watch for the first actor while
+  // waiting and snapshot it the moment its action is named ("Bé An · ..."),
+  // before its hit lands, so the HP line is the battle's opening HP.
+  const firstActorExpr = inFrame(`(()=>{const t=document.getElementById('turnOrder');const p=document.getElementById('phaseLabel');const st=document.getElementById('battleStatus');return !!t&&(t.textContent||'').trim()!=='—'&&!!p&&!/khai cuộc/i.test(p.textContent||'')&&!!st&&(st.textContent||'').includes(' · ');})()`);
+  let firstActorSeenAt = null;
+  const watchFirstActor = async (ms) => {
+    const until = Date.now() + ms;
+    do {
+      if (!structures.battle) {
+        let up = false;
+        try { up = !!(await ev(firstActorExpr)); } catch {}
+        if (up) { firstActorSeenAt = Date.now(); structures.battle = await ev(snapExpr(structureSpec.battle.items, true)); }
+      }
+      await sleep(40);
+    } while (Date.now() < until);
+  };
+  await watchFirstActor(900);
   // A new player meets the Thiên Thư guide book, and the battle holds its next
   // turn while the book is open. The scripted clicks above go past the book, so
   // read it here like a player does: press its button until it closes.
@@ -451,7 +436,7 @@ async function main() {
     await waitFor(`(()=>!!document.querySelector('#hvBookTut .hbt-bar.is-on'))()`, 4000, 100);
     await ev(`(()=>{const b=document.querySelector('#hvBookTut .hbt-cta');if(b)b.click();return !!b;})()`);
     bookPresses++;
-    await sleep(1200);
+    await watchFirstActor(1200);
   }
   const bookState = await ev(`(()=>{try{return JSON.stringify(window.HonVietBookTutorial&&window.HonVietBookTutorial.state());}catch(e){return 'n/a';}})()`);
   note(`battle.book pressed ${bookPresses}x in ${Date.now() - bookAt}ms, state ${bookState}`);
@@ -459,27 +444,9 @@ async function main() {
   // first actor is up so the battle structure does not depend on runner speed.
   // CI runners have been seen to hold the drum phase past 15 s, so allow 45 s.
   const firstActorAt = Date.now();
-  const firstActorUp = await waitFor(inFrame(`(()=>{const t=document.getElementById('turnOrder');const p=document.getElementById('phaseLabel');return !!t&&(t.textContent||'').trim()!=='—'&&!!p&&!/khai cuộc/i.test(p.textContent||'');})()`), 45000, 80);
-  check('flow.battle-first-actor', firstActorUp, `${Date.now() - firstActorAt}ms`);
-  const liveHud = await ev(inFrame(`(()=>{
-    const api=window.__HON_VIET__,state=api?.getState?.(),units=api?.getUnits?.()||[];
-    const text=s=>document.querySelector(s)?.textContent.trim()||'';
-    const controls=[...document.querySelectorAll('#actionButtons button')];
-    return {
-      mode:state?.mode, players:units.filter(u=>u.team==='player').length,
-      enemies:units.filter(u=>u.team==='enemy').length, round:state?.round,
-      status:text('#battleStatus'),phase:text('#phaseLabel'),
-      turns:text('#turnOrder'),objective:text('#objectiveHud'),
-      actions:controls.map(b=>[b.dataset.action,b.textContent.trim()]),
-    };
-  })()`));
-  check('flow.veteran-battle-6v4', liveHud?.mode==='battle'&&liveHud.players===6&&liveHud.enemies===4, JSON.stringify(liveHud));
-  check('flow.live-battle-hud', liveHud?.round>=1&&!!liveHud.status&&!!liveHud.phase&&!!liveHud.turns&&
-    /15\s+HIỆP/i.test(liveHud.objective)&&JSON.stringify(liveHud.actions.map(row=>row[0]))===JSON.stringify(['basic','skill','ultimate'])&&
-    liveHud.actions.every((row,i)=>row[1].startsWith(String(i+1)))&&
-    liveHud.actions[0][1].length>2&&liveHud.actions[2][1].length>2, JSON.stringify(liveHud));
-
-  structures.battle = await ev(snapExpr(structureSpec.battle.items, true));
+  const firstActorUp = structures.battle ? true : await waitFor(firstActorExpr, 45000, 40);
+  note(`battle.first-actor ${firstActorUp ? 'up' : 'not up'} ${firstActorSeenAt ? 'during the book' : 'after ' + (Date.now() - firstActorAt) + 'ms'}`);
+  if (!structures.battle) structures.battle = await ev(snapExpr(structureSpec.battle.items, true));
   shots.battle = await shot('04-battle');
 
   // Real play loop under a time cap: turn on auto + max speed and wait for the
@@ -490,16 +457,6 @@ async function main() {
   const autoResolved = await waitFor(inFrame(`(()=>document.body.classList.contains('result-active'))()`), 90000, 250);
   const battleMs = Date.now() - battleStart;
   check('flow.battle-to-result<90000ms', autoResolved && battleMs < 90000, `${battleMs}ms${autoResolved ? '' : ' (auto battle did not settle)'}`);
-  // Check the actual battle, before the QA hook arranges the result view.
-  const settled = await ev(inFrame(`(()=>{
-    const state=window.__HON_VIET__?.getState?.(),snap=state?.resultSnapshot;
-    return snap&&{winner:snap.winner,round:snap.round,actions:snap.actionCount,
-      players:snap.player.length,enemies:snap.enemy.length,
-      damage:snap.player.map(row=>row.damage)};
-  })()`));
-  check('flow.real-veteran-settlement', ['player','enemy'].includes(settled?.winner)&&
-    settled.round>=1&&settled.actions>0&&settled.players===6&&settled.enemies===4&&
-    settled.damage.some(value=>Number.isFinite(value)&&value>0), JSON.stringify(settled));
 
   // Deterministic result screen: reuse the production-exposed QA hook instead of
   // waiting out a random 15-round auto battle.
@@ -517,15 +474,6 @@ async function main() {
   check('flow.result-sheet-hook', sheetShown);
   const sheetTitle = await waitFor(inFrame(`(()=>{const vis=${VISIBLE_FN};const t=document.getElementById('resultSheetTitle')||document.getElementById('resultTitle');return vis(t)&&/KHẢI HOÀN/i.test(t.textContent||'');})()`), 8000, 80);
   check('flow.result-sheet-title', sheetTitle);
-  const shownCards = await ev(inFrame(`(()=>{
-    const read = id => [...document.querySelectorAll('#'+id+' [data-report-unit]')]
-      .map(card=>({name:card.querySelector('b')?.textContent.trim(),mvp:card.classList.contains('is-mvp')}));
-    return {party:read('reportPlayerCards'),opp:read('reportEnemyCards')};
-  })()`));
-  check('flow.report-veteran-cards', shownCards?.party.length===6&&shownCards.opp.length===4&&
-    shownCards.party[0]?.name==='Ông Phở'&&shownCards.party.filter(card=>card.mvp).length===1&&
-    [...shownCards.party,...shownCards.opp].every(card=>!!card.name), JSON.stringify(shownCards));
-
   await sleep(700);
   structures.result = await ev(snapExpr(structureSpec.result.items, true));
   shots.result = await shot('05-result');

@@ -13,10 +13,10 @@
     "role": "Hồi máu (Thần Ma)",
     "col": "#5f9f5a",
     "stats": {
-      "hp": 1150,
+      "hp": 1200,
       "mp": 70,
-      "atk": 120,
-      "def": 70,
+      "atk": 125,
+      "def": 74,
       "spd": 100
     }
   },
@@ -28,7 +28,7 @@
     "basic": {
       "name": "Đòn Thanh",
       "cost": 0,
-      "desc": "Xuân thần phất tay áo dài thướt tha về bên phải.",
+      "desc": "Xuân thần phất tay áo dài thướt tha về bên phải; hồi máu đồng đội ít máu nhất bằng 40% công.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Thanh",
       "cost": 60,
-      "desc": "Xuân thần dang hai tay, muôn hoa nở rộ quanh người, ngẩng mặt đón nắng; cộng 15 nộ của bản thân.",
+      "desc": "Xuân thần dang hai tay, muôn hoa nở rộ quanh người, ngẩng mặt đón nắng; hồi máu đồng đội bằng 60% công.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",

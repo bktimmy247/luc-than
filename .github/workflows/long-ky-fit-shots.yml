@@ -1,0 +1,70 @@
+name: Long Ky fit shots
+# Before/after x1 videos (owner 22/12/2026: the rings ran too fast) and screenshots of the Long Kỳ Lệnh Chủ ultimate rings at several web and phone viewports (owner 22/12/2026:
+# the rings must stay inside the screen). "truoc" builds main, "sau" builds the PR head; both run the PR's
+# scripts/qa-long-ky-fit-shots.mjs. Frames go to the job log as HV_FIT lines (base64 JPEG).
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: long-ky-fit-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    if: github.head_ref == 'claude/project-thread-6f6rng' || github.head_ref == 'fix/long-ky-vong-dau'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [truoc, sau]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'truoc'
+        with:
+          ref: main
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'sau'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Shots
+        working-directory: target
+        continue-on-error: true
+        env:
+          HV_FIT_VIDEO: '1'
+          HV_FIT_W: '960'
+          HV_FIT_Q: '60'
+          HV_FIT_VIEWS: 'iphone-ngang:844:390:2,iphone-doc:390:844:2'
+          HV_FIT_MS: '9000'
+          HV_FIT_SLOTS: '0'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          cp ../pr/scripts/qa-long-ky-fit-shots.mjs scripts/qa-long-ky-fit-shots.mjs
+          node scripts/qa-long-ky-fit-shots.mjs ${{ matrix.side }}
+      - name: Emit frames
+        if: always()
+        run: |
+          cat target/evidence/long-ky-fit/*/hv_fit.txt 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long-ky-fit-${{ matrix.side }}
+          path: target/evidence/long-ky-fit/
+          retention-days: 7
+          compression-level: 0

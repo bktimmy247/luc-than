@@ -49,6 +49,130 @@
    "rows": 1
   }
  },
+ "can-hon-phan-quan": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-13b144b2.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-3ecad0f0.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-4bffbe44.webp",
+   "rows": 1
+  },
+  "pillar": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 192,
+   "cols": 1,
+   "file": "lu-pillar-ed6143cf.webp",
+   "rows": 1
+  },
+  "scale": {
+   "additive": false,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-scale-d18c00ca.webp",
+   "rows": 1
+  },
+  "seal": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-seal-21c4e0b6.webp",
+   "rows": 1
+  },
+  "tablet": {
+   "additive": false,
+   "cellH": 224,
+   "cellW": 96,
+   "cols": 2,
+   "file": "lu-tablet-f98d4afe.webp",
+   "rows": 1
+  }
+ },
+ "chi-dien-hon-su": {
+  "ash": {
+   "additive": false,
+   "cellH": 24,
+   "cellW": 24,
+   "cols": 2,
+   "file": "lu-ash-5d95b942.webp",
+   "rows": 1
+  },
+  "circle": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-circle-31c9663e.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-9c6374e3.webp",
+   "rows": 2
+  },
+  "effigy": {
+   "additive": false,
+   "cellH": 160,
+   "cellW": 96,
+   "cols": 2,
+   "file": "lu-effigy-39615407.webp",
+   "rows": 1
+  },
+  "fire": {
+   "additive": true,
+   "cellH": 224,
+   "cellW": 96,
+   "cols": 3,
+   "file": "lu-fire-a32d5479.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-c2b6075e.webp",
+   "rows": 1
+  },
+  "lantern": {
+   "additive": false,
+   "cellH": 128,
+   "cellW": 128,
+   "cols": 2,
+   "file": "lu-lantern-fc29a601.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-ba3dc923.webp",
+   "rows": 1
+  }
+ },
  "co-nuong": {
   "bog": {
    "additive": false,
@@ -115,6 +239,56 @@
    "rows": 1
   }
  },
+ "dang-phat-yeu-co": {
+  "bloom": {
+   "additive": false,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-bloom-456e68df.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-d3e22e9d.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-6e2da0cc.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-6d24d3d7.webp",
+   "rows": 1
+  },
+  "roots": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-roots-ededd6f9.webp",
+   "rows": 1
+  },
+  "vine": {
+   "additive": false,
+   "cellH": 384,
+   "cellW": 128,
+   "cols": 3,
+   "file": "lu-vine-bc1a09c0.webp",
+   "rows": 1
+  }
+ },
  "hong-thuong": {
   "cloud": {
    "additive": false,
@@ -162,6 +336,72 @@
    "cellW": 800,
    "cols": 1,
    "file": "lu-light-e6d60d65.webp",
+   "rows": 1
+  }
+ },
+ "khac-an-lao-tuong": {
+  "chip": {
+   "additive": false,
+   "cellH": 40,
+   "cellW": 40,
+   "cols": 3,
+   "file": "lu-chip-b184202f.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-3ac0bdd1.webp",
+   "rows": 2
+  },
+  "cracks": {
+   "additive": false,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-cracks-b3952f54.webp",
+   "rows": 1
+  },
+  "dust": {
+   "additive": false,
+   "cellH": 128,
+   "cellW": 128,
+   "cols": 2,
+   "file": "lu-dust-f651a262.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-8949b5f6.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-f7c7642a.webp",
+   "rows": 1
+  },
+  "print": {
+   "additive": false,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-print-00112286.webp",
+   "rows": 1
+  },
+  "seal": {
+   "additive": false,
+   "cellH": 384,
+   "cellW": 384,
+   "cols": 1,
+   "file": "lu-seal-9f36f17e.webp",
    "rows": 1
   }
  },
@@ -339,6 +579,64 @@
    "rows": 2
   }
  },
+ "mong-diep-lang": {
+  "bubble": {
+   "additive": true,
+   "cellH": 128,
+   "cellW": 128,
+   "cols": 2,
+   "file": "lu-bubble-0e32063f.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-0265ca91.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-78518fae.webp",
+   "rows": 1
+  },
+  "jelly": {
+   "additive": true,
+   "cellH": 128,
+   "cellW": 128,
+   "cols": 2,
+   "file": "lu-jelly-150981b3.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-ca18a07f.webp",
+   "rows": 1
+  },
+  "ring": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-ring-9fd91bd3.webp",
+   "rows": 1
+  },
+  "spray": {
+   "additive": true,
+   "cellH": 128,
+   "cellW": 128,
+   "cols": 2,
+   "file": "lu-spray-cc195d81.webp",
+   "rows": 1
+  }
+ },
  "ong-pho": {
   "bits": {
    "additive": false,
@@ -405,6 +703,72 @@
    "rows": 1
   }
  },
+ "tam-ti-lao-mau": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-5449a35e.webp",
+   "rows": 2
+  },
+  "cocoon": {
+   "additive": false,
+   "cellH": 176,
+   "cellW": 112,
+   "cols": 2,
+   "file": "lu-cocoon-410056e6.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-9b732d7e.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-eae09f5c.webp",
+   "rows": 1
+  },
+  "moth": {
+   "additive": false,
+   "cellH": 72,
+   "cellW": 72,
+   "cols": 2,
+   "file": "lu-moth-3ba6770c.webp",
+   "rows": 1
+  },
+  "shred": {
+   "additive": false,
+   "cellH": 48,
+   "cellW": 48,
+   "cols": 2,
+   "file": "lu-shred-576a0c42.webp",
+   "rows": 1
+  },
+  "thread": {
+   "additive": true,
+   "cellH": 16,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-thread-830720e9.webp",
+   "rows": 1
+  },
+  "web": {
+   "additive": false,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-web-79e6cdf0.webp",
+   "rows": 1
+  }
+ },
  "thay-mo": {
   "ash": {
    "additive": false,
@@ -460,6 +824,130 @@
    "cellW": 48,
    "cols": 2,
    "file": "lu-talisman-37fb982f.webp",
+   "rows": 1
+  }
+ },
+ "thiet-hac-dao-nhan": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-22d8f7de.webp",
+   "rows": 2
+  },
+  "crane": {
+   "additive": false,
+   "cellH": 112,
+   "cellW": 192,
+   "cols": 2,
+   "file": "lu-crane-3f532349.webp",
+   "rows": 1
+  },
+  "feather": {
+   "additive": false,
+   "cellH": 112,
+   "cellW": 32,
+   "cols": 2,
+   "file": "lu-feather-619348c3.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-d54ef4b7.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-22adca0d.webp",
+   "rows": 1
+  },
+  "ring": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-ring-01308c92.webp",
+   "rows": 1
+  },
+  "shadow": {
+   "additive": false,
+   "cellH": 112,
+   "cellW": 192,
+   "cols": 2,
+   "file": "lu-shadow-8aa79142.webp",
+   "rows": 1
+  }
+ },
+ "thiet-thi-ma-quan": {
+  "bone": {
+   "additive": false,
+   "cellH": 40,
+   "cellW": 40,
+   "cols": 2,
+   "file": "lu-bone-48944f97.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-37ae9f00.webp",
+   "rows": 2
+  },
+  "fire": {
+   "additive": true,
+   "cellH": 256,
+   "cellW": 96,
+   "cols": 3,
+   "file": "lu-fire-e4926762.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-e43e069a.webp",
+   "rows": 1
+  },
+  "hand": {
+   "additive": false,
+   "cellH": 160,
+   "cellW": 96,
+   "cols": 2,
+   "file": "lu-hand-28382af8.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-1008a212.webp",
+   "rows": 1
+  },
+  "ring": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-ring-3bae3230.webp",
+   "rows": 1
+  },
+  "tomb": {
+   "additive": false,
+   "cellH": 128,
+   "cellW": 96,
+   "cols": 3,
+   "file": "lu-tomb-08135e72.webp",
    "rows": 1
   }
  },
@@ -584,6 +1072,122 @@
    "cellW": 192,
    "cols": 1,
    "file": "lu-tornado-606771f5.webp",
+   "rows": 1
+  }
+ },
+ "truc-nhan-vo-cot": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-ee6d7845.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-f8e94d51.webp",
+   "rows": 1
+  },
+  "leaf": {
+   "additive": false,
+   "cellH": 24,
+   "cellW": 96,
+   "cols": 2,
+   "file": "lu-leaf-8b83b935.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-21ff4761.webp",
+   "rows": 1
+  },
+  "ring": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-ring-3911a18e.webp",
+   "rows": 1
+  },
+  "stalk": {
+   "additive": false,
+   "cellH": 512,
+   "cellW": 64,
+   "cols": 3,
+   "file": "lu-stalk-b5180646.webp",
+   "rows": 1
+  }
+ },
+ "xich-nhat-dao-dong": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-39eabf19.webp",
+   "rows": 2
+  },
+  "flare": {
+   "additive": true,
+   "cellH": 384,
+   "cellW": 128,
+   "cols": 2,
+   "file": "lu-flare-597bce90.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-5f9b261d.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-f8c37a63.webp",
+   "rows": 1
+  },
+  "moon": {
+   "additive": false,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-moon-9ff6695f.webp",
+   "rows": 1
+  },
+  "ring": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-ring-8a3bd78f.webp",
+   "rows": 1
+  },
+  "scorch": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-scorch-cf59c064.webp",
+   "rows": 1
+  },
+  "sun": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-sun-b2e88440.webp",
    "rows": 1
   }
  }

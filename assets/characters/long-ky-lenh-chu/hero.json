@@ -1,0 +1,334 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "long_ky_lenh_chu",
+  "sourceId": "hero_splus_long_ky_lenh_chu",
+  "slug": "long-ky-lenh-chu",
+  "identityVersion": "kiemthe-sixstate-20261221-225914-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "an_ba_dao",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Long Kỳ Lệnh Chủ",
+    "role": "DPS đánh nhiều đợt, xuyên phá",
+    "col": "#d4a017",
+    "stats": {
+      "hp": 1400,
+      "mp": 60,
+      "atk": 200,
+      "def": 88,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Kỳ Lệnh Tụ Thế",
+      "desc": "Mỗi lần đồng đội đánh trúng địch đang có [Tiêu Điểm], tướng được +5% Tốc độ, cộng dồn tối đa 4 tầng (+20%)."
+    },
+    "basic": {
+      "name": "Thương Lệnh Điểm Tướng",
+      "cost": 0,
+      "desc": "Đâm 1 mục tiêu, 100% Công. Gắn [Tiêu Điểm] 2 lượt: mục tiêu giảm nhẹ Phòng thủ.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1
+      }
+    },
+    "ultimate": {
+      "name": "Thiên Kỳ Xuyên Vân Trận",
+      "cost": 60,
+      "desc": "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công × số địch còn sống, chia đều 14 cây. Phân giáo đều cho địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây cuối: chắc chắn Phá Giáp 2 lượt (armorDown 25%) lên mục tiêu [Tiêu Điểm] nếu còn sống.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/long-ky-lenh-chu/portrait-a7507c40.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/long-ky-lenh-chu/",
+  "vfxMeta": "assets/vfx/long-ky-lenh-chu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2050,
+        "hits": [
+          2450
+        ],
+        "vfxEnd": 3150,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "long-ky-lenh-chu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "long-ky-lenh-chu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-ult-spear",
+          "from": [
+            0.5,
+            0.55
+          ],
+          "scale": 0.22,
+          "arc": 0,
+          "animate": true
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 2.2,
+          "startFrame": 5,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1570,
+        "hits": [
+          4050,
+          4135,
+          4220,
+          4305,
+          4390,
+          4475,
+          4560,
+          4645,
+          4730,
+          4815,
+          4900,
+          4985,
+          5070,
+          5155
+        ],
+        "vfxEnd": 5800,
+        "recovery": 5800,
+        "sfx": [
+          {
+            "cue": "long-ky-lenh-chu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "long-ky-lenh-chu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "long-ky-lenh-chu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "hitTargets": "spread",
+        "cinematic": {
+          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (3050 + 85 ms x 13; +500 ms wind-up, owner 21/12/2026 \"xoay thêm 1 chút tạo cảm giác lấy đà\"), release and sfx unchanged; owner 22/12/2026 \"cái vòng thương thứ nhất đang bị bỏ qua\": vòng giáo tròn đầu tiên (ring.wheel, 1000 ms) chạy trước vòng elip, nhát trúng, cinematic và vfxEnd lùi 1000 ms, âm thanh theo nhát trúng như cũ",
+          "dim": {
+            "color": "#06101e",
+            "alpha": 0.4,
+            "from": 970,
+            "full": 1570,
+            "to": 5200,
+            "out": 400
+          },
+          "zoom": {
+            "from": 4020,
+            "full": 4050,
+            "to": 4310,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 4050,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#5fd3ff",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 670,
+              "to": 1570,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 470,
+              "full": 1490,
+              "to": 4050,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.24,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.6,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#ffe08a"
+            }
+          },
+          "wash": {
+            "color": "#2f9dff",
+            "from": 1300,
+            "full": 1800,
+            "to": 5200,
+            "out": 500,
+            "ground": 0.35,
+            "tint": 0.25,
+            "edge": 0.4,
+            "source": "owner 21/12/2026 (Long Kỳ Lệnh Chủ vào hệ Thủy; \"ko được dùng chớp trắng nữa\"): phủ màu hệ thủy, thân địch lóe xanh thay cho trắng"
+          }
+        },
+        "holdLastMs": 1770,
+        "castHold": {
+          "frame": 9,
+          "frameMs": 200,
+          "why": "owner 22/12/2026 \"bỏ frame bước đi của long kỳ lúc ulti đi chỉ đứng yên chỉ giáo về phía trước\" + \"chỉ giáo về phía trước đến khi hết vfx là được\": giơ giáo (khung 0-7), chĩa giáo (khung 8-9) trước lúc ra chiêu, rồi đứng yên ở khung 9 tới hết VFX; bỏ khung 10-17 có bước chân; owner 22/12/2026 sau khi #631 vào game: \"ulti thì đứng yên thôi hiện tại đang bị bước đi tại chỗ nhìn vô lý e ạ chỉ đứng yên chỉ giáo ra trước còn bỏ frame bước đi nhé\": khung 1-6 là bước chân tại chỗ nên bỏ luôn, bắt đầu từ khung 7 (đứng, giáo dựng), khung 8-9 chĩa giáo về trước rồi đứng yên ở khung 9 tới hết VFX",
+          "from": 7
+        },
+        "impact": {
+          "vfx": "vfx-ult-boom",
+          "anchor": "body",
+          "scale": 3.2,
+          "startFrame": 0,
+          "shake": 5
+        },
+        "spearTube": {
+          "tube": "vfx-ult-tube",
+          "spear": "vfx-ult-spear",
+          "at": [
+            -1.4,
+            1.2
+          ],
+          "tubeScale": 2.5,
+          "spearScale": 0.27,
+          "lead": 180,
+          "fitExtent": 0.54,
+          "fitExtentX": 0.47,
+          "fitSlide": [
+            0.15,
+            0.7
+          ],
+          "ring": {
+            "r": 0.42,
+            "rx": 0.5,
+            "len": 0.95,
+            "thick": 1.35,
+            "far": [
+              0.78,
+              0.5
+            ],
+            "burst": 420,
+            "spin": [
+              [
+                0,
+                0.25
+              ],
+              [
+                420,
+                0.3
+              ],
+              [
+                900,
+                1.5
+              ],
+              [
+                1220,
+                0.22
+              ],
+              [
+                9999,
+                0.2
+              ]
+            ],
+            "pull": [
+              1000,
+              1300
+            ],
+            "kick": 0.12,
+            "source": "owner 22/12/2026 \"vòng thương sau mày làm thành elip ... tao còn gửi hình game mẫu\" + \"về thời gian 3 giây tao thấy oke rồi\": 14 giáo nằm ngang song song, mũi hướng về địch, xếp trên một elip dựng đứng nhìn chéo từ bên cạnh (cung gần to và sáng, cung xa nhỏ và mờ, hai đầu khép lại, giữa rỗng), mọi pha đều là elip; giáo đầu phóng 1300 ms sau ra chiêu như cũ",
+            "wheel": {
+              "ms": 1000,
+              "turn": 300,
+              "r": 0.72,
+              "len": 0.62,
+              "spin": 0.12,
+              "burst": 380,
+              "gather": [
+                60,
+                880
+              ],
+              "source": "owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây để ulti cảm thấy hoành tráng hơn\", rồi \"giảm khoảng nửa 1/3 giây đi\", \"vòng đầu thì e thêm hiệu ứng hội tụ cả tinh tuý ánh sáng vào vòng đầu tiên\", sau khi vòng elip vào game: \"cái vòng thương thứ nhất đang bị bỏ qua\": vòng tròn nhìn thẳng, mũi giáo hướng ra ngoài, bung từ lõi rồi quay chậm khoảng 1 giây trong lúc hạt và vệt sáng xoáy hội tụ vào tâm (không trắng), 300 ms cuối từng cây xoay nằm ngang và trượt về chỗ của nó trên vòng elip"
+            }
+          },
+          "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s, lùi lại rồi giật tới khi bắn giáo đầu"
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "long-ky-lenh-chu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    },
+    "victory": {
+      "runVisualScale": 1.08
+    },
+    "drawOnTop": true
+  },
+  "sfx": {
+    "long-ky-lenh-chu-basic": "long-ky-lenh-chu/basic.wav",
+    "long-ky-lenh-chu-ultimate": "long-ky-lenh-chu/ultimate.wav",
+    "long-ky-lenh-chu-hit": "long-ky-lenh-chu/hit.wav",
+    "long-ky-lenh-chu-basic-hit": "long-ky-lenh-chu/basic-hit.wav",
+    "long-ky-lenh-chu-ultimate-vfx": "long-ky-lenh-chu/ultimate-vfx.wav",
+    "long-ky-lenh-chu-ultimate-hit": "long-ky-lenh-chu/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261221-225914-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "Claude-rendered clips approved by the owner 21/12/2026 (basic vfxatk-giao-co; ulti v3 tube/spear/boom); in-battle look pending owner review",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-12-21); owner review pending"
+  }
+}

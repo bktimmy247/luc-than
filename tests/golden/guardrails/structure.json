@@ -69,7 +69,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "Ông Phở Lv.1 🔥 68.160 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè H"
+        "AN Lv.1 🔥 88.950 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
       ],
       "attrs": [
         {
@@ -81,7 +81,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "Ông Phở Lv.1 🔥 68.160 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè H"
+        "AN Lv.1 🔥 88.950 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
       ],
       "attrs": [
         {
@@ -195,7 +195,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "AN BÁ ĐẠO Ông Phở Lực chiến 68.160 Cấp 1 · EXP 0/100 500 800 120/120 CHƯƠNG 1 · "
+        "AN BÁ ĐẠO AN Lực chiến 88.950 Cấp 1 · EXP 0/100 500 800 120/120 CHƯƠNG 1 · CHINH"
       ],
       "attrs": [
         {
@@ -296,7 +296,9 @@
     "status": {
       "count": 1,
       "visible": 0,
-      "texts": [],
+      "texts": [
+        "Bé An · Bắt Lấy Nè!"
+      ],
       "attrs": [
         {
           "id": "battleStatus"
@@ -306,7 +308,9 @@
     "phase": {
       "count": 1,
       "visible": 1,
-      "texts": [],
+      "texts": [
+        "Bắt Lấy Nè!"
+      ],
       "attrs": [
         {
           "id": "phaseLabel"
@@ -316,7 +320,11 @@
     "actions": {
       "count": 3,
       "visible": 0,
-      "texts": [],
+      "texts": [
+        "1 Bắt Lấy Nè!Ném hải cẩu chạm hai lần, mỗi lần 70% Công. Hit cuối đặt một Dấu Ch",
+        "2 Bắt Lấy Nè!Bắt Lấy Nè! là đòn thường; không có kỹ năng tiêu Nộ riêng.",
+        "3 Hải Cẩu Ơi, Xử Đi!Ba lần hải cẩu đáp xuống toàn đội địch, mỗi lần 25% Công và "
+      ],
       "attrs": [
         {
           "data-action": "basic"
@@ -332,7 +340,9 @@
     "turnOrder": {
       "count": 1,
       "visible": 0,
-      "texts": [],
+      "texts": [
+        "null›nullnullnullnullnullnullÔPnullnull"
+      ],
       "attrs": [
         {
           "id": "turnOrder",
@@ -343,7 +353,9 @@
     "objective": {
       "count": 1,
       "visible": 0,
-      "texts": [],
+      "texts": [
+        "MỤC TIÊU · KHIÊU CHIẾN 15 HIỆPHiệp 1/15 · HP 325.931 · 10.120 Một trận duy nhất,"
+      ],
       "attrs": [
         {
           "id": "objectiveHud"
@@ -369,7 +381,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH"
+        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH MVP Bé An Lv.1 ★★★★★ Cốt Luân Thiết Nữ Lv.1 ★★★★★"
       ],
       "attrs": [
         {
@@ -405,7 +417,7 @@
       "count": 1,
       "visible": 0,
       "texts": [
-        "CHIẾN THẮNG KHẢI HOÀN"
+        "CHIẾN THẮNG KHẢI HOÀN Tà Phái đã bị quét khỏi chiến trường. Ô MVP · CHIẾN TƯỚNG "
       ],
       "attrs": [
         {
@@ -417,7 +429,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH"
+        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH MVP Bé An Lv.1 ★★★★★ Cốt Luân Thiết Nữ Lv.1 ★★★★★"
       ],
       "attrs": [
         {

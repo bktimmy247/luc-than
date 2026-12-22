@@ -17,7 +17,8 @@ const ONG_HANG_PHO_KIT = Object.freeze({
       name: 'Thiết Vá Chấn Kình',
       cost: 0,
       kind: 'stun',
-      multiplier: 1.90,
+      // Owner 22/12/2026 ("Làm cả phương án" cân bằng toàn bộ tướng): 110%, was 190%.
+      multiplier: 1.10,
       target: 'single_enemy',
       animation: 'ong-pho.skill1',
       vfx: 'ong-pho.nem-vi-impact',
@@ -30,12 +31,13 @@ const ONG_HANG_PHO_KIT = Object.freeze({
       name: 'Thiết Vá Long Triều',
       cost: 60,
       kind: 'aoe',
-      multiplier: 1.38,
+      // Owner 21/12/2026: Ông Phở is the Hỏa SSR tank; the sweep deals half and raises a front-row shield + taunt.
+      multiplier: 0.70,
       target: 'all_enemies',
       animation: 'ong-pho.ultimate',
       vfx: 'ong-pho.long-trieu-reveal',
       sfx: 'ong-pho.hammer-keng',
-      description: 'Quét toàn địch; mỗi tầng Nêm Vị tăng sát thương, đủ 3 tầng sẽ Tiêu Vị và Choáng.'
+      description: 'Quét toàn địch; mỗi tầng Nêm Vị tăng sát thương, đủ 3 tầng sẽ Tiêu Vị và Choáng. Dựng khiên 8% máu tối đa của Ông Phở cho 3 đồng minh hàng trước 2 lượt và khiêu khích địch 2 lượt.'
     })
   }),
   passives: Object.freeze([Object.freeze({
@@ -286,7 +288,7 @@ const DINH_LOI_KIT = makeKit({
   ultName: 'Đông Sơn Lôi Trận', ultKind: 'shield', ultMult: 0.28, ultTarget: 'all_allies', ultCost: 60,
   animation: 'dinh-loi.basic', basicVfx: 'dinh-loi.basic-projectile-impact', ultVfx: 'dinh-loi.bronze-drum', sfx: 'combat-drum',
   basicDesc: 'Đánh một kẻ địch, đồng thời cấp khiên 20% HP cho đồng minh yếu nhất và bản thân, dựng thế phản vệ.',
-  ultDesc: 'Gióng trống đồng, dựng khiên toàn đội và chấn động quân địch.',
+  ultDesc: 'Gióng trống đồng, dựng khiên 6% máu tối đa cho toàn đội và chấn động quân địch.',
   passiveName: 'Hộ Trận', passiveTrigger: 'on_basic_cast',
   passiveEffect: 'Basic khiên đồng minh yếu; Ultimate khiên toàn đội.',
   counterplay: 'Phá khiên hoặc bỏ qua Đình Lôi để dồn xạ thủ.'

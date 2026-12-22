@@ -114,6 +114,32 @@ jobs:
           path: evidence/result-motion/
           retention-days: 7
           compression-level: 0
+
+      - name: Upload playable build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playable-dist
+          path: dist/
+          retention-days: 3
+          compression-level: 0
+
+  round15:
+    # The 15-round flow plays four real 15-round battles (x1, x2, x3 and a
+    # defeat) and takes about 14 minutes on its own, so it runs beside the
+    # main job instead of pushing that job past its time limit.
+    name: Round 15 result flow
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install
+        run: npm install
+      - name: Build
+        run: npm run build
       - name: Round 15 result flow browser QA
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
@@ -125,15 +151,6 @@ jobs:
           name: round15-result-evidence
           path: evidence/round15-result/
           retention-days: 7
-          compression-level: 0
-
-      - name: Upload playable build
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playable-dist
-          path: dist/
-          retention-days: 3
           compression-level: 0
 
   production:

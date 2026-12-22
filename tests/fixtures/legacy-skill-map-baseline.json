@@ -3,13 +3,13 @@
     "id": "ong_hang_pho",
     "expected": {
       "skillName": "Thiết Vá Chấn Kình",
-      "skillDetail": "Vận lực, lao tới quét chiếc vá gây sát thương mạnh, là • 25 khí",
+      "skillDetail": "Vận lực, lao tới quét chiếc vá gây sát thương, làm cho • 25 khí",
       "skillKind": "burn",
-      "skillMultiplier": 1.3305,
+      "skillMultiplier": 1.083,
       "ultimateName": "Thiết Vá Long Triều",
-      "ultimateDetail": "AOE toàn địch; mỗi tầng Nêm Vị tăng thêm 10% sát thươn • 60 khí",
+      "ultimateDetail": "AOE toàn địch (70% Công); mỗi tầng Nêm Vị tăng thêm 10 • 60 khí",
       "ultimateKind": "aoe",
-      "ultimateMultiplier": 1.6870000000000003
+      "ultimateMultiplier": 1.4140000000000001
     }
   },
   {
@@ -124,7 +124,7 @@
       "skillKind": "guard",
       "skillMultiplier": 1.0995,
       "ultimateName": "Đông Sơn Lôi Trận",
-      "ultimateDetail": "Gióng trống đồng, dựng khiên toàn đội và chấn động quâ • 60 khí",
+      "ultimateDetail": "Gióng trống đồng, dựng khiên 6% máu tối đa cho toàn độ • 60 khí",
       "ultimateKind": "guardAll",
       "ultimateMultiplier": 1.603
     }
@@ -139,7 +139,7 @@
       "ultimateName": "Độc Vân Phủ Thế",
       "ultimateDetail": "Đèn xoay cực đại, gọi độc vân từ trời phủ toàn đội địc • 60 khí",
       "ultimateKind": "aoe",
-      "ultimateMultiplier": 1.3636000000000001
+      "ultimateMultiplier": 1.5652000000000001
     }
   },
   {
@@ -163,9 +163,9 @@
       "skillKind": "break",
       "skillMultiplier": 1.0335,
       "ultimateName": "Bách Quỷ Dạ Hành",
-      "ultimateDetail": "Triệu Bách Quỷ, gây sát thương toàn địch và Câm lặng 1 • 60 khí",
+      "ultimateDetail": "Triệu Bách Quỷ, gây 200% Công lên toàn địch và Câm lặn • 60 khí",
       "ultimateKind": "aoeDebuff",
-      "ultimateMultiplier": 1.6156000000000001
+      "ultimateMultiplier": 1.96
     }
   },
   {

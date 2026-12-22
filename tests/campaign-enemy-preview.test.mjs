@@ -33,6 +33,7 @@ test('L148-T1: every prep foe faces left, including duplicate fallback art',()=>
  assert.ok(art.length>=2);
  assert.ok(art.every(item=>item.mirror===true),'all enemy poses including duplicates face the player');
  const source=readFileSync(new URL('../src/ui/campaign-scene.js',import.meta.url),'utf8');
- assert.match(source,/\|\| pick\.enemy\) \{ ctx\.translate\(2 \* x, 0\); ctx\.scale\(-1, 1\); \}/);
+ // Story bosses whose clip is already drawn facing the party are the only foes not mirrored.
+ assert.match(source,/\|\| \(pick\.enemy && !drawSpec\?\.facesParty\)\) \{ ctx\.translate\(2 \* x, 0\); ctx\.scale\(-1, 1\); \}/);
  assert.doesNotMatch(source,/pick\.enemy && \(!enemyArt \|\| enemyArt\.mirror\)/);
 });

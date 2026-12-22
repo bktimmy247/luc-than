@@ -121,7 +121,18 @@ export function register(b, slug) {
   done.entry = patchOnce('src/domain/hero/splus-extras.mjs', '\n  /* @scaffold:hero', `, ${K}_HERO`, new RegExp(`[ ,]${K}_HERO\\s*\\n\\s*/\\* @scaffold:hero`));
   const M = 'src/domain/combat/splus-mechanics.mjs';
   const kit = `${key}:{basic:{hits:${b.kit.basic.hits || 1},area:${b.kit.basic.target === 'aoe_enemy'}},ultimate:{hits:${b.kit.ultimate.hits || 1},area:${b.kit.ultimate.target === 'aoe_enemy'}}}`;
-  done.kits = patchOnce(M, '}};\n  const INK_SET', `},${kit.slice(0, -1)}`, new RegExp(`AUTHORED_KITS=\\{[^\\n]*\\b${key}:\\{basic:`));
+  // The AUTHORED_KITS literal is one line ending in `}};`. Before 20/12 the next line was `const INK_SET`; now it is a
+  // SOLO_ULT comment, so the old anchor `}};\n  const INK_SET` no longer matches. Anchor on the literal's own line:
+  // append `,<key>:{...}` before its closing `};`.
+  const kitsLine = (readFileSync(join(ROOT, M), 'utf8').match(/^.*const AUTHORED_KITS=\{.*\};$/m) || [])[0];
+  if (!kitsLine) throw new Error(`${M}: AUTHORED_KITS literal not found`);
+  const ks = readFileSync(join(ROOT, M), 'utf8');
+  if (ks.split(kitsLine).length - 1 !== 1) throw new Error(`${M}: AUTHORED_KITS line found more than once`);
+  if (new RegExp(`AUTHORED_KITS=\\{[^\\n]*\\b${key}:\\{basic:`).test(ks)) done.kits = 'skip';
+  else {
+    writeFileSync(join(ROOT, M), ks.replace(kitsLine, `${kitsLine.slice(0, -2)},${kit}};`), 'utf8');
+    done.kits = 'added';
+  }
   const rule = `    // ${b.name} (scaffold): default rule ${Math.round(b.kit.basic.power * 100)}% / ${Math.round(b.kit.ultimate.power * 100)}% elemental damage split over the hits.\n` +
     `    // Write this hero's special mechanics HERE and extend tests/${slug}.test.mjs.\n` +
     `    ${key}(actor,target,cast,index){\n      const power=cast.kind==='basic'?${b.kit.basic.power}:${b.kit.ultimate.power};\n` +

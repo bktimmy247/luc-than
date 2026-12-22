@@ -15,8 +15,9 @@ test('compact HUD lane fits within allied columns',()=>{
  assert.equal(typeof layout.patchCompactBattleHud,'function');
  const source=readFileSync(new URL('../battle.html',import.meta.url),'utf8');
  const patched=layout.patchCompactBattleHud(source);
- assert.match(patched,/iconSize=compact\?16:23/);
- assert.match(patched,/gap=compact\?18:28/);
+ // Status icons v2 (22/12/2026): one size for every icon. Four of them plus the overflow badge stay inside a 90-unit column.
+ const [,size,gap]=/const size=compact\?([\d.]+):30, gap=compact\?([\d.]+):31;/.exec(patched)||[];
+ assert.ok(3*Number(gap)+Number(size)<=90,'four compact icons fit the allied column');
  // HUD height now follows the projected body top (single presentation owner), 18px above it.
  assert.match(patched,/const y = battleCharacterBody\(unit\)\.topY - 18;/);
  assert.equal(layout.patchCompactBattleHud(patched),patched);

@@ -68,6 +68,8 @@ test('the change is additive: everything main had is unchanged except the stage 
       assert.equal(u.hits[0], w.hits[0], slug + ': first hit unchanged');
       u.hits = w.hits; for (const s of u.sfx) if (s.at === 'hit') { assert.equal(s.hit, 0); delete s.hit; }
     }
+    // host and kit are balance data (owner 21/12/2026 moved Nguyệt Diệp to Thủy as a support); this test guards the ulti presentation.
+    for (const k of ['host', 'kit']) { delete now[k]; delete was[k]; }
     assert.deepEqual(now, was, slug);
   }
 });

@@ -1,13 +1,14 @@
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
-import {SPLUS_HEROES} from '../src/domain/hero/splus-catalog.mjs';
+import {SPLUS_HEROES,SPLUS_EXTRA_HEROES} from '../src/domain/hero/splus-catalog.mjs';
 import Core from '../src/domain/combat/hon-viet-core.mjs';
 import {pathToFileURL} from 'node:url';
+// Owner 21/12/2026: the 39 unused S+ catalog heroes were removed, so the teams use heroes from the real roster.
 export const BENCHMARK_TEAMS={
- balanced:['cuong_dong','giang_quan','tam_nuong','linh_dong','lac_an','mien_nuong'],
- offense:['hac_pha','tieu_hon','da_xoa','cuu_tinh','hoa_bai','cuu_trieu'],
- sustain:['thiet_lanh','tram_chau','thach_mong','thiem_ngan','thuy_co','tue_y']
+ balanced:['thach_thai_mau','can_hon_phan_quan','mo_bia_kiem_khach','linh_dong','mong_diep_lang','bich_diep_thuyen_phu'],
+ offense:['nyx','bach_ho_sat_than','kim_o_chien_than','chu_tuoc_hoa_than','chi_dien_hon_su','co_nuong'],
+ sustain:['dao_ngau_tuong_quan','hau_tho_dia_mau','huong_hoa_vo_dau_tang','thanh_de_xuan_than','qua_nhan_khong_mat','tam_lo_hong_nu']
 };
-const byKey=new Map(SPLUS_HEROES.map(h=>[h.key,h]));
+const byKey=new Map([...SPLUS_EXTRA_HEROES,...SPLUS_HEROES].map(h=>[h.key,h]));
 function random(seed){let x=seed>>>0;return()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
 export function simulateMatch({player='balanced',enemy='balanced',level=1,enemyScale=1,seed=1}={}){
  if(!BENCHMARK_TEAMS[player]||!BENCHMARK_TEAMS[enemy])throw new Error('Unknown benchmark team');

@@ -2,6 +2,7 @@
 // assets/characters/tinh-mac/hero.json; rules live in splus-mechanics AUTHORED_HIT.tinh_mac
 // plus the Tâm Nhãn / U Hồn hooks (blind immunity, 50% evasion ignore, soul stacks).
 // Owner said "Hệ Ám hoặc Thủy" -> Âm Hồn ('soul'). U Hồn counts enemies only (balance note).
+// Owner 21/12/2026 ("phân chia hệ cho đều"): moved to Mộc; class label fixed to duelist (đấu sĩ) as his profile says.
 export const TINH_MAC_KIT = Object.freeze({
   id: 'hero_splus_tinh_mac',
   key: 'tinh_mac',
@@ -12,7 +13,7 @@ export const TINH_MAC_KIT = Object.freeze({
 
 export const TINH_MAC_HERO = Object.freeze({
   id: 'hero_splus_tinh_mac', key: 'tinh_mac', number: null, catalogKind: 'authored-extra',
-  name: 'Tịnh Mặc', fullName: 'Tịnh Mặc — Độ Hồn Đao Khách', rarity: 'S+', element: 'soul', elementName: 'Hỏa', role: 'mystic',
+  name: 'Tịnh Mặc', fullName: 'Tịnh Mặc — Độ Hồn Đao Khách', rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'duelist',
   recommendedSlots: [0, 1, 2], weapon: 'Đại Đao Phong Ấn',
   profileVersion: 'tinh-mac/2026-10-21-owner-kit', gender: 'Nam', age: 'Thanh niên',
   introduction: 'Đao khách bịt mắt không nhìn người sống mà nhìn nghiệp chướng; thanh đại đao quá tà ác nên phải dán bùa phong ấn, chỉ khi xé bùa mới chém thẳng vào linh hồn.',
