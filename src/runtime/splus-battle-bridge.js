@@ -181,7 +181,7 @@ function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false,f
   const drawScale=scale*scaleFix;
   context.save();context.translate(x,y);context.scale(mirror?-drawScale:drawScale,drawScale);
   if(kind.startsWith('vfx-'))context.globalCompositeOperation=kind==='vfx-parasite'?'source-over':'screen';
-  context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
+  if(!(typeof idleSway!=='undefined'&&idleSway.paint(context,image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h)))context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
   return true;
 }
 function coNuongRender(context,unit,time){
@@ -190,7 +190,7 @@ function coNuongRender(context,unit,time){
   const kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle';
   const scale=typeof battleCharacterScale==='function'&&typeof battleCharacterDepthScale==='function'?battleCharacterScale(unit)*battleCharacterDepthScale(unit):(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
   const correction=typeof CO_NUONG_ALPHA_SCALE==='undefined'?1:(CO_NUONG_ALPHA_SCALE[kind]??1);
-  coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale*correction,unit.team===TEAM_ENEMY,kind!=='idle');
+  coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(unit,time,3000):time):elapsed,scale*correction,unit.team===TEAM_ENEMY,kind!=='idle');
   if(unit.hp>0)drawUnitHud(context,unit,time,1);
 }
 // Choreography is presentation-only: three blades, two complete out/back cycles each.
