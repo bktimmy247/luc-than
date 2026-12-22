@@ -51,7 +51,8 @@ test('Long Ky ring is an upright ellipse that stays inside the fitted reach', ()
   const ctx = vm.createContext({ Math, Number });
   vm.runInContext(ringSrc, ctx);
   const o = { x: 0, y: 0, size: 300, f: 1 }, info = { spec }, n = spec.hits.length;
-  const first = spec.hits[0] - st.lead - spec.release, last = spec.hits[n - 1] - st.lead - spec.release;
+  const W = st.ring.wheel ? st.ring.wheel.ms : 0;   // the ellipse starts once the first ring has turned onto it
+  const first = spec.hits[0] - st.lead - spec.release - W, last = spec.hits[n - 1] - st.lead - spec.release - W;
   assert.equal(first, st.ring.pull[1], 'the pull-back ends on the first shot');
   const len = (st.ring.r * o.size) * st.ring.len;
   let maxX = 0, maxY = 0;
@@ -63,4 +64,35 @@ test('Long Ky ring is an upright ellipse that stays inside the fitted reach', ()
   assert.ok(maxY <= st.fitExtent * o.size, `vertical reach ${maxY} <= ${st.fitExtent * o.size}`);
   assert.ok(maxX <= st.fitExtentX * o.size, `horizontal reach ${maxX} <= ${st.fitExtentX * o.size}`);
   assert.ok(maxY > 1.6 * (maxX - len / 2), 'taller than wide');
+});
+
+// Owner 22/12/2026 ("cái vòng đầu tiên này cũng cần chậm 1 giây", "giảm khoảng nửa 1/3 giây đi", "vòng đầu thì e thêm hiệu ứng hội tụ
+// cả tinh tuý ánh sáng vào vòng đầu tiên", then "cái vòng thương thứ nhất đang bị bỏ qua"): before the ellipse there is a round,
+// face-on first ring for about a second, inside the same fitted reach, and it hands every spear over to its ellipse place.
+test('Long Ky first spear ring plays before the ellipse and hands over smoothly', () => {
+  const w = st.ring.wheel;
+  assert.ok(w, 'spearTube.ring.wheel is set');
+  assert.ok(w.ms >= 800 && w.ms <= 1200, `first ring lasts ${w.ms} ms`);
+  const ringSrc = src.slice(src.indexOf('function authoredRingSpin'), src.indexOf('function drawAuthoredRingSpear'));
+  const ctx = vm.createContext({ Math, Number });
+  vm.runInContext(ringSrc, ctx);
+  const n = spec.hits.length, first = spec.hits[0] - st.lead - spec.release;
+  assert.ok(first > w.ms, 'no spear leaves before the first ring has turned onto the ellipse');
+  for (const f of [1, -1]) {
+    const o = { x: 0, y: 0, size: 300, f }, info = { spec }, len = (st.ring.r * o.size) * st.ring.len;
+    let maxX = 0, maxY = 0, wideX = 0, wideY = 0;
+    for (let t = 0; t < w.ms; t += 10) for (let i = 0; i < n; i++) {
+      const p = ctx.authoredSpearWheelPose(info, st, o, t, i), half = len * p.scale / 2, thin = len * p.scale * 40 / 100 / 2 * (st.ring.thick || 1);
+      const c = Math.abs(Math.cos(p.rot)), s = Math.abs(Math.sin(p.rot));   // the spear lies along its drawn angle
+      maxX = Math.max(maxX, Math.abs(p.x) + half * c + thin * s); maxY = Math.max(maxY, Math.abs(p.y) + half * s + thin * c);
+      if (t >= 400 && t <= w.ms - w.turn) { wideX = Math.max(wideX, Math.abs(p.x)); wideY = Math.max(wideY, Math.abs(p.y)); }
+    }
+    assert.ok(maxY <= st.fitExtent * o.size, `first ring vertical reach ${maxY}`);
+    assert.ok(maxX <= st.fitExtentX * o.size, `first ring horizontal reach ${maxX}`);
+    assert.ok(Math.abs(wideX - wideY) < 0.05 * wideY, `first ring is round (${wideX} x ${wideY})`);
+    for (let i = 0; i < n; i++) {
+      const a = ctx.authoredSpearWheelPose(info, st, o, w.ms - 0.001, i), b = ctx.authoredSpearRingPose(info, st, o, 0, i);
+      assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 0.5 && Math.abs(a.rot) < 1e-3 && Math.abs(a.scale - b.scale) < 1e-3, `spear ${i} lands on its ellipse place`);
+    }
+  }
 });

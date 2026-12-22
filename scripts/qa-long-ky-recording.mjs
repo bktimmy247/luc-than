@@ -86,6 +86,11 @@ async function steps(page,list){
 
 await scene('danh-thuong',{},async page=>{await sleep(500);return steps(page,['basic','basic']);});
 await scene('ulti',{},async page=>{await sleep(500);return steps(page,['ultimate']);});
+// Owner 22/12/2026 "cái vòng thương thứ nhất đang bị bỏ qua": the same ultimate at the x2 battle speed players use.
+await scene('ulti-x2',{},async page=>{
+  const speed=await page.evaluate(`(()=>{const b=document.getElementById('embeddedSpeedBadge')||document.querySelector('[aria-label^="Tốc độ trận đấu"]');if(b)b.click();const s=__HON_VIET__.getState();return s&&s.speed;})()`).catch(e=>String(e));
+  await sleep(500);return {speed,...await steps(page,['ultimate'])};
+});
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
 writeSync(1,'HV_REPORT '+JSON.stringify({...report,clips:Object.fromEntries(Object.entries(report.clips).map(([k,v])=>[k,{...v,sfx:(v.sfx||[]).length}]))})+'\n');
 await browser.close().catch(()=>{});

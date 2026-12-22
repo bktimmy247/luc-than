@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   record:
-    if: github.head_ref == 'feat/long-ky-vfx'
+    if: github.head_ref == 'feat/long-ky-vfx' || github.head_ref == 'fix/long-ky-vong-dau'
     strategy:
       fail-fast: false
       matrix:

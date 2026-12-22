@@ -283,7 +283,9 @@ function authoredBodyFrame(def,m,elapsed){
  // NYX follow-up strike (authoredRunFollowUps): her slash frames replay on their own wall schedule.
  if(m.follow){const ff=authoredFollowFrame(m,performance.now());if(ff>=0)return Math.min(c.frames-1,ff);}
  const ch=m.kind==='ultimate'?def.battle.actions?.ultimate?.castHold:null;
- if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
+ // castHold.from (optional, owner 22/12/2026 Long Kỳ "chỉ đứng yên chỉ giáo ra trước còn bỏ frame bước đi"): start at that frame, so
+ // the drawings before it (the steps in place) are never shown.
+ if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,(Number(ch.from)||0)+Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
@@ -4303,7 +4305,7 @@ function authoredRingSpin(knots,t){
 }
 function authoredSpearRingPose(info,st,o,t,i){
  const g=st.ring,n=info.spec.hits.length,R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),f=o.f;
- const burst=Number(g.burst)||420,stg=Math.min(1,Math.max(0,(t-i*16)/Math.max(1,burst-n*16)));
+ const burst=Number(g.burst)||420,stg=g.wheel?1:Math.min(1,Math.max(0,(t-i*16)/Math.max(1,burst-n*16)));   // with `wheel` the spears arrive from the first ring, already open
  const open=stg<=0?0:1+2.2*Math.pow(stg-1,3)+1.2*Math.pow(stg-1,2);   // ease-out with a small overshoot
  const th=2*Math.PI*(authoredRingSpin(g.spin||[[0,.35],[9999,.35]],t)+i/n),d=Math.cos(th);
  const pull=g.pull||[1000,1300],kick=Number(g.kick)||.12;
@@ -4312,6 +4314,25 @@ function authoredSpearRingPose(info,st,o,t,i){
  else if(t>=pull[1])dx=f*R*(kick+.1)*Math.exp(-(t-pull[1])/160)-f*R*.1*Math.exp(-(t-pull[1])/60);
  const far=g.far||[.78,.5],sc=far[0]+(1-far[0])*(d+1)*.5,al=far[1]+(1-far[1])*(d+1)*.5;
  return {x:o.x+dx+f*RX*d*open,y:o.y+R*Math.sin(th)*open,d,scale:sc*Math.max(.35,Math.min(1,open)),alpha:al*Math.min(1,stg*2.5)};
+}
+// ring.wheel (owner 22/12/2026, Long Kỳ Lệnh Chủ): the FIRST spear ring. "cái vòng đầu tiên này cũng cần chậm 1 giây để ulti
+// cảm thấy hoành tráng hơn", trimmed with "cái vòng đó đầu đó giảm khoảng nửa 1/3 giây đi", "vòng đầu thì e thêm hiệu ứng hội
+// tụ cả tinh tuý ánh sáng vào vòng đầu tiên", and after the ellipse went in "cái vòng thương thứ nhất đang bị bỏ qua": a
+// round, face-on wheel of the 14 spears, tips outward, bursting from the core and turning slowly while light gathers into
+// its heart; over its last `turn` ms every spear swings level and slides onto its place on the upright ellipse
+// ("vòng thương sau mày làm thành elip"), which then plays exactly as before, `ms` later. t: ms after release, < ms.
+// wheel: {ms, turn, r: radius / ring.r, len: spear length / ring.r, spin: turns per second, burst: ms, gather: [from, to] ms}
+function authoredSpearWheelPose(info,st,o,t,i){
+ const g=st.ring,w=g.wheel,n=info.spec.hits.length,R=(Number(g.r)||.42)*o.size,f=o.f,W=Number(w.ms)||1000,T=Math.min(W,Number(w.turn)||300);
+ const burst=Number(w.burst)||380,stg=Math.min(1,Math.max(0,(t-i*14)/Math.max(1,burst-n*14)));
+ const open=stg<=0?0:1+2.2*Math.pow(stg-1,3)+1.2*Math.pow(stg-1,2);
+ const th=2*Math.PI*(i/n-(Number(w.spin)||.12)*(W-t)/1000);          // lands on the ellipse's own starting angle at t = ms
+ const u0=Math.min(1,Math.max(0,(t-(W-T))/T)),u=u0*u0*(3-2*u0),r0=Math.min(1,u0*1.5),ur=r0*r0*(3-2*r0);   // level first, then slide and grow
+ const e=authoredSpearRingPose(info,st,o,0,i),rw=(Number(w.r)||.75)*R*open;
+ const wx=o.x+f*rw*Math.cos(th),wy=o.y+rw*Math.sin(th);
+ let rot=Math.atan2(Math.sin(th),f*Math.cos(th))-(f<0?Math.PI:0);rot=Math.atan2(Math.sin(rot),Math.cos(rot));
+ const lw=(Number(w.len)||.5)/(Number(g.len)||.75);
+ return {x:wx+(e.x-wx)*u,y:wy+(e.y-wy)*u,d:e.d*u,rot:rot*(1-ur),scale:(lw*(1-u)+e.scale*u)*Math.max(.35,Math.min(1,open)),alpha:(1-u+e.alpha*u)*Math.min(1,stg*2.5)};
 }
 // the spear-and-banner part of the flying-spear cell, `len` long, centred on (x,y): from cell x `headFrom` the thin
 // shaft (rows above `shaftRows`, the cyan flight trail runs below it) and from the pivot on the whole height (banner + tip)
@@ -4328,9 +4349,12 @@ function drawAuthoredSpearRing(ctx,info,st,o,t,rel){
  const spec=info.spec,def=info.def,g=st.ring,n=spec.hits.length,lead=Math.max(60,Number(st.lead)||180),sc=def.clips[st.spear];if(!sc)return;
  const R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),len=R*(Number(g.len)||.75),mirror=o.f<0,thick=Number(g.thick)||1;
  const W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900,loopMs=sc.frames*(sc.frameMs||60);
- const launchAt=i=>spec.hits[i]-lead-rel,pull=g.pull||[1000,1300];
+ const wh=g.wheel,WM=wh?Number(wh.ms)||1000:0;
+ if(wh&&t<WM){drawAuthoredSpearWheel(ctx,info,st,o,t,len,mirror,thick);return;}
+ t-=WM;   // the ellipse keeps its own timeline, starting when the first ring has turned onto it
+ const launchAt=i=>spec.hits[i]-lead-rel-WM,pull=g.pull||[1000,1300];
  // light gathers in the hollow core while the ring opens, and again while it pulls back before the first shot
- const glow=Math.max(Math.max(0,1-Math.abs(t-260)/320),Math.max(0,1-Math.abs(t-pull[1]+60)/260)*.85);
+ const glow=Math.max(wh?0:Math.max(0,1-Math.abs(t-260)/320),Math.max(0,1-Math.abs(t-pull[1]+60)/260)*.85);
  if(glow>0&&launchAt(n-1)>t){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(o.x,o.y);ctx.scale(Math.max(.2,RX/R),1);
   const gr=ctx.createRadialGradient(0,0,0,0,0,R*.9);gr.addColorStop(0,`rgba(255,236,170,${.5*glow})`);gr.addColorStop(.35,`rgba(95,211,255,${.3*glow})`);gr.addColorStop(1,'rgba(40,120,255,0)');
   ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,R*.9,0,Math.PI*2);ctx.fill();ctx.restore();}
@@ -4354,6 +4378,36 @@ function drawAuthoredSpearRing(ctx,info,st,o,t,rel){
   const fm=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(fm?-1:1),grow=Math.min(1,local/120);
   const h0=len*from.scale*sc.cellH/(sc.cellW-(Number(sc.headFrom)||200)),h1=o.bh*(Number(st.spearScale)||.27);
   drawAuthoredVfxClip(ctx,def,st.spear,local%loopMs,x,y,h0+(h1-h0)*grow,{mirror:fm,rotate:angle});
+ }
+}
+// the first ring (ring.wheel): light motes and streaks spiral in from all around and gather into a soft heart, painted
+// source-over in water blue and gold at capped alpha so nothing turns white; then the 14 spears on the wheel.
+function drawAuthoredSpearWheel(ctx,info,st,o,t,len,mirror,thick){
+ const def=info.def,g=st.ring,w=g.wheel,n=info.spec.hits.length,R=(Number(g.r)||.42)*o.size,ga=w.gather||[60,880];
+ const env=Math.min(1,Math.max(0,(t-ga[0])/150))*Math.min(1,Math.max(0,(ga[1]-t)/180));
+ if(env>0){
+  const hash=k=>{const v=Math.sin(k*12.9898+78.233)*43758.5453;return v-Math.floor(v);};
+  ctx.save();ctx.lineCap='round';
+  for(let k=0;k<56;k++){
+   const ph=hash(k),a0=hash(k+.37)*Math.PI*2,r0=R*(.95+.25*hash(k+.71)),life=520+260*hash(k+.13),sp=(hash(k+.5)<.5?-1:1)*(.7+.7*hash(k+.9)),big=hash(k+.3)<.3;
+   if(t-ga[0]<ph*life)continue;
+   const q=((t-ga[0])/life+ph)%1,at=x=>{const v=Math.pow(Math.max(0,x),1.7),r=r0*(1-v)+R*.06*v,a=a0+sp*v;return [o.x+Math.cos(a)*r,o.y+Math.sin(a)*r];};
+   const fade=env*Math.min(1,q*5)*(1-Math.min(1,Math.max(0,(q-.85)/.15)));if(fade<=0)continue;
+   const p0=at(q),p1=at(q-.07);
+   ctx.strokeStyle=`rgba(80,190,255,${(.55*fade).toFixed(3)})`;ctx.lineWidth=Math.max(1,R*(big?.022:.014));ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p0[0],p0[1]);ctx.stroke();
+   ctx.fillStyle=`rgba(255,200,85,${(.8*fade).toFixed(3)})`;ctx.beginPath();ctx.arc(p0[0],p0[1],R*(big?.024:.014)*(1+q),0,Math.PI*2);ctx.fill();
+  }
+  const gg=Math.pow(Math.min(1,Math.max(0,(t-ga[0])/(ga[1]-ga[0]))),.8),hr=R*(.14+.2*gg);
+  const gr=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,hr);gr.addColorStop(0,`rgba(255,196,90,${(.42*env*gg).toFixed(3)})`);gr.addColorStop(.45,`rgba(70,170,255,${(.3*env*gg).toFixed(3)})`);gr.addColorStop(1,'rgba(40,110,250,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(o.x,o.y,hr,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ const ring=[];for(let i=0;i<n;i++)ring.push([i,authoredSpearWheelPose(info,st,o,t,i)]);
+ ring.sort((a,b)=>a[1].d-b[1].d);
+ for(const [i,p] of ring){
+  ctx.save();if(p.rot){ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.translate(-p.x,-p.y);}
+  drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha,null,t+i*37,thick);
+  if(p.d>.2)drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha*.55*(p.d-.2)/.8,'lighter',t+i*37,thick);
+  ctx.restore();
  }
 }
 // ---- hero.json battle.actions.ultimate.volley (Thổ A, owner 15/12/2026) ------------------------------------------

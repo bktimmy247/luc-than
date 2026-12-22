@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   shots:
-    if: github.head_ref == 'claude/project-thread-6f6rng'
+    if: github.head_ref == 'claude/project-thread-6f6rng' || github.head_ref == 'fix/long-ky-vong-dau'
     strategy:
       fail-fast: false
       matrix:
@@ -50,7 +50,8 @@ jobs:
           HV_FIT_VIDEO: '1'
           HV_FIT_W: '960'
           HV_FIT_Q: '60'
-          HV_FIT_VIEWS: 'web1280:1280:720:1,iphone-ngang:844:390:2'
+          HV_FIT_VIEWS: 'iphone-ngang:844:390:2,iphone-doc:390:844:2'
+          HV_FIT_MS: '9000'
           HV_FIT_SLOTS: '0'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
