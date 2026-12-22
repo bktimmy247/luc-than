@@ -31,10 +31,10 @@ test("Hậu Thổ Địa Mẫu ultimate: 1 hit(s), every enemy",()=>{
 const make0=units=>{const e=createSplusCombat({units,rng:()=>0});e.start();return e;};
 const U=(o={})=>[H('hau_tho_dia_mau',1,0,o.HERO),H('ally',1,1,o.ALLY),H('a',2,0,o.A),H('b',2,1,o.B)];
 
-test("Hậu Thổ Địa Mẫu effect: ultimate #1 energy  -> self",()=>{
+test("Hậu Thổ Địa Mẫu effect: ultimate #1 shield  -> allies",()=>{
   const e=make0(U({}));
   e.act('1:hau_tho_dia_mau','ultimate','2:a');
-  assert.ok(e.events.some(x=>x.type==='energy'&&x.reason==='authored-fx'&&x.targetId==='1:hau_tho_dia_mau'),'energy to 1:hau_tho_dia_mau');
+  assert.ok(e.events.some(x=>x.type==='shield'&&x.sourceId==='1:hau_tho_dia_mau'&&x.targetId==='1:ally'),'shield to 1:ally');
 });
 
 test("Hậu Thổ Địa Mẫu effect: passive #1 roundStart energy",()=>{

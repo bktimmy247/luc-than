@@ -199,7 +199,7 @@ export function createSplusMechanics(options={}) {
     for(const t of ranked){
       const removed=cleanse(t,2);
       if(!removed.length)continue;
-      buff(hero,t,'evasionUp',.15,1,{iconId:'linhKinh'});heal(hero,t,stat(hero,'atk')*.6);
+      buff(hero,t,'evasionUp',.15,1,{iconId:'linhKinh'});heal(hero,t,stat(hero,'atk')*.3);
       emit('linhKinh',hero,t,{removed:removed.map(x=>x.type)});
     }
   }
@@ -223,6 +223,8 @@ export function createSplusMechanics(options={}) {
   //          Mục tiêu dưới preyHp máu nhận thêm preyBonus sát thương. Hạ gục -> vồ con mồi kế 1 đòn thường (1 lần/hành động).
   // Hổ Ấn:   Basic (và cú vồ) để 1 vết vuốt, tối đa maxMarks. Tuyệt kỹ tiêu hết vết: nổ thêm burstPerMark x số vết.
   // Con số là đề xuất chưa cân bằng — chỉnh ở đây.
+  // Owner 22/12/2026 ("Làm cả phương án" cân bằng toàn bộ tướng): Linh Đồng's ultimate hits each enemy for 200%, the same as every other team ultimate (was 120%).
+  const LINH_DONG_ULT=2;
   const BACH_HO={preyHp:.30,preyBonus:.25,pounce:1.1,maxMarks:3,markTurns:3,burstPerMark:.40};
   function bachHoMarks(target){
     const m=target?.splus?.memory;if(!m)return 0;
@@ -255,7 +257,7 @@ export function createSplusMechanics(options={}) {
     // Lang Van (owner kit 2026-10-23, second revision): Thuy Chu stacks, Dong Bang, Thu The counter, and the
     // ultimate that freezes whoever is soaked and shatters whoever is already frozen.
     lang_van(actor,target,cast,index){
-      const MAX=3,STACK_TURNS=2,burst=()=>Math.round(stat(actor,'atk')*1.2);
+      const MAX=3,STACK_TURNS=2,burst=()=>Math.round(stat(actor,'atk')*.8);
       // one Thuy Chu stack (-10% speed, max 3). The third stack freezes the victim for a turn and stores the
       // melt damage, which the engine pays out when that status expires.
       const chu=t=>{
@@ -268,9 +270,9 @@ export function createSplusMechanics(options={}) {
         }
         return stacks;
       };
-      // Thu The: at the end of her own action she braces until her next turn (+25% damage reduction; the counter
+      // Thu The: at the end of her own action she braces until her next turn (+10% damage reduction; the counter
       // itself lives in the declared passive, which fires on 'receive').
-      const brace=()=>{buff(actor,actor,'mitigation',.20,1,{iconId:'thuThe'});emit('thuThe',actor,actor,{});};
+      const brace=()=>{buff(actor,actor,'mitigation',.10,1,{iconId:'thuThe'});emit('thuThe',actor,actor,{});};
       if(cast.kind==='basic'){
         // three beats: two slashes on the main target, then the sweep
         const last=index===cast.hits-1, frozen=has(target,'stun');
@@ -284,7 +286,7 @@ export function createSplusMechanics(options={}) {
           if(splash.length)emit('thuyLuu',actor,target,{targets:splash.map(t=>t.id)});
           // Thua Thang: a frozen target is an opening — extra crit (above) and 30% lifesteal
           if(frozen&&dealt>0)heal(actor,actor,dealt*.3);
-          energy(actor,actor,20,'lang-van-basic');
+          energy(actor,actor,5,'lang-van-basic');
           brace();
         }
         return;
@@ -328,18 +330,18 @@ export function createSplusMechanics(options={}) {
     },
     // Lăng Tiêu (scaffold): default rule 100% / 220% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/lang-tieu.test.mjs.
-    // Lăng Tiêu (Tử Lôi) — kit chuẩn hoá 2026-10-23: Lôi Ấn 4 tầng -> Lôi Giáng (160% + 80% lan + Tê Liệt + 20 Nộ),
+    // Lăng Tiêu (Tử Lôi) — kit chuẩn hoá 2026-10-23: Lôi Ấn 4 tầng -> Lôi Giáng (110% + 80% lan + Tê Liệt + 10 Nộ),
     // bạo kích trên đòn thường gắn thêm 1 tầng (engine không có thanh hành động nên phần "đẩy 15% lượt" trả bằng 15 Nộ),
-    // tuyệt kỹ 220% toàn địch + 2 tầng + Vực Sấm Sét (60% Công mỗi đầu hiệp của địch, 2 hiệp).
+    // tuyệt kỹ 200% toàn địch + 2 tầng + Vực Sấm Sét (30% Công mỗi đầu hiệp của địch, 2 hiệp).
     lang_tieu(actor,target,cast,index){
       const MAX=4;
       const crit=()=>{for(let i=events.length-1;i>=0;i--){const e=events[i];if(e.type==='damage'&&e.sourceId===actor.id&&!e.secondary)return !!e.critical;}return false;};
       const loiGiang=t=>{
         remove(t,x=>x.type==='speedDown'&&x.sourceId===actor.id,'loi-giang');
-        damage(actor,t,{raw:Math.round(stat(actor,'atk')*1.6),type:'elemental',action:'passive',forceHit:true,noTriggers:true});
+        damage(actor,t,{raw:Math.round(stat(actor,'atk')*1.1),type:'elemental',action:'passive',forceHit:true,noTriggers:true});
         for(const v of adjacent(t,foes(actor)).slice(0,2))damage(actor,v,{multiplier:.8,action:'passive',type:'elemental',secondary:true,noTriggers:true});
         if(alive(t))buff(actor,t,'stun',0,1,{iconId:'stun'});
-        if(alive(actor))energy(actor,actor,20,'lang-tieu-loi-giang');
+        if(alive(actor))energy(actor,actor,10,'lang-tieu-loi-giang');
         emit('loiGiang',actor,t,{});
       };
       const mark=t=>{
@@ -354,14 +356,14 @@ export function createSplusMechanics(options={}) {
         }
         return;
       }
-      damage(actor,target,{multiplier:2.2/cast.hits,action:'ultimate',type:'elemental'});
+      damage(actor,target,{multiplier:2/cast.hits,action:'ultimate',type:'elemental'});
       if(!cast.langTieuStorm){
         cast.langTieuStorm=true;
         const all=foes(actor).filter(alive);
         for(const t of all){
           if(!alive(t))continue;
           mark(t); if(alive(t))mark(t);                                  // +2 tầng ngay
-          if(alive(t))buff(actor,t,'burn',0,2,{pctAtk:.6,iconId:'loiTruong'});  // Vực Sấm Sét 2 hiệp
+          if(alive(t))buff(actor,t,'burn',0,2,{pctAtk:.3,iconId:'loiTruong'});  // Vực Sấm Sét 2 hiệp
         }
         emit('loiTruong',actor,actor,{enemies:all.length});
       }
@@ -378,7 +380,7 @@ export function createSplusMechanics(options={}) {
       const mark=t=>{
         buff(actor,t,'armorDown',.12,2,{stack:true,maxStacks:MAX,iconId:'phongKhac'});
         const st=n(status(t,'armorDown')?.stacks);
-        if(st>=MAX&&alive(t)&&alive(actor)){
+        if(st>=MAX&&alive(t)&&alive(actor)&&actor.splus.memory.tatRound!==round){actor.splus.memory.tatRound=round; // once per round, as her kit text says
           damage(actor,t,{multiplier:.8,action:'passive',type:'elemental',forceHit:true,secondary:true,noTriggers:true});
           energy(actor,actor,10,'lang-nguyet-passive');
           emit('tatPhongXa',actor,t,{stacks:st});
@@ -408,51 +410,10 @@ export function createSplusMechanics(options={}) {
         emit('thuanPhong',actor,actor,{enemies:all.length});
       }
     },
-    lang_tieu(actor,target,cast,index){
-      const MAX=4;
-      const crit=()=>{for(let i=events.length-1;i>=0;i--){const e=events[i];if(e.type==='damage'&&e.sourceId===actor.id&&!e.secondary)return !!e.critical;}return false;};
-      const loiGiang=t=>{
-        remove(t,x=>x.type==='speedDown'&&x.sourceId===actor.id,'loi-giang');
-        damage(actor,t,{raw:Math.round(stat(actor,'atk')*1.6),type:'elemental',action:'passive',forceHit:true,noTriggers:true});
-        for(const v of adjacent(t,foes(actor)).slice(0,2))damage(actor,v,{multiplier:.8,action:'passive',type:'elemental',secondary:true,noTriggers:true});
-        if(alive(t))buff(actor,t,'stun',0,1,{iconId:'stun'});
-        if(alive(actor))energy(actor,actor,20,'lang-tieu-loi-giang');
-        emit('loiGiang',actor,t,{});
-      };
-      const mark=t=>{
-        buff(actor,t,'speedDown',.05,2,{stack:true,maxStacks:MAX,iconId:'loiAn'});
-        if(n(status(t,'speedDown')?.stacks)>=MAX&&alive(t))loiGiang(t);
-      };
-      if(cast.kind==='basic'){
-        const dealt=damage(actor,target,{multiplier:1,action:'basic',type:'elemental'});
-        if(dealt>0&&alive(target)){
-          mark(target);
-          if(crit()&&alive(target)){mark(target);if(alive(actor))energy(actor,actor,15,'lang-tieu-crit');}
-        }
-        return;
-      }
-      damage(actor,target,{multiplier:2.2/cast.hits,action:'ultimate',type:'elemental'});
-      if(!cast.langTieuStorm){
-        cast.langTieuStorm=true;
-        const all=foes(actor).filter(alive);
-        for(const t of all){
-          if(!alive(t))continue;
-          mark(t); if(alive(t))mark(t);                                  // +2 tầng ngay
-          if(alive(t))buff(actor,t,'burn',0,2,{pctAtk:.6,iconId:'loiTruong'});  // Vực Sấm Sét 2 hiệp
-        }
-        emit('loiTruong',actor,actor,{enemies:all.length});
-      }
-    },
-    // Lăng Nguyệt (scaffold): default rule 110% / 210% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/lang-nguyet.test.mjs.
-    lang_nguyet(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.1;
-      damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
-    },
     // Tiểu Linh (scaffold): default rule 90% / 210% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/tieu-linh.test.mjs.
     // Tiểu Linh (Tiểu Quái Y) — kit chuẩn hoá 2026-10-23: hồi máu đầu hiệp cho đồng đội yếu nhất, Độc Mộc Chú 3 tầng
-    // (35% Công mỗi tầng mỗi đầu hiệp địch), đòn thường 90% + 1 tầng, tuyệt kỹ hồi 22% HP tối đa toàn đội + buff
+    // (35% Công mỗi tầng mỗi đầu hiệp địch), đòn thường 90% + 1 tầng, tuyệt kỹ hồi 6% HP tối đa toàn đội + buff
     // Hưng Phấn 2 hiệp + kích nổ độc + Hỗn Loạn. Nửa lượng sát thương độc chuyển thành máu cho cả đội: engine chưa có
     // hook "đầu hiệp của địch" trong rule nên phần hút máu được trả ngay khi gây độc (50% của 35% Công).
     tieu_linh(actor,target,cast,index){
@@ -475,11 +436,11 @@ export function createSplusMechanics(options={}) {
       // Tuyệt kỹ: hồi máu + giải bùa cho đồng đội, buff Hưng Phấn, kích nổ độc của địch
       if(!cast.tieuLinhBloom){
         cast.tieuLinhBloom=true;
-        const healAmount=Math.round(actor.maxHp*.22);
+        const healAmount=Math.round(actor.maxHp*.06);
         for(const a of friends(actor).filter(alive)){
           heal(actor,a,healAmount);
           if(a.hp<a.maxHp*.5)cleanse(actor,a);
-          buff(actor,a,'attackUp',.2,2,{iconId:'hungPhan'});
+          buff(actor,a,'attackUp',.1,2,{iconId:'hungPhan'});
           buff(actor,a,'critUp',.1,2,{iconId:'hungPhan'});
         }
         emit('hoiXuan',actor,actor,{team:friends(actor).filter(alive).length});
@@ -489,213 +450,12 @@ export function createSplusMechanics(options={}) {
             const stacks=n(st.stacks)||1;
             damage(actor,t,{raw:Math.round(stat(actor,'atk')*.35*stacks),type:'elemental',action:'ultimate',secondary:true,noTriggers:true});
           }
-          buff(actor,t,'confusion',0,1,{iconId:'honLoan'});
+          buff(actor,t,'confusion',0,1,{iconId:'honLoan',chance:.15});
           buff(actor,t,'resistDown',.3,1,{iconId:'honLoan'});
-          buff(actor,t,'damageDown',.2,1,{iconId:'honLoan'});
+          buff(actor,t,'damageDown',.1,1,{iconId:'honLoan'});
         }
         emit('honLoan',actor,actor,{});
       }
-    },
-    lang_van(actor,target,cast,index){
-      const MAX=3,STACK_TURNS=2,burst=()=>Math.round(stat(actor,'atk')*1.2);
-      // one Thuy Chu stack (-10% speed, max 3). The third stack freezes the victim for a turn and stores the
-      // melt damage, which the engine pays out when that status expires.
-      const chu=t=>{
-        buff(actor,t,'speedDown',.1,STACK_TURNS,{stack:true,maxStacks:MAX,iconId:'thuyChu'});
-        const stacks=n(status(t,'speedDown')?.stacks);
-        if(stacks>=MAX&&alive(t)){
-          remove(t,x=>x.type==='speedDown'&&x.sourceId===actor.id,'dong-bang');
-          buff(actor,t,'stun',0,1,{iconId:'frozen',burstOnExpire:burst(),burstType:'elemental'});
-          emit('dongBang',actor,t,{burst:burst()});
-        }
-        return stacks;
-      };
-      // Thu The: at the end of her own action she braces until her next turn (+25% damage reduction; the counter
-      // itself lives in the declared passive, which fires on 'receive').
-      const brace=()=>{buff(actor,actor,'mitigation',.20,1,{iconId:'thuThe'});emit('thuThe',actor,actor,{});};
-      if(cast.kind==='basic'){
-        // three beats: two slashes on the main target, then the sweep
-        const last=index===cast.hits-1, frozen=has(target,'stun');
-        const dealt=damage(actor,target,{multiplier:last?.3:.35,action:'basic',type:'elemental',
-          ...(last&&frozen?{critBonus:.5}:{})});
-        // The three beats are ONE attack, so they soak the target once (owner: "3 nhịp nhưng chỉ tính 1 tầng").
-        if(dealt>0&&!cast.langVanSoaked){cast.langVanSoaked=true;chu(target);}
-        if(last){
-          const splash=adjacent(target,foes(actor)).slice(0,2);
-          for(const t of splash)damage(actor,t,{multiplier:.4,action:'basic',type:'elemental',secondary:true,noTriggers:true});
-          if(splash.length)emit('thuyLuu',actor,target,{targets:splash.map(t=>t.id)});
-          // Thua Thang: a frozen target is an opening — extra crit (above) and 30% lifesteal
-          if(frozen&&dealt>0)heal(actor,actor,dealt*.3);
-          energy(actor,actor,20,'lang-van-basic');
-          brace();
-        }
-        return;
-      }
-      // Ultimate: the vortex hits the target in front of her...
-      damage(actor,target,{multiplier:2/cast.hits,action:'ultimate',type:'elemental'});
-      // The storm itself runs ONCE per cast (an AoE cast calls this rule once per target), the main hit is per target.
-      if(index===cast.hits-1&&!cast.langVanStorm){
-        cast.langVanStorm=true;
-        const all=foes(actor).filter(alive);
-        const pre=new Map(all.map(t=>[t.id,n(status(t,'speedDown')?.stacks)]));
-        const wasFrozen=new Set(all.filter(t=>has(t,'stun')).map(t=>t.id));
-        for(const t of all){
-          if(!alive(t))continue;
-          const had=pre.get(t.id)||0;
-          chu(t);                       // the storm soaks everyone it hits
-          if(had>=2&&!has(t,'stun'))chu(t);   // two stacks before + this one = frozen by the third
-          if(wasFrozen.has(t.id)){
-            damage(actor,t,{raw:Math.round(stat(actor,'atk')*1.2),type:'true',action:'ultimate',secondary:true,noTriggers:true});
-            buff(actor,t,'cooldownDelay',1,1);
-            // The shatter breaks the ice: the freeze ends here (no melt payout, the 150% replaces it), otherwise the
-            // victim is still stunned and displace() would refuse to move it.
-            remove(t,x=>x.type==='stun','vo-bang');
-            // Knockback: an empty slot behind means the victim is thrown back; if an ally stands there (or it is
-            // already the back row) the body slams into it and the victim is stunned for a turn instead of swapping.
-            const desired=(t.slot%3)+3;
-            const wall=t.slot>=3?friends(t).find(v=>v.slot===t.slot&&v.id!==t.id):friends(t).find(v=>v.slot===desired&&v.id!==t.id);
-            if(t.slot>=3||wall){
-              buff(actor,t,'stun',0,1,{iconId:'stun'});
-              emit('wallSlam',actor,t,{blockedBy:wall?.id||null,row:t.slot>=3?'back':'front'});
-            } else displace(actor,t,'push');
-            emit('voBang',actor,t,{});
-          }
-        }
-        // Han Bang Ho Giap: 2 turns of +30% defence and up to two counters per turn
-        buff(actor,actor,'armorUp',.3,2,{iconId:'hanBangGiap'});
-        buff(actor,actor,'counterCap2',0,2,{polarity:'buff',iconId:'hanBangGiap'});
-        emit('loanVanPha',actor,actor,{enemies:all.length});
-        brace();
-      }
-    },
-    // Lăng Tiêu (scaffold): default rule 100% / 220% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/lang-tieu.test.mjs.
-    // Lăng Tiêu (Tử Lôi) — kit chuẩn hoá 2026-10-23: Lôi Ấn 4 tầng -> Lôi Giáng (160% + 80% lan + Tê Liệt + 20 Nộ),
-    // bạo kích trên đòn thường gắn thêm 1 tầng (engine không có thanh hành động nên phần "đẩy 15% lượt" trả bằng 15 Nộ),
-    // tuyệt kỹ 220% toàn địch + 2 tầng + Vực Sấm Sét (60% Công mỗi đầu hiệp của địch, 2 hiệp).
-    lang_tieu(actor,target,cast,index){
-      const MAX=4;
-      const crit=()=>{for(let i=events.length-1;i>=0;i--){const e=events[i];if(e.type==='damage'&&e.sourceId===actor.id&&!e.secondary)return !!e.critical;}return false;};
-      const loiGiang=t=>{
-        remove(t,x=>x.type==='speedDown'&&x.sourceId===actor.id,'loi-giang');
-        damage(actor,t,{raw:Math.round(stat(actor,'atk')*1.6),type:'elemental',action:'passive',forceHit:true,noTriggers:true});
-        for(const v of adjacent(t,foes(actor)).slice(0,2))damage(actor,v,{multiplier:.8,action:'passive',type:'elemental',secondary:true,noTriggers:true});
-        if(alive(t))buff(actor,t,'stun',0,1,{iconId:'stun'});
-        if(alive(actor))energy(actor,actor,20,'lang-tieu-loi-giang');
-        emit('loiGiang',actor,t,{});
-      };
-      const mark=t=>{
-        buff(actor,t,'speedDown',.05,2,{stack:true,maxStacks:MAX,iconId:'loiAn'});
-        if(n(status(t,'speedDown')?.stacks)>=MAX&&alive(t))loiGiang(t);
-      };
-      if(cast.kind==='basic'){
-        const dealt=damage(actor,target,{multiplier:1,action:'basic',type:'elemental'});
-        if(dealt>0&&alive(target)){
-          mark(target);
-          if(crit()&&alive(target)){mark(target);if(alive(actor))energy(actor,actor,15,'lang-tieu-crit');}
-        }
-        return;
-      }
-      damage(actor,target,{multiplier:2.2/cast.hits,action:'ultimate',type:'elemental'});
-      if(!cast.langTieuStorm){
-        cast.langTieuStorm=true;
-        const all=foes(actor).filter(alive);
-        for(const t of all){
-          if(!alive(t))continue;
-          mark(t); if(alive(t))mark(t);                                  // +2 tầng ngay
-          if(alive(t))buff(actor,t,'burn',0,2,{pctAtk:.6,iconId:'loiTruong'});  // Vực Sấm Sét 2 hiệp
-        }
-        emit('loiTruong',actor,actor,{enemies:all.length});
-      }
-    },
-    // Lăng Nguyệt (scaffold): default rule 110% / 210% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/lang-nguyet.test.mjs.
-    // Lăng Nguyệt (Phong Linh Cung Thủ) — kit chuẩn hoá 2026-10-23: Phong Khắc 3 tầng (-12% giáp/tầng),
-    // đòn thường 110% xuyên 20% giáp, bạo kích đẩy lùi lượt, tuyệt kỹ 210% toàn địch + 1 tầng + -25% tốc 2 hiệp.
-    // Tật Phong Xạ (bắn truy kích 80% + 10 Nộ) bắn ngay khi mục tiêu đủ 3 tầng — engine chưa có hook "đồng đội đánh",
-    // nên cò bắn tại chính thời điểm đủ tầng.
-    lang_nguyet(actor,target,cast,index){
-      const MAX=3;
-      const crit=()=>{for(let i=events.length-1;i>=0;i--){const e=events[i];if(e.type==='damage'&&e.sourceId===actor.id&&!e.secondary)return !!e.critical;}return false;};
-      const mark=t=>{
-        buff(actor,t,'armorDown',.12,2,{stack:true,maxStacks:MAX,iconId:'phongKhac'});
-        const st=n(status(t,'armorDown')?.stacks);
-        if(st>=MAX&&alive(t)&&alive(actor)){
-          damage(actor,t,{multiplier:.8,action:'passive',type:'elemental',forceHit:true,secondary:true,noTriggers:true});
-          energy(actor,actor,10,'lang-nguyet-passive');
-          emit('tatPhongXa',actor,t,{stacks:st});
-        }
-        return st;
-      };
-      if(cast.kind==='basic'){
-        // Xuyên Tâm: bỏ qua 20% giáp của mục tiêu
-        buff(actor,target,'armorDown',.2,1,{iconId:'xuyenTam'});
-        const dealt=damage(actor,target,{multiplier:1.1,action:'basic',type:'elemental'});
-        if(dealt>0&&alive(target)){
-          mark(target);
-          if(crit()&&alive(target))buff(actor,target,'cooldownDelay',1,1);   // bạo kích: đẩy lùi thanh hành động
-        }
-        return;
-      }
-      damage(actor,target,{multiplier:2.1/cast.hits,action:'ultimate',type:'elemental'});
-      if(!cast.langNguyetStorm){
-        cast.langNguyetStorm=true;
-        const all=foes(actor).filter(alive);
-        for(const t of all){
-          if(!alive(t))continue;
-          buff(actor,t,'speedDown',.25,2,{iconId:'phongKhac'});
-          mark(t);
-        }
-        if(alive(actor))energy(actor,actor,20,'lang-nguyet-thuan-phong');   // Thuận Phong: engine không có thanh hành động
-        emit('thuanPhong',actor,actor,{enemies:all.length});
-      }
-    },
-    lang_tieu(actor,target,cast,index){
-      const MAX=4;
-      const crit=()=>{for(let i=events.length-1;i>=0;i--){const e=events[i];if(e.type==='damage'&&e.sourceId===actor.id&&!e.secondary)return !!e.critical;}return false;};
-      const loiGiang=t=>{
-        remove(t,x=>x.type==='speedDown'&&x.sourceId===actor.id,'loi-giang');
-        damage(actor,t,{raw:Math.round(stat(actor,'atk')*1.6),type:'elemental',action:'passive',forceHit:true,noTriggers:true});
-        for(const v of adjacent(t,foes(actor)).slice(0,2))damage(actor,v,{multiplier:.8,action:'passive',type:'elemental',secondary:true,noTriggers:true});
-        if(alive(t))buff(actor,t,'stun',0,1,{iconId:'stun'});
-        if(alive(actor))energy(actor,actor,20,'lang-tieu-loi-giang');
-        emit('loiGiang',actor,t,{});
-      };
-      const mark=t=>{
-        buff(actor,t,'speedDown',.05,2,{stack:true,maxStacks:MAX,iconId:'loiAn'});
-        if(n(status(t,'speedDown')?.stacks)>=MAX&&alive(t))loiGiang(t);
-      };
-      if(cast.kind==='basic'){
-        const dealt=damage(actor,target,{multiplier:1,action:'basic',type:'elemental'});
-        if(dealt>0&&alive(target)){
-          mark(target);
-          if(crit()&&alive(target)){mark(target);if(alive(actor))energy(actor,actor,15,'lang-tieu-crit');}
-        }
-        return;
-      }
-      damage(actor,target,{multiplier:2.2/cast.hits,action:'ultimate',type:'elemental'});
-      if(!cast.langTieuStorm){
-        cast.langTieuStorm=true;
-        const all=foes(actor).filter(alive);
-        for(const t of all){
-          if(!alive(t))continue;
-          mark(t); if(alive(t))mark(t);                                  // +2 tầng ngay
-          if(alive(t))buff(actor,t,'burn',0,2,{pctAtk:.6,iconId:'loiTruong'});  // Vực Sấm Sét 2 hiệp
-        }
-        emit('loiTruong',actor,actor,{enemies:all.length});
-      }
-    },
-    // Lăng Nguyệt (scaffold): default rule 110% / 210% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/lang-nguyet.test.mjs.
-    lang_nguyet(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.1;
-      damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
-    },
-    // Tiểu Linh (scaffold): default rule 90% / 210% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/tieu-linh.test.mjs.
-    tieu_linh(actor,target,cast,index){
-      const power=cast.kind==='basic'?0.9:2.1;
-      damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Lăng Chân (scaffold): default rule 120% / 220% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/lang-chan.test.mjs.
@@ -781,7 +541,7 @@ export function createSplusMechanics(options={}) {
     // Thạch Thai Mẫu (scaffold): default rule 90% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/thach-thai-mau.test.mjs.
     thach_thai_mau(actor,target,cast,index){
-      const power=cast.kind==='basic'?0.9:2;
+      const power=cast.kind==='basic'?0.9:1; // tank ultimate deals half (22/12/2026)
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Thiết Phiến Kê Nữ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -841,7 +601,7 @@ export function createSplusMechanics(options={}) {
     // Hương Hỏa Vô Đầu Tăng (scaffold): default rule 90% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/huong-hoa-vo-dau-tang.test.mjs.
     huong_hoa_vo_dau_tang(actor,target,cast,index){
-      const power=cast.kind==='basic'?0.9:2;
+      const power=cast.kind==='basic'?0.9:1; // tank ultimate deals half (22/12/2026)
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Chúc Long Hỏa Đồng (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -853,7 +613,7 @@ export function createSplusMechanics(options={}) {
     // Thạch Diện Phật Tử (scaffold): default rule 90% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/thach-dien-phat-tu.test.mjs.
     thach_dien_phat_tu(actor,target,cast,index){
-      const power=cast.kind==='basic'?0.9:2;
+      const power=cast.kind==='basic'?0.9:1; // tank ultimate deals half (22/12/2026)
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Đăng Lung Ngư Nữ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -865,7 +625,7 @@ export function createSplusMechanics(options={}) {
     // Hải Nhãn Đồng Tử (scaffold): default rule 110% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/hai-nhan-dong-tu.test.mjs.
     hai_nhan_dong_tu(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2;
+      const power=cast.kind==='basic'?1.1:1; // support ultimate deals half (22/12/2026)
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Chỉ Diện Hồn Sư (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -877,7 +637,7 @@ export function createSplusMechanics(options={}) {
     // Đào Ngẫu Tướng Quân (scaffold): default rule 90% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/dao-ngau-tuong-quan.test.mjs.
     dao_ngau_tuong_quan(actor,target,cast,index){
-      const power=cast.kind==='basic'?0.9:2;
+      const power=cast.kind==='basic'?0.9:1; // tank ultimate deals half (22/12/2026)
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Đinh Ba Hải Tặc Câm (scaffold): default rule 110% / 280% elemental damage split over the hits.
@@ -984,7 +744,7 @@ export function createSplusMechanics(options={}) {
     // Hậu Thổ Địa Mẫu (scaffold): default rule 90% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/hau-tho-dia-mau.test.mjs.
     hau_tho_dia_mau(actor,target,cast,index){
-      const power=cast.kind==='basic'?0.9:2;
+      const power=cast.kind==='basic'?0.9:1; // tank ultimate deals half (22/12/2026)
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Hoả Tinh Lân (scaffold): default rule 115% / 215% elemental damage split over the hits.
@@ -1003,24 +763,24 @@ export function createSplusMechanics(options={}) {
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Thổ A (2026-11-30 owner spec): đánh thường = ba mũi trường thương ném liên tiếp, mỗi mũi
-    // gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.
+    // gây sát thương chuẩn (bỏ qua giáp) bằng 2,5% máu tối đa mục tiêu, tổng 7,5% (cân bằng 22/12/2026, trước là 4%).
     // Tuyệt kỹ (owner 15/12/2026, "dùng chiêu đánh thường ATK để làm thành ulti ... ném nhiều người nhiều lượt"):
     // năm mũi lao vào TOÀN BỘ địch theo bốn đợt (hit 0 = đợt 1, hit 1-2 = mũi thẳng + bóng lao đợt 2, hit 3 = mưa lao,
-    // hit 4 = ngọn thương khổng lồ), sát thương chuẩn 2,5/1,5/1,5/2,5/4% máu tối đa mục tiêu = 12%.
-    // Khiên cũ giữ nguyên: 12% máu tối đa Thổ A, 2 lượt, cho 3 đồng minh hàng trước, dựng một lần ở mũi lao đầu tiên chạm địch.
+    // hit 4 = ngọn thương khổng lồ), sát thương chuẩn 1,5/0,9/0,9/1,5/2,4% máu tối đa mục tiêu = 7,2%.
+    // Khiên 5% máu tối đa Thổ A, 2 lượt, cho 3 đồng minh hàng trước, dựng một lần ở mũi lao đầu tiên chạm địch.
     tho_a(actor,target,cast,index){
       if(cast.kind==='basic'){
-        damage(actor,target,{raw:target.maxHp*0.04,type:'true',action:'basic',forceHit:true});
+        damage(actor,target,{raw:target.maxHp*0.025,type:'true',action:'basic',forceHit:true});
         return;
       }
       if(!alive(target))return;
-      const share=0.12;
+      const share=0.05;
       if(!cast.thoShieldDone){cast.thoShieldDone=true;for(const u of front(friends(actor)).slice(0,3))if(alive(u))shield(actor,u,actor.maxHp*share,{turns:2});}
-      const pct=[0.025,0.015,0.015,0.025,0.04][index]||0;
+      const pct=[0.015,0.009,0.009,0.015,0.024][index]||0;
       if(pct>0)damage(actor,target,{raw:target.maxHp*pct,type:'true',action:'ultimate',forceHit:true});
     },
     // Da Diep (Luoi Hai Ma Nhan): Diep Nhan Tram Hon (basic) / Van Nhan Huyet Diep (ulti). Ma Nhan 3 tang,
-    // -8% Cong/-8% Thu per tang, basic heals 25% of damage on a marked target, ulti detonates 3-tang targets,
+    // -3% Cong/-3% Thu per tang, basic heals 25% of damage on a marked target, ulti detonates 3-tang targets,
     // kill of a marked target grants 12% max HP shield + 6% Cong (stack 5).
     da_diep(actor,target,cast,index){
       const isBasic=cast.kind==='basic';
@@ -1040,12 +800,12 @@ export function createSplusMechanics(options={}) {
       if(isBasic&&hadMark&&dealt>0&&alive(actor))heal(actor,actor,Math.round(dealt*0.25));
       if(index===(isBasic?0:cast.hits-1)&&alive(target)){
         buff(actor,target,'maNhan',0,null,{stack:true,maxStacks:MAX,polarity:'debuff',iconId:'maNhan'});
-        buff(actor,target,'attackDown',0.08,null,{stack:true,maxStacks:MAX,daDiep:true,polarity:'debuff'});
-        buff(actor,target,'armorDown',0.08,null,{stack:true,maxStacks:MAX,daDiep:true,polarity:'debuff'});
+        buff(actor,target,'attackDown',0.03,null,{stack:true,maxStacks:MAX,daDiep:true,polarity:'debuff'});
+        buff(actor,target,'armorDown',0.03,null,{stack:true,maxStacks:MAX,daDiep:true,polarity:'debuff'});
         if(!isBasic&&n(status(target,'maNhan')?.stacks)>=MAX)daDiepDetonate(actor,target);
         if(!isBasic&&alive(target)&&alive(actor))buff(actor,target,'taunted',0,1,{polarity:'debuff'});
       }
-      if(!isBasic&&!cast.daDiepGuard&&alive(actor)){cast.daDiepGuard=true;shield(actor,actor,Math.round(actor.maxHp*0.18),{turns:2});}
+      if(!isBasic&&!cast.daDiepGuard&&alive(actor)){cast.daDiepGuard=true;shield(actor,actor,Math.round(actor.maxHp*0.06),{turns:2});}
       if(wasAlive&&!alive(target)&&hadMark&&alive(actor)){
         shield(actor,actor,Math.round(actor.maxHp*0.12),{turns:2});
         buff(actor,actor,'attackUp',0.06,null,{stack:true,maxStacks:5,iconId:'daDiep'});
@@ -1125,11 +885,11 @@ export function createSplusMechanics(options={}) {
       if(index===0&&dealt>0&&alive(target)&&rng('splus.nguyet-diep-seal')<.4)buff(actor,target,'silence',0,1);
       if(!cast.nguyetDiepRage){
         cast.nguyetDiepRage=true;
-        for(const t of friends(actor))heal(actor,t,stat(actor,'atk')*.8);
+        for(const t of friends(actor))heal(actor,t,stat(actor,'atk')*.4);
         // near-equal damage (within 1%, e.g. only rounding apart) counts as a tie, so the stronger ally gets the rage at any stat scale
         const dealtBy=new Map(friends(actor).map(t=>[t,damageDealtBy(t)])),close=(a,b)=>Math.abs(a-b)<=Math.max(a,b)*.01;
         const ally=friends(actor).filter(t=>t!==actor).sort((a,b)=>(close(dealtBy.get(a),dealtBy.get(b))?0:dealtBy.get(b)-dealtBy.get(a))||stat(b,'atk')-stat(a,'atk'))[0];
-        if(ally){energy(actor,ally,100,'nguyetDiepMirror');emit('linhKinhRage',actor,ally,{amount:100});}
+        if(ally){energy(actor,ally,15,'nguyetDiepMirror');emit('linhKinhRage',actor,ally,{amount:15});}
       }
     },
     van_phong(actor,target,cast,index){
@@ -1141,7 +901,7 @@ export function createSplusMechanics(options={}) {
       const sealed=statuses(target).some(s=>s.type==='windSeal'&&s.sourceId===actor.id);
       if(!cast.vanPhongDomain){
         cast.vanPhongDomain=true;
-        for(const ally of friends(actor)){buff(actor,ally,'speedUp',.2,2);buff(actor,ally,'evasionUp',.15,2,{iconId:'vanPhongDomain'});}
+        for(const ally of friends(actor)){buff(actor,ally,'speedUp',.2,2);buff(actor,ally,'evasionUp',.08,2,{iconId:'vanPhongDomain'});}
         emit('vanPhongDomain',actor,actor,{turns:2});
       }
       const dealt=damage(actor,target,{multiplier:1.85,action:'ultimate',type:'elemental'});
@@ -1241,9 +1001,9 @@ export function createSplusMechanics(options={}) {
     if(key(target)==='be_an'&&!target.splus.memory.sealRescueUsed){
       target.splus.memory.sealRescueUsed=true;target.hp=1;
       cleanse(target);target.statuses=target.statuses.filter(s=>s.splus||!(harmful.has(s.type)||['freeze','fear','atkDown','defDown'].includes(s.type)));
-      heal(target,target,Math.max(0,Math.round(target.maxHp*.35)-1));
+      heal(target,target,Math.max(0,Math.round(target.maxHp*.2)-1));
       buff(target,target,'controlImmune',0,null);target.splus.memory.sealImmunity=true;target.splus.memory.sealRescueAction=currentAction?.id||null;
-      energy(target,target,100,'seal-rescue');emit('sealRescue',target,target);return true;
+      emit('sealRescue',target,target);return true;
     }
     if(has(target,'immortal')){target.hp=1;emit('deathPrevented',unit(status(target,'immortal').sourceId),target);return true;}
     const silver=status(target,'deathWard');
@@ -1261,7 +1021,7 @@ export function createSplusMechanics(options={}) {
     try {
       const action=options.action||currentAction?.action||'basic',sm=modifiers(source),tm=modifiers(target);
       const targetRatio=ratio(target);const specifiedRaw=options.raw!=null;let critical=Boolean(options.critical||options.forceCrit);
-      let type=options.type||(['ranger','striker','duelist','guardian'].includes(def(source)?.role)?'physical':'elemental');
+      let type=options.type||(['ranger','marksman','striker','duelist','guardian'].includes(def(source)?.role)?'physical':'elemental');
       let amount=Math.max(0,n(options.raw));
       if(!specifiedRaw){
         const accuracy=clamp(stat(source,'accuracy')/100-stat(target,'evasion')/100*(key(source)==='tinh_mac'&&passive(source)?.5:1),0,1);
@@ -1337,7 +1097,7 @@ export function createSplusMechanics(options={}) {
           if(type==='physical')reflect=Math.max(reflect,power(target,'reflectPhysical'));
           if(action!=='basic')reflect=Math.max(reflect,power(target,'reflectSkills'));
           // Keep strongest-reflect semantics; include absorption even when this hit breaks the layer.
-          const reflectAmount=Math.max(dealt*reflect,thoShieldActive?(dealt+absorbed)*0.3:0);
+          const reflectAmount=Math.max(dealt*reflect,thoShieldActive?(dealt+absorbed)*0.08:0);
           if(reflectAmount>0)damage(target,source,{raw:Math.round(reflectAmount),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
         }
       }
@@ -1375,8 +1135,8 @@ export function createSplusMechanics(options={}) {
         const m=target.splus.memory,token=currentAction?.id||externalActionId||'direct:'+events.length;
         if(m.maNhanReceived===token)return;m.maNhanReceived=token;
         buff(target,source,'maNhan',0,null,{stack:true,maxStacks:3,polarity:'debuff',iconId:'maNhan'});
-        buff(target,source,'attackDown',0.08,null,{stack:true,maxStacks:3,daDiep:true,polarity:'debuff'});
-        buff(target,source,'armorDown',0.08,null,{stack:true,maxStacks:3,daDiep:true,polarity:'debuff'});
+        buff(target,source,'attackDown',0.03,null,{stack:true,maxStacks:3,daDiep:true,polarity:'debuff'});
+        buff(target,source,'armorDown',0.03,null,{stack:true,maxStacks:3,daDiep:true,polarity:'debuff'});
         break;
       }
       case 'be_an':{
@@ -1386,8 +1146,8 @@ export function createSplusMechanics(options={}) {
         m.sealSulks=Math.min(3,n(m.sealSulks)+1);
         if(m.sealSulks===3){m.sealSulks=0;
           emit('sealCounter',target,source);
-          if(alive(source)){const dealt=damage(target,source,{multiplier:1.8,type:'elemental',secondary:true,noTriggers:true});if(dealt>0&&alive(source))sealMark(target,source);}
-          shield(target,target,target.maxHp*.15,{turns:2});
+          if(alive(source)){const dealt=damage(target,source,{multiplier:1,type:'elemental',secondary:true,noTriggers:true});if(dealt>0&&alive(source))sealMark(target,source);}
+          if(m.sulkShieldRound!==round){m.sulkShieldRound=round;shield(target,target,target.maxHp*.04,{turns:2});}
         }break;
       }
     }
@@ -1422,7 +1182,7 @@ export function createSplusMechanics(options={}) {
     const u=unit(targetId);if(!alive(u)||!['basic','skill','ultimate'].includes(action))return false;
     if(legacyControl(u)||statuses(u).some(s=>hardCC.has(s.type)))return false;
     if(action==='basic'&&(has(u,'disarm')||has(u,'entangle')))return false;
-    if(action!=='basic'&&['guardian','striker','duelist','ranger'].includes(def(u)?.role)&&statuses(u).some(s=>s.type==='disarm'&&s.weaponSkills))return false;
+    if(action!=='basic'&&['guardian','striker','duelist','ranger','marksman'].includes(def(u)?.role)&&statuses(u).some(s=>s.type==='disarm'&&s.weaponSkills))return false;
     if(melee(u)&&statuses(u).some(s=>s.type==='root'&&s.blocksMelee))return false;
     if(action!=='basic'&&(has(u,'silence')||has(u,'hardSilence')||legacyEffects(u).some(s=>s.type==='silence'||s.type==='hardSilence')))return false;
     if((['ky_van','tieu_phong','tich_dao','hong_thuong','be_an','dinh_loi'].includes(key(u))||AUTHORED_KITS[key(u)])&&action==='skill')return false;
@@ -1592,7 +1352,7 @@ export function createSplusMechanics(options={}) {
           if(stun&&(target.statuses||[]).includes(stun))buff(actor,target,'antiHeal',1,null,{remainingTurns:1});
         }
       }else if(k==='linh_dong'){
-        damage(actor,target,{multiplier:defaults.aoeUltimateMultiplier,contactFraction:1/count,action:'ultimate'});
+        damage(actor,target,{multiplier:LINH_DONG_ULT,contactFraction:1/count,action:'ultimate'});
         if(last&&alive(target))buff(actor,target,'silence',0,1);
       }
       return {ok:true,events:events.slice(startIndex)};
@@ -1635,11 +1395,11 @@ export function createSplusMechanics(options={}) {
       const finalMarks=cast.finalMarks??={};
       if(part===0||(part>0&&finalMarks[targetId]==null))finalMarks[targetId]=Math.min(3,(prior?.stacks||0)+1);
       const marks=part>=0?finalMarks[targetId]:0;
-      // Owner 21/12/2026: Bé An is the Thủy SSR tank, her ultimate deals half (50% per drop, 20% per footprint).
-      const amount=damage(actor,target,{multiplier:cast.kind==='basic'?.7:part<0?.5:(.5+marks*.2)*BE_AN_FINAL_SHARES[part],armorPierce:part>=0?.4:0,action:cast.kind,type:'elemental'});
+      // Owner 21/12/2026: Bé An is the Thủy SSR tank, her ultimate deals half. Owner 22/12/2026 ("Làm cả phương án" cân bằng toàn bộ tướng): 25% per drop, 8% per footprint.
+      const amount=damage(actor,target,{multiplier:cast.kind==='basic'?.7:part<0?.25:(.25+marks*.08)*BE_AN_FINAL_SHARES[part],armorPierce:part>=0?.4:0,action:cast.kind,type:'elemental'});
       if(amount>0&&alive(target)){
         if(part===1)remove(target,s=>s.type==='sealPaw'&&s.sourceId===actor.id,'detonate');
-        else if(part===2){if(marks===3)mark(actor,target,'timeFreeze',0,{turns:1});}
+        else if(part===2){if(marks===3&&rng('splus.be-an-freeze')<.15)mark(actor,target,'timeFreeze',0,{turns:1});}
         else if(part<0&&(cast.kind==='ultimate'||index===1))sealMark(actor,target);
       }
       return {ok:true,events:events.slice(startIndex)};
@@ -1651,9 +1411,9 @@ export function createSplusMechanics(options={}) {
     try{delete actor.splus.memory.sealCast;
       if(alive(actor)){if(cast.kind==='basic')energy(actor,actor,defaults.basicRage,'basic');
         if(cast.kind==='ultimate'){
-          // The giant seal draws every enemy onto her for a turn and shields her and the front row (15% of her max HP, 2 turns).
+          // The giant seal draws every enemy onto her for a turn and shields her and the front row (8% of her max HP, 2 turns).
           for(const t of foes(actor))buff(actor,t,'taunted',0,1,{polarity:'debuff'});
-          for(const u of [actor,...front(friends(actor)).filter(v=>v!==actor)].slice(0,3))shield(actor,u,actor.maxHp*.15,{turns:2});
+          for(const u of [actor,...front(friends(actor)).filter(v=>v!==actor)].slice(0,3))shield(actor,u,actor.maxHp*.08,{turns:2});
           emit('sealGuard',actor,actor,{});
         }
         afterAction(actor,cast.kind);
@@ -2061,8 +1821,11 @@ export function createSplusMechanics(options={}) {
     const actor=unit(actorId);if(!actor)return [];
     let enemies=foes(actor);const visible=enemies.filter(u=>!has(u,'stealth'));if(visible.length)enemies=visible;
     const allies=friends(actor);
-    const taunt=status(actor,'taunted');const taunter=unit(taunt?.sourceId);if(alive(taunter)&&taunter.team!==actor.team)return [taunter];
-    const scoped=authoredTargets(actor,action,enemies,allies);if(scoped)return scoped.filter(alive);
+    // A taunt pulls single-target actions onto the taunter. A team ultimate keeps every target (22/12/2026: it used to
+    // collapse onto the taunting tank, which cut a 1200% team ultimate to 200% and made every taunting tank win too much).
+    const taunt=status(actor,'taunted');const taunter=unit(taunt?.sourceId),scoped=authoredTargets(actor,action,enemies,allies);
+    if(alive(taunter)&&taunter.team!==actor.team)return action==='ultimate'&&scoped&&scoped.filter(alive).length>1?scoped.filter(alive):[taunter];
+    if(scoped)return scoped.filter(alive);
     return [opposite(actor,enemies)].filter(Boolean);
   }
   function chooseAction(actorId) {return ['ultimate','skill','basic'].find(a=>canUse(actorId,a))||null;}
@@ -2102,7 +1865,7 @@ export function createSplusMechanics(options={}) {
       }
     }
     switch(k){
-      case 'linh_dong':D(all);B(all,'silence',0,1);return;
+      case 'linh_dong':D(all,LINH_DONG_ULT);B(all,'silence',0,1);return;
       case 'co_nuong':{
         const r=rules(actor,action);let dealt=D(all,n(r.multiplier,1.2),{type:'elemental'});
         for(const t of all)dealt+=detonate(t,s=>s.type==='parasite'&&s.sourceId===actor.id,1,false);

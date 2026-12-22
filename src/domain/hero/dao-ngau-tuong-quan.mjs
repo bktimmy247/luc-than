@@ -24,7 +24,7 @@ export const DAO_NGAU_TUONG_QUAN_HERO = Object.freeze({
     basic: Object.freeze({ id: 'dao_ngau_tuong_quan.basic', name: "Đòn Đào", description: "Tướng quân gốm giơ khiên lên che, rồi đâm trường thương mạnh về bên phải; tạo khiên 6% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'dao_ngau_tuong_quan.skill', name: "Đòn Đào", description: "Alias hiển thị của đòn thường, Đào Ngẫu Tướng Quân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'dao_ngau_tuong_quan.ultimate', name: "Tuyệt Kỹ Đào", description: "Tướng quân dậm mạnh chân, giơ thương lên trời hô lớn chỉ huy; tạo khiên 10% máu tối đa cho đồng đội trong 2 lượt, giảm công 15% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',
-      effects: [{"do":"shield","who":"allies","pctMaxHp":0.1,"turns":2},{"do":"status","who":"target","status":"attackDown","value":0.15,"turns":2}], cost: 60, cooldown: 0 })
+    ultimate: Object.freeze({ id: 'dao_ngau_tuong_quan.ultimate', name: "Tuyệt Kỹ Đào", description: "Tướng quân dậm mạnh chân, giơ thương lên trời hô lớn chỉ huy; tạo khiên 6% máu tối đa cho đồng đội trong 2 lượt, giảm công 15% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',
+      effects: [{"do":"shield","who":"allies","pctMaxHp":0.06,"turns":2},{"do":"status","who":"target","status":"attackDown","value":0.15,"turns":2}], cost: 60, cooldown: 0 })
   })
 });

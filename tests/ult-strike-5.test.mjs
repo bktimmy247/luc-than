@@ -67,6 +67,8 @@ test('the change is additive: everything main had is unchanged except the stage 
       assert.deepEqual(u.hits.slice(0, w.hits.length), w.hits, 'khaos: main hits kept');
       u.hits = w.hits;
     }
+    // host and kit are balance data (22/12/2026 balance pass); this test guards the ulti presentation.
+    delete now.host; delete was.host; delete now.kit; delete was.kit;
     assert.deepEqual(now, was, slug);
   }
 });

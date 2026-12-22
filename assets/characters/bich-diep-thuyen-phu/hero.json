@@ -13,10 +13,10 @@
     "role": "Hồi máu (giải hiệu ứng)",
     "col": "#3f8fc8",
     "stats": {
-      "hp": 1150,
+      "hp": 1280,
       "mp": 70,
-      "atk": 120,
-      "def": 70,
+      "atk": 133,
+      "def": 78,
       "spd": 100
     }
   },

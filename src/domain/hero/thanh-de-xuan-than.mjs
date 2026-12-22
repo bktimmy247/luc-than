@@ -21,10 +21,10 @@ export const THANH_DE_XUAN_THAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'thanh_de_xuan_than.basic', name: "Đòn Thanh", description: "Xuân thần phất tay áo dài thướt tha về bên phải.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'thanh_de_xuan_than.basic', name: "Đòn Thanh", description: "Xuân thần phất tay áo dài thướt tha về bên phải; hồi máu đồng đội ít máu nhất bằng 40% công.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'thanh_de_xuan_than.skill', name: "Đòn Thanh", description: "Alias hiển thị của đòn thường, Thanh Đế Xuân Thần không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'thanh_de_xuan_than.ultimate', name: "Tuyệt Kỹ Thanh", description: "Xuân thần dang hai tay, muôn hoa nở rộ quanh người, ngẩng mặt đón nắng; cộng 15 nộ của bản thân.", target: 'Toàn bộ địch',
-      effects: [{"do":"energy","who":"self","value":15}], cost: 60, cooldown: 0 })
+    ultimate: Object.freeze({ id: 'thanh_de_xuan_than.ultimate', name: "Tuyệt Kỹ Thanh", description: "Xuân thần dang hai tay, muôn hoa nở rộ quanh người, ngẩng mặt đón nắng; hồi máu đồng đội bằng 60% công.", target: 'Toàn bộ địch',
+      effects: [{"do":"heal","who":"allies","pctAtk":0.6}], cost: 60, cooldown: 0 })
   })
 });

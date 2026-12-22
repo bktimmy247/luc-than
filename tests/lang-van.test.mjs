@@ -53,7 +53,7 @@ test('lang_van Thủy Chú: the three beats count as ONE stack, so a single acti
   assert.equal(stacks(e, '2:a'), 0, 'the stacks are spent');
 });
 
-test('lang_van Đóng Băng: melting pays 120% attack when the freeze expires', () => {
+test('lang_van Đóng Băng: melting pays 80% attack when the freeze expires', () => {
   const e = make([H('lang_van'), H('a', 2, 0)]);
   for (let i = 0; i < 3; i++) e.act(hero, 'basic', '2:a');
   assert.ok(e.hasStatus('2:a', 'stun'));
@@ -61,7 +61,7 @@ test('lang_van Đóng Băng: melting pays 120% attack when the freeze expires', 
   for (let r = 2; r <= 6 && e.hasStatus('2:a', 'stun'); r++) e.beginRound(r);
   const melt = e.events.slice(before).filter(x => x.type === 'burstOnExpire');
   assert.equal(melt.length, 1, 'exactly one melt');
-  assert.ok(melt[0].amount >= 1000, `melt scales with attack (${melt[0].amount})`);
+  assert.ok(melt[0].amount >= 650 && melt[0].amount < 1000, `melt scales with attack (${melt[0].amount})`);
 });
 
 test('lang_van Thủ Thế: she counters the first attacker once per turn, not twice', () => {
