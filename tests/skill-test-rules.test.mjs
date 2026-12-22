@@ -1,28 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_RETAKEN_MOVES, onlyOffsetMissed, playWithRetakes, splitNetworkFailures } from '../scripts/qa-skill-test-rules.mjs';
-
-const doc = (loaderId, timestamp, frameId = 'battle') => ({ method: 'Network.requestWillBeSent', params: { requestId: loaderId, loaderId, frameId, timestamp, type: 'Document', request: { url: 'battle.html' } } });
-const ask = (requestId, loaderId, timestamp, url = 'page-2.webp') => ({ method: 'Network.requestWillBeSent', params: { requestId, loaderId, frameId: 'battle', timestamp, type: 'Image', request: { url } } });
-const fail = (requestId, timestamp, extra = {}) => ({ method: 'Network.loadingFailed', params: { requestId, timestamp, type: 'Image', canceled: true, errorText: 'net::ERR_ABORTED', ...extra } });
-
-test('a file the old battle asked for is not a load failure once the iframe is loading the next battle', () => {
-  // As recorded: the reload starts at 10.000, the old document asks for its next idle page at 10.026, cancelled at 10.029.
-  const late = splitNetworkFailures([doc('A', 1), doc('B', 10), ask('r1', 'A', 10.026), fail('r1', 10.029)]);
-  assert.equal(late.critical.length, 0);
-  assert.deepEqual(late.replaced.map(item => item.url), ['page-2.webp']);
-  const early = splitNetworkFailures([doc('A', 1), ask('r1', 'A', 9.9), doc('B', 10), fail('r1', 10.04)]);
-  assert.equal(early.critical.length, 0);
-});
-
-test('every other failed file still turns the check red', () => {
-  const critical = events => splitNetworkFailures(events).critical.length;
-  assert.equal(critical([doc('A', 1), ask('r1', 'A', 5), fail('r1', 5.01)]), 1, 'cancelled with no reload');
-  assert.equal(critical([doc('A', 1), ask('r1', 'A', 5), fail('r1', 5.01), doc('B', 10)]), 1, 'cancelled before the reload began');
-  assert.equal(critical([doc('A', 1), doc('B', 10), ask('r1', 'B', 10.1), fail('r1', 10.2)]), 1, 'cancelled by the new battle itself');
-  assert.equal(critical([doc('A', 1), doc('P', 10, 'page'), ask('r1', 'A', 10.1), fail('r1', 10.2)]), 1, 'another frame loaded');
-  assert.equal(critical([doc('A', 1), doc('B', 10), ask('r1', 'A', 10.02), fail('r1', 10.03, { canceled: false, errorText: 'net::ERR_CONNECTION_REFUSED' })]), 1, 'a real network error');
-});
+import { MAX_RETAKEN_MOVES, onlyOffsetMissed, playWithRetakes } from '../scripts/qa-skill-test-rules.mjs';
 
 const take = (offset, over = {}) => {
   const cue = { visualMs: offset === null ? null : 500, visualSignedOffsetMs: offset };

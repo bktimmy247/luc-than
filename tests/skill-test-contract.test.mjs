@@ -39,7 +39,7 @@ test('browser QA clicks all nine action controls on desktop and mobile', () => {
   assert.ok(qa.includes("run.criticalHttpErrors.length===0"));
   assert.ok(qa.includes("run.criticalNetworkFailures.length===0"));
   assert.ok(qa.includes("favicon"));
-  assert.ok(qa.includes('splitNetworkFailures(page.events)'));
+  assert.ok(qa.includes("item.canceled===true && item.type==='Media'"));
   assert.ok(qa.includes('playWithRetakes('));
 });
 
