@@ -88,11 +88,12 @@ export function paintHeroSprite(ctx, image, clip, frame, profile, key, x = 0, y 
   const atlasScale = Number(image.__hvAtlasScale) > 0 ? Number(image.__hvAtlasScale) : 1;
   ctx.save();
   ctx.globalCompositeOperation = clip.blendMode || 'source-over';
-  ctx.drawImage(image,
+  const cut = [image,
     (f % clip.cols) * clip.cellW * atlasScale,
     Math.floor(f / clip.cols) * clip.cellH * atlasScale,
     clip.cellW * atlasScale, clip.cellH * atlasScale,
-    x + rect.x, y + rect.y, rect.width, rect.height);
+    x + rect.x, y + rect.y, rect.width, rect.height];
+  if (!(typeof idleSway!=='undefined'&&idleSway.paint(ctx, ...cut))) ctx.drawImage(...cut);
   ctx.restore();
   return true;
 }

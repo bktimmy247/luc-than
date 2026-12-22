@@ -45,12 +45,13 @@ export function drawCanvasSprite(ctx, opts = {}) {
   if (flip) ctx.scale(-1, 1);
   ctx.globalAlpha = alpha;
   ctx.globalCompositeOperation = blendMode;
-  ctx.drawImage(
+  const cut = [
     image,
     sx * atlasScale, sy * atlasScale, sw * atlasScale, sh * atlasScale,
     -destW / 2 + destW * offsetX, -destH + baseline + destH * offsetY,
     destW * scale, destH * scale
-  );
+  ];
+  if (!(typeof idleSway!=='undefined'&&idleSway.paint(ctx, ...cut))) ctx.drawImage(...cut);
   ctx.restore();
   return true;
 }
