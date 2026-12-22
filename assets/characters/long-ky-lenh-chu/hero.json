@@ -231,7 +231,7 @@
           "tube": "vfx-ult-tube",
           "spear": "vfx-ult-spear",
           "at": [
-            -1.2,
+            -1.4,
             1.2
           ],
           "tubeScale": 2.5,
