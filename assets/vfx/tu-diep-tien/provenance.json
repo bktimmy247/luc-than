@@ -1,0 +1,186 @@
+{
+  "source": {
+    "vfx": "bướm và đôi cánh tách từ 2 clip đánh thường, tuyệt kỹ và ảnh tĩnh chủ dự án gửi 22/12/2026 (luc-than-vfx/tuong-buom-hoi-mau/goc): khoá màu nền xanh; kén dựng bằng cách cuộn chính đôi cánh của nàng lên hình quả trứng",
+    "sfx": "âm trong chính các clip đó, chỉ cắt và chỉnh mức"
+  },
+  "clips": {
+    "vfx-fly": {
+      "file": "vfx-fly-ced9feba.webp",
+      "frames": 10,
+      "cols": 10,
+      "rows": 1,
+      "cellW": 112,
+      "cellH": 112,
+      "atlasWidth": 1120,
+      "atlasHeight": 112,
+      "frameMs": 42,
+      "blend": "source-over",
+      "pivot": 56,
+      "foot": 56,
+      "role": "bướm xanh mang máu, vòng vỗ cánh 10 khung (đánh thường và lúc đậu vai)",
+      "sha256": "ced9febab4d52eeb12f1af4eab1ea4d43c4994a474fe11e14eb14c3ad590db0d",
+      "bytes": 30024,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, gỡ ám xanh lục, sáng nhất 240, không có điểm gần trắng"
+    },
+    "vfx-swarm": {
+      "file": "vfx-swarm-8630954e.webp",
+      "frames": 10,
+      "cols": 10,
+      "rows": 1,
+      "cellW": 112,
+      "cellH": 112,
+      "atlasWidth": 1120,
+      "atlasHeight": 112,
+      "frameMs": 42,
+      "blend": "source-over",
+      "pivot": 56,
+      "foot": 56,
+      "role": "bướm tím của đàn, vòng vỗ cánh 10 khung (tuyệt kỹ)",
+      "sha256": "8630954ec5e05f3ba64b1cba9be5d3a64f68d331d15482bfc35f1f8e27f60345",
+      "bytes": 25634,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, gỡ ám xanh lục, sáng nhất 240, không có điểm gần trắng"
+    },
+    "vfx-cocoon": {
+      "file": "vfx-cocoon-4b972a3e.webp",
+      "frames": 14,
+      "cols": 7,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 300,
+      "atlasWidth": 2100,
+      "atlasHeight": 600,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 150.0,
+      "foot": 150.0,
+      "role": "đàn bướm quấn quanh, hai cánh khép lại thành kén, tơ cuốn; khung cuối giữ tới lúc kén nở",
+      "sha256": "4b972a3ee2143b4eee077e069345859e42caeaa9d3f2792276beb4400cdbe616",
+      "bytes": 327108,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, gỡ ám xanh lục, sáng nhất 240, không có điểm gần trắng"
+    },
+    "vfx-bloom": {
+      "file": "vfx-bloom-3a252080.webp",
+      "frames": 14,
+      "cols": 7,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 300,
+      "atlasWidth": 2100,
+      "atlasHeight": 600,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 150.0,
+      "foot": 150.0,
+      "role": "kén nở: hai cánh bung ra rồi tan thành bướm và bụi phấn",
+      "sha256": "3a252080a26fd41470c0c8b1be604a9e003959e3e8a611c916f1962fd3fbb630",
+      "bytes": 364078,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, gỡ ám xanh lục, sáng nhất 240, không có điểm gần trắng"
+    }
+  },
+  "sfx": {
+    "tu-diep-tien-basic": {
+      "file": "tu-diep-tien/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        0.55,
+        1.05
+      ],
+      "sha256": "8c4a43638e53c3f05a020f4daf8b962444ebd0ca4ffcfa51f96abe3fe1506470",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "tu-diep-tien-basic-hit": {
+      "file": "tu-diep-tien/basic-hit.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.35,
+        0.55
+      ],
+      "sha256": "40454b32a74db26d4aaa85a81b1c0abc84cf5469ac264663e0c7263823dd3125",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "tu-diep-tien-ultimate": {
+      "file": "tu-diep-tien/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        0.45,
+        1.1
+      ],
+      "sha256": "300fa42961afaf7788559ecdb4d0dcd983c2c31a9469d9db1f5971fc269bc677",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "tu-diep-tien-ultimate-swarm": {
+      "file": "tu-diep-tien/ultimate-swarm.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        1.72,
+        1.1
+      ],
+      "sha256": "5ff97eec5842fe4722f91f5c31e514c255e3940912df4ec6a8707ce2a4f35d73",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "tu-diep-tien-ultimate-cocoon": {
+      "file": "tu-diep-tien/ultimate-cocoon.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        2.72,
+        1.0
+      ],
+      "sha256": "9575200a41e0e95de111caf3799dc40d1774aa723d34c3e43c98cb4cdf8625df",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "tu-diep-tien-ultimate-bloom": {
+      "file": "tu-diep-tien/ultimate-bloom.wav",
+      "source": "atk.mp4",
+      "trim": [
+        1.02,
+        1.25
+      ],
+      "sha256": "5d80922f62a1e9b66156ea84f47c29aaff4dac5315a85579e6a6c36fe207d593",
+      "durationMs": 1250,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "tu-diep-tien-perch": {
+      "file": "tu-diep-tien/perch.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.62,
+        0.42
+      ],
+      "sha256": "12cf6a8975abc26c5f40fc4af570921bc4ef5bbf90280e5f768bf4b4383d2090",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "tu-diep-tien-hit": {
+      "file": "tu-diep-tien/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        1.28,
+        0.6
+      ],
+      "sha256": "004ec3bf9ee4ec7b2479e26333199a46f0be65a70f523bd0fb18aeb8a7735e0f",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, có chặn đỉnh, không pha thêm; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

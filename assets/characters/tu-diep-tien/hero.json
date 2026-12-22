@@ -1,0 +1,230 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "tu_diep_tien",
+  "sourceId": "hero_splus_tu_diep_tien",
+  "slug": "tu-diep-tien",
+  "identityVersion": "kiemthe-sixstate-20261222-123753-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "an_ba_dao",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Tử Điệp Tiên",
+    "role": "Hồi máu",
+    "col": "#8f5fd6",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 130,
+      "def": 62,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Phấn Điệp",
+      "desc": "Máu nàng hồi dư không mất đi mà thành máu tối đa cộng thêm trong 2 hiệp, nhiều nhất bằng 15% máu tối đa của người được hồi."
+    },
+    "basic": {
+      "name": "Điệp Vũ Truyền Sinh",
+      "cost": 0,
+      "desc": "Thả một cánh bướm xanh bay tới đồng đội còn ít % máu nhất, rồi chuyền sang hai người kế tiếp: hồi máu bằng 45%, 30% và 20% Công. Bướm đậu lại trên vai 2 hiệp: khi người đó trúng đòn, bướm tan ra và hồi thêm 15% Công. Khi chỉ còn một mình, bướm bay sang tấn công địch bằng 100% Công.",
+      "fx": {
+        "kind": "heal",
+        "target": "ally",
+        "power": 0.45
+      }
+    },
+    "ultimate": {
+      "name": "Vạn Điệp Hóa Kén",
+      "cost": 60,
+      "desc": "Khép cánh rồi bung ra, đàn bướm quấn từng đồng đội vào kén. Kén nở, cả đội hồi máu bằng 80% Công. Trong 2 hiệp, đồng đội đầu tiên gục ngã sẽ hóa kén và sống lại với 25% máu.",
+      "fx": {
+        "kind": "heal",
+        "target": "aoe_ally",
+        "power": 0.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/tu-diep-tien/portrait-6c1a0a11.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "clipFrames": {
+    "ultimate": 30
+  },
+  "vfxBase": "assets/vfx/tu-diep-tien/",
+  "vfxMeta": "assets/vfx/tu-diep-tien/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1
+    },
+    "range": "ranged",
+    "healRite": "butterfly",
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 840,
+        "hits": [
+          1240,
+          1620,
+          2000
+        ],
+        "vfxEnd": 2300,
+        "recovery": 2300,
+        "holdLastMs": 410,
+        "feel": false,
+        "sfx": [
+          {
+            "cue": "tu-diep-tien-basic",
+            "at": "release",
+            "lead": 420
+          },
+          {
+            "cue": "tu-diep-tien-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "flutter": {
+          "vfx": "vfx-fly",
+          "scale": 0.46,
+          "from": [
+            0.24,
+            1.06
+          ],
+          "arc": 0.34,
+          "perch": [
+            -0.2,
+            0.8
+          ],
+          "source": "thiết kế chủ dự án 22/12/2026; không có lớp chớp trắng nào"
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 990,
+        "hits": [
+          2640
+        ],
+        "vfxEnd": 3440,
+        "recovery": 3440,
+        "holdLastMs": 140,
+        "sfx": [
+          {
+            "cue": "tu-diep-tien-ultimate",
+            "at": "release",
+            "lead": 900
+          },
+          {
+            "cue": "tu-diep-tien-ultimate-swarm",
+            "at": "release"
+          },
+          {
+            "cue": "tu-diep-tien-ultimate-cocoon",
+            "at": "hit",
+            "lead": 980
+          },
+          {
+            "cue": "tu-diep-tien-ultimate-bloom",
+            "at": "hit"
+          }
+        ],
+        "cocoon": {
+          "swarm": "vfx-swarm",
+          "count": 9,
+          "swarmScale": 0.34,
+          "from": [
+            0,
+            0.62
+          ],
+          "wrap": "vfx-cocoon",
+          "wrapAt": 1560,
+          "bloom": "vfx-bloom",
+          "scale": 1.3,
+          "source": "thiết kế chủ dự án 22/12/2026; không có lớp chớp trắng nào"
+        },
+        "cinematic": {
+          "source": "thiết kế chủ dự án 22/12/2026; không có lớp chớp trắng nào",
+          "dim": {
+            "color": "#0b0616",
+            "alpha": 0.42,
+            "from": 200,
+            "full": 900,
+            "to": 2640,
+            "out": 600
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0,
+            "shake": 0
+          },
+          "feel": {
+            "hit": 0,
+            "push": {
+              "from": 200,
+              "full": 930,
+              "to": 2640,
+              "out": 420,
+              "amount": 0.05
+            }
+          }
+        }
+      }
+    },
+    "perch": {
+      "status": "diepLac",
+      "vfx": "vfx-fly",
+      "scale": 0.34,
+      "at": [
+        -0.2,
+        0.8
+      ]
+    },
+    "events": {
+      "diepTan": {
+        "vfx": "vfx-bloom",
+        "scale": 0.62,
+        "at": [
+          -0.2,
+          0.8
+        ],
+        "sfx": "tu-diep-tien-perch"
+      },
+      "kenHoiSinh": {
+        "vfx": "vfx-cocoon",
+        "then": "vfx-bloom",
+        "scale": 1.3,
+        "sfx": "tu-diep-tien-ultimate-bloom"
+      }
+    },
+    "reactions": {
+      "hitCue": "tu-diep-tien-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 1260
+    }
+  },
+  "sfx": {
+    "tu-diep-tien-basic": "tu-diep-tien/basic.wav",
+    "tu-diep-tien-basic-hit": "tu-diep-tien/basic-hit.wav",
+    "tu-diep-tien-ultimate": "tu-diep-tien/ultimate.wav",
+    "tu-diep-tien-ultimate-swarm": "tu-diep-tien/ultimate-swarm.wav",
+    "tu-diep-tien-ultimate-cocoon": "tu-diep-tien/ultimate-cocoon.wav",
+    "tu-diep-tien-ultimate-bloom": "tu-diep-tien/ultimate-bloom.wav",
+    "tu-diep-tien-perch": "tu-diep-tien/perch.wav",
+    "tu-diep-tien-hit": "tu-diep-tien/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "kiemthe-sixstate-20261222-123753-uniform: 6 clip chủ dự án gửi 22/12/2026; chờ duyệt",
+    "vfx": "tách từ clip và ảnh của chủ dự án; chờ duyệt",
+    "sfx": "cắt từ âm trong các clip; chờ nghe duyệt",
+    "timing": "khớp mốc theo khung vẽ; chờ duyệt"
+  }
+}

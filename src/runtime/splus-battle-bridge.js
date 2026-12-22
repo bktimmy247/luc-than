@@ -2,6 +2,8 @@
 // This bridge uses advanceTurn/sleep/render; it does not own a second clock.
 let splusEngine = null;
 let splusPresentation = null;
+// Who the next "+N" comes from: a healer may name a rite of their own in hero.json battle.healRite (battleHealGlow reads it).
+let battleHealFrom = null;
 let splusSkillUI=null;
 let splusRuntimeDisabled=false;
 function splusReset(){
@@ -47,14 +49,14 @@ function splusFloater(target,amount,healing=false,critical=false) {
   if(!(amount>0))return;
   // Damage is emitted at the engine's actual impact, including a single HP.
   // Only healing may coalesce; batching damage loses multi-contact feedback.
-  if(splusPresentation&&healing){const id=target.id+':heal',previous=splusPresentation.get(id);splusPresentation.set(id,{target,amount:amount+(previous?.amount||0),healing:true,critical:false});return;}
+  if(splusPresentation&&healing){const id=target.id+':heal',previous=splusPresentation.get(id);splusPresentation.set(id,{target,amount:amount+(previous?.amount||0),healing:true,critical:false,from:battleHealFrom||previous?.from||null});return;}
   addFloater(target,`${!healing&&critical?'BẠO KÍCH ':''}${healing?'+':'−'}${amount}`,healing?'#3cf07a':critical?'#9e2345':'#ffd34b',critical);
 }
 function flushSplusPresentation(){
   const batch=splusPresentation;if(!batch?.size)return;
   const hits=[...batch.values()];batch.clear();splusPresentation=null;
-  try{for(const hit of hits)splusFloater(hit.target,hit.amount,hit.healing,hit.critical);}
-  finally{splusPresentation=batch;}
+  try{for(const hit of hits){battleHealFrom=hit.from||null;splusFloater(hit.target,hit.amount,hit.healing,hit.critical);}}
+  finally{battleHealFrom=null;splusPresentation=batch;}
 }
 function splusOwnsActor(actor){
   return !!actor&&actor.kitVersion==='splus42-v2';
@@ -91,7 +93,7 @@ function splusEvent(event) {
   if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(event.dot&&a===t?null:a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
   if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='damage'&&t.hp>0)coNuongMotion.set(t.id,{kind:'hit',start:performance.now(),duration:850});
   if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='death')coNuongMotion.set(t.id,{kind:'fall-die',start:performance.now(),duration:4000});
-  if(t&&event.type==='heal'&&!event.legacyImpact){splusFloater(t,event.amount,true);t.hpTween=null;const ar=intelUnit(a);if(ar)ar.healing+=event.amount;}
+  if(t&&event.type==='heal'&&!event.legacyImpact){battleHealFrom=a;splusFloater(t,event.amount,true);battleHealFrom=null;t.hpTween=null;const ar=intelUnit(a);if(ar)ar.healing+=event.amount;}
   // Owner 2026-10-25: a shielded hit must show what the shield ate (teal, shield mark), never 'nothing happened'.
   if(t&&event.type==='shieldAbsorb'&&!event.legacyImpact&&event.amount>0)addFloater(t,`\u{1F6E1} −${event.amount}`,'#7de3d0',false);
   if(t&&event.type==='death'&&!event.legacyImpact){
