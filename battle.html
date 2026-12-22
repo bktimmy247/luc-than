@@ -11833,7 +11833,7 @@ function authoredSpreadSync(info,e,actor,from,initial){
 // Owner 22/12/2026 ("các vòng thương đang bị to quá nên vượt mép trên bản web e co nhỏ các vòng lại đảm bảo nhìn thấy
 // toàn bộ các vòng"): the tube is fitted into the part of the world the screen shows. `fitExtent` is how far the painted
 // rings reach from the pivot, as a share of the drawn height (the burst wheel fills its cell: 0.49). The rings shrink
-// about their own centre first, down to `fitMin` of their authored size, and only then slide down/sideways, so a hero
+// about their own centre first, down to `fitMin` of their authored size, and only then slide down (and as far back), so a hero
 // on any slot, on a wide desktop window or a phone, sees every ring whole, below the score ribbon. `size` is the drawn height, `k` the shrink.
 function authoredVisibleWorldRect(){
  const W=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H=(typeof WORLD!=='undefined'&&WORLD.height)||900;
@@ -11860,7 +11860,8 @@ function authoredSpearTubeOrigin(u,st,info){
  const R0=E*size0;
  let k=Math.min(1,(x0-l)/R0,(r-x0)/R0,(y0-t)/R0,(b-y0)/R0);
  k=Math.min(Math.max(k,minK),(r-l)/(2*R0),(b-t)/(2*R0));
- const R=R0*k,x=Math.min(Math.max(x0,l+R),r-R),y=Math.min(Math.max(y0,t+R),b-R);
+ // a ring that had to slide down slides as far behind the caster too, so it hangs beside the body, not over it
+ const R=R0*k,y=Math.min(Math.max(y0,t+R),b-R),x=Math.min(Math.max(x0-f*Math.max(0,y-y0),l+R),r-R);
  return {x,y,bh,f,size:size0*k,k};
 }
 function drawAuthoredSpearTubes(ctx,time){
