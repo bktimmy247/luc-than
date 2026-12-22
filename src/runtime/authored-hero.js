@@ -275,6 +275,20 @@ function authoredJumpOffset(def,m,elapsed,target){
  const th=target?authoredBodyHeight(target):authoredBodyHeight(m.actor||{});
  return lift*Math.max(2,Number(j.heightTargets)||2)*th;
 }
+// Lấy đà (owner 22/12/2026 "Soi tướng nào thiếu đà", "quay lại việc tạo đòn có lực"): the basic clip of these heroes runs on
+// its own schedule. frames = [[source ms, drawing], ...]: the near-still opening goes by quicker, the cocked pose is held,
+// the blow is fast and a thrown shot has left the hand by release. pull = while the pose is held the body slides back from
+// the foe (share of its height). Source ms on the action clock, so release, hits, sound and the total length stay as they are.
+// Kept here like AUTHORED_BASIC_IMPACT_START: hero.json stays exactly as authored.
+var AUTHORED_BASIC_WINDUP={
+ 'qua-nhan-khong-mat':{frames:[[0,0],[144,1],[288,2],[432,3],[576,4],[720,5],[864,6],[1008,7],[1152,8],[1312,9],[1472,10],[1648,11],[1824,12],[2048,13],[2272,14],[2750,15],[2998,16],[3245,17],[3642,0],[3779,1],[3917,2]],pull:{from:2272,to:2724,back:0.035}},
+ 'tam-ti-lao-mau':{frames:[[0,0],[144,1],[288,2],[432,3],[576,4],[720,5],[864,6],[1008,7],[1152,8],[1312,9],[1456,10],[1632,11],[1824,12],[2016,13],[2208,14],[2733,15],[2833,16],[3258,17],[3697,0],[3834,1],[3971,2]],pull:{from:2208,to:2715,back:0.035}},
+ 'thanh-de-xuan-than':{frames:[[0,0],[224,1],[448,2],[672,3],[896,4],[1120,5],[1344,6],[1568,7],[1888,8],[2595,9],[2672,10],[2750,11],[2822,13],[3039,14],[3286,15],[3533,16],[3779,17]],pull:{from:1888,to:2578,back:0.035}},
+ 'mong-diep-lang':{frames:[[0,0],[192,1],[384,2],[576,3],[768,4],[928,5],[1088,6],[1248,7],[1408,8],[1568,9],[1728,10],[1920,11],[2564,12],[2718,13],[3013,14],[3287,15],[3547,16],[3808,17]],pull:{from:1920,to:2546,back:0.035}},
+ 'ho-lo-thon-thien-dong':{frames:[[0,0],[160,1],[320,2],[480,3],[640,4],[800,5],[960,6],[1120,7],[1280,8],[1456,9],[1664,10],[2251,11],[2478,12],[2738,13],[2999,14],[3259,15],[3520,16],[3781,17]],pull:{from:1664,to:2234,back:0.035}},
+ 'nghiep-hoa-tu-la':{frames:[[0,0],[208,1],[416,2],[624,3],[832,4],[1040,5],[1248,6],[1412,7],[1584,8],[2038,9],[2168,10],[2408,11],[2655,12],[2902,13],[3135,14],[3360,15],[3585,16],[3808,17]],pull:{from:1584,to:2024,back:0.035}},
+ 'dinh-ba-hai-tac-cam':{frames:[[0,0],[256,1],[512,2],[768,3],[963,4],[1101,5],[1239,6],[1678,7],[1890,8],[2096,9],[2302,10],[2507,11],[2713,12],[2919,13],[3136,14],[3360,15],[3584,16],[3808,17]],pull:{from:1239,to:1664,back:0.035}}
+};
 function authoredBodyFrame(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  // Opt-in fall reaction (battle.reactions.fallOnHit): only the first half of the fall-die clip is used, spread
@@ -292,6 +306,12 @@ function authoredBodyFrame(def,m,elapsed){
  // castHold.from (optional, owner 22/12/2026 Long Kỳ "chỉ đứng yên chỉ giáo ra trước còn bỏ frame bước đi"): start at that frame, so
  // the drawings before it (the steps in place) are never shown.
  if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,(Number(ch.from)||0)+Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
+ // Own schedule of the basic clip, see AUTHORED_BASIC_WINDUP.
+ const bf=m.kind==='basic'&&typeof AUTHORED_BASIC_WINDUP!=='undefined'?AUTHORED_BASIC_WINDUP[def.slug]?.frames:null;
+ if(Array.isArray(bf)&&bf.length){
+  let f=bf[0][1];for(const [at,n] of bf){if(elapsed<at)break;f=n;}
+  return Math.max(0,Math.min(c.frames-1,Number(f)||0));
+ }
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
@@ -726,7 +746,7 @@ function drawAuthoredHero(ctx,u,time){
  // cinematic.feel victim knock-back (opt-in, set only by an attacker's feel block): offsets the whole draw.
  const kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
  // Đòn đánh thường có lực: the attacker drives into the blow (melee) or kicks back on release (ranged).
- const bp=typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0;
+ const bp=(typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0)+(m&&typeof authoredWindupOffset==='function'?authoredWindupOffset(u,def,m,elapsed):0);
  if(bp){ctx.save();ctx.translate(bp,0);}
  if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);if(kn.sx){ctx.translate(u.x,u.y);ctx.transform(1,0,kn.sk,1,0,0);ctx.scale(kn.sx,kn.sy);ctx.translate(-u.x,-u.y);}}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
@@ -2943,6 +2963,17 @@ function authoredBasicPushOffset(u,time){
  const q=(d-p.ms)/p.back;
  if(q>=1){authoredBasicPush.delete(u.id);return 0;}
  return p.dir*p.amt*(1-authoredFeelSm(q)-Math.sin(Math.PI*q)*.1);
+}
+// Lấy đà (AUTHORED_BASIC_WINDUP pull {from,to,back}, source ms and body heights): while the cocked pose is held the
+// whole body keeps drifting back from the foe, then snaps forward again as the swing starts. A slide only: the drawing
+// is never stretched or tilted. Source ms, so it follows the battle speed with the frames.
+function authoredWindupOffset(u,def,m,elapsed){
+ const p=m&&m.kind==='basic'?AUTHORED_BASIC_WINDUP[def.slug]?.pull:null;
+ if(!p||!(p.to>p.from)||elapsed<=p.from||authoredBasicFeelReduced())return 0;
+ const amt=(Number(p.back)||0)*authoredBodyHeight(u)*(u.team===TEAM_ENEMY?1:-1),q=(elapsed-p.from)/(p.to-p.from);
+ if(q<=1)return amt*(1-Math.pow(1-q,2));
+ const s=(elapsed-p.to)/((p.to-p.from)*.25);
+ return s>=1?0:amt*(1-s);
 }
 // Under the units (from drawAuthoredCinematic): camera lean-in on the caster during the wind-up, floor scorch.
 function drawAuthoredFeelUnder(ctx,info,f,age,time){
