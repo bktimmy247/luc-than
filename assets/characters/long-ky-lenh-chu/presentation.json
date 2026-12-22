@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_long_ky_lenh_chu",
+  "aliases": [
+    "long-ky-lenh-chu",
+    "hero_splus_long_ky_lenh_chu",
+    "long_ky_lenh_chu"
+  ],
+  "referenceBodyHeight": 202,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 202,
+      "footX": 120,
+      "footY": 207
+    },
+    "run": {
+      "bodyHeight": 202,
+      "footX": 120,
+      "footY": 207
+    },
+    "basic": {
+      "bodyHeight": 202,
+      "footX": 136,
+      "footY": 207
+    },
+    "ultimate": {
+      "bodyHeight": 202,
+      "footX": 140,
+      "footY": 207
+    },
+    "hit": {
+      "bodyHeight": 202,
+      "footX": 120,
+      "footY": 207
+    },
+    "fall-die": {
+      "bodyHeight": 202,
+      "footX": 120,
+      "footY": 207
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261221-225914: one shared scale for every state; body 404px / foot line 414.022px measured from idle alpha at full cell, x0.5."
+}

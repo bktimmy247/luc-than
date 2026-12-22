@@ -453,6 +453,14 @@
     "basic": 1.081731,
     "ultimate": 1.115748,
     "hit": 1.043552,
-    "fall-die": 1.0
+    "fall-die": 1
+  },
+  "long-ky-lenh-chu": {
+    "idle": 1.02,
+    "run": 1.05,
+    "basic": 1.07,
+    "ultimate": 1.1,
+    "hit": 1.04,
+    "fall-die": 1
   }
 }

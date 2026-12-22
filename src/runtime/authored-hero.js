@@ -3451,6 +3451,7 @@ function drawAuthoredHeroVfx(ctx,time){
   }
  }
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
+ if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
  if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
@@ -3568,6 +3569,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -3575,7 +3577,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
@@ -3799,6 +3801,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
    const step=info.plan[hit],held=authoredDeathHold(),heldBefore=held?step.targets.filter(id=>held.isHeld(id)):[];
    for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
+   if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,hit+1,false);
    // Death hold (owner 21/12/2026): a foe killed by an earlier strike is still standing here and takes this one too;
    // once no later strike of the plan reaches it, it falls.
    if(held){held.hit(heldBefore,actor.id);held.spent(info.plan.slice(hit+1).flatMap(s=>s.targets));}
@@ -4184,6 +4187,62 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
  // a cast target that is not among the drawn shafts (should not happen) still takes its hit on the last shaft
  for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
  return true;
+}
+// hitTargets 'spread' (Long Kỳ Lệnh Chủ, owner 21/12/2026): hit i lands on ONE foe with the engine's hit index i. The plan
+// follows the engine's own plan (marked foes first, later spears of a fallen foe to the living foe with the lowest HP ratio),
+// so the spear, the burst and the damage all land on the same foe. Kept outside authoredHitPlan, whose code is pinned.
+function authoredSpreadSync(info,e,actor,from,initial){
+ if(!info||!info.plan||!e)return;
+ const ids=(info.targets||[]).slice(),eu=id=>typeof e.unit==='function'?e.unit(id):null;
+ const alive=id=>{const u=eu(id);return u?u.hp>0:(getUnit(id)?.hp>0);},ratio=id=>{const u=eu(id);return u?u.hp/Math.max(1,u.maxHp):1;};
+ const cast=eu(actor.id)?.splus?.memory?.authoredCast,live=cast&&Array.isArray(cast.targetPlan)?cast.targetPlan:null;
+ if(initial&&!live){
+  const has=id=>typeof e.hasStatus==='function'&&!!e.hasStatus(id,'armorDown');
+  const slot=id=>{const u=eu(id);return u?u.slot:0;};
+  const list=ids.filter(alive).sort((a,b)=>slot(a)-slot(b)||String(a).localeCompare(String(b),'en'));
+  const marked=list.filter(has),order=[...marked,...list.filter(id=>!has(id))],n=info.plan.length;
+  const plan=info.plan.map((_,i)=>order.length?order[i%order.length]:null),ms=new Set(marked);
+  if(order.length&&!ms.has(plan[n-1]))for(let j=n-2;j>=0;j--)if(ms.has(plan[j])){const t=plan[j];plan[j]=plan[n-1];plan[n-1]=t;break;}
+  plan.forEach((id,i)=>{info.plan[i]={targets:id?[id]:[],index:i};});return;
+ }
+ for(let j=from;j<info.plan.length;j++){
+  let id=live&&live[j]?live[j]:info.plan[j].targets[0];
+  if(!id||!alive(id)){const l=ids.filter(alive);id=l.length?l.reduce((a,b)=>ratio(b)<ratio(a)?b:a):null;}
+  info.plan[j]={targets:id?[id]:[],index:j};
+ }
+}
+// ---- hero.json battle.actions.ultimate.spearTube (Long Kỳ Lệnh Chủ, owner 21/12/2026) ---------------------------
+// Owner's reference video: "giáo nó xoay trong hình ống thế kìa rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình
+// luôn tạo vụ nổ khi xuyên địch". The `tube` clip (14 banner-spears: wheel -> spinning tube, one spear leaving per hit)
+// hangs above and behind the caster's home slot from release; for every hit i one `spear` clip leaves the tube `lead` ms
+// before the hit, reaches the hit's planned target exactly on the hit (the impact clip bursts there) and keeps its
+// speed straight on until it leaves the world. Heroes without `spearTube` never reach this code.
+function authoredSpearTubeOrigin(u,st){
+ const bh=authoredBodyHeight(u),f=authoredFacing(u),at=st.at||[-.5,1.8],hx=Number.isFinite(u.homeAnchor?.x)?u.homeAnchor.x:u.x,hy=Number.isFinite(u.homeAnchor?.y)?u.homeAnchor.y:u.y;
+ return {x:hx+f*bh*at[0],y:hy-bh*at[1],bh,f};
+}
+function drawAuthoredSpearTubes(ctx,time){
+ if(typeof authoredActions==='undefined'||!authoredActions||typeof state==='undefined')return;
+ for(const info of authoredActions){
+  const spec=info.spec,st=spec&&spec.spearTube;if(!st||!info.start||info.battleId!==state.battleId)continue;
+  const def=info.def,u=info.actor;if(!def||!u)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  const rel=Number(spec.release)||0,end=Number(spec.vfxEnd)||Number(spec.recovery)||0;if(age<rel||age>end)continue;
+  const o=authoredSpearTubeOrigin(u,st),tc=def.clips[st.tube];
+  if(tc&&age-rel<tc.frames*(tc.frameMs||60))drawAuthoredVfxClip(ctx,def,st.tube,age-rel,o.x,o.y,o.bh*(Number(st.tubeScale)||2.5),{mirror:o.f<0});
+  const sc=def.clips[st.spear];if(!sc)continue;
+  const lead=Math.max(60,Number(st.lead)||180),loopMs=sc.frames*(sc.frameMs||60),W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900;
+  for(let i=0;i<spec.hits.length;i++){
+   const hit=spec.hits[i],local=age-(hit-lead);if(local<0)continue;
+   const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
+   const t=tid?getUnit(tid):null;if(!t)continue;
+   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*.45,sy=o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5;
+   const vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
+   if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
+   const mirror=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(mirror?-1:1);
+   drawAuthoredVfxClip(ctx,def,st.spear,local%loopMs,x,y,o.bh*(Number(st.spearScale)||.27),{mirror,rotate:angle});
+  }
+ }
 }
 // ---- hero.json battle.actions.ultimate.volley (Thổ A, owner 15/12/2026) ------------------------------------------
 // Owner: "dùng chiêu đánh thường ATK để làm thành ulti có thể ném nhiều người nhiều lượt hay nhiều lao hơn", with no

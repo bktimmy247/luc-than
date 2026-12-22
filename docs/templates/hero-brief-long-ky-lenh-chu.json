@@ -1,0 +1,80 @@
+{
+  "_help": "Brief nháp cho Long Kỳ Lệnh Chủ — viết từ spec owner (21/12/2026). Các con số có chú thích 'CAN-BALANCE' là ước theo nội tại/hiệu ứng đang có trong game, chờ owner chốt. Sửa xong chạy lại: node scripts/integrate-hero.mjs --slug long-ky-lenh-chu --id hero_splus_long_ky_lenh_chu --brief docs/templates/hero-brief-long-ky-lenh-chu.json --pack <packDir>",
+  "key": "long_ky_lenh_chu",
+  "slug": "long-ky-lenh-chu",
+  "name": "Long Kỳ Lệnh Chủ",
+  "fullName": "Long Kỳ Lệnh Chủ — Thương Lệnh Điểm Tướng",
+  "he": "hoa",
+  "faction": "an_ba_dao",
+  "archetype": "striker",
+  "rarity": "ssr",
+  "color": "#d4a017",
+  "role": "DPS đánh nhiều đợt, xuyên phá",
+  "weapon": "Giáo cờ",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Nữ tướng tuồng cầm giáo cờ, dựng trận Thiên Kỳ Xuyên Vân, mười bốn cây giáo cờ lần lượt xuyên phá đội hình địch.",
+  "voice": {
+    "lobby": "Lệnh cờ đã hạ — kẻ nào dám đứng trước trận?",
+    "ultimate": "Thiên Kỳ Xuyên Vân Trận!"
+  },
+  "stats": {
+    "_note": "CAN-BALANCE: ước theo hero striker/ranger hiện có (hp 1050-1100, atk 165-170, def 55-60, spd 104-108, mp 60).",
+    "hp": 1100,
+    "mp": 60,
+    "atk": 170,
+    "def": 60,
+    "spd": 108
+  },
+  "kit": {
+    "passive": {
+      "name": "Kỳ Lệnh Tụ Thế",
+      "desc": "Mỗi lần đồng đội đánh trúng địch đang có [Tiêu Điểm], tướng được cộng Tốc độ. Cộng dồn có giới hạn.",
+      "_note": "CAN-BALANCE: % Tốc độ và số tầng tối đa chờ owner chốt (nội tại tăng Tốc độ đang có trong game: Lang Chân +15% luôn có). Hiện để placeholder: 5% / tầng, tối đa 4 tầng (+20%). Engine hiện chỉ có when=hit (chính tướng đánh trúng) — 'đồng đội đánh trúng địch có Tiêu Điểm' là cơ chế Ngoài bảng: viết tay trong AUTHORED_HIT.long_ky_lenh_chu + test riêng.",
+      "effects": [
+        {
+          "when": "always",
+          "do": "stat",
+          "stat": "speed",
+          "value": 0.05,
+          "perStack": "kyLenh"
+        }
+      ]
+    },
+    "basic": {
+      "name": "Thương Lệnh Điểm Tướng",
+      "power": 1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Đâm 1 mục tiêu, 100% Công. Gắn [Tiêu Điểm] 2 lượt: mục tiêu giảm nhẹ Phòng thủ.",
+      "_note": "CAN-BALANCE: mức giảm thủ (armorDown) chờ owner chốt theo các hiệu ứng giảm thủ đang có (15% là phổ biến). [Tiêu Điểm] = armorDown 2 lượt, đồng thời là dấu hiệu cho nội tại/ulti.",
+      "effects": [
+        {
+          "do": "status",
+          "who": "target",
+          "status": "armorDown",
+          "value": 0.1,
+          "turns": 2
+        }
+      ]
+    },
+    "ultimate": {
+      "name": "Thiên Kỳ Xuyên Vân Trận",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 14,
+      "desc": "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công chia đều cho 14 cây. Phân giáo đều cho các địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây giáo cuối: chắc chắn Phá Giáp 2 lượt lên mục tiêu có [Tiêu Điểm] (nếu còn sống).",
+      "_note": "power=2 = luật cân bằng: tổng sát thương ulti AOE hiện có (đa số hero aoe_enemy = 2.0). 14 hits chia đều 2/14 mỗi cây. Cơ chế phân giáo/chuyển mục tiêu/Phá Giáp chờ viết tay trong AUTHORED_HIT.long_ky_lenh_chu (hits 14 > giới hạn brief 6, nên scaffold không nhận — xem ghi chú dưới).",
+      "effects": []
+    }
+  },
+  "sfx": {
+    "_help": "Tùy chọn. Để trống để pipeline tự chọn theo hệ → phái → vai, rồi tới thư viện Pixabay.",
+    "sect": "cuiyan"
+  }
+}

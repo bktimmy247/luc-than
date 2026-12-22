@@ -1,0 +1,270 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "long_ky_lenh_chu",
+  "sourceId": "hero_splus_long_ky_lenh_chu",
+  "slug": "long-ky-lenh-chu",
+  "identityVersion": "kiemthe-sixstate-20261221-225914-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "an_ba_dao",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Long Kỳ Lệnh Chủ",
+    "role": "DPS đánh nhiều đợt, xuyên phá",
+    "col": "#d4a017",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 60,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Kỳ Lệnh Tụ Thế",
+      "desc": "Mỗi lần đồng đội đánh trúng địch đang có [Tiêu Điểm], tướng được +5% Tốc độ, cộng dồn tối đa 4 tầng (+20%)."
+    },
+    "basic": {
+      "name": "Thương Lệnh Điểm Tướng",
+      "cost": 0,
+      "desc": "Đâm 1 mục tiêu, 100% Công. Gắn [Tiêu Điểm] 2 lượt: mục tiêu giảm nhẹ Phòng thủ.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1
+      }
+    },
+    "ultimate": {
+      "name": "Thiên Kỳ Xuyên Vân Trận",
+      "cost": 60,
+      "desc": "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công × số địch còn sống, chia đều 14 cây. Phân giáo đều cho địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây cuối: chắc chắn Phá Giáp 2 lượt (armorDown 25%) lên mục tiêu [Tiêu Điểm] nếu còn sống.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/long-ky-lenh-chu/portrait-a7507c40.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/long-ky-lenh-chu/",
+  "vfxMeta": "assets/vfx/long-ky-lenh-chu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2050,
+        "hits": [
+          2450
+        ],
+        "vfxEnd": 3150,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "long-ky-lenh-chu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "long-ky-lenh-chu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-ult-spear",
+          "from": [
+            0.5,
+            0.55
+          ],
+          "scale": 0.22,
+          "arc": 0,
+          "animate": true
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 2.2,
+          "startFrame": 5,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1570,
+        "hits": [
+          3050,
+          3135,
+          3220,
+          3305,
+          3390,
+          3475,
+          3560,
+          3645,
+          3730,
+          3815,
+          3900,
+          3985,
+          4070,
+          4155
+        ],
+        "vfxEnd": 4800,
+        "recovery": 4800,
+        "sfx": [
+          {
+            "cue": "long-ky-lenh-chu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "long-ky-lenh-chu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "long-ky-lenh-chu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "hitTargets": "spread",
+        "cinematic": {
+          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (3050 + 85 ms x 13; +500 ms wind-up, owner 21/12/2026 \"xoay thêm 1 chút tạo cảm giác lấy đà\"), release and sfx unchanged",
+          "dim": {
+            "color": "#06101e",
+            "alpha": 0.4,
+            "from": 970,
+            "full": 1570,
+            "to": 4200,
+            "out": 400
+          },
+          "zoom": {
+            "from": 3020,
+            "full": 3050,
+            "to": 3310,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 3050,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#5fd3ff",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 670,
+              "to": 1570,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 470,
+              "full": 1490,
+              "to": 3050,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.24,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.6,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#ffe08a"
+            }
+          },
+          "wash": {
+            "color": "#2f9dff",
+            "from": 1300,
+            "full": 1800,
+            "to": 4200,
+            "out": 500,
+            "ground": 0.35,
+            "tint": 0.25,
+            "edge": 0.4,
+            "source": "owner 21/12/2026 (Long Kỳ Lệnh Chủ vào hệ Thủy; \"ko được dùng chớp trắng nữa\"): phủ màu hệ thủy, thân địch lóe xanh thay cho trắng"
+          }
+        },
+        "holdLastMs": 770,
+        "impact": {
+          "vfx": "vfx-ult-boom",
+          "anchor": "body",
+          "scale": 3.2,
+          "startFrame": 0,
+          "shake": 5
+        },
+        "spearTube": {
+          "tube": "vfx-ult-tube",
+          "spear": "vfx-ult-spear",
+          "at": [
+            -0.5,
+            1.8
+          ],
+          "tubeScale": 2.5,
+          "spearScale": 0.27,
+          "lead": 180,
+          "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s, lùi lại rồi giật tới khi bắn giáo đầu"
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "long-ky-lenh-chu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    },
+    "victory": {
+      "runVisualScale": 1.08
+    },
+    "drawOnTop": true
+  },
+  "sfx": {
+    "long-ky-lenh-chu-basic": "long-ky-lenh-chu/basic.wav",
+    "long-ky-lenh-chu-ultimate": "long-ky-lenh-chu/ultimate.wav",
+    "long-ky-lenh-chu-hit": "long-ky-lenh-chu/hit.wav",
+    "long-ky-lenh-chu-basic-hit": "long-ky-lenh-chu/basic-hit.wav",
+    "long-ky-lenh-chu-ultimate-vfx": "long-ky-lenh-chu/ultimate-vfx.wav",
+    "long-ky-lenh-chu-ultimate-hit": "long-ky-lenh-chu/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261221-225914-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "Claude-rendered clips approved by the owner 21/12/2026 (basic vfxatk-giao-co; ulti v3 tube/spear/boom); in-battle look pending owner review",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-12-21); owner review pending"
+  }
+}

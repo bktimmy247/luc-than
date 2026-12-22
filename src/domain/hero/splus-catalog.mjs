@@ -23,7 +23,7 @@ const rows = [
     "co_nuong",
     "Cổ Nương",
     "soul",
-    "mystic",
+    "healer",
     [
       4,
       6
