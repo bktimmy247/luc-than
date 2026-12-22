@@ -464,6 +464,21 @@ function prepareTowerClaimMilestone(player, n) {
     return 'Lực chiến chưa đủ. Cần ' + fmt((globalThis.hvShownPower?.(gate.required) ?? gate.required)) + ' · đội ' + fmt((globalThis.hvShownPower?.(gate.effective) ?? gate.effective)) + (gate.days ? ' (gồm bù ' + gate.days + ' ngày)' : '') + '.';
   }
 
+  // Owner 21/12/2026: hết ⚡ thì nút leo mờ mà không nói khi nào có lại.
+  // ⚡ hồi 1 điểm mỗi DATA.daily.regenMs (5 phút), nên báo số phút tới khi đủ 1 lượt leo.
+  function staminaWaitMinutes(stamina, cost) {
+    const need = cost - stamina;
+    if (need <= 0) return 0;
+    const regen = Number(DATA?.daily?.regenMs) || 300000;
+    const first = typeof staminaEtaMs === 'function' ? (staminaEtaMs() ?? regen) : regen;
+    return Math.max(1, Math.ceil((first + (need - 1) * regen) / 60000));
+  }
+
+  function climbLabel(gate, floor, stamina, cost) {
+    if (stamina < cost) return 'Hết ⚡ · đủ ' + cost + '⚡ sau ' + staminaWaitMinutes(stamina, cost) + ' phút';
+    return (gate.pass ? 'Leo tầng' : 'Thử leo') + ' ' + floor + ' · ' + cost + '⚡';
+  }
+
   function renderLacquer() {
     const screen = document.getElementById('towerScreen');
     const body = document.getElementById('towerBody');
@@ -519,7 +534,7 @@ function prepareTowerClaimMilestone(player, n) {
           </div>
           <div class="hv-tower-actions">
             <button type="button" class="hv-tower-team" data-tower-team>Đổi đội</button>
-            <button type="button" class="hv-tower-climb" data-tower-climb ${stamina < cost ? 'disabled' : ''}>${gate.pass ? 'Leo tầng' : 'Thử leo'} ${tower.floor} · ${cost}⚡</button>
+            <button type="button" class="hv-tower-climb" data-tower-climb ${stamina < cost ? 'disabled' : ''}>${climbLabel(gate, tower.floor, stamina, cost)}</button>
           </div>
           <div class="hv-tower-marks">
             <h3>Mốc Tháp Ấn</h3>
@@ -656,6 +671,20 @@ function prepareTowerClaimMilestone(player, n) {
       injectHubLandmark();
     };
   }
+
+  // Đang mở tháp mà thiếu ⚡: cứ 20 giây xem lại, đủ thì vẽ lại cho nút sáng, chưa đủ thì cập nhật số phút.
+  setInterval(() => {
+    if (typeof ST !== 'object' || ST.screen !== 'tower' || document.hidden) return;
+    const btn = document.querySelector('#hvTowerRoot [data-tower-climb][disabled]');
+    if (!btn) return;
+    if (typeof refreshStamina === 'function') refreshStamina();
+    const stamina = Number(P.stamina || 0);
+    const cost = typeof TOWER_CLIMB_STAMINA === 'number' ? TOWER_CLIMB_STAMINA : 5;
+    if (stamina >= cost) { renderTower(); return; }
+    btn.textContent = climbLabel(currentGate(), P.tower?.floor || 1, stamina, cost);
+    const chip = document.querySelector('#hvTowerRoot [data-tower-stam]');
+    if (chip) chip.textContent = '⚡ ' + stamina;
+  }, 20000);
 
   window.HonVietTower = {
     render: renderTower,
