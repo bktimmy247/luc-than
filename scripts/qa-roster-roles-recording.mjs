@@ -23,7 +23,7 @@ const W=Number(process.env.HV_REC_W)||1280,Hh=Number(process.env.HV_REC_H)||720;
 // Owner 21/12/2026: "hồi máu là thanh máu phải tăng trở lại thật". Heroes now carry game-sized HP (2400) so a hit takes a
 // visible bite out of the bar and a heal visibly fills it back; the enemies still have a deep pool so nobody falls.
 const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,slot,hp:extra.hp||2400,atk:extra.atk||220,def:80,speed:extra.speed||120,
-  accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6,rarity:5});
+  accuracy:10000,evasion:0,crit:0,energy:extra.energy??100,level:30,stars:6,rarity:5});
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
 const SFX_LOG=`(()=>{const S=window.HonVietSfx;if(!S||S.__qaLog)return !!S;window.__sfxLog=[];
   S.play=(cue,o={})=>{window.__sfxLog.push({cue,date:Date.now(),now:performance.now(),gain:o.gain??null,accent:o.accent||null,at:o.cuePerformanceMs??null});return Promise.resolve(false);};
@@ -38,7 +38,9 @@ async function openBattle(scene,actor){
     // a full six on our side, so the front row (0-2) and the back row (3-5) overlap and the shield draw order shows
     heroes:[unit('qa-actor',actor,'player',1,{speed:400}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','hong_thuong','player',2),
       unit('qa-ally-3','linh_dong','player',3),unit('qa-ally-4','bach_dien','player',4),unit('qa-ally-5','ky_van','player',5),
-      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:220}))]};
+      // the shield scene starts the enemies at 0 energy, so only their basics hit the shield and no enemy AOE ultimate
+      // lands in the middle of the count
+      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:220,energy:scene==='thiet-thi-khien'?0:100}))]};
   await page.send('Page.navigate',{url:browser.origin+'/__rr_blank'});await sleep(400);
   await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
   await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
