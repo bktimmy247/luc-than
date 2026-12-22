@@ -11830,9 +11830,34 @@ function authoredSpreadSync(info,e,actor,from,initial){
 // hangs above and behind the caster's home slot from release; for every hit i one `spear` clip leaves the tube `lead` ms
 // before the hit, reaches the hit's planned target exactly on the hit (the impact clip bursts there) and keeps its
 // speed straight on until it leaves the world. Heroes without `spearTube` never reach this code.
-function authoredSpearTubeOrigin(u,st){
+// Owner 22/12/2026 ("các vòng thương đang bị to quá nên vượt mép trên bản web e co nhỏ các vòng lại đảm bảo nhìn thấy
+// toàn bộ các vòng"): the tube is fitted into the part of the world the screen shows. `fitExtent` is how far the painted
+// rings reach from the pivot, as a share of the drawn height (the burst wheel fills its cell: 0.49). The rings shrink
+// about their own centre first, down to `fitMin` of their authored size, and only then slide down/sideways, so a hero
+// on any slot, on a wide desktop window or a phone, sees every ring whole. `size` is the drawn height, `k` the shrink.
+function authoredVisibleWorldRect(){
+ const W=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H=(typeof WORLD!=='undefined'&&WORLD.height)||900;
+ if(typeof view==='undefined'||!(view.scale>0)||!(view.width>0)||!(view.height>0))return {l:0,t:0,r:W,b:H,px:1};
+ const s=view.scale;return {l:Math.max(0,-view.offsetX/s),t:Math.max(0,-view.offsetY/s),r:Math.min(W,(view.width-view.offsetX)/s),b:Math.min(H,(view.height-view.offsetY)/s),px:1/s};
+}
+function authoredSpearTubeOrigin(u,st,info){
  const bh=authoredBodyHeight(u),f=authoredFacing(u),at=st.at||[-.5,1.8],hx=Number.isFinite(u.homeAnchor?.x)?u.homeAnchor.x:u.x,hy=Number.isFinite(u.homeAnchor?.y)?u.homeAnchor.y:u.y;
- return {x:hx+f*bh*at[0],y:hy-bh*at[1],bh,f};
+ const size0=bh*(Number(st.tubeScale)||2.5),x0=hx+f*bh*at[0],y0=hy-bh*at[1];
+ if(st.fit===false)return {x:x0,y:y0,bh,f,size:size0,k:1};
+ const E=Number(st.fitExtent)||.49,minK=Math.min(1,Math.max(.2,Number(st.fitMin)||.55)),v=authoredVisibleWorldRect(),m=(Number(st.fitMarginPx)||10)*v.px;
+ let l=v.l+m,t=v.t+m,r=v.r-m,b=v.b-m;
+ // The cast's own camera moves (feel.push on the caster, zoom on the foes) crop the screen further: fit inside the
+ // rect every one of them still shows at full strength, so the rings never pump with the camera.
+ const cin=info&&info.spec&&info.spec.cinematic,cams=[];
+ if(cin&&cin.feel&&cin.feel.push)cams.push([Number(cin.feel.push.amount)||.05,{x:hx,y:hy-bh*.55}]);
+ if(cin&&cin.zoom){const list=(cin.zoom.focus==='enemies'?(info.targets||[]).map(getUnit):[u]).filter(Boolean);
+  if(list.length)cams.push([Number(cin.zoom.amount)||.08,{x:list.reduce((n,q)=>n+q.x,0)/list.length,y:list.reduce((n,q)=>n+q.y,0)/list.length-42}]);}
+ for(const [z0,F] of cams){const z=1+Math.min(.11,Math.max(0,z0));l=Math.max(l,F.x-(F.x-l)/z);r=Math.min(r,F.x+(r-F.x)/z);t=Math.max(t,F.y-(F.y-t)/z);b=Math.min(b,F.y+(b-F.y)/z);}
+ const R0=E*size0;
+ let k=Math.min(1,(x0-l)/R0,(r-x0)/R0,(y0-t)/R0,(b-y0)/R0);
+ k=Math.min(Math.max(k,minK),(r-l)/(2*R0),(b-t)/(2*R0));
+ const R=R0*k,x=Math.min(Math.max(x0,l+R),r-R),y=Math.min(Math.max(y0,t+R),b-R);
+ return {x,y,bh,f,size:size0*k,k};
 }
 function drawAuthoredSpearTubes(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions||typeof state==='undefined')return;
@@ -11841,15 +11866,15 @@ function drawAuthoredSpearTubes(ctx,time){
   const def=info.def,u=info.actor;if(!def||!u)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const rel=Number(spec.release)||0,end=Number(spec.vfxEnd)||Number(spec.recovery)||0;if(age<rel||age>end)continue;
-  const o=authoredSpearTubeOrigin(u,st),tc=def.clips[st.tube];
-  if(tc&&age-rel<tc.frames*(tc.frameMs||60))drawAuthoredVfxClip(ctx,def,st.tube,age-rel,o.x,o.y,o.bh*(Number(st.tubeScale)||2.5),{mirror:o.f<0});
+  const o=info.tubeFit||(info.tubeFit=authoredSpearTubeOrigin(u,st,info)),tc=def.clips[st.tube];
+  if(tc&&age-rel<tc.frames*(tc.frameMs||60))drawAuthoredVfxClip(ctx,def,st.tube,age-rel,o.x,o.y,o.size,{mirror:o.f<0});
   const sc=def.clips[st.spear];if(!sc)continue;
   const lead=Math.max(60,Number(st.lead)||180),loopMs=sc.frames*(sc.frameMs||60),W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900;
   for(let i=0;i<spec.hits.length;i++){
    const hit=spec.hits[i],local=age-(hit-lead);if(local<0)continue;
    const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
    const t=tid?getUnit(tid):null;if(!t)continue;
-   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*.45,sy=o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5;
+   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*o.k*.45,sy=o.y+Math.sin(i*2.1)*o.bh*o.k*.45,ex=t.x,ey=t.y-th*.5;
    const vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
    if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
    const mirror=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(mirror?-1:1);
