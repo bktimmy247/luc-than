@@ -49,8 +49,6 @@ jobs:
           HV_EMIT_FRAMES: '1'
           HV_REC_W: '960'
           HV_REC_H: '540'
-          HV_SHIELD_PROFILE: '1'
-          HV_SHIELD_ONLY: 'huong-hoa,thiet-thi,mobile-thach-thai-mau'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-hero-shields-recording.mjs ${{ matrix.side }}

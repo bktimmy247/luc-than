@@ -18,11 +18,12 @@ function load({reduced=false}={}){
    return typeof k==='string'&&!(k in t)?()=>{}:t[k];},set(t,k,v){t[k]=v;return true;}});
  const units=[];const sb={state:{battleId:1,ultimateFocus:null},units,TEAM_ENEMY:'enemy',REDUCED_MOTION:reduced,
   getUnit:id=>units.find(u=>u.id===id)||null,battleCharacterBody:u=>({height:160,centerX:u.x,footY:u.y}),
-  window:{__HV_NATIVE_ATLAS_CACHE:{ensure:()=>({complete:true,naturalWidth:8})}},Math};
+  window:{__HV_NATIVE_ATLAS_CACHE:{ensure:()=>({complete:true,naturalWidth:8})}},Math,__T:0};
+ sb.performance={now:()=>sb.__T};
  vm.createContext(sb);vm.runInContext(src+';this.S=heroShields;this.B=drawHeroShieldBack;this.F=drawHeroShieldFront;',sb);
  return {sb,ctx,units,get draws(){return draws;},get depth(){return depth;},log};
 }
-const paint=(L,u,t)=>{L.sb.B(L.ctx,u,t);L.sb.F(L.ctx,u,t);};
+const paint=(L,u,t)=>{L.sb.__T=t;L.sb.B(L.ctx,u,t);L.sb.F(L.ctx,u,t);};
 
 test('the clip table in the runtime is the baked shields.json, every atlas it names is committed, and Thổ A and Đình Lôi keep their own shields',()=>{
  const m=src.match(/const HERO_SHIELD_ART=(\{.*\});\n/);assert.ok(m);assert.deepEqual(JSON.parse(m[1]),art);
@@ -106,6 +107,14 @@ test('hidden while its hero is away from its slot, gone with a dead hero, and it
  away=false;paint(L,u,2232);assert.equal(S.states.get('u').shownAt,2232,'raised again when it is back on its slot');
  u.hp=0;paint(L,u,2248);assert.equal(S.states.has('u'),false);
  u.hp=10;paint(L,u,2264);L.sb.state.battleId=2;paint(L,u,2280);assert.equal(S.states.get('u').shownAt,2280);
+});
+
+test('a jump of the battle clock (a new round, a pause) does not make the shields vanish and be raised again',()=>{
+ const L=load();const S=L.sb.S;const u={id:'u',x:500,y:600,hp:100,team:'player',statuses:[{type:'shieldLayer',sourceId:'s',sourceHeroId:'hero_splus_thach_thai_mau',shieldRemaining:500}]};
+ L.units.push(u);for(let t=1000;t<=1800;t+=16)paint(L,u,t);const up=S.states.get('u').shownAt;
+ // the roster hands a battle time that jumped back, while the real clock goes on
+ L.sb.__T=1816;L.sb.B(L.ctx,u,200);L.sb.F(L.ctx,u,200);
+ assert.equal(S.states.get('u').shownAt,up);assert.equal(L.sb.window.__HV_HERO_SHIELDS.at(-1).phase,'idle');
 });
 
 test('reduced motion: still shows the shield, without the swell, the shudder or the flicker',()=>{

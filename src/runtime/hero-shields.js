@@ -186,8 +186,15 @@ const heroShields=(()=>{
   ctx.save();motes(ctx,st,f,D*f.grow*f.breathe,ay,time,true,f.appear);if(!bubble)motes(ctx,st,f,D*f.grow,ay,time,false,f.appear);ctx.restore();
   probe(u,st,phase,time);
  }
+ // The roster loop hands over the battle's visual clock, which can jump (a round changing, a pause): the glass runs on its
+ // own steady clock instead, read once per painted frame, so a jump never makes every shield vanish and be raised again.
+ let lastKey=null,lastNow=0;
+ function clock(time){
+  if(time!==lastKey){lastKey=time;const p=typeof performance!=='undefined'&&performance.now?performance.now():Date.now();lastNow=Math.max(lastNow+.001,p);}
+  return lastNow;
+ }
  function reset(){states.clear();warmed.clear();battle=null;}
- return {drawBack,drawFront,reset,liveShield,states,LOOK_OF_HERO};
+ return {drawBack:(ctx,u,time)=>drawBack(ctx,u,clock(time)),drawFront:(ctx,u,time)=>drawFront(ctx,u,clock(time)),reset,liveShield,states,LOOK_OF_HERO};
 })();
 function drawHeroShieldBack(context,unit,time){try{heroShields.drawBack(context,unit,time);}catch(error){if(typeof window!=='undefined')window.__HV_HERO_SHIELD_ERROR=String(error&&error.message||error);}}
 function drawHeroShieldFront(context,unit,time){try{heroShields.drawFront(context,unit,time);}catch(error){if(typeof window!=='undefined')window.__HV_HERO_SHIELD_ERROR=String(error&&error.message||error);}}
