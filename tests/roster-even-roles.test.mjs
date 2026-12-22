@@ -123,24 +123,22 @@ test('battle: the healing rite (owner reference clips 21/12/2026) is a rune circ
   for(const fn of ['drawBattleHealBack','drawBattleHealFront','drawBattleHealRibbons','drawBattleHealLeaf','drawBattleHealCross'])assert.ok(battle.includes('function '+fn+'('),fn);
   assert.match(battle,/drawBattleHealRibbons\(context,f,-1\)/);
   assert.match(battle,/drawBattleHealRibbons\(context,f,1\)/);
-  const start=battle.indexOf('const BATTLE_HEAL_GREEN='),end=battle.indexOf('const BATTLE_TANK_ARMOR=');
+  const start=battle.indexOf('const BATTLE_HEAL_GREEN='),end=battle.indexOf('/* HERO_SHIELDS_V1 */');
   const block=battle.slice(start,end);
   // never white, no additive light (owner 17/12/2026: "ko được dùng chớp trắng nữa")
   assert.doesNotMatch(block,/#fff\b|#ffffff|255,\s*255,\s*255|"white"|"lighter"|"screen"/i);
 });
 
-test('battle: tank shields are shield objects painted right after their own hero in the back-to-front roster loop',()=>{
-  // owner 21/12/2026: "khiên thì học khiên Đình Lôi ... người sau đè người trước lung tung" -> no dome pass after the roster
-  assert.match(battle,/\.forEach\(\(unit\) => \{ drawBattleHealBack\(ctx, unit, time\); drawUnit\(ctx, unit, time\); drawBattleTankShield\(ctx, unit, time\); drawBattleHealFront\(ctx, unit, time\); \}\);/);
-  assert.doesNotMatch(battle,/drawBattleTankArmor/);
-  const start=battle.indexOf('const BATTLE_HEAL_GREEN='),end=battle.indexOf('window.__HV_TANK_SHIELDS.push');
-  assert.ok(start>0&&end>start);
-  const block=battle.slice(start,end);
-  // never white (owner 17/12/2026: "ko được dùng chớp trắng nữa"), and no additive light that turns pale on the stone floor
-  assert.doesNotMatch(block,/#fff\b|#ffffff|255,\s*255,\s*255|"white"|"lighter"/i);
-  for(const id of ['hero_splus_thiet_thi_ma_quan','hero_splus_da_diep','hero_splus_be_an','ong_hang_pho'])assert.ok(block.includes(id),id);
+test('battle: tank shields are painted with their own hero in the back-to-front roster loop',()=>{
+  // owner 21/12/2026: "khiên thì học khiên Đình Lôi ... người sau đè người trước lung tung" -> no dome pass after the roster.
+  // Owner 22/12/2026 ("học họ để tuỳ biến cho khiên các tướng của mình"): the four tanks' shields are now the glass bubbles and
+  // crescents of src/runtime/hero-shields.js (tests/hero-shields.test.mjs); the back wall right before the hero, the glass right after.
+  assert.match(battle,/\.forEach\(\(unit\) => \{ drawBattleHealBack\(ctx, unit, time\); drawHeroShieldBack\(ctx, unit, time\); drawUnit\(ctx, unit, time\); drawHeroShieldFront\(ctx, unit, time\); drawBattleHealFront\(ctx, unit, time\); \}\);/);
+  assert.doesNotMatch(battle,/drawBattleTankArmor|drawBattleTankShield|BATTLE_TANK_ARMOR/);
+  const src=readFileSync('src/runtime/hero-shields.js','utf8');
+  for(const id of ['thiet_thi_ma_quan','da_diep','be_an','ong_hang_pho'])assert.ok(src.includes(id+':'),id);
   // Bé An shielding herself keeps her authored water shield
-  assert.match(block,/src==="hero_splus_be_an"&&typeof beAnPassiveShield==="function"&&beAnPassiveShield\(u\)\)return;/);
+  assert.match(src,/if\(k==='be_an'&&s\.sourceId!=null&&s\.sourceId===u\.id\)continue;/);
 });
 
 test('Ông Phở (legacy battle) ultimate raises the front-row guard and taunts',()=>{
