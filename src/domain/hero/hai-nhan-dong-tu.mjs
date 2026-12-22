@@ -24,7 +24,7 @@ export const HAI_NHAN_DONG_TU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'hai_nhan_dong_tu.basic', name: "Đòn Hải", description: "Cậu bé mở to con mắt biển, chỉ tay về bên phải; rút 10 nộ của mục tiêu.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'hai_nhan_dong_tu.skill', name: "Đòn Hải", description: "Alias hiển thị của đòn thường, Hải Nhãn Đồng Tử không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'hai_nhan_dong_tu.ultimate', name: "Tuyệt Kỹ Hải", description: "Cậu bé chắp hai tay, con mắt biển phát sáng rực rồi dang tay rộng; rút 20 nộ của toàn bộ địch, cộng 15 nộ của đồng đội.", target: 'Toàn bộ địch',
-      effects: [{"do":"energy","who":"enemies","value":-20},{"do":"energy","who":"allies","value":15}], cost: 60, cooldown: 0 })
+    ultimate: Object.freeze({ id: 'hai_nhan_dong_tu.ultimate', name: "Tuyệt Kỹ Hải", description: "Cậu bé chắp hai tay, con mắt biển phát sáng rực rồi dang tay rộng; rút 10 nộ của toàn bộ địch, cộng 8 nộ của đồng đội.", target: 'Toàn bộ địch',
+      effects: [{"do":"energy","who":"enemies","value":-10},{"do":"energy","who":"allies","value":8}], cost: 60, cooldown: 0 })
   })
 });

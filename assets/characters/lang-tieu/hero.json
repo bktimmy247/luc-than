@@ -23,7 +23,7 @@
   "kit": {
     "passive": {
       "name": "Thiên Lôi Ấn",
-      "desc": "Mỗi đòn gây sát thương gắn 1 tầng Lôi Ấn (2 hiệp, tối đa 4): mỗi tầng giảm 5% tốc và tăng 8% sát thương Lôi phải chịu. Đủ 4 tầng: tiêu hết tầng, gọi Lôi Giáng — 160% Công lên mục tiêu, 80% Công lan sang địch kề, mục tiêu bị Tê Liệt 1 lượt, Lăng Tiêu hồi 20 Nộ."
+      "desc": "Mỗi đòn gây sát thương gắn 1 tầng Lôi Ấn (2 hiệp, tối đa 4): mỗi tầng giảm 5% tốc và tăng 8% sát thương Lôi phải chịu. Đủ 4 tầng: tiêu hết tầng, gọi Lôi Giáng — 110% Công lên mục tiêu, 80% Công lan sang địch kề, mục tiêu bị Tê Liệt 1 lượt, Lăng Tiêu hồi 10 Nộ."
     },
     "basic": {
       "name": "Lôi Phong Kiếm Ảnh",
@@ -38,11 +38,11 @@
     "ultimate": {
       "name": "Vạn Kiếp Tử Lôi Trảm",
       "cost": 60,
-      "desc": "Bão sét toàn sân: 220% Công lên toàn địch, gắn ngay 2 tầng Lôi Ấn (ai đã có 2 tầng thì kích nổ Lôi Giáng ngay). Để lại Vực Sấm Sét 2 hiệp: mỗi khi địch bắt đầu lượt, sét đánh 60% Công và gắn thêm 1 tầng.",
+      "desc": "Bão sét toàn sân: 200% Công lên toàn địch, gắn ngay 2 tầng Lôi Ấn (ai đã có 2 tầng thì kích nổ Lôi Giáng ngay). Để lại Vực Sấm Sét 2 hiệp: mỗi khi địch bắt đầu lượt, sét đánh 30% Công và gắn thêm 1 tầng.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
-        "power": 2.2
+        "power": 2
       }
     }
   },

@@ -52,7 +52,7 @@ test('real legacy resolver gives basic guard to caster plus teammate, ultimate t
   const friend={id:'f',name:'f',team,hp:50,maxHp:100,shield:0,statuses:[]},dead={id:'dead',team,hp:0,maxHp:100,shield:0,statuses:[]},foe={id:'e',name:'e',team:team==='player'?'enemy':'player',hp:100,maxHp:100,shield:0,statuses:[]};const roster=[a,friend,dead,foe];
   const c={state:{resolvedActionIds:new Set()},TEAM_PLAYER:'player',TEAM_ENEMY:'enemy',DINH_LOI_ID:'dinh_loi',Core:{skillLevelMultiplier:()=>1,lowestHealth:xs=>xs.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]},living:t=>roster.filter(u=>u.team===t&&u.hp>0),actionKind:()=> 'guard',isVersionedBasic:()=>false,isVersionedSkillKit:()=>false,isOngPhoCarry:()=>false,isLucAnh:()=>false,isLinhDong:()=>false,isDinhLoi:()=>true,addStatus:(u,s)=>u.statuses.push(s),addFloater(){},addLog(){},gainEnergy(){},applyDamage:(_,u)=>{if(action!=='basic'&&action!=='ultimate')throw Error('unexpected damage');return 0;}};
   vm.createContext(c);vm.runInContext(runtime()+'\n'+battle.slice(shieldStart,shieldEnd)+'\n'+resolver,c);c.__hvResolveAction3qAdapter(a,action,action==='basic'?foe:a);
-  assert.equal(a.shield,action==='basic'?20:28);assert.equal(friend.shield,a.shield);assert.equal(dead.shield,0);
+  assert.equal(a.shield,action==='basic'?20:6);assert.equal(friend.shield,a.shield);assert.equal(dead.shield,0);
   assert.equal(friend.statuses[0].sourceHeroId,'dinh_loi');
  }
 });

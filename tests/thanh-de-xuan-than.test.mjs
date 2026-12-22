@@ -29,12 +29,18 @@ test("Thanh Đế Xuân Thần ultimate: 1 hit(s), every enemy",()=>{
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----
 const make0=units=>{const e=createSplusCombat({units,rng:()=>0});e.start();return e;};
-const U=(o={})=>[H('thanh_de_xuan_than',1,0,o.HERO),H('ally',1,1,o.ALLY),H('a',2,0,o.A),H('b',2,1,o.B)];
+const U=(o={})=>[H('thanh_de_xuan_than',1,0,o.HERO),H('ally',1,1,{hp:5e5,...o.ALLY}),H('a',2,0,o.A),H('b',2,1,o.B)];
 
-test("Thanh Đế Xuân Thần effect: ultimate #1 energy  -> self",()=>{
+test("Thanh Đế Xuân Thần effect: ultimate #1 heal  -> allies",()=>{
   const e=make0(U({}));
   e.act('1:thanh_de_xuan_than','ultimate','2:a');
-  assert.ok(e.events.some(x=>x.type==='energy'&&x.reason==='authored-fx'&&x.targetId==='1:thanh_de_xuan_than'),'energy to 1:thanh_de_xuan_than');
+  assert.ok(e.events.some(x=>x.type==='heal'&&x.sourceId==='1:thanh_de_xuan_than'&&x.targetId==='1:ally'&&x.amount>0),'heal to 1:ally');
+});
+
+test("Thanh Đế Xuân Thần effect: basic #1 heal  -> lowestAlly",()=>{
+  const e=make0(U({}));
+  e.act('1:thanh_de_xuan_than','basic','2:a');
+  assert.ok(e.events.some(x=>x.type==='heal'&&x.sourceId==='1:thanh_de_xuan_than'&&x.targetId==='1:ally'&&x.amount>0),'heal to 1:ally');
 });
 
 test("Thanh Đế Xuân Thần effect: passive #1 roundStart energy",()=>{

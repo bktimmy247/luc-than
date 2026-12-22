@@ -24,7 +24,7 @@ test('later rain uses fixed damage through Tho A shield, reflection and events',
  const target=e.unit('e5');target.hp=3000;e.shield('tho','e5',500,{turns:2});
  const before=e.unit('shadow').hp;const result=e.resolveTichDaoExecution('shadow',c.castId,'e5');
  assert.equal(result.killed,false);assert.equal(target.hp,2166); // 1334 fixed damage, 500 absorbed
- assert.equal(e.unit('shadow').hp,before-400); // 30% of 1334, rounded
+ assert.equal(e.unit('shadow').hp,before-107); // 8% of 1334, rounded
  assert.ok(result.events.some(x=>x.type==='damage'&&x.targetId==='e5'&&x.amount===834&&!x.secondary));
  assert.ok(result.events.some(x=>x.type==='damage'&&x.targetId==='shadow'&&x.reflection));
 });

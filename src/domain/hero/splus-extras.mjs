@@ -89,9 +89,9 @@ const bachDienSkills = Object.freeze({
     'Ly Hồn Đoạt Phách',
     null,
     'Tướng địch có Công kích cao nhất',
-    'Bạch Diện ném chiếc mặt nạ chính diện bay vút ghim vào mặt tướng địch có Công kích cao nhất, tráo đổi một phần hồn phách. Gây 420% Công kích sát thương phép đơn mục tiêu, đánh cắp 25% Công kích của mục tiêu chuyển sang bản thân trong 2 hiệp, đồng thời khóa hành động, cấm hồi máu và cấm nhận buff trong 1 hiệp. Tốn 100 Nộ.',
+    'Bạch Diện ném chiếc mặt nạ chính diện bay vút ghim vào mặt tướng địch có Công kích cao nhất, tráo đổi một phần hồn phách. Gây 420% Công kích sát thương phép đơn mục tiêu, đánh cắp 25% Công kích của mục tiêu chuyển sang bản thân trong 2 hiệp, đồng thời khóa hành động, cấm hồi máu và cấm nhận buff trong 1 hiệp. Tốn 80 Nộ.',
     ['Sát thương phép 420%', 'Cắp Công', 'Khóa hành động'],
-    { multiplier: 4.2, stealAtk: 0.25, turns: 2, lockTurns: 1, cost: 100 }
+    { multiplier: 4.2, stealAtk: 0.25, turns: 2, lockTurns: 1, cost: 80 }
   )
 });
 
@@ -136,7 +136,7 @@ export const SPLUS_EXTRA_HEROES = Object.freeze([
     actions: Object.freeze({
       basic: Object.freeze({ id: 'bach_dien.basic', name: 'Đánh thường', description: 'Nhát quạt đoạn trần duyên. Đòn đánh thường của Bạch Diện.', cost: 0 }),
       skill: skill('skill', 'bach_dien.skill1', 25, 2),
-      ultimate: skill('ultimate', 'bach_dien.ultimate', 100, 0)
+      ultimate: skill('ultimate', 'bach_dien.ultimate', 80, 0)
     }),
     passive: skill('passive', 'bach_dien.passive', 0, 0)
   }),

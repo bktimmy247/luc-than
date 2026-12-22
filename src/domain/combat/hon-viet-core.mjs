@@ -169,10 +169,14 @@ const moduleShim = { exports: {} };
   function canDeployReinforcementWave(state){return Boolean(state?.enabled&&!state.pending&&!state.triggered&&Number(state.reserve)>0);}
   function reinforcementWaveDef(objectiveType="eliminate"){return REINFORCEMENT_WAVES[objectiveType]||null;}
 
+  // Owner 22/12/2026 ("xếp nhầm vai thì phải sửa"): xạ thủ is written "ranger" or "marksman", and sát thủ ("assassin") had no line
+  // of its own in the role rules below, so those heroes counted for no role at all. They read the ranger and duelist lines.
+  const ROLE_FAMILY = Object.freeze({ marksman:"ranger", assassin:"duelist" });
+  function combatRole(unit,fallback=""){const role=String(unit?.roleClass||unit?.archetype||fallback);return ROLE_FAMILY[role]||role;}
   function enemyRoleFor(unit){
-    const a=String(unit?.archetype||"");
+    const a=combatRole({archetype:unit?.archetype});
     if(a==="guardian") return "bulwark";
-    if(a==="healer") return "support";
+    if(a==="healer"||a==="support") return "support";
     if(a==="duelist") return "assassin";
     if(a==="ranger") return "artillery";
     if(a==="mystic") return "controller";
@@ -210,7 +214,7 @@ const moduleShim = { exports: {} };
     if(role==="mystic")return "controller";
     if(role==="healer"||role==="support")return "enabler";
     if(role==="duelist")return "breaker";
-    if(role==="ranger")return "vanguard";
+    if(role==="ranger"||role==="marksman")return "vanguard";
     return "finisher";
   }
   function heroTacticalDamageMultiplier(actor,target,action="basic"){
@@ -632,7 +636,7 @@ const moduleShim = { exports: {} };
     const factionCounts={}, roleCounts={};
     for (const u of roster) {
       const faction=inferFaction(u); factionCounts[faction]=(factionCounts[faction]||0)+1;
-      const role=String(u.roleClass||u.archetype||"striker"); roleCounts[role]=(roleCounts[role]||0)+1;
+      const role=combatRole(u,"striker"); roleCounts[role]=(roleCounts[role]||0)+1;
     }
     const mods={}; const active=[];
     for (const [faction,count] of Object.entries(factionCounts)) {
@@ -657,7 +661,7 @@ const moduleShim = { exports: {} };
     const leader=roster.slice().sort((a,b)=>(a.slot??99)-(b.slot??99))[0]||null;
     let leaderAura="";
     if(leader){
-      const role=String(leader.roleClass||leader.archetype||"striker");
+      const role=combatRole(leader,"striker");
       const auras={guardian:[{def:0.08},"Thành Đồng: +8% Thủ"],striker:[{atk:0.06},"Tiên Phong: +6% Công"],ranger:[{accuracyFlat:8},"Thần Xạ: +8 Chính xác"],healer:[{hp:0.07},"Nhân Tâm: +7% HP"],support:[{energyFlat:8},"Điều Phối: +8 Nộ"],duelist:[{critFlat:8},"Quyết Đấu: +8 Bạo kích"],mystic:[{speed:0.05,atk:0.03},"Huyền Trận: +5% Tốc, +3% Công"]};
       const aura=auras[role]; if(aura){addMods(mods,aura[0]);leaderAura=aura[1];active.push(`Chủ tướng ${leader.name}: ${leaderAura}`);}
     }
@@ -685,8 +689,7 @@ const moduleShim = { exports: {} };
   }
 
   function roleAdvantageMultiplier(attacker,target) {
-    const a=String(attacker?.roleClass||attacker?.archetype||"");
-    const t=String(target?.roleClass||target?.archetype||"");
+    const a=combatRole(attacker), t=combatRole(target);
     if(ROLE_COUNTERS[a]===t) return 1.12;
     if(ROLE_COUNTERS[t]===a) return 0.92;
     return 1;
@@ -702,7 +705,7 @@ const moduleShim = { exports: {} };
   }
 
   function comboMultiplier(attacker,target) {
-    const role=String(attacker?.roleClass||attacker?.archetype||"");
+    const role=combatRole(attacker);
     let mult=1;
     if (target?.statuses?.some(s=>s.type==="bleed") && ["duelist","striker"].includes(role)) mult*=1.12;
     if (target?.statuses?.some(s=>s.type==="armorBreak") && ["ranger","striker"].includes(role)) mult*=1.10;

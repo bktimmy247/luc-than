@@ -98,9 +98,9 @@ for(const [name,make] of Object.entries(engines)){
 }
 
 test('tank and support ultimates deal half of a 200% team ultimate, in engine and game alike',()=>{
-  // Reference: Hậu Thổ Địa Mẫu's 200% team ultimate on the same fixture.
-  const ref=run(engines.engine,'hau_tho_dia_mau','ultimate').dealt;
-  const want={thiet_thi_ma_quan:.5,da_diep:.4125,nguyet_diep:.4625};
+  // Reference: Kinh Hồ Yêu's 200% team ultimate on the same fixture.
+  const ref=run(engines.engine,'kinh_ho_yeu','ultimate').dealt;
+  const want={hau_tho_dia_mau:.5,dao_ngau_tuong_quan:.5,thach_dien_phat_tu:.5,huong_hoa_vo_dau_tang:.5,thach_thai_mau:.5,hai_nhan_dong_tu:.5,thiet_thi_ma_quan:.5,da_diep:.4125,nguyet_diep:.4625};
   for(const [key,share] of Object.entries(want)){
     const a=run(engines.engine,key,'ultimate').dealt,b=run(engines.game,key,'ultimate').dealt;
     assert.ok(Math.abs(a/ref-share)<.06,`${key}: ${(a/ref).toFixed(3)} of a 200% team ult, want ${share}`);
@@ -144,6 +144,6 @@ test('battle: tank shields are shield objects painted right after their own hero
 });
 
 test('Ông Phở (legacy battle) ultimate raises the front-row guard and taunts',()=>{
-  assert.match(battle,/settleLegacyShield\(actor,friend,Math\.max\(1,Math\.round\(actor\.maxHp\*\.18\)\)[^\n]*sourceHeroId:"ong_hang_pho"/);
+  assert.match(battle,/settleLegacyShield\(actor,friend,Math\.max\(1,Math\.round\(actor\.maxHp\*\.08\)\)[^\n]*sourceHeroId:"ong_hang_pho"/);
   assert.match(battle,/addStatus\(actor,\{type:"taunt",turns:2,sourceId:actor\.id,sourceHeroId:"ong_hang_pho"\}\)/);
 });
