@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { NPC_ESCORTS, NPC_RIVAL_BASE, NPC_STAND_INS, NPC_STAND_IN_FIT, npcEscortId, npcRivalFit, rosterEnemy } from '../src/domain/combat/roster-enemies.mjs';
+import { NPC_ESCORTS, NPC_RIVAL_BASE, NPC_STAGE_FIT, NPC_STAND_INS, NPC_STAND_IN_FIT, npcEscortId, npcRivalFit, rosterEnemy } from '../src/domain/combat/roster-enemies.mjs';
 import { HERO_TIERS, heroTierElement } from '../src/domain/hero/hero-tiers.mjs';
 import { buildTowerNpcTeam, TOWER_NPC_ROSTER_12 } from '../src/domain/tower/tower-npc-team.mjs';
 import { rogueEncounterUnits } from '../src/domain/expedition/expedition-run.mjs';
@@ -44,6 +44,18 @@ test('a stand-in keeps the stage stats, scaled by its fit, and the name of its r
   assert.equal(foe.skill, lord.skill);
   assert.equal(foe.rosterEnemy, true);
   assert.equal(rosterEnemy({ sourceHeroId: 'nyx', id: 'x' }, roster).sourceHeroId, 'nyx');
+});
+test('the extra stage fit touches only its own stage, and only the stand-ins in it', () => {
+  // 1-11: Đăng Lung Ngư Nữ, Xích Nhật Đao Đồng, Thạch Diện Phật Tử đứng thay; Đình Lôi vốn là tướng thật nên giữ nguyên chỉ số.
+  const stats = { hp: 1000, atk: 1000, def: 17, spd: 92 }, at = id => rosterEnemy({ id, stats }, roster);
+  assert.deepEqual(Object.keys(NPC_STAGE_FIT), ['lt_seal_0_10']);
+  for (const [slot, old] of ['thuy_nuong_roi_nuoc', 'hong_lien_dao_nuong', 'thach_quyen'].entries()) {
+    const foe = at('lt_seal_0_10_' + slot);
+    assert.equal(foe.sourceHeroId, NPC_STAND_INS[old]);
+    assert.equal(foe.stats.hp, Math.round(1000 * NPC_STAND_IN_FIT[old] * NPC_STAGE_FIT.lt_seal_0_10));
+  }
+  assert.deepEqual(at('lt_seal_0_10_3').stats, stats);
+  assert.equal(at('lt_seal_0_13_0').stats.hp, Math.round(1000 * NPC_STAND_IN_FIT.cung_thu_tre));
 });
 test('no generated enemy id resolves to a prototype', () => {
   for (let i = 0; i < 4000; i++) {

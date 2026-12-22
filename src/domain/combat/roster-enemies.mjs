@@ -14,6 +14,8 @@ export const NPC_STAND_INS = Object.freeze({
 // Bộ chiêu của tướng thật mạnh hơn bộ mẫu cũ của tướng nghỉ, nên cùng chỉ số thì ải khó hẳn lên. Hệ số này nhân vào
 // máu và công của người đứng thay để ải khó như trước (đo bằng giả lập trận thật).
 export const NPC_STAND_IN_FIT = Object.freeze({ lac_yen: 0.55, cung_thu_tre: 0.62, co_dao_ganh_hoi: 0.86, phong_tu: 0.62, thuy_nuong_roi_nuoc: 0.82, hong_lien_dao_nuong: 0.68, thach_quyen: 0.5, to_diep: 0.58 });
+// Màn 1-11 dễ hẳn đi với bộ ba thay ở trên nên nâng thêm; nhân với hệ số riêng của từng người, khóa là mã trận.
+export const NPC_STAGE_FIT = Object.freeze({ lt_seal_0_10: 1.15 });
 export function npcStandIn(id, roster) {
   const standIn = Object.hasOwn(NPC_STAND_INS, id) ? NPC_STAND_INS[id] : null;
   return standIn && roster?.[standIn] ? standIn : null;
@@ -29,7 +31,7 @@ export function rosterEnemy(def, roster, seed = '') {
   for (const char of String(seed || def.id || def.name || 'enemy')) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
   const picked = ids[hash % ids.length];
   const from = standIn ? source : picked, heroId = npcStandIn(from, roster) || picked, hero = roster[heroId];
-  const fit = heroId === from ? 1 : NPC_STAND_IN_FIT[from] || 1;
+  const fit = heroId === from ? 1 : (NPC_STAND_IN_FIT[from] || 1) * (NPC_STAGE_FIT[String(def.id || '').replace(/_\d+$/, '')] || 1);
   const stats = { ...def.stats };
   if (fit !== 1) for (const key of ['hp', 'atk']) if (Number.isFinite(stats[key])) stats[key] = Math.max(1, Math.round(stats[key] * fit));
   // Tên và chiêu riêng của ải (Chúa Tầng, Đầu Lĩnh) vẫn giữ khi đổi người.
