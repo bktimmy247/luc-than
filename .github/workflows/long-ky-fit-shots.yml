@@ -1,5 +1,5 @@
 name: Long Ky fit shots
-# Before/after screenshots of the Long Kỳ Lệnh Chủ ultimate rings at several web and phone viewports (owner 22/12/2026:
+# Before/after x1 videos (owner 22/12/2026: the rings ran too fast) and screenshots of the Long Kỳ Lệnh Chủ ultimate rings at several web and phone viewports (owner 22/12/2026:
 # the rings must stay inside the screen). "truoc" builds main, "sau" builds the PR head; both run the PR's
 # scripts/qa-long-ky-fit-shots.mjs. Frames go to the job log as HV_FIT lines (base64 JPEG).
 on:
@@ -47,11 +47,11 @@ jobs:
         working-directory: target
         continue-on-error: true
         env:
-          HV_EMIT_FRAMES: '1'
-          HV_FIT_ALL: '1'
-          HV_FIT_W: '560'
-          HV_FIT_VIEWS: 'web1920:1920:940:1,web1280:1280:720:1,iphone-ngang:844:390:2,iphone-doc:390:844:2'
-          HV_FIT_SLOTS: '0,1,3'
+          HV_FIT_VIDEO: '1'
+          HV_FIT_W: '960'
+          HV_FIT_Q: '60'
+          HV_FIT_VIEWS: 'web1280:1280:720:1,iphone-ngang:844:390:2'
+          HV_FIT_SLOTS: '0'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           cp ../pr/scripts/qa-long-ky-fit-shots.mjs scripts/qa-long-ky-fit-shots.mjs

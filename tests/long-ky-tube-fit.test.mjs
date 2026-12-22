@@ -23,11 +23,11 @@ test('Long Ky ultimate rings stay inside the visible screen on every slot and vi
       const ctx = vm.createContext({ WORLD, view, Math, Number, authoredBodyHeight: () => bh, authoredFacing: () => 1, getUnit: () => ({ x: 1150, y: 520 }) });
       vm.runInContext(body, ctx);
       const o = ctx.authoredSpearTubeOrigin({ x, y, homeAnchor: { x, y } }, st, { spec, targets: ['foe'] });
-      const R = 0.49 * o.size, sx = v => v * scale, where = `${w}x${h} slot ${x},${y}`;
+      const R = (st.fitExtent || 0.49) * o.size, X = (st.fitExtentX || st.fitExtent || 0.49) * o.size, sx = v => v * scale, where = `${w}x${h} slot ${x},${y}`;
       assert.ok(o.k > 0 && o.k <= 1, where + ' shrink factor');
       assert.ok(sx(o.y - R) + view.offsetY >= 0, where + ' top edge');
-      assert.ok(sx(o.x - R) + view.offsetX >= 0, where + ' left edge');
-      assert.ok(sx(o.x + R) + view.offsetX <= w, where + ' right edge');
+      assert.ok(sx(o.x - X) + view.offsetX >= 0, where + ' left edge');
+      assert.ok(sx(o.x + X) + view.offsetX <= w, where + ' right edge');
       assert.ok(sx(o.y + R) + view.offsetY <= h, where + ' bottom edge');
     }
   }
@@ -41,4 +41,26 @@ test('Long Ky rings keep their authored size where they already fit', () => {
   const o = ctx.authoredSpearTubeOrigin({ x: 535, y: 700, homeAnchor: { x: 535, y: 700 } }, st, { spec, targets: ['foe'] });
   assert.equal(o.k, 1);
   assert.equal(o.size, bh * st.tubeScale);
+});
+
+// Owner 22/12/2026 ("vòng thương sau mày làm thành elip ... tao còn gửi hình game mẫu"): the spears stand on an upright
+// ellipse, level and parallel. Every spear, in every phase before it leaves, stays inside the reach the fit uses.
+test('Long Ky ring is an upright ellipse that stays inside the fitted reach', () => {
+  assert.ok(st.ring, 'spearTube.ring is set');
+  const ringSrc = src.slice(src.indexOf('function authoredRingSpin'), src.indexOf('function drawAuthoredRingSpear'));
+  const ctx = vm.createContext({ Math, Number });
+  vm.runInContext(ringSrc, ctx);
+  const o = { x: 0, y: 0, size: 300, f: 1 }, info = { spec }, n = spec.hits.length;
+  const first = spec.hits[0] - st.lead - spec.release, last = spec.hits[n - 1] - st.lead - spec.release;
+  assert.equal(first, st.ring.pull[1], 'the pull-back ends on the first shot');
+  const len = (st.ring.r * o.size) * st.ring.len;
+  let maxX = 0, maxY = 0;
+  for (let t = 0; t <= last; t += 10) for (let i = 0; i < n; i++) {
+    const p = ctx.authoredSpearRingPose(info, st, o, t, i);
+    maxX = Math.max(maxX, Math.abs(p.x) + len * p.scale / 2);
+    maxY = Math.max(maxY, Math.abs(p.y) + len * p.scale * 40 / 100 / 2 * (st.ring.thick || 1));
+  }
+  assert.ok(maxY <= st.fitExtent * o.size, `vertical reach ${maxY} <= ${st.fitExtent * o.size}`);
+  assert.ok(maxX <= st.fitExtentX * o.size, `horizontal reach ${maxX} <= ${st.fitExtentX * o.size}`);
+  assert.ok(maxY > 1.6 * (maxX - len / 2), 'taller than wide');
 });

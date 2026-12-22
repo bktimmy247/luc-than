@@ -4233,7 +4233,7 @@ function authoredVisibleWorldRect(){
 }
 function authoredSpearTubeOrigin(u,st,info){
  const bh=authoredBodyHeight(u),f=authoredFacing(u),at=st.at||[-.5,1.8],hx=Number.isFinite(u.homeAnchor?.x)?u.homeAnchor.x:u.x,hy=Number.isFinite(u.homeAnchor?.y)?u.homeAnchor.y:u.y;
- const size0=bh*(Number(st.tubeScale)||2.5),x0=hx+f*bh*at[0],y0=hy-bh*at[1];
+ const size0=bh*(Number(st.tubeScale)||2.5);let x0=hx+f*bh*at[0],y0=hy-bh*at[1];
  if(st.fit===false)return {x:x0,y:y0,bh,f,size:size0,k:1};
  const E=Number(st.fitExtent)||.49,minK=Math.min(1,Math.max(.2,Number(st.fitMin)||.55)),v=authoredVisibleWorldRect(),m=(Number(st.fitMarginPx)||10)*v.px;
  let l=v.l+m,t=v.t+m,r=v.r-m,b=v.b-m;
@@ -4244,11 +4244,16 @@ function authoredSpearTubeOrigin(u,st,info){
  if(cin&&cin.zoom){const list=(cin.zoom.focus==='enemies'?(info.targets||[]).map(getUnit):[u]).filter(Boolean);
   if(list.length)cams.push([Number(cin.zoom.amount)||.08,{x:list.reduce((n,q)=>n+q.x,0)/list.length,y:list.reduce((n,q)=>n+q.y,0)/list.length-42}]);}
  for(const [z0,F] of cams){const z=1+Math.min(.11,Math.max(0,z0));l=Math.max(l,F.x-(F.x-l)/z);r=Math.min(r,F.x+(r-F.x)/z);t=Math.max(t,F.y-(F.y-t)/z);b=Math.min(b,F.y+(b-F.y)/z);}
- const R0=E*size0;
- let k=Math.min(1,(x0-l)/R0,(r-x0)/R0,(y0-t)/R0,(b-y0)/R0);
- k=Math.min(Math.max(k,minK),(r-l)/(2*R0),(b-t)/(2*R0));
+ // `fitExtentX` (optional): the horizontal reach when it differs from the vertical one (the upright spear ellipse).
+ const R0=E*size0,X0=(Number(st.fitExtentX)||E)*size0;
+ // `fitSlide` [x, y] (optional, body heights): before shrinking, the ring may first move up to this far to fit whole
+ const sl=Array.isArray(st.fitSlide)?st.fitSlide:[0,Number(st.fitSlide)||0],near=(v,lo,hi)=>lo<=hi?Math.min(Math.max(v,lo),hi):(lo+hi)/2;
+ const step=(v,w,d)=>v+Math.max(-d,Math.min(d,w-v));
+ x0=step(x0,near(x0,l+X0,r-X0),(Number(sl[0])||0)*bh);y0=step(y0,near(y0,t+R0,b-R0),(Number(sl[1])||0)*bh);
+ let k=Math.min(1,(x0-l)/X0,(r-x0)/X0,(y0-t)/R0,(b-y0)/R0);
+ k=Math.min(Math.max(k,minK),(r-l)/(2*X0),(b-t)/(2*R0));
  // a ring that had to slide down slides as far behind the caster too, so it hangs beside the body, not over it
- const R=R0*k,y=Math.min(Math.max(y0,t+R),b-R),x=Math.min(Math.max(x0-f*Math.max(0,y-y0),l+R),r-R);
+ const R=R0*k,RX=X0*k,y=Math.min(Math.max(y0,t+R),b-R),x=Math.min(Math.max(x0-f*Math.max(0,y-y0),l+RX),r-RX);
  return {x,y,bh,f,size:size0*k,k};
 }
 function drawAuthoredSpearTubes(ctx,time){
@@ -4259,6 +4264,7 @@ function drawAuthoredSpearTubes(ctx,time){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const rel=Number(spec.release)||0,end=Number(spec.vfxEnd)||Number(spec.recovery)||0;if(age<rel||age>end)continue;
   const o=info.tubeFit||(info.tubeFit=authoredSpearTubeOrigin(u,st,info)),tc=def.clips[st.tube];
+  if(st.ring){drawAuthoredSpearRing(ctx,info,st,o,age-rel,rel);continue;}
   if(tc&&age-rel<tc.frames*(tc.frameMs||60))drawAuthoredVfxClip(ctx,def,st.tube,age-rel,o.x,o.y,o.size,{mirror:o.f<0});
   const sc=def.clips[st.spear];if(!sc)continue;
   const lead=Math.max(60,Number(st.lead)||180),loopMs=sc.frames*(sc.frameMs||60),W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900;
@@ -4272,6 +4278,82 @@ function drawAuthoredSpearTubes(ctx,time){
    const mirror=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(mirror?-1:1);
    drawAuthoredVfxClip(ctx,def,st.spear,local%loopMs,x,y,o.bh*(Number(st.spearScale)||.27),{mirror,rotate:angle});
   }
+ }
+}
+// ---- spearTube.ring (Long Kỳ Lệnh Chủ, owner 22/12/2026) ----------------------------------------------------------
+// Owner: "vòng thương sau mày làm thành elip ... tao còn gửi hình game mẫu" (and earlier the same day: "vòng giáo chuẩn
+// bị phi xuống sẽ xếp như này"). The 14 painted banner-spears (the `spear` clip's spear-and-banner part, without its
+// flight trail) stand on an upright ellipse beside and behind the caster: a ring seen from the side at an angle, every
+// spear level and parallel, tip toward the enemy, the near arc large and bright, the far arc smaller and dimmer, both
+// arcs closing at the top and bottom, hollow middle. Every phase is that ellipse: the spears burst out of its core onto
+// it (light gathers in the core), it turns slowly, spins up with painted after-images, slows and pulls back while it
+// gathers, kicks toward the enemy on the first shot, then each spear leaves from its own place on the ring `lead` ms
+// before its hit and flies on as the full painted spear (trail included). Hits, damage and sound are untouched.
+// ring: {r: half height as a share of the fitted size, rx: width / height, len: spear length / half height,
+//        far: [scale, alpha] of the far arc, spin: [[ms after release, turns per second], ...], burst: ms,
+//        pull: [from, to] ms of the gather pull-back (to = first shot), kick: share of r}
+function authoredRingSpin(knots,t){
+ // turns done by `t` ms after release: the integral of the piecewise-linear turns-per-second curve
+ let a=0;
+ for(let j=1;j<knots.length;j++){
+  const [t0,w0]=knots[j-1],[t1,w1]=knots[j];if(t<=t0)break;
+  const e=Math.min(t,t1),d=e-t0,w=w0+(w1-w0)*(d/Math.max(1,t1-t0));a+=(w0+w)*.5*d/1000;if(t<=t1)return a;
+ }
+ const last=knots[knots.length-1];return a+(t>last[0]?last[1]*(t-last[0])/1000:0);
+}
+function authoredSpearRingPose(info,st,o,t,i){
+ const g=st.ring,n=info.spec.hits.length,R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),f=o.f;
+ const burst=Number(g.burst)||420,stg=Math.min(1,Math.max(0,(t-i*16)/Math.max(1,burst-n*16)));
+ const open=stg<=0?0:1+2.2*Math.pow(stg-1,3)+1.2*Math.pow(stg-1,2);   // ease-out with a small overshoot
+ const th=2*Math.PI*(authoredRingSpin(g.spin||[[0,.35],[9999,.35]],t)+i/n),d=Math.cos(th);
+ const pull=g.pull||[1000,1300],kick=Number(g.kick)||.12;
+ let dx=0;
+ if(t>pull[0]&&t<pull[1])dx=-f*R*.1*Math.sin(Math.PI*.5*(t-pull[0])/(pull[1]-pull[0]));
+ else if(t>=pull[1])dx=f*R*(kick+.1)*Math.exp(-(t-pull[1])/160)-f*R*.1*Math.exp(-(t-pull[1])/60);
+ const far=g.far||[.78,.5],sc=far[0]+(1-far[0])*(d+1)*.5,al=far[1]+(1-far[1])*(d+1)*.5;
+ return {x:o.x+dx+f*RX*d*open,y:o.y+R*Math.sin(th)*open,d,scale:sc*Math.max(.35,Math.min(1,open)),alpha:al*Math.min(1,stg*2.5)};
+}
+// the spear-and-banner part of the flying-spear cell, `len` long, centred on (x,y): from cell x `headFrom` the thin
+// shaft (rows above `shaftRows`, the cyan flight trail runs below it) and from the pivot on the whole height (banner + tip)
+function drawAuthoredRingSpear(ctx,def,key,x,y,len,mirror,alpha,blend,t,thick){
+ const c=def.clips[key];if(!c||!(len>0)||!(alpha>0))return;
+ const head=Number(c.headFrom)||200,rows=Number(c.shaftRows)||13,s=len/(c.cellW-head),m=mirror?-1:1;
+ const X=cx=>x+m*(cx-c.pivot)*s,Y=cy=>y+(cy-c.foot)*s,box=(a,b,top,bot)=>{const l=Math.min(X(a),X(b));ctx.rect(l,Y(top),Math.abs(X(b)-X(a)),Y(bot)-Y(top));};
+ // `thick` (ring.thick) draws the spear chunkier than its flight sprite, about its own centre line
+ ctx.save();if(thick&&thick!==1){ctx.translate(x,y);ctx.scale(1,thick);ctx.translate(-x,-y);}ctx.beginPath();box(head,c.pivot,0,rows);box(c.pivot,c.cellW,0,c.cellH);ctx.clip();
+ const frame=Math.floor(Math.max(0,t)/(c.frameMs||60))%Math.max(1,c.frames);
+ authoredSprite(ctx,def,key,frame,x,y,s,mirror,{alpha,blend});ctx.restore();
+}
+function drawAuthoredSpearRing(ctx,info,st,o,t,rel){
+ const spec=info.spec,def=info.def,g=st.ring,n=spec.hits.length,lead=Math.max(60,Number(st.lead)||180),sc=def.clips[st.spear];if(!sc)return;
+ const R=(Number(g.r)||.42)*o.size,RX=R*(Number(g.rx)||.34),len=R*(Number(g.len)||.75),mirror=o.f<0,thick=Number(g.thick)||1;
+ const W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900,loopMs=sc.frames*(sc.frameMs||60);
+ const launchAt=i=>spec.hits[i]-lead-rel,pull=g.pull||[1000,1300];
+ // light gathers in the hollow core while the ring opens, and again while it pulls back before the first shot
+ const glow=Math.max(Math.max(0,1-Math.abs(t-260)/320),Math.max(0,1-Math.abs(t-pull[1]+60)/260)*.85);
+ if(glow>0&&launchAt(n-1)>t){ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(o.x,o.y);ctx.scale(Math.max(.2,RX/R),1);
+  const gr=ctx.createRadialGradient(0,0,0,0,0,R*.9);gr.addColorStop(0,`rgba(255,236,170,${.5*glow})`);gr.addColorStop(.35,`rgba(95,211,255,${.3*glow})`);gr.addColorStop(1,'rgba(40,120,255,0)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,R*.9,0,Math.PI*2);ctx.fill();ctx.restore();}
+ const ring=[];for(let i=0;i<n;i++)if(t<launchAt(i))ring.push([i,authoredSpearRingPose(info,st,o,t,i)]);
+ ring.sort((a,b)=>a[1].d-b[1].d);
+ // painted after-images trail the spears while the ring spins fast
+ const knots=g.spin||[[0,.35],[9999,.35]],w=(authoredRingSpin(knots,t+20)-authoredRingSpin(knots,t))*50,ghost=Math.max(0,Math.min(1,(w-.7)/.8));
+ for(const [i,p] of ring){
+  if(ghost>0)for(const [back,a] of [[28,.34],[56,.17]]){const q=authoredSpearRingPose(info,st,o,t-back,i);drawAuthoredRingSpear(ctx,def,st.spear,q.x,q.y,len*q.scale,mirror,a*ghost*q.alpha,'lighter',t,thick);}
+  drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha,null,t+i*37,thick);
+  if(p.d>.2)drawAuthoredRingSpear(ctx,def,st.spear,p.x,p.y,len*p.scale,mirror,p.alpha*.55*(p.d-.2)/.8,'lighter',t+i*37,thick);   // near arc reads bright
+ }
+ // launched spears: from their own place on the ring to the planned target, then straight on out of the world
+ for(let i=0;i<n;i++){
+  const local=t-launchAt(i);if(local<0)continue;
+  const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
+  const tu=tid?getUnit(tid):null;if(!tu)continue;
+  const from=(info.spearFrom||(info.spearFrom={}))[i]||(info.spearFrom[i]=authoredSpearRingPose(info,st,o,launchAt(i),i));
+  const th=authoredBodyHeight(tu),sx=from.x,sy=from.y,ex=tu.x,ey=tu.y-th*.5,vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
+  if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
+  const fm=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(fm?-1:1),grow=Math.min(1,local/120);
+  const h0=len*from.scale*sc.cellH/(sc.cellW-(Number(sc.headFrom)||200)),h1=o.bh*(Number(st.spearScale)||.27);
+  drawAuthoredVfxClip(ctx,def,st.spear,local%loopMs,x,y,h0+(h1-h0)*grow,{mirror:fm,rotate:angle});
  }
 }
 // ---- hero.json battle.actions.ultimate.volley (Thổ A, owner 15/12/2026) ------------------------------------------
