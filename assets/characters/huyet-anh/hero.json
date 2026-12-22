@@ -1,0 +1,344 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "huyet_anh",
+  "sourceId": "hero_splus_huyet_anh",
+  "slug": "huyet-anh",
+  "identityVersion": "kiemthe-sixstate-20261222-111212-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "an_ba_dao",
+    "archetype": "assassin",
+    "rarity": "ssr",
+    "name": "Huyết Ảnh",
+    "role": "Sát thủ song kiếm",
+    "col": "#b3222e",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 58,
+      "spd": 116
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Huyết Ấn Truy Hồn",
+      "desc": "Hạ gục địch đang mang [Huyết Ấn], kể cả khi địch gục vì rút máu: hồi 20 nộ."
+    },
+    "basic": {
+      "name": "Song Ảnh Đoạt Mệnh",
+      "cost": 0,
+      "desc": "Rút song kiếm lướt tới địch hàng sau còn % máu thấp nhất, chém chéo 2 nhát rồi tra kiếm ngay, mỗi nhát 70% Công. Nhát thứ hai đặt [Huyết Ấn] 2 hiệp: mỗi hiệp rút 5% máu tối đa (nhiều nhất bằng 100% Công).",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.4
+      }
+    },
+    "ultimate": {
+      "name": "Huyết Nguyệt Vô Ảnh",
+      "cost": 60,
+      "desc": "Tan vào khói đen đỏ, hiện ra sau lưng mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Chém 4 nhát, nhập song kiếm chém một chữ X lớn rồi về chỗ khoanh tay: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/huyet-anh/portrait-74aaf951.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "clipFrames": {
+    "ultimate": 35
+  },
+  "vfxBase": "assets/vfx/huyet-anh/",
+  "vfxMeta": "assets/vfx/huyet-anh/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1
+    },
+    "drawOnTop": true,
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 420,
+        "hits": [
+          596,
+          846
+        ],
+        "vfxEnd": 1316,
+        "recovery": 1512,
+        "sfx": [
+          {
+            "cue": "huyet-anh-basic",
+            "at": "release",
+            "lead": 420
+          },
+          {
+            "cue": "huyet-anh-basic-cut-1",
+            "at": "hit",
+            "hit": 0
+          },
+          {
+            "cue": "huyet-anh-basic-cut-2",
+            "at": "hit",
+            "hit": 1
+          }
+        ],
+        "lunge": {
+          "dashMs": 240,
+          "clipLeads": true,
+          "returnEarly": true,
+          "returnMs": 180,
+          "returnDelayMs": 80,
+          "distanceBodies": 0.5
+        },
+        "cuts": {
+          "vfx": "vfx-ult-cut",
+          "scale": 0.2,
+          "marks": [
+            {
+              "hit": 0,
+              "rotate": 33
+            }
+          ],
+          "burst": {
+            "vfx": "vfx-basic",
+            "hit": 1,
+            "scale": 1.25
+          }
+        },
+        "cinematic": {
+          "feel": {
+            "source": "thiết kế chủ dự án 22/12/2026; không có lớp chớp trắng nào",
+            "hit": 1,
+            "victim": {
+              "flash": 0.5,
+              "flashMs": 140,
+              "knock": 0.1,
+              "lift": 0.02,
+              "delay": 40,
+              "knockMs": 110,
+              "recoverMs": 380,
+              "color": "#8e1620"
+            }
+          }
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 450,
+        "hits": [
+          810,
+          1080,
+          1300,
+          1580,
+          2950
+        ],
+        "vfxEnd": 3680,
+        "recovery": 3700,
+        "holdLastMs": 550,
+        "sfx": [
+          {
+            "cue": "huyet-anh-ultimate",
+            "at": "release",
+            "lead": 450
+          },
+          {
+            "cue": "huyet-anh-ultimate-vanish",
+            "at": "release"
+          },
+          {
+            "cue": "huyet-anh-ultimate-cut-1",
+            "at": "hit",
+            "hit": 0
+          },
+          {
+            "cue": "huyet-anh-ultimate-cut-2",
+            "at": "hit",
+            "hit": 1
+          },
+          {
+            "cue": "huyet-anh-ultimate-cut-3",
+            "at": "hit",
+            "hit": 2
+          },
+          {
+            "cue": "huyet-anh-ultimate-cut-4",
+            "at": "hit",
+            "hit": 3
+          },
+          {
+            "cue": "huyet-anh-ultimate-cross",
+            "at": "hit",
+            "hit": 4,
+            "lead": 1050
+          },
+          {
+            "cue": "huyet-anh-ultimate-sheath",
+            "at": "hit",
+            "hit": 4,
+            "lead": 340
+          },
+          {
+            "cue": "huyet-anh-ultimate-hit",
+            "at": "hit",
+            "hit": 4
+          }
+        ],
+        "shadowStep": {
+          "outAt": 450,
+          "arriveAt": 560,
+          "returnAt": 2130,
+          "homeAt": 2230,
+          "distanceBodies": 0.55,
+          "smoke": {
+            "vfx": "vfx-ult-smoke",
+            "scale": 1.25,
+            "lead": 110,
+            "cut": 150
+          }
+        },
+        "cuts": {
+          "vfx": "vfx-ult-cut",
+          "scale": 0.24,
+          "marks": [
+            {
+              "hit": 0,
+              "rotate": -24,
+              "dy": -0.1
+            },
+            {
+              "hit": 1,
+              "rotate": 31,
+              "dy": 0.02
+            },
+            {
+              "hit": 2,
+              "rotate": -52,
+              "dx": 0.05
+            },
+            {
+              "hit": 3,
+              "rotate": 8,
+              "dy": 0.13
+            }
+          ],
+          "cross": {
+            "vfx": "vfx-ult-x",
+            "at": 1900,
+            "scale": 1.55
+          },
+          "burst": {
+            "vfx": "vfx-ult-burst",
+            "hit": 4,
+            "scale": 2.1
+          }
+        },
+        "cinematic": {
+          "source": "thiết kế chủ dự án 22/12/2026; không có lớp chớp trắng nào",
+          "dim": {
+            "color": "#0a0305",
+            "alpha": 0.42,
+            "from": 200,
+            "full": 450,
+            "to": 2950,
+            "out": 500
+          },
+          "impact": {
+            "hit": 4,
+            "flash": 0,
+            "shake": 7,
+            "shakeMs": 420
+          },
+          "zoom": {
+            "from": 2910,
+            "full": 2950,
+            "to": 3200,
+            "out": 450,
+            "amount": 0.05,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2950,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "laps": {
+            "hold": 40,
+            "shake": 3,
+            "shakeGrow": 0.2,
+            "flash": 0.4,
+            "flashMs": 120,
+            "knock": 0.05,
+            "lift": 0.012,
+            "grow": 0.15,
+            "knockMs": 90,
+            "recoverMs": 220,
+            "color": "#8e1620"
+          },
+          "feel": {
+            "hit": 4,
+            "victim": {
+              "flash": 0.75,
+              "flashMs": 170,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 60,
+              "knockMs": 140,
+              "recoverMs": 520,
+              "color": "#8e1620"
+            },
+            "shock": {
+              "radius": 1.7,
+              "strength": 0.08,
+              "ms": 520,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1500,
+              "alpha": 0.28,
+              "glow": "#7d1018"
+            }
+          }
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "huyet-anh-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 1260
+    }
+  },
+  "sfx": {
+    "huyet-anh-basic": "huyet-anh/basic.wav",
+    "huyet-anh-basic-cut-1": "huyet-anh/basic-cut-1.wav",
+    "huyet-anh-basic-cut-2": "huyet-anh/basic-cut-2.wav",
+    "huyet-anh-ultimate": "huyet-anh/ultimate.wav",
+    "huyet-anh-ultimate-vanish": "huyet-anh/ultimate-vanish.wav",
+    "huyet-anh-ultimate-cut-1": "huyet-anh/ultimate-cut-1.wav",
+    "huyet-anh-ultimate-cut-2": "huyet-anh/ultimate-cut-2.wav",
+    "huyet-anh-ultimate-cut-3": "huyet-anh/ultimate-cut-3.wav",
+    "huyet-anh-ultimate-cut-4": "huyet-anh/ultimate-cut-4.wav",
+    "huyet-anh-ultimate-cross": "huyet-anh/ultimate-cross.wav",
+    "huyet-anh-ultimate-sheath": "huyet-anh/ultimate-sheath.wav",
+    "huyet-anh-ultimate-hit": "huyet-anh/ultimate-hit.wav",
+    "huyet-anh-hit": "huyet-anh/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "kiemthe-sixstate-20261222-111212-uniform: 8 clip chủ dự án gửi 22/12/2026, tuyệt kỹ 35 khung chọn từ cả 3 clip; chờ duyệt",
+    "vfx": "tách từ 3 clip tuyệt kỹ của chủ dự án; chờ duyệt",
+    "sfx": "cắt từ âm trong các clip, tiếng trầm kết liễu từ thư viện Pixabay của game; chờ nghe duyệt",
+    "timing": "khớp mốc theo khung vẽ; chờ duyệt"
+  }
+}

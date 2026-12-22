@@ -1,0 +1,269 @@
+{
+  "source": {
+    "vfx": "tách từ 3 clip tuyệt kỹ chủ dự án gửi 22/12/2026 (luc-than-vfx/huyet-anh/goc): khoá màu nền xanh, dựng lại theo từng khung",
+    "sfx": "âm trong chính các clip đó, riêng tiếng trầm kết liễu từ thư viện Pixabay của game"
+  },
+  "clips": {
+    "vfx-ult-x": {
+      "file": "vfx-ult-x-7626ce4c.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 460,
+      "cellH": 370,
+      "atlasWidth": 1840,
+      "atlasHeight": 740,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 230.0,
+      "foot": 185.0,
+      "role": "chữ X khổng lồ treo trên mục tiêu; khung 4-7 là lúc giữ",
+      "sha256": "7626ce4c3ffda8e61c818400030a11f72d1f00429ed2d70001d917c69e059b0d",
+      "bytes": 372082,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-1eea0def.webp",
+      "frames": 8,
+      "cols": 8,
+      "rows": 1,
+      "cellW": 300,
+      "cellH": 242,
+      "atlasWidth": 2400,
+      "atlasHeight": 242,
+      "frameMs": 55,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 121,
+      "role": "vệt chém X bạc viền đỏ tại mục tiêu",
+      "sha256": "1eea0def6e377c41bf48de08d3d19e6ea43d6011ab48271d98b1b31750b72d61",
+      "bytes": 191244,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+    },
+    "vfx-ult-cut": {
+      "file": "vfx-ult-cut-a2ac86de.webp",
+      "frames": 6,
+      "cols": 2,
+      "rows": 3,
+      "cellW": 480,
+      "cellH": 84,
+      "atlasWidth": 960,
+      "atlasHeight": 252,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 240,
+      "foot": 42,
+      "role": "một nhát chém treo trên mục tiêu",
+      "sha256": "a2ac86de86a777e6f43268dc1d81f913bf0812614d6b66440437d19d48078aca",
+      "bytes": 102572,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+    },
+    "vfx-ult-burst": {
+      "file": "vfx-ult-burst-2042de1e.webp",
+      "frames": 14,
+      "cols": 7,
+      "rows": 2,
+      "cellW": 360,
+      "cellH": 360,
+      "atlasWidth": 2520,
+      "atlasHeight": 720,
+      "frameMs": 52,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 180,
+      "role": "mọi dấu chém cùng vỡ: mảnh X bay ra, máu và khói đen đỏ",
+      "sha256": "2042de1e8ae1760b86ada0aaad719408924811fb71713a0ecbad66ac5f7eb20d",
+      "bytes": 573046,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+    },
+    "vfx-ult-smoke": {
+      "file": "vfx-ult-smoke-3130439b.webp",
+      "frames": 12,
+      "cols": 6,
+      "rows": 2,
+      "cellW": 272,
+      "cellH": 336,
+      "atlasWidth": 1632,
+      "atlasHeight": 672,
+      "frameMs": 36,
+      "blend": "source-over",
+      "pivot": 136,
+      "foot": 320,
+      "role": "khói đen đỏ khi tan biến và hiện ra",
+      "sha256": "3130439b4a364bd7725ee134db231f110c183ba9a1056ce440fccfc555498110",
+      "bytes": 302772,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+    }
+  },
+  "sfx": {
+    "huyet-anh-basic": {
+      "file": "huyet-anh/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        1.15,
+        0.55
+      ],
+      "sha256": "b1242ce89eaee801e9a5c5917259b7645760fe360fedbe77a5d02b6bc23bba90",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-basic-cut-1": {
+      "file": "huyet-anh/basic-cut-1.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.028,
+        0.36
+      ],
+      "sha256": "804a3d68ccebc5615eabd9aa4e76bdc88d08d8bcafa60143a5fb11cf672f8e53",
+      "durationMs": 360,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-basic-cut-2": {
+      "file": "huyet-anh/basic-cut-2.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.253,
+        0.75
+      ],
+      "sha256": "3162805700971b11ff29793b477e1c9929f77024cf3d061fd71dea8af5ede1f2",
+      "durationMs": 750,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate": {
+      "file": "huyet-anh/ultimate.wav",
+      "source": "ulti1.mp4",
+      "trim": [
+        0.38,
+        0.55
+      ],
+      "sha256": "0981838c33ca24e4e960ded02115ee10c094812ffc7b3f2c55fbf59e7970428b",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-vanish": {
+      "file": "huyet-anh/ultimate-vanish.wav",
+      "source": "ulti1.mp4",
+      "trim": [
+        1.2,
+        0.95
+      ],
+      "sha256": "ded5301b5773c6783e71e3474195d9983ef99243617779f9103dd5f348c73882",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-cut-1": {
+      "file": "huyet-anh/ultimate-cut-1.wav",
+      "source": "ulti1.mp4",
+      "trim": [
+        2.258,
+        0.4
+      ],
+      "sha256": "a889d5e0d706ce8b0b23b34fd57eb0db7d69ae5a1ced58d82526bfc87c63c7df",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-cut-2": {
+      "file": "huyet-anh/ultimate-cut-2.wav",
+      "source": "ulti1.mp4",
+      "trim": [
+        2.588,
+        0.42
+      ],
+      "sha256": "9b5c80924d60dae4e879307f016042cf9b3360aefd69d969630caf1081f34f2b",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-cut-3": {
+      "file": "huyet-anh/ultimate-cut-3.wav",
+      "source": "ulti3.mp4",
+      "trim": [
+        2.073,
+        0.42
+      ],
+      "sha256": "a6943d90e0f8eea2409d851ac1990d7153daed442557c776b1c6261298bd5d04",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-cut-4": {
+      "file": "huyet-anh/ultimate-cut-4.wav",
+      "source": "ulti3.mp4",
+      "trim": [
+        2.568,
+        0.45
+      ],
+      "sha256": "5dfe9094566348231f0c4ec13db57e5a01961a105dc2081ce9184643dfdc40ee",
+      "durationMs": 450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-cross": {
+      "file": "huyet-anh/ultimate-cross.wav",
+      "source": "ulti2.mp4",
+      "trim": [
+        2.023,
+        0.55
+      ],
+      "sha256": "c1da8c0fe3429bf789201a92165c75ee9f3321a22efdaf5a50108277c511f9cf",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-sheath": {
+      "file": "huyet-anh/ultimate-sheath.wav",
+      "source": "ulti2.mp4",
+      "trim": [
+        2.878,
+        0.32
+      ],
+      "sha256": "66ee76def628f40bb2281030972453f60a21806f4346b141fa3880a33a82d596",
+      "durationMs": 320,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-ultimate-hit": {
+      "file": "huyet-anh/ultimate-hit.wav",
+      "source": "assets/audio/sfx/_pixabay/supernatural-explosion-104295.mp3",
+      "trim": [
+        0,
+        1.35
+      ],
+      "sha256": "d25929a27760c26d48c6ffdd2a9cd26e021c1a4a8f207ac9f0d33b5735a7c9a1",
+      "durationMs": 1350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Pixabay Content License, freesound_community, https://pixabay.com/sound-effects/ (xem _pixabay/index.json); cắt và chỉnh mức; chờ chủ dự án nghe duyệt"
+    },
+    "huyet-anh-hit": {
+      "file": "huyet-anh/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        1.338,
+        0.55
+      ],
+      "sha256": "9b99a694d1ae8125899b5eb081382a2a0fa768d464fdf5c76a2461d332e4a8f4",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

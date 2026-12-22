@@ -669,7 +669,7 @@ function drawAuthoredHero(ctx,u,time){
  const def=authoredDef(u);
  let m=authoredMotions.get(u.id),elapsed=m?(m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed):0;
  if(m&&authoredMotionExpired(m,elapsed)){authoredMotions.delete(u.id);m=null;}
- const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
+ const idle=def.clips.idle,scale=authoredScale(u),mirror=(u.team===TEAM_ENEMY)!==!!m?.shadow?.flip;
  if(u.hp<=0&&m?.kind!=='fall-die')return;
  const kind=m?m.kind:'idle';
  const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(time*idle.frames/idle.durationMs)%idle.frames;
@@ -708,6 +708,7 @@ function drawAuthoredHero(ctx,u,time){
  // the body, so the real heroine at the target is never covered by her own afterimage.
  drawAuthoredGhosts(ctx,u,scale,mirror,true);
  if(bl&&bl.vanishedAt&&!bl.arrived)return;
+ if(m?.shadow?.hidden)return; // shadowStep: gone into the smoke
  // Pounce bite window: the body is the giant-tiger VFX now (drawn by drawAuthoredBiteLayer); hide the slot
  // body so the two tigers never overlap. Ghosts still fade above (drawAuthoredClones).
  if(pnHide)return;
@@ -3259,6 +3260,7 @@ function drawAuthoredHeroVfx(ctx,time){
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
   if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
   if(spec.cinematic?.strike)drawAuthoredFlourishStrikes(ctx,info,age,'over');
+  if(info.shadow||spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
   // bóng có vòng âm dương đập vào địch, lặp lại 1 lần nữa để có 2 lần đánh'. The hero no longer dashes: a bright copy of
@@ -3572,6 +3574,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
+  if(spec.shadowStep||spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: smoke, held cuts, giant X, burst
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -3675,7 +3678,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    }
   }
+  if(spec.shadowStep&&info.targets[0]&&getUnit(info.targets[0])){
+   info.shadow=authoredShadowPlan(spec.shadowStep,actor,getUnit(info.targets[0]));info.lungeTargetId=info.shadow.targetId;
+  }
   if(!clipLeads)armMotion();
+  if(info.shadow){const mo=authoredMotions.get(actor.id);if(mo)mo.shadow=info.shadow;info.shadowRun=authoredShadowRun(info,wait);}
   // volley (Thổ A ultimate): the body runs the ATK clip on the volley's own frame schedule and hover window.
   if(spec.volley){const mo=authoredMotions.get(actor.id);if(mo)mo.volley=spec.volley;}
   // Owner 21/12/2026 ("1 và 2 nhé" after the audit of the ultimates that only flash once): ten authored heroes cast
@@ -3847,6 +3854,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(!await wait(Number(spec.vfxEnd)||duration))return;
    (window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'vfx-end',at:performance.now()});
   }
+  if(info.shadow)await info.shadowRun;
   if(!await wait(duration))return;
   if(typeof showActionTotal==='function')showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before));
   // Own action total above; keep the spaced form so action-damage-total-v1 only owns legacy/Co Nuong.
@@ -3872,6 +3880,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(info.scene)try{legacyUltScene.end(actor);}catch(_){}
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
   if(cast?.ok&&!completed)e.finishAuthoredCast?.(actor.id,cast.castId);
+  if(info.shadow&&state.battleId===battleId)authoredShadowHome(info);
   if(!completed&&state.battleId===battleId&&abortHome){actor.x=abortHome.x;actor.y=abortHome.y;}
   if(!completed&&state.battleId===battleId){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}
  }
@@ -4869,3 +4878,73 @@ function drawAuthoredWheelBeats(ctx,info,o,w,age,reduced){
 }
 function drawAuthoredWheelsUnder(ctx,time){drawAuthoredWheelsPart(ctx,time,true);}
 function drawAuthoredWheels(ctx,time){drawAuthoredWheelsPart(ctx,time,false);}
+// ---- shadowStep (opt-in: hero.json battle.actions.<kind>.shadowStep; Huyết Ảnh, owner design 22/12/2026) ------------
+// "hóa thành khói đen đỏ, xuất hiện SAU LƯNG mục tiêu ... quay về vị trí, khoanh tay; chỉ khi thu kiếm xong, toàn bộ vết
+// chém mới đồng loạt phát nổ". The body dissolves into smoke, stands behind the target facing back towards its own
+// side, cuts, returns home in smoke while the clip is still playing (the sheathing and the folded arms are painted at
+// home), and every cut stays on the target until the last hit breaks them all at once.
+//   outAt / arriveAt     body gone from its square / standing behind the target
+//   returnAt / homeAt    body gone from behind the target / back on its own square
+//   distanceBodies       gap behind the target in target body heights
+//   smoke  {vfx,scale,lead,cut}   played at each vanish and each arrival (scale = clip height in body heights)
+// cuts (same opt-in block, usable without shadowStep; his basic lays one cut, then the X):
+//   {vfx,scale,marks:[{hit,rotate,dx,dy}],cross:{vfx,at,scale},burst:{vfx,hit,scale}}
+//   one mark stays on the target per listed hit (degrees; dx, dy in body heights), then the giant X, and on hit
+//   `burst.hit` all of them are replaced by one burst clip
+// Draws only: damage, targets and hit times stay with the engine and `hits`. Times are action ms, like release/hits.
+function authoredCutClips(spec){return [spec.shadowStep?.smoke?.vfx,spec.cuts?.vfx,spec.cuts?.cross?.vfx,spec.cuts?.burst?.vfx].filter(Boolean);}
+/** Spot behind the target, kept inside the visible part of the field (back row on a phone stands near the edge). */
+function authoredShadowAnchor(st,actor,target){
+ const h=authoredBodyHeight(target),forward=target.x>=actor.x?1:-1,edge=h*.4;
+ let x=target.x+forward*h*(Number(st.distanceBodies)||.5);
+ if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){
+  const size=battleViewportSize(),crop=battleWorldCropForViewport(size.width,size.height);
+  x=forward>0?Math.max(target.x,Math.min(x,crop.right-edge)):Math.min(target.x,Math.max(x,crop.left+edge));
+ }
+ return {x,y:target.y};
+}
+function authoredShadowPlan(st,actor,target){
+ return {targetId:target.id,home:{x:actor.x,y:actor.y},anchor:authoredShadowAnchor(st,actor,target),hidden:false,flip:false,away:false,puffs:[]};
+}
+async function authoredShadowRun(info,wait){
+ const st=info.spec.shadowStep,sh=info.shadow,a=info.actor,lead=Number(st.smoke?.lead)||0,cut=Number(st.smoke?.cut)||0,puff=(p,at)=>sh.puffs.push({x:p.x,y:p.y,at});
+ // The smoke swells `lead` ms before the body goes; where the body comes out it is already `cut` ms old and clearing.
+ if(!await wait(st.outAt-lead))return false;
+ puff(sh.home,st.outAt-lead);
+ if(!await wait(st.outAt))return false;
+ sh.hidden=true;
+ if(!await wait(st.arriveAt))return false;
+ puff(sh.anchor,st.arriveAt-cut);a.x=sh.anchor.x;a.y=sh.anchor.y;sh.away=true;sh.flip=true;sh.hidden=false;
+ if(!await wait(st.returnAt-lead))return false;
+ puff(sh.anchor,st.returnAt-lead);
+ if(!await wait(st.returnAt))return false;
+ sh.hidden=true;
+ if(!await wait(st.homeAt))return false;
+ puff(sh.home,st.homeAt-cut);authoredShadowHome(info);return true;
+}
+function authoredShadowHome(info){
+ const sh=info.shadow;if(sh.away){info.actor.x=sh.home.x;info.actor.y=sh.home.y;sh.away=false;}
+ sh.flip=false;sh.hidden=false;
+}
+/** What is on the target at `age` (pure, tests call it): the cuts so far, the giant X, then only the burst. */
+function authoredCutMarks(spec,age){
+ const c=spec.cuts,out=[];if(!c)return out;
+ const boom=Number(spec.hits[c.burst.hit]);
+ if(age>=boom)return [{vfx:c.burst.vfx,age:age-boom,scale:c.burst.scale,rotate:0,dx:0,dy:0,burst:true}];
+ for(const m of c.marks)if(age>=spec.hits[m.hit])out.push({vfx:c.vfx,age:age-spec.hits[m.hit],scale:c.scale,rotate:m.rotate||0,dx:m.dx||0,dy:m.dy||0});
+ if(c.cross&&age>=c.cross.at)out.push({vfx:c.cross.vfx,age:age-c.cross.at,scale:c.cross.scale,rotate:0,dx:0,dy:0});
+ return out;
+}
+function drawAuthoredCuts(ctx,info,age){
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
+ const {def,spec,shadow,actor}=info,smoke=spec.shadowStep?.smoke,f=authoredFacing(actor),lasts=key=>{const c=def.clips[key];return c?c.frames*(c.frameMs||60):0;};
+ const t=spec.cuts&&info.targets[0]?getUnit(info.targets[0]):null;
+ if(t){
+  const h=authoredBodyHeight(t),drift=typeof authoredFeelKnock==='function'?authoredFeelKnock(t,performance.now()):null;
+  for(const m of authoredCutMarks(spec,age)){
+   if(m.burst&&m.age>=lasts(m.vfx))continue;
+   drawAuthoredVfxClip(ctx,def,m.vfx,m.age,t.x+(drift?.dx||0)+m.dx*h*f,t.y-h*.5+m.dy*h,h*(m.scale||1),{mirror:f<0,rotate:m.rotate*Math.PI/180*f});
+  }
+ }
+ if(shadow&&def.clips[smoke?.vfx])for(const p of shadow.puffs){const local=age-p.at;if(local>=0&&local<lasts(smoke.vfx))drawAuthoredVfxClip(ctx,def,smoke.vfx,local,p.x,p.y,authoredBodyHeight(actor)*(smoke.scale||1.4));}
+}
