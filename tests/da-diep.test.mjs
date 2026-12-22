@@ -115,17 +115,17 @@ test('Detonation cap: 12% of max HP never exceeds 1.5x Cong', ()=>{
   assert.ok(!e.events.some(x=>x.type==='daDiepCharm'),'rng .9 >= .4 no charm');
 });
 
-test('Each Ma Nhan stack gives -8% Cong and -8% Thu to the target (per-stack)',()=>{
+test('Each Ma Nhan stack gives -3% Cong and -3% Thu to the target (per-stack)',()=>{
   const e=make([H('da_diep',1,0),H('a',2,0)]);
   e.act('1:da_diep','basic','2:a');
   const m1=e.modifiers('2:a');
-  assert.ok(Math.abs(m1.attack+0.08)<1e-9,`attack ${m1.attack}`);
-  assert.ok(Math.abs(m1.defense+0.08)<1e-9,`defense ${m1.defense}`);
+  assert.ok(Math.abs(m1.attack+0.03)<1e-9,`attack ${m1.attack}`);
+  assert.ok(Math.abs(m1.defense+0.03)<1e-9,`defense ${m1.defense}`);
   e.act('1:da_diep','basic','2:a');
   e.act('1:da_diep','basic','2:a');
   const m3=e.modifiers('2:a');
-  assert.ok(Math.abs(m3.attack+0.24)<1e-9,`3 stacks attack ${m3.attack}`);
-  assert.ok(Math.abs(m3.defense+0.24)<1e-9,`3 stacks defense ${m3.defense}`);
+  assert.ok(Math.abs(m3.attack+0.09)<1e-9,`3 stacks attack ${m3.attack}`);
+  assert.ok(Math.abs(m3.defense+0.09)<1e-9,`3 stacks defense ${m3.defense}`);
 });
 
 test('Passive: killing a marked target grants 12% max HP shield and +6% Cong (cap 5)',()=>{

@@ -15,7 +15,7 @@
     "stats": {
       "hp": 1600,
       "mp": 60,
-      "atk": 110,
+      "atk": 75,
       "def": 110,
       "spd": 92
     }
@@ -38,11 +38,11 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Đào",
       "cost": 60,
-      "desc": "Tướng quân dậm mạnh chân, giơ thương lên trời hô lớn chỉ huy; tạo khiên 10% máu tối đa cho đồng đội trong 2 lượt, giảm công 15% cho mục tiêu trong 2 lượt.",
+      "desc": "Tướng quân dậm mạnh chân, giơ thương lên trời hô lớn chỉ huy; tạo khiên 6% máu tối đa cho đồng đội trong 2 lượt, giảm công 15% cho mục tiêu trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
-        "power": 2
+        "power": 1
       }
     }
   },

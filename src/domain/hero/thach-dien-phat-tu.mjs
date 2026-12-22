@@ -24,7 +24,7 @@ export const THACH_DIEN_PHAT_TU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'thach_dien_phat_tu.basic', name: "Đòn Thạch", description: "Tung đòn đánh đặc trưng; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'thach_dien_phat_tu.skill', name: "Đòn Thạch", description: "Alias hiển thị của đòn thường, Thạch Diện Phật Tử không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'thach_dien_phat_tu.ultimate', name: "Tuyệt Kỹ Thạch", description: "Bộc phát tuyệt kỹ; tạo khiên 15% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',
-      effects: [{"do":"shield","who":"allies","pctMaxHp":0.15,"turns":2}], cost: 60, cooldown: 0 })
+    ultimate: Object.freeze({ id: 'thach_dien_phat_tu.ultimate', name: "Tuyệt Kỹ Thạch", description: "Bộc phát tuyệt kỹ; tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',
+      effects: [{"do":"shield","who":"allies","pctMaxHp":0.08,"turns":2}], cost: 60, cooldown: 0 })
   })
 });

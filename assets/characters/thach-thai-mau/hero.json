@@ -13,10 +13,10 @@
     "role": "Hộ vệ (khiên)",
     "col": "#a07a4a",
     "stats": {
-      "hp": 1600,
+      "hp": 1660,
       "mp": 60,
-      "atk": 110,
-      "def": 110,
+      "atk": 93,
+      "def": 113,
       "spd": 92
     }
   },
@@ -38,11 +38,11 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Thạch",
       "cost": 60,
-      "desc": "Thai mẫu nâng thai đá lên cao, thai đá phát sáng, rồi đặt mạnh xuống đất; tạo khiên 15% máu tối đa cho đồng đội trong 2 lượt.",
+      "desc": "Thai mẫu nâng thai đá lên cao, thai đá phát sáng, rồi đặt mạnh xuống đất; tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
-        "power": 2
+        "power": 1
       }
     }
   },

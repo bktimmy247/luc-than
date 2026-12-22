@@ -38,7 +38,7 @@ test('L152-T1 aliases resolve extra Bạch Diện; S+ kit catalog stays locked a
   assert.equal(hero.weapon, 'Huyễn Hồn Phiến');
   assert.equal(hero.actions.skill.name, 'Huyễn Diện Trảm');
   assert.equal(hero.actions.ultimate.name, 'Ly Hồn Đoạt Phách');
-  assert.equal(hero.actions.ultimate.cost, 100);
+  assert.equal(hero.actions.ultimate.cost, 80);
   assert.equal(hero.voice.lobby, 'Đời người như vở kịch ngắn ngủi... Đến khi hạ màn, ai mới là kẻ đeo mặt nạ?');
   assert.equal(hero.voice.ultimate, 'Mượn xác tráo hồn... Khúc ca tuyệt mệnh!');
   assert.equal(hero.voice.basic, 'Nhát quạt đoạn trần duyên!');
@@ -122,11 +122,11 @@ test('L152-T4 S1 hits lowest HP, execute crit and Mê Loạn under 40%', () => {
   assert.equal(full.unit('2:1').statuses.some(s => s.type === 'magicArmorDown'), false);
 });
 
-test('L152-T5 Ult costs 100, hits highest ATK, steals and locks', () => {
+test('L152-T5 Ult costs 80, hits highest ATK, steals and locks', () => {
   const e = fixture();
-  e.unit('1:0').energy = 99;
+  e.unit('1:0').energy = 79;
   assert.equal(e.canUse('1:0', 'ultimate'), false);
-  e.unit('1:0').energy = 100;
+  e.unit('1:0').energy = 80;
   assert.equal(e.canUse('1:0', 'ultimate'), true);
   assert.deepEqual(e.targets('1:0', 'ultimate').map(u => u.id), ['2:0']);
   e.events.length = 0;

@@ -56,14 +56,14 @@ test('Thổ A basic: three javelins, all on the chosen target',()=>{
   assert.equal(hits(e,'1:tho_a','2:b','basic').length,0);
 });
 
-test('Thổ A basic: each javelin is true damage = 4% of target max HP (armour ignored), 12% total',()=>{
+test('Thổ A basic: each javelin is true damage = 2.5% of target max HP (armour ignored), 7.5% total',()=>{
   const e=make([H('tho_a',1,0),H('a',2,0,{hp:9e5,maxHp:9e5,def:5000})]);
   e.act('1:tho_a','basic','2:a');
   const hs=hits(e,'1:tho_a','2:a','basic');
   assert.equal(hs.length,3);
-  for(const h of hs)assert.equal(Math.round(h.amount),36000,'900000 * 4%');
+  for(const h of hs)assert.equal(Math.round(h.amount),22500,'900000 * 2.5%');
   const total=hs.reduce((s,x)=>s+(Number(x.amount)||0),0);
-  assert.equal(Math.round(total),108000,'900000 * 12%');
+  assert.equal(Math.round(total),67500,'900000 * 7.5%');
 });
 
 test('Thổ A shield renderer: aura only while the ally stands idle on its slot, for every renderer type',()=>{
@@ -119,7 +119,7 @@ test('Thổ A shield follows real layer lifecycle without locking ally actions',
 
 // Owner 15/12/2026: the ultimate is now the ATK javelin throw turned into four volleys on every enemy
 // (2.5%, 1.5% + 1.5%, 2.5%, 4% true damage = 12%), and the same front-row shield lands with the first javelin.
-test('Thổ A ultimate: four javelin volleys deal 12% true damage to every enemy and none to allies',()=>{
+test('Thổ A ultimate: four javelin volleys deal 7.2% true damage to every enemy and none to allies',()=>{
   const e=make([H('tho_a',1,0),H('ally',1,1),H('f1',2,0),H('f2',2,1),H('b1',2,3)]);
   e.act('1:tho_a','ultimate','2:f1');
   const dmg=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:tho_a'&&!x.reflection);
@@ -127,7 +127,7 @@ test('Thổ A ultimate: four javelin volleys deal 12% true damage to every enemy
     const mine=dmg.filter(x=>x.targetId===id);
     assert.equal(mine.length,5,id+': five javelin hits');
     assert.ok(mine.every(x=>x.damageType==='true'&&x.action==='ultimate'),id+': true damage from the ultimate');
-    assert.equal(Math.round(mine.reduce((n,x)=>n+x.amount,0)),Math.round(1e6*0.12),id+': 12% of max HP in total');
+    assert.equal(Math.round(mine.reduce((n,x)=>n+x.amount,0)),Math.round(1e6*0.072),id+': 7.2% of max HP in total');
   }
   assert.ok(!dmg.some(x=>x.targetId.startsWith('1:')),'never an ally');
   const shields=e.events.filter(x=>x.type==='shield'&&x.sourceId==='1:tho_a');
@@ -146,7 +146,7 @@ test('Thổ A ultimate presentation: ATK clip, four volleys, every hit index thr
   assert.ok(u.vfxEnd>=u.hits.at(-1)+600,'the giant spear splash has time to finish');
 });
 
-test('Thổ A ultimate: shield 12% of own max HP on the 3 allied front row, not the enemy',()=>{
+test('Thổ A ultimate: shield 5% of own max HP on the 3 allied front row, not the enemy',()=>{
   const e=make([H('tho_a',1,0),H('ally',1,1),H('back',1,3),H('f1',2,0)]);
   e.act('1:tho_a','ultimate','2:f1');
   const shields=e.events.filter(x=>x.type==='shield'&&x.sourceId==='1:tho_a');
@@ -155,12 +155,12 @@ test('Thổ A ultimate: shield 12% of own max HP on the 3 allied front row, not 
   assert.ok(targets.includes('1:ally'),'front-row ally shielded');
   assert.ok(!targets.includes('1:back'),'back row not shielded');
   assert.ok(!targets.includes('2:f1'),'enemy never shielded/targeted');
-  assert.equal(Math.round(shields[0].amount),120000,'12% of 1e6 max HP');
+  assert.equal(Math.round(shields[0].amount),50000,'5% of 1e6 max HP');
 });
 
-// Owner confirmed: reflect 30% of mitigated damage absorbed by shields plus actual HP loss,
+// Balance 22/12/2026: reflect 8% (was 30%) of mitigated damage absorbed by shields plus actual HP loss,
 // including the hit that breaks the layer. Reflections are secondary and cannot recurse.
-test('Thổ A shield reflect: 30% of the HP damage actually taken bounces to the attacker',()=>{
+test('Thổ A shield reflect: 8% of the HP damage actually taken bounces to the attacker',()=>{
   const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5})]);
   e.act('1:tho_a','ultimate','2:enemy');
   // bypassShield so the reflect basis under test is isolated from shield-absorption math
@@ -169,7 +169,7 @@ test('Thổ A shield reflect: 30% of the HP damage actually taken bounces to the
   assert.equal(dealt,1000,'bypassShield: the full amount lands on HP');
   const reflected=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.targetId==='2:enemy'&&x.reflection);
   assert.equal(reflected.length,1);
-  assert.equal(Math.round(reflected[0].amount),300,'30% of the 1000 HP actually taken');
+  assert.equal(Math.round(reflected[0].amount),80,'8% of the 1000 HP actually taken');
 });
 
 test('Thổ A shield reflect: targets the attacker only, never a third party',()=>{
@@ -210,14 +210,14 @@ test('Thổ A shield reflect: stops the instant the shield layer expires',()=>{
   assert.equal(e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection).length,1,'still only the one reflect from before the shield dropped');
 });
 
-test('Thổ A shield reflect: fully absorbed damage reflects 30 percent',()=>{
+test('Thổ A shield reflect: fully absorbed damage reflects 8 percent',()=>{
   const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5})]);
-  e.act('1:tho_a','ultimate','2:enemy'); // shield = 12% of 1e6 = 120000, far more than the 1000 raw hit below
+  e.act('1:tho_a','ultimate','2:enemy'); // shield = 5% of 1e6 = 50000, far more than the 1000 raw hit below
   const dealt=e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true});
   assert.equal(dealt,0,'the whole hit is absorbed by the shield, nothing reaches HP');
   const reflected=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection);
   assert.equal(reflected.length,1);
-  assert.equal(reflected[0].amount,300);
+  assert.equal(reflected[0].amount,80);
 });
 
 test('Thổ A shield reflect: applies per hit on a multi-hit action',()=>{
@@ -228,7 +228,7 @@ test('Thổ A shield reflect: applies per hit on a multi-hit action',()=>{
   for(let i=0;i<3;i++)e.damage('2:enemy','1:ally',{raw:200,type:'physical',forceHit:true,bypassShield:true});
   const reflected=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.targetId==='2:enemy'&&x.reflection);
   assert.equal(reflected.length,3,'each of the 3 hits reflects independently');
-  for(const r of reflected)assert.equal(Math.round(r.amount),60,'30% of 200 per hit');
+  for(const r of reflected)assert.equal(Math.round(r.amount),16,'8% of 200 per hit');
 });
 
 test('Thổ A shield reflect: the reflected hit cannot itself trigger a second reflection (no recursion)',()=>{

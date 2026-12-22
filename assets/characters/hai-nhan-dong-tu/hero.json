@@ -13,10 +13,10 @@
     "role": "Hỗ trợ (hút nộ)",
     "col": "#3f8fc8",
     "stats": {
-      "hp": 1200,
+      "hp": 1060,
       "mp": 70,
-      "atk": 125,
-      "def": 75,
+      "atk": 92,
+      "def": 66,
       "spd": 103
     }
   },
@@ -38,11 +38,11 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Hải",
       "cost": 60,
-      "desc": "Cậu bé chắp hai tay, con mắt biển phát sáng rực rồi dang tay rộng; rút 20 nộ của toàn bộ địch, cộng 15 nộ của đồng đội.",
+      "desc": "Cậu bé chắp hai tay, con mắt biển phát sáng rực rồi dang tay rộng; rút 10 nộ của toàn bộ địch, cộng 8 nộ của đồng đội.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
-        "power": 2
+        "power": 1
       }
     }
   },

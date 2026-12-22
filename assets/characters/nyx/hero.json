@@ -13,10 +13,10 @@
     "role": "Sát Thủ Bộc Phát",
     "col": "#b44fd6",
     "stats": {
-      "hp": 1000,
+      "hp": 1100,
       "mp": 60,
-      "atk": 165,
-      "def": 50,
+      "atk": 178,
+      "def": 55,
       "spd": 118
     }
   },

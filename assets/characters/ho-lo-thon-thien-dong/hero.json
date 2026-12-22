@@ -13,10 +13,10 @@
     "role": "Pháp sư (hút sát thương)",
     "col": "#a07a4a",
     "stats": {
-      "hp": 1100,
+      "hp": 1300,
       "mp": 70,
-      "atk": 155,
-      "def": 60,
+      "atk": 184,
+      "def": 73,
       "spd": 101
     }
   },

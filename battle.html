@@ -2032,10 +2032,14 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   function canDeployReinforcementWave(state){return Boolean(state?.enabled&&!state.pending&&!state.triggered&&Number(state.reserve)>0);}
   function reinforcementWaveDef(objectiveType="eliminate"){return REINFORCEMENT_WAVES[objectiveType]||null;}
 
+  // Owner 22/12/2026 ("xếp nhầm vai thì phải sửa"): xạ thủ is written "ranger" or "marksman", and sát thủ ("assassin") had no line
+  // of its own in the role rules below, so those heroes counted for no role at all. They read the ranger and duelist lines.
+  const ROLE_FAMILY = Object.freeze({ marksman:"ranger", assassin:"duelist" });
+  function combatRole(unit,fallback=""){const role=String(unit?.roleClass||unit?.archetype||fallback);return ROLE_FAMILY[role]||role;}
   function enemyRoleFor(unit){
-    const a=String(unit?.archetype||"");
+    const a=combatRole({archetype:unit?.archetype});
     if(a==="guardian") return "bulwark";
-    if(a==="healer") return "support";
+    if(a==="healer"||a==="support") return "support";
     if(a==="duelist") return "assassin";
     if(a==="ranger") return "artillery";
     if(a==="mystic") return "controller";
@@ -2073,7 +2077,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if(role==="mystic")return "controller";
     if(role==="healer"||role==="support")return "enabler";
     if(role==="duelist")return "breaker";
-    if(role==="ranger")return "vanguard";
+    if(role==="ranger"||role==="marksman")return "vanguard";
     return "finisher";
   }
   function heroTacticalDamageMultiplier(actor,target,action="basic"){
@@ -2495,7 +2499,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const factionCounts={}, roleCounts={};
     for (const u of roster) {
       const faction=inferFaction(u); factionCounts[faction]=(factionCounts[faction]||0)+1;
-      const role=String(u.roleClass||u.archetype||"striker"); roleCounts[role]=(roleCounts[role]||0)+1;
+      const role=combatRole(u,"striker"); roleCounts[role]=(roleCounts[role]||0)+1;
     }
     const mods={}; const active=[];
     for (const [faction,count] of Object.entries(factionCounts)) {
@@ -2520,7 +2524,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const leader=roster.slice().sort((a,b)=>(a.slot??99)-(b.slot??99))[0]||null;
     let leaderAura="";
     if(leader){
-      const role=String(leader.roleClass||leader.archetype||"striker");
+      const role=combatRole(leader,"striker");
       const auras={guardian:[{def:0.08},"Thành Đồng: +8% Thủ"],striker:[{atk:0.06},"Tiên Phong: +6% Công"],ranger:[{accuracyFlat:8},"Thần Xạ: +8 Chính xác"],healer:[{hp:0.07},"Nhân Tâm: +7% HP"],support:[{energyFlat:8},"Điều Phối: +8 Nộ"],duelist:[{critFlat:8},"Quyết Đấu: +8 Bạo kích"],mystic:[{speed:0.05,atk:0.03},"Huyền Trận: +5% Tốc, +3% Công"]};
       const aura=auras[role]; if(aura){addMods(mods,aura[0]);leaderAura=aura[1];active.push(`Chủ tướng ${leader.name}: ${leaderAura}`);}
     }
@@ -2548,8 +2552,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }
 
   function roleAdvantageMultiplier(attacker,target) {
-    const a=String(attacker?.roleClass||attacker?.archetype||"");
-    const t=String(target?.roleClass||target?.archetype||"");
+    const a=combatRole(attacker), t=combatRole(target);
     if(ROLE_COUNTERS[a]===t) return 1.12;
     if(ROLE_COUNTERS[t]===a) return 0.92;
     return 1;
@@ -2565,7 +2568,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }
 
   function comboMultiplier(attacker,target) {
-    const role=String(attacker?.roleClass||attacker?.archetype||"");
+    const role=combatRole(attacker);
     let mult=1;
     if (target?.statuses?.some(s=>s.type==="bleed") && ["duelist","striker"].includes(role)) mult*=1.12;
     if (target?.statuses?.some(s=>s.type==="armorBreak") && ["ranger","striker"].includes(role)) mult*=1.10;
@@ -4293,7 +4296,9 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
   });
 
   const ARCHETYPE_STATS = Object.freeze({
-    guardian:{accuracy:100,evasion:3,crit:5,critRes:14},ranger:{accuracy:112,evasion:12,crit:18,critRes:6},healer:{accuracy:104,evasion:8,crit:7,critRes:10},striker:{accuracy:104,evasion:6,crit:14,critRes:8},duelist:{accuracy:108,evasion:10,crit:20,critRes:7},mystic:{accuracy:110,evasion:7,crit:16,critRes:9}
+    guardian:{accuracy:100,evasion:3,crit:5,critRes:14},ranger:{accuracy:112,evasion:12,crit:18,critRes:6},healer:{accuracy:104,evasion:8,crit:7,critRes:10},striker:{accuracy:104,evasion:6,crit:14,critRes:8},duelist:{accuracy:108,evasion:10,crit:20,critRes:7},mystic:{accuracy:110,evasion:7,crit:16,critRes:9},
+    // Same role under another name (owner 22/12/2026, wrong roles): these three had no line and fell back to striker.
+    marksman:{accuracy:112,evasion:12,crit:18,critRes:6},assassin:{accuracy:108,evasion:10,crit:20,critRes:7},support:{accuracy:104,evasion:8,crit:7,critRes:10}
   });
 
   function combatKit(sourceId){ return KIT_LIBRARY[String(sourceId||"")] || null; }
@@ -11830,9 +11835,39 @@ function authoredSpreadSync(info,e,actor,from,initial){
 // hangs above and behind the caster's home slot from release; for every hit i one `spear` clip leaves the tube `lead` ms
 // before the hit, reaches the hit's planned target exactly on the hit (the impact clip bursts there) and keeps its
 // speed straight on until it leaves the world. Heroes without `spearTube` never reach this code.
-function authoredSpearTubeOrigin(u,st){
+// Owner 22/12/2026 ("các vòng thương đang bị to quá nên vượt mép trên bản web e co nhỏ các vòng lại đảm bảo nhìn thấy
+// toàn bộ các vòng"): the tube is fitted into the part of the world the screen shows. `fitExtent` is how far the painted
+// rings reach from the pivot, as a share of the drawn height (the burst wheel fills its cell: 0.49). The rings shrink
+// about their own centre first, down to `fitMin` of their authored size, and only then slide down (and as far back), so a hero
+// on any slot, on a wide desktop window or a phone, sees every ring whole, below the score ribbon. `size` is the drawn height, `k` the shrink.
+function authoredVisibleWorldRect(){
+ const W=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H=(typeof WORLD!=='undefined'&&WORLD.height)||900;
+ if(typeof view==='undefined'||!(view.scale>0)||!(view.width>0)||!(view.height>0))return {l:0,t:0,r:W,b:H,px:1};
+ const s=view.scale;let top=0;
+ // the score ribbon (team counts + round) floats over the top of the arena: the rings must clear it too
+ try{const vp=document.getElementById('gameViewport'),rb=document.querySelector('.battle-ribbon');
+  if(vp&&rb&&rb.offsetParent!==null){const a=vp.getBoundingClientRect(),c=rb.getBoundingClientRect();if(c.height>0&&c.bottom>a.top&&c.top<a.top+a.height*.4)top=Math.min(view.height*.3,c.bottom-a.top);}}catch(_){}
+ return {l:Math.max(0,-view.offsetX/s),t:Math.max(0,(top-view.offsetY)/s),r:Math.min(W,(view.width-view.offsetX)/s),b:Math.min(H,(view.height-view.offsetY)/s),px:1/s};
+}
+function authoredSpearTubeOrigin(u,st,info){
  const bh=authoredBodyHeight(u),f=authoredFacing(u),at=st.at||[-.5,1.8],hx=Number.isFinite(u.homeAnchor?.x)?u.homeAnchor.x:u.x,hy=Number.isFinite(u.homeAnchor?.y)?u.homeAnchor.y:u.y;
- return {x:hx+f*bh*at[0],y:hy-bh*at[1],bh,f};
+ const size0=bh*(Number(st.tubeScale)||2.5),x0=hx+f*bh*at[0],y0=hy-bh*at[1];
+ if(st.fit===false)return {x:x0,y:y0,bh,f,size:size0,k:1};
+ const E=Number(st.fitExtent)||.49,minK=Math.min(1,Math.max(.2,Number(st.fitMin)||.55)),v=authoredVisibleWorldRect(),m=(Number(st.fitMarginPx)||10)*v.px;
+ let l=v.l+m,t=v.t+m,r=v.r-m,b=v.b-m;
+ // The cast's own camera moves (feel.push on the caster, zoom on the foes) crop the screen further: fit inside the
+ // rect every one of them still shows at full strength, so the rings never pump with the camera.
+ const cin=info&&info.spec&&info.spec.cinematic,cams=[];
+ if(cin&&cin.feel&&cin.feel.push)cams.push([Number(cin.feel.push.amount)||.05,{x:hx,y:hy-bh*.55}]);
+ if(cin&&cin.zoom){const list=(cin.zoom.focus==='enemies'?(info.targets||[]).map(getUnit):[u]).filter(Boolean);
+  if(list.length)cams.push([Number(cin.zoom.amount)||.08,{x:list.reduce((n,q)=>n+q.x,0)/list.length,y:list.reduce((n,q)=>n+q.y,0)/list.length-42}]);}
+ for(const [z0,F] of cams){const z=1+Math.min(.11,Math.max(0,z0));l=Math.max(l,F.x-(F.x-l)/z);r=Math.min(r,F.x+(r-F.x)/z);t=Math.max(t,F.y-(F.y-t)/z);b=Math.min(b,F.y+(b-F.y)/z);}
+ const R0=E*size0;
+ let k=Math.min(1,(x0-l)/R0,(r-x0)/R0,(y0-t)/R0,(b-y0)/R0);
+ k=Math.min(Math.max(k,minK),(r-l)/(2*R0),(b-t)/(2*R0));
+ // a ring that had to slide down slides as far behind the caster too, so it hangs beside the body, not over it
+ const R=R0*k,y=Math.min(Math.max(y0,t+R),b-R),x=Math.min(Math.max(x0-f*Math.max(0,y-y0),l+R),r-R);
+ return {x,y,bh,f,size:size0*k,k};
 }
 function drawAuthoredSpearTubes(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions||typeof state==='undefined')return;
@@ -11841,15 +11876,15 @@ function drawAuthoredSpearTubes(ctx,time){
   const def=info.def,u=info.actor;if(!def||!u)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const rel=Number(spec.release)||0,end=Number(spec.vfxEnd)||Number(spec.recovery)||0;if(age<rel||age>end)continue;
-  const o=authoredSpearTubeOrigin(u,st),tc=def.clips[st.tube];
-  if(tc&&age-rel<tc.frames*(tc.frameMs||60))drawAuthoredVfxClip(ctx,def,st.tube,age-rel,o.x,o.y,o.bh*(Number(st.tubeScale)||2.5),{mirror:o.f<0});
+  const o=info.tubeFit||(info.tubeFit=authoredSpearTubeOrigin(u,st,info)),tc=def.clips[st.tube];
+  if(tc&&age-rel<tc.frames*(tc.frameMs||60))drawAuthoredVfxClip(ctx,def,st.tube,age-rel,o.x,o.y,o.size,{mirror:o.f<0});
   const sc=def.clips[st.spear];if(!sc)continue;
   const lead=Math.max(60,Number(st.lead)||180),loopMs=sc.frames*(sc.frameMs||60),W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900;
   for(let i=0;i<spec.hits.length;i++){
    const hit=spec.hits[i],local=age-(hit-lead);if(local<0)continue;
    const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
    const t=tid?getUnit(tid):null;if(!t)continue;
-   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*.45,sy=o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5;
+   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*o.k*.45,sy=o.y+Math.sin(i*2.1)*o.bh*o.k*.45,ex=t.x,ey=t.y-th*.5;
    const vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
    if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
    const mirror=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(mirror?-1:1);
@@ -15117,7 +15152,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       gainEnergy(actor,15);
       const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;
       const recipients=[actor,protectedAlly].filter((unit,index,list)=>unit&&list.indexOf(unit)===index);
-      recipients.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.20)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`HỒI VĂN +${shield}`,"#e7bd68",true);});
+      recipients.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.20)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:1,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`HỒI VĂN +${shield}`,"#e7bd68",true);});
       actor.counterReady=true;actor._dinhLoiCounterSource=protectedAlly.id;
       addLog(`◉ ${actor.name} dựng Hồi Văn Hộ Trận cho ${protectedAlly.name} và bản thân; mở thế Phản Vệ.`);return;
     }
@@ -15165,10 +15200,10 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       let total=0;foes.forEach(foe=>{if(foe.hp<=0)return;total+=applyDamage(actor,foe,multiplier*.72,{color:"#75684f",forceHit:true});if(foe.hp>0){addStatus(foe,{type:"speedDown",turns:2,power:.20,sourceId:actor.id,sourceHeroId:LUC_ANH_ID});addFloater(foe,"HÌNH NHÂN · TỐC ▼","#b8a56d",true);}});addLog(`◈ ${actor.name} Kéo Đèn Lục Ảnh: sáu hình nhân nhập vị, gây ${total} sát thương và giảm Tốc 2 lượt.`);return;
     }
     if(isLucAnh(actor)&&action==="ultimate"){
-      let total=0;let markedTargets=0;foes.forEach(foe=>{if(foe.hp<=0)return;const marks=isVersionedLucAnh(actor)?lucAnhMarkStacks(foe):0;const markBonus=1+marks*.08;const dealt=applyDamage(actor,foe,multiplier*.44*markBonus,{color:"#536044",forceHit:true});total+=dealt;if(isVersionedLucAnh(actor)&&marks>0){markedTargets+=1;consumeLucAnhMark(foe);addFloater(foe,"ẢNH TAN · "+marks,"#c9b27b",false);}if(foe.hp>0){const dot=Math.max(1,Math.round(foe.maxHp*.06));addStatus(foe,{type:"poison",turns:3,power:dot,sourceId:actor.id,sourceHeroId:LUC_ANH_ID,percentMaxHp:.06});addFloater(foe,"ĐỘC VÂN · 6% HP","#98a86d",false);}});addLog(`☠ ${actor.name} khai Độc Vân Phủ Thế: độc khí phủ toàn đội, gây ${total} sát thương và Độc 3 lượt (6% HP tối đa/lượt)${markedTargets?`; giải ${markedTargets} dấu Ảnh Dẫn`:""}.`);return;
+      let total=0;let markedTargets=0;foes.forEach(foe=>{if(foe.hp<=0)return;const marks=isVersionedLucAnh(actor)?lucAnhMarkStacks(foe):0;const markBonus=1+marks*.08;const dealt=applyDamage(actor,foe,multiplier*.8*markBonus,{color:"#536044",forceHit:true});total+=dealt;if(isVersionedLucAnh(actor)&&marks>0){markedTargets+=1;consumeLucAnhMark(foe);addFloater(foe,"ẢNH TAN · "+marks,"#c9b27b",false);}if(foe.hp>0){const dot=Math.max(1,Math.round(foe.maxHp*.06));addStatus(foe,{type:"poison",turns:3,power:dot,sourceId:actor.id,sourceHeroId:LUC_ANH_ID,percentMaxHp:.06});addFloater(foe,"ĐỘC VÂN · 6% HP","#98a86d",false);}});addLog(`☠ ${actor.name} khai Độc Vân Phủ Thế: độc khí phủ toàn đội, gây ${total} sát thương và Độc 3 lượt (6% HP tối đa/lượt)${markedTargets?`; giải ${markedTargets} dấu Ảnh Dẫn`:""}.`);return;
     }
     if(isDinhLoi(actor)&&action==="ultimate"){
-      let total=0;friends.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.28)),{combat:typeof splusCombat==='function'?splusCombat():null});friend.counterReady=true;addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`ĐÔNG SƠN +${shield}`,"#f0c66f",true);});
+      let total=0;friends.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.06)),{combat:typeof splusCombat==='function'?splusCombat():null});friend.counterReady=true;addStatus(friend,{type:"guard",turns:1,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`ĐÔNG SƠN +${shield}`,"#f0c66f",true);});
       foes.forEach(foe=>{total+=applyDamage(actor,foe,multiplier*.62,{color:"#d6ad61",forceHit:true});});
       addLog(`⚡ ${actor.name} khai Đông Sơn Lôi Trận: dựng khiên toàn đội và gây ${total} sát thương chấn động.`);return;
     }
@@ -15249,7 +15284,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
         // sweep also raises a broth-steam guard: up to 3 front allies (him when none stand there) get a shield worth 18%
         // of HIS max HP for 2 turns, and he taunts for 2 turns so the enemy swings at him.
         const ongPhoFront=friends.filter(f=>f.hp>0&&Number(f.slot)<3).slice(0,3);
-        (ongPhoFront.length?ongPhoFront:[actor]).forEach(friend=>{settleLegacyShield(actor,friend,Math.max(1,Math.round(actor.maxHp*.18)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:"ong_hang_pho"});});
+        (ongPhoFront.length?ongPhoFront:[actor]).forEach(friend=>{settleLegacyShield(actor,friend,Math.max(1,Math.round(actor.maxHp*.08)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:1,sourceId:actor.id,sourceHeroId:"ong_hang_pho"});});
         addStatus(actor,{type:"taunt",turns:2,sourceId:actor.id,sourceHeroId:"ong_hang_pho"});
       }
       addLog(`${actor.name} quét toàn trận, gây ${total} sát thương${isOngPhoUltimate?" • Nêm Vị khuếch đại":""}${kind==="aoeDebuff"?" và giảm công":""}.`); return;
@@ -15452,7 +15487,8 @@ function legacyReactionEffects(combat,grantLegacyStatus){
     if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
     if(usesFacingTarget(actor,action))target=preferredTargetFor(actor,action);
     if(actor?.kitVersion==='splus42-v2'&&splusCombat()){
-      if(isAuthoredHero(actor)&&!state.locked&&state.mode==='battle'&&actor.id===state.currentId&&!splusCombat().canUse(actor,action)){const chosen=splusCombat().chooseAction(actor);authoredLog.push(actor.id+':gate:'+action+'->'+(chosen||'none'));if(!chosen)return authoredSkipTurn(actor);action=chosen;target=splusCombat().targets(actor,action)[0]||target;}
+      // Any S+ hero with no usable action (e.g. Bạch Diện disarmed below 80 rage) must lose the turn, or the battle stops here.
+      if(!state.locked&&state.mode==='battle'&&actor.id===state.currentId&&!splusCombat().canUse(actor,action)){const chosen=splusCombat().chooseAction(actor);authoredLog.push(actor.id+':gate:'+action+'->'+(chosen||'none'));if(!chosen)return authoredSkipTurn(actor);action=chosen;target=splusCombat().targets(actor,action)[0]||target;}
       if(state.locked||state.mode!=='battle'||actor.id!==state.currentId||!splusCombat().canUse(actor,action))return;
       return typeof deathHold!=='undefined'?deathHold.during(()=>performSplusAction(actor,action,target)):performSplusAction(actor,action,target); // DEATH_HOLD_V1: one hold per S+ action
     }

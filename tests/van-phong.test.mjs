@@ -20,7 +20,7 @@ test('Van Phong ultimate: every enemy, blind 35%, silence on sealed target, doma
  assert.equal(status(e,'2:other','blind').power,.35);
  assert.ok(status(e,'2:enemy','silence'),'sealed target is silenced');
  assert.equal(status(e,'2:other','silence'),undefined,'unsealed target is not silenced');
- assert.equal(status(e,'1:ally','speedUp').power,.2);assert.equal(status(e,'1:ally','evasionUp').power,.15);
+ assert.equal(status(e,'1:ally','speedUp').power,.2);assert.equal(status(e,'1:ally','evasionUp').power,.08);
  assert.equal(e.events.filter(x=>x.type==='vanPhongDomain').length,1,'domain once per cast');
 });
 test('Van Phong passive: +20% evasion, +15% control resist, dodge counter 60% + 15 rage',()=>{
