@@ -102,23 +102,23 @@
         "clip": "ultimate",
         "release": 1570,
         "hits": [
-          3050,
-          3135,
-          3220,
-          3305,
-          3390,
-          3475,
-          3560,
-          3645,
-          3730,
-          3815,
-          3900,
-          3985,
-          4070,
-          4155
+          4050,
+          4135,
+          4220,
+          4305,
+          4390,
+          4475,
+          4560,
+          4645,
+          4730,
+          4815,
+          4900,
+          4985,
+          5070,
+          5155
         ],
-        "vfxEnd": 4800,
-        "recovery": 4800,
+        "vfxEnd": 5800,
+        "recovery": 5800,
         "sfx": [
           {
             "cue": "long-ky-lenh-chu-ultimate",
@@ -137,25 +137,25 @@
         ],
         "hitTargets": "spread",
         "cinematic": {
-          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (3050 + 85 ms x 13; +500 ms wind-up, owner 21/12/2026 \"xoay thêm 1 chút tạo cảm giác lấy đà\"), release and sfx unchanged",
+          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (3050 + 85 ms x 13; +500 ms wind-up, owner 21/12/2026 \"xoay thêm 1 chút tạo cảm giác lấy đà\"), release and sfx unchanged; owner 22/12/2026 \"cái vòng thương thứ nhất đang bị bỏ qua\": vòng giáo tròn đầu tiên (ring.wheel, 1000 ms) chạy trước vòng elip, nhát trúng, cinematic và vfxEnd lùi 1000 ms, âm thanh theo nhát trúng như cũ",
           "dim": {
             "color": "#06101e",
             "alpha": 0.4,
             "from": 970,
             "full": 1570,
-            "to": 4200,
+            "to": 5200,
             "out": 400
           },
           "zoom": {
-            "from": 3020,
-            "full": 3050,
-            "to": 3310,
+            "from": 4020,
+            "full": 4050,
+            "to": 4310,
             "out": 450,
             "amount": 0.06,
             "focus": "enemies"
           },
           "slowmo": {
-            "at": 3050,
+            "at": 4050,
             "ms": 6,
             "factor": 0.06
           },
@@ -177,7 +177,7 @@
             "push": {
               "from": 470,
               "full": 1490,
-              "to": 3050,
+              "to": 4050,
               "out": 260,
               "amount": 0.05
             },
@@ -206,7 +206,7 @@
             "color": "#2f9dff",
             "from": 1300,
             "full": 1800,
-            "to": 4200,
+            "to": 5200,
             "out": 500,
             "ground": 0.35,
             "tint": 0.25,
@@ -214,7 +214,7 @@
             "source": "owner 21/12/2026 (Long Kỳ Lệnh Chủ vào hệ Thủy; \"ko được dùng chớp trắng nữa\"): phủ màu hệ thủy, thân địch lóe xanh thay cho trắng"
           }
         },
-        "holdLastMs": 770,
+        "holdLastMs": 1770,
         "castHold": {
           "frame": 9,
           "frameMs": 160,
@@ -280,7 +280,20 @@
               1300
             ],
             "kick": 0.12,
-            "source": "owner 22/12/2026 \"vòng thương sau mày làm thành elip ... tao còn gửi hình game mẫu\" + \"về thời gian 3 giây tao thấy oke rồi\": 14 giáo nằm ngang song song, mũi hướng về địch, xếp trên một elip dựng đứng nhìn chéo từ bên cạnh (cung gần to và sáng, cung xa nhỏ và mờ, hai đầu khép lại, giữa rỗng), mọi pha đều là elip; giáo đầu phóng 1300 ms sau ra chiêu như cũ"
+            "source": "owner 22/12/2026 \"vòng thương sau mày làm thành elip ... tao còn gửi hình game mẫu\" + \"về thời gian 3 giây tao thấy oke rồi\": 14 giáo nằm ngang song song, mũi hướng về địch, xếp trên một elip dựng đứng nhìn chéo từ bên cạnh (cung gần to và sáng, cung xa nhỏ và mờ, hai đầu khép lại, giữa rỗng), mọi pha đều là elip; giáo đầu phóng 1300 ms sau ra chiêu như cũ",
+            "wheel": {
+              "ms": 1000,
+              "turn": 300,
+              "r": 0.75,
+              "len": 0.5,
+              "spin": 0.12,
+              "burst": 380,
+              "gather": [
+                60,
+                880
+              ],
+              "source": "owner 22/12/2026 \"cái vòng đầu tiên này cũng cần chậm 1 giây để ulti cảm thấy hoành tráng hơn\", rồi \"giảm khoảng nửa 1/3 giây đi\", \"vòng đầu thì e thêm hiệu ứng hội tụ cả tinh tuý ánh sáng vào vòng đầu tiên\", sau khi vòng elip vào game: \"cái vòng thương thứ nhất đang bị bỏ qua\": vòng tròn nhìn thẳng, mũi giáo hướng ra ngoài, bung từ lõi rồi quay chậm khoảng 1 giây trong lúc hạt và vệt sáng xoáy hội tụ vào tâm (không trắng), 300 ms cuối từng cây xoay nằm ngang và trượt về chỗ của nó trên vòng elip"
+            }
           },
           "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng; owner 21/12/2026 \"ulti a muốn cái vòng xoay lúc chuẩn bị bắn nó xoay thêm 1 chút tạo cảm giác lấy đà cho có lực bắn ra\": ống quay nhanh dần thêm 0,5 s, lùi lại rồi giật tới khi bắn giáo đầu"
         }
