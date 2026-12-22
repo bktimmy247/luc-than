@@ -19,7 +19,8 @@ async function open() {
   await page.wait('document.getElementById("hvLoginRoot").hidden', 30000);
   await waitBootReady(page, 120000);
   await page.evaluate(`(()=>{for(const id of ${JSON.stringify(SQUAD)})P.heroes[id]={...(P.heroes[id]||{}),owned:true,level:30,stars:4};
-    P.squad=${JSON.stringify(SQUAD)}.map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));P.stamina=120;P.staminaTickAt=Date.now();P.flags={...(P.flags||{}),beAnOpening:false};})()`);
+    P.squad=${JSON.stringify(SQUAD)}.map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));P.stamina=120;P.staminaTickAt=Date.now();P.flags={...(P.flags||{}),beAnOpening:false};
+    hvEnsurePlayerProgress();P.hvPlayerProgress.xp=hvLevelXp(60);})()`);
   return page;
 }
 async function shot(page, name) {
@@ -79,8 +80,8 @@ await scene('ai-1-14', page => page.evaluate(stage(0, 13)).then(() => battle(pag
 await scene('ai-6-1', page => page.evaluate(stage(5, 0)).then(() => battle(page, 'ai-6-1', 'startChapter(5)')));
 await scene('thap-1', page => battle(page, 'thap-1', 'P.tower={...(P.tower||{}),floor:1};startTower()'));
 await scene('hanh-tau-1', page => battle(page, 'hanh-tau-1', 'P.rogue={active:true,floor:1,maxFloor:5,blessings:[],wins:0,best:0,earnedGold:0,pending:false,route:"mist",sigils:0,rerolls:0,offer:[]};startRogueBattle()'));
-await scene('khieu-chien-ho-tong', page => battle(page, 'khieu-chien-ho-tong', 'startChallenge("escort_dreamer")'));
-await scene('khieu-chien-dem', page => battle(page, 'khieu-chien-dem', 'startChallenge("night_waves")'));
+await scene('khieu-chien-ho-tong', page => battle(page, 'khieu-chien-ho-tong', 'startChallenge("escort_dreamer");document.querySelector("[data-challenge-fight=escort_dreamer]").click()'));
+await scene('khieu-chien-dem', page => battle(page, 'khieu-chien-dem', 'startChallenge("night_waves");document.querySelector("[data-challenge-fight=night_waves]").click()'));
 await scene('boss-bang-2', page => battle(page, 'boss-bang-2', 'P.guild={...(P.guild||{}),id:GUILDS[0].id};ensureGuildDepth();P.guild.boss={day:today(),attempts:0,phase:2,cleared:[1],bestDamage:0};startGuildBoss()'));
 await scene('dau-truong', async page => {
   // The same saved rivals on both sides: a list drawn before this change still names removed characters.
