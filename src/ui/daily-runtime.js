@@ -97,130 +97,129 @@
     return true;
   }
 
+  let dreamTab = 'today';
+  const DREAM_DEST = Object.freeze({
+    win:['campaign','Chinh Chiến','campaign'], campaign:['campaign','Chinh Chiến','campaign'],
+    train:['train','Lịch Luyện','train'], idle:['idle','Ca Trực Đêm','ca-truc'],
+    level:['heroes','Tướng','viec-vat'], summon:['summon','Chiêu Mộ','viec-vat'],
+    tower:['tower','Thông Thiên Tháp','tower'], shop:['shop','Hắc Thị','viec-vat'],
+    arena:['arena','Đấu Trường','arena'], hunt:['hunt','Săn Boss','hunt'],
+    hoadang:['festival','Lễ Hội','viec-vat'], spin:['festival','Lễ Hội','viec-vat'],
+    craft:['forge','Rèn Binh','viec-vat'], guild:['guild','Bang Hội','viec-vat'],
+    rogue:['expedition','Hành Tẩu','expedition']
+  });
+  const dreamEsc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const dreamArt = key => (['campaign','train','tower','arena','hunt','expedition'].includes(key)
+    ? 'assets/daily/spokes/' : 'assets/ui/daily/tiles/') + key + '.jpg';
+  const dreamRows = (quests, weekly) => (quests || []).flatMap(q => {
+    const def = weekly ? weeklyQuestDefinition(P, q.id) : dailyQuestDefinition(P, q.id);
+    if (!def) return [];
+    const goal = Math.max(1, def.goal), progress = Math.max(0, Math.min(Number(q.progress) || 0, goal));
+    return [{ q, def, goal, progress, ready: !q.claimed && progress >= goal,
+      dest: Object.hasOwn(DREAM_DEST, def.type) ? DREAM_DEST[def.type] : null }];
+  });
+  function dreamQuestCard(row, weekly) {
+    const {q, def, goal, progress, ready, dest} = row;
+    const canGo = dest && (dest[0] === 'train' ? typeof openLichWheel === 'function' : dest[0] === 'idle' ||
+      typeof navTo === 'function' && (typeof featLocked !== 'function' || !featLocked(dest[0])));
+    const action = ready ? `<button class="hv-dream-button is-claim" type="button" ${weekly ? 'data-daily-wclaim' : 'data-daily-claim'}="${dreamEsc(q.id)}">Nhận</button>`
+      : q.claimed ? '<span class="hv-dream-got">Đã nhận</span>'
+      : canGo ? `<button class="hv-dream-button" type="button" data-dream-quest-go="${dreamEsc(def.type)}">Đến ${dreamEsc(dest[1])}</button>` : '';
+    return `<article class="hv-dream-card" ${weekly ? 'data-daily-week' : 'data-daily-quest'}="${dreamEsc(q.id)}">
+      <img src="${dreamArt(dest?.[2] || 'viec-vat')}" width="46" height="46" alt="" decoding="async">
+      <div class="hv-dream-copy"><b>${dreamEsc(def.text)}</b><small>${dreamEsc(rewardLabel(def.reward))}</small>
+      ${ready || q.claimed ? '' : `<div class="hv-dream-progress"><span class="hv-dream-track" role="progressbar" aria-label="${dreamEsc(def.text)}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${progress}"><i style="width:${progress / goal * 100}%"></i></span><em>${progress}/${goal}</em></div>`}</div>${action}</article>`;
+  }
+  function dreamGroup(label, html, empty = '') {
+    return `<section class="hv-dream-group"><h2><span>${label}</span></h2>${html || (empty ? `<p class="hv-dream-empty">${empty}</p>` : '')}</section>`;
+  }
+  function dreamMilestones(list, points, claimed, weekly) {
+    return `<div class="hv-dream-miles" ${weekly ? 'data-dream-weekly-miles' : 'data-daily-miles'}>${list.map(m => {
+      const got = (claimed || []).includes(m.p), ready = !got && points >= m.p;
+      const reward = rewardLabel(m.reward);
+      return `<button type="button" class="hv-dream-mile${ready ? ' is-ready' : ''}${got ? ' is-got' : ''}" ${weekly ? 'data-daily-weekm' : 'data-daily-act'}="${m.p}" ${ready ? '' : 'disabled'} aria-label="Mốc ${m.p} điểm · ${dreamEsc(reward)} · ${got ? 'Đã nhận' : ready ? 'Có thể nhận' : 'Chưa đạt'}"><img src="assets/ui/tower/chest-${got ? 'open' : 'closed'}.webp" alt="" width="34" height="34"><b>${m.p}${got ? ' ✓' : ''}</b><small>${ready ? 'Nhận' : dreamEsc(reward)}</small></button>`;
+    }).join('')}</div>`;
+  }
+
   function renderLacquer() {
+    if (typeof refreshStamina === 'function') refreshStamina();
     const screen = document.getElementById('dailyScreen');
     const body = document.getElementById('dailyBody');
     if (!body) return;
     screen?.classList.add('hv-daily-live');
     if (!adoptOpen()) return;
-    const d = P.daily || emptyDaily();
-    const w = P.weekly || emptyWeekly(Math.floor(dayNow() / 7));
-    const claimedToday = d.signInClaimedDay === dayNow();
-    const posDone = d.signInDay > 0 ? (((d.signInDay - 1) % DAILY_CALENDAR_DAYS) + 1) : 0;
-    const plain = t => String(t == null ? '' : t)
-      .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u2B00-\u2BFF]/gu, '')
-      .replace(/\s+/g, ' ').trim();
-    const calBtns = [];
-    for (let i = 1; i <= DAILY_CALENDAR_DAYS; i++) {
-      const rw = signInReward(i);
-      const ms = (i % 7 === 0);
-      const isToday = (!claimedToday && i === posDone + 1) || (claimedToday && i === posDone);
-      calBtns.push(`<button type="button" class="hv-daily-day${i <= posDone ? ' is-claimed' : ''}${isToday ? ' is-today' : ''}${ms ? ' is-mile' : ''}" data-daily-day="${i}" disabled><b>${i}</b><small>${plain(rw.label)}</small></button>`);
-    }
-    const cal = calBtns.slice(-7).join('');
+    const d = P.daily || emptyDaily(), w = P.weekly || emptyWeekly(Math.floor(dayNow() / 7));
+    const isWeek = dreamTab === 'week';
+    const rows = dreamRows(isWeek ? w.quests : d.quests, isWeek);
+    const cards = list => list.map(row => dreamQuestCard(row, isWeek)).join('');
+    const acts = d.activityPoints || 0, weeks = w.points || 0;
+    const actTarget = 100; // Existing journal display scale; reward milestones still use ACT_MILESTONES.
+    const weekTarget = WEEKLY_MILESTONES[WEEKLY_MILESTONES.length - 1].p;
     const idleP = idlePreview(P, openArgs());
-    const h = hourNow();
-    const noonOpen = napWindowOpen('noon', h);
-    const eveOpen = napWindowOpen('eve', h);
-    const pts = d.activityPoints || 0;
-    const wpts = w.points || 0;
-    const questRows = (d.quests || []).map(q => {
-      const def = dailyQuestDefinition(P, q.id);
-      if (!def) return '';
-      const done = q.progress >= def.goal;
-      const pct = Math.min(100, (q.progress / def.goal) * 100);
-      return `<div class="hv-daily-quest" data-daily-quest="${q.id}">
-        <div class="hv-daily-qt"><b>${def.text}</b><small class="hv-daily-reward">${rewardLabel(def.reward)}</small><i style="width:${pct}%"></i></div>
-        <span>${Math.min(q.progress, def.goal)}/${def.goal}</span>
-        <button type="button" class="hv-daily-claim" data-daily-claim="${q.id}" ${(!done || q.claimed) ? 'disabled' : ''}>${q.claimed ? '✓' : 'Nhận'}</button>
-      </div>`;
-    });
-    const quests = questRows.slice(0, 4).join('');
-    const questsMore = questRows.slice(4).join('');
-    const weekly = (w.quests || []).map(q => {
-      const def = weeklyQuestDefinition(P, q.id);
-      if (!def) return '';
-      const done = q.progress >= def.goal;
-      const pct = Math.min(100, (q.progress / def.goal) * 100);
-      return `<div class="hv-daily-quest" data-daily-week="${q.id}">
-        <div class="hv-daily-qt"><b>${def.text}</b><small class="hv-daily-reward">${rewardLabel(def.reward)}</small><i style="width:${pct}%"></i></div>
-        <span>${Math.min(q.progress, def.goal)}/${def.goal}</span>
-        <button type="button" class="hv-daily-claim" data-daily-wclaim="${q.id}" ${(!done || q.claimed) ? 'disabled' : ''}>${q.claimed ? '✓' : 'Nhận'}</button>
-      </div>`;
+    const signed = d.signInClaimedDay === dayNow();
+    const daysDone = signed ? ((Math.max(0, d.signInDay - 1) % DAILY_CALENDAR_DAYS) + 1) : d.signInDay % DAILY_CALENDAR_DAYS;
+    const dayCells = Array.from({ length: DAILY_CALENDAR_DAYS }, (_, i) => {
+      const day = i + 1, reward = signInReward(day);
+      return `<span${day === daysDone + (signed ? 0 : 1) ? ' class="is-today"' : ''}><b>${day}${day <= daysDone ? ' ✓' : ''}</b><small>${dreamEsc(rewardLabel(reward) || reward.label)}</small></span>`;
     }).join('');
-    const acts = ACT_MILESTONES.map(m => {
-      const on = pts >= m.p && !(d.actClaimed || []).includes(m.p);
-      const got = (d.actClaimed || []).includes(m.p);
-      return `<button type="button" class="hv-daily-mile${got ? ' is-got' : ''}" data-daily-act="${m.p}" ${on ? '' : 'disabled'} title="${plain(rewardLabel(m.reward))}">${m.p}đ${got ? ' ✓' : ''}</button>`;
-    }).join('');
-    const weeks = WEEKLY_MILESTONES.map(m => {
-      const on = wpts >= m.p && !(w.claimed || []).includes(m.p);
-      const got = (w.claimed || []).includes(m.p);
-      return `<button type="button" class="hv-daily-mile${got ? ' is-got' : ''}" data-daily-weekm="${m.p}" ${on ? '' : 'disabled'}>${m.p}đ · ${got ? '✓' : rewardLabel(m.reward)}</button>`;
-    }).join('');
-    const journal = (P.journal || []).slice(0, 8).map(j => `<div class="hv-daily-j">☾ ${j.text}</div>`).join('')
-      || '<div class="hv-daily-j">Chưa có dòng nào. Điểm danh và nhận Ca Trực Đêm để nhật ký tự viết.</div>';
-    body.innerHTML = `
-      <div id="hvDailyRoot" data-testid="hv-daily">
-        <div class="hv-dl">
-          <div class="hv-dl-frame">
-            <button type="button" class="hv-dl-x" data-daily-back aria-label="Về Thành Chính"></button>
-            <div class="hv-dl-ttl" data-daily-title>Nhật Ký Mơ</div>
-            <div class="hv-dl-days" data-daily-cal>${cal}</div>
-            <div class="hv-dl-rows" data-daily-quests>${quests}</div>
-            <div class="hv-dl-chests" data-daily-miles>${acts}<span class="hv-dl-chest-lock">Khoá</span></div>
-          </div>
-          <div class="hv-dl-more">
-            <div class="hv-dl-sheet">
-              <div class="hv-dl-chips">
-                <span class="hv-daily-chip" data-daily-gold><img src="assets/items/materials/gold.png" alt=""> ${fmt(P.gold)}</span>
-                <span class="hv-daily-chip" data-daily-gems><img src="assets/ui/festival/bbr/gems.png" alt=""> ${fmt(P.gems)}</span>
-                <span class="hv-daily-chip"><img src="assets/ui/festival/bbr/so.png" alt=""> ${fmt(P.so || 0)}</span>
-              </div>
-              <button type="button" class="hv-dl-sign" data-daily-sign ${claimedToday ? 'disabled' : ''}>${claimedToday ? 'Đã điểm danh hôm nay ✓' : 'Điểm danh nhận thưởng'}</button>
-              <div class="hv-dl-best">Chuỗi ${fmt(d.streak || 1)} ngày · Sôi nổi ${pts}/100 · Danh vọng ${wpts}/100</div>
-
-              <div class="hv-dl-h">😴 Chợp Mắt — +${DAILY_NAP_GAIN}⚡</div>
-              <div class="hv-daily-naps">
-                <button type="button" class="hv-daily-nap" data-daily-nap="noon" ${(!noonOpen || d.napNoon) ? 'disabled' : ''}>Trưa 11–14h ${d.napNoon ? '✓' : (noonOpen ? '' : '(chưa tới giờ)')}</button>
-                <button type="button" class="hv-daily-nap" data-daily-nap="eve" ${(!eveOpen || d.napEve) ? 'disabled' : ''}>Tối 18–21h ${d.napEve ? '✓' : (eveOpen ? '' : '(chưa tới giờ)')}</button>
-              </div>
-
-              <div class="hv-dl-h">🌙 Ca Trực Đêm</div>
-              <p class="hv-daily-copy">Tích luỹ <b>${idleP.hrs.toFixed(1)}h</b>/${DAILY_IDLE_CAP_H}h · sẵn nhận <b>🪙 ${fmt(idleP.gold)}</b> <small>×${idleP.chapterMult.toFixed(1)}</small></p>
-              <button type="button" class="hv-dl-sign" data-daily-idle ${idleP.gold < 1 ? 'disabled' : ''}>Nhận ca trực</button>
-
-              <div class="hv-dl-h">🏮 Việc Tuần</div>
-              <div class="hv-daily-track"><span>Danh Vọng ${wpts}/100</span><div class="hv-daily-bar"><i style="width:${Math.min(100, wpts)}%"></i></div></div>
-              <div class="hv-daily-miles">${weeks}</div>
-              <div data-daily-weekly>${weekly}</div>
-
-              ${questsMore ? `<div class="hv-dl-h">🗂 Việc khác hôm nay</div><div class="hv-dl-rest">${questsMore}</div>` : ''}
-              <div class="hv-dl-h">📖 Nhật Ký Mơ</div>
-              <div class="hv-daily-journal" data-daily-journal>${journal}</div>
-            </div>
-          </div>
-        </div>
-      </div>`;
-    const hvRoot = document.getElementById('hvDailyRoot');
-    if (hvRoot) hvRoot.classList.add('hv-daily-on');
-    body.querySelector('[data-daily-back]')?.addEventListener('click', () => { hvRoot?.classList.remove('hv-daily-on'); hvRoot?.remove(); navTo?.('hub'); });
-    body.querySelector('[data-daily-sign]')?.addEventListener('click', () => honVietSignIn());
-    body.querySelectorAll('[data-daily-nap]').forEach(btn => {
-      btn.addEventListener('click', () => honVietNap(btn.dataset.dailyNap));
-    });
-    body.querySelector('[data-daily-idle]')?.addEventListener('click', () => honVietIdle());
-    body.querySelectorAll('[data-daily-claim]').forEach(btn => {
-      btn.addEventListener('click', () => honVietQuest(btn.dataset.dailyClaim));
-    });
-    body.querySelectorAll('[data-daily-act]').forEach(btn => {
-      btn.addEventListener('click', () => honVietAct(+btn.dataset.dailyAct));
-    });
-    body.querySelectorAll('[data-daily-wclaim]').forEach(btn => {
-      btn.addEventListener('click', () => honVietWeekly(btn.dataset.dailyWclaim));
-    });
-    body.querySelectorAll('[data-daily-weekm]').forEach(btn => {
-      btn.addEventListener('click', () => honVietWeekm(+btn.dataset.dailyWeekm));
+    const readyIdle = dreamTab === 'today' && idleP.gold >= 1;
+    const idleCard = `<article class="hv-dream-card" id="hvDreamIdle"><img src="${dreamArt('ca-truc')}" width="52" height="52" alt=""><div class="hv-dream-copy"><b>Ca Trực Đêm</b><small>${idleP.hrs.toFixed(1)}/${DAILY_IDLE_CAP_H} giờ · ${fmt(idleP.gold)} Vàng</small></div><button type="button" class="hv-dream-button is-claim" data-daily-idle ${idleP.gold < 1 ? 'disabled' : ''}>Nhận</button></article>`;
+    const napButton = (key, label, got) => `<button class="hv-dream-button" type="button" data-daily-nap="${key}" ${got || !napWindowOpen(key, hourNow()) ? 'disabled' : ''}>${label}${got ? ' ✓' : ''}</button>`;
+    const journal = (P.journal || []).slice(0, 40).map(j => `<p>${dreamEsc(j.text)}</p>`).join('');
+    const doing = rows.filter(r => !r.ready && !r.q.claimed);
+    const work = cards(doing.slice(0, 2)) + (doing.length > 2 ? `<details class="hv-dream-done"><summary>Xem thêm ${doing.length - 2} việc</summary>${cards(doing.slice(2))}</details>` : '');
+    const ready = cards(rows.filter(r => r.ready)) + (readyIdle ? idleCard : '');
+    const list = dreamTab === 'journal' ? dreamGroup('Nhật ký', `<div class="hv-dream-entries" data-daily-journal>${journal || '<p>Chưa có dòng nào. Điểm danh hoặc nhận Ca Trực Đêm để ghi lại chuyến đi.</p>'}</div>`)
+      : (ready ? dreamGroup('Có thể nhận', ready) : '')
+        + dreamGroup('Đang làm', `<div${isWeek ? ' data-daily-weekly' : ' data-daily-quests'}>${work || '<p class="hv-dream-empty">Đã hoàn thành hết việc.</p>'}</div>`)
+        + dreamGroup(isWeek ? 'Mốc Danh Vọng' : 'Mốc Sôi nổi', dreamMilestones(isWeek ? WEEKLY_MILESTONES : ACT_MILESTONES, isWeek ? weeks : acts, isWeek ? w.claimed : d.actClaimed, isWeek))
+        + (isWeek ? '' : `<section class="hv-dream-utility"><button type="button" class="hv-dream-button${signed ? '' : ' is-claim'}" data-daily-sign ${signed ? 'disabled' : ''}>${signed ? 'Đã điểm danh ✓' : 'Điểm danh'}</button><details><summary>Lịch điểm danh 28 ngày</summary><div class="hv-dream-calendar" data-daily-cal>${dayCells}</div></details>${readyIdle ? '' : idleCard}<h2>Chợp Mắt · +${DAILY_NAP_GAIN}⚡</h2><div class="hv-dream-naps">${napButton('noon','Trưa 11–14h',d.napNoon)}${napButton('eve','Tối 18–21h',d.napEve)}</div></section>`)
+        + (rows.some(r => r.q.claimed) ? `<details class="hv-dream-done"><summary>Đã nhận (${rows.filter(r => r.q.claimed).length})</summary>${cards(rows.filter(r => r.q.claimed))}</details>` : '');
+    const previousContent = document.querySelector('#hvDailyRoot [data-dream-content]');
+    const previousY = previousContent?.dataset.dreamContent === dreamTab ? previousContent.scrollTop : 0;
+    body.innerHTML = `<div id="hvDailyRoot" class="hv-dream-log hv-daily-on" data-testid="hv-daily">
+      <main class="hv-dream-shell">
+        <header class="hv-dream-header"><button type="button" class="hv-dream-back" data-daily-back aria-label="Về Thành Chính"><span aria-hidden="true">‹</span></button><h1 data-daily-title>Nhật Ký Mơ</h1></header>
+        <aside class="hv-dream-banner" aria-label="Tiến độ">
+          <div class="hv-dream-chips"><span>Chuỗi <b>${fmt(d.streak || 1)} ngày</b></span><span>Sôi nổi <b>${fmt(acts)}/${actTarget}</b></span><span>Tuần <b>${fmt(weeks)}/${weekTarget}</b></span></div>
+        </aside>
+        <nav class="hv-dream-tabs" aria-label="Các mục Nhật Ký Mơ">${[['today','Hôm nay'],['week','Tuần'],['journal','Nhật ký']].map(([id, text]) => `<button type="button" data-dream-tab="${id}" aria-pressed="${id === dreamTab}">${text}</button>`).join('')}</nav>
+        <div class="hv-dream-content" data-dream-content="${dreamTab}">${list}</div>
+      </main>
+    </div>`;
+    const root = body.querySelector('#hvDailyRoot');
+    if (previousY) {
+      const current = root?.querySelector('[data-dream-content]');
+      if (current) requestAnimationFrame(() => { if (current.isConnected) current.scrollTop = previousY; });
+    }
+    root?.addEventListener('click', event => {
+      const btn = event.target?.closest?.('button');
+      if (!btn || !root.contains(btn) || btn.disabled) return;
+      const ds = btn.dataset;
+      if (ds.dailyBack != null) { root.remove(); navTo?.('hub'); return; }
+      if (ds.dreamTab) {
+        if (ds.dreamTab !== dreamTab && ['today','week','journal'].includes(ds.dreamTab)) {
+          dreamTab = ds.dreamTab;
+          renderDaily();
+          document.querySelector(`#hvDailyRoot [data-dream-tab="${dreamTab}"]`)?.focus({ preventScroll:true });
+        }
+        return;
+      }
+      if (ds.dailySign != null) return honVietSignIn();
+      if (ds.dailyNap) return honVietNap(ds.dailyNap);
+      if (ds.dailyIdle != null) return honVietIdle();
+      if (ds.dailyClaim) return honVietQuest(ds.dailyClaim);
+      if (ds.dailyAct) return honVietAct(+ds.dailyAct);
+      if (ds.dailyWclaim) return honVietWeekly(ds.dailyWclaim);
+      if (ds.dailyWeekm) return honVietWeekm(+ds.dailyWeekm);
+      if (ds.dreamQuestGo && Object.hasOwn(DREAM_DEST, ds.dreamQuestGo)) {
+        const [go] = DREAM_DEST[ds.dreamQuestGo];
+        if (go === 'idle') { (root.querySelector('#hvDreamIdle') || root.querySelector('[data-daily-idle]'))?.scrollIntoView({ block:'center' }); return; }
+        // The existing training action spends stamina. This is only a link to the hub.
+        if (go === 'train') { navTo('hub'); openLichWheel(); return; }
+        if (typeof featLocked === 'function' && featLocked(go)) return;
+        if (typeof navTo === 'function') navTo(go);
+      }
     });
   }
 
