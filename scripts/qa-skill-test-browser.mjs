@@ -372,44 +372,57 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     // Name what failed to load, so a red run says which file it was.
     const sentEvents = page.events.filter(event=>event.method==='Network.requestWillBeSent');
     const requestUrl = new Map(sentEvents.map(event=>[event.params.requestId,event.params.request?.url]));
-    const requestSent = new Map(sentEvents.map(event=>[event.params.requestId,{frameId:event.params.frameId,ts:event.params.timestamp}]));
+    const eventIndex = new Map(page.events.map((event,index)=>[event,index]));
+    const requestSent = new Map(sentEvents.map(event=>[event.params.requestId,{frameId:event.params.frameId,loaderId:event.params.loaderId,ts:event.params.timestamp,index:eventIndex.get(event)}]));
     // Each session reset reloads the battle iframe. The browser then cancels whatever the old
     // document still had in flight (an SFX fetch, a sprite page). Such a cancel says nothing
-    // about whether the file loads, so it is torn-down, not failed: canceled with ERR_ABORTED,
-    // sent from a frame before that same frame's new document arrived, and cancelled within
-    // the window below. Any other failure, canceled or not, stays critical.
-    // A navigation's old document is torn down when the new one commits, which on a slow CI box
-    // can be several seconds after the request starts, so the window runs to the new document's
-    // response (plus 1 s), not a fixed 2 s.
-    // The old document keeps running until that commit, so it can still start a fetch after the
-    // navigation began (frame.src set, new document not yet back). Such a request is the old
-    // document's too: what counts is that it was sent before the new document arrived.
-    const navDone = new Map();
-    for (const event of page.events) {
-      if ((event.method==='Network.responseReceived'||event.method==='Network.loadingFinished'||event.method==='Network.loadingFailed') && Number.isFinite(event.params?.timestamp) && !navDone.has(event.params.requestId)) navDone.set(event.params.requestId,event.params.timestamp);
-    }
+    // about whether the file loads, so it is torn-down, not failed. Every request carries the
+    // loaderId of the document that sent it, and the frame reports each new document it commits
+    // (Page.frameNavigated). So a request is torn down by a navigation when: it was canceled with
+    // ERR_ABORTED; after it was sent, its frame committed a document with another loaderId; and it
+    // was canceled between that navigation's start and 1 s after the commit. Any other failure,
+    // canceled or not, stays critical. This holds however late the old document still sent the
+    // request (on a slow CI box it keeps running well after frame.src changed).
     const topFrameId = sentEvents.find(event=>event.params.type==='Document')?.params.frameId;
-    const docNavs = sentEvents.filter(event=>event.params.type==='Document').map(event=>({frameId:event.params.frameId,ts:event.params.timestamp,done:navDone.get(event.params.requestId)}));
+    const navStart = new Map(sentEvents.filter(event=>event.params.type==='Document').map(event=>[event.params.loaderId||event.params.requestId,event.params.timestamp]));
+    const commits = [];
+    page.events.forEach((event,index)=>{
+      if (event.method!=='Page.frameNavigated' || !event.params?.frame) return;
+      // frameNavigated has no clock, so take the next stamped event as its time.
+      let ts = null;
+      for (let next=index+1; next<page.events.length && next<index+400; next++) {
+        const stamp = page.events[next].params?.timestamp;
+        if (Number.isFinite(stamp)) { ts = stamp; break; }
+      }
+      commits.push({frameId:event.params.frame.id,loaderId:event.params.frame.loaderId,index,ts,startTs:navStart.get(event.params.frame.loaderId)??null});
+    });
+    const docNavs = commits;
     const navFor = item=>{
       const sent = requestSent.get(item.requestId);
-      if (!sent || !Number.isFinite(sent.ts) || !Number.isFinite(item.timestamp)) return null;
-      return docNavs.filter(nav=>nav.frameId===sent.frameId && sent.ts<(Number.isFinite(nav.done)?nav.done:nav.ts+10) && nav.ts<=item.timestamp+0.05).sort((a,b)=>b.ts-a.ts)[0]||null;
+      if (!sent || !Number.isFinite(item.timestamp)) return null;
+      return commits.find(nav=>nav.frameId===sent.frameId && nav.loaderId!==sent.loaderId && nav.index>sent.index && (!Number.isFinite(nav.startTs) || nav.startTs<=item.timestamp+0.05))||null;
     };
     const tornDownByNavigation = item=>{
       if (item.canceled!==true || item.errorText!=='net::ERR_ABORTED') return false;
       const nav = navFor(item);
       if (!nav) return false;
-      const end = (Number.isFinite(nav.done)?nav.done:nav.ts+10)+1;
-      return item.timestamp<=end;
+      const committed = Number.isFinite(nav.ts) ? nav.ts : (Number.isFinite(nav.startTs) ? nav.startTs+10 : null);
+      return committed!==null && item.timestamp<=committed+1;
     };
     const describeFailure = item=>{
       const nav = navFor(item);
       const sent = requestSent.get(item.requestId);
-      return {url:item.url,type:item.type,errorText:item.errorText,canceled:item.canceled,topFrame:!!sent&&sent.frameId===topFrameId,sentAfterNavMs:nav&&sent?Math.round((sent.ts-nav.ts)*1000):null,sinceNavMs:nav?Math.round((item.timestamp-nav.ts)*1000):null,navCommitMs:nav&&Number.isFinite(nav.done)?Math.round((nav.done-nav.ts)*1000):null};
+      const from = nav && Number.isFinite(nav.startTs) ? nav.startTs : null;
+      return {url:item.url,type:item.type,errorText:item.errorText,canceled:item.canceled,topFrame:!!sent&&sent.frameId===topFrameId,sentAfterNavMs:from!==null&&sent?Math.round((sent.ts-from)*1000):null,sinceNavMs:from!==null?Math.round((item.timestamp-from)*1000):null,navCommitMs:from!==null&&Number.isFinite(nav.ts)?Math.round((nav.ts-from)*1000):null};
     };
     run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed').map(event=>({...event.params,url:requestUrl.get(event.params.requestId)||null}));
     run.navigationCancels = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media') && tornDownByNavigation(item)).map(describeFailure);
     run.criticalNetworkFailures = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media') && !tornDownByNavigation(item)).map(item=>({...item,...describeFailure(item)}));
+    // Raw timing of every failed load and every document load, so a red run can be read back.
+    run.loadFailureTrace = {topFrameId,docNavs,failures:run.networkFailures.map(item=>{
+      const sentEvent = sentEvents.find(event=>event.params.requestId===item.requestId);
+      return {url:item.url,type:item.type,errorText:item.errorText,canceled:item.canceled,requestId:item.requestId,loaderId:sentEvent?.params.loaderId??null,frameId:sentEvent?.params.frameId??null,sentTs:sentEvent?.params.timestamp??null,failedTs:item.timestamp,initiator:sentEvent?.params.initiator?.type??null,initiatorUrl:sentEvent?.params.initiator?.url??sentEvent?.params.initiator?.stack?.callFrames?.[0]?.url??null};
+    })};
     run.qaErrors = await page.evaluate('window.__SKILL_TEST_QA__.errors');
     run.ok = run.actions.every(item=>item.ok) && run.lifecycle.muteUnmute?.ok===true && run.lifecycle.exit?.ok===true && run.lifecycle.ultimateNoVoice?.ok===true && run.afterReset.ready===true && run.afterReset.resetCount>=1 && run.exceptions.length===0 && run.criticalHttpErrors.length===0 && run.criticalNetworkFailures.length===0 && run.qaErrors.length===0;
     if (!run.ok) run.errors.push('Direct skill-test browser acceptance failed.');
@@ -437,7 +450,7 @@ export async function run() {
     }
     report.ok=report.runs.every(item=>item.ok);
     writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2));
-    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,visualOffsetsMs:(row.timing?.visualCues||[]).map(c=>Number.isFinite(Number(c.visualSignedOffsetMs))?Math.round(Number(c.visualSignedOffsetMs)):null),presentLagMs:(row.result?.evidence?.authoredAudioCues||[]).filter(e=>e?.actionId===row.actionId).map(e=>Number.isFinite(Number(e.presentLagMs))?Math.round(Number(e.presentLagMs)):null),leadInSkippedMs:(row.result?.evidence?.audioTiming||[]).filter(e=>e?.actionId===row.actionId||String(e?.actionId||'').startsWith(row.actionId+':')).map(e=>e.leadInSkippedMs??null),schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,criticalNetworkFailureList:(item.criticalNetworkFailures||[]).map(f=>({url:f.url,type:f.type,errorText:f.errorText,canceled:f.canceled,sinceNavMs:f.sinceNavMs,navCommitMs:f.navCommitMs})),navigationCancelList:item.navigationCancels||[],qaErrors:item.qaErrors?.length}))},null,2));
+    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,visualOffsetsMs:(row.timing?.visualCues||[]).map(c=>Number.isFinite(Number(c.visualSignedOffsetMs))?Math.round(Number(c.visualSignedOffsetMs)):null),presentLagMs:(row.result?.evidence?.authoredAudioCues||[]).filter(e=>e?.actionId===row.actionId).map(e=>Number.isFinite(Number(e.presentLagMs))?Math.round(Number(e.presentLagMs)):null),leadInSkippedMs:(row.result?.evidence?.audioTiming||[]).filter(e=>e?.actionId===row.actionId||String(e?.actionId||'').startsWith(row.actionId+':')).map(e=>e.leadInSkippedMs??null),schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,criticalNetworkFailureList:(item.criticalNetworkFailures||[]).map(f=>({url:f.url,type:f.type,errorText:f.errorText,canceled:f.canceled,topFrame:f.topFrame,sentAfterNavMs:f.sentAfterNavMs,sinceNavMs:f.sinceNavMs,navCommitMs:f.navCommitMs})),navigationCancelList:item.navigationCancels||[],qaErrors:item.qaErrors?.length}))},null,2));
     if(!report.ok) process.exitCode=1;
   } finally {
     await browser.close();
