@@ -699,6 +699,8 @@ function drawAuthoredHero(ctx,u,time){
  const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
  if(u.hp<=0&&m?.kind!=='fall-die')return;
  if(m?.acting&&drawAuthoredActingBody(ctx,u,def,m,elapsed,time))return;
+ // Khaos on his wave: the body is painted over the roster (drawAuthoredSurfOver); the HUD rises with him.
+ if(m?.surf&&authoredSurfLive(m.surf)){if(u.hp>0)drawUnitHud(ctx,Object.assign(Object.create(u),{y:u.y-Math.min(m.surf.surf.lift||0,authoredBodyHeight(u)*.35)}),time,1);return;}
  const kind=m?m.kind:'idle';
  // Idle frames run on the roster's shared idle rhythm (idle-sway.js); actions keep their own clock.
  const idleTime=typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,time,idle.durationMs):time;
@@ -749,6 +751,8 @@ function drawAuthoredHero(ctx,u,time){
  // Đòn đánh thường có lực: the attacker drives into the blow (melee) or kicks back on release (ranged).
  const bp=(typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0)+(m&&typeof authoredWindupOffset==='function'?authoredWindupOffset(u,def,m,elapsed):0);
  if(bp){ctx.save();ctx.translate(bp,0);}
+ const sq=typeof authoredSurfPress==='function'?authoredSurfPress(u):null;
+ if(sq){ctx.save();ctx.translate(u.x+sq.dx,u.y);ctx.transform(1,0,sq.sk,1,0,0);ctx.scale(sq.sx,sq.sy);ctx.translate(-u.x,-u.y);}
  if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);if(kn.sx){ctx.translate(u.x,u.y);ctx.transform(1,0,kn.sk,1,0,0);ctx.scale(kn.sx,kn.sy);ctx.translate(-u.x,-u.y);}}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  // Cú lướt (see authoredDashTransform): stretch/lean on the dash, squash-and-spring on the stop, around the foot.
@@ -758,6 +762,7 @@ function drawAuthoredHero(ctx,u,time){
  if(dsh){if(dsh.flash>0.01&&painted)authoredDashFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,dsh.flash,dsh.col);ctx.restore();}
  if(pnActive)ctx.restore();
  if(kn){if(kn.flash>0.01&&painted)authoredFeelFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,kn.flash,kn.color);ctx.restore();}
+ if(sq)ctx.restore();
  if(bp)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
@@ -1775,6 +1780,7 @@ function drawAuthoredCinematic(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions)return;
  if(typeof authoredFeel!=='undefined'&&authoredFeel.scorch.length)drawAuthoredFeelFloor(ctx,time);
  if(authoredLingers.length)drawAuthoredFlourishLingers(ctx,time);
+ if(typeof drawAuthoredSurfUnder==='function')drawAuthoredSurfUnder(ctx,time);
  for(const info of authoredActions){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
@@ -3503,6 +3509,7 @@ function drawAuthoredHeroVfx(ctx,time){
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
+ if(typeof drawAuthoredSurfOver==='function'&&authoredActions.size)drawAuthoredSurfOver(ctx,time);
  if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
@@ -3608,6 +3615,137 @@ async function authoredRunFollowUps(info,cast,e,current){
  return {moved};
  }finally{if(motion){motion.followActive=false;}}
 }
+// ---- Cưỡi Mây Quật Bút (Khaos basic, owner 23/12/2026 chose it from three concepts; opt-in: actions.<kind>.surf) ------
+// He leans back while the ink of his cloud gathers behind him, a wave throws him across the ring and the giant brush comes
+// down on the foe; the ink crowns round the victim, he lies there a moment, chin in hand, then drifts home. All ink is
+// painted ahead of time (scripts/hero/khaos-surf/bake.mjs): the game only blits. surf = {go,top,rest,home (action ms), frames:
+// [[ms, clip, drawing]...], tips: [[drawing, x, y]...] (brush head in the fall-die cell), px: {clip: px per body height}, vfx}.
+// The unit itself moves (HUD, foot shadow and numbers follow); it is stepped from the paint clock, so the hit-stop holds
+// him in the air too. Damage, target, ink stacks and every marker stay the domain's.
+function authoredSurfPlan(info){
+ const s=info.spec.surf,u=info.actor,t=getUnit(info.targets[0]);if(!s||!t)return null;
+ // how high the wave carries him: .92 body heights, less when the foe stands near the top of the screen, so his head stays in view
+ const h=authoredBodyHeight(u),up=Math.min(.92,Math.max(.4,(t.y-authoredVisibleWorldRect().t)/h-1.2));
+ return {s,up,hit:info.spec.hits[0],home:{x:u.x,y:u.y},to:{x:t.x,y:t.y},targetId:t.id,dir:t.x>=u.x?1:-1,h};
+}
+// Pure: where he is at `age`. {x,y} on the floor, lift above it.
+function authoredSurfAt(p,age){
+ const s=p.s,h=p.h,d=p.dir,D=p.to.x-p.home.x-d*h*(Number(s.reach)||.98),Y=p.to.y-p.home.y,sg=(a,b)=>Math.min(1,Math.max(0,(age-a)/(b-a))),sm=authoredFeelSm,back=-d*h*.335;
+ let x=0,y=0,lift=0;
+ if(age<s.go){const q=sm(sg(120,460));x=-d*h*(.30*q+.035*sg(460,s.go));lift=-h*.035*q;}
+ else if(age<p.hit){const q=sg(s.go,s.top),k=sg(s.top,p.hit),e=q<1?q*q*(1.9-.9*q):1;x=back+(D*.97-back)*e+D*.03*k;y=Y*e;lift=-h*.035*(1-e)+h*p.up*Math.pow(Math.sin(Math.PI*.5*q),1.5)*(1-k*k*k);}
+ else if(age<s.rest+120){const T=age-p.hit;x=D-d*h*.05*sm(T/220-.18);y=Y;lift=h*.075*Math.abs(Math.sin(T*.0135))*Math.exp(-T/150);}
+ else{const q=sg(s.rest+120,s.home),e=q<.5?4*q*q*q:1-Math.pow(2-2*q,3)/2;x=(D-d*h*.05)*(1-e);y=Y*(1-e);lift=h*.05*Math.sin(Math.PI*q);}
+ return {x:p.home.x+x,y:p.home.y+y,lift};
+}
+function authoredSurfPose(s,age){let f=s.frames[0];for(const k of s.frames){if(age<k[0])break;f=k;}return f;}
+function authoredSurfLive(info){return !!(info&&info.surf&&info.start&&info.battleId===state.battleId);}
+function authoredSurfHome(info){const p=info&&info.surf;if(p&&info.battleId===state.battleId){info.actor.x=p.home.x;info.actor.y=p.home.y;}}
+// Start of every paint: step the units, lean the camera in, paint what lies on the floor.
+function drawAuthoredSurfUnder(ctx,time){
+ for(const info of authoredActions){
+  if(!authoredSurfLive(info))continue;
+  const p=info.surf,s=p.s,age=vfxClockAge(info.clock,time-info.start),u=info.actor,at=authoredSurfAt(p,age),h=p.h,d=p.dir;
+  u.x=at.x;u.y=at.y;p.lift=at.lift;p.age=age;
+  const lv=(a,b)=>authoredFeelSm((age-a)/(b-a));
+  if(typeof cameraZoom!=='undefined'&&!authoredFeelReduced()){
+   const z=(.05*lv(150,s.go)+.035*lv(s.go,s.top))*(1-lv(s.rest+60,s.home-100))+(age>p.hit?.06*Math.exp(-(age-p.hit)/130):0);
+   if(z>.002){const k=lv(s.go,s.top)*(1-lv(s.rest+60,s.home-100));cameraFocus={x:p.home.x+(p.to.x-p.home.x)*k*.9,y:p.home.y+(p.to.y-p.home.y)*k-h*.5};cameraZoom=Math.max(cameraZoom,z);}
+  }
+  const dim=.2*lv(200,s.go)*(1-lv(p.hit+120,p.hit+520));
+  if(dim>.005){ctx.save();ctx.fillStyle=`rgba(10,8,18,${dim.toFixed(3)})`;ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  // wet track of the wave, drawn out behind him (the whole stroke, so its ends stay brushed)
+  const tk=info.def.clips[s.vfx.track],im=tk&&authoredPage(info.def,s.vfx.track,0),ta=.72*(1-lv(p.hit+350,p.hit+900)),tp=Math.min(1,Math.max(0,(age-s.go)/(s.top+30-s.go)));
+  if(im&&authoredReady(im)&&ta>.01&&tp>0){
+   const x0=p.home.x-d*h*.3,y0=p.home.y,dx=p.to.x-d*h*.35-x0,dy=p.to.y-y0,len=Math.hypot(dx,dy),th=tk.cellH*h/(Number(s.px?.[s.vfx.track])||120);
+   ctx.save();ctx.globalAlpha=ta;ctx.translate(x0,y0);ctx.rotate(Math.atan2(dy,dx));ctx.drawImage(im,0,0,tk.cellW,tk.cellH,0,-th/2,len*tp,th);ctx.restore();
+  }
+  if(age>p.hit){
+   const T=age-p.hit,g=authoredUltEase(T/170),a=authoredFeelSm(T/70)*(1-authoredFeelSm((T-550)/550));
+   if(a>.01)authoredSurfBlit(ctx,info,s.vfx.stain,0,p.to.x,p.to.y,a,{k:Math.max(.05,g)});
+   authoredSurfCrown(ctx,info,s.vfx.crownBack,age);
+  }
+ }
+}
+// One baked cell. o: k size factor, rot (radians), flat {sx,sy}
+function authoredSurfBlit(ctx,info,key,frame,x,y,alpha,o={}){
+ const def=info.def,c=def.clips[key];if(!c)return false;
+ const im=authoredPage(def,key,0);if(!authoredReady(im))return false;
+ const f=Math.max(0,Math.min(c.frames-1,Math.floor(frame))),cols=c.pages[0].cols,k=info.surf.h/(Number(info.surf.s.px?.[key])||170)*(o.k||1);
+ ctx.save();ctx.globalAlpha*=Math.min(1,Math.max(0,alpha));ctx.translate(x,y);ctx.scale(info.surf.dir*k*(o.sx||1),k*(o.sy||1));if(o.rot)ctx.rotate(o.rot);
+ ctx.drawImage(im,f%cols*c.cellW,Math.floor(f/cols)*c.cellH,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();return true;
+}
+function authoredSurfCrown(ctx,info,key,age){
+ const p=info.surf,c=info.def.clips[key],T=age-p.hit;if(!c||T<0||T>=c.frames*c.frameMs)return;
+ authoredSurfBlit(ctx,info,key,T/c.frameMs,p.to.x,p.to.y,1);
+}
+// His body, painted over the roster: he crosses the whole ring. The HUD is drawn in his turn (drawAuthoredHero).
+function drawAuthoredSurfBody(ctx,info){
+ const p=info.surf,u=info.actor,m=authoredMotions.get(u.id);if(!m||m.surf!==info||u.hp<=0)return null;
+ const f=authoredSurfPose(p.s,p.age),y=u.y-p.lift;m.lastFrame=f[2];m.lastKind=f[1];
+ if(!authoredSprite(ctx,info.def,f[1],f[2],u.x,y,authoredScale(u)*authoredClipFix(info.def,f[1]),u.team===TEAM_ENEMY))
+  authoredSprite(ctx,info.def,'idle',0,u.x,y,authoredScale(u)*authoredClipFix(info.def,'idle'),u.team===TEAM_ENEMY);
+ return f;
+}
+function drawAuthoredSurfOver(ctx,time){
+ for(const info of authoredActions){
+  if(!authoredSurfLive(info)||info.surf.age==null)continue;
+  const p=info.surf,s=p.s,age=p.age,h=p.h,d=p.dir,u=info.actor,V=s.vfx,clips=info.def.clips,R=(i,n)=>{const v=Math.sin(i*127.1+n*311.7+17.3)*43758.5453;return v-Math.floor(v);};
+  // the drop sprite flies head first along (vx,vy)
+  const drop=(x,y,vx,vy,size,a=1)=>authoredSurfBlit(ctx,info,V.drop,0,x,y,a,{k:size,rot:Math.atan2(vy,vx*d)});
+  const gc=clips[V.gather],wc=clips[V.wave],gy=u.y-h*.03;
+  if(gc&&age>=s.gatherAt&&age<s.waveAt)authoredSurfBlit(ctx,info,V.gather,(age-s.gatherAt)/gc.frameMs,u.x,gy,1);
+  if(wc&&age>=s.waveAt&&age<p.hit)authoredSurfBlit(ctx,info,V.wave,(age-s.waveAt)/wc.frameMs,u.x,gy,1,{sy:(.1+p.up)/1.02});
+  if(age>s.go&&age<p.hit+300)for(let i=0;i<20;i++){ // spray torn off the back of the wave
+   const t0=s.go+i*18,q=(age-t0)/430;if(q<=0||q>=1)continue;
+   const P=authoredSurfAt(p,t0),x=P.x-d*h*(.35+.5*R(i,2)+.3*q),y=P.y-P.lift-h*.05-h*(.25+.5*R(i,3))*Math.sin(Math.PI*Math.min(1,q*.8))+h*.75*q*q;
+   if(y<u.y+4)drop(x,y,-d*.8,-.6+2*q,(.30+.5*R(i,4))*(1-q*.6));
+  }
+  const pose=authoredSurfPose(s,age),tip=pose[1]==='fall-die'?s.tips.find(t=>t[0]===pose[2]):null;
+  if(tip&&age>420&&age<s.top+60){ // ink wells up in the raised brush head: the hammer gets its weight
+   const c=clips['fall-die'],sc=authoredScale(u)*authoredClipFix(info.def,'fall-die'),bx=u.x+d*(tip[1]-c.pivot)*sc,by=u.y-p.lift+(tip[2]-c.foot)*sc,g=authoredFeelSm((age-430)/(s.go-390))*(1-Math.min(1,Math.max(0,(age-s.top-20)/40)));
+   p.blob={bx,by,g,f:Math.floor(age/90)%6};
+   if(age<s.go+60)for(let i=0;i<14;i++){const q=(age-430-i*20)/190;if(q<=0||q>=1)continue;const a=R(i,1)*6.28+q*2.6,r=h*.42*(1-q*q*q);drop(bx+Math.cos(a)*r,by+Math.sin(a)*r,-Math.sin(a),Math.cos(a),.36);}
+  }else p.blob=null;
+  drawAuthoredSurfBody(ctx,info);
+  if(p.blob&&p.blob.g>.05)authoredSurfBlit(ctx,info,V.blob,p.blob.f,p.blob.bx,p.blob.by,1,{k:p.blob.g});
+  // the swing: a broad wet arc, opened by a wedge while the brush falls, closed the same way as it dries
+  const ac=clips[V.arc],a0=s.top+22;
+  if(ac&&age>a0&&age<p.hit+330){
+   const q=authoredUltEase((age-a0)/(p.hit-8-a0)),w=Math.min(1,Math.max(0,(age-p.hit-50)/280)),A=-2.15+2.2*w*w*w,B=-2.05+2.36*q,al=1-authoredFeelSm((age-p.hit-140)/190),L=age<p.hit?authoredSurfAt(p,age):{x:p.to.x-d*h*(Number(s.reach)||.98),y:p.to.y,lift:0},cx=L.x-d*h*.06,cy=L.y-L.lift-h*.4;
+   if(B>A&&al>.01){
+    // both ends are brush tips: across the band (.62 to 1.22 body heights) the bristles start and stop at their own angle
+    ctx.save();ctx.beginPath();const at2=(r,a)=>ctx.lineTo(cx+d*Math.cos(a)*h*r,cy+Math.sin(a)*h*r),end=(i,s)=>{const v=i/12;return s*Math.pow(Math.abs(v-.55)*1.9,2)*.55+.10*R(i,41);},lead=q<1?1:0;
+    const lo=i=>A+(w>0?end(i,1)*Math.min(1,w*5):0),hi=i=>Math.max(lo(i),B-lead*end(i,1)),span=(r,a,b)=>{for(let n=1;n<=10;n++)at2(r,a+(b-a)*n/10);};
+    for(let i=0;i<=12;i++)at2(.62+.05*i,lo(i));
+    span(1.22,lo(12),hi(12));for(let i=11;i>=0;i--)at2(.62+.05*i,hi(i));span(.62,hi(0),lo(0));
+    ctx.closePath();ctx.clip();authoredSurfBlit(ctx,info,V.arc,0,cx,cy,al);ctx.restore();}
+  }
+  authoredSurfCrown(ctx,info,V.crownFront,age);
+  for(let i=0;i<12;i++){ // drips on the slow way home
+   const t0=s.rest+150+i*46,q=(age-t0)/1000;if(q<0||q>.34)continue;
+   const P=authoredSurfAt(p,t0);drop(P.x+d*h*(R(i,2)-.5)*.9,P.y-P.lift-h*.05+h*4*q*q,0,1,.34);
+  }
+ }
+}
+// Victim under the blow: pressed flat, then the spring. {sx,sy,sk,dx} about its feet, or null.
+function authoredSurfPress(u){
+ if(typeof authoredActions==='undefined'||!authoredActions||authoredFeelReduced())return null;
+ for(const info of authoredActions){
+  const p=info.surf;if(!authoredSurfLive(info)||p.targetId!==u.id||p.age==null||!p.struck)continue;
+  if(authoredFeel.knocks.get(u.id)?.dodge)return null; // he slipped the blow
+  const T=p.age-p.hit;if(T<0||T>560)continue;
+  const k=T<16?1:Math.exp(-(T-16)/150)*Math.cos((T-16)/74),l=Math.exp(-T/210);
+  return {sx:1+.24*k,sy:1-.3*k,sk:-p.dir*.1*l*(1-Math.max(0,k)),dx:p.dir*p.h*.05*l};
+ }
+ return null;
+}
+// On the hit marker: the camera drops with the brush (down first, then a small rebound). Off under reduced motion.
+function authoredSurfImpact(info){
+ const p=info.surf;if(!p)return;const t=getUnit(p.targetId);p.struck=!!t;
+ const j=Number(p.s.shake)||0,cv=j&&!authoredFeelReduced()&&!authoredFlourishSkip()?document.querySelector('canvas'):null;
+ if(cv&&cv.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${(p.dir*j*.2).toFixed(1)}px,${j}px)`},{transform:`translate(0px,${(-j*.5).toFixed(1)}px)`},{transform:`translate(0px,${(j*.22).toFixed(1)}px)`},{transform:'translate(0,0)'}],{duration:260,easing:'ease-out'});
+}
 async function performAuthoredAction(actor,action,target,e,battleId){
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
@@ -3624,6 +3762,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
+  if(spec.surf)vfxKeys.push(...Object.values(spec.surf.vfx),...new Set(spec.surf.frames.map(f=>f[1]))); // Khaos rides his cloud
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -3728,7 +3867,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    }
   }
   if(spec.acting&&info.targets[0]&&getUnit(info.targets[0])){info.acting=authoredActingPlan(spec.acting,actor,getUnit(info.targets[0]));info.lungeTargetId=info.acting.targetId;}
+  if(spec.surf){info.surf=authoredSurfPlan(info);if(info.surf)abortHome=info.surf.home;}
   if(!clipLeads)armMotion();
+  if(info.surf){const mo=authoredMotions.get(actor.id);if(mo)mo.surf=info;}
   if(info.acting){const mo=authoredMotions.get(actor.id);if(mo)mo.acting=info;}
   // volley (Thổ A ultimate): the body runs the ATK clip on the volley's own frame schedule and hover window.
   if(spec.volley){const mo=authoredMotions.get(actor.id);if(mo)mo.volley=spec.volley;}
@@ -3851,6 +3992,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,hit);
    if(lap)authoredLapImpact(info,lap);
    if(basicBeat)authoredBasicImpact(info,basicBeat);
+   if(info.surf)authoredSurfImpact(info);
    if(lap&&window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'lap',hit,at:performance.now()});
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
@@ -3902,6 +4044,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    (window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'vfx-end',at:performance.now()});
   }
   if(!await wait(duration))return;
+  if(info.surf){authoredSurfHome(info);info.surf=null;}
   if(typeof showActionTotal==='function')showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before),def.battle.healRite?Math.max(0,(Number(intelUnit(actor)?.healing)||0)-healedBefore):0);
   // Own action total above; keep the spaced form so action-damage-total-v1 only owns legacy/Co Nuong.
   if(info.blink){
