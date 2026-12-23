@@ -927,49 +927,6 @@ def can_hon():
                 sprites=[('scale', balance(906), 1, 1), ('tablet', rgba_sheet([verdict_tablet(907), verdict_tablet(908)], 2, 96, 224), 2, 1),
                          ('pillar', pillar, 1, 1), ('glow', T.sheet(gl, 2, 64, 64, 'RGB'), 2, 1)])
 
-def iron_crane(seed, w=192, h=112, up=True):
-    """an iron crane in flight seen from below (RGBA): long neck and bill, broad wings, steel blue with a cold rim"""
-    Z = 2; W2, H2 = w * Z, h * Z; c = (W2 * .5, H2 * .5)
-    body = [(W2 * .3, H2 * .52), (W2 * .55, H2 * .45), (W2 * .72, H2 * .48), (W2 * .55, H2 * .58)]
-    neck = [(W2 * .7, H2 * .47), (W2 * .9, H2 * .4), (W2 * .99, H2 * .42), (W2 * .9, H2 * .44), (W2 * .72, H2 * .51)]
-    tail = [(W2 * .32, H2 * .5), (W2 * .12, H2 * .45), (W2 * .14, H2 * .55)]
-    k = -1 if up else 1
-    wy = lambda y: H2 * (.5 + k * (.5 - y))
-    wing1 = [(W2 * .4, H2 * .5), (W2 * .6, H2 * .5), (W2 * .56, wy(.3)), (W2 * .48, wy(.14)), (W2 * .4, wy(.02)), (W2 * .37, wy(.1)),
-             (W2 * .33, wy(.04)), (W2 * .32, wy(.14)), (W2 * .27, wy(.1)), (W2 * .3, wy(.24)), (W2 * .26, wy(.24)), (W2 * .34, wy(.36))]
-    wing2 = [(W2 * .44, H2 * .52), (W2 * .58, H2 * .52), (W2 * .52, H2 * (.5 - k * .1)), (W2 * .42, H2 * (.5 - k * .12))]
-    m = poly_mask(W2, H2, [body, neck, tail, wing1, wing2], ss=2); xx, yy = P.grid(W2, H2); n = P.fbm(seed, W2, H2, 10, 3)
-    feath = .5 + .5 * np.sin((xx - yy * .3) / 7)
-    rgb = P.ramp(.45 + .3 * n + .2 * feath * m, [(0, '#1a222c'), (.5, '#5a6a7a'), (.8, '#98a8b8'), (1, '#c0ccd8')])
-    edge = np.clip(m - P.blur(m, 2.5), 0, 1) * 2; rgb = rgb + edge[..., None] * P.col('#8ac0e0') * .5
-    crown = np.exp(-(((xx - W2 * .86) / 5) ** 2 + ((yy - H2 * .41) / 4) ** 2)); rgb = rgb * (1 - crown[..., None]) + crown[..., None] * P.col('#c0201a')
-    return P.to_rgba8(cap(rgb), m).resize((w, h), Image.LANCZOS)
-
-def iron_feather(seed, w=32, h=112):
-    xx, yy = P.grid(w, h); u = (xx - w / 2) / (w / 2); v = yy / h
-    vane = .7 * np.sin(np.clip(v, 0, 1) * math.pi) ** .6; m = (np.abs(u) < vane) * (v > .02) * (v < .9) * 1.0
-    m = np.maximum(m, (np.abs(u) < .08) * (v > .85) * 1.0); m = P.blur(m, .7)
-    rgb = P.ramp(.3 + .5 * (1 - np.abs(u)) + .1 * np.sin(v * 60), [(0, '#141a22'), (.6, '#5a6a7a'), (1, '#a8b4c0')])
-    return P.to_rgba8(cap(rgb), m)
-
-def thiet_hac():
-    """Thiết Hạc Đạo Nhân (single target): a steel-grey storm sky; a flock of iron cranes wheels high over the target,
-    closing in lap after lap with their shadows sweeping the floor; on the hit the whole flock dives onto the target
-    at once, iron feathers rain and stay planted round it like blades"""
-    pal = [(0, '#030406'), (.42, '#0e1218'), (.66, '#222a34'), (.86, '#4e5a68'), (1, '#9aa6b4')]
-    cloud = mist_cells((921, 922), pal, light=(.2, 1), cell=140, top=360, side=240, bot=140, dens=1.05, alpha=.94)
-    xx, yy = P.grid(W, H); X = xx / S; Y = yy / S
-    light = T.rays((1200, -150), 1.4, 2.0, 923, width_cell=60, thr=(.6, .85), reach=(500, 900), col='#8ab0d0', gain=.28, yfade=(600, 900))
-    light += T.pool(1150, 560, 500, 190, '#5a8ab0', .2, seed=924)
-    ring = sigil(1024, '#4a7aa0', '#b8d0e8', 925, star=0, spokes=24, runes=0, rings=((.95, .006), (.75, .004), (.5, .006), (.2, .005)))
-    cr = [iron_crane(926, up=True), iron_crane(926, up=False)]
-    shadow = [P.to_rgba8(np.zeros((112, 192, 3)), np.asarray(c.split()[3]).astype(np.float32) / 255 * .5) for c in cr]
-    fe = [iron_feather(928 + i) for i in range(2)]
-    gl = [glow(64, '#6ab0e0', 26, 4, .35), glow(64, '#c0d8f0', 60, 9, .2)]
-    return dict(cloud=cloud, light=P.to_rgb8(cap(light)), ground=[('ring', ring, 1, 1)],
-                sprites=[('crane', rgba_sheet(cr, 2, 192, 112), 2, 1), ('shadow', rgba_sheet(shadow, 2, 192, 112), 2, 1),
-                         ('feather', rgba_sheet(fe, 2, 32, 112), 2, 1), ('glow', T.sheet(gl, 2, 64, 64, 'RGB'), 2, 1)])
-
 def tombstone(seed, w=96, h=128):
     rng = np.random.default_rng(seed); xx, yy = P.grid(w, h); u = (xx - w / 2) / (w * .4); v = yy / h
     m = ((np.abs(u) < 1) * (v > .3) * (v < .98)) | (np.hypot(u, (v - .32) / .25 * .4 / .4) < 1) * (v <= .32)
@@ -1018,67 +975,10 @@ def thiet_thi():
                 sprites=[('tomb', rgba_sheet(tombs, 3, 96, 128), 3, 1), ('hand', rgba_sheet(hands, 2, 96, 160), 2, 1),
                          ('fire', T.sheet(fire, 3, 96, 256, 'RGB'), 3, 1), ('bone', rgba_sheet(bones, 2, 40, 40), 2, 1), ('glow', T.sheet(gl, 2, 64, 64, 'RGB'), 2, 1)])
 
-def xich_nhat():
-    """Xích Nhật Đạo Đồng (single target): the sky turns crimson, a giant red sun rises behind the target; a black moon
-    slides across it and at the hit the eclipse closes into a ring of fire that pours a flare down onto the target,
-    the floor round it scorches in a burning ring and embers rise"""
-    pal = [(0, '#060200'), (.42, '#1e0804'), (.66, '#4a1408'), (.86, '#a0401a'), (1, '#e8904a')]
-    cloud = mist_cells((961, 962), pal, light=(0, -1), cell=130, top=320, side=250, bot=140, dens=.95, alpha=.88)
-    xx, yy = P.grid(W, H); X = xx / S; Y = yy / S
-    light = (1 - P.ss(0, 380, Y))[..., None] * P.col('#c0301a') * .4 * (.6 + .6 * P.fbm(963, W, H, 70, 4))[..., None] + T.pool(1150, 560, 540, 200, '#ff5a1a', .24, seed=964)
-    s = 512; xx2, yy2 = P.grid(s, s); c = s / 2; r = np.hypot(xx2 - c, yy2 - c) / (s * .5); n = P.fbm(965, s, s, 20, 4)
-    disc = (1 - P.ss(.6, .64, r)); granule = .75 + .35 * n
-    corona = np.exp(-((r - .64) / .1) ** 2) * (.6 + .6 * P.fbm(966, s, s, 12, 3)) + np.exp(-((r - .64) / .3) ** 2) * .3
-    sun = P.to_rgb8(cap(disc[..., None] * P.ramp(granule * (1 - r * .4), [(0, '#5a0a02'), (.5, '#c0300a'), (.8, '#f06a1a'), (1, '#ff9a3a')]) + corona[..., None] * P.col('#ff5a1a') * .8))
-    ring_c = np.exp(-((r - .62) / .035) ** 2) + np.exp(-((r - .64) / .14) ** 2) * .55 * (.6 + .7 * P.fbm(967, s, s, 10, 3))
-    ring_ = P.to_rgb8(cap(ring_c[..., None] * P.col('#ff6a1a') * .85 + (np.exp(-((r - .615) / .012) ** 2))[..., None] * P.col('#ffc070') * .6))
-    moon = P.to_rgba8(np.ones((s, s, 3)) * P.col('#0a0202'), 1 - P.ss(.58, .61, r))
-    scorch = sigil(1024, '#ff4a1a', '#ffb05a', 968, star=0, spokes=48, runes=0, rings=((.95, .02), (.85, .008), (.5, .004)))
-    flare = [tinted_flame(969 + i, 128, 384, [(0, '#000000'), (.2, '#3a0600'), (.45, '#c0280a'), (.68, '#ff6a1a'), (.86, '#ffa84a'), (1, '#ffd08a')]) for i in range(2)]
-    gl = [glow(64, '#ff6a1a', 26, 4, .35), glow(64, '#ffb05a', 60, 9, .22)]
-    return dict(cloud=cloud, light=P.to_rgb8(cap(light)), ground=[('scorch', scorch, 1, 1)],
-                sprites=[('sun', sun, 1, 1), ('ring', ring_, 1, 1), ('moon', moon, 1, 1), ('flare', T.sheet(flare, 2, 128, 384, 'RGB'), 2, 1),
-                         ('glow', T.sheet(gl, 2, 64, 64, 'RGB'), 2, 1)])
-
-def bamboo_stalk(seed, w=64, h=512):
-    rng = np.random.default_rng(seed); xx, yy = P.grid(w, h); u = (xx - w / 2) / (w * .32); v = yy / h
-    m = (np.abs(u) < 1) * 1.0; n = P.fbm(seed, w, h, 10, 3)
-    nodes = np.zeros_like(v); y = rng.uniform(.04, .1)
-    while y < 1: nodes += np.exp(-((v - y) / .006) ** 2); y += rng.uniform(.14, .2)
-    shade = 1 - np.abs(u) ** 2 * .6 - (u > 0) * .25
-    rgb = P.ramp((.35 + .4 * n) * shade, [(0, '#0a1a06'), (.4, '#2a5a12'), (.7, '#5a9a2a'), (1, '#9ac85a')])
-    rgb = rgb * (1 - nodes[..., None] * .5) + nodes[..., None] * P.col('#c8d890') * .3
-    m = m * (1 - P.ss(.0, .02, -v + .02))
-    return P.to_rgba8(cap(rgb), m * (1 - P.ss(.96, 1, v)))
-
-def bamboo_leaf(seed, w=96, h=24):
-    xx, yy = P.grid(w, h); u = xx / w; v = (yy - h / 2) / (h / 2)
-    wid = np.sin(np.clip(u, 0, 1) * math.pi) ** .6 * (1 - .3 * u); m = P.blur(((np.abs(v) < wid) * 1.0), .6)
-    rgb = P.ramp(.4 + .4 * (1 - np.abs(v)) + .1 * u, [(0, '#0a2206'), (.6, '#2a6a14'), (1, '#7ab03a')])
-    rgb = rgb + (np.exp(-(v / .08) ** 2) * (u > .05))[..., None] * P.col('#b0d070') * .2
-    return P.to_rgba8(cap(rgb), m)
-
-def truc_nhan():
-    """Trúc Nhân Võ Cốt (single target): a misty green bamboo grove grows out of the field round the target, stalk after
-    stalk shooting up; leaves whirl like knives round it; on the hit the stalks bend in and lock into a cage over the
-    target, a burst of leaves and a jade ring on the floor"""
-    pal = [(0, '#020402'), (.42, '#081408'), (.66, '#163016'), (.86, '#3a6a3a'), (1, '#8ab08a')]
-    cloud = mist_cells((981, 982), pal, light=(0, 1), cell=120, top=320, side=250, bot=160, dens=1.0, alpha=.9)
-    xx, yy = P.grid(W, H); X = xx / S; Y = yy / S
-    light = T.rays((1100, -150), 1.3, 1.9, 983, width_cell=40, thr=(.62, .86), reach=(400, 900), col='#a0d07a', gain=.28, yfade=(600, 900))
-    light += T.pool(1150, 560, 520, 200, '#4ab03a', .2, seed=984)
-    ring = sigil(1024, '#3ab05a', '#b0f0a0', 985, petals=0, spokes=16, runes=20, rings=((.95, .01), (.88, .005), (.5, .006)))
-    stalks = [bamboo_stalk(986 + i) for i in range(3)]
-    leaves = [bamboo_leaf(989 + i) for i in range(2)]
-    gl = [glow(64, '#5ad05a', 26, 4, .3), glow(64, '#b0f0a0', 60, 9, .2)]
-    return dict(cloud=cloud, light=P.to_rgb8(cap(light)), ground=[('ring', ring, 1, 1)],
-                sprites=[('stalk', rgba_sheet(stalks, 3, 64, 512), 3, 1), ('leaf', rgba_sheet(leaves, 2, 96, 24), 2, 1), ('glow', T.sheet(gl, 2, 64, 64, 'RGB'), 2, 1)])
-
 SCENES = {'ky-van': ky_van, 'linh-dong': linh_dong, 'co-nuong': co_nuong, 'tieu-phong': tieu_phong, 'tich-dao': tich_dao,
           'hong-thuong': hong_thuong, 'bach-dien': bach_dien, 'luc-anh': luc_anh, 'ong-pho': ong_pho, 'thay-mo': thay_mo,
           'dang-phat-yeu-co': dang_phat, 'khac-an-lao-tuong': khac_an, 'chi-dien-hon-su': chi_dien, 'mong-diep-lang': mong_diep,
-          'tam-ti-lao-mau': tam_ti, 'can-hon-phan-quan': can_hon, 'thiet-hac-dao-nhan': thiet_hac, 'thiet-thi-ma-quan': thiet_thi,
-          'xich-nhat-dao-dong': xich_nhat, 'truc-nhan-vo-cot': truc_nhan}
+          'tam-ti-lao-mau': tam_ti, 'can-hon-phan-quan': can_hon, 'thiet-thi-ma-quan': thiet_thi}
 
 def webp(img):
     b = io.BytesIO(); img.save(b, 'WEBP', quality=88, method=6, **({'exact': True} if img.mode == 'RGBA' else {})); return b.getvalue()

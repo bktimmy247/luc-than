@@ -36,9 +36,9 @@
       }
     },
     "ultimate": {
-      "name": "Tuyệt Kỹ Chu",
+      "name": "Phần Thiên Liệt Diễm",
       "cost": 60,
-      "desc": "Hỏa thần triệu hồi chim chu tước lửa bay quét ngang toàn bộ đội hình địch, gây sát thương lần lượt từng địch khi bay qua; thiêu đốt 8% công mỗi lượt trong 2 lượt và giảm giáp 15% trong 2 lượt.",
+      "desc": "Hỏa thần hóa phượng hoàng lượn qua rải lửa, lửa bắt vào từng địch rồi lan thành biển lửa; thiêu đốt 8% công mỗi lượt trong 2 lượt và giảm giáp 15% trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
@@ -54,16 +54,13 @@
   "vfxMeta": "assets/vfx/chu-tuoc-hoa-than/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
-      "ultimate": 1.2
+      "basic": 1.3
     },
     "actions": {
       "basic": {
         "clip": "basic",
         "release": 2250,
-        "hits": [
-          2650
-        ],
+        "hits": [2650],
         "vfxEnd": 3210,
         "recovery": 4032,
         "sfx": [
@@ -79,10 +76,7 @@
         ],
         "projectile": {
           "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
+          "from": [0.55, 0.5],
           "scale": 1.25,
           "arc": 0,
           "flight": 400
@@ -96,71 +90,144 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2480,
-        "hits": [
-          2880
-        ],
-        "vfxEnd": 4032,
-        "recovery": 4032,
+        "release": 300,
+        "hits": [2350],
+        "vfxEnd": 4240,
+        "recovery": 4300,
+        "holdLastMs": 268,
         "sfx": [
           {
             "cue": "chu-tuoc-hoa-than-ultimate",
             "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "chu-tuoc-hoa-than-ultimate-vfx",
-            "at": "release",
-            "lead": 0
+            "lead": 300
           },
           {
             "cue": "chu-tuoc-hoa-than-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 0
           }
         ],
-        "area": {
-          "vfx": "vfx-phoenix-fly",
-          "anchor": "body",
-          "shake": 2,
-          "sweep": {
-            "trail": "vfx-phoenix-trail",
-            "impact": "vfx-phoenix-impact",
-            "flyMs": 1070,
-            "scale": 1.25,
-            "tintMs": 100,
-            "summonMs": 400,
-            "staggerMs": 60
-          }
-        },
         "cinematic": {
-          "ashfire": {
-            "count": 70,
-            "ash": 40,
-            "fuse": 260,
-            "life": 800,
-            "color": "#ff8a2a",
-            "core": "#fff1c2",
-            "deep": "#c0280c",
-            "ashColor": "#241a15",
-            "halo": 0.12
+          "source": "chủ dự án chọn concept \"Phần Thiên Liệt Diễm\" qua video 23/12/2026; không chớp trắng",
+          "impact": {
+            "hit": 0,
+            "flash": 0,
+            "shake": 0,
+            "shakeMs": 460
+          },
+          "slowmo": {
+            "at": 2350,
+            "ms": 3,
+            "factor": 0.06
           },
           "feel": {
+            "hit": 0,
             "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
+              "flash": 0.7,
+              "flashMs": 180,
+              "knock": 0,
+              "lift": 0,
+              "delay": 60,
+              "knockMs": 150,
+              "recoverMs": 560,
+              "color": "#c2330f"
             },
             "shock": {
-              "radius": 1.8,
+              "radius": 0.01,
               "strength": 0.1,
               "ms": 560,
               "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1500,
+              "alpha": 0.35,
+              "glow": "#a02a08"
             }
           }
+        },
+        "acting": {
+          "scene": true,
+          "victimAll": true,
+          "keys": [
+            {"at":0},
+            {"at":240,"sy":1.02},
+            {"at":430,"dy":-0.2,"s":1.1},
+            {"at":560,"dy":-0.45,"s":1.25},
+            {"at":760,"dy":-1.5,"s":1.55,"ease":"out","clamp":false},
+            {"at":960,"ref":"foes","dx":-1.5,"dy":-2,"s":1.85,"rot":10},
+            {"at":1240,"dx":-0.2,"dy":-2.7,"s":1.95,"rot":6},
+            {"at":1560,"dx":0.35,"dy":-2.35,"rot":-8},
+            {"at":1880,"dx":-0.55,"dy":-2.7,"rot":-6,"s":2},
+            {"at":2160,"dx":-0.3,"dy":-2.5,"rot":0,"s":2.1},
+            {"at":2290,"dy":-2.55,"ease":"out"},
+            {"at":2410,"dy":-2.3,"s":2.15,"ease":"hit"},
+            {"at":2770,"dy":-2.45,"s":2.05},
+            {"at":2980,"dx":-0.5,"s":1.95},
+            {"at":3300,"ref":"home","dx":0,"dy":-1.3,"s":1.4,"ease":"io"},
+            {"at":3520,"dy":-0.25,"s":1.1},
+            {"at":3760,"dy":0,"s":1}
+          ],
+          "frames": [[0, 0],[120, 3],[230, 5],[320, 7],[400, 8],[490, 9],[570, 10],[650, 11],[720, 12],[800, 13],[890, 14],[980, 16],[1080, 14],[1160, 12],[1240, 13],[1330, 14],[1430, 16],[1530, 14],[1610, 12],[1700, 13],[1790, 14],[1880, 16],[1980, 14],[2060, 12],[2150, 13],[2220, 15],[2290, 16],[2360, 12],[2480, 11],[2580, 13],[2680, 14],[2790, 16],[2900, 14],[2980, 12],[3070, 13],[3170, 14],[3270, 16],[3350, 10],[3430, 9],[3520, 8],[3620, 7],[3720, 5],[3860, 0]],
+          "ghosts": [{"from":900,"to":3200,"every":60,"ms":300,"alpha":0.16,"tint":"#e8501a"}],
+          "props": [
+            {"vfx":"vfx-ult-flame","z":"mid","loop":true,"keys":[{"at":300,"dy":0.1,"s":0.3,"a":0},{"at":480,"s":1,"a":0.9,"ease":"out"},{"at":700,"s":1.2},{"at":1000,"s":0.5,"a":0}],"until":1001,"s":2},
+            {"vfx":"vfx-ult-carpet","z":"floor","loop":true,"keys":[{"at":380,"dy":0.1,"s":0.3,"a":0},{"at":600,"s":1,"a":0.9,"ease":"out"},{"at":1300,"s":0.8,"a":0.7},{"at":1700,"s":0.3,"a":0}],"until":1701,"s":0.75},
+            {"vfx":"vfx-ult-scorch","z":"floor","keys":[{"at":1100,"ref":"foes","dy":0.05,"s":0.3,"a":0,"clamp":false},{"at":1600,"s":1,"a":0.95,"ease":"out"},{"at":3500,"a":0.9},{"at":4150,"a":0}],"until":4151,"s":1.35},
+            {"vfx":"vfx-ult-scorch","z":"floor","keys":[{"at":1260,"ref":"foes","dy":1.65,"s":0.3,"a":0,"clamp":false},{"at":1720,"s":1,"a":0.95,"ease":"out"},{"at":3500,"a":0.9},{"at":4150,"a":0}],"until":4151,"s":1.35},
+            {"vfx":"vfx-ult-scorch","z":"floor","keys":[{"at":1420,"ref":"foes","dy":-1.55,"s":0.3,"a":0,"clamp":false},{"at":1840,"s":1,"a":0.95,"ease":"out"},{"at":3500,"a":0.9},{"at":4150,"a":0}],"until":4151,"s":1.35},
+            {"vfx":"vfx-ult-carpet","z":"floor","loop":true,"from":1,"keys":[{"at":1300,"ref":"foes","dx":-1.05,"dy":-1.5,"s":0.35,"sx":0.2,"a":0,"clamp":false},{"at":1560,"dx":-0.55,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.72},
+            {"vfx":"vfx-ult-carpet","z":"floor","loop":true,"from":8,"keys":[{"at":1620,"ref":"foes","dy":-1.42,"s":0.35,"sx":0.2,"a":0,"flip":true,"clamp":false},{"at":1880,"dx":0.5,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.66},
+            {"vfx":"vfx-ult-carpet","z":"floor","loop":true,"from":9,"keys":[{"at":1090,"ref":"foes","dx":-0.95,"dy":0.12,"s":0.35,"sx":0.2,"a":0,"flip":true,"clamp":false},{"at":1350,"dx":-0.45,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.75},
+            {"vfx":"vfx-ult-carpet","z":"floor","loop":true,"from":5,"keys":[{"at":1400,"ref":"foes","dx":0.05,"dy":0.18,"s":0.35,"sx":0.2,"a":0,"clamp":false},{"at":1660,"dx":0.55,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.68},
+            {"vfx":"vfx-ult-carpet","loop":true,"from":5,"keys":[{"at":1500,"ref":"foes","dx":-1.05,"dy":1.72,"s":0.35,"sx":0.2,"a":0,"clamp":false},{"at":1760,"dx":-0.55,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.75},
+            {"vfx":"vfx-ult-carpet","loop":true,"from":1,"keys":[{"at":1740,"ref":"foes","dy":1.8,"s":0.35,"sx":0.2,"a":0,"flip":true,"clamp":false},{"at":2000,"dx":0.5,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.7},
+            {"vfx":"vfx-ult-carpet","z":"floor","loop":true,"from":8,"keys":[{"at":1520,"ref":"foes","dx":-0.6,"dy":-0.72,"s":0.35,"sx":0.2,"a":0,"clamp":false},{"at":1780,"dx":-0.1,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.62},
+            {"vfx":"vfx-ult-carpet","z":"floor","loop":true,"from":5,"keys":[{"at":1600,"ref":"foes","dx":-0.45,"dy":0.92,"s":0.35,"sx":0.2,"a":0,"flip":true,"clamp":false},{"at":1860,"dx":0.05,"s":0.85,"sx":1,"a":0.95,"ease":"out"},{"at":2100,"s":1},{"at":2410,"s":1.32,"ease":"out"},{"at":2850,"s":1.05},{"at":3250,"s":0.85},{"at":3680,"s":0.25,"a":0}],"until":3681,"s":0.66},
+            {"vfx":"vfx-ult-flame","z":"floor","loop":true,"from":0,"keys":[{"at":1010,"ref":"foes","dx":-0.42,"dy":0.04,"clamp":false,"s":0.12,"a":0},{"at":1100,"a":0.95},{"at":1340,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3420,"s":0.75},{"at":3750,"s":0.2,"a":0}],"until":3751,"s":1.75},
+            {"vfx":"vfx-ult-flameb","loop":true,"from":3,"keys":[{"at":1010,"ref":"foe1","dx":-0.02,"dy":0.16,"clamp":false,"s":0.12,"a":0},{"at":1100,"a":0.66},{"at":1340,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3420,"s":0.75},{"at":3750,"s":0.2,"a":0}],"until":3751,"s":0.86},
+            {"vfx":"vfx-ult-flameb","z":"floor","loop":true,"from":5,"keys":[{"at":1230,"ref":"foes","dx":-0.42,"dy":-1.56,"clamp":false,"s":0.12,"a":0},{"at":1320,"a":0.95},{"at":1560,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3465,"s":0.75},{"at":3795,"s":0.2,"a":0}],"until":3796,"s":1.8},
+            {"vfx":"vfx-ult-flame","loop":true,"from":10,"keys":[{"at":1230,"ref":"foe0","dx":-0.02,"dy":0.16,"clamp":false,"s":0.12,"a":0},{"at":1320,"a":0.66},{"at":1560,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3465,"s":0.75},{"at":3795,"s":0.2,"a":0}],"until":3796,"s":0.91},
+            {"vfx":"vfx-ult-flame","z":"floor","loop":true,"from":10,"keys":[{"at":1330,"ref":"foes","dx":0.42,"dy":0.04,"clamp":false,"s":0.12,"a":0},{"at":1420,"a":0.95},{"at":1660,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3510,"s":0.75},{"at":3840,"s":0.2,"a":0}],"until":3841,"s":1.78},
+            {"vfx":"vfx-ult-flameb","loop":true,"from":5,"keys":[{"at":1330,"ref":"foe4","dx":-0.02,"dy":0.16,"clamp":false,"s":0.12,"a":0},{"at":1420,"a":0.66},{"at":1660,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3510,"s":0.75},{"at":3840,"s":0.2,"a":0}],"until":3841,"s":0.89},
+            {"vfx":"vfx-ult-flameb","z":"floor","loop":true,"from":3,"keys":[{"at":1450,"ref":"foes","dx":-0.42,"dy":1.64,"clamp":false,"s":0.12,"a":0},{"at":1540,"a":0.95},{"at":1780,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3555,"s":0.75},{"at":3885,"s":0.2,"a":0}],"until":3886,"s":1.81},
+            {"vfx":"vfx-ult-flame","loop":true,"from":0,"keys":[{"at":1450,"ref":"foe2","dx":-0.02,"dy":0.16,"clamp":false,"s":0.12,"a":0},{"at":1540,"a":0.66},{"at":1780,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3555,"s":0.75},{"at":3885,"s":0.2,"a":0}],"until":3886,"s":0.92},
+            {"vfx":"vfx-ult-flame","z":"floor","loop":true,"from":8,"keys":[{"at":1570,"ref":"foes","dx":0.42,"dy":-1.56,"clamp":false,"s":0.12,"a":0},{"at":1660,"a":0.95},{"at":1900,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3600,"s":0.75},{"at":3930,"s":0.2,"a":0}],"until":3931,"s":1.77},
+            {"vfx":"vfx-ult-flameb","loop":true,"from":7,"keys":[{"at":1570,"ref":"foe3","dx":-0.02,"dy":0.16,"clamp":false,"s":0.12,"a":0},{"at":1660,"a":0.66},{"at":1900,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3600,"s":0.75},{"at":3930,"s":0.2,"a":0}],"until":3931,"s":0.88},
+            {"vfx":"vfx-ult-flameb","z":"floor","loop":true,"from":1,"keys":[{"at":1690,"ref":"foes","dx":0.42,"dy":1.64,"clamp":false,"s":0.12,"a":0},{"at":1780,"a":0.95},{"at":2020,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3645,"s":0.75},{"at":3975,"s":0.2,"a":0}],"until":3976,"s":1.79},
+            {"vfx":"vfx-ult-flame","loop":true,"from":2,"keys":[{"at":1690,"ref":"foe5","dx":-0.02,"dy":0.16,"clamp":false,"s":0.12,"a":0},{"at":1780,"a":0.66},{"at":2020,"s":1,"ease":"out"},{"at":2050,"s":1.12},{"at":2410,"s":1.42,"sx":1.06,"ease":"out"},{"at":2770,"s":1.18,"sx":1},{"at":2990,"s":1.3},{"at":3150,"s":1.08},{"at":3645,"s":0.75},{"at":3975,"s":0.2,"a":0}],"until":3976,"s":0.9},
+            {"vfx":"vfx-ult-ring","z":"floor","from":1,"keys":[{"at":2350,"ref":"foes","dy":0.1,"sy":0.6,"a":0.45,"clamp":false}],"until":2750,"s":7}
+          ],
+          "ribbons": [{"from":760,"to":3300,"ms":420,"dy":-0.35,"w":1,"col":"#8a1a0a","mid":"#f0691c","core":"#fca63c","a":0.38,"n":18}],
+          "parts": [
+            {"at":300,"ms":500,"n":46,"ref":"home","dy":0,"box":[1.2, 0.3],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":40,"v":[1.2, 3.4],"size":[0.03, 0.07],"life":[400, 900],"sway":0.3,"blend":"lighter","a":0.8},
+            {"at":860,"ms":1500,"n":150,"follow":"body","ref":"foes","dy":-0.9,"box":[2.6, 0.7],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":90,"spread":60,"v":[0.5, 1.8],"g":0.9,"size":[0.03, 0.085],"life":[700, 1300],"sway":0.45,"blend":"lighter","a":0.85},
+            {"at":900,"ms":1300,"n":26,"follow":"body","ref":"foes","dy":-0.7,"box":[2.2, 0.5],"kind":"sprite","vfx":"vfx-ult-flame","ang":90,"spread":30,"v":[0.7, 1.6],"g":0.8,"size":[0.12, 0.2],"life":[600, 950],"sway":0.3,"spin":0.01,"a":0.9},
+            {"at":1010,"n":14,"ref":"foes","dx":-0.42,"dy":-0.1,"box":[0.5, 0.3],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":60,"v":[1, 2.8],"size":[0.03, 0.07],"life":[400, 800],"sway":0.3,"blend":"lighter","a":0.85},
+            {"at":1230,"n":14,"ref":"foes","dx":-0.42,"dy":-1.7,"box":[0.5, 0.3],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":60,"v":[1, 2.8],"size":[0.03, 0.07],"life":[400, 800],"sway":0.3,"blend":"lighter","a":0.85},
+            {"at":1330,"n":14,"ref":"foes","dx":0.42,"dy":-0.1,"box":[0.5, 0.3],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":60,"v":[1, 2.8],"size":[0.03, 0.07],"life":[400, 800],"sway":0.3,"blend":"lighter","a":0.85},
+            {"at":1450,"n":14,"ref":"foes","dx":-0.42,"dy":1.5,"box":[0.5, 0.3],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":60,"v":[1, 2.8],"size":[0.03, 0.07],"life":[400, 800],"sway":0.3,"blend":"lighter","a":0.85},
+            {"at":1570,"n":14,"ref":"foes","dx":0.42,"dy":-1.7,"box":[0.5, 0.3],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":60,"v":[1, 2.8],"size":[0.03, 0.07],"life":[400, 800],"sway":0.3,"blend":"lighter","a":0.85},
+            {"at":1690,"n":14,"ref":"foes","dx":0.42,"dy":1.5,"box":[0.5, 0.3],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":60,"v":[1, 2.8],"size":[0.03, 0.07],"life":[400, 800],"sway":0.3,"blend":"lighter","a":0.85},
+            {"at":1400,"ms":2200,"n":190,"ref":"foes","dy":0.2,"box":[2.6, 4.2],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":36,"v":[0.8, 2.6],"size":[0.022, 0.06],"life":[600, 1200],"sway":0.35,"blend":"lighter","a":0.8},
+            {"at":1700,"ms":1300,"n":24,"ref":"foes","dy":-0.7,"box":[2.4, 3.8],"kind":"dot","col":["#2a0705","#4a1a12"],"ang":-90,"spread":30,"v":[0.4, 1],"size":[0.1, 0.22],"life":[900, 1500],"sway":0.4,"grow":[0.6, 1.5],"a":0.34},
+            {"at":2350,"ms":260,"n":90,"ref":"foes","dy":0.2,"box":[2.6, 4],"kind":"dot","col":["#f0691c","#fca63c","#c2330f","#fdd98a"],"ang":-90,"spread":50,"v":[2, 5.2],"drag":1.2,"size":[0.03, 0.08],"life":[600, 1200],"sway":0.35,"blend":"lighter","a":0.85}
+          ],
+          "vtint": {"color":"#c2330f","tremble":0.022,"keys":[{"at":0},{"at":1500,"a":0},{"at":1750,"a":0.42},{"at":2350,"a":0.5},{"at":2430,"a":0.68},{"at":3050,"a":0.46},{"at":3300,"a":0.34},{"at":3700,"a":0}]},
+          "cam": [
+            {"at":0},
+            {"at":480,"z":1.14,"ref":"home","dx":0.3,"dy":-0.8},
+            {"at":960,"z":1.06,"ref":"foes","dx":-0.5,"dy":-0.9},
+            {"at":1500,"z":1.1,"dx":-0.3,"dy":-0.5},
+            {"at":2200,"z":1.06,"dy":-0.7},
+            {"at":2510,"z":1.16,"dx":-0.15,"dy":-0.4,"ease":"out"},
+            {"at":3100,"z":1.08},
+            {"at":3500,"z":1}
+          ],
+          "shakes": [{"at":560,"ms":260,"amp":3},{"at":2350,"ms":700,"amp":6}],
+          "grades": [
+            {"color":"#140504","alpha":0.62,"from":200,"full":750,"to":3300,"out":700},
+            {"color":"#7a1c08","alpha":0.16,"from":1300,"full":2100,"to":3200,"out":600,"z":"floor"}
+          ]
         }
       }
     },
@@ -169,15 +236,15 @@
       "hit": "hit",
       "death": "fall-die",
       "durationMs": 4032
-    }
+    },
+    "drawOnTop": true
   },
   "sfx": {
     "chu-tuoc-hoa-than-basic": "chu-tuoc-hoa-than/basic.wav",
     "chu-tuoc-hoa-than-basic-hit": "chu-tuoc-hoa-than/basic-hit.wav",
-    "chu-tuoc-hoa-than-ultimate": "chu-tuoc-hoa-than/ultimate.wav",
-    "chu-tuoc-hoa-than-ultimate-vfx": "chu-tuoc-hoa-than/ultimate-vfx.wav",
-    "chu-tuoc-hoa-than-ultimate-hit": "chu-tuoc-hoa-than/ultimate-hit.wav",
-    "chu-tuoc-hoa-than-hit": "chu-tuoc-hoa-than/hit.wav"
+    "chu-tuoc-hoa-than-hit": "chu-tuoc-hoa-than/hit.wav",
+    "chu-tuoc-hoa-than-ultimate": "chu-tuoc-hoa-than/ult-cast.wav",
+    "chu-tuoc-hoa-than-ultimate-hit": "chu-tuoc-hoa-than/ult-burst.wav"
   },
   "surfaces": [
     "roster",

@@ -7,14 +7,13 @@ import vm from 'node:vm';
 // is gone (owner 17/12/2026: "e ko được dùng chớp trắng nữa rất khó chịu") and the slashes are thin and sharp.
 // Data checks (additive only, the hero's own frames, inside the ulti), then a dry run of every block over its window.
 const runtime=readFileSync('src/runtime/authored-hero.js','utf8');
+// Lăng Tiêu and Tịnh Mặc left this list on 23/12/2026: the owner picked staged ultimates for them (tests/ult-scene.test.mjs).
 const HEROES={
  'bich-diep-thuyen-phu':['sweep','wash'],
  'thiet-phien-ke-nu':['sweep','wash','linger'],
  'lang-chan':['wash','linger'],
  'nguyet-diep':['slashes','wash','linger'], // linger added in ulti round 4 (owner 17/12/2026 "Làm cả 5")
- 'lang-tieu':['slashes'],
  'qua-nhan-khong-mat':['wash'],
- 'tinh-mac':['wash','linger'],
 };
 const BLOCKS=['sweep','wash','slashes','linger'];
 const hero=slug=>JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8'));
@@ -28,9 +27,7 @@ const PRE_REF17_ULTIMATE={
  'thiet-phien-ke-nu': '940577e01b3abab4bf62d52d68759c24bbbd5b0c4d5d13a0ee19816f9527db09',
  'lang-chan': 'bfe023bafde6e3cee4f3745dff935162aaca76e37ad26b7e58838855fcb8a248',
  'nguyet-diep': '0a647137305b3ce82e57fff5bf12b75c22d5f066fe52f9d53004d93418cca3e9',
- 'lang-tieu': '604821448ae22cf73eab08581b6367a7a3c7527c09e629fb38b70e95f5c2a7db',
- 'qua-nhan-khong-mat': 'c2693c5568c08dee156e7363996762ca9f4c85fccd00f6566a6d31fd533dc8c2',
- 'tinh-mac': '028f16d40fa3f154d4324f26c326aabf0161e86cc1e264871b2feed2012db62a'
+ 'qua-nhan-khong-mat': 'c2693c5568c08dee156e7363996762ca9f4c85fccd00f6566a6d31fd533dc8c2'
 };
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'
  ?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
@@ -118,9 +115,9 @@ test('every flourish draws finite, balanced frames over its window and nothing o
 });
 
 test('skipping hides the flourishes and a changed battle drops the lingering fire',()=>{
- const u=hero('tinh-mac').battle.actions.ultimate,c=u.cinematic,now={t:1000};
+ const u=hero('lang-chan').battle.actions.ultimate,c=u.cinematic,now={t:1000};
  let {s}=scope({skipping:true,now});
- const info={start:1000,actor:{x:300,y:520,team:0},targets:['e1','e2'],spec:u,def:defOf('tinh-mac')};
+ const info={start:1000,actor:{x:300,y:520,team:0},targets:['e1','e2'],spec:u,def:defOf('lang-chan')};
  const r=recorder();s.authoredFlourishLingerPush(info,c.linger,u.hits[0]);now.t+=c.linger.delay+500;s.drawAuthoredFlourishLingers(r.ctx,now.t);assert.equal(r.ops.length,0);
  ({s}=scope({now}));s.authoredFlourishLingerPush({...info,lingerPushed:false},c.linger,u.hits[0]);assert.equal(s.authoredLingers.length,2);
  s.state.battleId=2;s.drawAuthoredFlourishLingers(recorder().ctx,now.t+c.linger.delay+100);assert.equal(s.authoredLingers.length,0);
@@ -203,7 +200,7 @@ test('no white flash anywhere: no whiteout, no impact flash, no white cut-in wip
 });
 
 test('the screen slashes are thin, hard-edged blades, not a blown-up blur',()=>{
- for(const slug of ['nguyet-diep','lang-tieu']){
+ for(const slug of ['nguyet-diep']){
   const sl=hero(slug).battle.actions.ultimate.cinematic.slashes;
   assert.ok(sl.thick>0&&sl.thick<=.35,`${slug} thick ${sl.thick}`);
   assert.ok(sl.harden>=2,`${slug} harden`);assert.ok(sl.glow<=.3,`${slug} glow`);
@@ -216,12 +213,12 @@ test('the screen slashes are thin, hard-edged blades, not a blown-up blur',()=>{
  const g={globalCompositeOperation:'source-over',globalAlpha:1,fillStyle:'',drawImage(){ops.push(g.globalCompositeOperation);},fillRect(){},
   createLinearGradient:()=>({addColorStop(){}})};
  s.document={createElement:()=>({width:0,height:0,getContext:()=>g})};
- const def=defOf('lang-tieu');assert.ok(s.authoredFlourishCell(def,'vfx-basic',0,[0,.08,.42,.94],.12,null,3));
+ const def=defOf('nguyet-diep');assert.ok(s.authoredFlourishCell(def,'vfx-basic',0,[0,.08,.42,.94],.12,null,3));
  assert.deepEqual(ops,['source-over','destination-in','destination-in'],'one draw, then the alpha cubed');
 });
 
 test('the lingering fire keeps burning after the ulti lets go of its atlas page',()=>{
- for(const slug of ['thiet-phien-ke-nu','lang-chan','tinh-mac']){
+ for(const slug of ['thiet-phien-ke-nu','lang-chan']){
   const u=hero(slug).battle.actions.ultimate,li=u.cinematic.linger,now={t:1000},{s}=scope({now});
   const info={start:1000,actor:{x:300,y:520,team:0},targets:['e1','e2'],spec:u,def:defOf(slug)};
   s.authoredFlourishLingerPush(info,li,u.hits[li.hit||0]);

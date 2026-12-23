@@ -6,11 +6,11 @@ import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import vm from 'node:vm';
 const ult = slug => JSON.parse(readFileSync(new URL(`../assets/characters/${slug}/hero.json`, import.meta.url), 'utf8')).battle.actions.ultimate;
 const battle = readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
-const ROLLOUT = ['thach-dien-phat-tu', 'lang-tieu', 'hoa-tinh-lan', 'da-diep', 'nyx'];
+const ROLLOUT = ['thach-dien-phat-tu', 'hoa-tinh-lan', 'da-diep', 'nyx'];
 // Owner 14/12/2026 "làm toàn bộ tướng còn lại": every other ultimate, except Lang Van (PR #521 owns her cinematic).
-const ALL = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s)).sort();
+const ALL = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s) && !ult(s).acting?.scene).sort(); // staged ultimates (owner 23/12/2026) are checked in ult-scene.test.mjs
 const WAITING = ['lang-van', 'bach-dien']; // Lang Van: PR #521. Bach Dien: battle.owner legacy, drawn by her own canvas runtime
-const BESPOKE = ['chu-tuoc-hoa-than', 'kim-o-chien-than']; // owner-approved sweep / solar looks: feel only
+const BESPOKE = ['kim-o-chien-than']; // owner-approved solar look: feel only
 // Owner 15/12/2026: Tho A's ultimate now throws javelin volleys at every enemy (it used to only shield allies), so it
 // takes the full feel layer like everyone else.
 // Tử Điệp Tiên (22/12/2026) heals her own team and strikes nobody: no hit-stop, knock-back, ground wave or scorch.
@@ -29,7 +29,7 @@ test('each rolled-out ultimate declares a feel block with impact weight and foll
 });
 
 test('every ultimate has the feel layer except the one that waits on its own PR', () => {
-  assert.ok(ALL.length >= 55, 'all heroes with an ultimate were found');
+  assert.ok(ALL.length >= 43, 'all heroes with an ultimate were found');
   for (const slug of ALL) {
     if (WAITING.includes(slug)) { assert.equal(ult(slug).cinematic?.feel, undefined, slug + ' is left out of this rollout'); continue; }
     assert.ok(ult(slug).cinematic?.feel, slug + ' has cinematic.feel');
@@ -69,14 +69,13 @@ test('Tho A volley: the giant javelin carries the feel, the zoom and the slow mo
   assert.equal(c.cutin, undefined, 'no portrait cut-in (owner 15/12/2026)');
 });
 
-test('Chu Tuoc and Kim O keep their approved looks: feel only, no screen-level layer', () => {
+test('Kim O keeps his approved look: feel only, no screen-level layer', () => {
   for (const slug of BESPOKE) {
     const c = ult(slug).cinematic;
     for (const k of ['dim', 'zoom', 'slowmo', 'impact', 'cutin', 'storm']) assert.equal(c[k], undefined, slug + ' ' + k);
     assert.ok(c.feel.victim && c.feel.shock, slug + ': victim knock and ground wave');
     assert.equal(c.feel.charge, undefined); assert.equal(c.feel.push, undefined);
   }
-  assert.equal(ult('chu-tuoc-hoa-than').cinematic.feel.scorch, undefined, 'Chu Tuoc keeps his own burns');
   assert.match(runtime, /authoredFeelImpact\(info,0,hT\.id\)/, 'sweep path lands the feel per target');
   assert.match(runtime, /authoredFeelImpact\(info,0,p\.id\)/, 'solar path lands the feel per shaft');
 });
@@ -91,14 +90,6 @@ test('authoredFeelImpact with a target id knocks only that target', () => {
   assert.deepEqual([...vm.runInContext('authoredFeel.knocks.keys()', g)], ['e2']);
   vm.runInContext('authoredFeelImpact', g)(info, 0);
   assert.deepEqual([...vm.runInContext('authoredFeel.knocks.keys()', g)].sort(), ['e1', 'e2']);
-});
-
-test("Lang Tieu keeps the owner's sample ult (cutin, storm, impact, slowmo) exactly", () => {
-  const c = ult('lang-tieu').cinematic;
-  assert.deepEqual(c.impact, {hit: 0, flash: 0.85, flashMs: 320, shake: 12, shakeMs: 460, ring: true});
-  assert.deepEqual(c.slowmo, {at: 4600, ms: 180, factor: 0.3});
-  assert.deepEqual(c.zoom, {from: 4200, full: 4600, to: 5400, out: 400, focus: 'enemies', amount: 0.06});
-  assert.equal(c.storm.motes, 50);
 });
 
 test("Hoa Tinh Lan keeps her night-black dim and her own quake; the new flash adds no second shake", () => {

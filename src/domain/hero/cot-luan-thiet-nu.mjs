@@ -5,7 +5,7 @@ export const COT_LUAN_THIET_NU_KIT = Object.freeze({
   key: 'cot_luan_thiet_nu',
   passive: Object.freeze({ name: "Thiên Phú Cốt" }),
   basic: Object.freeze({ name: "Đòn Cốt", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Cốt", cost: 60, hits: 5, target: 'enemy_all', multipliers: Object.freeze([0.3, 0.25, 0.25, 0.4, 0.8]) })
+  ultimate: Object.freeze({ name: "Thiên Luân Nghiền Cốt", cost: 60, hits: 5, target: 'enemy_all', multipliers: Object.freeze([0.3, 0.25, 0.25, 0.4, 0.8]) })
 });
 
 export const COT_LUAN_THIET_NU_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const COT_LUAN_THIET_NU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'cot_luan_thiet_nu.basic', name: "Đòn Cốt", description: "Thiết nữ xoay người một vòng rồi ném mạnh bánh xe xương sắt về bên phải; cấm khiên cho mục tiêu trong 1 lượt (50% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'cot_luan_thiet_nu.skill', name: "Đòn Cốt", description: "Alias hiển thị của đòn thường, Cốt Luân Thiết Nữ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'cot_luan_thiet_nu.ultimate', name: "Tuyệt Kỹ Cốt", description: "Thiết nữ nhảy lên cao xoay vòng tròn, hai tay quăng liên tiếp bốn đợt bánh xe xương sắt vào toàn bộ địch: đợt 1 mỗi địch một bánh (30%), đợt 2 hai bánh gồm một bánh thẳng và một bóng bánh vòng cao (25% + 25%), đợt 3 một bánh nảy lần lượt qua từng địch (40%), đợt cuối sáu bánh xoáy gom vào giữa đội hình địch rồi nổ (80%). Tổng 200% sát thương nguyên tố mỗi địch; cấm khiên trong 2 lượt và giảm giáp 20% trong 2 lượt cho mọi địch trúng đòn.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'cot_luan_thiet_nu.ultimate', name: "Thiên Luân Nghiền Cốt", description: "Thiết nữ đứng trên bánh răng xương khổng lồ lăn nghiền qua từng hàng địch (30% + 25% + 25%), rồi hai bánh trên dưới ép nát cả đội hình (40%) và nổ tung (80%). Tổng 200% sát thương nguyên tố mỗi địch; cấm khiên trong 2 lượt và giảm giáp 20% trong 2 lượt cho mọi địch trúng đòn.", target: 'Toàn bộ địch',
       effects: [{"do":"status","who":"target","status":"shieldBan","turns":2},{"do":"status","who":"target","status":"armorDown","value":0.2,"turns":2}], cost: 60, cooldown: 0 })
   })
 });
