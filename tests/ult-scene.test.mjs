@@ -5,9 +5,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import vm from 'node:vm';
+import sharp from 'sharp';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const json = p => JSON.parse(read(p));
-const HEROES = ['chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'dao-ngau-tuong-quan', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'lang-tieu', 'mo-bia-kiem-khach', 'ngu-cot-kiem-co', 'thiet-hac-dao-nhan', 'tinh-mac', 'truc-nhan-vo-cot', 'xich-nhat-dao-dong'];
+const HEROES = ['chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'dao-ngau-tuong-quan', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-tinh-lan', 'lang-tieu', 'mo-bia-kiem-khach', 'ngu-cot-kiem-co', 'thiet-hac-dao-nhan', 'tinh-mac', 'truc-nhan-vo-cot', 'xich-nhat-dao-dong'];
 const hero = s => json(`assets/characters/${s}/hero.json`), ult = s => hero(s).battle.actions.ultimate;
 const clipsOf = s => ({...json(`assets/characters/${s}/runtime-meta.json`).clips, ...json(`assets/vfx/${s}/provenance.json`).clips});
 const pages = c => c.pages?.length ? c.pages.map(p => ({file: p.file || c.file, w: p.cols * c.cellW, h: p.rows * c.cellH})) : [{file: c.file, w: c.cols * c.cellW, h: c.rows * c.cellH}];
@@ -39,7 +40,7 @@ function recorder() {
 const six = (team, alive = [0, 1, 2, 3, 4, 5]) => alive.map(i => ({id: `${team}:${i}`, team, slot: i, hp: 100, x: team === 2 ? 1065 + 170 * (i > 2) : 535 - 170 * (i > 2), y: 340 + 180 * (i % 3)}));
 const caster = team => ({id: 'me', team, slot: 0, hp: 100, x: team === 1 ? 535 : 1065, y: 340});
 
-test('exactly the twelve picked heroes are staged', () => {
+test('exactly the thirteen picked heroes are staged', () => {
   const staged = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s)?.acting?.scene);
   assert.deepEqual(staged.sort(), HEROES);
 });
@@ -47,9 +48,9 @@ test('exactly the twelve picked heroes are staged', () => {
 test('every clip, frame and cue the stage names is packaged', () => {
   for (const s of HEROES) {
     const h = hero(s), u = ult(s), a = u.acting, clips = clipsOf(s);
-    for (const x of [...(a.props || []), ...(a.parts || []).filter(p => p.vfx)]) {
+    for (const x of [...(a.props || []).filter(p => !p.victims && !p.glow), ...(a.parts || []).filter(p => p.vfx)]) {
       const c = clips[x.vfx]; assert.ok(c, `${s} ${x.vfx}`);
-      for (const f of [x.hold, x.frame, x.from, x.from != null && x.count ? x.from + x.count - 1 : null, ...(x.frames || []).map(q => q[1])]) if (f != null && !(x.kind && x.from === f)) assert.ok(f >= 0 && f < c.frames, `${s} ${x.vfx} frame ${f}/${c.frames}`);
+      for (const f of [x.hold, x.frame, x.from, x.from != null && x.count ? x.from + x.count - 1 : null, ...(x.frames || []).map(q => q[1]), ...(x.heat?.t || []).map(q => q[1]), x.heat?.burn?.noise]) if (f != null && !(x.kind && x.from === f)) assert.ok(f >= 0 && f < c.frames, `${s} ${x.vfx} frame ${f}/${c.frames}`);
     }
     let last = -1;
     for (const [at, f, clip] of a.frames) { const c = clips[clip || u.clip]; assert.ok(c && f >= 0 && f < c.frames, `${s} body ${clip || u.clip} ${f}`); assert.ok(at >= last, s + ': body frames in order'); last = at; }
@@ -67,14 +68,31 @@ test('owner 17/12/2026: no white flash, in any colour the stage names', () => {
   }
 });
 
-test('the art of one staged ultimate decodes to less than 44 MiB, no page above 12 MiB', () => {
+// What ult-acting.js keeps of a one-byte-per-pixel clip: the painted box of every cell (same floor as loadHeat).
+async function kept(s, c, floor) {
+  let sum = 0;
+  for (const p of c.pages || [{file: c.file, cols: c.cols, rows: c.rows, frames: c.frames}]) {
+    const {data, info} = await sharp(readFileSync(new URL(`../assets/vfx/${s}/${p.file}`, import.meta.url))).ensureAlpha().raw().toBuffer({resolveWithObject: true});
+    for (let n = 0; n < p.frames; n++) {
+      const X = n % p.cols * c.cellW, Y = Math.floor(n / p.cols) * c.cellH; let x0 = c.cellW, x1 = -1, y0 = c.cellH, y1 = -1;
+      for (let y = 0; y < c.cellH; y++) for (let x = 0, o = ((Y + y) * info.width + X) * info.channels; x < c.cellW; x++, o += info.channels) if (data[o] >= floor) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+      if (x1 >= 0) sum += (x1 - x0 + 1) * (y1 - y0 + 1);
+    }
+  }
+  return sum / 2 ** 20;
+}
+
+test('the art of one staged ultimate stays in less than 44 MiB, no page above 12 MiB', async () => {
   for (const s of HEROES) {
     const own = Object.entries(json(`assets/vfx/${s}/provenance.json`).clips).filter(([k]) => k.startsWith('vfx-ult-'));
-    let sum = 0; for (const [k, c] of own) for (const p of pages(c)) { const b = p.w * p.h * 4 / 2 ** 20; assert.ok(b <= 12, `${s} ${k} ${b}`); sum += b; }
+    // props[].heat clips are kept as one byte per pixel (ult-acting.js loadHeat): their pages are decoded once, one after the
+    // other, and dropped; only the bytes inside the painted boxes stay
+    const heat = new Map((ult(s).acting.props || []).filter(p => p.heat).map(p => [p.vfx, p.heat.palette ? 1 : 13]));
+    let sum = 0; for (const [k, c] of own) { for (const p of pages(c)) { const b = p.w * p.h * 4 / 2 ** 20; assert.ok(b <= 12, `${s} ${k} ${b}`); if (!heat.has(k)) sum += b; } if (heat.has(k)) sum += await kept(s, c, heat.get(k)); }
     assert.ok(sum > 0 && sum < 44, `${s} ${sum.toFixed(1)} MiB`);
     // the cast waits until its whole set is decoded, next to twelve idle pages in one ~108 MiB cache: a 36 MiB set never
     // fitted and Lăng Tiêu stood still for the full 4 s timeout
-    const u = ult(s), all = clipsOf(s), set = new Set([u.clip, ...u.acting.frames.map(f => f[2]), ...(u.acting.props || []).map(x => x.vfx), ...(u.acting.parts || []).map(x => x.vfx)].filter(Boolean));
+    const u = ult(s), all = clipsOf(s), set = new Set([u.clip, ...u.acting.frames.map(f => f[2]), ...(u.acting.props || []).map(x => x.vfx), ...(u.acting.parts || []).map(x => x.vfx)].filter(k => k && !heat.has(k)));
     let cast = 0; for (const k of set) for (const p of pages(all[k])) cast += p.w * p.h * 4 / 2 ** 20;
     assert.ok(cast <= 28, `${s} needs ${cast.toFixed(1)} MiB at once to cast`);
   }

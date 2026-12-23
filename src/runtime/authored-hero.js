@@ -3761,6 +3761,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
   if(spec.surf)vfxKeys.push(...Object.values(spec.surf.vfx),...new Set(spec.surf.frames.map(f=>f[1]))); // Khaos rides his cloud
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  if(spec.acting?.scene&&typeof ultActing!=='undefined')await ultActing.prepare(def,spec.acting); // full-screen fire kept as bytes
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
@@ -4912,7 +4913,7 @@ function authoredActingPlan(st,actor,target){
  const p={st,h,k,f:authoredFacing(actor),home:{x:actor.x,y:actor.y},target:{x:target.x,y:target.y},targetId:target.id,crop};
  return st.scene?ultActing.plan(p,target):p;
 }
-function authoredActingH(p,ref){return ref&&ref!=='home'?p.h*p.k:p.h;}
+function authoredActingH(p,ref){return ref==='stage'&&p.stage?p.stage.h:ref&&ref!=='home'?p.h*p.k:p.h;}
 function authoredActingPoint(p,ref,dx,dy,clamp,lift){
  if(lift!=null){const o=authoredActingPoint(p,ref,dx,dy);return {x:o.x,y:o.y+lift*authoredActingH(p,ref)};}
  const g=p.st?.scene?ultActing.base(p,ref):null,o=g?g.o:ref==='target'?p.target:p.home,h=authoredActingH(p,ref);let x=o.x+p.f*(dx||0)*h*(g?g.kx:1),y=o.y+(dy||0)*h*(g?g.ky:1);
