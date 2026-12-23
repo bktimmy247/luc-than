@@ -65,6 +65,7 @@ function asInt(value, fallback = 0) {
 function emptyRogue() {
   return {
     active: false,
+    journeySeq: 0,
     floor: 0,
     maxFloor: ROGUE_MAX_FLOOR,
     blessings: [],
@@ -91,6 +92,7 @@ function normalizeRogue(rogue) {
   const next = emptyRogue();
   if (!rogue || typeof rogue !== 'object') return next;
   next.active = !!rogue.active;
+  next.journeySeq = Math.max(0, asInt(rogue.journeySeq, 0));
   next.floor = Math.max(0, asInt(rogue.floor, 0));
   next.maxFloor = ROGUE_MAX_FLOOR;
   next.blessings = Array.isArray(rogue.blessings)
@@ -202,6 +204,7 @@ function prepareRogueStart(player) {
   const prev = normalizeRogue(player?.rogue);
   const rogue = emptyRogue();
   rogue.active = true;
+  rogue.journeySeq = prev.journeySeq + 1;
   rogue.floor = 1;
   rogue.best = prev.best;
   return { ok: true, rogue };
@@ -210,6 +213,7 @@ function prepareRogueStart(player) {
 function prepareRogueAbandon(player) {
   const prev = normalizeRogue(player?.rogue);
   const rogue = emptyRogue();
+  rogue.journeySeq = prev.journeySeq;
   rogue.best = prev.best;
   return { ok: true, rogue };
 }
@@ -327,6 +331,7 @@ function prepareRogueLose(player) {
   const prev = normalizeRogue(player?.rogue);
   if (!prev.active) return rogueFail('NO_RUN', 'Không có run đang mở.');
   const rogue = emptyRogue();
+  rogue.journeySeq = prev.journeySeq;
   rogue.best = prev.best;
   rogue.wins = prev.wins;
   rogue.earnedGold = prev.earnedGold;
@@ -352,6 +357,11 @@ function prepareRogueLose(player) {
       if (next.rogue) player.rogue = next.rogue;
       if (next.gold != null) player.gold = next.gold;
       if (next.gems != null) player.gems = next.gems;
+      // Weekly progress and the clear journal belong to the same saved win.
+      if (source === 'rogue.win') {
+        weeklyProgress?.('rogue', 1, false);
+        if (next.cleared) addJournal?.('Phá Hành Tẩu 5 tầng — một giấc mơ dài đã khép lại.');
+      }
       return { ok: true };
     };
     if (!run) {
@@ -516,14 +526,14 @@ function prepareRogueLose(player) {
   };
 
   rogueChooseRoute = function honVietRogueRoute(id) {
-    // Owner 07/11: ma lenh phai khac nhau moi lan doi loi (A->B->A), neu khong lan chon lai bi coi la lenh trung va bi bo qua
+    // A -> B -> A is legitimate even within the same millisecond.
     const fromRoute = (P && P.rogue && P.rogue.route) || 'none';
     const result = prepareRogueChooseRoute(P, id);
     if (!result.ok) {
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.route:' + fromRoute + '>' + id + ':' + result.rogue.floor + ':' + Date.now().toString(36), 'rogue.route').ok) {
+    if (commitRogue(result, 'rogue.route:' + result.rogue.journeySeq + ':' + fromRoute + '>' + id + ':' + result.rogue.floor + ':' + (P.revision || 0), 'rogue.route').ok) {
       renderExpedition();
     }
   };
@@ -534,7 +544,7 @@ function prepareRogueLose(player) {
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.bless:' + id + ':' + result.rogue.floor, 'rogue.bless').ok) {
+    if (commitRogue(result, 'rogue.bless:' + result.rogue.journeySeq + ':' + id + ':' + result.rogue.floor, 'rogue.bless').ok) {
       toast?.('Nhận ' + (result.blessing?.name || 'Phúc Duyên') + '. Lên tầng ' + result.rogue.floor + '.');
       renderExpedition();
     }
@@ -546,7 +556,7 @@ function prepareRogueLose(player) {
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.reroll:' + result.rogue.floor + ':' + result.rogue.rerolls, 'rogue.reroll').ok) {
+    if (commitRogue(result, 'rogue.reroll:' + result.rogue.journeySeq + ':' + result.rogue.floor + ':' + result.rogue.rerolls, 'rogue.reroll').ok) {
       renderExpedition();
     }
   };
@@ -564,6 +574,7 @@ function prepareRogueLose(player) {
     }
     if (typeof ST === 'object' && ST) ST.mode = 'rogue';
     const floor = fight.floor;
+    const journeySeq = fight.rogue.journeySeq;
     const routeId = fight.route?.id || null;
     const run = typeof runBattle === 'function' ? runBattle : null;
     if (!run) {
@@ -571,6 +582,9 @@ function prepareRogueLose(player) {
       return;
     }
     run('__rogue', win => {
+      const live = current();
+      // Ignore callbacks from an abandoned, completed or already settled journey/floor.
+      if (!live.active || live.pending || live.journeySeq !== journeySeq || live.floor !== floor) return;
       const result = win
         ? prepareRogueWin(P, { floor, routeId })
         : prepareRogueLose(P);
@@ -580,14 +594,14 @@ function prepareRogueLose(player) {
         navTo?.('expedition');
         return;
       }
-      if (commitRogue(result, win ? ('rogue.win:' + floor) : ('rogue.lose:' + floor), win ? 'rogue.win' : 'rogue.lose').ok) {
+      const source = win ? 'rogue.win' : 'rogue.lose';
+      const tx = commitRogue(result, source + ':' + journeySeq + ':' + floor, source);
+      if (tx.duplicate) return;
+      if (tx.ok) {
         refreshResbar?.();
         if (win && result.cleared) {
-          weeklyProgress?.('rogue', 1);
-          addJournal?.('Phá Hành Tẩu 5 tầng — một giấc mơ dài đã khép lại.');
           toast?.('Phá Hành Tẩu! +💎' + result.gemsGain + ' · 🪙' + result.rogue.earnedGold);
         } else if (win) {
-          weeklyProgress?.('rogue', 1);
           toast?.('Vượt tầng ' + floor + ' · nhận ' + (result.sigilGain || 0) + ' Huyền Ấn · chọn một Phúc Duyên.');
         } else {
           toast?.('Hành Tẩu khép lại. Giữ kỷ lục, bắt đầu chuyến mới khi sẵn sàng.');

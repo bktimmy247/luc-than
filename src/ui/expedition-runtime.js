@@ -8,6 +8,11 @@
       if (next.rogue) player.rogue = next.rogue;
       if (next.gold != null) player.gold = next.gold;
       if (next.gems != null) player.gems = next.gems;
+      // Weekly progress and the clear journal belong to the same saved win.
+      if (source === 'rogue.win') {
+        weeklyProgress?.('rogue', 1, false);
+        if (next.cleared) addJournal?.('Phá Hành Tẩu 5 tầng — một giấc mơ dài đã khép lại.');
+      }
       return { ok: true };
     };
     if (!run) {
@@ -172,14 +177,14 @@
   };
 
   rogueChooseRoute = function honVietRogueRoute(id) {
-    // Owner 07/11: ma lenh phai khac nhau moi lan doi loi (A->B->A), neu khong lan chon lai bi coi la lenh trung va bi bo qua
+    // A -> B -> A is legitimate even within the same millisecond.
     const fromRoute = (P && P.rogue && P.rogue.route) || 'none';
     const result = prepareRogueChooseRoute(P, id);
     if (!result.ok) {
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.route:' + fromRoute + '>' + id + ':' + result.rogue.floor + ':' + Date.now().toString(36), 'rogue.route').ok) {
+    if (commitRogue(result, 'rogue.route:' + result.rogue.journeySeq + ':' + fromRoute + '>' + id + ':' + result.rogue.floor + ':' + (P.revision || 0), 'rogue.route').ok) {
       renderExpedition();
     }
   };
@@ -190,7 +195,7 @@
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.bless:' + id + ':' + result.rogue.floor, 'rogue.bless').ok) {
+    if (commitRogue(result, 'rogue.bless:' + result.rogue.journeySeq + ':' + id + ':' + result.rogue.floor, 'rogue.bless').ok) {
       toast?.('Nhận ' + (result.blessing?.name || 'Phúc Duyên') + '. Lên tầng ' + result.rogue.floor + '.');
       renderExpedition();
     }
@@ -202,7 +207,7 @@
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.reroll:' + result.rogue.floor + ':' + result.rogue.rerolls, 'rogue.reroll').ok) {
+    if (commitRogue(result, 'rogue.reroll:' + result.rogue.journeySeq + ':' + result.rogue.floor + ':' + result.rogue.rerolls, 'rogue.reroll').ok) {
       renderExpedition();
     }
   };
@@ -220,6 +225,7 @@
     }
     if (typeof ST === 'object' && ST) ST.mode = 'rogue';
     const floor = fight.floor;
+    const journeySeq = fight.rogue.journeySeq;
     const routeId = fight.route?.id || null;
     const run = typeof runBattle === 'function' ? runBattle : null;
     if (!run) {
@@ -227,6 +233,9 @@
       return;
     }
     run('__rogue', win => {
+      const live = current();
+      // Ignore callbacks from an abandoned, completed or already settled journey/floor.
+      if (!live.active || live.pending || live.journeySeq !== journeySeq || live.floor !== floor) return;
       const result = win
         ? prepareRogueWin(P, { floor, routeId })
         : prepareRogueLose(P);
@@ -236,14 +245,14 @@
         navTo?.('expedition');
         return;
       }
-      if (commitRogue(result, win ? ('rogue.win:' + floor) : ('rogue.lose:' + floor), win ? 'rogue.win' : 'rogue.lose').ok) {
+      const source = win ? 'rogue.win' : 'rogue.lose';
+      const tx = commitRogue(result, source + ':' + journeySeq + ':' + floor, source);
+      if (tx.duplicate) return;
+      if (tx.ok) {
         refreshResbar?.();
         if (win && result.cleared) {
-          weeklyProgress?.('rogue', 1);
-          addJournal?.('Phá Hành Tẩu 5 tầng — một giấc mơ dài đã khép lại.');
           toast?.('Phá Hành Tẩu! +💎' + result.gemsGain + ' · 🪙' + result.rogue.earnedGold);
         } else if (win) {
-          weeklyProgress?.('rogue', 1);
           toast?.('Vượt tầng ' + floor + ' · nhận ' + (result.sigilGain || 0) + ' Huyền Ấn · chọn một Phúc Duyên.');
         } else {
           toast?.('Hành Tẩu khép lại. Giữ kỷ lục, bắt đầu chuyến mới khi sẵn sàng.');
