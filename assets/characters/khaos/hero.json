@@ -26,9 +26,9 @@
       "desc": "Mỗi đòn trúng găm 1 tầng Mặc Tích (3 lượt, tối đa 3). Mỗi tầng giảm 15% tốc độ và 10% phòng thủ. Đủ 3 tầng: Mặc Phược, choáng 1 lượt rồi tiêu thụ dấu."
     },
     "basic": {
-      "name": "Điểm Mặc Tiễn",
+      "name": "Cưỡi Mây Quật Bút",
       "cost": 0,
-      "desc": "Phóng một mũi mực vào một địch, gây 140% sát thương phép và cộng 1 tầng Mặc Tích.",
+      "desc": "Cưỡi sóng mực lao tới, quật bút xuống một địch, gây 140% sát thương phép và cộng 1 tầng Mặc Tích.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,42 +54,168 @@
   "vfxMeta": "assets/vfx/khaos/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.8,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1800,
+        "release": 600,
         "hits": [
-          2050
+          1010
         ],
-        "vfxEnd": 2050,
-        "recovery": 4000,
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.35,
-            0.55
+        "vfxEnd": 2080,
+        "recovery": 2080,
+        "surf": {
+          "source": "owner 23/12/2026 chọn 'Cưỡi Mây Quật Bút' trong ba concept đòn đánh thường: nằm trên mây mực, mây dựng thành sóng chở qua sân, nện bút xuống đầu địch, nằm chống cằm một nhịp rồi trôi về; hình thân lấy từ clip fall-die có sẵn, mực vẽ sẵn bằng scripts/hero/khaos-surf",
+          "go": 600,
+          "top": 870,
+          "rest": 1330,
+          "home": 1960,
+          "gatherAt": 186,
+          "waveAt": 612,
+          "reach": 0.98,
+          "shake": 14,
+          "frames": [
+            [
+              0,
+              "idle",
+              0
+            ],
+            [
+              90,
+              "fall-die",
+              5
+            ],
+            [
+              170,
+              "fall-die",
+              6
+            ],
+            [
+              260,
+              "fall-die",
+              7
+            ],
+            [
+              360,
+              "fall-die",
+              8
+            ],
+            [
+              470,
+              "fall-die",
+              9
+            ],
+            [
+              914,
+              "fall-die",
+              7
+            ],
+            [
+              940,
+              "fall-die",
+              6
+            ],
+            [
+              968,
+              "fall-die",
+              5
+            ],
+            [
+              996,
+              "fall-die",
+              4
+            ],
+            [
+              1270,
+              "basic",
+              4
+            ],
+            [
+              1370,
+              "idle",
+              0
+            ]
           ],
-          "scale": 1.45,
-          "arc": 0,
-          "trail": 3
+          "tips": [
+            [
+              4,
+              265,
+              108
+            ],
+            [
+              5,
+              272,
+              72
+            ],
+            [
+              6,
+              270,
+              61
+            ],
+            [
+              7,
+              252,
+              46
+            ],
+            [
+              8,
+              236,
+              30
+            ],
+            [
+              9,
+              234,
+              30
+            ]
+          ],
+          "vfx": {
+            "gather": "vfx-surf-gather",
+            "wave": "vfx-surf-wave",
+            "crownBack": "vfx-surf-crown-back",
+            "crownFront": "vfx-surf-crown-front",
+            "blob": "vfx-surf-blob",
+            "drop": "vfx-surf-drop",
+            "arc": "vfx-surf-arc",
+            "track": "vfx-surf-track",
+            "stain": "vfx-surf-stain"
+          },
+          "px": {
+            "vfx-surf-gather": 170,
+            "vfx-surf-wave": 150,
+            "vfx-surf-crown-back": 118,
+            "vfx-surf-crown-front": 118,
+            "vfx-surf-blob": 200,
+            "vfx-surf-drop": 200,
+            "vfx-surf-arc": 210,
+            "vfx-surf-track": 120,
+            "vfx-surf-stain": 120
+          }
         },
-        "impact": {
-          "vfx": "vfx-impact",
-          "anchor": "body",
-          "scale": 1.55,
-          "shake": 7
+        "feel": {
+          "holdRanged": 105,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
         },
         "sfx": [
           {
-            "cue": "khaos-basic",
+            "cue": "khaos-surf-gather",
             "at": "release",
-            "lead": 120
+            "lead": 520
           },
           {
-            "cue": "khaos-impact",
+            "cue": "khaos-surf-ride",
+            "at": "hit",
+            "lead": 410
+          },
+          {
+            "cue": "khaos-surf-slam",
             "at": "hit"
           }
         ]
@@ -276,9 +402,11 @@
     }
   },
   "sfx": {
-    "khaos-basic": "khaos/basic.wav",
     "khaos-impact": "khaos/impact.wav",
-    "khaos-ultimate": "khaos/ultimate.wav"
+    "khaos-ultimate": "khaos/ultimate.wav",
+    "khaos-surf-ride": "khaos/surf-ride.wav",
+    "khaos-surf-slam": "khaos/surf-slam.wav",
+    "khaos-surf-gather": "khaos/surf-gather.wav"
   },
   "surfaces": [
     "roster",

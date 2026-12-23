@@ -67,6 +67,8 @@ test('the change is additive: everything main had is unchanged except the stage 
       // owner 18/12/2026 ("chữ ... rơi liên tục vài lần", "damage nảy tương ứng"): four word hits, the old two kept first
       assert.deepEqual(u.hits.slice(0, w.hits.length), w.hits, 'khaos: main hits kept');
       u.hits = w.hits;
+      // owner 23/12/2026 picked a new basic attack (Cưỡi Mây Quật Bút, tests/khaos-surf.test.mjs); the ulti stays as it was
+      for (const h of [now, was]) { delete h.battle.actions.basic; delete h.battle.tempo.basic; for (const c of Object.keys(h.sfx)) if (/^khaos-(basic|surf)/.test(c)) delete h.sfx[c]; }
     }
     // host and kit are balance data (22/12/2026 balance pass); this test guards the ulti presentation.
     delete now.host; delete was.host; delete now.kit; delete was.kit;
