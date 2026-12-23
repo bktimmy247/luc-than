@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 // Full-screen ultimate cinematic (cut-in, storm, impact, slow-motion): clock maths and a dry-run of the overlay
 // over the whole Lang Tieu timeline against a recording canvas, so a typo or a NaN shows up without a browser.
-const hero=JSON.parse(readFileSync('assets/characters/lang-tieu/hero.json','utf8'));
+// 23/12/2026: the owner picked a staged ultimate for this hero (tests/ult-scene.test.mjs), so the shared runtime paths below are
+// exercised with the ultimate the hero had before, frozen in tests/fixtures/ults-before-scene.json.
+const hero=JSON.parse(readFileSync('tests/fixtures/ults-before-scene.json','utf8'))['lang-tieu'];
 const ult=hero.battle.actions.ultimate,cin=ult.cinematic;
 const clockSrc=readFileSync('src/runtime/vfx-clock.js','utf8'),runtime=readFileSync('src/runtime/authored-hero.js','utf8');
 const timing=JSON.parse(readFileSync('src/runtime/vfx-timing.json','utf8'));

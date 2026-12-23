@@ -36,9 +36,9 @@
       }
     },
     "ultimate": {
-      "name": "Tuyệt Kỹ Hồ",
+      "name": "Hồ Lô Thôn Thiên",
       "cost": 60,
-      "desc": "Cậu bé ngửa cổ tu một hơi hồ lô, bụng phình to rồi chĩa hồ lô về phía trước; cộng 15 nộ của bản thân.",
+      "desc": "Cậu bé gọi hồ lô khổng lồ hút cả đội địch vào bụng, đậy nắp lắc mạnh rồi dốc ngược trút tất cả xuống đất; cộng 15 nộ của bản thân.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
@@ -54,16 +54,13 @@
   "vfxMeta": "assets/vfx/ho-lo-thon-thien-dong/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
-      "ultimate": 1.2
+      "basic": 1.3
     },
     "actions": {
       "basic": {
         "clip": "basic",
         "release": 2320,
-        "hits": [
-          2720
-        ],
+        "hits": [2720],
         "vfxEnd": 3280,
         "recovery": 4032,
         "sfx": [
@@ -79,10 +76,7 @@
         ],
         "projectile": {
           "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
+          "from": [0.55, 0.5],
           "scale": 1.25,
           "arc": 0,
           "flight": 400
@@ -96,183 +90,144 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2822,
-        "hits": [
-          3222
-        ],
-        "vfxEnd": 4032,
-        "recovery": 4032,
+        "release": 300,
+        "hits": [2660],
+        "vfxEnd": 3740,
+        "recovery": 3800,
         "sfx": [
           {
             "cue": "ho-lo-thon-thien-dong-ultimate",
-            "at": "hit",
-            "hit": 0
-          },
-          {
-            "cue": "ho-lo-thon-thien-dong-ultimate-vfx",
             "at": "release",
-            "lead": 0
+            "lead": 300
           },
           {
             "cue": "ho-lo-thon-thien-dong-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 0
           }
         ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "stage": {
-            "mode": "pull",
-            "impactFrame": 12,
-            "spread": 450
-          },
-          "stageVariant": {
-            "kind": "implode",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; xoáy hút rồi co lại, nổ bung to hơn khi địch cuối bị hút vào",
-            "color": "#d8a83a"
-          }
-        },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2822, impact on hit 0 (3222)",
-          "dim": {
-            "color": "#120c04",
-            "alpha": 0.4,
-            "from": 2222,
-            "full": 2822,
-            "to": 3922,
-            "out": 400
-          },
-          "zoom": {
-            "from": 3192,
-            "full": 3222,
-            "to": 3482,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 3222,
-            "ms": 6,
-            "factor": 0.06
-          },
+          "source": "chủ dự án chọn concept \"Hồ Lô Thôn Thiên\" qua video 23/12/2026; không chớp trắng",
           "impact": {
             "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#fff1c8",
-            "shake": 8,
-            "shakeMs": 420
+            "flash": 0,
+            "shake": 0,
+            "shakeMs": 460
+          },
+          "slowmo": {
+            "at": 2660,
+            "ms": 7,
+            "factor": 0.06
           },
           "feel": {
-            "charge": {
-              "from": 1922,
-              "to": 2822,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 1722,
-              "full": 2742,
-              "to": 3222,
-              "out": 260,
-              "amount": 0.05
-            },
+            "hit": 0,
             "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
+              "flash": 0.7,
+              "flashMs": 180,
+              "knock": 0.3,
+              "lift": 0.08,
+              "delay": 60,
+              "knockMs": 150,
+              "recoverMs": 560,
+              "color": "#d8892c"
             },
             "shock": {
-              "radius": 1.8,
+              "radius": 2.2,
               "strength": 0.1,
               "ms": 560,
               "squash": 0.42
             },
             "scorch": {
-              "ms": 1800,
+              "ms": 1500,
               "alpha": 0.3,
-              "glow": "#ffd36e"
-            },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
+              "glow": "#8a4a14"
             }
-          },
-          "wash": {
-            "color": "#e0b04a",
-            "from": 2700,
-            "full": 3150,
-            "to": 3800,
-            "out": 450,
-            "ground": 0.26,
-            "tint": 0.16,
-            "edge": 0.3,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng hồ lô"
-          },
-          "linger": {
-            "clip": "vfx-ultimate",
-            "frames": [
-              21,
-              23
-            ],
-            "band": [
-              0.5,
-              1
-            ],
-            "hit": 0,
-            "delay": 300,
-            "ms": 2600,
-            "size": 1.4,
-            "drop": 0.1,
-            "alpha": 0.8,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng lốc vàng và mảnh vụn còn xoáy quanh chân địch vài nhịp"
-          },
-          "strike": [
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                16,
-                16
-              ],
-              "impact": 16,
-              "layer": "under",
-              "pieces": "one",
-              "size": 2.2,
-              "lift": 0.45,
-              "entry": "fall",
-              "entryMs": 420,
-              "from": 1.4,
-              "at": -500,
-              "until": 3750,
-              "fade": 400,
-              "alpha": 0.92,
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hồ lô vàng khổng lồ hạ xuống treo trên đầu cả sân địch"
-            },
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                4,
-                14
-              ],
-              "impact": 12,
-              "size": [
-                0.5,
-                0.6
-              ],
-              "entry": "pop",
-              "entryMs": 220,
-              "at": 40,
-              "alpha": 0.85,
-              "mirror": "alt",
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc vàng của hồ lô cuốn hút từng địch"
-            }
-          ]
+          }
+        },
+        "acting": {
+          "scene": true,
+          "victimAll": true,
+          "pull": {"ref":"foes","dx":-0.05,"dy":-1.636,"lag":38,"keys":[{"at":0},{"at":960},{"at":1080,"dy":-0.22,"rot":8,"dx":0.1,"ease":"out"},{"at":1370,"k":1,"s":0.12,"rot":560,"dy":-0.1,"dx":0,"ease":"in"},{"at":1390,"k":1,"s":0.001,"rot":560,"dy":0},{"at":2430,"k":1,"s":0.001,"dy":0},{"at":2445,"k":1,"s":0.4,"rot":0,"dy":-0.35},{"at":2540,"k":0.8,"s":0.75,"rot":260,"dy":0},{"at":2640,"k":0,"s":1,"rot":720,"dy":0,"ease":"in"}]},
+          "keys": [
+            {"at":0},
+            {"at":240,"sy":1.04},
+            {"at":340,"dx":-0.08,"rot":-8},
+            {"at":400,"dx":0.12,"rot":8,"ease":"hit"},
+            {"at":560,"rot":0,"dx":0},
+            {"at":1000,"s":1.1},
+            {"at":1600,"s":1.12},
+            {"at":1720,"sy":0.86,"sx":1.08,"ease":"out"},
+            {"at":1960,"ref":"foes","dx":-0.6,"dy":-3.5,"s":1.35,"sx":1,"sy":1,"ease":"out","clamp":false},
+            {"at":2140,"dx":-0.1,"dy":-4.1},
+            {"at":2230,"dy":-2.65,"sy":1.08,"ease":"in"},
+            {"at":2280,"dy":-2.104,"sy":0.8,"sx":1.12},
+            {"at":2450,"dx":-2,"dy":-1.9,"sx":1,"sy":1,"rot":-200,"ease":"out"},
+            {"at":2630,"ref":"home","dx":0,"dy":0,"rot":-360,"s":1.1,"ease":"in"},
+            {"at":2870},
+            {"at":3360,"s":1}
+          ],
+          "frames": [[0, 0],[110, 3],[190, 5],[300, 9],[360, 12],[420, 16],[960, 15],[1600, 17],[1700, 10],[1800, 14],[2140,0,"vfx-ult-body"],[2230, 10],[2350, 14],[2630, 10],[2710, 16],[3420, 13],[3560, 0]],
+          "props": [
+            {"vfx":"vfx-ult-ring","z":"floor","keys":[{"at":790,"ref":"foes","dx":-0.05,"dy":1.25,"sy":0.36,"clamp":false}],"until":1220,"s":5},
+            {"vfx":"vfx-ult-dust","z":"mid","keys":[{"at":790,"ref":"foes","dx":-0.65,"dy":1.15,"a":0.8,"clamp":false},{"at":1300,"dx":-1.45,"dy":0.95}],"s":1.8,"until":1350},
+            {"vfx":"vfx-ult-dust","z":"mid","keys":[{"at":790,"ref":"foes","dx":0.55,"dy":1.15,"a":0.8,"flip":true,"clamp":false},{"at":1300,"dx":1.35,"dy":0.95}],"s":1.8,"until":1350},
+            {"vfx":"vfx-ult-twb","z":"floor","loop":true,"frameMs":36,"s":4.6,"keys":[{"at":900,"ref":"foes","dx":-0.05,"dy":-1.402,"sx":0.2,"sy":0.2,"a":0,"clamp":false},{"at":1080,"sx":0.95,"sy":0.62,"a":0.75,"ease":"out"},{"at":1560,"sx":1,"sy":0.66},{"at":1680,"sx":0.15,"sy":0.15,"a":0,"ease":"in"}],"until":1681},
+            {"vfx":"vfx-ult-hole","z":"floor","loop":true,"frameMs":45,"s":3,"keys":[{"at":880,"ref":"foes","dx":-0.05,"dy":-1.655,"s":0.1,"sy":0.5,"a":0,"clamp":false},{"at":1060,"s":1,"a":1,"ease":"out"},{"at":1580,"s":1.12},{"at":1690,"s":0.1,"a":0,"ease":"in"}],"until":1691},
+            {"vfx":"vfx-ult-closed","s":3.9,"keys":[{"at":360,"dx":0.5,"dy":-0.6,"s":0.12,"clamp":false},{"at":720,"ref":"foes","dx":-0.05,"dy":0.75,"rot":360,"s":1,"ease":"out"},{"at":790,"dy":1.25,"ease":"in"},{"at":850,"sx":1.08,"sy":0.9},{"at":950,"sx":1,"sy":1}],"until":900},
+            {"vfx":"vfx-ult-open","s":3.12,"keys":[{"at":900,"ref":"foes","dx":-0.05,"dy":1.25,"rot":360,"clamp":false},{"at":1060},{"at":1110,"sx":1.03,"sy":0.98,"rot":358.5},{"at":1180,"sx":1,"sy":1,"rot":360},{"at":1230,"sx":1.048,"sy":0.98,"rot":361.5},{"at":1300,"sx":1,"sy":1,"rot":360},{"at":1350,"sx":1.066,"sy":0.98,"rot":358.5},{"at":1420,"sx":1,"sy":1,"rot":360},{"at":1470,"sx":1.084,"sy":0.98,"rot":361.5},{"at":1540,"sx":1,"sy":1,"rot":360},{"at":1590,"sx":1.102,"sy":0.98,"rot":358.5},{"at":1690,"rot":360,"sx":1.12}],"until":1690},
+            {"vfx":"vfx-ult-lid","s":1.131,"keys":[{"at":900,"ref":"foes","dx":-0.05,"dy":-1.636,"clamp":false},{"at":1040,"dx":0.7,"dy":-2.845,"rot":38,"ease":"out"},{"at":1300,"dy":-3.001,"rot":30},{"at":1580,"dy":-2.845,"rot":42},{"at":1690,"dx":-0.05,"dy":-1.636,"rot":0,"ease":"in"}],"until":1690},
+            {"vfx":"vfx-ult-twf","loop":true,"frameMs":36,"s":4.6,"keys":[{"at":900,"ref":"foes","dx":-0.05,"dy":-1.402,"sx":0.2,"sy":0.2,"a":0,"clamp":false},{"at":1080,"sx":0.95,"sy":0.62,"a":0.7,"ease":"out"},{"at":1560,"sx":1,"sy":0.66},{"at":1680,"sx":0.15,"sy":0.15,"a":0,"ease":"in"}],"until":1681},
+            {"vfx":"vfx-ult-closed","s":3.9,"keys":[{"at":1690,"ref":"foes","dx":-0.05,"dy":1.25,"sx":1.2,"sy":0.86,"clamp":false},{"at":1780,"sx":1.1,"sy":1.02},{"at":1830,"rot":9,"sx":1.18,"sy":0.98,"dx":0.05,"ease":"hit"},{"at":1880,"rot":0,"sx":1.1,"sy":1.02},{"at":1930,"rot":-9,"sx":1.18,"sy":0.98,"dx":-0.15,"ease":"hit"},{"at":1980,"rot":0,"sx":1.1,"sy":1.02},{"at":2030,"rot":9,"sx":1.18,"sy":0.98,"dx":0.05,"ease":"hit"},{"at":2110,"rot":0,"dx":-0.05,"sx":1.1,"sy":1.02},{"at":2230},{"at":2270,"sx":1.34,"sy":0.76,"ease":"in"},{"at":2360,"sx":1,"sy":1.06,"dy":0.95},{"at":2520,"dy":-3.3,"rot":180,"s":0.85,"sy":1,"ease":"out"}],"until":2450},
+            {"vfx":"vfx-ult-open","s":3.12,"keys":[{"at":2450,"ref":"foes","dx":-0.05,"dy":-3.5,"rot":130,"s":0.9,"clamp":false},{"at":2520,"dy":-5.4,"rot":180},{"at":2600,"dy":-5.75,"sx":1.2,"sy":0.84},{"at":2600,"dy":-5.4,"sx":0.88,"sy":1.12,"ease":"in"},{"at":3160,"dy":-5.5,"sx":1,"sy":1,"shake":0.012},{"at":3460,"ref":"home","dx":0.4,"dy":-0.5,"rot":360,"s":0.1,"ease":"in"}],"until":3461},
+            {"vfx":"vfx-ult-lid","s":1.131,"keys":[{"at":2450,"ref":"foes","dx":0.3,"dy":-3,"rot":90,"clamp":false},{"at":2800,"dx":2.4,"dy":-3.4,"rot":400,"ease":"out"},{"at":3100,"dx":2.9,"dy":-1.4,"rot":640,"a":0,"ease":"in"}],"until":3101},
+            {"vfx":"vfx-ult-boom","z":"mid","keys":[{"at":1692,"ref":"foes","dx":-0.05,"dy":-1.87,"clamp":false}],"until":1900,"frameMs":36,"s":1.6},
+            {"vfx":"vfx-ult-crack","z":"floor","frames":[[2660, 0],[2710, 1],[2770, 2]],"keys":[{"at":2660,"ref":"foes","dy":0.25,"sy":1.6,"clamp":false},{"at":3360},{"at":3660,"a":0}],"s":3.1},
+            {"vfx":"vfx-ult-ring","z":"floor","keys":[{"at":2660,"ref":"foes","dy":0.2,"sy":0.5,"clamp":false}],"until":3090,"s":10},
+            {"vfx":"vfx-ult-boom","keys":[{"at":2660,"ref":"foes","dy":-0.2,"clamp":false}],"until":3030,"s":6.6},
+            {"vfx":"vfx-ult-boom","keys":[{"at":2750,"ref":"foes","dx":-0.4,"dy":-1.9,"clamp":false}],"until":3090,"frameMs":56,"s":2.6},
+            {"vfx":"vfx-ult-boom","keys":[{"at":2800,"ref":"foes","dx":0.45,"dy":1.2,"rot":60,"clamp":false}],"until":3140,"frameMs":56,"s":2.6},
+            {"vfx":"vfx-ult-boom","keys":[{"at":2850,"ref":"foes","dx":-0.4,"dy":1.3,"rot":120,"clamp":false}],"until":3190,"frameMs":56,"s":2.6}
+          ],
+          "parts": [
+            {"at":930,"ms":620,"n":120,"ref":"foes","dx":-0.05,"dy":-1.87,"radial":3.4,"kind":"streak","col":["#8a4ad8","#b77af0","#f2c25e"],"v":[-6, -3.4],"size":[0.03, 0.07],"life":[380, 620],"len":9},
+            {"at":930,"ms":560,"n":46,"ref":"foes","dx":-0.05,"dy":-1.87,"radial":2.8,"kind":"shard","col":["#4a3a28","#6b5a44","#2f261c"],"v":[-5, -3],"size":[0.03, 0.09],"life":[380, 620]},
+            {"at":1830,"n":14,"ref":"foes","dx":-0.05,"dy":-0.31,"radial":1.1,"kind":"streak","col":["#f2c25e","#d8892c","#f8dc96"],"v":[2, 5],"drag":3,"size":[0.04, 0.07],"life":[200, 400],"len":8},
+            {"at":1930,"n":14,"ref":"foes","dx":-0.05,"dy":-0.31,"radial":1.1,"kind":"streak","col":["#f2c25e","#d8892c","#f8dc96"],"v":[2, 5],"drag":3,"size":[0.04, 0.07],"life":[200, 400],"len":8},
+            {"at":2030,"n":14,"ref":"foes","dx":-0.05,"dy":-0.31,"radial":1.1,"kind":"streak","col":["#f2c25e","#d8892c","#f8dc96"],"v":[2, 5],"drag":3,"size":[0.04, 0.07],"life":[200, 400],"len":8},
+            {"at":2250,"n":40,"ref":"foes","dx":-0.05,"dy":-1.87,"kind":"streak","col":["#f2c25e","#d8892c","#f8dc96"],"v":[3, 8],"drag":3,"size":[0.04, 0.09],"life":[240, 500],"len":9},
+            {"at":2660,"n":90,"ref":"foes","dy":0.2,"radial":1,"kind":"shard","col":["#4a3a28","#6b5a44","#2f261c"],"ang":-90,"spread":200,"v":[3, 8.5],"g":9,"size":[0.06, 0.16],"life":[600, 1200]},
+            {"at":2660,"n":70,"ref":"foes","dy":-0.2,"kind":"streak","col":["#f2c25e","#d8892c","#f8dc96"],"v":[5, 12],"drag":3.4,"size":[0.06, 0.12],"life":[280, 600],"len":11}
+          ],
+          "victim": [
+            {"at":0},
+            {"at":2640},
+            {"at":2690,"sx":1.3,"sy":0.6,"ease":"in"},
+            {"at":2900,"sx":1,"sy":1,"dy":-0.6,"rot":18,"ease":"out"},
+            {"at":3120,"dy":0,"rot":0,"ease":"in"}
+          ],
+          "vflash": [{"at":2660,"ms":200,"a":0.7,"color":"#d8892c"}],
+          "cam": [
+            {"at":0},
+            {"at":320,"z":1.16,"ref":"home","dx":0.3,"dy":-0.6},
+            {"at":800,"z":1.04,"ref":"foes","dx":-0.4},
+            {"at":1500,"z":1.1,"dx":-0.2,"dy":-0.7},
+            {"at":1700,"z":1.12,"dy":-0.5},
+            {"at":2230,"z":1.06,"dy":-1},
+            {"at":2560,"z":1,"dy":-1.2},
+            {"at":2660,"z":1.16,"dx":-0.1,"dy":-0.3,"ease":"in"},
+            {"at":3300,"z":1.05},
+            {"at":3560,"z":1}
+          ],
+          "shakes": [
+            {"at":790,"ms":260,"amp":12},
+            {"at":960,"ms":700,"amp":5},
+            {"at":1830,"ms":110,"amp":8},
+            {"at":1930,"ms":110,"amp":8},
+            {"at":2030,"ms":110,"amp":8},
+            {"at":2250,"ms":300,"amp":14},
+            {"at":2660,"ms":820,"amp":28}
+          ],
+          "grades": [{"color":"#0c0712","alpha":0.66,"from":200,"full":850,"to":3050,"out":600}]
         }
       }
     },
@@ -281,15 +236,15 @@
       "hit": "hit",
       "death": "fall-die",
       "durationMs": 4032
-    }
+    },
+    "drawOnTop": true
   },
   "sfx": {
     "ho-lo-thon-thien-dong-basic": "ho-lo-thon-thien-dong/basic.wav",
     "ho-lo-thon-thien-dong-basic-hit": "ho-lo-thon-thien-dong/basic-hit.wav",
-    "ho-lo-thon-thien-dong-ultimate": "ho-lo-thon-thien-dong/ultimate.wav",
-    "ho-lo-thon-thien-dong-ultimate-vfx": "ho-lo-thon-thien-dong/ultimate-vfx.wav",
-    "ho-lo-thon-thien-dong-ultimate-hit": "ho-lo-thon-thien-dong/ultimate-hit.wav",
-    "ho-lo-thon-thien-dong-hit": "ho-lo-thon-thien-dong/hit.wav"
+    "ho-lo-thon-thien-dong-hit": "ho-lo-thon-thien-dong/hit.wav",
+    "ho-lo-thon-thien-dong-ultimate": "ho-lo-thon-thien-dong/ult-cast.wav",
+    "ho-lo-thon-thien-dong-ultimate-hit": "ho-lo-thon-thien-dong/ult-burst.wav"
   },
   "surfaces": [
     "roster",

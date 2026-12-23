@@ -1,0 +1,207 @@
+// ---- Staged ultimates (opt-in: hero.json battle.actions.ultimate.acting.scene = true) ---------------------------------
+// Owner 23/12/2026: picked one of the filmed concepts for each of twelve heroes. Everything here only DRAWS, on top of
+// the `acting` block of authored-hero.js; damage, targets and effects stay in the combat domain.
+//   props    [{vfx,z:'floor'|'mid'|'over',keys,frames|frameMs|loop|hold|from|count,s,until,ghosts,blend,above}] a drawn
+//            object with its own flight path (whale, tombstone, wheel, phoenix flame)
+//   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
+//   ribbons  trails behind a key track; chains: links between two key tracks
+//   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
+//   cam, shakes, grades: camera keys, canvas shake, colour washes (never white)
+// Anchors besides 'home' and 'target': 'foes' is the centre of the enemy formation (offsets follow the real column and
+// row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
+// anchored to an empty slot is not drawn.
+var ultActing=(()=>{
+ const TRACK={dx:0,dy:0,rot:0,sx:1,sy:1},glows=new Map();
+ const skipping=()=>typeof __hvIsSkipping==='function'&&__hvIsSkipping();
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ const lowMemory=()=>typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
+ const ease=(b,k)=>(AUTHORED_ACTING_EASE[b.ease]||AUTHORED_ACTING_EASE.io)(k);
+ const rand=(i,s)=>{const v=Math.sin(i*127.1+s*311.7+17.3)*43758.5453;return v-Math.floor(v);};
+ const rgb=h=>h[0]==='#'?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(','):h;
+ /** The staged ultimate on screen now, or null. */
+ function current(){
+  if(typeof authoredActions==='undefined'||!authoredActions)return null;
+  for(const i of authoredActions)if(i.acting&&i.acting.st.scene&&i.start&&i.battleId===state.battleId)return i;
+  return null;
+ }
+ const ageOf=(info,time)=>info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+ /** Enemy formation around the target: centre, how far its gaps are from the drawn ones, and the living foe per slot. */
+ function anchors(target,h){
+  const list=units.filter(u=>u.team===target.team),foe=[];
+  for(const u of list)if(u.hp>0&&u.slot>=0&&u.slot<6)foe[u.slot]={x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y};
+  let F=null;
+  if(typeof battleFormationForViewport==='function'){const z=battleViewportSize();F=battleFormationForViewport(z.width,z.height)[target.team];}
+  if(!F||F.length<6){const n=list.length||1;return {foe,foes:{x:list.reduce((a,u)=>a+u.x,0)/n,y:list.reduce((a,u)=>a+u.y,0)/n},kx:1,ky:1};}
+  return {foe,foes:{x:(F[1].x+F[4].x)/2,y:(F[1].y+F[4].y)/2},kx:Math.abs(F[4].x-F[1].x)/2/(.42*h),ky:Math.abs(F[2].y-F[0].y)/2/(1.6*h)};
+ }
+ function plan(p,target){return Object.assign(p,anchors(target,p.h*p.k));}
+ /** Base point of a stage anchor, with the offset factors that belong to it; undefined for 'home' and 'target'. */
+ function base(p,ref){
+  if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
+  if(typeof ref==='string'&&ref.startsWith('foe'))return {o:p.foe[Number(ref.slice(3))]||p.foes,kx:1,ky:1};
+ }
+ const missing=(p,ref)=>typeof ref==='string'&&/^foe\d$/.test(ref)&&!p.foe[Number(ref.slice(3))];
+ function track(keys,age,from){
+  let a=null,b=null,l={...from};
+  for(const k of keys){const n={...l,...k,ease:k.ease};if(k.at<=age){a=n;l=n;}else{b=n;break;}}
+  if(!a||!b)return a;
+  const k=ease(b,(age-a.at)/Math.max(1,b.at-a.at)),o={...a};
+  for(const q in from)o[q]=mix(a[q],b[q],k);
+  return o;
+ }
+ /** Adds the stage's throw, pull and burn tint to a struck foe's draw offset (called by authoredFeelKnock's caller). */
+ function victim(u,time,was){
+  const i=current();if(!i||skipping()||reduced())return was;
+  const p=i.acting,st=p.st,n=i.targets.indexOf(u.id);if(n<0||(u.id!==p.targetId&&!st.victimAll))return was;
+  const age=ageOf(i,time)-(st.victimAll?(st.victimLag||0)*n:0),h=authoredBodyHeight(u),o=was?{...was}:{dx:0,dy:0,flash:0,color:null};
+  const squash=(x,y)=>{o.sx=(o.sx||1)*x;o.sy=(o.sy||1)*y;o.sk=o.sk||0;},keys=st.victims?st.victims[(Number(u.slot)||0)%3]:st.victim;
+  const v=keys&&track(keys,age,TRACK);
+  if(v){o.dx+=v.dx*h*p.f;o.dy+=v.dy*h;o.rot=(o.rot||0)+v.rot*p.f;squash(v.sx,v.sy);}
+  const burn=st.vtint&&track(st.vtint.keys,age,{a:0});
+  if(burn&&burn.a>.01){
+   const a=burn.a*(.78+.22*Math.sin(age*.021+n*2.1)*Math.sin(age*.0131+n)),t=st.vtint.tremble||0;
+   if(a>o.flash){o.flash=a;o.color=st.vtint.color;}
+   if(t){o.dx+=Math.sin(age*.055+n*1.7)*t*burn.a*h;o.rot=(o.rot||0)+Math.sin(age*.04+n)*1.6*burn.a;}
+  }
+  if(st.pull){
+   const q=track(st.pull.keys,age-(st.pull.lag||0)*n,{k:0,s:1,rot:0,dx:0,dy:0});
+   if(q){const P=authoredActingPoint(p,st.pull.ref,st.pull.dx,st.pull.dy,false),r=rand(n+3,5)-.5;
+    o.dx+=(P.x-u.x)*q.k+(q.dx*(n%2?1:.55)+r*q.dx*.5)*h*p.f;o.dy+=(P.y-u.y)*q.k+q.dy*(1+r*.6)*h;o.rot=(o.rot||0)+q.rot*(n%2?1:-1);squash(q.s,q.s);}
+  }
+  for(const f of st.vflash||[]){const t=age-f.at;if(t<0||t>=f.ms)continue;const a=f.a*Math.pow(1-t/f.ms,1.4);if(a>o.flash){o.flash=a;o.color=f.color;}}
+  return o;
+ }
+ /** Camera of the staged ultimate: {z,x,y,sx,sy}, or null when nothing is staged. */
+ function camera(time){
+  const i=current();if(!i||skipping()||reduced())return null;
+  const p=i.acting,st=p.st,age=ageOf(i,time);let z=1,x=p.target.x,y=p.target.y,sx=0,sy=0;
+  if(st.cam){
+   let a=null,b=null,l={z:1,ref:'target',dx:0,dy:0};
+   for(const k of st.cam){const n={...l,...k,ease:k.ease};if(k.at<=age){a=n;l=n;}else{b=n;break;}}
+   if(a){const P=k=>authoredActingPoint(p,k.ref,k.dx,k.dy,false),A=P(a);z=a.z;x=A.x;y=A.y;
+    if(b){const B=P(b),k=ease(b,(age-a.at)/Math.max(1,b.at-a.at));z=mix(z,b.z,k);x=mix(x,B.x,k);y=mix(y,B.y,k);}}
+  }
+  for(const s of st.shakes||[]){const t=age-s.at;if(t<0||t>=s.ms)continue;const l=s.amp*Math.pow(1-t/s.ms,1.6);sx+=Math.sin(t*.11+s.at)*l;sy+=Math.cos(t*.143+s.at*1.7)*l*.8;}
+  // enough zoom to keep the arena's edge off screen while it shakes
+  return {z:Math.max(1+Math.max(Math.abs(sx),Math.abs(sy))/95,z),x:p.crop?clamp(x,p.crop.left+110,p.crop.right-110):x,y,sx,sy};
+ }
+ function glow(col){
+  let c=glows.get(col);if(c)return c;c=document.createElement('canvas');c.width=c.height=64;
+  const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);for(const [at,a] of [[0,1],[.25,.75],[.6,.18],[1,0]])r.addColorStop(at,`rgba(${col},${a})`);
+  g.fillStyle=r;g.fillRect(0,0,64,64);glows.set(col,c);return c;
+ }
+ const poly=(ctx,fill,pts)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.fill();};
+ const PAINT={
+  dot(ctx,P,q){ctx.drawImage(glow(rgb(q.col)),-q.S*2,-q.S*2,q.S*4,q.S*4);},
+  streak(ctx,P,q){
+   const S=q.S,l=Math.min(S*(P.len||7),(Math.hypot(q.vx,q.vy)||1)*(P.stretch||.06)+S),g=ctx.createLinearGradient(-l,0,S*.5,0),c=rgb(q.col);
+   ctx.rotate(Math.atan2(q.vy,q.vx));g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(1,`rgba(${c},1)`);ctx.fillStyle=g;
+   ctx.beginPath();ctx.moveTo(-l,0);ctx.quadraticCurveTo(0,-S*.55,S*.5,0);ctx.quadraticCurveTo(0,S*.55,-l,0);ctx.fill();},
+  drop(ctx,P,q){
+   const S=q.S,l=S*(1+Math.min(2.2,(Math.hypot(q.vx,q.vy)||1)/q.H*.35));ctx.rotate(Math.atan2(q.vy,q.vx));ctx.fillStyle=q.col;
+   ctx.beginPath();ctx.moveTo(-l,0);ctx.quadraticCurveTo(S*.2,-S*.62,S*.6,0);ctx.quadraticCurveTo(S*.2,S*.62,-l,0);ctx.fill();
+   ctx.globalAlpha*=.75;ctx.fillStyle=P.hi||'#d8f4f6';ctx.beginPath();ctx.ellipse(S*.15,-S*.12,S*.22,S*.1,0,0,7);ctx.fill();},
+  shard(ctx,P,q){
+   const S=q.S,W=S*(.55+.6*q.r(12)),c=rgb(q.col).split(',').map(Number);ctx.rotate(q.r(10)*6.3+q.s*(q.r(11)-.5)*(P.spin||14));
+   poly(ctx,`rgb(${c})`,[[-S,-W*.3],[-S*.1,-W],[S,-W*.1],[S*.3,W*.8],[-S*.7,W*.6]]);
+   poly(ctx,`rgba(${c.map(v=>Math.round(v*.45))},.75)`,[[-S*.1,W*.05],[S,-W*.1],[S*.3,W*.8],[-S*.7,W*.6]]);
+   poly(ctx,`rgba(${c.map(v=>Math.min(235,Math.round(v*1.35+18)))},.8)`,[[-S,-W*.3],[-S*.1,-W],[-S*.1,W*.05]]);},
+  sprite(ctx,P,q){
+   const c=q.def.clips[P.vfx];if(!c)return;ctx.rotate(P.face?Math.atan2(q.vy,q.vx):q.r(10)*6.3+q.s*(q.r(11)-.5)*(P.spin||8));
+   authoredSprite(ctx,q.def,P.vfx,P.frame??Math.floor(q.r(12)*c.frames),0,0,q.S/c.cellH*2,false,{alpha:1});}
+ };
+ function drawParts(ctx,p,def,P,age,k){
+  const t0=age-P.at,ms=P.ms||1,life=P.life||[300,600];if(t0<0||t0>ms+life[1]||missing(p,P.ref))return;
+  const H=authoredActingH(p,P.ref),n=Math.ceil((P.n||20)*(lowMemory()?.7:1)),cols=[].concat(P.col||'#c8c8c8'),v=P.v||[1,3],size=P.size||[.03,.07],flat=P.flat||1;
+  const floor=P.floor!=null?authoredActingPoint(p,P.ref||'target',0,P.floor,false).y:Infinity;
+  for(let i=0;i<n;i++){
+   const r=q=>rand(i+k*97,q),born=ms>1?(P.even?i/n:r(1))*ms:0,L=mix(life[0],life[1],r(2)),t=t0-born;if(t<0||t>=L)continue;
+   const u=t/L,s=t/1000,ox=(P.dx||0)+(P.box?(r(3)-.5)*P.box[0]:0),oy=(P.dy||0)+(P.box?(r(4)-.5)*P.box[1]:0);let o;
+   if(P.follow){const q=authoredActingPose(p,P.follow==='body'?p.st.keys:P.follow,P.at+born);if(!q)continue;o={x:q.x+p.f*ox*H,y:q.y+oy*H};}
+   else o=authoredActingPoint(p,P.ref||'target',ox,oy,false);
+   const a=((P.ang||0)+(r(5)-.5)*(P.spread??360))*Math.PI/180,sp=mix(v[0],v[1],r(6))*H,drag=P.drag||0,slow=drag?Math.exp(-drag*s):1,go=drag?(1-slow)/drag:s,g=(P.g||0)*H;
+   const vx=Math.cos(a)*sp*p.f,vy=Math.sin(a)*sp*flat,rad=P.radial?P.radial*H*(.6+.8*r(7)):0;
+   const x=o.x+Math.cos(a)*rad*p.f+vx*go+(P.sway?Math.sin(s*5+i)*P.sway*H*u:0),y=Math.min(floor,o.y+Math.sin(a)*rad*flat+vy*go+.5*g*s*s);
+   const S=mix(size[0],size[1],r(8))*H*(P.grow?mix(P.grow[0],P.grow[1],u):1-.55*u),al=(P.a||1)*Math.min(1,u*8)*Math.min(1,(1-u)*(P.fade||2.2));if(al<=.01||S<=0)continue;
+   ctx.save();ctx.globalAlpha*=al;if(P.blend)ctx.globalCompositeOperation=P.blend;ctx.translate(x,y);
+   (PAINT[P.kind]||PAINT.dot)(ctx,P,{S,H,s,r,def,vx:vx*slow,vy:vy*slow+g*s,col:cols[Math.floor(r(9)*cols.length)]});ctx.restore();
+  }
+ }
+ // a ribbon is a bundle of thin staggered strands along the path, not one flat band
+ function drawRibbon(ctx,p,R,age){
+  const keys=R.keys||p.st.keys,ms=R.ms||200,t1=Math.min(age,R.to),t0=Math.max(R.from,age-ms),fade=age>R.to?1-(age-R.to)/ms:1;if(age<R.from||t1<=t0||fade<=0)return;
+  const N=22,H=authoredActingH(p,'target'),W=(R.w||.3)*H,A=[];
+  for(let i=0;i<=N;i++){
+   const q=authoredActingPose(p,keys,t0+(t1-t0)*i/N);if(!q)continue;
+   const h=H*q.s/(p.k||1),r=q.rot*Math.PI/180*p.f,ox=p.f*(R.dx||0)*h,mid=-.42*h,oy=(R.dy??-.5)*h-mid;A.push([q.x+ox*Math.cos(r)-oy*Math.sin(r),q.y+mid+ox*Math.sin(r)+oy*Math.cos(r)]);
+  }
+  const last=A.length-1;if(last<2)return;
+  const nrm=A.map((_,i)=>{const q=A[Math.min(last,i+1)],o=A[Math.max(0,i-1)],d=Math.hypot(q[0]-o[0],q[1]-o[1])||1;return [-(q[1]-o[1])/d,(q[0]-o[0])/d];});
+  const strand=(off,w,col,al,s0,s1)=>{
+   const i0=Math.min(last,Math.floor(s0*N)),i1=Math.min(last,Math.ceil(s1*N));if(i1-i0<2)return;
+   const a=A[i0],b=A[i1],g=ctx.createLinearGradient(a[0],a[1],b[0]+.01,b[1]),c=rgb(col),L=[],Q=[];
+   g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(.6,`rgba(${c},.7)`);g.addColorStop(1,`rgba(${c},${s1<1?0:1})`);
+   for(let i=i0;i<=i1;i++){const k=(i-i0)/(i1-i0),ww=w*Math.sin(Math.PI*Math.min(1,Math.pow(k,.6)*.98+.01))*.5+w*.12*k,o=off*W*(.35+.65*Math.sqrt(i/N)),[nx,ny]=nrm[i],x=A[i][0]+nx*o,y=A[i][1]+ny*o;L.push([x+nx*ww,y+ny*ww]);Q.unshift([x-nx*ww,y-ny*ww]);}
+   ctx.save();ctx.globalAlpha*=al*fade;if(R.blend)ctx.globalCompositeOperation=R.blend;poly(ctx,g,[...L,...Q]);ctx.restore();
+  };
+  const n=R.n||15,mid=R.mid||R.col,core=R.core||mid;
+  for(let i=0;i<n;i++){const v=(i+.5)/n*2-1,r=q=>rand(i,q+R.from*.01),col=Math.abs(v)<.35&&r(5)>.45?core:r(6)>.5?mid:R.col;
+   strand(v*(.9+.2*r(3)),W*(.05+.13*r(4))*(1.15-Math.abs(v)*.7),col,(R.a||.6)*(.55+.6*r(7)),r(1)*.45,r(2)<.45?1:.7+.3*r(2));}
+ }
+ function propFrame(P,c,age){
+  if(P.frames)return authoredActingFrame(P,age);if(P.hold!=null)return P.hold;
+  const n=(P.from||0),t=Math.floor((age-P.keys[0].at)/(P.frameMs||c.frameMs||60));return P.loop?n+t%(P.count||c.frames):Math.min(c.frames-1,n+t);
+ }
+ function drawProp(ctx,p,def,P,age){
+  const c=def.clips[P.vfx];if(!c||missing(p,P.keys[0].ref))return;
+  const paint=(t,am,tint)=>{
+   if(P.until!=null&&t>P.until)return;const q=authoredActingPose(p,P.keys,t);if(!q||q.a*am<=.01)return;
+   const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
+   ctx.save();
+   if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
+   ctx.globalAlpha*=clamp(q.a*am,0,1);ctx.translate(q.x+(q.shake?q.shake*H*Math.sin(age*.19):0),q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx,q.sy);
+   if(tint){const g=authoredGhostSprite(def,P.vfx,frame,tint);if(g){ctx.scale(mirror?-s:s,s);ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);}}
+   else authoredSprite(ctx,def,P.vfx,frame,0,0,s,mirror,P.blend?{alpha:1,blend:P.blend}:{alpha:1});
+   ctx.restore();
+  };
+  for(const g of P.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o<1&&o>.02)paint(t,(g.alpha||.4)*(1-o),g.tint);}
+  paint(age,1);
+ }
+ function drawChain(ctx,p,C,age){
+  if(age<C.from||age>C.to)return;const H=authoredActingH(p,'target');
+  const end=o=>{const q=authoredActingPose(p,o.keys==='body'?p.st.keys:o.keys,age);if(!q)return null;const r=q.rot*Math.PI/180*p.f,X=(o.dx||0)*H*p.f*(o.k||1),Y=(o.dy||0)*H*(o.k||1);return [q.x+X*Math.cos(r)-Y*Math.sin(r),q.y+X*Math.sin(r)+Y*Math.cos(r)];};
+  const a=end(C.a),b=end(C.b);if(!a||!b)return;
+  const sag=(C.sag||0)*H,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2+sag,w=(C.w||.1)*H,n=Math.max(2,Math.round((Math.hypot(b[0]-a[0],b[1]-a[1])+Math.abs(sag)*.6)/(w*1.25)));
+  const at=t=>[(1-t)*(1-t)*a[0]+2*t*(1-t)*mx+t*t*b[0],(1-t)*(1-t)*a[1]+2*t*(1-t)*my+t*t*b[1]];
+  for(let i=0;i<n;i++){
+   const q=at((i+.5)/n),from=at(i/n),to=at((i+1)/n);ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(Math.atan2(to[1]-from[1],to[0]-from[0]));
+   for(const [c,l] of [['#0d1013',.42],[C.col||'#59646c',.26],[C.hi||'#a9b6ba',.08]]){ctx.strokeStyle=c;ctx.lineWidth=w*l;ctx.beginPath();if(i%2){ctx.moveTo(-w*.62,0);ctx.lineTo(w*.62,0);}else ctx.ellipse(0,0,w*.8,w*.42,0,0,6.3);ctx.stroke();}
+   ctx.restore();
+  }
+ }
+ /** One layer of the stage: 'floor' under every hero, 'mid' behind the caster, 'over' above everyone. */
+ function draw(ctx,info,age,z){
+  const p=info.acting,st=p.st,def=info.def;if(!st.scene||skipping())return;const on=(o,d)=>(o.z||d)===z;
+  for(const g of st.grades||[])if(on(g,'floor')){const l=authoredCinematicLevel(g,age);if(l<=0)continue;ctx.save();ctx.globalAlpha=l*(g.alpha??1);if(g.blend)ctx.globalCompositeOperation=g.blend;ctx.fillStyle=g.color;ctx.fillRect(-300,-300,WORLD.width+600,WORLD.height+600);ctx.restore();}
+  for(const P of st.props||[])if(on(P,'over'))drawProp(ctx,p,def,P,age);
+  for(const C of st.chains||[])if(on(C,'mid'))drawChain(ctx,p,C,age);
+  for(const R of st.ribbons||[])if(on(R,'mid'))drawRibbon(ctx,p,R,age);
+  (st.parts||[]).forEach((P,k)=>{if(on(P,'over'))drawParts(ctx,p,def,P,age,k);});
+ }
+ /**
+  * Hit plan of a wheel that rolls through the formation (Cốt Luân): spec.lanes[i]=[formation row, or null for everyone,
+  * kit hit index] for each entry of spec.hits. A foe is struck when the wheel crosses its own row and still takes every
+  * hit of the kit exactly once.
+  */
+ const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
+ /** Clips the stage draws, for the decode before the cast. */
+ const clips=st=>st.scene?[...(st.props||[]),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx):[];
+ /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */
+ function warm(defs){
+  if(typeof fetch!=='function')return;
+  for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;
+   for(const key of new Set([u.clip,...clips(u.acting)]))for(const pg of d.clips[key]?.pages||[])fetch(pg.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});}
+ }
+ return {current,plan,base,victim,camera,draw,lanes,clips,warm};
+})();

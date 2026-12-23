@@ -5,7 +5,7 @@ export const HO_LO_THON_THIEN_DONG_KIT = Object.freeze({
   key: 'ho_lo_thon_thien_dong',
   passive: Object.freeze({ name: "Thiên Phú Hồ" }),
   basic: Object.freeze({ name: "Đòn Hồ", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Hồ", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Hồ Lô Thôn Thiên", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const HO_LO_THON_THIEN_DONG_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const HO_LO_THON_THIEN_DONG_HERO = Object.freeze({
     basic: Object.freeze({ id: 'ho_lo_thon_thien_dong.basic', name: "Đòn Hồ", description: "Cậu bé mở nắp hồ lô, chĩa miệng hồ lô về bên phải.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'ho_lo_thon_thien_dong.skill', name: "Đòn Hồ", description: "Alias hiển thị của đòn thường, Hồ Lô Thôn Thiên Đồng không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'ho_lo_thon_thien_dong.ultimate', name: "Tuyệt Kỹ Hồ", description: "Cậu bé ngửa cổ tu một hơi hồ lô, bụng phình to rồi chĩa hồ lô về phía trước; cộng 15 nộ của bản thân.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'ho_lo_thon_thien_dong.ultimate', name: "Hồ Lô Thôn Thiên", description: "Cậu bé gọi hồ lô khổng lồ hút cả đội địch vào bụng, đậy nắp lắc mạnh rồi dốc ngược trút tất cả xuống đất; cộng 15 nộ của bản thân.", target: 'Toàn bộ địch',
       effects: [{"do":"energy","who":"self","value":15}], cost: 60, cooldown: 0 })
   })
 });

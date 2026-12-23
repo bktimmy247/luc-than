@@ -6,8 +6,9 @@ import vm from 'node:vm';
 // Owner 17/12/2026, round 2: "Làm cả 7" after "tiếp tục đề xuất làm tướng khác". Seven more ultis get the
 // flourish blocks (strike, sweep, wash, linger) of round 1 (tests/ult-strike.test.mjs), and AUTHORED_VFX_HOLD draws
 // their star/core bursts as a neighbouring frame (no white flash). Additive data only, the hero's own frames only.
+// Heroes whose ultimate the owner replaced on 23/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const SEVEN = ['dao-ngau-tuong-quan', 'ho-lo-thon-thien-dong', 'nam-doc-tieu-vu', 'trieu-cot-ba-bong', 'toa-lien-tu-nu', 'kinh-ho-yeu', 'toan-ban-thuong-nhan'];
+const SEVEN = ['nam-doc-tieu-vu', 'trieu-cot-ba-bong', 'toa-lien-tu-nu', 'kinh-ho-yeu', 'toan-ban-thuong-nhan'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));

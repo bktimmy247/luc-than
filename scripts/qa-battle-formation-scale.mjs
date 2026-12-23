@@ -88,7 +88,7 @@ const hook=String.raw`
     }
     const uniq=[];const seen=new Set();
     for(const row of picked){const key=row.id;if(seen.has(key))continue;seen.add(key);uniq.push(row);}
-    const topHud=document.querySelector('#roundRibbon,.round-ribbon,.turn-order');
+    const topHud=document.querySelector('.battle-ribbon');
     const bottomHud=document.querySelector('.action-zone');
     const relativeRect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return {top:r.top-cr.top,bottom:r.bottom-cr.top,left:r.left-cr.left,right:r.right-cr.left};};
     const top=relativeRect(topHud),bottom=relativeRect(bottomHud);

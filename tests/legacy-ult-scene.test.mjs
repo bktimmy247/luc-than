@@ -5,8 +5,8 @@ const src=readFileSync('src/runtime/legacy-ult-scene.js','utf8'),battle=readFile
 const art=JSON.parse(readFileSync('assets/vfx/legacy-ult/scenes.json','utf8'));
 const SLUGS=['ky-van','linh-dong','co-nuong','tieu-phong','tich-dao','hong-thuong','bach-dien','luc-anh','ong-pho','thay-mo'];
 // owner 21/12/2026 ("1 và 2 nhé"): ten authored heroes whose ultimates only flashed once
-const AUTH=['dang-phat-yeu-co','khac-an-lao-tuong','chi-dien-hon-su','mong-diep-lang','tam-ti-lao-mau','can-hon-phan-quan','thiet-hac-dao-nhan','thiet-thi-ma-quan','xich-nhat-dao-dong','truc-nhan-vo-cot'];
-const SINGLE=new Set(['can-hon-phan-quan','thiet-hac-dao-nhan','thiet-thi-ma-quan','xich-nhat-dao-dong','truc-nhan-vo-cot']);
+const AUTH=['dang-phat-yeu-co','khac-an-lao-tuong','chi-dien-hon-su','mong-diep-lang','tam-ti-lao-mau','can-hon-phan-quan','thiet-thi-ma-quan'];
+const SINGLE=new Set(['can-hon-phan-quan','thiet-thi-ma-quan']);
 function load(){
  let T=1000,draws=0;const foes=[0,1,2,3,4,5].map(i=>({id:'e'+i,x:1000+(i%3)*130,y:420+Math.floor(i/3)*170}));const actor={id:'a',x:400,y:520};const units=[actor,...foes];
  const ctx=new Proxy({},{get(t,k){if(k==='drawImage')return (...a)=>{draws++;assert.ok(a.slice(1).every(Number.isFinite),'finite drawImage args');};return typeof k==='string'&&!(k in t)?()=>{}:t[k];},set(t,k,v){t[k]=v;return true;}});

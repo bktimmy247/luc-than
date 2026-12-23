@@ -108,6 +108,7 @@ function warmAuthoredBattle(){
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
  for(const d of defs)for(const key of [d.battle?.perch?.vfx,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx)])if(key&&d.clips[key])authoredPage(d,key,0);
+ if(typeof ultActing!=='undefined')ultActing.warm(defs);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -751,13 +752,15 @@ function drawAuthoredHero(ctx,u,time){
  // for every non-pounce hero (NYX guards that exact line).
  const pnActive=!!pn&&(pnSX!==1||pnSY!==1||pnX!==0||pnY!==0);
  // cinematic.feel victim knock-back (opt-in, set only by an attacker's feel block): offsets the whole draw.
- const kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
+ let kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
+ if(typeof ultActing!=='undefined')kn=ultActing.victim(u,time,kn);
  // Đòn đánh thường có lực: the attacker drives into the blow (melee) or kicks back on release (ranged).
  const bp=(typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0)+(m&&typeof authoredWindupOffset==='function'?authoredWindupOffset(u,def,m,elapsed):0);
  if(bp){ctx.save();ctx.translate(bp,0);}
  const sq=(typeof authoredSurfPress==='function'?authoredSurfPress(u):null)||(typeof authoredScenePress==='function'?authoredScenePress(u):null);
  if(sq){ctx.save();ctx.translate(u.x+sq.dx,u.y);ctx.transform(1,0,sq.sk,1,0,0);ctx.scale(sq.sx,sq.sy);ctx.translate(-u.x,-u.y);}
- if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);if(kn.sx){ctx.translate(u.x,u.y);ctx.transform(1,0,kn.sk,1,0,0);ctx.scale(kn.sx,kn.sy);ctx.translate(-u.x,-u.y);}}
+ if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);if(kn.sx){ctx.translate(u.x,u.y);ctx.transform(1,0,kn.sk,1,0,0);ctx.scale(kn.sx,kn.sy);ctx.translate(-u.x,-u.y);}
+  if(kn.rot){const hh=authoredBodyHeight(u)*.45;ctx.translate(u.x,u.y-hh);ctx.rotate(kn.rot*Math.PI/180);ctx.translate(-u.x,-u.y+hh);}}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  // Cú lướt (see authoredDashTransform): stretch/lean on the dash, squash-and-spring on the stop, around the foot.
  const dsh=!pnActive&&authoredDashPose.size?authoredDashTransform(u,performance.now(),def.clips[kind]?kind:'idle',frame):null;
@@ -1700,8 +1703,6 @@ var AUTHORED_VFX_HOLD={
  'mong-diep-lang|vfx-ultimate':{20:19,21:22},
  'thach-dien-phat-tu|vfx-ultimate':{6:5,7:5,8:5,9:11,10:11,14:13,15:13,16:13},
  // round 2 (owner 17/12/2026 "Làm cả 7", after "tiếp tục đề xuất làm tướng khác"): the star/core bursts of seven more ultis
- 'dao-ngau-tuong-quan|vfx-ultimate':{19:18,20:21},
- 'ho-lo-thon-thien-dong|vfx-ultimate':{17:16},
  'nam-doc-tieu-vu|vfx-ultimate':{5:6},
  'toa-lien-tu-nu|vfx-ultimate':{16:15,20:22,21:22},
  'kinh-ho-yeu|vfx-ultimate':{20:19,21:22},
@@ -1717,11 +1718,7 @@ var AUTHORED_VFX_HOLD={
  // round 4 (owner 17/12/2026 "Làm cả 5", after "Đề xuất tiếp"): white star/core frames of Tiểu Linh, Lăng Nguyệt, Thiết Hạc, Xích Nhật
  'tieu-linh|vfx-ultimate':{16:15,17:18},
  'lang-nguyet|vfx-ultimate':{7:8},
- 'thiet-hac-dao-nhan|vfx-ultimate':{15:14,16:17},
- 'xich-nhat-dao-dong|vfx-ultimate':{17:16,18:19},
  // round 5 (owner 18/12/2026 "Gộp, làm cả 6"): white star/core frames of Mộ Bia, Trúc Nhân, Hoa Nghiệt, Chúc Long
- 'mo-bia-kiem-khach|vfx-ultimate':{1:2,19:18,20:21},
- 'truc-nhan-vo-cot|vfx-ultimate':{17:16,18:19},
  'hoa-nghiet-nu|vfx-ultimate':{20:19},
  'chuc-long-hoa-dong|vfx-ultimate':{12:11,13:14}
 };
@@ -3948,7 +3945,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
@@ -5094,12 +5091,13 @@ function authoredActingPlan(st,actor,target){
  if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const z=battleViewportSize();crop=battleWorldCropForViewport(z.width,z.height);}
  // k: a body standing at the target's row is drawn at that row's size (the far row is smaller).
  const k=(Number(st.size)||1)*(typeof battleCharacterDepthScale==='function'?battleCharacterDepthScale(target)/battleCharacterDepthScale(actor):1);
- return {st,h,k,f:authoredFacing(actor),home:{x:actor.x,y:actor.y},target:{x:target.x,y:target.y},targetId:target.id,crop};
+ const p={st,h,k,f:authoredFacing(actor),home:{x:actor.x,y:actor.y},target:{x:target.x,y:target.y},targetId:target.id,crop};
+ return st.scene?ultActing.plan(p,target):p;
 }
-function authoredActingH(p,ref){return ref==='target'?p.h*p.k:p.h;}
+function authoredActingH(p,ref){return ref&&ref!=='home'?p.h*p.k:p.h;}
 function authoredActingPoint(p,ref,dx,dy,clamp,lift){
  if(lift!=null){const o=authoredActingPoint(p,ref,dx,dy);return {x:o.x,y:o.y+lift*authoredActingH(p,ref)};}
- const o=ref==='target'?p.target:p.home,h=authoredActingH(p,ref);let x=o.x+p.f*(dx||0)*h,y=o.y+(dy||0)*h;
+ const g=p.st?.scene?ultActing.base(p,ref):null,o=g?g.o:ref==='target'?p.target:p.home,h=authoredActingH(p,ref);let x=o.x+p.f*(dx||0)*h*(g?g.kx:1),y=o.y+(dy||0)*h*(g?g.ky:1);
  if(clamp!==false&&p.crop&&(dx||0)!==0)x=Math.max(p.crop.left+h*.42,Math.min(p.crop.right-h*.42,x));
  if(clamp!==false&&p.crop&&(dy||0)<-.5)y=Math.min(o.y,Math.max(p.crop.top+h*1.3,y)); // keep a leap under the top bar
  return {x,y};
@@ -5111,12 +5109,14 @@ function authoredActingPose(p,keys,age){
  const full=[];let last={ref:'home',dx:0,dy:0,rot:0,s:1,sx:1,sy:1,a:1,shake:0,flip:false};
  for(const k of keys){last={...last,shake:0,...k};full.push(last);if(k.at>age)break;}
  const b=full.at(-1),a=b.at>age?full.at(-2):b,pa=authoredActingPoint(p,a.ref,a.dx,a.dy,a.clamp);
- const sz=q=>q.s*(q.ref==='target'?p.k:1);
+ const sz=q=>q.s*(q.ref==='home'?1:p.k);
  if(a===b)return {...pa,rot:a.rot,s:sz(a),sx:a.sx,sy:a.sy,a:a.a,flip:a.flip,shake:a.shake,ref:a.ref,home:a.ref==='home'&&!a.dx&&!a.dy};
  const k=(AUTHORED_ACTING_EASE[b.ease]||AUTHORED_ACTING_EASE.io)((age-a.at)/Math.max(1,b.at-a.at)),pb=authoredActingPoint(p,b.ref,b.dx,b.dy,b.clamp),m=(u,v)=>u+(v-u)*k;
  return {x:m(pa.x,pb.x),y:m(pa.y,pb.y),rot:m(a.rot,b.rot),s:m(sz(a),sz(b)),sx:m(a.sx,b.sx),sy:m(a.sy,b.sy),a:m(a.a,b.a),flip:a.flip,shake:a.shake,ref:a.ref,home:a.ref==='home'&&!a.dx&&!a.dy};
 }
 function authoredActingFrame(st,age){let f=0;for(const [at,n] of st.frames){if(age<at)break;f=n;}return f;}
+/** Clip that holds the body frame at `age`: a frame row [at,frame,clip] may borrow a pose from another clip of the hero. */
+function authoredActingClip(st,age,kind){let c=kind;for(const [at,,k] of st.frames){if(age<at)break;c=k||kind;}return c;}
 function authoredActingLevel(age,ms,fin,fout){return Math.max(0,Math.min(1,fin?age/fin:1,fout?(ms-age)/fout:1));}
 /** Runs `paint(scaleX sign)` in the pose's own space: origin at the feet, lean and squash round the hips. */
 function authoredActingPosed(ctx,p,q,age,paint){
@@ -5133,6 +5133,7 @@ function authoredActingClipAt(ctx,def,key,frame,h,mirror,tint){
 function drawAuthoredActingLayers(ctx,info,age,z){
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
  const p=info.acting,st=p.st,def=info.def,tv=getUnit(p.targetId);
+ if(st.scene)ultActing.draw(ctx,info,age,z);
  const sh=st.shade;
  if(z==='mid'&&sh){const l=authoredCinematicLevel(sh,age);if(l>0){const r=p.h*p.k*(Number(sh.hole)||1.1),x=p.target.x,y=p.target.y-p.h*p.k*.45,g=ctx.createRadialGradient(x,y,r*.35,x,y,r),c=sh.color||'8,2,5';
   g.addColorStop(0,`rgba(${c},0)`);g.addColorStop(1,`rgba(${c},${(Number(sh.alpha)||.5)*l})`);ctx.save();ctx.fillStyle=g;ctx.fillRect(-300,-300,WORLD.width+600,WORLD.height+600);ctx.restore();}}
@@ -5158,22 +5159,23 @@ function drawAuthoredActingLayers(ctx,info,age,z){
  }
 }
 function drawAuthoredActingBody(ctx,u,def,m,age,time){
- const info=m.acting,p=info.acting,st=p.st,clip=def.clips[m.kind],scaleH=authoredScale(u)*authoredClipFix(def,m.kind)*clip.cellH;
+ const info=m.acting,p=info.acting,st=p.st,sizeOf=key=>authoredScale(u)*authoredClipFix(def,key)*def.clips[key].cellH,scaleH=sizeOf(m.kind);
+ const body=(t,mi,tint)=>{const key=authoredActingClip(st,t,m.kind);return authoredActingClipAt(ctx,def,key,authoredActingFrame(st,t),sizeOf(key),mi,tint);};
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
  drawAuthoredActingLayers(ctx,info,age,'mid');
  for(const c of st.clones||[]){const q=authoredActingPose(p,c.keys,age);if(q&&q.a>.01){
    for(const g of c.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o>=1||o<.02)continue;const r=authoredActingPose(p,c.keys,t);if(r)authoredActingPosed(ctx,p,{...r,a:r.a*(g.alpha||.4)*(1-o),shake:0},age,mi=>authoredActingClipAt(ctx,def,c.vfx,c.frame,scaleH,mi));}
    authoredActingPosed(ctx,p,q,age,mi=>authoredActingClipAt(ctx,def,c.vfx,c.frame,scaleH,mi));}}
  for(const g of st.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o>=1)continue;const q=authoredActingPose(p,st.keys,t);
-  if(q)authoredActingPosed(ctx,p,{...q,a:q.a*(g.alpha||.4)*(1-o),shake:0},age,mi=>authoredActingClipAt(ctx,def,m.kind,authoredActingFrame(st,t),scaleH,mi,g.tint||'#8e1620'));}
+  if(q)authoredActingPosed(ctx,p,{...q,a:q.a*(g.alpha||.4)*(1-o),shake:0},age,mi=>body(t,mi,g.tint||'#8e1620'));}
  const q=authoredActingPose(p,st.keys,age);if(!q)return false;
- let ok=true;m.lastFrame=authoredActingFrame(st,age);m.lastKind=m.kind;
- if(q.a>.01)authoredActingPosed(ctx,p,q,age,mi=>{ok=authoredActingClipAt(ctx,def,m.kind,authoredActingFrame(st,age),scaleH,mi);});
+ let ok=true;m.lastFrame=authoredActingFrame(st,age);m.lastKind=authoredActingClip(st,age,m.kind);
+ if(q.a>.01)authoredActingPosed(ctx,p,q,age,mi=>{ok=body(age,mi);});
  if(!ok)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;
  if(u.hp>0&&q.home&&q.a>.5)drawUnitHud(ctx,u,time,1);
  return true;
 }
-function authoredActingClips(st){return [...new Set([...(st.layers||[]),...(st.clones||[])].map(x=>x.vfx).filter(Boolean))];}
+function authoredActingClips(st){return [...new Set([...[...(st.layers||[]),...(st.clones||[])].map(x=>x.vfx),...(st.scene?ultActing.clips(st):[])].filter(Boolean))];}
 // ---- hero.json battle.actions.<kind>.wheels (Nghiep Hoa Tu La ultimate, owner 16/12/2026 revision 2) ----------
 // Owner revision 2 (16/12/2026): "tula ko can ap sat nhu the ma chi can dung len hang truoc quan ta 1 chut xiu"
 // and each wheel that has rolled over the enemy line "tan luon" (vanishes there, no arc back). Built from the

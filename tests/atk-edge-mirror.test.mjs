@@ -58,10 +58,9 @@ test('ultimate flourishes still crop the painted cell, past the left and top mar
   assert.deepEqual(calls[0].slice(1, 5), [420 + 48, 64 + Math.round(.08 * 169), 126, Math.round(.86 * 169)]);
 });
 
-test('Cốt Luân ultimate hit burst keeps its anchor on the painted wheel', () => {
+test('a volley hit burst may name its anchor on the painted object', () => {
   const src = readFileSync('src/runtime/authored-hero.js', 'utf8');
   assert.match(src, /at=b\.at\?\[\(Number\(b\.at\[0\]\)\|\|0\)\+\(Number\(c\.padLeft\)\|\|0\),\(Number\(b\.at\[1\]\)\|\|0\)\+\(Number\(c\.padTop\)\|\|0\)\]/);
-  assert.deepEqual(hero('cot-luan-thiet-nu').battle.actions.ultimate.volley.hitBurst.at, [225, 82], 'hero data untouched');
 });
 
 test('the AFK farm centres basic VFX on the painted cell', async () => {

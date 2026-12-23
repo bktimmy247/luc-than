@@ -3,16 +3,15 @@
 // wheel ricochets nearest-first, the six spiral wheels feed one vortex, and battle.html carries the same code.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const hero=JSON.parse(readFileSync(new URL('../assets/characters/cot-luan-thiet-nu/hero.json',import.meta.url),'utf8'));
+// 23/12/2026: the owner picked a staged ultimate for this hero (tests/ult-scene.test.mjs), so the shared runtime paths below are
+// exercised with the ultimate the hero had before, frozen in tests/fixtures/ults-before-scene.json.
+const hero=JSON.parse(readFileSync(new URL('fixtures/ults-before-scene.json',import.meta.url),'utf8'))['cot-luan-thiet-nu'];
 const spec=hero.battle.actions.ultimate;
-const meta=JSON.parse(readFileSync(new URL('../assets/characters/cot-luan-thiet-nu/runtime-meta.json',import.meta.url),'utf8'));
-const vfx=JSON.parse(readFileSync(new URL('../assets/vfx/cot-luan-thiet-nu/provenance.json',import.meta.url),'utf8'));
 const tho=JSON.parse(readFileSync(new URL('../assets/characters/tho-a/hero.json',import.meta.url),'utf8')).battle.actions.ultimate;
 const runtime=readFileSync(new URL('../src/runtime/authored-hero.js',import.meta.url),'utf8');
 const battle=readFileSync(new URL('../battle.html',import.meta.url),'utf8');
-const timing=JSON.parse(readFileSync(new URL('../src/runtime/vfx-timing.json',import.meta.url),'utf8'));
 const volleySrc=runtime.slice(runtime.indexOf('// ---- hero.json battle.actions.ultimate.volley'));
 const load=units=>{
   const g={units,getUnit:id=>units.find(u=>u.id===id),authoredBodyHeight:()=>100,authoredFacing:u=>u.team===1?1:-1,TEAM_ENEMY:2,
@@ -56,35 +55,17 @@ test('Cốt Luân volley hits: combat resolves each target and index once, the b
   assert.equal(ok,true);assert.equal(got.length,ids.length*5);assert.equal(new Set(got).size,got.length);
   assert.equal(g.big,1,'one big impact on the vortex burst');
   for(const c of g.cues)assert.ok(spec.sfx.some(s=>s.cue===c),c+' is prepared from spec.sfx');
-  for(const c of spec.sfx.map(s=>s.cue))assert.ok(hero.sfx[c],c+' is a real file of the hero');
   // one land cue per wave: four waves never stack a hit sound per enemy
   const lands=spec.volley.waves.flatMap(w=>[].concat(w.landCue||[]));
   assert.equal(g.cues.filter(c=>lands.includes(c)).length,lands.length);
 });
 
-test('Cốt Luân volley art: ATK clip frames, the cropped throw frames, the cut wheel sprite and the hit burst exist',()=>{
-  const g=load(team()),f=vm.runInContext('authoredVolleyFrame',g),crop=vm.runInContext('authoredVolleyClipRight',g);
-  const frames=meta.clips.basic.frames,v=spec.volley;
-  assert.equal(spec.clip,'basic');
-  assert.ok(v.frames.every(([,fr])=>fr>=0&&fr<frames));
-  for(let i=1;i<v.frames.length;i++)assert.ok(v.frames[i][0]>v.frames[i-1][0],'frame schedule is increasing');
-  assert.equal(f(v,0,frames),0);assert.equal(f(v,v.frames.at(-1)[0]+1,frames),v.frames.at(-1)[1]);
-  for(const fr of v.cropFrames)assert.equal(crop(v,fr),v.clipRight);assert.equal(crop(v,7),undefined,'the throw frame keeps the ring in hand');
-  const wheel=vfx.clips[v.javelin];
-  assert.ok(wheel,'wheel sprite is registered in provenance');
-  assert.match(wheel.file,/^vfx-basic-wheel-[0-9a-f]{8}\.webp$/,'content-hashed wheel file');
-  assert.ok(existsSync(new URL('../assets/vfx/cot-luan-thiet-nu/'+wheel.file,import.meta.url)));
-  assert.equal(v.hitBurst.vfx,'vfx-basic');assert.ok(v.hitBurst.start<=v.hitBurst.end);
-  assert.equal(spec.lunge,undefined,'she throws from her slot, no dash');assert.equal(spec.area,undefined,'the volley draws its own VFX');
-});
-
-test('Cốt Luân volley cinematic: the vortex burst carries the feel, zoom and slow motion; timing plays at authored length',()=>{
+test('Cốt Luân volley cinematic: the vortex burst carries the feel, zoom and slow motion; short hit-stop, no cut-in',()=>{
   const c=spec.cinematic,W=spec.volley.waves.find(w=>w.pattern==='vortex');
   assert.equal(c.feel.hit,W.hit);assert.equal(c.impact.hit,W.hit);
   assert.equal(c.slowmo.at,spec.hits[W.hit]);assert.equal(c.zoom.full,spec.hits[W.hit]);
   assert.ok(c.slowmo.ms/c.slowmo.factor<=120);
   assert.equal(c.cutin,undefined,'no portrait cut-in, like Thổ A');
-  assert.equal(timing.heroes['cot-luan-thiet-nu'].ultimate,'original');
 });
 
 test('Thổ A volley is untouched by the new patterns and battle.html carries the new runtime',()=>{
@@ -92,5 +73,4 @@ test('Thổ A volley is untouched by the new patterns and battle.html carries th
   assert.ok(tho.volley.waves.every(w=>['fan','twin','rain','giant'].includes(w.pattern)));
   for(const s of ["W.pattern==='bounce'","W.pattern==='vortex'",'function drawAuthoredVolleyBounce(','function authoredVolleyBurst('])
     assert.ok(battle.includes(s),'battle.html has '+s);
-  assert.ok(existsSync(new URL('../scripts/hero/build-cot-luan-wheel.py',import.meta.url)));
 });

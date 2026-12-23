@@ -148,24 +148,6 @@
       "role": "passive VFX (owner clip vfxnoitai7)",
       "sha256": "f1a0b25b0d1ca570e6cd38d89835f9018c61f2a84aba28b865d4c278db968da7",
       "bytes": 383250
-    },
-    "vfx-atk-scene": {
-      "file": "atk-scene-90555deb.webp",
-      "frames": 1,
-      "cols": 1,
-      "rows": 1,
-      "cellW": 2048,
-      "cellH": 1240,
-      "atlasWidth": 2048,
-      "atlasHeight": 1240,
-      "frameMs": 1000,
-      "blend": null,
-      "pivot": 0,
-      "foot": 0,
-      "role": "basic attack Chém Trăng Làm Đôi (hero.json battle.actions.basic.scene)",
-      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "90555deb49e48b49f2bb225ec7321eb0a73656ccb5a0e12aef4d4808e69ff09a",
-      "bytes": 713128
     }
   },
   "sfx": {
@@ -243,60 +225,6 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb016 (kho Kiếm Thế, phái public); owner review pending"
-    },
-    "nguyet-diep-atk-gather": {
-      "file": "nguyet-diep/atk-gather-2d3cc434.wav",
-      "sha256": "2d3cc43439fc3f941d8fba7ea87f1826b2e946da73f3a32da942eed2195c23bb",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "cc0:ambi_glass_rub",
-        "air",
-        "ring"
-      ]
-    },
-    "nguyet-diep-atk-cut": {
-      "file": "nguyet-diep/atk-cut-dfc2e4ce.wav",
-      "sha256": "dfc2e4ce2ee788b4f47ccc8e5840cc3d57784ca1a047f3bd479837f9c3157870",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "own:basic",
-        "sweep",
-        "ring",
-        "cc0:elec_triangle"
-      ]
-    },
-    "nguyet-diep-atk-fall": {
-      "file": "nguyet-diep/atk-fall-bbecd469.wav",
-      "sha256": "bbecd469198908c1512dd9c4a2512f7e4d1e5b446ba95349581779b4e592f97d",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "air",
-        "cc0:ambi_swoosh"
-      ]
-    },
-    "nguyet-diep-atk-hit": {
-      "file": "nguyet-diep/atk-hit-4da3b37c.wav",
-      "sha256": "4da3b37c341d5c1709b7d24c1becccb1528b43130148b41f56140cd0a4b2adbd",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "boom",
-        "own:basic-hit",
-        "cc0:drum_splash_hard",
-        "crack",
-        "ring",
-        "cc0:elec_chime"
-      ]
-    },
-    "nguyet-diep-atk-hit2": {
-      "file": "nguyet-diep/atk-hit2-69a8195b.wav",
-      "sha256": "69a8195badcbaaa1463404eda219a966d911678d1a8a5e5b3ceca1a5c0406d28",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "boom",
-        "own:ultimate-hit",
-        "crack",
-        "ring"
-      ]
     }
   }
 }

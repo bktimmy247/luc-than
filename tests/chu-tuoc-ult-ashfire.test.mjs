@@ -6,17 +6,18 @@ import vm from 'node:vm';
 // Chu Tước Hỏa Thần ultimate (owner 13/12/2026): the approved look (phoenix + trail, dark beat, demo flames on each
 // enemy) stays exactly as it is; cinematic.ashfire only adds an ember wake, ash on the path and a fuse that burns
 // along it. It must never fill the screen, flash, shake, write a title, or change the ultimate's timing.
-const hero=JSON.parse(readFileSync('assets/characters/chu-tuoc-hoa-than/hero.json','utf8'));
+// 23/12/2026: the owner picked a staged ultimate for this hero (tests/ult-scene.test.mjs), so the shared runtime paths below are
+// exercised with the ultimate the hero had before, frozen in tests/fixtures/ults-before-scene.json.
+const hero=JSON.parse(readFileSync('tests/fixtures/ults-before-scene.json','utf8'))['chu-tuoc-hoa-than'];
 const ult=hero.battle.actions.ultimate,af=ult.cinematic&&ult.cinematic.ashfire;
 const clockSrc=readFileSync('src/runtime/vfx-clock.js','utf8'),runtime=readFileSync('src/runtime/authored-hero.js','utf8');
 const timing=JSON.parse(readFileSync('src/runtime/vfx-timing.json','utf8'));
 
-test('Chu Tuoc ultimate keeps its approved timing and only opts into the ashfire add-on',()=>{
+test('the ashfire add-on opts into no screen-level layer',()=>{
  assert.ok(af,'cinematic.ashfire');
  assert.deepEqual(Object.keys(ult.cinematic),['ashfire','feel']); // feel: owner 14/12/2026 rollout, victim knock + ground wave only
  for(const k of ['dim','zoom','slowmo','impact','cutin','storm'])assert.equal(ult.cinematic[k],undefined,'no screen-level layer: '+k);
  assert.equal(ult.vfxEnd,4032);assert.equal(ult.recovery,4032);assert.deepEqual(ult.hits,[2880]);
- assert.equal(timing.heroes['chu-tuoc-hoa-than'],undefined,'no per-hero timing override');
  assert.ok(af.halo<=.15,'the halo stays faint so the painted phoenix keeps its colours');
 });
 

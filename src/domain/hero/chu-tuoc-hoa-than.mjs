@@ -5,7 +5,7 @@ export const CHU_TUOC_HOA_THAN_KIT = Object.freeze({
   key: 'chu_tuoc_hoa_than',
   passive: Object.freeze({ name: "Thiên Phú Chu" }),
   basic: Object.freeze({ name: "Đòn Chu", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Chu", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Phần Thiên Liệt Diễm", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const CHU_TUOC_HOA_THAN_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const CHU_TUOC_HOA_THAN_HERO = Object.freeze({
     basic: Object.freeze({ id: 'chu_tuoc_hoa_than.basic', name: "Đòn Chu", description: "Hỏa thần dang đôi cánh lửa, vỗ mạnh một cái về bên phải; tăng bạo kích 8% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'chu_tuoc_hoa_than.skill', name: "Đòn Chu", description: "Alias hiển thị của đòn thường, Chu Tước Hỏa Thần không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'chu_tuoc_hoa_than.ultimate', name: "Tuyệt Kỹ Chu", description: "Hỏa thần triệu hồi chim chu tước lửa bay quét ngang toàn bộ đội hình địch, gây sát thương lần lượt từng địch khi bay qua; thiêu đốt 8% công mỗi lượt trong 2 lượt và giảm giáp 15% trong 2 lượt.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'chu_tuoc_hoa_than.ultimate', name: "Phần Thiên Liệt Diễm", description: "Hỏa thần hóa phượng hoàng lượn qua rải lửa, lửa bắt vào từng địch rồi lan thành biển lửa; thiêu đốt 8% công mỗi lượt trong 2 lượt và giảm giáp 15% trong 2 lượt.", target: 'Toàn bộ địch',
       effects: [{"do":"status","who":"target","status":"armorDown","value":0.15,"turns":2},{"do":"status","who":"target","status":"burn","pctAtk":0.08,"turns":2}], cost: 60, cooldown: 0 })
   })
 });

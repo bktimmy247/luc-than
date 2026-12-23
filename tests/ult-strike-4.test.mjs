@@ -7,9 +7,10 @@ import vm from 'node:vm';
 // Khiết Đan, and the five first-round single-target ultis) get the flourish blocks of round 1 (tests/ult-strike.test.mjs);
 // AUTHORED_VFX_HOLD draws their star/core bursts as a neighbouring frame, and Khiết Đan's snow-white comet landings take
 // the wash colour (no white flash). Additive data only, the hero's own frames only.
+// Heroes whose ultimate the owner replaced on 23/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const NINE = ['tieu-linh', 'lang-nguyet', 'nguyet-diep', 'khiet-dan', 'thiet-hac-dao-nhan', 'thiet-thi-ma-quan', 'can-hon-phan-quan', 'dinh-ba-hai-tac-cam', 'xich-nhat-dao-dong'];
-const HELD = ['tieu-linh', 'lang-nguyet', 'thiet-hac-dao-nhan', 'xich-nhat-dao-dong'];
+const NINE = ['tieu-linh', 'lang-nguyet', 'nguyet-diep', 'khiet-dan', 'thiet-thi-ma-quan', 'can-hon-phan-quan'];
+const HELD = ['tieu-linh', 'lang-nguyet'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
@@ -56,8 +57,6 @@ test('the change is additive: everything main had is unchanged except the stage 
   for (const slug of NINE) {
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
-    // owner 23/12/2026: new painted basics (tests/atk-scene.test.mjs); this test guards the ulti
-    if (now.battle.actions.basic.scene) for (const h of [now, was]) { delete h.battle.actions.basic; delete h.battle.tempo.basic; for (const c of Object.keys(h.sfx)) if (new RegExp(`^${slug}-(basic|atk)`).test(c)) delete h.sfx[c]; }
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
