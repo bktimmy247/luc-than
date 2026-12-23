@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Hạc Lao Đỉnh Vân",
+      "name": "Đòn Thiết",
       "cost": 0,
-      "desc": "Đạo nhân cưỡi hạc sắt vút lên trời rồi bổ thẳng xuống, đôi cánh thép khép lại, lông thép ghim quanh địch; giảm giáp 15% cho mục tiêu trong 2 lượt.",
+      "desc": "Đạo nhân ngồi trên hạc sắt, hạc sắt vỗ đôi cánh thép rồi lao mỏ nhọn mổ thẳng về bên phải; giảm giáp 15% cho mục tiêu trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,53 +54,48 @@
   "vfxMeta": "assets/vfx/thiet-hac-dao-nhan/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1,
+      "basic": 1.3,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 430,
+        "release": 2520,
         "hits": [
-          900
+          2920
         ],
-        "vfxEnd": 2160,
-        "recovery": 2160,
-        "scene": {
-          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/thiet-hac-dao-nhan/atk-scene-264c3d91.json",
-          "vfx": "vfx-atk-scene",
-          "dim": 0.62,
-          "shake": 15,
-          "clips": [
-            "ultimate"
-          ]
-        },
-        "feel": {
-          "holdRanged": 95,
-          "knockRanged": 0.1,
-          "knockMs": 90,
-          "recoverMs": 420,
-          "recoil": 0,
-          "flash": 0.35,
-          "flashMs": 150,
-          "dust": 10
-        },
+        "vfxEnd": 3480,
+        "recovery": 5035,
         "sfx": [
           {
-            "cue": "thiet-hac-dao-nhan-atk-wings",
+            "cue": "thiet-hac-dao-nhan-basic",
             "at": "release",
-            "lead": 400
+            "lead": 0
           },
           {
-            "cue": "thiet-hac-dao-nhan-atk-dive",
-            "at": "release"
-          },
-          {
-            "cue": "thiet-hac-dao-nhan-atk-clap",
+            "cue": "thiet-hac-dao-nhan-basic-hit",
             "at": "hit"
           }
-        ]
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
       },
       "ultimate": {
         "clip": "ultimate",
@@ -136,7 +131,7 @@
           "stage": {
             "mode": "erupt",
             "impactFrame": 15,
-            "scale": 2
+            "scale": 2.0
           },
           "stageVariant": {
             "kind": "pulse",
@@ -304,13 +299,12 @@
     }
   },
   "sfx": {
+    "thiet-hac-dao-nhan-basic": "thiet-hac-dao-nhan/basic.wav",
+    "thiet-hac-dao-nhan-basic-hit": "thiet-hac-dao-nhan/basic-hit.wav",
     "thiet-hac-dao-nhan-ultimate-vfx": "thiet-hac-dao-nhan/ultimate-vfx.wav",
     "thiet-hac-dao-nhan-ultimate-hit": "thiet-hac-dao-nhan/ultimate-hit.wav",
     "thiet-hac-dao-nhan-hit": "thiet-hac-dao-nhan/hit.wav",
-    "thiet-hac-dao-nhan-ultimate": "thiet-hac-dao-nhan/ultimate.wav",
-    "thiet-hac-dao-nhan-atk-wings": "thiet-hac-dao-nhan/atk-wings-72c523fe.wav",
-    "thiet-hac-dao-nhan-atk-dive": "thiet-hac-dao-nhan/atk-dive-1f7a0607.wav",
-    "thiet-hac-dao-nhan-atk-clap": "thiet-hac-dao-nhan/atk-clap-27d0d663.wav"
+    "thiet-hac-dao-nhan-ultimate": "thiet-hac-dao-nhan/ultimate.wav"
   },
   "surfaces": [
     "roster",

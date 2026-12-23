@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Ngọc Ấn Trấn Địa",
+      "name": "Đòn Khắc",
       "cost": 0,
-      "desc": "Lão tượng giơ con dấu ngọc, ấn thật từ trời đóng xuống một địch; choáng cho mục tiêu trong 1 lượt (20% xác suất).",
+      "desc": "Lão tượng nhúng con dấu vào mực son rồi ấn mạnh tay về bên phải; choáng cho mục tiêu trong 1 lượt (20% xác suất).",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,54 +54,45 @@
   "vfxMeta": "assets/vfx/khac-an-lao-tuong/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1,
+      "basic": 1.3,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 360,
+        "release": 2140,
         "hits": [
-          930
+          2540
         ],
-        "vfxEnd": 2100,
-        "recovery": 2100,
-        "scene": {
-          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/khac-an-lao-tuong/atk-scene-46a33d44.json",
-          "vfx": "vfx-atk-scene",
-          "dim": 0.62,
-          "shake": 18,
-          "clips": [
-            "ultimate"
-          ]
-        },
-        "feel": {
-          "holdRanged": 95,
-          "knockRanged": 0.1,
-          "knockMs": 90,
-          "recoverMs": 420,
-          "recoil": 0,
-          "flash": 0.35,
-          "flashMs": 150,
-          "dust": 10
-        },
+        "vfxEnd": 3100,
+        "recovery": 4032,
         "sfx": [
           {
-            "cue": "khac-an-lao-tuong-atk-raise",
+            "cue": "khac-an-lao-tuong-basic",
             "at": "release",
-            "lead": 330
+            "lead": 0
           },
           {
-            "cue": "khac-an-lao-tuong-atk-drop",
-            "at": "hit",
-            "lead": 480
-          },
-          {
-            "cue": "khac-an-lao-tuong-atk-stamp",
+            "cue": "khac-an-lao-tuong-basic-hit",
             "at": "hit"
           }
-        ]
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
       },
       "ultimate": {
         "clip": "ultimate",
@@ -281,13 +272,12 @@
     }
   },
   "sfx": {
+    "khac-an-lao-tuong-basic": "khac-an-lao-tuong/basic.wav",
+    "khac-an-lao-tuong-basic-hit": "khac-an-lao-tuong/basic-hit.wav",
     "khac-an-lao-tuong-ultimate": "khac-an-lao-tuong/ultimate.wav",
     "khac-an-lao-tuong-ultimate-vfx": "khac-an-lao-tuong/ultimate-vfx.wav",
     "khac-an-lao-tuong-hit": "khac-an-lao-tuong/hit.wav",
-    "khac-an-lao-tuong-ultimate-hit": "khac-an-lao-tuong/ultimate-hit.wav",
-    "khac-an-lao-tuong-atk-raise": "khac-an-lao-tuong/atk-raise-f1b41565.wav",
-    "khac-an-lao-tuong-atk-drop": "khac-an-lao-tuong/atk-drop-de9a6b3a.wav",
-    "khac-an-lao-tuong-atk-stamp": "khac-an-lao-tuong/atk-stamp-87388344.wav"
+    "khac-an-lao-tuong-ultimate-hit": "khac-an-lao-tuong/ultimate-hit.wav"
   },
   "surfaces": [
     "roster",

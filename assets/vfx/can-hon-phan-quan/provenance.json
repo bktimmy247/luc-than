@@ -100,24 +100,6 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "66a16e2c70c65abc5d939d27e698698ff64bac1dfabfc0b494d56b893ea2d810",
       "bytes": 673436
-    },
-    "vfx-atk-scene": {
-      "file": "atk-scene-85ccf445.webp",
-      "frames": 1,
-      "cols": 1,
-      "rows": 1,
-      "cellW": 2048,
-      "cellH": 1122,
-      "atlasWidth": 2048,
-      "atlasHeight": 1122,
-      "frameMs": 1000,
-      "blend": null,
-      "pivot": 0,
-      "foot": 0,
-      "role": "basic attack Cân Tội Định Mạng (hero.json battle.actions.basic.scene)",
-      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "85ccf4451b33670ec771eff6bf44a5ea1ff73c11315a3e19bbb1a1182bebd1e3",
-      "bytes": 587372
     }
   },
   "sfx": {
@@ -203,41 +185,6 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK tr_cyrx_c (kho Kiếm Thế, phái tianren); owner review pending"
-    },
-    "can-hon-phan-quan-atk-scales": {
-      "file": "can-hon-phan-quan/atk-scales-b0c57a66.wav",
-      "sha256": "b0c57a666041d3bdec35bc6f7d0bc31fdbf4e9fb68b8c9f1c148a747a121e3ad",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "ring",
-        "ring",
-        "own:passive"
-      ]
-    },
-    "can-hon-phan-quan-atk-brush": {
-      "file": "can-hon-phan-quan/atk-brush-174b39cb.wav",
-      "sha256": "174b39cb3129835880166a98627882b1601c03cdb7f0bb77bdd3f361f185b2f3",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "air",
-        "air",
-        "air",
-        "bsd:slop",
-        "boom"
-      ]
-    },
-    "can-hon-phan-quan-atk-verdict": {
-      "file": "can-hon-phan-quan/atk-verdict-5c0c8e1c.wav",
-      "sha256": "5c0c8e1ca5c71ef892f800641537a3c367ee1954b4608a36fa978b4e1b3ef08d",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "boom",
-        "own:basic-hit",
-        "ring",
-        "bsd:dorcls",
-        "splash",
-        "ring"
-      ]
     }
   }
 }

@@ -100,24 +100,6 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "2b00bf766412d06ed347805795b6424500e245c02df1b3fb969c463a4e93457b",
       "bytes": 761110
-    },
-    "vfx-atk-scene": {
-      "file": "atk-scene-016fb731.webp",
-      "frames": 1,
-      "cols": 1,
-      "rows": 1,
-      "cellW": 2048,
-      "cellH": 803,
-      "atlasWidth": 2048,
-      "atlasHeight": 803,
-      "frameMs": 1000,
-      "blend": null,
-      "pivot": 0,
-      "foot": 0,
-      "role": "basic attack Hạc Lao Đỉnh Vân (hero.json battle.actions.basic.scene)",
-      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "016fb7312dd02b2a9b7af58339d95cd59098430883170726e4055b4fe52b3639",
-      "bytes": 412674
     }
   },
   "sfx": {
@@ -203,47 +185,6 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sl_dmdj_c (kho Kiếm Thế, phái shaolin); owner review pending"
-    },
-    "thiet-hac-dao-nhan-atk-wings": {
-      "file": "thiet-hac-dao-nhan/atk-wings-72c523fe.wav",
-      "sha256": "72c523fee5846e3f842e218b191b96f64d0447272ce4f700a3efa2e78e5f3d1c",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "air",
-        "air",
-        "air",
-        "own:passive"
-      ]
-    },
-    "thiet-hac-dao-nhan-atk-dive": {
-      "file": "thiet-hac-dao-nhan/atk-dive-1f7a0607.wav",
-      "sha256": "1f7a06070ae304c0bf017fa1181063b0830483d941339c8a91ab007059ebca79",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "cc0:misc_crow",
-        "sweep",
-        "air"
-      ]
-    },
-    "thiet-hac-dao-nhan-atk-clap": {
-      "file": "thiet-hac-dao-nhan/atk-clap-27d0d663.wav",
-      "sha256": "27d0d6636d452b86a61961015863db3d90123d553e3b2942e032c66e4b437bcf",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "boom",
-        "own:basic-hit",
-        "cc0:drum_cymbal_hard",
-        "ring",
-        "ring",
-        "ring",
-        "ring",
-        "ring",
-        "ring",
-        "ring",
-        "ring",
-        "ring",
-        "ring"
-      ]
     }
   }
 }

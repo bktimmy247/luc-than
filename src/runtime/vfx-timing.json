@@ -19,14 +19,6 @@
     "long-ky-lenh-chu": { "ultimate": 4230 },
     "huyet-anh": { "ultimate": "original" },
     "khaos": { "basic": "original", "lead": "original" },
-    "nghiep-hoa-tu-la": { "basic": "original", "lead": "original" },
-    "khac-an-lao-tuong": { "basic": "original", "lead": "original" },
-    "toa-lien-tu-nu": { "basic": "original", "lead": "original" },
-    "truc-nhan-vo-cot": { "basic": "original", "lead": "original" },
-    "thiet-hac-dao-nhan": { "basic": "original", "lead": "original" },
-    "tam-lo-hong-nu": { "basic": "original", "lead": "original" },
-    "dinh-ba-hai-tac-cam": { "basic": "original", "lead": "original" },
-    "can-hon-phan-quan": { "basic": "original", "lead": "original" },
-    "toan-ban-thuong-nhan": { "basic": "original", "lead": "original" }
+    "nghiep-hoa-tu-la": { "basic": "original", "lead": "original" }
   }
 }

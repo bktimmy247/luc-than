@@ -21,7 +21,7 @@ export const CAN_HON_PHAN_QUAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'can_hon_phan_quan.basic', name: "Cân Tội Định Mạng", description: "Phán quan đặt địch lên cân, phê ba nét bút son, quả tội rơi xuống hất tung đĩa cân; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'can_hon_phan_quan.basic', name: "Đòn Cân", description: "Phán quan mở sổ sinh tử, cầm bút son gạch một nét mạnh về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'can_hon_phan_quan.skill', name: "Đòn Cân", description: "Alias hiển thị của đòn thường, Cân Hồn Phán Quan không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'can_hon_phan_quan.ultimate', name: "Tuyệt Kỹ Cân", description: "Phán quan đứng nghiêm, giơ cao lệnh bài rồi vung mạnh xuống như tuyên án; kết liễu kẻ dưới 22% máu.", target: '1 địch',

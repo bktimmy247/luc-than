@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Tim Lò Ba Nhịp",
+      "name": "Đòn Tâm",
       "cost": 0,
-      "desc": "Thiếu nữ ném trái tim lửa dính vào địch, tim đập ba nhịp rồi nổ tung; hồi máu đồng đội ít máu nhất bằng 40% công.",
+      "desc": "Thiếu nữ cầm quả bom lửa hình trái tim trên tay, rút ngòi bom rồi xoay người ném mạnh theo đường cầu vồng sang bên phải; hồi máu đồng đội ít máu nhất bằng 40% công.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,58 +54,45 @@
   "vfxMeta": "assets/vfx/tam-lo-hong-nu/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1,
+      "basic": 1.3,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 340,
+        "release": 1630,
         "hits": [
-          1180
+          2030
         ],
-        "vfxEnd": 2180,
-        "recovery": 2180,
-        "scene": {
-          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/tam-lo-hong-nu/atk-scene-d944a50a.json",
-          "vfx": "vfx-atk-scene",
-          "dim": 0.62,
-          "shake": 14,
-          "clips": [
-            "ultimate"
-          ]
-        },
-        "feel": {
-          "holdRanged": 95,
-          "knockRanged": 0.1,
-          "knockMs": 90,
-          "recoverMs": 420,
-          "recoil": 0,
-          "flash": 0.35,
-          "flashMs": 150,
-          "dust": 10
-        },
+        "vfxEnd": 2590,
+        "recovery": 4032,
         "sfx": [
           {
-            "cue": "tam-lo-hong-nu-atk-fuse",
+            "cue": "tam-lo-hong-nu-basic",
             "at": "release",
-            "lead": 300
+            "lead": 0
           },
           {
-            "cue": "tam-lo-hong-nu-atk-throw",
-            "at": "release"
-          },
-          {
-            "cue": "tam-lo-hong-nu-atk-beats",
-            "at": "hit",
-            "lead": 490
-          },
-          {
-            "cue": "tam-lo-hong-nu-atk-bloom",
+            "cue": "tam-lo-hong-nu-basic-hit",
             "at": "hit"
           }
-        ]
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
       },
       "ultimate": {
         "clip": "ultimate",
@@ -298,14 +285,12 @@
     }
   },
   "sfx": {
+    "tam-lo-hong-nu-basic": "tam-lo-hong-nu/basic.wav",
+    "tam-lo-hong-nu-basic-hit": "tam-lo-hong-nu/basic-hit.wav",
     "tam-lo-hong-nu-ultimate": "tam-lo-hong-nu/ultimate.wav",
     "tam-lo-hong-nu-ultimate-vfx": "tam-lo-hong-nu/ultimate-vfx.wav",
     "tam-lo-hong-nu-ultimate-hit": "tam-lo-hong-nu/ultimate-hit.wav",
-    "tam-lo-hong-nu-hit": "tam-lo-hong-nu/hit.wav",
-    "tam-lo-hong-nu-atk-fuse": "tam-lo-hong-nu/atk-fuse-b22fad6a.wav",
-    "tam-lo-hong-nu-atk-throw": "tam-lo-hong-nu/atk-throw-31104d2b.wav",
-    "tam-lo-hong-nu-atk-beats": "tam-lo-hong-nu/atk-beats-b901bde3.wav",
-    "tam-lo-hong-nu-atk-bloom": "tam-lo-hong-nu/atk-bloom-33b1d81f.wav"
+    "tam-lo-hong-nu-hit": "tam-lo-hong-nu/hit.wav"
   },
   "surfaces": [
     "roster",

@@ -21,7 +21,7 @@ export const TOAN_BAN_THUONG_NHAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'toan_ban_thuong_nhan.basic', name: "Tính Sổ Đòi Nợ", description: "Gảy bàn tính bắn bốn hạt vàng rồi chốt sổ bằng đồng tiền lớn rơi xuống một địch; tăng bạo kích 10% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'toan_ban_thuong_nhan.basic', name: "Đòn Toán", description: "Tung đòn đánh đặc trưng; tăng bạo kích 10% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'toan_ban_thuong_nhan.skill', name: "Đòn Toán", description: "Alias hiển thị của đòn thường, Toán Bàn Thương Nhân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'toan_ban_thuong_nhan.ultimate', name: "Tuyệt Kỹ Toán", description: "Bộc phát tuyệt kỹ; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: 'Toàn bộ địch',

@@ -100,24 +100,6 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "76066a5f469cc9d3bc6e033bdbe6474433f1ecaf3b8160228d07d9f1015cb266",
       "bytes": 602474
-    },
-    "vfx-atk-scene": {
-      "file": "atk-scene-82e4106b.webp",
-      "frames": 1,
-      "cols": 1,
-      "rows": 1,
-      "cellW": 2048,
-      "cellH": 1004,
-      "atlasWidth": 2048,
-      "atlasHeight": 1004,
-      "frameMs": 1000,
-      "blend": null,
-      "pivot": 0,
-      "foot": 0,
-      "role": "basic attack Ba Mũi Triều Câm (hero.json battle.actions.basic.scene)",
-      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "82e4106b34508c89ca46b96fe1de4a892a9efda62ce49e6f754e16229564247f",
-      "bytes": 508142
     }
   },
   "sfx": {
@@ -203,47 +185,6 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK cy_fjcx_c (kho Kiếm Thế, phái emei); owner review pending"
-    },
-    "dinh-ba-hai-tac-cam-atk-draw": {
-      "file": "dinh-ba-hai-tac-cam/atk-draw-c7709218.wav",
-      "sha256": "c77092185460b8c0c4c752751165eb7ff714188ef1fe68ac3f92a8152876211e",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "own:basic",
-        "gust"
-      ]
-    },
-    "dinh-ba-hai-tac-cam-atk-thrust": {
-      "file": "dinh-ba-hai-tac-cam/atk-thrust-b839508b.wav",
-      "sha256": "b839508ba0e741a228f32f3230eb94ff0d9e04a14c6d26677bae9ade2e9e7925",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "sweep",
-        "bsd:punch",
-        "ring"
-      ]
-    },
-    "dinh-ba-hai-tac-cam-atk-hush": {
-      "file": "dinh-ba-hai-tac-cam/atk-hush-1ddb5a46.wav",
-      "sha256": "1ddb5a464ab440c24aceca66242b6b1f5905246e82d406db4752d773429b0908",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "bubble",
-        "air"
-      ]
-    },
-    "dinh-ba-hai-tac-cam-atk-tide": {
-      "file": "dinh-ba-hai-tac-cam/atk-tide-cac59f80.wav",
-      "sha256": "cac59f8087798e2abbdbe93b4aadbf126a28766ec99a2cbff3472852cb7d9693",
-      "generator": "scripts/hero/atk-scene/sfx.py",
-      "layers": [
-        "boom",
-        "splash",
-        "own:basic-hit",
-        "px:water-splash-02-352021",
-        "splash",
-        "bubble"
-      ]
     }
   }
 }

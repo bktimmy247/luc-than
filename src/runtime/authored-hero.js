@@ -756,7 +756,7 @@ function drawAuthoredHero(ctx,u,time){
  const bp=(typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0)+(m&&typeof authoredWindupOffset==='function'?authoredWindupOffset(u,def,m,elapsed):0);
  if(bp){ctx.save();ctx.translate(bp,0);}
  const sq=(typeof authoredSurfPress==='function'?authoredSurfPress(u):null)||(typeof authoredScenePress==='function'?authoredScenePress(u):null);
- if(sq){ctx.save();ctx.translate(u.x+sq.dx,u.y+(sq.dy||0));if(sq.rot){const hh=authoredBodyHeight(u)*.5;ctx.translate(0,-hh);ctx.rotate(sq.rot);ctx.translate(0,hh);}ctx.transform(1,0,sq.sk,1,0,0);ctx.scale(sq.sx,sq.sy);ctx.translate(-u.x,-u.y);}
+ if(sq){ctx.save();ctx.translate(u.x+sq.dx,u.y);ctx.transform(1,0,sq.sk,1,0,0);ctx.scale(sq.sx,sq.sy);ctx.translate(-u.x,-u.y);}
  if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);if(kn.sx){ctx.translate(u.x,u.y);ctx.transform(1,0,kn.sk,1,0,0);ctx.scale(kn.sx,kn.sy);ctx.translate(-u.x,-u.y);}}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  // Cú lướt (see authoredDashTransform): stretch/lean on the dash, squash-and-spring on the stop, around the foot.
@@ -3914,8 +3914,6 @@ function authoredScenePress(u){
    const w=b[1],l=Math.exp(-T/(last?210:130)),g=T<16?1:Math.exp(-(T-16)/(last?150:90))*Math.cos((T-16)/(last?74:52));
    k+=g*w*(last?1:.55);sk-=p.dir*(b[2]||1)*.10*l*w*(1-Math.max(0,g));dx+=p.dir*p.h*.05*l*w;
   });
-  const vf=o.first&&p.d.vic&&p.age<p.d.total?Math.max(0,p.age/p.d.g):-1; // lifted, dragged or flattened by the drawing that holds him
-  if(vf>=0){const V=p.d.vic,i=Math.min(V.length-1,Math.floor(vf)),a=V[i],b=V[i+1]||a,q=vf-i,v=j=>a[j]+(b[j]-a[j])*q;return {sx:(1+.2*k)*v(3),sy:(1-.24*k)*v(4),sk,dx:dx+v(0)*p.k*p.dir,dy:v(1)*p.k,rot:v(2)*p.dir};}
   if(!k&&!sk&&!dx)continue;return {sx:1+.2*k,sy:1-.24*k,sk,dx};
  }
  return null;

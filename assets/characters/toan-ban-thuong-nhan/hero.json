@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Tính Sổ Đòi Nợ",
+      "name": "Đòn Toán",
       "cost": 0,
-      "desc": "Gảy bàn tính bắn bốn hạt vàng rồi chốt sổ bằng đồng tiền lớn rơi xuống một địch; tăng bạo kích 10% cho bản thân trong 2 lượt.",
+      "desc": "Tung đòn đánh đặc trưng; tăng bạo kích 10% cho bản thân trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,59 +54,45 @@
   "vfxMeta": "assets/vfx/toan-ban-thuong-nhan/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1,
+      "basic": 1.3,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 375,
+        "release": 1030,
         "hits": [
-          1130
+          1430
         ],
-        "vfxEnd": 2100,
-        "recovery": 2100,
-        "scene": {
-          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/toan-ban-thuong-nhan/atk-scene-bf00c550.json",
-          "vfx": "vfx-atk-scene",
-          "dim": 0.62,
-          "shake": 14,
-          "clips": [
-            "ultimate",
-            "idle"
-          ]
-        },
-        "feel": {
-          "holdRanged": 95,
-          "knockRanged": 0.1,
-          "knockMs": 90,
-          "recoverMs": 420,
-          "recoil": 0,
-          "flash": 0.35,
-          "flashMs": 150,
-          "dust": 10
-        },
+        "vfxEnd": 1990,
+        "recovery": 3029,
         "sfx": [
           {
-            "cue": "toan-ban-thuong-nhan-atk-count",
+            "cue": "toan-ban-thuong-nhan-basic",
             "at": "release",
-            "lead": 350
+            "lead": 0
           },
           {
-            "cue": "toan-ban-thuong-nhan-atk-beads",
-            "at": "release"
-          },
-          {
-            "cue": "toan-ban-thuong-nhan-atk-coinfall",
-            "at": "hit",
-            "lead": 250
-          },
-          {
-            "cue": "toan-ban-thuong-nhan-atk-payup",
+            "cue": "toan-ban-thuong-nhan-basic-hit",
             "at": "hit"
           }
-        ]
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
       },
       "ultimate": {
         "clip": "ultimate",
@@ -303,14 +289,12 @@
     }
   },
   "sfx": {
+    "toan-ban-thuong-nhan-basic": "toan-ban-thuong-nhan/basic.wav",
+    "toan-ban-thuong-nhan-basic-hit": "toan-ban-thuong-nhan/basic-hit.wav",
     "toan-ban-thuong-nhan-ultimate": "toan-ban-thuong-nhan/ultimate.wav",
     "toan-ban-thuong-nhan-ultimate-vfx": "toan-ban-thuong-nhan/ultimate-vfx.wav",
     "toan-ban-thuong-nhan-hit": "toan-ban-thuong-nhan/hit.wav",
-    "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ultimate-hit.wav",
-    "toan-ban-thuong-nhan-atk-count": "toan-ban-thuong-nhan/atk-count-8ceb84b1.wav",
-    "toan-ban-thuong-nhan-atk-beads": "toan-ban-thuong-nhan/atk-beads-caabe7e8.wav",
-    "toan-ban-thuong-nhan-atk-coinfall": "toan-ban-thuong-nhan/atk-coinfall-0fb100ed.wav",
-    "toan-ban-thuong-nhan-atk-payup": "toan-ban-thuong-nhan/atk-payup-5b9d9acd.wav"
+    "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ultimate-hit.wav"
   },
   "surfaces": [
     "roster",
