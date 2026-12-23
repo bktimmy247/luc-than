@@ -1471,7 +1471,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 .embedded-battle .scene-caption{display:none!important}
 .embedded-battle .battle-ribbon{
   flex:0 0 auto!important;
-  min-height:48px!important;
+  min-height:40px!important;
   padding:6px 10px!important;
   padding-top:max(6px,env(safe-area-inset-top))!important;
   gap:8px!important;
@@ -1498,8 +1498,8 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 .embedded-battle .team-sigil--enemy{color:#ffd2c8!important;border:1px solid #ed6a55!important;background:rgba(143,48,44,.42)!important}
 .embedded-battle .round-display{min-width:72px!important}
 .embedded-battle .round-display small{color:#d7aa57!important;font-size:8px!important;letter-spacing:.12em!important}
-.embedded-battle .round-display strong{color:#f4dfaa!important;font-size:14px!important;letter-spacing:.06em!important;font-variant-numeric:tabular-nums}
-.embedded-battle .game-viewport{flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:calc(100svh - 48px)!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important}
+.embedded-battle .round-display strong{color:#f4dfaa!important;font-size:18px!important;letter-spacing:.06em!important;font-variant-numeric:tabular-nums}
+.embedded-battle .game-viewport{flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:calc(100svh - 40px)!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important}
 .embedded-battle .objective-hud,
 .embedded-battle .zone-hud,
 .embedded-battle .hazard-hud,
@@ -1522,15 +1522,15 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 .reference-battle-nav button[aria-current="page"] img{filter:drop-shadow(0 0 7px rgba(255,216,113,.75)) brightness(1.15)}
 .reference-battle-nav button[aria-current="page"] span{color:#ffd77e;font-weight:900}
 @media(max-width:430px){
-  .embedded-battle .battle-ribbon{min-height:48px!important;padding:5px 8px!important;padding-top:max(5px,env(safe-area-inset-top))!important}
+  .embedded-battle .battle-ribbon{min-height:40px!important;padding:5px 8px!important;padding-top:max(5px,env(safe-area-inset-top))!important}
   .embedded-battle .team-score{padding:3px 6px!important;border-radius:9px!important}
   .embedded-battle .team-sigil{width:24px!important;height:24px!important;font-size:10px!important}
   .embedded-battle .team-score small{font-size:7px!important}
   .embedded-battle .team-score strong{font-size:10px!important}
   .embedded-battle .round-display{min-width:64px!important}
   .embedded-battle .round-display small{font-size:7px!important}
-  .embedded-battle .round-display strong{font-size:13px!important}
-  .embedded-battle .game-viewport{min-height:calc(100svh - 48px)!important}
+  .embedded-battle .round-display strong{font-size:17px!important}
+  .embedded-battle .game-viewport{min-height:calc(100svh - 40px)!important}
   .reference-battle-dock{min-height:74px;gap:2px;padding-left:7px;padding-right:7px}
   .reference-battle-nav{gap:1px}
   .reference-battle-nav button{min-width:45px}
@@ -1554,6 +1554,12 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 @media(max-width:430px){
   .embedded-battle.reference-simple .reference-battle-dock{min-height:78px!important}
 }
+
+/* Owner 23/12/2026 ("sửa luôn ở trong trận ko cần mấy chỗ a bôi đỏ"): the top of the battle shows the round only.
+   The two team boxes, the small phase line and the turn-order strip never draw, in any mode or size. Their nodes stay:
+   the combat code writes to them on every action, and the guardrails read #phaseLabel and #turnOrder. */
+.battle-ribbon{grid-template-columns:1fr;justify-items:center}
+.battle-ribbon .team-score,.battle-ribbon #phaseLabel,.game-viewport .turn-order{display:none!important}
 </style>
 
 <style id="v3246-result-v6-v4">

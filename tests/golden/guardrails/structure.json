@@ -290,7 +290,7 @@
       ],
       "canvas": [
         390,
-        796
+        804
       ]
     },
     "status": {
@@ -307,7 +307,7 @@
     },
     "phase": {
       "count": 1,
-      "visible": 1,
+      "visible": 0,
       "texts": [
         "Bắt Lấy Nè!"
       ],
