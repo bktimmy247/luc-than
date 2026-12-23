@@ -121,5 +121,112 @@
     ]
    }
   ]
+ },
+ "nguyet-diep": {
+  "hero": "Nguyệt Diệp",
+  "name": "Âm Dương Song Ngư",
+  "desc": "Thả đôi linh ngư đen trắng lượn quanh rồi va vào nhau, lần lượt trúng địch trước rồi địch sau cùng hàng: 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.",
+  "release": 230,
+  "hits": [
+   760,
+   880
+  ],
+  "hitTargets": "sequential",
+  "shake": 3,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-koi",
+    "at": "release",
+    "lead": 60,
+    "layers": [
+     "bubble",
+     "ring"
+    ]
+   },
+   {
+    "file": "atk-swim",
+    "at": "hit",
+    "lead": 470,
+    "layers": [
+     "splash",
+     "splash",
+     "air",
+     "cc0:ambi_glass_rub"
+    ]
+   },
+   {
+    "file": "atk-taiji",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:basic-hit",
+     "splash",
+     "ring",
+     "ring"
+    ]
+   }
+  ]
+ },
+ "bach-ho-sat-than": {
+  "hero": "Bạch Hổ Sát Thần",
+  "name": "Ngũ Trảo Xuyên Giáp",
+  "desc": "Giương năm móng vuốt vàng kéo dài thành mũi, lao tới đâm xuyên giáp một địch.",
+  "release": 340,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-claws",
+    "at": "release",
+    "lead": 300,
+    "layers": [
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "air",
+     "air",
+     "air",
+     "air",
+     "air",
+     "own:sutu-hong"
+    ]
+   },
+   {
+    "file": "atk-thrust",
+    "at": "hit",
+    "lead": 150,
+    "layers": [
+     "sweep",
+     "own:basic"
+    ]
+   },
+   {
+    "file": "atk-pierce",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:claw-kiemthe",
+     "px:armor-impact-393843",
+     "crack",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock"
+    ]
+   }
+  ]
  }
 }

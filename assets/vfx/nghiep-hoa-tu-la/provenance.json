@@ -158,22 +158,22 @@
       "bytes": 10166
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-15ff2ba2.webp",
+      "file": "atk-scene-d0feb3f2.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
       "cellW": 2048,
-      "cellH": 1209,
+      "cellH": 859,
       "atlasWidth": 2048,
-      "atlasHeight": 1209,
+      "atlasHeight": 859,
       "frameMs": 1000,
       "blend": null,
       "pivot": 0,
       "foot": 0,
       "role": "basic attack Lục Đạo Khép Vòng (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "15ff2ba289f0935ed936e4a8cd070045dc258ed6254e2ad551d3dbf808e35011",
-      "bytes": 870626
+      "sha256": "d0feb3f21a05bebc6b2f139d13aefe6d35dc7c32166e4845198a8f58bfbeea51",
+      "bytes": 548992
     }
   },
   "sfx": {

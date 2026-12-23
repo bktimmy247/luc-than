@@ -29,6 +29,16 @@
    ]
   },
   {
+   "name": "ambi_glass_rub",
+   "author": "ani_music",
+   "source": "http://freesound.org/people/ani_music/sounds/198403/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "nguyet-diep"
+   ]
+  },
+  {
    "name": "perc_bell",
    "author": "AlaskaRobotics",
    "source": "http://freesound.org/people/AlaskaRobotics/sounds/221515/",
@@ -46,6 +56,42 @@
    "via": "Sonic Pi sample library",
    "heroes": [
     "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "armor-impact-393843",
+   "author": "see _pixabay/index.json",
+   "source": "assets/audio/sfx/_pixabay/index.json",
+   "license": "Pixabay Content License",
+   "heroes": [
+    "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "bach-ho-sat-than/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/bach-ho-sat-than/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "bach-ho-sat-than/claw-kiemthe",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/bach-ho-sat-than/claw-kiemthe.wav",
+   "license": "game asset",
+   "heroes": [
+    "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "bach-ho-sat-than/sutu-hong",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/bach-ho-sat-than/sutu-hong.wav",
+   "license": "game asset",
+   "heroes": [
+    "bach-ho-sat-than"
    ]
   },
   {
@@ -109,6 +155,15 @@
    "license": "game asset",
    "heroes": [
     "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "nguyet-diep/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/nguyet-diep/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "nguyet-diep"
    ]
   }
  ]

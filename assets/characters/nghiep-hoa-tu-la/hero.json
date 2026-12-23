@@ -68,7 +68,7 @@
         "recovery": 2150,
         "scene": {
           "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/nghiep-hoa-tu-la/atk-scene-b3ce828e.json",
+          "src": "assets/vfx/nghiep-hoa-tu-la/atk-scene-77867ea8.json",
           "vfx": "vfx-atk-scene",
           "dim": 0.62,
           "shake": 14,

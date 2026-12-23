@@ -116,8 +116,8 @@
       "atlasHeight": 1460,
       "frameMs": 60,
       "blend": "screen",
-      "pivot": 200.0,
-      "foot": 146.0,
+      "pivot": 200,
+      "foot": 146,
       "source": "Kiếm Thế SKILLPACK vfx/shaolin/sl_50_szh_a",
       "sha256": "7b3a65533c08818c47664efa15846c9985a2dd72cbc11d221ad0eabf7ada62da",
       "bytes": 925206
@@ -175,6 +175,24 @@
       "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "979b80eef468bd86aae01003ad1a517416faabf788a630a26e004315b40079a8",
       "bytes": 15202
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-4215b82d.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 261,
+      "atlasWidth": 2048,
+      "atlasHeight": 261,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Ngũ Trảo Xuyên Giáp (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "4215b82dc72b86c28dc2f037badf7c17d0bd6b4837005693da5a9a2f2de3d1a8",
+      "bytes": 182696
     }
   },
   "sfx": {
@@ -260,6 +278,49 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sl_dmdj_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    },
+    "bach-ho-sat-than-atk-claws": {
+      "file": "bach-ho-sat-than/atk-claws-8404ba46.wav",
+      "sha256": "8404ba46f5f923115a3731f28fc99481a45a7c996bb3f2556327659e1e4b1a3c",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "air",
+        "air",
+        "air",
+        "air",
+        "air",
+        "own:sutu-hong"
+      ]
+    },
+    "bach-ho-sat-than-atk-thrust": {
+      "file": "bach-ho-sat-than/atk-thrust-879f60a1.wav",
+      "sha256": "879f60a1006cae503b189cc6195ead4b628d57046735b40aa854faf73d0720af",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "sweep",
+        "own:basic"
+      ]
+    },
+    "bach-ho-sat-than-atk-pierce": {
+      "file": "bach-ho-sat-than/atk-pierce-c6590119.wav",
+      "sha256": "c659011973be25324a1196f8f6c7405ad1a0062996626dc3b30be144969671db",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:claw-kiemthe",
+        "px:armor-impact-393843",
+        "crack",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock"
+      ]
     }
   }
 }

@@ -21,7 +21,7 @@ export const BACH_HO_SAT_THAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'bach_ho_sat_than.basic', name: "Đòn Bạch", description: "Sát thần khom người như hổ rình mồi rồi chồm tới vồ móng về bên phải.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'bach_ho_sat_than.basic', name: "Ngũ Trảo Xuyên Giáp", description: "Giương năm móng vuốt vàng kéo dài thành mũi, lao tới đâm xuyên giáp một địch.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'bach_ho_sat_than.skill', name: "Đòn Bạch", description: "Alias hiển thị của đòn thường, Bạch Hổ Sát Thần không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'bach_ho_sat_than.ultimate', name: "Tuyệt Kỹ Bạch", description: "Sát thần hóa hổ trắng khổng lồ, gầm thét làm rung chuyển; cộng 15 nộ của bản thân.", target: '1 địch',
