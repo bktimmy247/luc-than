@@ -203,6 +203,24 @@
       "role": "Trúc Ngục Xuyên Tâm: leaf",
       "sha256": "69a42acae8ac7d5384b6447c57d5a52fe9b2b997ae67fdd808096c08b1d667f8",
       "bytes": 972
+    },
+    "vfx-ult-body": {
+      "file": "vfx-ult-body-743957e6.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 360,
+      "cellH": 220,
+      "atlasWidth": 720,
+      "atlasHeight": 440,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 194.3,
+      "scaleFix": 1.066,
+      "role": "thân tướng: vài khung của đòn thường",
+      "sha256": "743957e6aedef1e86e8dc54437d0f93f7231a09d85a819c6bcd1345c9d30979a",
+      "bytes": 95268
     }
   },
   "sfx": {
