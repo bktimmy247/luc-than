@@ -1,0 +1,56 @@
+// node bake.mjs scene[,scene] : paints a concept scene once and writes what the game needs to replay it:
+//   out/<slug>/atk-scene-<sha>.webp  one atlas (painted frames cut into pieces, soft glow cells, stamps)
+//   out/<slug>/atk-scene.json        the timeline: body frames, samples of stamps / lights / dim, particles, pieces
+import * as L from './lib.mjs';import fs from 'node:fs';import {createHash} from 'node:crypto';import sharp from 'sharp';
+const {GY,HX,PX,createCanvas,clamp,lerp}=L;
+const OUT=process.env.OUT||'artifacts/atk-scene/',FPS=24,G=1000/30,R0=.80,X0=-60,Y0=-180,CW=1440,CH=850,GL=16,BUDGET=+(process.env.BUDGET||2.2e6);
+const files=fs.readdirSync(new URL('./c/',import.meta.url)).filter(f=>f.endsWith('.mjs')),C={};for(const f of files)Object.assign(C,(await import('./c/'+f)).default);
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000;
+const hexOf=P=>P.map(a=>a.map(v=>Math.round(clamp(v,0,255))));
+for(const slug of process.argv[2].split(',')){const c=C[slug],hero=c.art||slug,S=await L.loadHero(hero,c.src);S.h=c.h||190;S.foot=c.foot;S.sc=S.h/(c.body||S.m.clips.idle.body);c.setup?.(S);
+ const W=c.warp,toC=g=>{for(let i=1;i<W.length;i++)if(g<=W[i][1])return lerp(W[i-1][0],W[i][0],(g-W[i-1][1])/(W[i][1]-W[i-1][1]));return W.at(-1)[0]},toG=t=>{for(let i=1;i<W.length;i++)if(t<=W[i][0])return lerp(W[i-1][1],W[i][1],(t-W[i-1][0])/(W[i][0]-W[i-1][0]));return W.at(-1)[1]};
+ const total=W.at(-1)[1],LAY=['under','back','mid','over'];
+ // ---- recorder ----
+ let lay='',cur=null,groups=new Map(),slots={},samples={},parts=new Map(),ims={},sec=0,mode='';const pal=[];const palOf=P=>{const k=JSON.stringify(hexOf(P));let i=pal.indexOf(k);if(i<0){pal.push(k);i=pal.length-1}return i};
+ const BK={an:'X',get ctx(){const k=lay+'|'+BK.an;let g=cur.get(k);if(!g){const cv=createCanvas(CW*R0,CH*R0);g=cv.getContext('2d');g.setTransform(R0,0,0,R0,-X0*R0,-Y0*R0);cur.set(k,g)}return g},
+  put(kind,name,v,id){if(mode!=='s')return;const base=lay+'|'+BK.an+'|'+kind+'|'+name;const n=id!=null?'i'+id:slots[base]=(slots[base]||0)+1;(samples[base+'|'+n]??=[]).push([sec,...v])},
+  light(_,x,y,r,col,a,sq){BK.put('L',col,[r1(x),r1(y),r1(r),r3(a),r3(sq)])},flash(col,a){BK.put('F',col,[r3(a)])},dark(col,a){BK.put('D',col,[r3(a)])},
+  stamp(_,name,im,x,y,o){ims[name]=im;const b=name.replace(/\d$/,'');BK.put('S'+(o.op==='lighter'?'+':''),b,[name,r1(x),r1(y),r3(o.rot||0),r3((o.k??1)*(o.kx||1)),r3((o.k??1)*(o.ky||1)),r3(o.a??1),...(o.bend?[r1(o.bend[0]),r2(o.bend[1])]:[])],o.id)},
+  T:0,pal:P=>palOf(P),fix:o=>{const u={};for(const [k,v] of Object.entries(o))if(typeof v==='number')u[k]=r2(v);return u},
+  part(kind,key,fix,a,geo){if(mode!=='s')return;const k=lay+'|'+BK.an+'|'+kind+'|'+key;let p=parts.get(k);if(!p)parts.set(k,p={k:kind,l:lay,an:BK.an,...fix,a:[]});if(a!=null)p.a.push([sec,r3(a),...(geo?geo.map(r1):[])])}};
+ globalThis.BK=BK;
+ // a drawing context that always resolves to the canvas of the current layer and anchor
+ const proxy=new Proxy({},{get(_,k){const t=BK.ctx,v=t[k];return typeof v==='function'?v.bind(t):v},set(_,k,v){BK.ctx[k]=v;return true}});
+ const run=(t,l)=>{lay=l;BK.T=t;BK.an=l==='mid'?'X':l==='under'||l==='back'?'T':'X';const q={t,r:t,S,c:proxy,x:0,y:0,h:S.h,hx:HX,gy:GY,px:PX,py:GY-S.h*.5},p=c.pos?c.pos(t,q):{x:0,y:0};q.p=p;q.x=HX+(p.x||0);q.y=GY+(p.y||0);q.f=c.frames.reduce((a,b)=>t>=b[0]?b:a,c.frames[0]);q.P={tilt:0,rot:0};c[l]?.(q)};
+ // pass 1: samples on a 30 Hz grid
+ mode='s';const nS=Math.ceil(total/G)+1,pos=[];for(let i=0;i<nS;i++){sec=i;slots={};cur=new Map();const t=toC(Math.min(total,i*G));const p=c.pos?c.pos(t,{}):{};pos.push([r1(p.x||0),r1(p.y||0),r3(p.rot||0),r3(p.sx||1),r3(p.sy||1)]);for(const l of LAY)run(t,l)}
+ // pass 2: painted frames at FPS
+ mode='p';const calm=toG(c.beats.at(-1)[0])+(c.calm||300)+(c.echoGap||0)*0,FT=[];for(let g=0;g<total;g+=1000/(g<calm?FPS:FPS/2))FT.push(g);const nF=FT.length,cells=[]; // every painted frame's time; half as many once the blow has landed (the game cross-fades those)
+ for(let i=0;i<nF;i++){const g=Math.min(total,FT[i]+(FT[i]<calm?.35*1000/FPS:0)),t=toC(g);cur=new Map();for(const l of LAY)run(t,l);
+  for(const [k,x] of cur){const soft=k.endsWith('~')||k.endsWith('+');if(k.endsWith('~')&&i%3)continue;const w=x.canvas.width,h=x.canvas.height,D=x.getImageData(0,0,w,h).data,Q=8,gw=Math.ceil(w/Q),gh=Math.ceil(h/Q),occ=new Uint8Array(gw*gh);let any=0;for(let y=0;y<h;y++)for(let X=0;X<w;X++)if(D[(y*w+X)*4+3]>7){occ[(y/Q|0)*gw+(X/Q|0)]=1;any=1}if(!any)continue;
+   // connected cells -> boxes; long thin strokes are cut across so their empty corners cost nothing
+   let bx=[];const seen=new Uint8Array(gw*gh);for(let s=0;s<gw*gh;s++)if(occ[s]&&!seen[s]){let b=[gw,gh,0,0],st=[s];seen[s]=1;while(st.length){const p=st.pop(),X=p%gw,Y=p/gw|0;b=[Math.min(b[0],X),Math.min(b[1],Y),Math.max(b[2],X+1),Math.max(b[3],Y+1)];for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const u=X+dx,v=Y+dy,n=v*gw+u;if(u>=0&&v>=0&&u<gw&&v<gh&&occ[n]&&!seen[n]){seen[n]=1;st.push(n)}}}bx.push(b)}
+   const ar=b=>(b[2]-b[0])*(b[3]-b[1]),un=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];
+   for(;;){let best=null;for(let a=0;a<bx.length;a++)for(let b=a+1;b<bx.length;b++){const u=un(bx[a],bx[b]),d=ar(u)-ar(bx[a])-ar(bx[b]);if(d<=2||bx.length>7)if(!best||d<best[0])best=[d,a,b,u]}if(!best)break;bx=bx.filter((_,i)=>i!==best[1]&&i!==best[2]);bx.push(best[3])}
+   bx=bx.flatMap(b=>{const W0=b[2]-b[0],H0=b[3]-b[1];if(soft||W0*H0<120)return [b];const cutBy=(hor,n)=>{const o=[];for(let s=0;s<n;s++){const a=hor?[Math.round(b[0]+W0*s/n),b[1],Math.round(b[0]+W0*(s+1)/n),b[3]]:[b[0],Math.round(b[1]+H0*s/n),b[2],Math.round(b[1]+H0*(s+1)/n)];let m=[gw,gh,0,0];for(let y=a[1];y<a[3];y++)for(let X=a[0];X<a[2];X++)if(occ[y*gw+X])m=[Math.min(m[0],X),Math.min(m[1],y),Math.max(m[2],X+1),Math.max(m[3],y+1)];if(m[2]>m[0])o.push(hor?[a[0],m[1],a[2],m[3]]:[m[0],a[1],m[2],a[3]])}return o};let best=[b];for(const hor of[1,0])for(const n of[2,3,4,6]){const o=cutBy(hor,n);if(o.reduce((s,q)=>s+ar(q),0)*(1+.05*n)<best.reduce((s,q)=>s+ar(q),0)*(1+.05*best.length)*.92)best=o}return best.map(q=>Object.assign(q,{cut:best.length>1}))});
+   for(const b of bx){let [x0,y0,x1,y1]=[b[0]*Q,b[1]*Q,Math.min(w,b[2]*Q),Math.min(h,b[3]*Q)];const row=y=>{for(let X=x0;X<x1;X++)if(D[(y*w+X)*4+3]>7)return 1},col=X=>{for(let y=y0;y<y1;y++)if(D[(y*w+X)*4+3]>7)return 1};if(!b.cut){while(y0<y1&&!row(y0))y0++;while(y1>y0&&!row(y1-1))y1--;while(x0<x1&&!col(x0))x0++;while(x1>x0&&!col(x1-1))x1--}if((x1-x0)*(y1-y0)<30)continue;if(!b.cut){x0=Math.max(0,x0-1);y0=Math.max(0,y0-1);x1=Math.min(w,x1+1);y1=Math.min(h,y1+1)}cells.push({g:k,i,src:x.canvas,x0,y0,w:x1-x0,h:y1-y0,k:'p',soft})}
+   // glow: light the strokes bleed, blurred at 1/16
+   const gv=createCanvas(Math.ceil(w/GL)+12,Math.ceil(h/GL)+12),gx=gv.getContext('2d'),t1=createCanvas(Math.ceil(w/4),Math.ceil(h/4)),tx=t1.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(x.canvas,0,0,w/4,h/4);
+   gx.imageSmoothingQuality='high';gx.globalAlpha=.55;gx.filter='blur(1.1px)';gx.drawImage(t1,6,6,w/GL,h/GL);gx.globalCompositeOperation='lighter';gx.globalAlpha=.60;gx.filter='blur(3px)';gx.drawImage(t1,6,6,w/GL,h/GL);
+   const E=gx.getImageData(0,0,gv.width,gv.height).data;let a=[1e9,1e9,0,0];for(let y=0;y<gv.height;y++)for(let X=0;X<gv.width;X++)if(E[(y*gv.width+X)*4+3]>5)a=[Math.min(a[0],X),Math.min(a[1],y),Math.max(a[2],X+1),Math.max(a[3],y+1)];if(a[2]>a[0]&&!k.startsWith('under'))cells.push({g:k,i,src:gv,x0:a[0],y0:a[1],w:a[2]-a[0],h:a[3]-a[1],k:'g'})}}
+ for(const [n,im] of Object.entries(ims))cells.push({g:n,src:im.cv,x0:0,y0:0,w:im.cv.width,h:im.cv.height,k:'s',im});
+ // ---- pack ----
+ const area=k=>cells.filter(q=>q.k===k).reduce((a,b)=>a+b.w*b.h,0),raw=area('p')-cells.filter(q=>q.soft).reduce((a,q)=>a+q.w*q.h*.75,0),f=Math.min(1,Math.sqrt(Math.max(.1,(BUDGET*.93-area('g')-area('s')*.8)/raw)));for(const q of cells){const s=q.k==='p'?(q.soft?Math.min(f,.42):f):q.k==='s'?Math.min(1,f*1.15):1;q.s=s;q.W=Math.max(1,Math.round(q.w*s));q.H=Math.max(1,Math.round(q.h*s))}
+ cells.sort((a,b)=>Math.max(b.H,b.W)-Math.max(a.H,a.W)||b.W*b.H-a.W*a.H);
+ // max-rects, best short side; the sheet grows downwards only as far as it must
+ const AW=2048;let AH=0,free=[[0,0,AW,8000]];const place=(w,h)=>{let best=null;for(const r of free){if(r[2]<w||r[3]<h)continue;const s=(r[1]+h)*1e4+Math.min(r[2]-w,8000);if(!best||s<best[0])best=[s,r[0],r[1]]}const x=best[1],y=best[2],n=[];for(const r of free){if(x>=r[0]+r[2]||x+w<=r[0]||y>=r[1]+r[3]||y+h<=r[1]){n.push(r);continue}if(x>r[0])n.push([r[0],r[1],x-r[0],r[3]]);if(x+w<r[0]+r[2])n.push([x+w,r[1],r[0]+r[2]-x-w,r[3]]);if(y>r[1])n.push([r[0],r[1],r[2],y-r[1]]);if(y+h<r[1]+r[3])n.push([r[0],y+h,r[2],r[1]+r[3]-y-h])}free=n.filter((a,i)=>!n.some((b,k)=>k!==i&&a[0]>=b[0]&&a[1]>=b[1]&&a[0]+a[2]<=b[0]+b[2]&&a[1]+a[3]<=b[1]+b[3]&&(k<i||a.join()!==b.join())));AH=Math.max(AH,y+h);return [x,y]};
+ for(const q of cells)[q.ax,q.ay]=place(q.W+2,q.H+2);
+ const at=createCanvas(AW,AH),ag=at.getContext('2d');ag.imageSmoothingQuality='high';for(const q of cells)ag.drawImage(q.src,q.x0,q.y0,q.w,q.h,q.ax+1,q.ay+1,q.W,q.H);
+ // ---- timeline ----
+ const pc={},st={};for(const q of cells){if(q.k==='s'){st[q.g]=[q.ax+1,q.ay+1,q.W,q.H,r2(q.im.at[0]*q.s),r2(q.im.at[1]*q.s),r3(q.im.res*q.s)];continue}const gs=pc[q.g]??=Array.from({length:nF},()=>[]);const m=q.k==='g'?[(q.x0-6)*GL/R0+X0,(q.y0-6)*GL/R0+Y0,q.w*GL/R0,q.h*GL/R0]:[q.x0/R0+X0,q.y0/R0+Y0,q.w/R0,q.h/R0];const v=[q.ax+1,q.ay+1,q.W,q.H,...m.map(r1)];if(q.k==='g')gs[q.i].unshift([...v,1]);else gs[q.i].push(v)}
+ const tr=Object.entries(samples).map(([k,s])=>{const [l,an,kind,name]=k.split('|');return {l,an,k:kind,n:name,s}}).filter(x=>x.s.some(v=>v.some((z,i)=>i&&z)));
+ const J={v:1,hero,name:c.title,g:r3(G),ft:FT.map(Math.round),calm:Math.round(calm),total,warp:W,hits:c.beats.map(b=>[Math.round(toG(b[0])),b[1],b[2]??0]),echo:c.echo,reach:PX-HX,h:S.h,frames:c.frames.map(f=>{const clip={i:'idle',b:'basic',u:'ultimate',r:'run',h:'hit',f:'fall-die',s:'special'}[f[1][0]];return [Math.round(toG(f[0])),clip,+f[1].slice(1),...(f[2]?.cut?[f[2].cut]:[])]}),pos:pos.some(p=>p[0]||p[1]||p[2])?pos:null,pal:pal.map(p=>JSON.parse(p)),stamps:st,tracks:tr,parts:[...parts.values()],cells:pc};
+ const d=OUT+hero+'/';fs.mkdirSync(d,{recursive:true});for(const f of fs.readdirSync(d))if(f.endsWith('.webp'))fs.rmSync(d+f);const wp=await sharp(Buffer.from(ag.getImageData(0,0,AW,AH).data.buffer),{raw:{width:AW,height:AH,channels:4}}).webp({quality:+(process.env.Q||72),alphaQuality:70,effort:5,smartSubsample:true}).toBuffer(),sha=createHash('sha256').update(wp).digest('hex');
+ J.atlas={w:AW,h:AH};fs.writeFileSync(d+`atk-scene-${sha.slice(0,8)}.webp`,wp);fs.writeFileSync(d+'atk-scene.json',JSON.stringify(J));
+ {const o={};for(const q of cells)if(q.k==='p')o[q.g]=(o[q.g]||0)+q.w*q.h/1e6;console.log(Object.entries(o).map(([k,v])=>k+' '+v.toFixed(2)).join('  '))}console.log(hero,'atlas',AW+'x'+AH,(AW*AH*4/1048576).toFixed(1)+'MiB','webp',(wp.length/1024|0)+'KB','json',(JSON.stringify(J).length/1024|0)+'KB','raw',(raw/1e6).toFixed(2)+'M','scale',r2(f*R0),'px/unit; glow',(area('g')/1e6).toFixed(2),'stamps',(area('s')/1e6).toFixed(2),'pieces/frame',(cells.filter(q=>q.k==='p').length/nF).toFixed(1));
+}

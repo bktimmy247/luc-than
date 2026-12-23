@@ -56,6 +56,8 @@ test('the change is additive: everything main had is unchanged except the stage 
   for (const slug of NINE) {
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
+    // owner 23/12/2026: new painted basics (tests/atk-scene.test.mjs); this test guards the ulti
+    if (now.battle.actions.basic.scene) for (const h of [now, was]) { delete h.battle.actions.basic; delete h.battle.tempo.basic; for (const c of Object.keys(h.sfx)) if (new RegExp(`^${slug}-(basic|atk)`).test(c)) delete h.sfx[c]; }
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)

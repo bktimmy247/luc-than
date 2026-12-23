@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Nghiệp",
+      "name": "Lục Đạo Khép Vòng",
       "cost": 0,
-      "desc": "Tu la ba đầu sáu tay cùng vung sáu binh khí chém về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "desc": "Sáu ngọn lửa rời sáu tay, khóa địch vào vòng luân hồi rồi khép lại; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,48 +54,58 @@
   "vfxMeta": "assets/vfx/nghiep-hoa-tu-la/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1790,
+        "release": 560,
         "hits": [
-          2190
+          1200
         ],
-        "vfxEnd": 2750,
-        "recovery": 4032,
+        "vfxEnd": 2150,
+        "recovery": 2150,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/nghiep-hoa-tu-la/atk-scene-b3ce828e.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0.62,
+          "shake": 14,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
-            "cue": "nghiep-hoa-tu-la-basic",
+            "cue": "nghiep-hoa-tu-la-atk-gather",
             "at": "release",
-            "lead": 0
+            "lead": 430
           },
           {
-            "cue": "nghiep-hoa-tu-la-basic-hit",
+            "cue": "nghiep-hoa-tu-la-atk-launch",
+            "at": "release"
+          },
+          {
+            "cue": "nghiep-hoa-tu-la-atk-lock",
+            "at": "hit",
+            "lead": 440
+          },
+          {
+            "cue": "nghiep-hoa-tu-la-atk-hit",
             "at": "hit"
           }
-        ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -258,12 +268,14 @@
     }
   },
   "sfx": {
-    "nghiep-hoa-tu-la-basic": "nghiep-hoa-tu-la/basic.wav",
-    "nghiep-hoa-tu-la-basic-hit": "nghiep-hoa-tu-la/basic-hit.wav",
     "nghiep-hoa-tu-la-ultimate": "nghiep-hoa-tu-la/ultimate.wav",
     "nghiep-hoa-tu-la-ultimate-vfx": "nghiep-hoa-tu-la/ultimate-vfx.wav",
     "nghiep-hoa-tu-la-ultimate-hit": "nghiep-hoa-tu-la/ultimate-hit.wav",
-    "nghiep-hoa-tu-la-hit": "nghiep-hoa-tu-la/hit.wav"
+    "nghiep-hoa-tu-la-hit": "nghiep-hoa-tu-la/hit.wav",
+    "nghiep-hoa-tu-la-atk-gather": "nghiep-hoa-tu-la/atk-gather-c71dc216.wav",
+    "nghiep-hoa-tu-la-atk-launch": "nghiep-hoa-tu-la/atk-launch-49693760.wav",
+    "nghiep-hoa-tu-la-atk-lock": "nghiep-hoa-tu-la/atk-lock-f4d28c39.wav",
+    "nghiep-hoa-tu-la-atk-hit": "nghiep-hoa-tu-la/atk-hit-2f4dea99.wav"
   },
   "surfaces": [
     "roster",

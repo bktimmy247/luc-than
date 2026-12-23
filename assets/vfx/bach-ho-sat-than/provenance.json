@@ -116,8 +116,8 @@
       "atlasHeight": 1460,
       "frameMs": 60,
       "blend": "screen",
-      "pivot": 200.0,
-      "foot": 146.0,
+      "pivot": 200,
+      "foot": 146,
       "source": "Kiếm Thế SKILLPACK vfx/shaolin/sl_50_szh_a",
       "sha256": "7b3a65533c08818c47664efa15846c9985a2dd72cbc11d221ad0eabf7ada62da",
       "bytes": 925206
@@ -175,6 +175,24 @@
       "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "979b80eef468bd86aae01003ad1a517416faabf788a630a26e004315b40079a8",
       "bytes": 15202
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-71b63c81.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 1124,
+      "atlasWidth": 2048,
+      "atlasHeight": 1124,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Hổ Nha Khép Hàm (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "71b63c81b24393729a980086a8a215a285ee895044657783071d4e786a1c20c5",
+      "bytes": 698080
     }
   },
   "sfx": {
@@ -260,6 +278,48 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sl_dmdj_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    },
+    "bach-ho-sat-than-atk-growl": {
+      "file": "bach-ho-sat-than/atk-growl-66d7f1fb.wav",
+      "sha256": "66d7f1fb0f4a66f0c40c556336fd4271b461bc893ea543da89172dc32e7a1f7e",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "own:sutu-hong",
+        "gust"
+      ]
+    },
+    "bach-ho-sat-than-atk-leap": {
+      "file": "bach-ho-sat-than/atk-leap-c368ce54.wav",
+      "sha256": "c368ce54536af66ab4e257c24185ade350c8fae3adae0508f1a394f86fe4cf0a",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "cc0:perc_swoosh"
+      ]
+    },
+    "bach-ho-sat-than-atk-rake": {
+      "file": "bach-ho-sat-than/atk-rake-1e739fbb.wav",
+      "sha256": "1e739fbbb2a5b1f3387b9318ed64d74d29b79ff0b8de94573e6fb74af3f22bcb",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "own:claw-kiemthe",
+        "sweep",
+        "bsd:claw",
+        "crack"
+      ]
+    },
+    "bach-ho-sat-than-atk-bite": {
+      "file": "bach-ho-sat-than/atk-bite-d6b6ef45.wav",
+      "sha256": "d6b6ef45d974c579512f771be7ca8dd5ea9c8c2bbaa0c861fd113f544633c5f5",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "bsd:sgtatk",
+        "cc0:perc_snap",
+        "crack",
+        "own:sutu-hong",
+        "own:ultimate-hit"
+      ]
     }
   }
 }
