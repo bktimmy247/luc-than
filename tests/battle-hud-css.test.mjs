@@ -29,3 +29,16 @@ test('L12-H3: dock speed and skip are 44px circular chips', () => {
   assert.match(hud, /\.reference-battle-skip\{[^}]*height:\s*44px/i);
   assert.match(hud, /\.reference-battle-skip\{[^}]*border-radius:\s*50%/i);
 });
+
+test('battle top shows the round only: team boxes, phase line and turn-order strip never draw', () => {
+  const hide = hud.match(/([^{}]*)\{display:none!important\}\s*$/)?.[1] || '';
+  for (const part of ['.team-score', '#phaseLabel', '.turn-order']) assert.ok(hide.includes(part), part);
+  assert.ok(!hide.includes('#roundLabel') && !hide.includes('.round-display'), 'the round stays');
+  assert.match(hud, /\.battle-ribbon\{grid-template-columns:1fr;justify-items:center\}/);
+  // Hidden, not removed: combat code writes to these nodes on every action.
+  for (const id of ['playerAlive', 'enemyAlive', 'phaseLabel', 'roundLabel', 'turnOrder']) assert.match(battle, new RegExp(`id="${id}"`));
+  // The field fills exactly what the ribbon leaves.
+  const ribbon = [...hud.matchAll(/\.battle-ribbon\{[^}]*min-height:(\d+)px/g)].map(m => m[1]);
+  const field = [...hud.matchAll(/100svh - (\d+)px/g)].map(m => m[1]);
+  assert.equal(new Set([...ribbon, ...field]).size, 1, `ribbon ${ribbon} / field ${field}`);
+});
