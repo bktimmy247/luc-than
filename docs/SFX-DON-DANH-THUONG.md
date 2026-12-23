@@ -2,11 +2,12 @@
 
 Mỗi tướng có bộ tiếng riêng, trộn từ ba nguồn: tiếng sẵn có của chính tướng đó, tiếng thu miễn phí được dùng cho game bán hàng, và lớp tự tổng hợp. Bảng này sinh bằng `scripts/hero/atk-scene/credits.py`; một tiếng thu ngoài dùng cho nhiều nhất 3 tướng (đổi cao độ vẫn tính là cùng một tiếng).
 
-Đang có 1 tướng, 5 tiếng thu ngoài, tiếng dùng nhiều nhất: 1 tướng.
+Đang có 2 tướng, 5 tiếng thu ngoài, tiếng dùng nhiều nhất: 1 tướng.
 
 | Tướng | Đòn | Số file | Tiếng sẵn có của tướng | Tiếng miễn phí |
 |---|---|---|---|---|
 | Nghiệp Hỏa Tu La | Lục Đạo Khép Vòng | 4 | basic-hit, ultimate-vfx | barexp, flamst, metal, perc_bell, perc_door |
+| Long Kỳ Lệnh Chủ | Cờ Cuốn Thương Xuyên | 4 | basic, basic-hit, hit, passive, ultimate-hit | không |
 
 ## Nguồn và giấy phép
 

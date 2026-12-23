@@ -61,5 +61,65 @@
     ]
    }
   ]
+ },
+ "long-ky-lenh-chu": {
+  "hero": "Long Kỳ Lệnh Chủ",
+  "name": "Cờ Cuốn Thương Xuyên",
+  "desc": "Lệnh kỳ quất ra cuốn chặt một địch, nàng lướt tới xuyên thương qua cả lớp cờ: 100% Công, gắn [Tiêu Điểm] 2 lượt, giảm nhẹ Phòng thủ.",
+  "release": 560,
+  "hits": [
+   1140
+  ],
+  "shake": 14,
+  "dim": 0.62,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-banner",
+    "at": "release",
+    "lead": 480,
+    "layers": [
+     "gust",
+     "own:passive"
+    ]
+   },
+   {
+    "file": "atk-wrap",
+    "at": "hit",
+    "lead": 560,
+    "layers": [
+     "air",
+     "air",
+     "air",
+     "air",
+     "air",
+     "own:hit",
+     "crack"
+    ]
+   },
+   {
+    "file": "atk-lunge",
+    "at": "hit",
+    "lead": 130,
+    "layers": [
+     "own:basic",
+     "sweep"
+    ]
+   },
+   {
+    "file": "atk-pierce",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:basic-hit",
+     "ring",
+     "crack",
+     "own:ultimate-hit",
+     "gust"
+    ]
+   }
+  ]
  }
 }
