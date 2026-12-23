@@ -5,7 +5,7 @@ export const MO_BIA_KIEM_KHACH_KIT = Object.freeze({
   key: 'mo_bia_kiem_khach',
   passive: Object.freeze({ name: "Thiên Phú Mộ" }),
   basic: Object.freeze({ name: "Đòn Mộ", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Mộ", cost: 60, hits: 1, target: 'enemy', multiplier: 2.8 })
+  ultimate: Object.freeze({ name: "Thiên Bia Trấn Mộ", cost: 60, hits: 1, target: 'enemy', multiplier: 2.8 })
 });
 
 export const MO_BIA_KIEM_KHACH_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const MO_BIA_KIEM_KHACH_HERO = Object.freeze({
     basic: Object.freeze({ id: 'mo_bia_kiem_khach.basic', name: "Đòn Mộ", description: "Kiếm khách rút kiếm khỏi bia mộ, lướt bước chém ngang một đường về bên phải; giảm giáp 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'mo_bia_kiem_khach.skill', name: "Đòn Mộ", description: "Alias hiển thị của đòn thường, Mộ Bia Kiếm Khách không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'mo_bia_kiem_khach.ultimate', name: "Tuyệt Kỹ Mộ", description: "Kiếm khách cắm kiếm xuống đất, quỳ một gối rồi rút phắt kiếm lên chém chéo; giảm giáp 25% cho mục tiêu trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: '1 địch',
+    ultimate: Object.freeze({ id: 'mo_bia_kiem_khach.ultimate', name: "Thiên Bia Trấn Mộ", description: "Kiếm khách ném bia lên trời, kiếm mộ khóa chân địch, bia khổng lồ giáng xuống rồi đóng kiếm phá bia; giảm giáp 25% cho mục tiêu trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: '1 địch',
       effects: [{"do":"status","who":"target","status":"armorDown","value":0.25,"turns":2},{"do":"execute","belowHp":0.15}], cost: 60, cooldown: 0 })
   })
 });

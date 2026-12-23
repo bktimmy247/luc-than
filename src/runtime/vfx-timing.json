@@ -6,7 +6,7 @@
     "lang-chan": { "basic": 1500 },
     "tho-a": { "basic": 1500, "ultimate": "original" },
     "cot-luan-thiet-nu": { "ultimate": "original" },
-    "tinh-mac": { "basic": "original" },
+    "tinh-mac": { "basic": "original", "ultimate": "original" },
     "bach-dien": { "basic": 900 },
     "bach-ho-sat-than": { "basic": 500, "ultimate": 2500 },
     "lang-nguyet": { "basic": 1500, "ultimate": 2200 },
@@ -17,6 +17,16 @@
     "da-diep": { "ultimate": "original" },
     "kim-o-chien-than": { "ultimate": "original" },
     "long-ky-lenh-chu": { "ultimate": 4230 },
-    "huyet-anh": { "ultimate": "original" }
+    "huyet-anh": { "ultimate": "original" },
+    "ngu-cot-kiem-co": { "ultimate": "original" },
+    "ho-lo-thon-thien-dong": { "ultimate": "original" },
+    "dinh-ba-hai-tac-cam": { "ultimate": "original" },
+    "xich-nhat-dao-dong": { "ultimate": "original" },
+    "mo-bia-kiem-khach": { "ultimate": "original" },
+    "thiet-hac-dao-nhan": { "ultimate": "original" },
+    "truc-nhan-vo-cot": { "ultimate": "original" },
+    "lang-tieu": { "ultimate": "original" },
+    "dao-ngau-tuong-quan": { "ultimate": "original" },
+    "chu-tuoc-hoa-than": { "ultimate": "original" }
   }
 }

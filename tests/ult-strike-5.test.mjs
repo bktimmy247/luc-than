@@ -7,9 +7,10 @@ import vm from 'node:vm';
 // Mộ Bia Kiếm Khách, Ngự Cốt Kiếm Cơ, Trúc Nhân Vô Cốt, Hoa Nghiệt Nữ, Chúc Long Hỏa Đồng) get the flourish blocks of
 // round 1 (tests/ult-strike.test.mjs); AUTHORED_VFX_HOLD draws their star/core bursts as a neighbouring frame (no white
 // flash). Additive data only, the hero's own frames only.
+// Heroes whose ultimate the owner replaced on 23/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const SIX = ['khaos', 'mo-bia-kiem-khach', 'ngu-cot-kiem-co', 'truc-nhan-vo-cot', 'hoa-nghiet-nu', 'chuc-long-hoa-dong'];
-const HELD = ['mo-bia-kiem-khach', 'truc-nhan-vo-cot', 'hoa-nghiet-nu', 'chuc-long-hoa-dong'];
+const SIX = ['khaos', 'hoa-nghiet-nu', 'chuc-long-hoa-dong'];
+const HELD = ['hoa-nghiet-nu', 'chuc-long-hoa-dong'];
 const NEW = ['sweep', 'wash', 'linger', 'strike', 'backdrop']; // backdrop: Khaos ink void (owner 18/12/2026)
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
@@ -128,19 +129,12 @@ test('the strikes of the six draw finite frames inside the ulti, under and over 
   }
 });
 
-test('owner 18/12/2026 round 5: black holes and the water ring lie flat at the feet; single-target swords and shoots come in waves', () => {
+test('owner 18/12/2026 round 5: the black hole lies flat at the feet', () => {
   const kh = strikes(hero('khaos').battle.actions.ultimate.cinematic)[0];
   assert.equal(kh.layer, 'under'); assert.ok(Math.abs(kh.lift + kh.size / 2) < 1e-9, 'Khaos: centre on the feet'); assert.ok(kh.squash > 0 && kh.squash < 1);
   // drawn source-over its black cells showed as dark boxes around the foes (round 5 video 3), so it keeps the clip blend
   assert.equal(kh.blend, undefined, 'Khaos: drawn with the clip\'s own screen blend, so its black cell never shows as a box');
   assert.ok(kh.until >= hero('khaos').battle.actions.ultimate.hits[1], 'Khaos: held through the second hit');
-  const ring = strikes(hero('ngu-cot-kiem-co').battle.actions.ultimate.cinematic)[0];
-  assert.equal(ring.layer, 'under'); assert.ok(ring.squash > 0 && ring.squash < 1, 'Ngự Cốt: water ring flat');
-  for (const slug of ['mo-bia-kiem-khach', 'truc-nhan-vo-cot']) {
-    const s = strikes(hero(slug).battle.actions.ultimate.cinematic);
-    assert.ok(s.filter(x => x.layer === 'under' && x.at < 0).length >= 2, slug + ': two waves rise behind the target before the hit');
-    assert.ok(s.some(x => x.entry === 'fall' && x.at === 0), slug + ': a big piece lands on the hit');
-  }
 });
 
 test('owner 18/12/2026 ("khao nằm mới là khao"): the player Khaos keeps its own lying hero art; the dungeon boss Khaos stays a story boss', () => {

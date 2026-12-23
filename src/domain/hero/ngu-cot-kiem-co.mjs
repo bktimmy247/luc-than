@@ -5,7 +5,7 @@ export const NGU_COT_KIEM_CO_KIT = Object.freeze({
   key: 'ngu_cot_kiem_co',
   passive: Object.freeze({ name: "Thiên Phú Ngư" }),
   basic: Object.freeze({ name: "Đòn Ngư", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Ngư", cost: 60, hits: 1, target: 'enemy', multiplier: 2.8 })
+  ultimate: Object.freeze({ name: "Vạn Ngư Toái Cốt", cost: 60, hits: 1, target: 'enemy', multiplier: 2.8 })
 });
 
 export const NGU_COT_KIEM_CO_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const NGU_COT_KIEM_CO_HERO = Object.freeze({
     basic: Object.freeze({ id: 'ngu_cot_kiem_co.basic', name: "Đòn Ngư", description: "Kiếm cơ trong bong bóng nước vung thanh kiếm xương cá chém ngang mạnh về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'ngu_cot_kiem_co.skill', name: "Đòn Ngư", description: "Alias hiển thị của đòn thường, Ngư Cốt Kiếm Cơ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'ngu_cot_kiem_co.ultimate', name: "Tuyệt Kỹ Ngư", description: "Kiếm cơ vọt lên cao, bong bóng nước vỡ tung, giơ kiếm xương cá qua đầu rồi bổ thẳng xuống phía trước; kết liễu kẻ dưới 22% máu.", target: '1 địch',
+    ultimate: Object.freeze({ id: 'ngu_cot_kiem_co.ultimate', name: "Vạn Ngư Toái Cốt", description: "Kiếm cơ nhốt địch vào bong bóng nước, gọi bầy cá xương lao vào xâu xé rồi bổ kiếm cho bong bóng vỡ tung; kết liễu kẻ dưới 22% máu.", target: '1 địch',
       effects: [{"do":"execute","belowHp":0.22}], cost: 60, cooldown: 0 })
   })
 });

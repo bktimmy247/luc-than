@@ -1,0 +1,611 @@
+{
+ "lang-tieu": {
+  "slug": "lang-tieu",
+  "battle": {
+   "tempo": {
+    "basic": 1.6,
+    "ultimate": 1.4
+   },
+   "actions": {
+    "ultimate": {
+     "clip": "ultimate",
+     "release": 4200,
+     "hits": [
+      4600
+     ],
+     "vfxEnd": 6000,
+     "recovery": 6000,
+     "sfx": [
+      {
+       "cue": "lang-tieu-ultimate",
+       "at": "hit",
+       "hit": 0
+      },
+      {
+       "cue": "lang-tieu-ultimate-vfx",
+       "at": "release",
+       "lead": 0
+      },
+      {
+       "cue": "lang-tieu-ultimate-hit",
+       "at": "hit"
+      }
+     ],
+     "area": {
+      "vfx": "vfx-ultimate",
+      "anchor": "body",
+      "single": true,
+      "heightFactor": 3,
+      "loop": true,
+      "shake": 7
+     },
+     "cinematic": {
+      "cutin": {
+       "from": 300,
+       "to": 5950,
+       "in": 380,
+       "out": 420,
+       "layer": "behind",
+       "art": false,
+       "text": false,
+       "dark": 0.7,
+       "color": "#8f6bff",
+       "glow": "#d9caff",
+       "band": [
+        "#110524",
+        "#4a22ad",
+        "#110524"
+       ]
+      },
+      "dim": {
+       "from": 3000,
+       "full": 3300,
+       "to": 5500,
+       "out": 500,
+       "color": "#0a0418",
+       "alpha": 0.5
+      },
+      "zoom": {
+       "from": 4200,
+       "full": 4600,
+       "to": 5400,
+       "out": 400,
+       "focus": "enemies",
+       "amount": 0.06
+      },
+      "storm": {
+       "from": 3000,
+       "to": 5950,
+       "leadFrom": 4250,
+       "color": "#8f6bff",
+       "mid": "#b99bff",
+       "core": "#f4efff",
+       "edge": "rgba(40,10,90,.7)",
+       "motes": 50,
+       "sparks": 16,
+       "boltMs": 420,
+       "sparkMs": 700
+      },
+      "impact": {
+       "hit": 0,
+       "flash": 0.85,
+       "flashMs": 320,
+       "shake": 12,
+       "shakeMs": 460,
+       "ring": true
+      },
+      "slowmo": {
+       "at": 4600,
+       "ms": 180,
+       "factor": 0.3
+      },
+      "feel": {
+       "source": "huong-1 rollout 14/12/2026 (owner chose 2D feel layer): additive only, owner-tuned blocks above unchanged",
+       "push": {
+        "from": 3300,
+        "full": 4000,
+        "to": 4200,
+        "out": 220,
+        "amount": 0.05
+       },
+       "charge": {
+        "from": 3300,
+        "to": 4200,
+        "radius": 1.4,
+        "strength": 0.07
+       },
+       "victim": {
+        "flash": 0.9,
+        "flashMs": 160,
+        "knock": 0.16,
+        "lift": 0.03,
+        "delay": 90,
+        "knockMs": 140,
+        "recoverMs": 520
+       },
+       "shock": {
+        "radius": 1.8,
+        "strength": 0.09,
+        "ms": 520,
+        "squash": 0.42
+       },
+       "debris": {
+        "n": 6,
+        "size": 0.08,
+        "up": 1.0,
+        "spread": 0.7
+       },
+       "scorch": {
+        "ms": 2000,
+        "alpha": 0.36,
+        "glow": "#b99bff"
+       }
+      },
+      "slashes": {
+       "clip": "vfx-basic",
+       "frames": [
+        0,
+        1
+       ],
+       "crop": [
+        0,
+        0.08,
+        0.42,
+        0.94
+       ],
+       "at": 4420,
+       "count": 5,
+       "gap": 60,
+       "ms": 320,
+       "angle": -26,
+       "length": 1.05,
+       "thick": 0.17,
+       "harden": 3,
+       "glow": 0.25,
+       "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; vệt chém chéo cả màn cắt từ hai lưỡi trăng lôi của đòn đánh thường, chém ngay trước khi sét giáng"
+      }
+     }
+    }
+   }
+  }
+ },
+ "cot-luan-thiet-nu": {
+  "slug": "cot-luan-thiet-nu",
+  "battle": {
+   "tempo": {
+    "basic": 1.3,
+    "ultimate": 1.2
+   },
+   "actions": {
+    "ultimate": {
+     "clip": "basic",
+     "release": 1300,
+     "hits": [
+      1620,
+      2140,
+      2300,
+      2530,
+      4100
+     ],
+     "vfxEnd": 5180,
+     "recovery": 5300,
+     "holdLastMs": 1268,
+     "sfx": [
+      {
+       "cue": "cot-luan-thiet-nu-basic",
+       "at": "release",
+       "lead": 300
+      },
+      {
+       "cue": "cot-luan-thiet-nu-basic-hit",
+       "at": "volley"
+      },
+      {
+       "cue": "cot-luan-thiet-nu-hit",
+       "at": "volley"
+      },
+      {
+       "cue": "cot-luan-thiet-nu-ultimate-vfx",
+       "at": "volley"
+      },
+      {
+       "cue": "cot-luan-thiet-nu-ultimate",
+       "at": "volley"
+      },
+      {
+       "cue": "cot-luan-thiet-nu-ultimate-hit",
+       "at": "volley"
+      }
+     ],
+     "volley": {
+      "source": "owner 16/12/2026 (chọn hướng 1 'Cốt Luân Thiết Nữ'): làm ulti ném nhiều đợt theo cách của Thổ A (PR 540), đúng mô tả 'xoay vòng tròn, hai tay quăng liên tiếp'. Thân dùng clip ATK (basic) với lịch khung riêng; bánh xe là sprite vfx-basic-wheel cắt từ vfx-basic (scripts/hero/build-cot-luan-wheel.py); nổ trúng là khung 8-11 của vfx-basic; xoáy cuối là clip vfx-ultimate vẽ sẵn.",
+      "javelin": "vfx-basic-wheel",
+      "splash": "vfx-ultimate",
+      "hitBurst": {
+       "vfx": "vfx-basic",
+       "start": 8,
+       "end": 11,
+       "at": [
+        225,
+        82
+       ],
+       "scale": 0.8
+      },
+      "from": [
+       0.78,
+       0.63
+      ],
+      "scale": 0.7,
+      "clipRight": 228,
+      "cropFrames": [
+       8,
+       9
+      ],
+      "hover": {
+       "height": 1.6,
+       "from": 300,
+       "riseMs": 600,
+       "landMs": 550
+      },
+      "frames": [
+       [
+        0,
+        0
+       ],
+       [
+        150,
+        1
+       ],
+       [
+        300,
+        2
+       ],
+       [
+        450,
+        3
+       ],
+       [
+        600,
+        4
+       ],
+       [
+        750,
+        5
+       ],
+       [
+        900,
+        6
+       ],
+       [
+        1100,
+        6
+       ],
+       [
+        1240,
+        7
+       ],
+       [
+        1320,
+        8
+       ],
+       [
+        1400,
+        9
+       ],
+       [
+        1480,
+        10
+       ],
+       [
+        1560,
+        11
+       ],
+       [
+        1660,
+        6
+       ],
+       [
+        1760,
+        7
+       ],
+       [
+        1840,
+        8
+       ],
+       [
+        1940,
+        10
+       ],
+       [
+        2110,
+        6
+       ],
+       [
+        2210,
+        7
+       ],
+       [
+        2290,
+        8
+       ],
+       [
+        2390,
+        10
+       ],
+       [
+        2500,
+        11
+       ],
+       [
+        2900,
+        5
+       ],
+       [
+        3030,
+        6
+       ],
+       [
+        3150,
+        7
+       ],
+       [
+        3240,
+        6
+       ],
+       [
+        3310,
+        7
+       ],
+       [
+        3390,
+        6
+       ],
+       [
+        3470,
+        7
+       ],
+       [
+        3550,
+        8
+       ],
+       [
+        3640,
+        10
+       ],
+       [
+        3760,
+        11
+       ],
+       [
+        3900,
+        12
+       ],
+       [
+        4100,
+        13
+       ],
+       [
+        4400,
+        14
+       ],
+       [
+        4700,
+        15
+       ],
+       [
+        4900,
+        16
+       ],
+       [
+        5100,
+        17
+       ]
+      ],
+      "waves": [
+       {
+        "pattern": "fan",
+        "throw": 1300,
+        "flight": 320,
+        "stagger": 45,
+        "hit": 0,
+        "landCue": "cot-luan-thiet-nu-basic-hit"
+       },
+       {
+        "pattern": "twin",
+        "throw": 1800,
+        "flight": 340,
+        "stagger": 40,
+        "hit": 1,
+        "ghost": {
+         "delay": 40,
+         "flight": 460,
+         "arc": 0.8,
+         "hit": 2,
+         "alpha": 0.6
+        },
+        "cue": "cot-luan-thiet-nu-basic",
+        "landCue": "cot-luan-thiet-nu-hit"
+       },
+       {
+        "pattern": "bounce",
+        "throw": 2250,
+        "flight": 280,
+        "leg": 150,
+        "hop": 0.35,
+        "back": 260,
+        "hit": 3,
+        "cue": "cot-luan-thiet-nu-ultimate-vfx",
+        "landCue": "cot-luan-thiet-nu-basic-hit"
+       },
+       {
+        "pattern": "vortex",
+        "throw": 3150,
+        "n": 6,
+        "stagger": 80,
+        "flight": 450,
+        "land": 4100,
+        "lift": 0.55,
+        "swirl": 0.9,
+        "size": 2.4,
+        "impactFrame": 12,
+        "ripple": 160,
+        "hit": 4,
+        "cue": "cot-luan-thiet-nu-ultimate",
+        "landCue": [
+         "cot-luan-thiet-nu-ultimate-hit",
+         "cot-luan-thiet-nu-basic-hit"
+        ]
+       }
+      ]
+     },
+     "cinematic": {
+      "source": "owner 16/12/2026 ulti ném bánh xe nhiều đợt: thay bản rollout 14/12 (hit 0 lúc 1700) vì clip, hits và sfx đã đổi; dim trước khi ném, khựng hình + zoom + rung + sóng + cháy sém ở cú nổ xoáy cuối (hit 4)",
+      "dim": {
+       "color": "#0c0a04",
+       "alpha": 0.4,
+       "from": 200,
+       "full": 1200,
+       "to": 4600,
+       "out": 500
+      },
+      "impact": {
+       "hit": 4,
+       "flash": 0.14,
+       "flashMs": 120,
+       "flashColor": "#fff6d8",
+       "shake": 9,
+       "shakeMs": 480
+      },
+      "slowmo": {
+       "at": 4100,
+       "ms": 40,
+       "factor": 0.35
+      },
+      "zoom": {
+       "focus": "enemies",
+       "from": 3840,
+       "full": 4100,
+       "to": 4220,
+       "out": 380,
+       "amount": 0.07
+      },
+      "feel": {
+       "hit": 4,
+       "charge": {
+        "from": 100,
+        "to": 1300,
+        "radius": 1.4,
+        "strength": 0.08
+       },
+       "victim": {
+        "flash": 0.9,
+        "flashMs": 150,
+        "knock": 0.22,
+        "lift": 0.06,
+        "knockMs": 150,
+        "recoverMs": 460
+       },
+       "shock": {
+        "radius": 1.7,
+        "strength": 0.08,
+        "ms": 540,
+        "squash": 0.42
+       },
+       "debris": {
+        "n": 8,
+        "size": 0.08,
+        "up": 1,
+        "spread": 1
+       },
+       "scorch": {
+        "ms": 1600,
+        "alpha": 0.32,
+        "glow": "#ffe08a"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "chu-tuoc-hoa-than": {
+  "slug": "chu-tuoc-hoa-than",
+  "battle": {
+   "tempo": {
+    "basic": 1.3,
+    "ultimate": 1.2
+   },
+   "actions": {
+    "ultimate": {
+     "clip": "ultimate",
+     "release": 2480,
+     "hits": [
+      2880
+     ],
+     "vfxEnd": 4032,
+     "recovery": 4032,
+     "sfx": [
+      {
+       "cue": "chu-tuoc-hoa-than-ultimate",
+       "at": "release",
+       "lead": 0
+      },
+      {
+       "cue": "chu-tuoc-hoa-than-ultimate-vfx",
+       "at": "release",
+       "lead": 0
+      },
+      {
+       "cue": "chu-tuoc-hoa-than-ultimate-hit",
+       "at": "hit"
+      }
+     ],
+     "area": {
+      "vfx": "vfx-phoenix-fly",
+      "anchor": "body",
+      "shake": 2,
+      "sweep": {
+       "trail": "vfx-phoenix-trail",
+       "impact": "vfx-phoenix-impact",
+       "flyMs": 1070,
+       "scale": 1.25,
+       "tintMs": 100,
+       "summonMs": 400,
+       "staggerMs": 60
+      }
+     },
+     "cinematic": {
+      "ashfire": {
+       "count": 70,
+       "ash": 40,
+       "fuse": 260,
+       "life": 800,
+       "color": "#ff8a2a",
+       "core": "#fff1c2",
+       "deep": "#c0280c",
+       "ashColor": "#241a15",
+       "halo": 0.12
+      },
+      "feel": {
+       "victim": {
+        "flash": 0.9,
+        "flashMs": 160,
+        "knock": 0.18,
+        "lift": 0.04,
+        "delay": 80,
+        "knockMs": 140,
+        "recoverMs": 520
+       },
+       "shock": {
+        "radius": 1.8,
+        "strength": 0.1,
+        "ms": 560,
+        "squash": 0.42
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

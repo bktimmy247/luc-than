@@ -18,7 +18,9 @@ function extract(name) {
 const ctx = vm.createContext({TEAM_ENEMY: 2, authoredBodyHeight: () => 200});
 vm.runInContext(extract('authoredSweepPlan'), ctx);
 const plan = (spec, actor, victims, allies) => ctx.authoredSweepPlan(spec, actor, victims, allies);
-const hero = JSON.parse(readFileSync(new URL('assets/characters/chu-tuoc-hoa-than/hero.json', root), 'utf8'));
+// 23/12/2026: the owner picked a staged ultimate for this hero (tests/ult-scene.test.mjs), so the shared runtime paths below are
+// exercised with the ultimate the hero had before, frozen in tests/fixtures/ults-before-scene.json.
+const hero = JSON.parse(readFileSync(new URL('tests/fixtures/ults-before-scene.json', root), 'utf8'))['chu-tuoc-hoa-than'];
 const ult = hero.battle.actions.ultimate;
 
 test('area.sweep: hits every target once, left to right, inside the flight window', () => {
@@ -47,7 +49,7 @@ test('area.sweep: hit timing fits the hero-doctor window (release <= hits <= rec
   assert.equal(ult.area.vfx, 'vfx-phoenix-fly');
 });
 
-test('area.sweep is opt-in: only Chu Tước declares it, runtime branches are guarded', async () => {
+test('area.sweep is opt-in: no hero declares it since 23/12/2026, runtime branches are guarded', async () => {
   const {readdirSync, existsSync} = await import('node:fs');
   const dir = new URL('assets/characters/', root), users = [];
   for (const slug of readdirSync(dir)) {
@@ -56,7 +58,7 @@ test('area.sweep is opt-in: only Chu Tước declares it, runtime branches are g
     const h = JSON.parse(readFileSync(f, 'utf8'));
     for (const a of Object.values(h.battle?.actions || {})) if (a?.area?.sweep) users.push(slug);
   }
-  assert.deepEqual(users, ['chu-tuoc-hoa-than']);
+  assert.deepEqual(users, []);
   assert.equal((src.match(/info\.sweep=authoredSweepPlan/g) || []).length, 1);
   assert.ok(src.includes('if(spec.area?.sweep){'), 'hit loop guarded');
   assert.ok(src.includes('if(spec.area?.sweep&&info.sweep?.line){'), 'draw guarded');

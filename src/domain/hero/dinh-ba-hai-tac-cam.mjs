@@ -5,7 +5,7 @@ export const DINH_BA_HAI_TAC_CAM_KIT = Object.freeze({
   key: 'dinh_ba_hai_tac_cam',
   passive: Object.freeze({ name: "Thiên Phú Đinh" }),
   basic: Object.freeze({ name: "Đòn Đinh", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Đinh", cost: 60, hits: 1, target: 'enemy', multiplier: 2.8 })
+  ultimate: Object.freeze({ name: "Thiết Neo Trấn Hải", cost: 60, hits: 1, target: 'enemy', multiplier: 2.8 })
 });
 
 export const DINH_BA_HAI_TAC_CAM_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const DINH_BA_HAI_TAC_CAM_HERO = Object.freeze({
     basic: Object.freeze({ id: 'dinh_ba_hai_tac_cam.basic', name: "Đòn Đinh", description: "Tên hải tặc câm gầm không thành tiếng, lao người đâm đinh ba về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'dinh_ba_hai_tac_cam.skill', name: "Đòn Đinh", description: "Alias hiển thị của đòn thường, Đinh Ba Hải Tặc Câm không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'dinh_ba_hai_tac_cam.ultimate', name: "Tuyệt Kỹ Đinh", description: "Hải tặc cắm đinh ba xuống, hai tay quay như quay bánh lái tàu; giảm giáp 20% cho mục tiêu trong 2 lượt.", target: '1 địch',
+    ultimate: Object.freeze({ id: 'dinh_ba_hai_tac_cam.ultimate', name: "Thiết Neo Trấn Hải", description: "Hải tặc quay mỏ neo xích ném ghim địch, giật cả neo lẫn địch lên trời rồi quật xuống giữa cột nước; giảm giáp 20% cho mục tiêu trong 2 lượt.", target: '1 địch',
       effects: [{"do":"status","who":"target","status":"armorDown","value":0.2,"turns":2}], cost: 60, cooldown: 0 })
   })
 });
