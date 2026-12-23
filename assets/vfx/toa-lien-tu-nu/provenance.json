@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "0273bd0159f2d6d590af25adfde436051e9469d6586ae966c52cd9a288eabe8e",
       "bytes": 964014
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-3a0474af.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 962,
+      "atlasWidth": 2048,
+      "atlasHeight": 962,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Khóa Cổ Kéo Về (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "3a0474af8701e6b9e568fc222eaceafaa8db12c0366c2eeac9f22994f8906b9b",
+      "bytes": 510764
     }
   },
   "sfx": {
@@ -189,6 +207,58 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sl_bdmw_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    },
+    "toa-lien-tu-nu-atk-rattle": {
+      "file": "toa-lien-tu-nu/atk-rattle-94893af4.wav",
+      "sha256": "94893af4286d42267f369a0bc2b5e312cd2a8b8a3c5e3715a5bafc433e60a640",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "own:passive"
+      ]
+    },
+    "toa-lien-tu-nu-atk-throw": {
+      "file": "toa-lien-tu-nu/atk-throw-048a4124.wav",
+      "sha256": "048a412481cdc2cdaa7d7d22204eef0fff9095fa007bf461257afcf2c43490a4",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "bsd:sawhit",
+        "ring",
+        "ring",
+        "ring",
+        "crack"
+      ]
+    },
+    "toa-lien-tu-nu-atk-tighten": {
+      "file": "toa-lien-tu-nu/atk-tighten-50262ea2.wav",
+      "sha256": "50262ea21b7a1e2c59815dd8965e1d8d62296b61b425946c5dc6a24e60b3200a",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "sweep",
+        "cc0:guit_e_slide"
+      ]
+    },
+    "toa-lien-tu-nu-atk-yank": {
+      "file": "toa-lien-tu-nu/atk-yank-eca1e6e0.wav",
+      "sha256": "eca1e6e0f35ab643bdcd1621c345c419d988b44cdfc2a1dabf350e5c33e45ff1",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "bsd:swtchn",
+        "ring",
+        "crack",
+        "air"
+      ]
     }
   }
 }

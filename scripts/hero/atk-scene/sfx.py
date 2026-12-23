@@ -36,6 +36,24 @@ class S:
         return nm(o)
     def ring(s,f=900,d=1.,r=.3,p=(1,2.76,5.4,8.93),b=.002):t=np.arange(int(d*SR))/SR;return nm(sum(np.sin(2*np.pi*f*q*t+i)*np.exp(-t/(r/(1+.7*i)))/(1+i*.8) for i,q in enumerate(p)))*np.clip(t/b,0,1)
     def gust(s,d=.6,lo=80,hi=700,f=9):n=int(d*SR);t=np.arange(n)/SR;return s.nz(d,lo,hi)*(.55+.45*np.sin(2*np.pi*f*t+s.g.uniform(0,6)))*np.sin(np.pi*np.linspace(0,1,n))**.8
+class S2(S):
+    def knock(s,f=420,d=.3,r=.05,n=1,gap=.07):
+        t=np.arange(int(.25*SR))/SR;one=(np.sin(2*np.pi*f*t)+.6*np.sin(2*np.pi*f*2.41*t)+.3*np.sin(2*np.pi*f*4.1*t))*np.exp(-t/r)+.5*s.nz(.25,f,f*6)*np.exp(-t/.008);y=np.zeros(int((d+gap*n+.3)*SR))
+        for i in range(n):j=int(i*gap*SR);y[j:j+len(one)]+=one*(.75+.25*s.g.random())
+        return nm(y)
+    def bubble(s,d=.5,n=14,f0=260,f1=900):
+        y=np.zeros(int((d+.15)*SR))
+        for _ in range(n):
+            t=np.arange(int(.1*SR))/SR;f=s.g.uniform(f0,f1);x=np.sin(2*np.pi*(f*t+f*3*t*t))*np.exp(-t/.025)*np.clip(t/.003,0,1);j=int(s.g.uniform(0,d)*SR);y[j:j+len(x)]+=x*s.g.uniform(.3,1)
+        return nm(y)
+    def splash(s,d=.9,r=.25,lo=500,hi=6500):n=int(d*SR);t=np.arange(n)/SR;return nm(s.nz(d,lo,hi)*np.exp(-t/r)*np.clip(t/.004,0,1)*(.6+.4*s.nz(d,3,22))+.5*s.nz(d,120,900)*np.exp(-t/(r*.5)))
+    def pluck(s,f=220,d=.9,b=.996):
+        N=int(SR/f);buf=list(s.g.uniform(-1,1,N));o=np.zeros(int(d*SR))
+        for i in range(len(o)):o[i]=buf[i%N];buf[i%N]=b*.5*(buf[i%N]+buf[(i+1)%N])
+        return nm(o)
+    def zap(s,d=.35,f=90,r=.12):n=int(d*SR);t=np.arange(n)/SR;return nm(np.sign(np.sin(2*np.pi*f*t+3*np.sin(2*np.pi*37*t)))*s.nz(d,800,8000)*np.exp(-t/r)+.7*s.nz(d,2500,12000)*np.exp(-t/.03))
+    def voice(s,f=140,d=.6,vow=(700,1200,2600),glide=.8,rough=.25):
+        n=int(d*SR);t=np.arange(n)/SR;ff=f*(1+(glide-1)*t/d)*(1+.02*np.sin(2*np.pi*6*t));ph=np.cumsum(ff)/SR;x=(ph%1)*2-1+rough*s.nz(d,60,3000);o=sum(band(x,v*.86,v*1.16)*g for v,g in zip(vow,(1,.7,.35)));return nm(o*np.sin(np.pi*np.clip(t/d,0,1))**.6)
 def layer(z,h,src,o):
     if ':' in src:
         x=load(path(src,h)).copy();x=x[int(o.get('a',0)*SR):]
@@ -72,7 +90,7 @@ if __name__=='__main__':
     U=use();bad={k:sorted(v) for k,v in U.items() if len(v)>MAXUSE};assert not bad,bad
     cfg=json.load(open(CFG))
     for h in sys.argv[1:]:
-        z=S(zlib.crc32(h.encode()));L=[]
+        z=S2(zlib.crc32(h.encode()));L=[]
         for f in R[h]:
             y=render(h,f,z);p=f'{BAKED}{h}/{f["file"]}.wav';w=wave.open(p,'wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(y,-1,1)*32000).astype('<i2').tobytes());w.close()
             e=np.abs(y);print(h,f['file'],f['len'],'peak',round(e.argmax()/SR*1000),'ms',round(20*np.log10(e.max()),1),'dB rms',round(20*np.log10(np.sqrt((y**2).mean())),1))

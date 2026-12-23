@@ -20,6 +20,24 @@
    ]
   },
   {
+   "name": "dorcls",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "can-hon-phan-quan"
+   ]
+  },
+  {
+   "name": "firxpl",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "tam-lo-hong-nu"
+   ]
+  },
+  {
    "name": "flamst",
    "author": "Contributors to the Freedoom project",
    "source": "https://github.com/freedoom/freedoom",
@@ -38,12 +56,58 @@
    ]
   },
   {
+   "name": "punch",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "dinh-ba-hai-tac-cam"
+   ]
+  },
+  {
+   "name": "sawhit",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "toa-lien-tu-nu"
+   ]
+  },
+  {
    "name": "sgtatk",
    "author": "Contributors to the Freedoom project",
    "source": "https://github.com/freedoom/freedoom",
    "license": "BSD-3-Clause",
    "heroes": [
     "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "slop",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "can-hon-phan-quan"
+   ]
+  },
+  {
+   "name": "swtchn",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "toa-lien-tu-nu"
+   ]
+  },
+  {
+   "name": "ambi_dark_woosh",
+   "author": "EcoDTR",
+   "source": "http://freesound.org/people/EcoDTR/sounds/27281/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "khac-an-lao-tuong"
    ]
   },
   {
@@ -64,6 +128,46 @@
    "via": "Sonic Pi sample library",
    "heroes": [
     "nguyet-diep"
+   ]
+  },
+  {
+   "name": "bd_boom",
+   "author": "Snapper4298",
+   "source": "http://freesound.org/people/Snapper4298/sounds/157245/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "khac-an-lao-tuong"
+   ]
+  },
+  {
+   "name": "drum_cowbell",
+   "author": "Neotone",
+   "source": "http://freesound.org/people/Neotone/sounds/75338/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "toan-ban-thuong-nhan"
+   ]
+  },
+  {
+   "name": "drum_cymbal_hard",
+   "author": "menegass",
+   "source": "http://www.freesound.org/people/menegass/sounds/100056/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "thiet-hac-dao-nhan"
+   ]
+  },
+  {
+   "name": "drum_heavy_kick",
+   "author": "Zajo",
+   "source": "http://freesound.org/people/Zajo/sounds/4832/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "tam-lo-hong-nu"
    ]
   },
   {
@@ -94,6 +198,36 @@
    "via": "Sonic Pi sample library",
    "heroes": [
     "nguyet-diep"
+   ]
+  },
+  {
+   "name": "elec_wood",
+   "author": "looppool",
+   "source": "http://www.freesound.org/people/looppool/sounds/13135/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "truc-nhan-vo-cot"
+   ]
+  },
+  {
+   "name": "guit_e_slide",
+   "author": "Suva",
+   "source": "http://freesound.org/people/Suva/sounds/2410/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "toa-lien-tu-nu"
+   ]
+  },
+  {
+   "name": "misc_crow",
+   "author": "davidworksonline",
+   "source": "http://freesound.org/people/davidworksonline/sounds/54973/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "thiet-hac-dao-nhan"
    ]
   },
   {
@@ -137,6 +271,25 @@
    ]
   },
   {
+   "name": "tabla_ghe8",
+   "author": "dio_333",
+   "source": "http://freesound.org/people/dio_333/sounds/130414/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "truc-nhan-vo-cot"
+   ]
+  },
+  {
+   "name": "water-splash-02-352021",
+   "author": "see _pixabay/index.json",
+   "source": "assets/audio/sfx/_pixabay/index.json",
+   "license": "Pixabay Content License",
+   "heroes": [
+    "dinh-ba-hai-tac-cam"
+   ]
+  },
+  {
    "name": "bach-ho-sat-than/claw-kiemthe",
    "author": "already in the game",
    "source": "assets/audio/sfx/bach-ho-sat-than/claw-kiemthe.wav",
@@ -161,6 +314,60 @@
    "license": "game asset",
    "heroes": [
     "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "can-hon-phan-quan/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/can-hon-phan-quan/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "can-hon-phan-quan"
+   ]
+  },
+  {
+   "name": "can-hon-phan-quan/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/can-hon-phan-quan/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "can-hon-phan-quan"
+   ]
+  },
+  {
+   "name": "dinh-ba-hai-tac-cam/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "dinh-ba-hai-tac-cam"
+   ]
+  },
+  {
+   "name": "dinh-ba-hai-tac-cam/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "dinh-ba-hai-tac-cam"
+   ]
+  },
+  {
+   "name": "khac-an-lao-tuong/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/khac-an-lao-tuong/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "khac-an-lao-tuong"
+   ]
+  },
+  {
+   "name": "khac-an-lao-tuong/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/khac-an-lao-tuong/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "khac-an-lao-tuong"
    ]
   },
   {
@@ -206,6 +413,96 @@
    "license": "game asset",
    "heroes": [
     "nguyet-diep"
+   ]
+  },
+  {
+   "name": "tam-lo-hong-nu/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/tam-lo-hong-nu/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "tam-lo-hong-nu"
+   ]
+  },
+  {
+   "name": "tam-lo-hong-nu/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/tam-lo-hong-nu/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "tam-lo-hong-nu"
+   ]
+  },
+  {
+   "name": "thiet-hac-dao-nhan/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/thiet-hac-dao-nhan/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "thiet-hac-dao-nhan"
+   ]
+  },
+  {
+   "name": "thiet-hac-dao-nhan/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/thiet-hac-dao-nhan/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "thiet-hac-dao-nhan"
+   ]
+  },
+  {
+   "name": "toa-lien-tu-nu/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/toa-lien-tu-nu/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "toa-lien-tu-nu"
+   ]
+  },
+  {
+   "name": "toa-lien-tu-nu/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/toa-lien-tu-nu/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "toa-lien-tu-nu"
+   ]
+  },
+  {
+   "name": "toan-ban-thuong-nhan/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/toan-ban-thuong-nhan/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "toan-ban-thuong-nhan"
+   ]
+  },
+  {
+   "name": "toan-ban-thuong-nhan/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/toan-ban-thuong-nhan/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "toan-ban-thuong-nhan"
+   ]
+  },
+  {
+   "name": "truc-nhan-vo-cot/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/truc-nhan-vo-cot/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "truc-nhan-vo-cot"
+   ]
+  },
+  {
+   "name": "truc-nhan-vo-cot/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/truc-nhan-vo-cot/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "truc-nhan-vo-cot"
    ]
   }
  ]

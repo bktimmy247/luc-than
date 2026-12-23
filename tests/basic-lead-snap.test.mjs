@@ -24,16 +24,16 @@ test('config: one central phase-A schedule for basic attacks',()=>{
  assert.ok(c.holdFrames>=1&&c.holdFrameMs>c.frameMs,'the cocked pose before release holds longer than a wind-up frame');
 });
 test('phase A only gets shorter; phase B and every post-release marker keep their wall length',()=>{
- let faster=0;
+ let faster=0;const plain=heroes.filter(h=>!h.spec.scene);// painted basics author their own wind-up at tempo 1
  for(const h of heroes)for(const game of [1,2,3]){
   const {old,neu,plan,duration}=clocks(h,game),s=h.spec;
   const shift=ctx.vfxClockWall(old,s.release)-ctx.vfxClockWall(neu,s.release);
   assert.ok(shift>=-1e-9,`${h.slug} x${game}: phase A never slower`);
-  if(game===1&&plan)faster++;
+  if(game===1&&plan&&!h.spec.scene)faster++;
   for(const at of [s.release,...s.hits,s.vfxEnd||duration,duration])
    assert.ok(Math.abs((ctx.vfxClockWall(old,at)-ctx.vfxClockWall(old,s.release))-(ctx.vfxClockWall(neu,at)-ctx.vfxClockWall(neu,s.release)))<1e-6,`${h.slug} x${game} marker ${at}`);
  }
- assert.ok(faster>=heroes.length*0.8,`most heroes get a snappier wind-up (${faster}/${heroes.length})`);
+ assert.ok(faster>=plain.length*0.8,`most heroes get a snappier wind-up (${faster}/${plain.length})`);
 });
 test('the warped clock is monotonic and age/wall are inverses before release',()=>{
  for(const h of heroes){

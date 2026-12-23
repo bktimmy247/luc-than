@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Đinh",
+      "name": "Ba Mũi Triều Câm",
       "cost": 0,
-      "desc": "Tên hải tặc câm gầm không thành tiếng, lao người đâm đinh ba về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "desc": "Tên hải tặc câm lao tới đâm một nhát, rồi ba mũi giáo nước trồi lên dưới chân địch; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,48 +54,57 @@
   "vfxMeta": "assets/vfx/dinh-ba-hai-tac-cam/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1340,
+        "release": 400,
         "hits": [
-          1740
+          880
         ],
-        "vfxEnd": 2300,
-        "recovery": 4032,
+        "vfxEnd": 2120,
+        "recovery": 2120,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/dinh-ba-hai-tac-cam/atk-scene-c5dc0462.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0.62,
+          "shake": 14,
+          "clips": []
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
-            "cue": "dinh-ba-hai-tac-cam-basic",
+            "cue": "dinh-ba-hai-tac-cam-atk-draw",
             "at": "release",
-            "lead": 0
+            "lead": 330
           },
           {
-            "cue": "dinh-ba-hai-tac-cam-basic-hit",
+            "cue": "dinh-ba-hai-tac-cam-atk-thrust",
+            "at": "hit",
+            "lead": 470
+          },
+          {
+            "cue": "dinh-ba-hai-tac-cam-atk-hush",
+            "at": "hit",
+            "lead": 300
+          },
+          {
+            "cue": "dinh-ba-hai-tac-cam-atk-tide",
             "at": "hit"
           }
-        ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -132,7 +141,7 @@
           "stage": {
             "mode": "erupt",
             "impactFrame": 13,
-            "scale": 2.0
+            "scale": 2
           },
           "stageVariant": {
             "kind": "pulse",
@@ -281,12 +290,14 @@
     }
   },
   "sfx": {
-    "dinh-ba-hai-tac-cam-basic": "dinh-ba-hai-tac-cam/basic.wav",
-    "dinh-ba-hai-tac-cam-basic-hit": "dinh-ba-hai-tac-cam/basic-hit.wav",
     "dinh-ba-hai-tac-cam-ultimate": "dinh-ba-hai-tac-cam/ultimate.wav",
     "dinh-ba-hai-tac-cam-ultimate-vfx": "dinh-ba-hai-tac-cam/ultimate-vfx.wav",
     "dinh-ba-hai-tac-cam-hit": "dinh-ba-hai-tac-cam/hit.wav",
-    "dinh-ba-hai-tac-cam-ultimate-hit": "dinh-ba-hai-tac-cam/ultimate-hit.wav"
+    "dinh-ba-hai-tac-cam-ultimate-hit": "dinh-ba-hai-tac-cam/ultimate-hit.wav",
+    "dinh-ba-hai-tac-cam-atk-draw": "dinh-ba-hai-tac-cam/atk-draw-c7709218.wav",
+    "dinh-ba-hai-tac-cam-atk-thrust": "dinh-ba-hai-tac-cam/atk-thrust-b839508b.wav",
+    "dinh-ba-hai-tac-cam-atk-hush": "dinh-ba-hai-tac-cam/atk-hush-1ddb5a46.wav",
+    "dinh-ba-hai-tac-cam-atk-tide": "dinh-ba-hai-tac-cam/atk-tide-cac59f80.wav"
   },
   "surfaces": [
     "roster",

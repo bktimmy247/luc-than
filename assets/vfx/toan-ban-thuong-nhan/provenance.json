@@ -103,6 +103,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "b6630e91014e5969cc9ac68d7338cb1ea655e215ab5f6f17bc963a5142a3056c",
       "bytes": 753178
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-22c5005b.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 544,
+      "atlasWidth": 2048,
+      "atlasHeight": 544,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Tính Sổ Đòi Nợ (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "22c5005be1a8aeeae3627236677732573dc4aad0d86a15baad2b4c07648dfda3",
+      "bytes": 180824
     }
   },
   "sfx": {
@@ -188,6 +206,71 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sl_bdmw_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    },
+    "toan-ban-thuong-nhan-atk-count": {
+      "file": "toan-ban-thuong-nhan/atk-count-8ceb84b1.wav",
+      "sha256": "8ceb84b18c98e3e8b67d048dafe576007bed51cc6c6098863193ad07f8dcb86a",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock"
+      ]
+    },
+    "toan-ban-thuong-nhan-atk-beads": {
+      "file": "toan-ban-thuong-nhan/atk-beads-caabe7e8.wav",
+      "sha256": "caabe7e839653e45c8d8bc5e886213c20ea3b4bfa9c6aa96dffae3ca2320700b",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "air",
+        "air",
+        "air",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "own:basic"
+      ]
+    },
+    "toan-ban-thuong-nhan-atk-coinfall": {
+      "file": "toan-ban-thuong-nhan/atk-coinfall-0fb100ed.wav",
+      "sha256": "0fb100ed2d92a41c5f904cf0f513cda0e59d80f8a2dade1eea5f4cddfb1b411b",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "ring"
+      ]
+    },
+    "toan-ban-thuong-nhan-atk-payup": {
+      "file": "toan-ban-thuong-nhan/atk-payup-5b9d9acd.wav",
+      "sha256": "5b9d9acdbdf00b952d22da15112afe8593458506709912901ec0eae7f6d7c0e3",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "ring",
+        "cc0:drum_cowbell",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring"
+      ]
     }
   }
 }

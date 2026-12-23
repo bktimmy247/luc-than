@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "30ea5140860fbdc059c6370ba7f8e01bf07ef06f54179923c9abd9ced2872f27",
       "bytes": 562524
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-556bdece.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 1074,
+      "atlasWidth": 2048,
+      "atlasHeight": 1074,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Tim Lò Ba Nhịp (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "556bdeceda8c4e3f6498b74f0ec7f6ee1d08f0aa4da330cfc7511ee5001fe2c8",
+      "bytes": 451994
     }
   },
   "sfx": {
@@ -185,6 +203,50 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK tr_cyrx_c (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "tam-lo-hong-nu-atk-fuse": {
+      "file": "tam-lo-hong-nu/atk-fuse-b22fad6a.wav",
+      "sha256": "b22fad6ab18e0233c30c75c42a0384a43cb7fd9bc8cd6daaa5ed0f43daaa47d9",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "crack",
+        "own:passive"
+      ]
+    },
+    "tam-lo-hong-nu-atk-throw": {
+      "file": "tam-lo-hong-nu/atk-throw-31104d2b.wav",
+      "sha256": "31104d2b06e0f611eaefe9c76598cc9be91c50a981deaa736cae365e7c311048",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "cc0:drum_heavy_kick",
+        "gust"
+      ]
+    },
+    "tam-lo-hong-nu-atk-beats": {
+      "file": "tam-lo-hong-nu/atk-beats-b901bde3.wav",
+      "sha256": "b901bde35d2ddb2cb8a9ff7c91dec136d474a89f83f7df1d9565aa657f37f13c",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "boom",
+        "boom",
+        "boom",
+        "air"
+      ]
+    },
+    "tam-lo-hong-nu-atk-bloom": {
+      "file": "tam-lo-hong-nu/atk-bloom-33b1d81f.wav",
+      "sha256": "33b1d81f51e95666f79cb54f953fb340097f6e5e6233561a6d7b09ec6de694e2",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "bsd:firxpl",
+        "gust",
+        "ring",
+        "crack"
+      ]
     }
   }
 }

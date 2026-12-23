@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Trúc",
+      "name": "Cung Tre Bật Cước",
       "cost": 0,
-      "desc": "Người tre uốn dẻo thân mình như không xương rồi bật người tung cú đá về bên phải.",
+      "desc": "Người tre uốn mình như cung, cả rừng tre sau lưng bắn thân mình thành cú đá vào một địch.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,48 +54,53 @@
   "vfxMeta": "assets/vfx/truc-nhan-vo-cot/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2180,
+        "release": 560,
         "hits": [
-          2580
+          858
         ],
-        "vfxEnd": 3140,
-        "recovery": 4032,
+        "vfxEnd": 2080,
+        "recovery": 2080,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/truc-nhan-vo-cot/atk-scene-beec5b9a.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0.62,
+          "shake": 13,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
-            "cue": "truc-nhan-vo-cot-basic",
+            "cue": "truc-nhan-vo-cot-atk-bend",
             "at": "release",
-            "lead": 0
+            "lead": 500
           },
           {
-            "cue": "truc-nhan-vo-cot-basic-hit",
+            "cue": "truc-nhan-vo-cot-atk-snap",
+            "at": "release"
+          },
+          {
+            "cue": "truc-nhan-vo-cot-atk-kick",
             "at": "hit"
           }
-        ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -132,7 +137,7 @@
           "stage": {
             "mode": "erupt",
             "impactFrame": 17,
-            "scale": 2.0
+            "scale": 2
           },
           "stageVariant": {
             "kind": "pulse",
@@ -306,12 +311,13 @@
     }
   },
   "sfx": {
-    "truc-nhan-vo-cot-basic": "truc-nhan-vo-cot/basic.wav",
-    "truc-nhan-vo-cot-basic-hit": "truc-nhan-vo-cot/basic-hit.wav",
     "truc-nhan-vo-cot-ultimate": "truc-nhan-vo-cot/ultimate.wav",
     "truc-nhan-vo-cot-ultimate-vfx": "truc-nhan-vo-cot/ultimate-vfx.wav",
     "truc-nhan-vo-cot-ultimate-hit": "truc-nhan-vo-cot/ultimate-hit.wav",
-    "truc-nhan-vo-cot-hit": "truc-nhan-vo-cot/hit.wav"
+    "truc-nhan-vo-cot-hit": "truc-nhan-vo-cot/hit.wav",
+    "truc-nhan-vo-cot-atk-bend": "truc-nhan-vo-cot/atk-bend-65e251b8.wav",
+    "truc-nhan-vo-cot-atk-snap": "truc-nhan-vo-cot/atk-snap-de52814b.wav",
+    "truc-nhan-vo-cot-atk-kick": "truc-nhan-vo-cot/atk-kick-94065f43.wav"
   },
   "surfaces": [
     "roster",

@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "8cc8e02e1d5281d74ecb8d2c53001cfd22694f6caaffe487da794e4bfc44be4e",
       "bytes": 769432
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-f63b71f9.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 1118,
+      "atlasWidth": 2048,
+      "atlasHeight": 1118,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Cung Tre Bật Cước (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "f63b71f920bed5f27d7a713a509119c014233d3b95076fcdc2d16d24eae5c79b",
+      "bytes": 640244
     }
   },
   "sfx": {
@@ -189,6 +207,39 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    },
+    "truc-nhan-vo-cot-atk-bend": {
+      "file": "truc-nhan-vo-cot/atk-bend-65e251b8.wav",
+      "sha256": "65e251b82fc5c23b91477830f74b220f46163e4b2274ae713132e9b6e2dfbab2",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "cc0:elec_wood",
+        "knock",
+        "gust"
+      ]
+    },
+    "truc-nhan-vo-cot-atk-snap": {
+      "file": "truc-nhan-vo-cot/atk-snap-de52814b.wav",
+      "sha256": "de52814b4fd20be5aaa41017cd9d7b8427a6acdf4eda0fe8f96547894c48a721",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "knock",
+        "air",
+        "own:basic"
+      ]
+    },
+    "truc-nhan-vo-cot-atk-kick": {
+      "file": "truc-nhan-vo-cot/atk-kick-94065f43.wav",
+      "sha256": "94065f438500862759e15527e757648cd10c676b38326fce1a52808945003b52",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "knock",
+        "knock",
+        "cc0:tabla_ghe8",
+        "crack"
+      ]
     }
   }
 }
