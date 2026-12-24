@@ -177,7 +177,7 @@
       "bytes": 15202
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-4215b82d.webp",
+      "file": "atk-scene-67d2daad.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -191,8 +191,8 @@
       "foot": 0,
       "role": "basic attack Ngũ Trảo Xuyên Giáp (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "4215b82dc72b86c28dc2f037badf7c17d0bd6b4837005693da5a9a2f2de3d1a8",
-      "bytes": 182696
+      "sha256": "67d2daada828363e1c17be4e6fec64136b69af9df2c6ccd87a81096391f0fe84",
+      "bytes": 182618
     }
   },
   "sfx": {

@@ -7,8 +7,8 @@ export const D=(c,col,a)=>{if(a<=0)return;if(globalThis.BK)return BK.dark(col,a)
 export const F=(c,col,a)=>{if(a<=0)return;if(globalThis.BK)return BK.flash(col,a);light(c,PX,GY-90,620,[1,3,5].map(i=>parseInt(col.slice(i,i+2),16))+'',a*.8)};
 // owner 24/12/2026: once the blow is done he is simply back on his square: no running, no hopping home. ret = concept ms he leaves the foe: a 180 ms glide in his resting pose
 // facing the enemy, the way the older dash attacks return; the scene closes as soon as both have settled.
-const glideHome=s=>{const R=s.ret,E=1844,p0=s.pos,v0=s.vic,rest=s.frames.at(-1),q=p0(R),r=Math.atan2(Math.sin(q.rot||0),Math.cos(q.rot||0));
- return {...s,end:E,warp:[...s.warp.slice(0,-1),[E,1300]],frames:[...s.frames.filter(f=>f[0]<R),[R,...rest.slice(1)]],
+const glideHome=s=>{const R=s.ret,[E,EG]=s.retEnd||[1844,1300],p0=s.pos,v0=s.vic,rest=s.frames.at(-1),q=p0(R),r=Math.atan2(Math.sin(q.rot||0),Math.cos(q.rot||0));
+ return {...s,end:E,warp:[...s.warp.slice(0,-1),[E,EG]],frames:[...s.frames.filter(f=>f[0]<R),[R,...rest.slice(1)]],
   pos:t=>{if(t<R)return p0(t);const u=clamp((t-R)/275),e=1-u*u*(3-2*u),m=(a,b)=>b+(a-b)*Math.max(0,1-u*3);return {x:q.x*e,y:q.y*e,rot:r*Math.max(0,1-u*2),sx:m(Math.abs(q.sx??1),1),sy:m(q.sy??1,1)}},
   ...(v0?{vic:t=>v0(t<1380?t:1380+(t-1380)*1.16)}:{})}};
 export const base2=(s,o)=>{const q={art:s,real:true,foe:'thiet-thi-ma-quan',bloom:.08,end:2150,warp:[[0,0],[2150,2150]],hits:o.beats.map(b=>[b[0],40+b[1]*70,b[1],.4]),back(){},...o};return o.ret?glideHome(q):q};

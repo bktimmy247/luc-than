@@ -11,7 +11,7 @@ const rag=k=>['rag'+k,ragP(k)];
 // the lance: a leaf blade with gold wings, real shaft behind it
 const lanceP=()=>relief(420,100,300,50,g=>{poly(g,[[112,0],[40,-17],[6,-13],[-6,0],[6,13],[40,17]]);poly(g,[[4,-12],[-16,-40],[-30,-26],[-14,-6]]);poly(g,[[4,12],[-16,40],[-30,26],[-14,6]]);poly(g,[[-300,-5],[-6,-5],[-6,5],[-300,5]])},GO,{bevel:10,spec:1,cut:g=>{line(g,[[4,0],[96,0]],3);for(let i=0;i<4;i++)line(g,[[-40-i*50,-6],[-40-i*50,6]],4)},after:g=>{g.globalCompositeOperation='source-atop';g.fillStyle='rgba(20,50,120,.72)';for(let i=0;i<5;i++)g.fillRect(-296+i*50,-10,38,20)}});
 export default {
-'a-long-ky':base2('long-ky-lenh-chu',{title:'Cờ Cuốn Thương Xuyên',beats:[[760,.22],[900,.28],[1140,1]],
+'a-long-ky':base2('long-ky-lenh-chu',{ret:1460,retEnd:[1900,1900],title:'Cờ Cuốn Thương Xuyên',beats:[[760,.22],[900,.28],[1140,1]],
  frames:[[0,'b0'],[80,'b3'],[160,'b4'],[240,'b5'],[320,'b6'],[400,'b7'],[480,'b8'],[560,'b10'],[660,'b11'],[800,'b12'],[900,'b4'],[980,'u8'],[1060,'u10'],[1140,'u11'],[1420,'u13'],[1700,'b14'],[2000,'b0']],
  pos:t=>({x:key(t,120,0,430,-20,580,18,'I',900,0,1040,-46,'s',1140,PX-HX-176,'I',1200,PX-HX-160,'o',1420,PX-HX-168,1860,0,'s'),y:-16*Math.sin(Math.PI*seg(t,1050,1150))-30*Math.sin(Math.PI*seg(t,1440,1840))}),
  vic:t=>({sx:key(t,640,1,900,.84,'s',960,.74,'I',1136,.74,1160,1.12,1300,1),rot:(t>700&&t<1136?.05*Math.sin(t/22):0)+key(t,1136,0,1190,.36,'o',1500,.1,1800,0),dx:key(t,1136,0,1200,78,'o',1500,84,1960,0),dy:-26*Math.sin(Math.PI*seg(t,1140,1400))}),
