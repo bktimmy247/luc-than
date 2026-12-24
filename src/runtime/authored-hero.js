@@ -1703,7 +1703,6 @@ var AUTHORED_VFX_HOLD={
  'thach-dien-phat-tu|vfx-ultimate':{6:5,7:5,8:5,9:11,10:11,14:13,15:13,16:13},
  // round 2 (owner 17/12/2026 "Làm cả 7", after "tiếp tục đề xuất làm tướng khác"): the star/core bursts of seven more ultis
  'nam-doc-tieu-vu|vfx-ultimate':{5:6},
- 'toa-lien-tu-nu|vfx-ultimate':{16:15,20:22,21:22},
  'kinh-ho-yeu|vfx-ultimate':{20:19,21:22},
  // round 3 (owner 17/12/2026 "Làm cả 7", after "Đề xuất tiếp"): the star/core bursts of the last seven team ultis
  'bach-y-van-phong|vfx-ultimate':{18:17,19:20},
@@ -1714,7 +1713,6 @@ var AUTHORED_VFX_HOLD={
  'tam-lo-hong-nu|vfx-ultimate':{10:9,12:13,15:14},
  'tam-ti-lao-mau|vfx-ultimate':{19:18,20:22,21:22},
  // round 4 (owner 17/12/2026 "Làm cả 5", after "Đề xuất tiếp"): white star/core frames of Tiểu Linh, Lăng Nguyệt, Thiết Hạc, Xích Nhật
- 'tieu-linh|vfx-ultimate':{16:15,17:18},
  'lang-nguyet|vfx-ultimate':{7:8},
  // round 5 (owner 18/12/2026 "Gộp, làm cả 6"): white star/core frames of Mộ Bia, Trúc Nhân, Hoa Nghiệt, Chúc Long
  'hoa-nghiet-nu|vfx-ultimate':{20:19},

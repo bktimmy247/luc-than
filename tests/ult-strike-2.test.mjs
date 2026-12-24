@@ -8,7 +8,7 @@ import vm from 'node:vm';
 // their star/core bursts as a neighbouring frame (no white flash). Additive data only, the hero's own frames only.
 // Heroes whose ultimate the owner replaced with a staged one (23 and 24/12/2026) are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const SEVEN = ['nam-doc-tieu-vu', 'trieu-cot-ba-bong', 'toa-lien-tu-nu', 'kinh-ho-yeu'];
+const SEVEN = ['nam-doc-tieu-vu', 'trieu-cot-ba-bong', 'kinh-ho-yeu'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));

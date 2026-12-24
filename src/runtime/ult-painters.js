@@ -1,8 +1,9 @@
-// ---- Painted scenes of three ultimates (owner 24/12/2026: "duyệt các bản ulti") ------------------------------------------
+// ---- Painted scenes of five ultimates (owner 24/12/2026: "duyệt các bản ulti", then "Đưa cả hai vào game") ---------------
 // Toán Bàn Thương Nhân (gold waterfall buries the foes, gold statues burst into coins), Trùng Cổ Đồng Tử (a river of
-// jewel beetles, silk cocoons that burst open) and Vạn Tượng Sơn Nhân (mountains lift the foes out of a sea of clouds and
-// break apart). Named by hero.json acting.painter, drawn with painterApi() of ult-acting.js. They only draw: hits, damage and
-// effects stay in the combat domain. Owner's rules for all three: no white flash, no cracked ground, and the scene never just
+// jewel beetles, silk cocoons that burst open), Vạn Tượng Sơn Nhân (mountains lift the foes out of a sea of clouds and break
+// apart), Tiểu Linh (a dead peach tree blossoms, its petals become a storm) and Tỏa Liên Tù Nữ (a wrecking ball wound from
+// chains). Named by hero.json acting.painter, drawn with painterApi() of ult-acting.js. They only draw: hits, damage and
+// effects stay in the combat domain. Owner's rules for all of them: no white flash, no cracked ground, and the scene never just
 // fades out: it ends on a second blast that carries the second hit, with something of it left on the field.
 var ULT_PAINTERS=(()=>{
  const TAU=Math.PI*2,css=v=>v/.92414/91; // css px of the painting -> bodies
@@ -221,5 +222,152 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'toan-ban':toanBan,'trung-co':trungCo,'van-tuong':vanTuong};
+ // Tiểu Linh: a dead peach tree grows behind the foes, its roots wrap and drain them, it blossoms (first hit, peaches heal the
+ // team), then the wind tears every petal off into a storm that bursts (second hit) and leaves a carpet of petals.
+ const tieuLinh=(()=>{
+  const B1=700,S1=1150,Q1=1330,N=2600,H1=3420,TR=4180,H2=5180;
+  const DRY=[[0,'#120a0c'],[.45,'#5c4640'],[1,'#b89c84']],PINK=[[0,'#3a0a28'],[.5,'#d83a78'],[1,'#ffb0c4']];
+  const run=(A,key,a,t0,ms,n,o)=>{if(A.age>=t0)A.full(key,Math.min(n-1,(A.age-t0)/ms),a,o);},loop=(A,key,a,ms,n,o)=>A.full(key,Math.floor(A.age/ms)%n,a,o);
+  const breath=A=>.92+.08*Math.sin(A.age/110),blow=A=>({s:.82+.18*A.k(TR,TR+600,'out')-.22*A.k(H2-260,H2,'in2')});
+  return {
+   floor(A){
+    const t=A.age,H=A.H,k=A.k,g=k(B1,B1+900,'out'),n=k(N,H1-100),v=k(TR,TR+300),out=1-k(6350,6900),fl=breath(A),grown=B1+14*65,bloom=N+12*55,bare=1-k(H2+250,H2+900),x=A.X(300),y=A.Y(170);
+    A.dot(x,y,4.6*H,'#5a2470',.40*g*(1-n)*out,'lighter');A.dot(x,y+.6*H,5.6*H,'#b02a6a',.46*n*(1-.55*v)*fl*out,'lighter');
+    A.dot(A.X(302),A.Y(500),4.4*H,'#8a1e58',(.42*n+.22*k(H2-20,H2+200)*(1-k(H2+200,H2+1000)))*out*fl,'lighter');
+    A.full('tham',0,Math.max(.45*k(H1,H1+500),k(H2+120,H2+520))*out);A.full('thamg',0,.55*k(H2+120,H2+520)*out*(.75+.25*Math.sin(t/170)),{blend:'lighter'});
+    if(t>=B1&&t<grown)run(A,'moc',1,B1,65,14);
+    if(t>=grown){A.full('khog',0,.55*(1-n)*fl*k(grown,grown+200),{blend:'lighter'});if(t<N+200)A.full('kho',0,1);}
+    if(t<S1+560)run(A,'sanm',1,S1,70,8);else A.full('san',0,bare);
+    A.full('sang',0,.7*k(Q1+300,Q1+600)*(1-n)*fl,{blend:'lighter'});
+    // blossom spreads from the trunk outwards; the storm strips it the same way back
+    if(t>=N&&t<bloom)run(A,'nom',k(N,N+130),N,55,12);
+    else if(t>=bloom&&t<TR){A.full('no',0,1);A.full('nog',0,.22*fl*k(bloom,bloom+200),{blend:'lighter'});}
+    else if(t>=TR&&t<TR+480)A.full('nom',11-Math.floor((t-TR)/40),1);else if(t>=TR+480)A.full('kho',0,bare);
+   },
+   mid(A){
+    const t=A.age,H=A.H,k=A.k,n=k(N+250,H1),v=k(TR+40,TR+360),b=k(H2-20,H2+60),w=1-v,wrap=t<Q1+520;
+    loop(A,'baos',v*(1-b),42,12,blow(A));
+    if(wrap)run(A,'qsm',w,Q1,65,8);else{A.full('qs',0,w*(1-n));A.full('qns',0,w*n);}
+    A.L.forEach((s,i)=>{
+     const q=s.slot,sh=t>Q1+400&&t<H1?Math.sin(t/34+q)*.012*H:0,sq=t>H1?Math.exp((H1-t)/160):0,sw=k(TR,TR+500)*(1-b),u=Math.max(0,(t-H2-(s.col?0:35))/1000),j=Math.max(0,Math.sin(Math.min(Math.PI,u*4.4))),land=u>.71?Math.exp((.71-u)*7)*Math.cos((u-.71)*26):0;
+     const x=s.x+sh+sw*Math.sin(t/120+q*1.3)*.10*H+.34*j*(s.col?1:.7)*H,y=s.y-(.30*sw+.12*sw*Math.sin(t/150+q)+.62*j)*H,o={rot:sw*(q%2?-1:1)*(8+5*Math.sin(t/140+q))+j*(q%2?-34:30),sx:1-.06*sq+.12*land,sy:1-.14*land};
+     A.unit(i,x,y,o);const dry=.62*k(Q1+400,H1-200)*(1-k(6100,6600))*(1-.7*v),p=Math.max(sq*.6,.32*sw,u>0?.42*Math.min(1,u*9)*Math.exp(-u*2.4):0);
+     if(dry>.01)A.unit(i,x,y,{...o,map:DRY,key:'dry',keep:.28,a:dry});if(p>.02)A.unit(i,x,y,{...o,map:PINK,key:'pink',keep:.4,a:p});
+    });
+    if(wrap)run(A,'qtm',w,Q1,65,8);else{A.full('qt',0,w*(1-n));A.full('qtg',0,.8*w*(1-n)*(.7+.3*Math.sin(t/60)),{blend:'lighter'});A.full('qnt',0,w*n);}
+    // life drawn out of the foes, along the roots and up the trunk
+    const f=k(Q1+400,Q1+800)*(1-k(H1+200,H1+600)),bx=A.X(318),by=A.Y(292);
+    if(f>0)for(const s of A.L){
+     const i=s.slot,m=s.row*3+2,mx=A.X(302+(s.col?14:-14));A.dot(s.x,s.y-.4*H,H,'#ff5a8a',.22*f*(.7+.3*Math.sin(t/70+i)),'lighter');
+     for(let j=0;j<m;j++){const u=(t/900+j/m+i*.13)%1,z=Math.sin(u*3.14)*(1-u)*1.6,x=u<.35?s.x+(mx-s.x)*u/.35:mx+(bx-mx)*(u-.35)/.65+Math.sin(u*14+i)*.10*H,y=s.y-.1*H+(by-s.y+.1*H)*Math.pow(u,1.2)-.12*H*Math.sin(u*3.1);A.dot(x,y,.20*H,'#ff4a86',.45*f*z,'lighter');A.dot(x,y,.06*H,'#ffb890',.9*f*z);}
+    }
+   },
+   over(A){
+    const t=A.age,H=A.H,k=A.k,n=k(N+200,H1),v=k(TR,TR+300),b=k(H2-20,H2+50);
+    A.full('ru',0,n*(1-v),{dy:-.25*(1-k(N+200,H1+200,'out')),rot:.9*Math.sin(t/420)});
+    loop(A,'roi',Math.max(n*(1-v),k(H2+500,H2+800)*(1-k(6400,6900))),88,12);
+    // peaches fall down the lane between the two sides, swing over to each friend and burst above the head
+    A.friends().forEach((s,i)=>{
+     const t0=H1-640+i*35,a=k(t0,t0+80),e=k(t0+440,t0+560),g=k(t0+440,t0+620)*(1-k(H1+1200,H1+1800)),top=s.y-s.h-.46*H,p=.75+.25*Math.sin(t/130+i);
+     if(g>0){
+      A.dot(s.x,s.y-s.h*.5,1.2*H,'#ff6a98',.26*g*p,'lighter');A.dot(s.x,s.y-s.h*.1,.8*H,'#58c86a',.30*g*p,'lighter');
+      for(let j=0;j<14;j++){const w=j/14*TAU+t/420,z=Math.sin(w),y=s.y-s.h*(.12+.9*((t/1500+A.r(j,i))%1)),r=(.42+.06*A.r(j,9))*H;A.dot(s.x+Math.cos(w)*r,y+z*.12*H,.055*H,j%3?'#ff8ab0':'#9aea8a',g*(.55+.4*z),'lighter');}
+     }
+     if(a>0&&e<1){
+      const q=Math.min(1,(t-t0)/440),x0=A.X(205+i%2*14),y0=A.Y(150),x=x0+(s.x-x0)*q*q*q,y=y0+(top-y0)*(1-Math.pow(1-q,1.6))-.10*H*Math.sin(q*3.14);
+      A.dot(x,y,.85*H,'#ff6a90',.55*k(t0,t0+150)*(1-e),'lighter');A.spr('dao',0,x,y,.42*(1+.5*e),{a:a*(1-e),rot:(q*q-1)*50});
+     }
+    });
+    loop(A,'baot',v*(1-b),42,12,blow(A));
+    if(t>=H2-20&&t<H2+850){A.dot(A.X(302),A.Y(452),4.4*H,'#ff4a8a',.16*k(H2-20,H2+110)*(1-k(H2+110,H2+520)),'lighter');run(A,'vo',1-k(H2+430,H2+800),H2-20,62,14);}
+    A.part({at:B1,ms:1500,n:70,ref:'foes',dx:.1,dy:-1.2,box:[3.0,4.6],kind:'dot',col:['#ff8a3a','#ffb05a','#c84a6a'],ang:-90,spread:60,v:[.3,1.2],size:[.010,.030],life:[700,1500],sway:.4},1);
+    A.part({at:H2+100,ms:1300,n:90,ref:'foes',dy:.2,box:[3.0,4.8],kind:'dot',col:['#ff9ab8','#ffc0cc','#f05a8a'],ang:-90,spread:60,v:[.2,.9],size:[.012,.032],life:[700,1500],sway:.5},3);
+   }
+  };
+ })();
+
+ // Tỏa Liên: she tears her shackles off, chains shoot in from the edges of the screen and wind into a spiked wrecking ball, the
+ // foes are cuffed, the ball sweeps across all three rows (first hit), is jerked back into the sky and bursts: chains lash
+ // down on the foes (second hit) and the broken links stay on the ground.
+ const toaLien=(()=>{
+  const T1=760,G=1060,C1=1960,K=2060,V1=2450,H1=3000,D=3880,H2=4880,B0=H2-190;
+  const COLD=[[0,'#0a0c18'],[.5,'#46506e'],[1,'#a8b4d0']],RED=[[0,'#24040e'],[.5,'#b01c40'],[1,'#ff8a86']];
+  const PATH=[[V1,225,200],[H1-330,120,60],[H1-190,128,48],[H1-75,256,300],[H1,318,462],[H1+75,354,640],[H1+230,410,1080]],CHAINS=[[150,1.15],[32,1.05],[205,.85],[-28,.85],[112,.95],[70,.90]];
+  const DEG=180/Math.PI,SKY=-700;
+  /** Where the ball is: a smooth curve through PATH, in css px of the painting. */
+  const way=t=>{
+   if(t<=PATH[0][0])return [PATH[0][1],PATH[0][2]];let i=0;while(i<PATH.length-2&&t>PATH[i+1][0])i++;
+   const a=PATH[Math.max(0,i-1)],b=PATH[i],c=PATH[i+1],d=PATH[Math.min(PATH.length-1,i+2)],l=c[0]-b[0],u=Math.min(1,(t-b[0])/l),q=u*u,w=q*u;
+   return [1,2].map(n=>(2*w-3*q+1)*b[n]+(w-2*q+u)*(c[n]-a[n])/Math.max(1,c[0]-a[0])*l+(3*q-2*w)*c[n]+(w-q)*(d[n]-b[n])/Math.max(1,d[0]-b[0])*l);
+  };
+  /** A clip `size` css px tall with its middle at (x,y) css px. */
+  const put=(A,key,fr,x,y,size,o)=>A.spr(key,fr,A.X(x),A.Y(y),css(size),o);
+  /** A straight chain from r0 to r1 css px away from (x,y) at angle g; its links belong to the r0 end. */
+  const chain=(A,x,y,g,r0,r1,k)=>{const l=576*k,c=Math.cos(g),s=Math.sin(g);for(let r=r0,i=0;r<r1&&i<9;r+=l,i++){const m=r+l/2,cut=Math.min(1,(r1-r)/l);put(A,'day',0,x+c*m,y+s*m,110*k,{rot:g*DEG,clip:cut<1?(q,h)=>{const w=h*576/110;q.beginPath();q.rect(-w/2,-h,w*cut,h*2);q.clip();}:undefined});}};
+  const ball=(A,x,y,size,ax,ay,glow)=>{const rot=Math.atan2(ay-y,ax-x)*DEG+90;put(A,'net',0,x,y,size,{rot});put(A,'netg',0,x,y,size,{rot,a:glow,blend:'lighter'});};
+  return {
+   floor(A){
+    const t=A.age,H=A.H,k=A.k,g=k(600,1300)*(1-k(6200,6780)),v=k(H2-60,H2+80),fl=.9+.1*Math.sin(t/90),on=k(G,C1)*(1-k(V1,H1-150)),hot=k(D+200,H2,'in2');
+    A.dot(A.X(225),A.Y(200),4.8*H,'#2a3a78',.42*g*(1-v),'lighter');A.dot(A.X(225),A.Y(200),3*H,'#a01840',.42*on*fl,'lighter');
+    A.dot(A.X(262),A.Y(195),(3+1.2*hot)*H,'#c01c44',(.35+.35*hot)*k(D,D+150)*(1-k(H2,H2+250))*fl,'lighter');A.dot(A.X(300),A.Y(480),4.8*H,'#7a1434',(.28*k(H1-60,H1+60)*(1-v)+.34*k(H2-60,H2+220)*fl)*g,'lighter');
+    const d=k(H2+140,H2+420,'in2');A.full('dat',0,Math.min(1,d*2)*(1-k(6200,6750)),{dy:-.9*(1-d)});
+    // six great chains shoot in from the edges and are wound into the ball
+    if(t>T1&&t<C1)CHAINS.forEach(([deg,z],i)=>{
+     const far=A.wide?1500:760,t0=T1+20+i*28,u=k(t0,t0+260,'out');if(u<=0)return;
+     const s=k(G+40+i*30,C1-140+i*18,'in2'),a=deg/DEG+(1-s)*Math.sin(t/26+i)*.006*k(t0+200,t0+300),r=760*(1-u),slip=s*far*1.02;
+     chain(A,225,200,a,u<1?r:-(slip%(576*z)),far-slip,z);if(u<1)put(A,'vun',16+Math.floor(t/40+i)%8,225+Math.cos(a)*r,200+Math.sin(a)*r,96*z);
+    });
+    // the ball winds itself up, hangs, then is pulled back for the swing
+    if(t>G&&t<H1-190){
+     const [x0,y0]=way(t),j=t>C1?Math.exp((C1-t)/130)*Math.sin((t-C1)/22):0,x=x0+(t>=C1?Math.sin((t-C1)/300)*7*(1-k(V1,V1+200)):0),y=y0+j*16,ax=225-165*k(V1,V1+300);
+     if(t>C1-160){const a=Math.atan2(SKY-y,ax-x),r=150+500*(1-k(C1-160,C1-20,'out'));chain(A,x+Math.cos(a)*r,y+Math.sin(a)*r,a,0,700,1.05);}
+     if(t<C1)put(A,'cuon',(t-G)/((C1-G)/14),x,y,430*(.55+.45*k(G,C1-150,'out')),{a:k(G,G+80)});else ball(A,x,y,430,ax,SKY,.6*fl);
+    }
+    // jerked back into the sky, it strains until it bursts
+    if(t>D-260&&t<B0+30){
+     const u=k(D-260,D,'in2'),j=t>D?Math.exp((D-t)/170)*Math.sin((t-D)/30):0,z=k(D+250,H2,'in2'),x=262+Math.sin(t/9)*5*z,y=-260+455*u+j*26+Math.cos(t/7)*4*z,size=430*(1+.07*z);
+     chain(A,x,y-150,-Math.PI/2,0,520,1.05);ball(A,x,y,size,x,SKY,.5+.5*z);if(z>.2)put(A,'netg',0,x,y,450*(1+.09*z),{a:.8*z*(.6+.4*Math.sin(t/28)),blend:'lighter'});
+    }
+   },
+   mid(A){
+    const t=A.age,H=A.H,k=A.k;
+    A.L.forEach((s,i)=>{
+     const n=s.slot,a=(t-H1-(s.row-1)*75+(s.col?12:-18))/1000,b=(t-H2-(n%3)*28)/1000,k1=a>0?Math.exp(-3.4*a)*Math.min(1,a*18):0,k2=b>0?Math.exp(-2.6*b)*Math.min(1,b*14):0,hop=b>0?Math.max(0,Math.sin(Math.min(Math.PI,b*4.8))):0,land=b>.655?Math.exp((.655-b)*8)*Math.cos((b-.655)*28):0;
+     const pull=(t>K+330&&t<H1-120)||(t>D&&t<H2-100)?Math.sin(t/38+n*2)*.016*H:0,x=s.x+(.34*k1*(1+.35*Math.sin(a*17))+.30*hop)*H+pull,y=s.y-(.10*k1+.66*hop)*H,o={rot:24*k1+(n%2?30:-26)*hop,sx:1+.12*land,sy:1-.13*land};
+     // the cuffs drop on the feet and snap shut; the last blow breaks them
+     const c0=K+n*46,d=k(c0,c0+150,'in2'),shut=t-c0-230,fr=Math.min(5,Math.floor(Math.max(0,t-c0-110)/26)),on=t>c0&&t<H2?Math.min(1,d*3):0,cx=s.x+.35*(x-s.x),cy=s.y-.25*H-(1-d)*1.3*H+(shut>0?Math.exp(-shut/70)*Math.sin(shut/18)*.03*H:0),co={a:on,rot:o.rot*.25};
+     A.spr('cums',fr,cx,cy,css(118),co);A.unit(i,x,y,o);const f=Math.max(k1*.6,k2*.75),cold=.34*k(c0+200,c0+500)*(1-f)*(1-k(H2,H2+100));
+     if(cold>.01)A.unit(i,x,y,{...o,map:COLD,key:'cold',keep:.35,a:cold});if(f>.03)A.unit(i,x,y,{...o,map:RED,key:'red',keep:.4,a:f});
+     A.spr('cumt',fr,cx,cy,css(118),co);if(shut>0&&on>0)A.dot(cx,cy,.9*H,'#ff4a70',.6*Math.exp(-shut/90),'lighter');
+    });
+   },
+   over(A){
+    const t=A.age,H=A.H,k=A.k;
+    // her broken shackles fly up into the core of the ball
+    if(t>T1&&t<C1-100){
+     const P=A.P('home',0,-.55),hx=195+(P.x-800)*.92414,hy=402+(P.y-435)*.92414;
+     for(let i=0;i<34;i++){
+      const u=(t-T1-i*9-A.r(i,1)*60)/(560+260*A.r(i,2));if(u<=0||u>=1)continue;const e=u*u*(3-2*u),w=Math.sin(u*Math.PI)*(18+34*A.r(i,4)),q=A.r(i,3)*TAU+u*5,kind=i%9===0?8:i%13===0?16:0;
+      put(A,'vun',kind+Math.floor(u*22+i)%8,hx+(218-hx)*(1-Math.pow(1-u,2.6))+Math.cos(q)*w,hy+(200-hy)*e+Math.sin(q)*w,(26+22*A.r(i,6))*(kind?1.4:1),{a:Math.min(1,u*8,(1-u)*8)});
+     }
+    }
+    // the swing, down across the three rows
+    if(t>=H1-190&&t<H1+235){const [x,y]=way(t),a=Math.atan2(SKY-y,60-x),m=k(H1-150,H1-90);chain(A,x+Math.cos(a)*150,y+Math.sin(a)*150,a,0,1900,1.05);if(m<1)ball(A,x,y,430,60,SKY,0);put(A,'mo',0,x,y,470,{a:m});put(A,'netg',0,x,y,470,{a:.45,blend:'lighter'});}
+    if(t>=B0&&t<B0+720){const x=A.X(262),y=A.Y(205),q=k(B0,B0+420,'out');A.dot(x,y,(1.4+3*q)*H,'#ff2a50',.42*k(B0,B0+110)*(1-q),'lighter');A.dot(x,y,(.6+q)*H,'#ff9a6a',.35*k(B0,B0+90)*(1-q),'lighter');A.full('bung',(t-B0)/52,1-k(B0+450,B0+680));}
+    // links and locks rain down, bounce once and stay
+    if(t>B0&&t<6780)for(let i=0;i<46;i++){
+     const s=(t-B0-230-A.r(i,11)*160)/1000;if(s<=0)continue;
+     const gx=205+180*A.r(i,12),gy=[328,500,692][i%3]+(A.r(i,13)-.5)*[14,18,56][i%3],T=.34+.36*A.r(i,14),x0=262+(A.r(i,17)-.5)*230,z0=gy-215-(A.r(i,18)-.5)*190,kind=i%7===0?8:i%11===0?16:0,late=s-T,g=1500;let x=gx,z=0,turn=s*16;
+     if(late<0){x=x0+(gx-x0)*s/T;z=z0+(-z0+.5*g*T*T)/T*s-.5*g*s*s;}
+     else{x+=(A.r(i,16)-.5)*26*Math.min(1,late/.4);const u=Math.min(1,late/.26),w=Math.min(1,Math.max(0,late-.26)/.14);z=80*u*(1-u)+24*w*(1-w);turn=T*16+Math.min(late,.4)*8;}
+     put(A,'vun',kind+Math.floor(turn+i)%8,x,gy-Math.max(0,z),(24+20*A.r(i,15))*(kind?1.35:1),{a:Math.min(1,s*9)*(1-k(6200,6750))});
+    }
+    A.part({at:T1,ms:120,n:80,ref:'home',dy:-.5,box:[.7,.7],kind:'streak',col:['#c8d4f0','#ff5a7a','#8a9ac8'],v:[3,10],drag:3,size:[.02,.05],life:[260,620],len:9},1);
+    for(const r of [0,1,2])A.part({at:H1+(r-1)*75,ms:70,n:46,ref:'foes',dy:[-1.9,-.35,1.2][r],box:[1.6,.7],kind:'streak',col:['#ffb0a8','#ff4a70','#c8d4f0'],ang:55,spread:110,v:[4,12],drag:3,size:[.02,.055],life:[240,520],len:11},10+r);
+    A.part({at:B0,ms:90,n:150,ref:'foes',dy:-2.4,box:[.6,.6],kind:'streak',col:['#ffb0a8','#ff3a66','#c8d4f0'],spread:360,v:[5,15],drag:2.6,size:[.02,.06],life:[320,760],len:12},3);
+    A.part({at:H2+150,ms:1400,n:90,ref:'foes',dy:.2,box:[2.6,4.6],kind:'dot',col:['#ff4a70','#ff8a7a','#a02a50'],ang:-90,spread:50,v:[.3,1.2],size:[.010,.030],life:[700,1500],sway:.4},4);
+   }
+  };
+ })();
+ return {'toan-ban':toanBan,'trung-co':trungCo,'van-tuong':vanTuong,'tieu-linh':tieuLinh,'toa-lien':toaLien};
 })();
