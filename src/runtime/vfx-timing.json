@@ -23,7 +23,7 @@
     "dinh-ba-hai-tac-cam": { "ultimate": "original" },
     "xich-nhat-dao-dong": { "ultimate": "original" },
     "mo-bia-kiem-khach": { "ultimate": "original" },
-    "thiet-hac-dao-nhan": { "ultimate": "original" },
+    "thiet-hac-dao-nhan": { "ultimate": "original", "basic": "original", "lead": "original" },
     "truc-nhan-vo-cot": { "ultimate": "original" },
     "lang-tieu": { "ultimate": "original" },
     "dao-ngau-tuong-quan": { "ultimate": "original" },
@@ -33,6 +33,10 @@
     "toan-ban-thuong-nhan": { "basic": "original", "lead": "original", "ultimate": "original" },
     "trieu-cot-ba-bong": { "basic": "original", "lead": "original" },
     "trung-co-dong-tu": { "basic": "original", "lead": "original", "ultimate": "original" },
-    "van-tuong-son-nhan": { "basic": "original", "lead": "original", "ultimate": "original" }
+    "van-tuong-son-nhan": { "basic": "original", "lead": "original", "ultimate": "original" },
+    "thiet-thi-ma-quan": { "basic": "original", "lead": "original" },
+    "toa-lien-tu-nu": { "basic": "original", "lead": "original" },
+    "tieu-linh": { "basic": "original", "lead": "original" },
+    "thiet-phien-ke-nu": { "basic": "original", "lead": "original" }
   }
 }

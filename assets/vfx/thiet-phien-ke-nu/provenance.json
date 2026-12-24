@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "8fd703445fd55cbffcfa7e9c4d013eb4e2b9c146ec0e589277a22808736a9d0c",
       "bytes": 546678
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-b5b918a6.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 148,
+      "atlasWidth": 2048,
+      "atlasHeight": 148,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Kim Kê Đá Cựa (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "b5b918a6493c6b72e96dec4c38d66ed3302afed143f59c48e5a3b34fc47b12ec",
+      "bytes": 90678
     }
   },
   "sfx": {

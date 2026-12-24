@@ -47,3 +47,13 @@ R['van-tuong-son-nhan']=[
  G('atk-lift',40,.46,[(0,.7,'gust',dict(d=.44,lo=40,hi=300,f=14)),(.04,.6,'crack',dict(d=.38,n=24,lo=500,hi=2600,r=.3,g=.02)),(0,.25,'own:passive',dict(d=.4))]),
  M('atk-fall',200,.2,[(0,.9,'air',dict(d=.195,lo=90,hi=2100,pk=.97,pw=2.6))]),
  H('atk-rock',1.2,[(0,.95,'boom',dict(f0=112,f1=36,d=.7,r=.19)),(0,.7,'own:basic-hit',{}),(0,.85,'crack',dict(d=.7,n=70,lo=110,hi=1900,r=.13,g=.04)),(.16,.45,'crack',dict(d=.7,n=30,lo=500,hi=3600,r=.24,g=.022))])]
+# roots crackle along under the floor, the bud opens wet, one fleshy chomp and a chew
+R['tieu-linh']=[
+ G('atk-roots',20,.6,[(0,.75,'crack',dict(d=.55,n=40,lo=180,hi=1700,r=.6,g=.028)),(.1,.4,'boom',dict(f0=80,f1=52,d=.4,r=.16)),(0,.4,'own:passive',{})]),
+ M('atk-bloom',230,.24,[(0,.7,'bubble',dict(d=.17,n=11,f0=150,f1=520)),(.05,.7,'air',dict(d=.18,lo=130,hi=1700,pk=.95)),(0,.35,'own:basic',dict(d=.22))]),
+ H('atk-chomp',1.1,[(0,.85,'boom',dict(f0=165,f1=50,d=.45,r=.11)),(0,.75,'bsd:slop',dict(d=.3)),(0,.5,'knock',dict(f=250,r=.035)),(0,.55,'own:basic-hit',{}),(.01,.55,'splash',dict(d=.5,r=.1,lo=250,hi=3200)),(.14,.5,'bsd:slop',dict(a=.1,d=.22,rate=.8)),(.26,.4,'bubble',dict(d=.4,n=12,f0=130,f1=480))])]
+# ratchets click home, the wheel spins up, steel grinds for a fifth of a second and springs apart
+R['thiet-hac-dao-nhan']=[
+ G('atk-gears',120,.52,[(.055*i,.6,'knock',dict(f=980+140*(i%3),r=.01,d=.03)) for i in range(7)]+[(.2,.6,'ring',dict(f=720,d=.2,r=.05,p=(1,2.2,3.9))),(.31,.7,'ring',dict(f=960,d=.2,r=.06,p=(1,2.2,3.9))),(0,.3,'own:passive',dict(d=.45))]),
+ M('atk-spin',300,.31,[(0,.7,'zap',dict(d=.3,f=120,r=.7,in2=.25)),(0,.75,'sweep',dict(d=.3,lo=250,hi=4800,pk=.97)),(.1,.4,'own:basic',dict(d=.2))]),
+ H('atk-grind',1.05,[(0,.8,'boom',dict(f0=150,f1=52,d=.4,r=.1)),(0,.65,'own:basic-hit',dict(d=.8))]+[(.028*i,.5,'crack',dict(d=.05,n=9,lo=2200,hi=9500,r=.02,g=.008)) for i in range(8)]+[(0,.6,'zap',dict(d=.25,f=176,r=.4)),(.215,.7,'ring',dict(f=830,d=.5,r=.11,p=(1,1.58,2.6,4.4)))]+[(.27+.06*i,.3*(1-i/7),'ring',dict(f=2300+330*(i*3%5),d=.14,r=.03)) for i in range(6)])]

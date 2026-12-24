@@ -22,7 +22,7 @@ export const THIET_THI_MA_QUAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân. Giáp thây ma giảm 15% mọi sát thương nhận vào.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5},{"when":"always","do":"stat","stat":"mitigation","value":0.15}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'thiet_thi_ma_quan.basic', name: "Đòn Thiết", description: "Ma quân giơ đại kiếm sắt đen lên cao rồi bổ mạnh xuống về bên phải: 90% Công; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'thiet_thi_ma_quan.basic', name: "Quỷ Thủ Bóp Nát", description: "Gọi bàn tay ma trồi lên từ khe đất, chụp lấy một địch rồi bóp nát: 90% Công; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'thiet_thi_ma_quan.skill', name: "Đòn Thiết", description: "Alias hiển thị của đòn thường, Thiết Thi Ma Quân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'thiet_thi_ma_quan.ultimate', name: "Tuyệt Kỹ Thiết", description: "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy: 100% Công lên toàn bộ địch, giảm giáp 20% và khiêu khích mọi địch trúng đòn 1 lượt. Bản thân +30% Giáp và khiên 15% máu tối đa trong 2 lượt.", target: 'Toàn bộ địch',

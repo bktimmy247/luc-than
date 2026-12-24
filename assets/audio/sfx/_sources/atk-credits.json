@@ -29,6 +29,15 @@
    ]
   },
   {
+   "name": "slop",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "tieu-linh"
+   ]
+  },
+  {
    "name": "ambi_glass_rub",
    "author": "ani_music",
    "source": "http://freesound.org/people/ani_music/sounds/198403/",
@@ -174,6 +183,60 @@
    "license": "game asset",
    "heroes": [
     "nguyet-diep"
+   ]
+  },
+  {
+   "name": "thiet-hac-dao-nhan/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/thiet-hac-dao-nhan/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "thiet-hac-dao-nhan"
+   ]
+  },
+  {
+   "name": "thiet-hac-dao-nhan/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/thiet-hac-dao-nhan/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "thiet-hac-dao-nhan"
+   ]
+  },
+  {
+   "name": "thiet-hac-dao-nhan/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/thiet-hac-dao-nhan/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "thiet-hac-dao-nhan"
+   ]
+  },
+  {
+   "name": "tieu-linh/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/tieu-linh/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "tieu-linh"
+   ]
+  },
+  {
+   "name": "tieu-linh/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/tieu-linh/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "tieu-linh"
+   ]
+  },
+  {
+   "name": "tieu-linh/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/tieu-linh/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "tieu-linh"
    ]
   },
   {
