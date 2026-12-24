@@ -1,0 +1,232 @@
+{
+ "nghiep-hoa-tu-la": {
+  "hero": "Nghiệp Hỏa Tu La",
+  "name": "Lục Đạo Khép Vòng",
+  "desc": "Sáu ngọn lửa rời sáu tay, khóa địch vào vòng luân hồi rồi khép lại; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+  "release": 560,
+  "hits": [
+   1200
+  ],
+  "shake": 14,
+  "dim": 0.62,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-gather",
+    "at": "release",
+    "lead": 430,
+    "layers": [
+     "gust",
+     "crack",
+     "own:ultimate-vfx"
+    ]
+   },
+   {
+    "file": "atk-launch",
+    "at": "release",
+    "layers": [
+     "air",
+     "bsd:flamst",
+     "air",
+     "bsd:flamst",
+     "air",
+     "bsd:flamst"
+    ]
+   },
+   {
+    "file": "atk-lock",
+    "at": "hit",
+    "lead": 440,
+    "layers": [
+     "bsd:metal",
+     "ring",
+     "cc0:perc_door",
+     "ring",
+     "air",
+     "sweep"
+    ]
+   },
+   {
+    "file": "atk-hit",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "bsd:barexp",
+     "own:basic-hit",
+     "cc0:perc_bell",
+     "gust",
+     "crack"
+    ]
+   }
+  ]
+ },
+ "long-ky-lenh-chu": {
+  "hero": "Long Kỳ Lệnh Chủ",
+  "name": "Cờ Cuốn Thương Xuyên",
+  "desc": "Lệnh kỳ quất ra cuốn chặt một địch, nàng lướt tới xuyên thương qua cả lớp cờ: 100% Công, gắn [Tiêu Điểm] 2 lượt, giảm nhẹ Phòng thủ.",
+  "release": 560,
+  "hits": [
+   1140
+  ],
+  "shake": 14,
+  "dim": 0.62,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-banner",
+    "at": "release",
+    "lead": 480,
+    "layers": [
+     "gust",
+     "own:passive"
+    ]
+   },
+   {
+    "file": "atk-wrap",
+    "at": "hit",
+    "lead": 560,
+    "layers": [
+     "air",
+     "air",
+     "air",
+     "air",
+     "air",
+     "own:hit",
+     "crack"
+    ]
+   },
+   {
+    "file": "atk-lunge",
+    "at": "hit",
+    "lead": 130,
+    "layers": [
+     "own:basic",
+     "sweep"
+    ]
+   },
+   {
+    "file": "atk-pierce",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:basic-hit",
+     "ring",
+     "crack",
+     "own:ultimate-hit",
+     "gust"
+    ]
+   }
+  ]
+ },
+ "nguyet-diep": {
+  "hero": "Nguyệt Diệp",
+  "name": "Âm Dương Song Ngư",
+  "desc": "Thả đôi linh ngư đen trắng lượn quanh rồi va vào nhau, lần lượt trúng địch trước rồi địch sau cùng hàng: 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.",
+  "release": 230,
+  "hits": [
+   760,
+   880
+  ],
+  "hitTargets": "sequential",
+  "shake": 3,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-koi",
+    "at": "release",
+    "lead": 60,
+    "layers": [
+     "bubble",
+     "ring"
+    ]
+   },
+   {
+    "file": "atk-swim",
+    "at": "hit",
+    "lead": 470,
+    "layers": [
+     "splash",
+     "splash",
+     "air",
+     "cc0:ambi_glass_rub"
+    ]
+   },
+   {
+    "file": "atk-taiji",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:basic-hit",
+     "splash",
+     "ring",
+     "ring"
+    ]
+   }
+  ]
+ },
+ "bach-ho-sat-than": {
+  "hero": "Bạch Hổ Sát Thần",
+  "name": "Ngũ Trảo Xuyên Giáp",
+  "desc": "Giương năm móng vuốt vàng kéo dài thành mũi, lao tới đâm xuyên giáp một địch.",
+  "release": 340,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-claws",
+    "at": "release",
+    "lead": 300,
+    "layers": [
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "air",
+     "air",
+     "air",
+     "air",
+     "air",
+     "own:sutu-hong"
+    ]
+   },
+   {
+    "file": "atk-thrust",
+    "at": "hit",
+    "lead": 150,
+    "layers": [
+     "sweep",
+     "own:basic"
+    ]
+   },
+   {
+    "file": "atk-pierce",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:claw-kiemthe",
+     "px:armor-impact-393843",
+     "crack",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock"
+    ]
+   }
+  ]
+ }
+}

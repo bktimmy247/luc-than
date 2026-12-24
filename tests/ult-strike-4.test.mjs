@@ -69,6 +69,15 @@ test('the change is additive: everything main had is unchanged except the stage 
       assert.equal(u.hits[0], w.hits[0], slug + ': first hit unchanged');
       u.hits = w.hits; for (const s of u.sfx) if (s.at === 'hit') { assert.equal(s.hit, 0); delete s.hit; }
     }
+    // owner 23/12/2026: a new painted basic attack (tests/atk-scene.test.mjs) replaces the old one: its text, timing and sounds
+    // differ from main; the ulti and everything else must still be the same, and damage timing keeps the number of hits.
+    if (now.battle.actions.basic.scene && !was.battle.actions.basic.scene) {
+      assert.equal(now.battle.actions.basic.hits.length, was.battle.actions.basic.hits.length, slug + ': same number of basic hits');
+      for (const x of [now, was]) {
+        delete x.battle.actions.basic; delete x.battle.tempo.basic;
+        for (const cue of Object.keys(x.sfx)) if (/-(basic|atk)(-|$)/.test(cue)) delete x.sfx[cue];
+      }
+    }
     // host and kit are balance data (owner 21/12/2026 moved Nguyệt Diệp to Thủy as a support); this test guards the ulti presentation.
     for (const k of ['host', 'kit']) { delete now[k]; delete was[k]; }
     assert.deepEqual(now, was, slug);

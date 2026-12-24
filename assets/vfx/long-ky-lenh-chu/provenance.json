@@ -199,6 +199,24 @@
       "role": "ultimate: pierce explosion v3 (owner 21/12/2026 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\")",
       "sha256": "730fed6f93513ad0916be7d8a3cd8c1b62efdaaf138b5c3f51181eeb5967f8d8",
       "bytes": 188942
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-ff1cc12c.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 898,
+      "atlasWidth": 2048,
+      "atlasHeight": 898,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Cờ Cuốn Thương Xuyên (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "ff1cc12c65f999f293ae96ed70c56b175b104adee00f4f8a758177dc7b324c64",
+      "bytes": 584804
     }
   },
   "sfx": {
@@ -276,6 +294,51 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK cy_bhcs_c (kho Kiếm Thế, phái cuiyan); owner review pending"
+    },
+    "long-ky-lenh-chu-atk-banner": {
+      "file": "long-ky-lenh-chu/atk-banner-b3654d6a.wav",
+      "sha256": "b3654d6aaf2e17a19394aad42a693fe0032d27437f4ae7d1c9efd290a70e5b31",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "gust",
+        "own:passive"
+      ]
+    },
+    "long-ky-lenh-chu-atk-wrap": {
+      "file": "long-ky-lenh-chu/atk-wrap-b8ad2f8f.wav",
+      "sha256": "b8ad2f8f496c06cefafdf3c0a98205e65fceae422b2789298d5784cb24f5d9f3",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "air",
+        "air",
+        "air",
+        "air",
+        "own:hit",
+        "crack"
+      ]
+    },
+    "long-ky-lenh-chu-atk-lunge": {
+      "file": "long-ky-lenh-chu/atk-lunge-1aedccf4.wav",
+      "sha256": "1aedccf4b5624e30d5809e6956137e5cf5fbfc23d7bc1007fdab601b8fdfd3f9",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "own:basic",
+        "sweep"
+      ]
+    },
+    "long-ky-lenh-chu-atk-pierce": {
+      "file": "long-ky-lenh-chu/atk-pierce-b84b7f8b.wav",
+      "sha256": "b84b7f8bc0049be88527507287fec247dba082a8d2707973569d5080eced6ea7",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "ring",
+        "crack",
+        "own:ultimate-hit",
+        "gust"
+      ]
     }
   }
 }

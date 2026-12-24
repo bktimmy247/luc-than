@@ -24,7 +24,7 @@ test('hero.json heroes are discovered from assets/characters without a per-hero 
   assert.deepEqual(Object.keys(authoredSfxMap(heroes)).sort(), [...new Set(declared)].sort());
   assert.equal(new Set(declared).size, declared.length, 'two heroes declare the same SFX cue');
   for (const h of heroes) for (const cue of Object.keys(h.hero.sfx || {})) assert.ok(cue.startsWith(h.hero.id.replace(/_/g, '-') + '-'), `${h.hero.id}: cue ${cue} must start with ${h.hero.id.replace(/_/g, '-')}-`);
-  for (const cue of ['khaos-surf-slam', 'tinh-mac-basic', 'van-phong-basic', 'nguyet-diep-basic', 'bach-dien-atk']) assert.ok(declared.includes(cue), cue);
+  for (const cue of ['khaos-surf-slam', 'tinh-mac-basic', 'van-phong-basic', 'nguyet-diep-atk-swim', 'bach-dien-atk']) assert.ok(declared.includes(cue), cue);
 });
 
 test('shared battle installer composes after Bé An, parses, and is idempotent', () => {
