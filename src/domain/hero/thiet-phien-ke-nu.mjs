@@ -21,7 +21,7 @@ export const THIET_PHIEN_KE_NU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'thiet_phien_ke_nu.basic', name: "Đòn Thiết", description: "Thiếu nữ xòe quạt sắt rồi phẩy mạnh một đường ngang về bên phải; tăng bạo kích 8% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'thiet_phien_ke_nu.basic', name: "Kim Kê Đá Cựa", description: "Phẩy quạt sắt gọi gà chiến lửa bay tới đá cựa một địch; tăng bạo kích 8% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'thiet_phien_ke_nu.skill', name: "Đòn Thiết", description: "Alias hiển thị của đòn thường, Thiết Phiến Kê Nữ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'thiet_phien_ke_nu.ultimate', name: "Tuyệt Kỹ Thiết", description: "Thiếu nữ múa quạt xoay tròn tại chỗ như điệu múa gà trống; giảm giáp 15% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

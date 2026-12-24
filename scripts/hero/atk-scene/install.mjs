@@ -29,7 +29,7 @@ for (const slug of process.argv.slice(2)) {
   hero.battle.actions.basic = { clip: 'basic', release: c.release, hits: c.hits, vfxEnd: total, recovery: total, ...keep,
     scene: { source: 'owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene', src: dir + jf, vfx: 'vfx-atk-scene', dim: c.dim, shake: c.shake, clips: c.clips },
     feel: { holdRanged: 95, knockRanged: .1, knockMs: 90, recoverMs: 420, recoil: 0, flash: .35, flashMs: 150, dust: 10 },
-    sfx: c.sfx ? c.sfx.map(s => ({ cue: `${slug}-${s.file}`, at: s.at, ...(s.lead ? { lead: s.lead } : {}), ...(s.hit != null ? { hit: s.hit } : {}) })) : a.sfx };
+    sfx: c.sfx ? c.sfx.map(s => ({ cue: `${slug}-${s.file}`, at: s.at, ...(s.lead ? { lead: s.lead } : {}), ...(s.hit != null ? { hit: s.hit } : {}) })) : c.cues || a.sfx };
   hero.battle.tempo = { ...hero.battle.tempo, basic: 1 }; hero.kit.basic.name = c.name; hero.kit.basic.desc = c.desc;
   { // cues of the old basic that nothing plays any more
     const b = hero.battle, used = new Set([...Object.values(b.actions).flatMap(x => (x.sfx || []).map(e => e.cue)), ...Object.values(b.events || {}).map(e => e.sfx), b.reactions?.hitCue]);

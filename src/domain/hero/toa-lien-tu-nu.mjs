@@ -21,7 +21,7 @@ export const TOA_LIEN_TU_NU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'toa_lien_tu_nu.basic', name: "Đòn Tỏa", description: "Tù nữ giật mạnh sợi xích trên cổ tay, quăng vòng xích về bên phải; tước vũ khí cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'toa_lien_tu_nu.basic', name: "Xích Xà Táp", description: "Quăng sợi xích hoá rắn bạc phóng tới ngoạm một địch; tước vũ khí cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'toa_lien_tu_nu.skill', name: "Đòn Tỏa", description: "Alias hiển thị của đòn thường, Tỏa Liên Tù Nữ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'toa_lien_tu_nu.ultimate', name: "Tuyệt Kỹ Tỏa", description: "Tù nữ gầm lên giật đứt toàn bộ xiềng xích trên người, hai tay dang rộng; choáng cho mục tiêu trong 1 lượt (40% xác suất), giảm tốc 20% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

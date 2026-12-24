@@ -61,8 +61,8 @@
       "atlasHeight": 480,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 240.0,
-      "foot": 240.0,
+      "pivot": 240,
+      "foot": 240,
       "role": "xích cuộn thành chùy",
       "sha256": "752be022b709f54463693f37992bce4cad1319db41a8bf822cc953ea6202f523",
       "bytes": 414890,
@@ -101,8 +101,8 @@
       "atlasHeight": 774,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 387.0,
-      "foot": 387.0,
+      "pivot": 387,
+      "foot": 387,
       "role": "quả chùy",
       "sha256": "e7eebb6ff6c3300f8374599a17b514fc57ccab4f4a4cebf2509f22ef24badf3f",
       "bytes": 76736
@@ -136,7 +136,7 @@
       "frameMs": 50,
       "blend": "source-over",
       "pivot": 246.5,
-      "foot": 464.0,
+      "foot": 464,
       "role": "chùy vỡ, xích văng",
       "sha256": "1439e2967ff0fb91eadee3afbb5ca449917d001488ccf44b75a061a8b2d1b5c5",
       "bytes": 1057704,
@@ -176,7 +176,7 @@
       "frameMs": 50,
       "blend": "source-over",
       "pivot": 352.5,
-      "foot": 663.0,
+      "foot": 663,
       "role": "xích đứt trên sàn",
       "sha256": "3ddc686b580f766dc08ec6075345e8ccf6adde4e73e3df0ea40de74e8d6a4d02",
       "bytes": 56930
@@ -192,8 +192,8 @@
       "atlasHeight": 220,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 576.0,
-      "foot": 110.0,
+      "pivot": 576,
+      "foot": 110,
       "role": "dây xích",
       "sha256": "5bdf1444d0f5474f682da3373e39d899e14fbd0bb9daacd29c4e19204133c816",
       "bytes": 20840
@@ -226,8 +226,8 @@
       "atlasHeight": 260,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 180.0,
-      "foot": 130.0,
+      "pivot": 180,
+      "foot": 130,
       "role": "cùm, nửa trước",
       "sha256": "ec4f63c7baef3a3fe4d5f65ccff265392d361ce118001cfd5575c2da1e1d5ce4",
       "bytes": 24052
@@ -243,8 +243,8 @@
       "atlasHeight": 260,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 180.0,
-      "foot": 130.0,
+      "pivot": 180,
+      "foot": 130,
       "role": "cùm, nửa sau",
       "sha256": "0e6613eb79a856e5de2280560549f3cf0c7f837672f1fb484693570e727e4f59",
       "bytes": 21662
@@ -277,7 +277,7 @@
       "atlasHeight": 622,
       "frameMs": 60,
       "blend": "source-over",
-      "pivot": 227.0,
+      "pivot": 227,
       "foot": 243.72,
       "role": "thân tướng: khung của chính clip ulti cũ, bản nét",
       "sha256": "26e1f6031ac842123e4ac27d3a5585cdfae449d3e0e6c6220b17f68826208a0d",
@@ -306,6 +306,24 @@
           "bytes": 222146
         }
       ]
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-cde49a59.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 252,
+      "atlasWidth": 2048,
+      "atlasHeight": 252,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Xích Xà Táp (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "cde49a59c2b25adca23e2a760d846ee520616285bfb059887716a8e82bd8cf81",
+      "bytes": 148424
     }
   },
   "sfx": {

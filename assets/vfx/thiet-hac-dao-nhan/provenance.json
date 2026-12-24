@@ -62,8 +62,8 @@
       "atlasHeight": 714,
       "frameMs": 48,
       "blend": "source-over",
-      "pivot": 119.0,
-      "foot": 119.0,
+      "pivot": 119,
+      "foot": 119,
       "role": "Thiên Hạc Xuyên Vân: ring",
       "sha256": "1290994ae81bf59842230e8b6425edd735c2d69c2ff566502c88e761ac37ad00",
       "bytes": 73302
@@ -114,7 +114,7 @@
       "frameMs": 60,
       "blend": "source-over",
       "pivot": 162.5,
-      "foot": 65.0,
+      "foot": 65,
       "role": "Thiên Hạc Xuyên Vân: crack",
       "sha256": "3cdcc95ef71e537491d2517a965c9f8409c71e793a019d267dcda5588cd4414e",
       "bytes": 42872
@@ -147,12 +147,30 @@
       "atlasHeight": 880,
       "frameMs": 60,
       "blend": "source-over",
-      "pivot": 170.0,
-      "foot": 185.0,
+      "pivot": 170,
+      "foot": 185,
       "scaleFix": 1.1041,
       "role": "thân tướng: khung ultimate/basic đã chỉnh màu hoặc tách vật cầm tay",
       "sha256": "04ab3cd071c68d0b828f20fdcfb16f6e1858d3692179d737b641ca4b6f8b3eda",
       "bytes": 139548
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-8213ae5d.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 234,
+      "atlasWidth": 2048,
+      "atlasHeight": 234,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Bát Quái Cơ Quan Luân (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "8213ae5dc8876aef521ac39186ad2e0bbc142654c3b80deffe52b750c8a74628",
+      "bytes": 120414
     }
   },
   "sfx": {
@@ -238,6 +256,58 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sl_dmdj_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    },
+    "thiet-hac-dao-nhan-atk-gears": {
+      "file": "thiet-hac-dao-nhan/atk-gears-2bcd2b31.wav",
+      "sha256": "2bcd2b317752403c1670598fc99087b8e1aea4cdcb5b85f8a9c1bc10656e53d8",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "ring",
+        "ring",
+        "own:passive"
+      ]
+    },
+    "thiet-hac-dao-nhan-atk-spin": {
+      "file": "thiet-hac-dao-nhan/atk-spin-8bcff054.wav",
+      "sha256": "8bcff0549994c7708c96149294a424eb4508efe2dae048e45dd122eead13728a",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "zap",
+        "sweep",
+        "own:basic"
+      ]
+    },
+    "thiet-hac-dao-nhan-atk-grind": {
+      "file": "thiet-hac-dao-nhan/atk-grind-068e5a57.wav",
+      "sha256": "068e5a5774134d3cecab9a2887158ea88106c0c9892aff2ab240b78b81407a20",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "crack",
+        "crack",
+        "crack",
+        "crack",
+        "crack",
+        "crack",
+        "crack",
+        "crack",
+        "zap",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring"
+      ]
     }
   }
 }

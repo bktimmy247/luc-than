@@ -435,5 +435,196 @@
     ]
    }
   ]
+ },
+ "thiet-thi-ma-quan": {
+  "hero": "Thiết Thi Ma Quân",
+  "name": "Quỷ Thủ Bóp Nát",
+  "desc": "Gọi bàn tay ma trồi lên từ khe đất, chụp lấy một địch rồi bóp nát: 90% Công; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "thiet-thi-ma-quan-basic",
+    "at": "hit",
+    "lead": 480
+   },
+   {
+    "cue": "thiet-thi-ma-quan-basic-hit",
+    "at": "hit"
+   }
+  ]
+ },
+ "toa-lien-tu-nu": {
+  "hero": "Tỏa Liên Tù Nữ",
+  "name": "Xích Xà Táp",
+  "desc": "Quăng sợi xích hoá rắn bạc phóng tới ngoạm một địch; tước vũ khí cho mục tiêu trong 1 lượt (25% xác suất).",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "toa-lien-tu-nu-basic",
+    "at": "hit",
+    "lead": 300
+   },
+   {
+    "cue": "toa-lien-tu-nu-basic-hit",
+    "at": "hit"
+   }
+  ]
+ },
+ "tieu-linh": {
+  "hero": "Tiểu Linh",
+  "name": "Hoa Yêu Đớp Mồi",
+  "desc": "Cắm gậy gọi hoa yêu mọc lên đớp một địch: 90% Công, gắn 1 tầng Độc Mộc Chú, hồi 20 Nộ. 40% tỉ lệ giảm 15% tốc mục tiêu trong 1 hiệp.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-roots",
+    "at": "release",
+    "lead": 20,
+    "layers": [
+     "crack",
+     "boom",
+     "own:passive"
+    ]
+   },
+   {
+    "file": "atk-bloom",
+    "at": "hit",
+    "lead": 230,
+    "layers": [
+     "bubble",
+     "air",
+     "own:basic"
+    ]
+   },
+   {
+    "file": "atk-chomp",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "bsd:slop",
+     "knock",
+     "own:basic-hit",
+     "splash",
+     "bsd:slop",
+     "bubble"
+    ]
+   }
+  ]
+ },
+ "thiet-phien-ke-nu": {
+  "hero": "Thiết Phiến Kê Nữ",
+  "name": "Kim Kê Đá Cựa",
+  "desc": "Phẩy quạt sắt gọi gà chiến lửa bay tới đá cựa một địch; tăng bạo kích 8% cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "thiet-phien-ke-nu-basic",
+    "at": "hit",
+    "lead": 560
+   },
+   {
+    "cue": "thiet-phien-ke-nu-basic-hit",
+    "at": "hit"
+   }
+  ]
+ },
+ "thiet-hac-dao-nhan": {
+  "hero": "Thiết Hạc Đạo Nhân",
+  "name": "Bát Quái Cơ Quan Luân",
+  "desc": "Ráp bánh răng bát quái, đẩy tới nghiến vào giáp một địch; giảm giáp 15% cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-gears",
+    "at": "release",
+    "lead": 120,
+    "layers": [
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "ring",
+     "ring",
+     "own:passive"
+    ]
+   },
+   {
+    "file": "atk-spin",
+    "at": "hit",
+    "lead": 300,
+    "layers": [
+     "zap",
+     "sweep",
+     "own:basic"
+    ]
+   },
+   {
+    "file": "atk-grind",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:basic-hit",
+     "crack",
+     "crack",
+     "crack",
+     "crack",
+     "crack",
+     "crack",
+     "crack",
+     "crack",
+     "zap",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring"
+    ]
+   }
+  ]
  }
 }

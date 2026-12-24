@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi lượt của mình: hồ lô hồi 6% HP tối đa cho đồng đội yếu nhất và giải 1 hiệu ứng xấu trên người đó. Mỗi đòn gây sát thương gắn 1 tầng Độc Mộc Chú (2 hiệp, tối đa 3): đầu hiệp của địch chịu 35% Công mỗi tầng, một nửa lượng đó hồi cho cả đội. Khi bị đánh (1 lần mỗi vòng): bản thân nhận Khói Ẩn 1 hiệp (giảm 30% sát thương nhận, tăng 25% né) và được đẩy 15% thanh hành động; kẻ đánh bị giảm 20% chính xác và gắn thêm 1 tầng Độc Mộc Chú."
     },
     "basic": {
-      "name": "Khô Mộc Đập Đất & Phóng Khói",
+      "name": "Hoa Yêu Đớp Mồi",
       "cost": 0,
-      "desc": "Đập gậy xuống đất rồi phóng sương bùa: 90% Công, gắn 1 tầng Độc Mộc Chú, hồi 20 Nộ. 40% tỉ lệ giảm 15% tốc mục tiêu trong 1 hiệp.",
+      "desc": "Cắm gậy gọi hoa yêu mọc lên đớp một địch: 90% Công, gắn 1 tầng Độc Mộc Chú, hồi 20 Nộ. 40% tỉ lệ giảm 15% tốc mục tiêu trong 1 hiệp.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -55,45 +55,54 @@
   "vfxMeta": "assets/vfx/tieu-linh/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.6,
+      "basic": 1,
       "ultimate": 1
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1440,
+        "release": 230,
         "hits": [
-          1840
+          760
         ],
-        "vfxEnd": 2400,
-        "recovery": 4000,
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/tieu-linh/atk-scene-9b7a7326.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
-            "cue": "tieu-linh-basic",
+            "cue": "tieu-linh-atk-roots",
             "at": "release",
-            "lead": 0
+            "lead": 20
           },
           {
-            "cue": "tieu-linh-basic-hit",
+            "cue": "tieu-linh-atk-bloom",
+            "at": "hit",
+            "lead": 230
+          },
+          {
+            "cue": "tieu-linh-atk-chomp",
             "at": "hit"
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -417,13 +426,14 @@
     }
   },
   "sfx": {
-    "tieu-linh-basic": "tieu-linh/basic.wav",
-    "tieu-linh-basic-hit": "tieu-linh/basic-hit.wav",
     "tieu-linh-hit": "tieu-linh/hit.wav",
     "tieu-linh-passive": "tieu-linh/passive.wav",
     "tieu-linh-ultimate": "tieu-linh/ult-cast.wav",
     "tieu-linh-ultimate-hit": "tieu-linh/ult-hit.wav",
-    "tieu-linh-ultimate-vfx": "tieu-linh/ult-burst.wav"
+    "tieu-linh-ultimate-vfx": "tieu-linh/ult-burst.wav",
+    "tieu-linh-atk-roots": "tieu-linh/atk-roots-f0820d9e.wav",
+    "tieu-linh-atk-bloom": "tieu-linh/atk-bloom-53b39920.wav",
+    "tieu-linh-atk-chomp": "tieu-linh/atk-chomp-75033279.wav"
   },
   "surfaces": [
     "roster",
