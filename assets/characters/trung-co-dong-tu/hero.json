@@ -23,7 +23,7 @@
       "fx": {"kind": "damage", "target": "enemy", "power": 1.1}
     },
     "ultimate": {
-      "name": "Tuyệt Kỹ Trùng",
+      "name": "Vạn Cổ Kết Kén",
       "cost": 60,
       "desc": "Cậu bé hạ lồng tre xuống, giật tung nắp lồng rồi hai tay giơ cao gọi trùng; câm lặng cho mục tiêu trong 1 lượt (40% xác suất), giảm hồi máu 30% cho mục tiêu trong 2 lượt.",
       "fx": {"kind": "damage", "target": "aoe_enemy", "power": 2},

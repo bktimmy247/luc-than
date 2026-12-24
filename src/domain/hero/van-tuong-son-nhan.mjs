@@ -5,7 +5,7 @@ export const VAN_TUONG_SON_NHAN_KIT = Object.freeze({
   key: 'van_tuong_son_nhan',
   passive: Object.freeze({ name: "Thiên Phú Vạn" }),
   basic: Object.freeze({ name: "Đòn Vạn", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Vạn", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Vạn Sơn Khép Trời", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const VAN_TUONG_SON_NHAN_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const VAN_TUONG_SON_NHAN_HERO = Object.freeze({
     basic: Object.freeze({ id: 'van_tuong_son_nhan.basic', name: "Linh Sơn Giáng Thế", description: "Gọi một ngọn linh sơn rơi xuống đầu một địch; giảm giáp 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'van_tuong_son_nhan.skill', name: "Đòn Vạn", description: "Alias hiển thị của đòn thường, Vạn Tượng Sơn Nhân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'van_tuong_son_nhan.ultimate', name: "Tuyệt Kỹ Vạn", description: "Sơn nhân xoay người khoát tay rộng như đang vẽ cả dãy núi; thêm sát thương 20% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'van_tuong_son_nhan.ultimate', name: "Vạn Sơn Khép Trời", description: "Sơn nhân xoay người khoát tay rộng như đang vẽ cả dãy núi; thêm sát thương 20% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',
       effects: [{"do":"damage","who":"enemies","pctAtk":0.2},{"do":"shield","who":"allies","pctMaxHp":0.08,"turns":2}], cost: 60, cooldown: 0 })
   })
 });
