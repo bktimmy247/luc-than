@@ -101,6 +101,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "55a5f179e835b71cc3c289ec8e0a8557a15ef7bd25be5cc0f17394b6f660844e",
       "bytes": 504578
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-c68fa2ee.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 203,
+      "atlasWidth": 2048,
+      "atlasHeight": 203,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Lật Đất Hất Người (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "c68fa2eea436dfba5ff6a6e602b801f286c1ae6eabfe5ef0332cdb973b9b7842",
+      "bytes": 52788
     }
   },
   "sfx": {

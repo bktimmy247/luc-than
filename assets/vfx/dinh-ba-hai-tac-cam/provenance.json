@@ -62,7 +62,7 @@
       "atlasHeight": 2233,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 181.0,
+      "pivot": 181,
       "foot": 101.5,
       "role": "Thiết Neo Trấn Hải: swirl",
       "sha256": "c384f86898662857b1692ade64761b030e86e2573ec297f669f8972c11674acd",
@@ -79,8 +79,8 @@
       "atlasHeight": 846,
       "frameMs": 48,
       "blend": "source-over",
-      "pivot": 141.0,
-      "foot": 141.0,
+      "pivot": 141,
+      "foot": 141,
       "role": "Thiết Neo Trấn Hải: ring",
       "sha256": "59f5a3df45b27101c9ed737328c0bc8fde25d5829bf1ae705153712b6b55b752",
       "bytes": 105532
@@ -181,7 +181,7 @@
       "atlasHeight": 389,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 162.0,
+      "pivot": 162,
       "foot": 363.7,
       "role": "Thiết Neo Trấn Hải: neo",
       "sha256": "596b5b6768a7e7b36592f904d658f73b6ca5ca7d3af5127811f3b9d4bc3b2fdc",
@@ -204,6 +204,24 @@
       "role": "thân tướng: vài khung của đòn thường",
       "sha256": "2bb5561479040110322e1342bb22254ddbed33fd6abfa62ec046a4fb8197276f",
       "bytes": 62148
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-624345b6.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 279,
+      "atlasWidth": 2048,
+      "atlasHeight": 279,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Xiên Bổng Quật Sấp (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "624345b663ac8b88e9df394fd316195ad5eba8e899dd2bbd6acf7e976dea51cd",
+      "bytes": 72172
     }
   },
   "sfx": {

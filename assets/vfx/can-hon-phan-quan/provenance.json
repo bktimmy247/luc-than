@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "66a16e2c70c65abc5d939d27e698698ff64bac1dfabfc0b494d56b893ea2d810",
       "bytes": 673436
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-effbb229.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 223,
+      "atlasWidth": 2048,
+      "atlasHeight": 223,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Sổ Tử Gạch Tên (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "effbb229370e37fb4c775a61144de7629ee5783f0e1858aff36580243a5e5775",
+      "bytes": 125292
     }
   },
   "sfx": {

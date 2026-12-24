@@ -29,7 +29,7 @@
           "atlasHeight": 1152
         }
       ],
-      "frameMs": 10.0,
+      "frameMs": 10,
       "blend": "lighter",
       "pivot": 169,
       "foot": 96,
@@ -95,6 +95,24 @@
       "keying": "none - black backdrop kept opaque, drawn additively (lighter); colours untouched",
       "role": "ultimate VFX (owner clip vfxulti)",
       "file": "vfx-ultimate-p0-b987f482.webp"
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-1b67bf25.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 164,
+      "atlasWidth": 2048,
+      "atlasHeight": 164,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Móc Liềm Kéo Lê (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "1b67bf25e90beef6a4ad552928d5eabcb81f5319afd4981178b8c8dc0235c17b",
+      "bytes": 82956
     }
   },
   "sfx": {

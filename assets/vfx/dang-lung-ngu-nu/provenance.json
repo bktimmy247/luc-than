@@ -189,6 +189,24 @@
       "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "557bd93fcc4c6d60d24effefdc96bc89b344dfe08cf6af32b2f27d692ba5dd04",
       "bytes": 2728
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-135c131d.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 145,
+      "atlasWidth": 2048,
+      "atlasHeight": 145,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Quay Đèn Lấy Đà (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "135c131d654f1138754943df49ce991e66909514876945f0bb4df7d06ebbebc3",
+      "bytes": 40108
     }
   },
   "sfx": {

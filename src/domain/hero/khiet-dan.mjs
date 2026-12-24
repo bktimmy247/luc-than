@@ -21,7 +21,7 @@ export const KHIET_DAN_HERO = Object.freeze({
     description: "Mỗi đích trúng đòn đánh thường cộng 1 tầng Băng Hồn (tối đa 5 tầng), mỗi tầng cộng 4% công cho bản thân.",
     effects: [{"when":"hit","action":"basic","do":"stack","name":"bangHon","max":5},{"when":"always","do":"stat","stat":"attack","value":0.04,"perStack":"bangHon"}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'khiet_dan.basic', name: "Băng Phủ Trảm", description: "Khiết Đan xoay người, vung phủ băng tay phải chém ngang một đường; vệt băng xanh lạnh buốt xuyên qua mọi địch cùng hàng ngang (mục tiêu trước rồi tới địch đứng sau cùng hàng), gây 110% sát thương phép và giảm tốc 15% cho từng địch trúng đòn trong 2 lượt.", target: 'Cả hàng ngang', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'khiet_dan.basic', name: "Múa Trượng Cắm Băng", description: "Múa trượng một vòng rồi cắm xuống đất, băng nhọn mọc chạy dọc cả hàng. Xuyên qua mọi địch cùng hàng ngang (mục tiêu trước rồi tới địch đứng sau cùng hàng), gây 110% sát thương phép và giảm tốc 15% cho từng địch trúng đòn trong 2 lượt.", target: 'Cả hàng ngang', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'khiet_dan.skill', name: "Băng Phủ Trảm", description: "Alias hiển thị của đòn thường, Khiết Đan không có Skill tiêu hao riêng.", target: 'Cả hàng ngang', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'khiet_dan.ultimate', name: "Khiết Đan Băng Toàn", description: "Khiết Đan triệu hồi mưa thiên thạch giáng xuống toàn bộ địch, giảm tốc 20% và giảm giáp 15% cho mục tiêu trong 2 lượt; cộng 15 nộ cho bản thân.", target: 'Toàn bộ địch',

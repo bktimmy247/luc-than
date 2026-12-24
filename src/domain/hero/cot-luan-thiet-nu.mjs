@@ -21,7 +21,7 @@ export const COT_LUAN_THIET_NU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'cot_luan_thiet_nu.basic', name: "Đòn Cốt", description: "Thiết nữ xoay người một vòng rồi ném mạnh bánh xe xương sắt về bên phải; cấm khiên cho mục tiêu trong 1 lượt (50% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'cot_luan_thiet_nu.basic', name: "Nhào Lộn Nghiền Bánh", description: "Lấy đà nhào lộn lên cao, cả người xoay tròn nghiền bánh xe lên đầu một địch rồi bật ra; cấm khiên cho mục tiêu trong 1 lượt (50% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'cot_luan_thiet_nu.skill', name: "Đòn Cốt", description: "Alias hiển thị của đòn thường, Cốt Luân Thiết Nữ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'cot_luan_thiet_nu.ultimate', name: "Thiên Luân Nghiền Cốt", description: "Thiết nữ đứng trên bánh răng xương khổng lồ lăn nghiền qua từng hàng địch (30% + 25% + 25%), rồi hai bánh trên dưới ép nát cả đội hình (40%) và nổ tung (80%). Tổng 200% sát thương nguyên tố mỗi địch; cấm khiên trong 2 lượt và giảm giáp 20% trong 2 lượt cho mọi địch trúng đòn.", target: 'Toàn bộ địch',

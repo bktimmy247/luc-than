@@ -21,7 +21,7 @@ export const XICH_NHAT_DAO_DONG_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'xich_nhat_dao_dong.basic', name: "Đòn Xích", description: "Cậu bé cầm đao lấy đà xoay người chém một nhát ngang thật mạnh về bên phải; tăng bạo kích 10% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'xich_nhat_dao_dong.basic', name: "Hất Đao Bổ Không", description: "Chạy tới hất đao cho một địch bay lên, nhảy theo rồi bổ xuống từ trên không; tăng bạo kích 10% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'xich_nhat_dao_dong.skill', name: "Đòn Xích", description: "Alias hiển thị của đòn thường, Xích Nhật Đao Đồng không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'xich_nhat_dao_dong.ultimate', name: "Nhật Thực Trảm", description: "Cậu bé gọi mặt trời đen mọc phủ trời, nhảy lên chém đôi nó rồi bổ đao thẳng xuống địch; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: '1 địch',

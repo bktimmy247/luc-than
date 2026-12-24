@@ -42,7 +42,7 @@ export default {
   const h=t-1050,p=sm(seg(t,900,1050));if(t>900&&h<0){light(c,CX,CY,90*p+20,'190,220,255',.75*p);stamp(c,'core',pic(CO,null,.5,[165,155],1),CX,CY,{k:.5*p+.05,rot:.4-p*.4,a:p,op:'lighter'})}
   if(h>=0){light(c,CX,CY,190,'130,185,255',.7*(1-seg(h,20,300)));light(c,CX,CY,60,'235,245,255',.7*(1-seg(h,0,140)));if(h<420){const k=key(h,0,.6,70,1.0,'o',420,1.25);stamp(c,'core',pic(CO,null,.5,[165,155],1),CX,CY,{k,rot:.5*outC(h/400),a:1-sm(seg(h,60,420)),op:'lighter'});stamp(c,'core',pic(CO,null,.5,[165,155],1),CX,CY,{k:k*.8,rot:1.9+.9*outC(h/400),a:.8*(1-sm(seg(h,30,300))),op:'lighter',id:3})}
    flecks(c,h,30,FISHB,{x:CX,y:CY,wx:50,wy:40,v:720,g:420,life:560,seed:5,w:4.2});flecks(c,h,20,FISHW,{x:CX,y:CY,wx:40,wy:40,v:560,g:260,life:560,seed:9,w:3.8})}}}),
-'bh-ca':base2('bach-ho-sat-than',{title:'Ngũ Trảo Xuyên Giáp',beats:[[1050,.5]],warp:WARP,calm:300,
+'bh-ca':base2('bach-ho-sat-than',{ret:1430,title:'Ngũ Trảo Xuyên Giáp',beats:[[1050,.5]],warp:WARP,calm:300,
  frames:[[0,'b0'],[80,'b2'],[180,'b3'],[280,'b5'],[470,'b6'],[800,'b8',A_],[960,'b9',A_],[1250,'b8',A_],[1340,'b15'],[1450,'b1'],[1800,'b16'],[2020,'b0']],
  pos:t=>({x:key(t,80,0,460,-46,'o',800,-54,960,PX-HX-240,'I',1050,PX-HX-196,'I',1330,PX-HX-206,1880,0,'s'),y:-(t>1330?52*Math.sin(Math.PI*seg(t,1380,1840)):0),rot:key(t,800,0,880,.05,1050,.08,1330,0),sy:key(t,180,1,460,.93,'o',660,.92,760,1.03,900,1),sx:key(t,180,1,460,1.03,660,1.04,760,.98,900,1)}),
  vic:t=>({dx:key(t,1046,0,1180,56,'o',1500,60,1980,0,'s'),dy:-24*Math.sin(Math.PI*seg(t,1052,1330)),rot:key(t,1046,0,1120,.34,'o',1400,.08,1650,0),sx:key(t,1044,1,1066,.78,1180,1.08,1320,1),sy:key(t,1044,1,1066,1.1,1180,.95,1320,1)}),

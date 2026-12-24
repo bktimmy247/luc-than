@@ -26,9 +26,9 @@
       "desc": "Kẻ địch tấn công Dạ Diệp bị gieo 1 tầng Ma Nhãn. Mỗi tầng giảm 3% Công và 3% Thủ của mục tiêu (tối đa 3 tầng). Khi mục tiêu mang Ma Nhãn bị hạ gục, Dạ Diệp nhận khiên 12% HP tối đa và +6% Công cộng dồn (tối đa 5 lần)."
     },
     "basic": {
-      "name": "Điệp Nhận Trảm Hồn",
+      "name": "Móc Liềm Kéo Lê",
       "cost": 0,
-      "desc": "Chém quét 2 mục tiêu hàng trước, 80% Công. Gieo 1 tầng Ma Nhãn lên mục tiêu (tối đa 3 tầng). Nếu mục tiêu đã có Ma Nhãn, Dạ Diệp hồi 25% lượng sát thương đã gây ra.",
+      "desc": "Dang cánh lướt tới móc liềm, kéo lê địch trên đất về rồi hất ngược lên không. Đánh 2 mục tiêu hàng trước, 80% Công. Gieo 1 tầng Ma Nhãn (tối đa 3 tầng); mục tiêu đã có Ma Nhãn thì hồi 25% sát thương đã gây.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -55,60 +55,60 @@
   "battle": {
     "range": "ranged",
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1400,
+        "release": 230,
         "hits": [
-          1780,
-          2160
+          540,
+          760
         ],
-        "vfxEnd": 2450,
-        "recovery": 2700,
+        "vfxEnd": 1300,
+        "recovery": 1300,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/da-diep/atk-scene-1e8e1ea5.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate",
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "da-diep-basic",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "lead": 320,
+            "hit": 1
           },
           {
             "cue": "da-diep-basic-hit",
-            "at": "hit"
-          }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 240,
-          "anchor": "target",
-          "approachPx": 0.2,
-          "startFrame": 14
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        },
-        "cinematic": {
-          "dim": {
-            "color": "#020308",
-            "alpha": 0.85,
-            "from": 300,
-            "full": 700,
-            "to": 2400,
-            "out": 260
+            "at": "hit",
+            "lead": 13,
+            "hit": 1
           },
-          "source": "owner 03/12/2026: the basic attack darkens the field like night too (same dim as Hoa Tinh Lan)"
-        }
+          {
+            "cue": "da-diep-basic-hit",
+            "at": "hit",
+            "lead": 237,
+            "hit": 1
+          }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -202,7 +202,7 @@
               "recoverMs": 520
             },
             "shock": {
-              "radius": 2.0,
+              "radius": 2,
               "strength": 0.1,
               "ms": 620,
               "squash": 0.42

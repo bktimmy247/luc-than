@@ -21,7 +21,7 @@ export const CHUC_LONG_HOA_DONG_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'chuc_long_hoa_dong.basic', name: "Đòn Chúc", description: "Cậu bé hít sâu phồng má rồi ngửa người phun mạnh về bên phải; thiêu đốt 20% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'chuc_long_hoa_dong.basic', name: "Hít Căng Phun Lửa", description: "Đứng xa hít căng bụng rồi phun một luồng lửa dài đẩy lùi một địch; thiêu đốt 20% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'chuc_long_hoa_dong.skill', name: "Đòn Chúc", description: "Alias hiển thị của đòn thường, Chúc Long Hỏa Đồng không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'chuc_long_hoa_dong.ultimate', name: "Tuyệt Kỹ Chúc", description: "Cậu bé nhảy lên múa võ, hai tay kết ấn rồi chỉ thẳng về bên phải; thiêu đốt 30% công mỗi lượt cho mục tiêu trong 3 lượt.", target: 'Toàn bộ địch',

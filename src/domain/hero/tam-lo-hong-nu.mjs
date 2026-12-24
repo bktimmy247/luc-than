@@ -21,7 +21,7 @@ export const TAM_LO_HONG_NU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'tam_lo_hong_nu.basic', name: "Đòn Tâm", description: "Thiếu nữ cầm quả bom lửa hình trái tim trên tay, rút ngòi bom rồi xoay người ném mạnh theo đường cầu vồng sang bên phải; hồi máu đồng đội ít máu nhất bằng 40% công.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'tam_lo_hong_nu.basic', name: "Áp Sát Nổ Lửa", description: "Chạy sát vào, xoay người đẩy hai tay cho lửa nổ ngay bụng một địch, sức nổ hất cả hai bật ra; hồi máu đồng đội ít máu nhất bằng 40% công.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'tam_lo_hong_nu.skill', name: "Đòn Tâm", description: "Alias hiển thị của đòn thường, Tâm Lô Hồng Nữ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'tam_lo_hong_nu.ultimate', name: "Tuyệt Kỹ Tâm", description: "Thiếu nữ liên tục rút nhiều quả bom lửa hình trái tim, châm ngòi rồi ném thành từng loạt theo đường cầu vồng bao phủ phía bên phải; hồi máu đồng đội bằng 70% công, thiêu đốt 20% công mỗi lượt cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

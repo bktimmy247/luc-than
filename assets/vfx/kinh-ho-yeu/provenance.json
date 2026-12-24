@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "3e7267cc98929ce68222917d84783932f9907eaca6802517ae8842fa8f6bcbb3",
       "bytes": 474260
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-17d1bab9.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 118,
+      "atlasWidth": 2048,
+      "atlasHeight": 118,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Trượt Gương Quét Chân (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "17d1bab96e10dda8ad547ec39230ff69b7928dee1d2d6309991d5bd2ea486b4f",
+      "bytes": 47486
     }
   },
   "sfx": {

@@ -62,8 +62,8 @@
       "atlasHeight": 894,
       "frameMs": 48,
       "blend": "source-over",
-      "pivot": 149.0,
-      "foot": 149.0,
+      "pivot": 149,
+      "foot": 149,
       "role": "Vạn Quân Đào Dũng: ring",
       "sha256": "85fd700017f1739da5d89369c03ddd11dbf141c23da3081325697e1cb9fef696",
       "bytes": 96596
@@ -96,8 +96,8 @@
       "atlasHeight": 1200,
       "frameMs": 62,
       "blend": "source-over",
-      "pivot": 120.0,
-      "foot": 120.0,
+      "pivot": 120,
+      "foot": 120,
       "role": "Vạn Quân Đào Dũng: dust",
       "sha256": "1ed2a6b6d5b9a19a0edcd49c022d901546fc03b4178b8c80e84b30e8b1162e15",
       "bytes": 67372
@@ -147,8 +147,8 @@
       "atlasHeight": 552,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 92.0,
-      "foot": 92.0,
+      "pivot": 92,
+      "foot": 92,
       "role": "Vạn Quân Đào Dũng: manh",
       "sha256": "c2c5923a60cb7e543376cfa14c033f32610954c7dfb7dcacf7dd34003152e3dc",
       "bytes": 30516
@@ -164,8 +164,8 @@
       "atlasHeight": 828,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 331.0,
-      "foot": 69.0,
+      "pivot": 331,
+      "foot": 69,
       "role": "Vạn Quân Đào Dũng: cut",
       "sha256": "6f77f1a69d0621a43983b21be5a092efe8b8764957a392da4f53270e6f6e90cb",
       "bytes": 78038
@@ -204,6 +204,24 @@
       "role": "thân tướng: vài khung của đòn thường",
       "sha256": "4953fad3c01919136d628895448d3df8dbbd0a45bf9d6840c173e075f8f5d199",
       "bytes": 80894
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-6ff2e41c.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 140,
+      "atlasWidth": 2048,
+      "atlasHeight": 140,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Nấp Khiên Đẩy Giáo (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "6ff2e41ca4df053c12cf8bdbc9da11ca0c1890913e8d79bd2354338b32c3f91a",
+      "bytes": 65484
     }
   },
   "sfx": {

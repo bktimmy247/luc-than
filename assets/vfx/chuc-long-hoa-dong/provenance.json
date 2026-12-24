@@ -190,6 +190,24 @@
       "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "9052306c3c3483cd73c6400413b095a6725105be08b00106e3ee23d30e621afe",
       "bytes": 5108
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-9e942429.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 330,
+      "atlasWidth": 2048,
+      "atlasHeight": 330,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Hít Căng Phun Lửa (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "9e942429690829815f0fe0a6ab9fcff954c35169ca89aa138e52a575aeeef3a3",
+      "bytes": 50498
     }
   },
   "sfx": {

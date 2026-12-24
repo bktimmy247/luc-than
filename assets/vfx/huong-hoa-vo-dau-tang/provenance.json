@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "a4251848fb35476af589f221e66bf778a14b2ee53466d592e411a6a277d07470",
       "bytes": 612892
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-06b5f005.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 115,
+      "atlasWidth": 2048,
+      "atlasHeight": 115,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Hóa Khói Vỗ Lưng (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "06b5f0051be73c598144989966e19c916917d91ac7ae312290499451eab08cc3",
+      "bytes": 22260
     }
   },
   "sfx": {

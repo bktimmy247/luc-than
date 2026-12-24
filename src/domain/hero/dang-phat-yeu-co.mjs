@@ -21,7 +21,7 @@ export const DANG_PHAT_YEU_CO_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'dang_phat_yeu_co.basic', name: "Đòn Đằng", description: "Yêu cơ hất mạnh mái tóc dây leo, xoay đầu quất về bên phải.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'dang_phat_yeu_co.basic', name: "Níu Tóc Bay Đạp", description: "Quăng bím tóc níu lấy một địch, kéo mình bay vút tới đạp hai chân rồi lộn người đáp đất.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'dang_phat_yeu_co.skill', name: "Đòn Đằng", description: "Alias hiển thị của đòn thường, Đằng Phát Yêu Cơ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'dang_phat_yeu_co.ultimate', name: "Tuyệt Kỹ Đằng", description: "Yêu cơ để mái tóc dài tung bay như rắn, ngửa mặt cười, hai tay vẫy mời; cộng 15 nộ của bản thân.", target: 'Toàn bộ địch',

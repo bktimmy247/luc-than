@@ -149,22 +149,23 @@ const heroJson = JSON.parse(rf('assets/characters/da-diep/hero.json', 'utf8'));
 const vfxProv = JSON.parse(rf('assets/vfx/da-diep/provenance.json', 'utf8'));
 const runtimeSrc = rf('src/runtime/authored-hero.js', 'utf8');
 
-test('Da Diep basic is ranged: she stands still and throws the slash, no lunge/dash', () => {
+// Owner 24/12/2026: he picked "Móc Liềm Kéo Lê" from two filmed attacks. She now flies in, hooks the foe with the
+// scythe, drags him back and swings up. The whole move is the painted scene; both damage hits stay.
+test('Da Diep basic is a painted scene: she hooks and drags, no lunge or projectile of the engine', () => {
   const basic = heroJson.battle.actions.basic;
   assert.equal(heroJson.battle.range, 'ranged', 'hero.json battle.range opts her out of the melee walk-up');
   assert.equal(basic.lunge, undefined, 'basic must not carry lunge');
   assert.ok(!('jump' in basic), 'basic has no jump');
-  assert.equal(basic.projectile.vfx, 'vfx-basic');
-  assert.ok(Number(basic.projectile.flight) > 0, 'the slash has to travel to the target');
+  assert.equal(basic.projectile, undefined, 'the former thrown slash is gone');
+  assert.ok(existsSync(basic.scene.src), 'the scene file is there');
   assert.ok(runtimeSrc.includes('actor?.range||def.battle?.range'), 'runtime honours hero.json battle.range');
 });
 
-test('Da Diep VFX assignment: basic = crescent clip (vfxsfx-atk), ultimate = eye clip (vfxsfx-ulti)', () => {
+test('Da Diep VFX assignment: basic = own painted scene, ultimate = eye clip (vfxsfx-ulti)', () => {
   const b = heroJson.battle.actions.basic, u = heroJson.battle.actions.ultimate;
-  assert.equal(b.projectile.vfx, 'vfx-basic');
-  assert.equal(b.impact.vfx, 'vfx-basic');
+  assert.equal(b.scene.vfx, 'vfx-atk-scene');
   assert.equal(u.area.vfx, 'vfx-ultimate');
-  assert.notEqual(b.projectile.vfx, u.area.vfx, 'the ultimate must not reuse the basic atlas');
+  assert.notEqual(b.scene.vfx, u.area.vfx, 'the ultimate must not reuse the basic atlas');
   const pb = vfxProv.clips['vfx-basic'], pu = vfxProv.clips['vfx-ultimate'];
   assert.equal(pb.sourceClip, 'vfxsfx-atk.mp4');
   assert.equal(pu.sourceClip, 'vfxsfx-ulti.mp4');
@@ -173,20 +174,12 @@ test('Da Diep VFX assignment: basic = crescent clip (vfxsfx-atk), ultimate = eye
   for (const f of [...files(pb), ...files(pu)]) assert.ok(existsSync('assets/vfx/da-diep/' + f), 'missing atlas page ' + f);
 });
 
-// Owner 03/12/2026 (third pass): the basic must feel nimble (~2.7 s) but keep every phase:
-// flight 240 ms -> two hits -> the butterfly clip plays out -> she retracts.
-test('Da Diep basic: 2.5-2.8 s total, >=2 hit cues, butterfly tail fully inside vfxEnd', () => {
+// Owner 24/12/2026: basics stay short and she is simply back on her square at the end; two hits: the hook, then the upswing.
+test('Da Diep basic: under 1.6 s, 2 hits, markers in order', () => {
   const b = heroJson.battle.actions.basic;
-  const total = Math.max(b.recovery, b.vfxEnd, ...b.hits);
-  assert.ok(total >= 2500 && total <= 2800, `basic total ${total} ms outside 2500-2800`);
-  assert.ok(b.hits.length >= 2, 'basic keeps at least 2 hit cues');
-  assert.ok(b.release < b.hits[0] && b.hits.at(-1) < b.vfxEnd && b.vfxEnd <= b.recovery, 'markers stay ordered');
-  assert.equal(b.projectile.flight, 240, 'the slash still flies for 240 ms');
-  assert.equal(b.projectile.anchor, 'target');
-  assert.equal(b.projectile.approachPx, 0.2);
-  assert.equal(b.cinematic.dim.alpha, 0.85, 'night dim stays at alpha 0.85');
-  const butterflyMs = vfxProv.clips['vfx-basic'].frames * vfxProv.clips['vfx-basic'].frameMs;
-  assert.ok(b.vfxEnd - b.release >= butterflyMs - 1, `vfxEnd must cover the ${butterflyMs} ms butterfly clip`);
+  assert.ok(Math.max(b.recovery, b.vfxEnd, ...b.hits) <= 1600);
+  assert.equal(b.hits.length, 2, 'basic keeps both hits of the combat rule');
+  assert.ok(b.release < b.hits[0] && b.hits[0] < b.hits[1] && b.hits[1] < b.vfxEnd && b.vfxEnd <= b.recovery, 'markers stay ordered');
 });
 
 // Owner 03/12/2026 (second pass): "VFX phải nằm HẲN bên địch" - the eye/vortex may not sit between the sides.
@@ -199,6 +192,4 @@ test('Da Diep ultimate anchors on the living enemy team, not on the caster', () 
   assert.ok(runtimeSrc.includes('t.team!==u.team&&t.hp>0'), 'anchor uses living enemies only');
   assert.ok(Number(u.area.offsetX) >= 0, 'clip may be pushed deeper into the enemy half');
   assert.ok(Number(u.area.offsetX) <= 0.05 * 1600, 'offset stays inside the enemy half: ' + u.area.offsetX);
-  assert.equal(heroJson.battle.actions.basic.projectile.anchor, 'target');
-  assert.ok(Number(heroJson.battle.actions.basic.projectile.approachPx) <= 0.25, 'slash lands on the target centre');
 });

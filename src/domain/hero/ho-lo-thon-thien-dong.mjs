@@ -21,7 +21,7 @@ export const HO_LO_THON_THIEN_DONG_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'ho_lo_thon_thien_dong.basic', name: "Đòn Hồ", description: "Cậu bé mở nắp hồ lô, chĩa miệng hồ lô về bên phải.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'ho_lo_thon_thien_dong.basic', name: "Vung Hồ Lô Đánh Bay", description: "Chạy tới lấy đà vung hồ lô như gậy bóng chày, đánh một địch bay vút lên trời rồi rơi xuống.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'ho_lo_thon_thien_dong.skill', name: "Đòn Hồ", description: "Alias hiển thị của đòn thường, Hồ Lô Thôn Thiên Đồng không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'ho_lo_thon_thien_dong.ultimate', name: "Hồ Lô Thôn Thiên", description: "Cậu bé gọi hồ lô khổng lồ hút cả đội địch vào bụng, đậy nắp lắc mạnh rồi dốc ngược trút tất cả xuống đất; cộng 15 nộ của bản thân.", target: 'Toàn bộ địch',
