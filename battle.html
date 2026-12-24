@@ -18812,7 +18812,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     // hv-hunt-vfx-aoe: cờ AoE thật của đòn (engine: skillKind/ultimateKind = aoe|aoeBurn|aoeDebuff).
     actor.actionAoe = /^aoe/.test(String(actionKind(actor, action) || ""));
     state.locked = true;
-    let __hvActionAssets,__hvLegacyActionAssets,painted=null;
+    let __hvActionAssets,__hvLegacyActionAssets;
     try{
       __hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);
       try{__hvLegacyActionAssets=await __hvSkipVisualAssets(()=>__hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal),battleId);}
@@ -18896,11 +18896,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const legacyUlt=action==="ultimate"&&(usesOngPhoUltimate||usesThayMoAuthored||usesLucAnh);
     if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,presentationTargets(actor,target,action),{dim:false,shake:!usesLucAnh,scene:usesOngPhoUltimate?'ong-pho':usesThayMoAuthored?'thay-mo':'luc-anh'});
     const dinhLoiCastMoveMs=Math.min(380,TIMING.approach);
-    // Painted basic (legacy-basic-scene.js): the scene owns his body, the way there and back, the drawings and the cues.
-    painted=typeof legacySceneTakes==='function'&&target&&legacySceneTakes(actor,action)&&(!usesOngPhoGif||usesOngPhoSkill1)?await openLegacyScene(actor,usesThayMoAuthored?thayMoAuthoredTargetIds(actor,target,"skill1"):[target.id],battleId):null;
-    if(painted){
-      if(!await painted.hit(0))return;
-    } else if(usesLucAnh){
+    if(usesLucAnh){
       if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;
       if(action==='ultimate'){setStatus(actor.name+' khai Độc Vân Phủ Thế');window.__playLucAnhUltimateVoiceGuaranteed?.();if(!await sleep(LUC_ANH_SPATIAL.timing.ultimate.voiceLead,battleId))return;}
       const lead=action==='basic'?460:action==='skill'?520:LUC_ANH_SPATIAL.timing.basic.projectileTravel;
@@ -19099,7 +19095,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if(usesOngPhoSkill1 && actor._ongPhoSkill1SecondHitPlan){
       const secondAt=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_SECOND_HIT_FRAME);
       const firstAt=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_IMPACT_FRAME);
-      if(painted?!await painted.hit(1):!await sleepVisualMilliseconds(Math.max(0,secondAt-firstAt),battleId))return;
+      if(!await sleepVisualMilliseconds(Math.max(0,secondAt-firstAt),battleId))return;
       const plan=actor._ongPhoSkill1SecondHitPlan; delete actor._ongPhoSkill1SecondHitPlan;
       const secondTarget=getUnit(plan.targetId);
       let secondDamage=0;
@@ -19137,9 +19133,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       await runOngPhoUltimateAftermath(actor,battleId,hitStop);
       if(state.battleId!==battleId)return;
     }
-    if (painted) {
-      if(!await painted.done())return;
-    } else if (usesLinhDong) {
+    if (usesLinhDong) {
       const linhAction=actor._linhDongAction;
       if(!await waitLinhDongMarker(linhAction,'recovery:end',battleId))return;
       finishLinhDongAction(linhAction);
@@ -19199,9 +19193,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     }
 
     if (actor.hp > 0) {
-      if (painted) {
-        actor.x = origin.x; actor.y = origin.y; setUnitState(actor, "idle", 800);
-      } else if (usesLucAnh || usesLinhDong || usesBachDien || usesThayMoBasicQa || (!usesOngPhoGif && !usesDinhLoi && __hvSkillMovement.policyFor(actor,action))) {
+      if (usesLucAnh || usesLinhDong || usesBachDien || usesThayMoBasicQa || (!usesOngPhoGif && !usesDinhLoi && __hvSkillMovement.policyFor(actor,action))) {
         if(!await __hvSkillMovement.returnHome(actor,battleId))return;
       } else if (usesDinhLoi) {
         // Dinh Loi already completed its awaited return in the authored branch above.
@@ -19238,7 +19230,6 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if (!await sleep(TIMING.turnRest, battleId)) return;
     void advanceTurn();
     }finally{
-      painted?.close();
       __hvLegacyActionAssets?.release();
       if(isThayMoAuthored(actor))finishThayMoAuthoredAction(actor);
       if(actor._hvAssetLease===__hvActionAssets)delete actor._hvAssetLease;
