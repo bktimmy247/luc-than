@@ -5,7 +5,7 @@ export const TIEU_LINH_KIT = Object.freeze({
   key: 'tieu_linh',
   passive: Object.freeze({ name: "Tà Hoa Diệu Thuật & Bảo Hiệp Thoát Thân" }),
   basic: Object.freeze({ name: "Khô Mộc Đập Đất & Phóng Khói", cost: 0, hits: 1, target: 'enemy', multiplier: 0.9 }),
-  ultimate: Object.freeze({ name: "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2.1 })
+  ultimate: Object.freeze({ name: "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2.1 })
 });
 
 export const TIEU_LINH_HERO = Object.freeze({

@@ -34,9 +34,9 @@
     "trieu-cot-ba-bong": { "basic": "original", "lead": "original" },
     "trung-co-dong-tu": { "basic": "original", "lead": "original", "ultimate": "original" },
     "van-tuong-son-nhan": { "basic": "original", "lead": "original", "ultimate": "original" },
+    "tieu-linh": { "ultimate": "original", "basic": "original", "lead": "original" },
+    "toa-lien-tu-nu": { "ultimate": "original", "basic": "original", "lead": "original" },
     "thiet-thi-ma-quan": { "basic": "original", "lead": "original" },
-    "toa-lien-tu-nu": { "basic": "original", "lead": "original" },
-    "tieu-linh": { "basic": "original", "lead": "original" },
     "thiet-phien-ke-nu": { "basic": "original", "lead": "original" }
   }
 }

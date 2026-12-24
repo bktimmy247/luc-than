@@ -11,7 +11,7 @@
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
 // anchored to an empty slot is not drawn. 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
 // effects painted over (almost) the whole phone screen.
-// Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Toán Bàn, Trùng Cổ, Vạn Tượng): acting.painter names a scene in
+// Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Toán Bàn, Trùng Cổ, Vạn Tượng, Tiểu Linh, Tỏa Liên): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
 // byte per pixel, sprites its small ones; front {from,to,hud} as below, the scene paints the struck foes too.
 // Full-screen fire (Hỏa Tinh Lân, owner 24/12/2026: "a duyệt luôn rồi ko cần sửa"):
@@ -287,6 +287,8 @@ var ultActing=(()=>{
    P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},
    dot(x,y,r,col,a=1,blend){if(a<=.004||r<=0)return;ctx.save();ctx.globalAlpha*=Math.min(1,a);if(blend)ctx.globalCompositeOperation=blend;ctx.drawImage(glow(rgb(col)),x-r,y-r,2*r,2*r);ctx.restore();},
    part:(P,i)=>drawParts(ctx,p.inner,def,P,age,i),
+   /** The caster's living team where it stands: feet (x,y) and body height h. */
+   friends:()=>{const me=info.actor;return units.filter(u=>u.team===me?.team&&u.hp>0).map(u=>({x:inX(u.x),y:inY(u.y),h:authoredBodyHeight(u)/k}));},
    /** Frame `fr` of the scene's clip, `h` bodies tall, its pivot at (x,y). */
    spr(key,fr,x,y,h,o={}){
     const a=o.a==null?1:clamp(o.a,0,1);if(a<=.004)return;key='vfx-ult-'+key;const c=def.clips[key];if(!c)return;fr=clamp(Math.floor(fr),0,c.frames-1);

@@ -1,4 +1,5 @@
-// Painted full-screen ultimates (owner 24/12/2026: "duyệt các bản ulti", for Toán Bàn, Trùng Cổ and Vạn Tượng): the scene is
+// Painted full-screen ultimates (owner 24/12/2026: "duyệt các bản ulti", for Toán Bàn, Trùng Cổ and Vạn Tượng, then
+// "Đưa cả hai vào game" for Tiểu Linh and Tỏa Liên): the scene is
 // drawn by src/runtime/ult-painters.js from pictures kept as one palette index per pixel, in two blows (the owner: when all
 // is gone "thì phải còn hiệu ứng hoặc nổ lần damage nữa"), and the damage numbers stay above it.
 import test from 'node:test';
@@ -7,7 +8,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), json = p => JSON.parse(read(p));
-const HEROES = {'toan-ban-thuong-nhan': 924, 'trung-co-dong-tu': 924, 'van-tuong-son-nhan': 924}; // damage of the one blow before
+// damage of the one blow before; 0: Tiểu Linh has no blow of her own, she only sets off her poison (tests/tieu-linh.test.mjs)
+const HEROES = {'toan-ban-thuong-nhan': 924, 'trung-co-dong-tu': 924, 'van-tuong-son-nhan': 924, 'toa-lien-tu-nu': 924, 'tieu-linh': 0};
 const hero = s => json(`assets/characters/${s}/hero.json`), ult = s => hero(s).battle.actions.ultimate;
 
 function boot(extra = {}) {
@@ -25,7 +27,7 @@ test('two blows on every enemy, together exactly as strong as the single blow be
     const key = s.replaceAll('-', '_'), e = createSplusCombat({units: [H(key), H('a', 2, 0), H('b', 2, 1)], rng: () => .5}), u = ult(s);
     e.start(); e.act('1:' + key, 'ultimate', '2:a');
     assert.equal(u.hits.length, 2, s); assert.equal(hero(s).kit.ultimate.hits, 2, s);
-    for (const t of ['2:a', '2:b']) {
+    if (was) for (const t of ['2:a', '2:b']) {
       const blows = e.events.filter(x => x.type === 'damage' && x.targetId === t && x.action === 'ultimate' && !x.secondary).map(x => x.amount);
       assert.equal(blows.length, 2, s); assert.ok(Math.abs(blows[0] + blows[1] - was) <= 2, `${s}: ${blows} against ${was}`);
     }

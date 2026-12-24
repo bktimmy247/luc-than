@@ -43,7 +43,8 @@
         "kind": "damage",
         "target": "aoe_enemy",
         "power": 2.1
-      }
+      },
+      "hits": 2
     }
   },
   "art": {
@@ -55,7 +56,7 @@
   "battle": {
     "tempo": {
       "basic": 1,
-      "ultimate": 1.4
+      "ultimate": 1
     },
     "actions": {
       "basic": {
@@ -105,12 +106,14 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2740,
+        "release": 680,
         "hits": [
-          3140
+          3420,
+          5180
         ],
-        "vfxEnd": 4900,
-        "recovery": 6000,
+        "vfxEnd": 6940,
+        "recovery": 7000,
+        "holdLastMs": 1000,
         "sfx": [
           {
             "cue": "tieu-linh-ultimate",
@@ -118,148 +121,291 @@
             "lead": 0
           },
           {
-            "cue": "tieu-linh-ultimate-vfx",
-            "at": "release",
-            "lead": 0
+            "cue": "tieu-linh-ultimate-hit",
+            "at": "hit",
+            "hit": 0,
+            "lead": 200
           },
           {
-            "cue": "tieu-linh-ultimate-hit",
-            "at": "hit"
+            "cue": "tieu-linh-ultimate-vfx",
+            "at": "hit",
+            "hit": 1,
+            "lead": 20
           }
         ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "single": true,
-          "heightFactor": 2.2,
-          "loop": true
-        },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2740, impact on hit 0 (3140)",
-          "dim": {
-            "color": "#040c06",
-            "alpha": 0.4,
-            "from": 2140,
-            "full": 2740,
-            "to": 3840,
-            "out": 400
-          },
-          "zoom": {
-            "from": 3110,
-            "full": 3140,
-            "to": 3400,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 3140,
-            "ms": 6,
-            "factor": 0.06
-          },
+          "source": "chủ dự án 24/12/2026: \"Đưa cả hai vào game\" (cây khô mọc lên quấn địch, nở hoa hồi máu, bão cánh hoa rồi nổ); không chớp trắng",
           "impact": {
             "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#e8ffd8",
-            "shake": 8,
-            "shakeMs": 420
+            "flash": 0,
+            "shake": 0,
+            "shakeMs": 460
+          },
+          "slowmo": {
+            "at": 3420,
+            "ms": 7,
+            "factor": 0.06
           },
           "feel": {
-            "charge": {
-              "from": 1840,
-              "to": 2740,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 1640,
-              "full": 2660,
-              "to": 3140,
-              "out": 260,
-              "amount": 0.05
-            },
-            "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#ebb4d6"
-            }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              2,
-              7
-            ],
-            "from": 2650,
-            "to": 3100,
-            "size": 1.2,
-            "lanes": 3,
-            "trail": 1,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mây hoa đào và bùa giấy của đòn đánh thường trôi qua từng hàng địch"
-          },
-          "wash": {
-            "color": "#e890b8",
-            "from": 2740,
-            "full": 3140,
-            "to": 4700,
-            "out": 450,
-            "ground": 0.24,
-            "tint": 0.15,
-            "edge": 0.3,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu hồng hoa đào"
-          },
-          "linger": {
-            "clip": "vfx-basic",
-            "frames": [
-              12,
-              13
-            ],
-            "band": [
-              0.35,
-              1
-            ],
             "hit": 0,
-            "delay": 300,
-            "ms": 2600,
-            "size": 1.1,
-            "drop": 0.08,
-            "alpha": 0.8,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng cánh hoa của đòn đánh thường còn đọng quanh chân địch vài nhịp"
+            "victim": {
+              "flash": 0,
+              "flashMs": 180,
+              "knock": 0,
+              "lift": 0,
+              "delay": 0,
+              "knockMs": 1,
+              "recoverMs": 1,
+              "color": "#e8508a"
+            }
+          }
+        },
+        "acting": {
+          "scene": true,
+          "painter": "tieu-linh",
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 560,
+              "sy": 0.95
+            },
+            {
+              "at": 700,
+              "sy": 1.04,
+              "ease": "hit"
+            },
+            {
+              "at": 1000,
+              "sy": 1
+            },
+            {
+              "at": 2400,
+              "sy": 1.05
+            },
+            {
+              "at": 2600,
+              "sy": 0.95,
+              "ease": "hit"
+            },
+            {
+              "at": 2820,
+              "sy": 1
+            },
+            {
+              "at": 4920,
+              "sy": 1.06
+            },
+            {
+              "at": 5160,
+              "sy": 0.94,
+              "ease": "hit"
+            },
+            {
+              "at": 5380,
+              "sy": 1
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0,
+              "vfx-ult-body"
+            ],
+            [
+              160,
+              1,
+              "vfx-ult-body"
+            ],
+            [
+              320,
+              2,
+              "vfx-ult-body"
+            ],
+            [
+              460,
+              3,
+              "vfx-ult-body"
+            ],
+            [
+              580,
+              4,
+              "vfx-ult-body"
+            ],
+            [
+              800,
+              5,
+              "vfx-ult-body"
+            ],
+            [
+              1000,
+              6,
+              "vfx-ult-body"
+            ],
+            [
+              2180,
+              2,
+              "vfx-ult-body"
+            ],
+            [
+              2340,
+              1,
+              "vfx-ult-body"
+            ],
+            [
+              2510,
+              2,
+              "vfx-ult-body"
+            ],
+            [
+              2590,
+              3,
+              "vfx-ult-body"
+            ],
+            [
+              2730,
+              4,
+              "vfx-ult-body"
+            ],
+            [
+              2900,
+              5,
+              "vfx-ult-body"
+            ],
+            [
+              3060,
+              6,
+              "vfx-ult-body"
+            ],
+            [
+              3850,
+              2,
+              "vfx-ult-body"
+            ],
+            [
+              4020,
+              1,
+              "vfx-ult-body"
+            ],
+            [
+              4680,
+              2,
+              "vfx-ult-body"
+            ],
+            [
+              5150,
+              3,
+              "vfx-ult-body"
+            ],
+            [
+              5320,
+              4,
+              "vfx-ult-body"
+            ],
+            [
+              5500,
+              5,
+              "vfx-ult-body"
+            ],
+            [
+              5660,
+              6,
+              "vfx-ult-body"
+            ],
+            [
+              6300,
+              2,
+              "vfx-ult-body"
+            ],
+            [
+              6600,
+              0,
+              "vfx-ult-body"
+            ]
+          ],
+          "front": {
+            "from": 1180,
+            "to": 6650
           },
-          "strike": {
-            "clip": "vfx-basic",
-            "frames": [
-              9,
-              13
-            ],
-            "impact": 9,
-            "size": [
-              0.5,
-              0.6
-            ],
-            "entry": "pop",
-            "entryMs": 200,
-            "at": 0,
-            "mirror": "alt",
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; chùm hoa đào nở bung trên từng địch"
+          "bytes": {
+            "vfx-ult-kho": "go",
+            "vfx-ult-san": "go",
+            "vfx-ult-qs": "go",
+            "vfx-ult-qt": "go",
+            "vfx-ult-moc": "go",
+            "vfx-ult-sanm": "go",
+            "vfx-ult-qsm": "go",
+            "vfx-ult-qtm": "go",
+            "vfx-ult-no": "hoa",
+            "vfx-ult-qns": "hoa",
+            "vfx-ult-qnt": "hoa",
+            "vfx-ult-ru": "hoa",
+            "vfx-ult-nom": "hoa",
+            "vfx-ult-tham": "canh",
+            "vfx-ult-baot": "canh",
+            "vfx-ult-baos": "canh",
+            "vfx-ult-vo": "canh",
+            "vfx-ult-roi": "canh"
+          },
+          "sprites": [
+            "vfx-ult-khog",
+            "vfx-ult-nog",
+            "vfx-ult-sang",
+            "vfx-ult-qtg",
+            "vfx-ult-thamg",
+            "vfx-ult-dao"
+          ],
+          "cam": [
+            {
+              "at": 0
+            },
+            {
+              "at": 4600,
+              "z": 1
+            }
+          ],
+          "shakes": [
+            {
+              "at": 700,
+              "ms": 900,
+              "amp": 5
+            },
+            {
+              "at": 1330,
+              "ms": 400,
+              "amp": 3
+            },
+            {
+              "at": 3400,
+              "ms": 260,
+              "amp": 6
+            },
+            {
+              "at": 4180,
+              "ms": 1000,
+              "amp": 2
+            },
+            {
+              "at": 5160,
+              "ms": 420,
+              "amp": 13
+            }
+          ],
+          "grades": [
+            {
+              "color": "#0a0412",
+              "alpha": 0.88,
+              "from": 220,
+              "full": 760,
+              "to": 6350,
+              "out": 600
+            }
+          ],
+          "palettes": {
+            "go": "00000000020102fe030308ff060104ff060309ff080108ff080307a1090409ee09040ac809070bff0a0308da0a040aff0c020bff0c050a8e0c050bb40d0103ff0e0710ff0f060bff10080e2811020bff11080e7d12080e3712090fff1209105c120b13ff13080d6c14050eff150713ff160205fe17090f14170b1147170c11ff170e15ff180a16ff191019ff1a090fff1b0c14e21c0c18ff1d0f17f01d0f1eff1d1016ff1e0914ff1e11140a1e131cff1f050aff1f0f140f200e16ff201019a6201019d1210c1bff2110161d21111bfe220c0ffe221018c2221520ff23111fff241318ff25141c9325151cff260f19ff271321ff271922ff28141db429191bff2a0d13ff2a121bff2a1620ff2b0905ff2b1728ff2c1721eb2c1d28ff2d1a24ff2e1a23732f1321fe2f151aff2f1820ff2f1923dc311e22ff321825ff32212aff331b2bff331d265136130fff36191dff361e26ff371f2dff37202b61381f28a5381f29c9382630ff39202aee3a1927ff3a1e21ff3a2129303a2329ff3b2132ff3b222cb73d232c823f1f2cff3f2530ff3f2628ff401912ff411f22ff412537ff412a33ff43232aff442932dc45292cff462531fe46293393462a34ec462b3bff472f36ff482a34ff482c3325492c353b4a2525ff4c2012ff4c2d2eff4c333cff4d2732ff4d3036ff4e2b38ff4e2e3fff4f303bca513139b9513543ff533231ff533339ff53373bff542e34ff54343def552f3dff55333ca4562c29ff56363c13563c3eff57333ffe573c46ff583736fe5a3840ff5b3236ff5b3747fe5b39406d5c373aff5d3a42da5d3b40ff5e3f46ff5f403fff602e1aff60333ffe603d4459613b39ff61464aff623941ff623a48ff63352cff633e46e8633f4eff643e42ff66403cff6642497e664345ff664651ff67424948683a35ff683e48ff68434af1694348c869434bb66a3b41ff6a44498f6a454a1a6a4649ff6a4b4ffe6c424eff6c4441ff6e3e3aff6f4046ff704755fe71484dff71494fa3714c49fe723e29ff724746ff724e53ff734b50dc74443cff754e502d76444eff774e52ed77505422784a4efe784c59ff784f4bff785153fe7a4944ff7c585afe7f4d50ff7f5357ca7f5451ff7f5457b780525cfe80575939824f44ff854930ff85595b5e86524eff86555aff865d63ff875851ff875c59ff895a5ae48a5d5f6c8c5e60908d5e5e7f8d5f5fd08e6060ff8f5a57ff905846ff906b6a0c926262a49363624f946662ff956361ed966057ff9b6364fe9b6c6cfea0675affa16e69b4a3613fffa46c65ffa6716dd1aa7470feaf766fe1af868111b07260feb0817b24b47d7794b67e76bab682783fb77d6ffebd867a56bf85786bbf8a802dc17a50ffc3918918c48776fec58b7b7ecc9180c4cd927ea0cf947fe1d4957efeda8f64ffeda374fef69a50ff",
+            "hoa": "00000000030003ff030307ff030607ff050207ff060409ff070106ff080207e5090309ff0a0002ff0a060bff0c0107ff0e080eff0f040bff100003ff120b12ff13020aff13060fff15070d9e15090dff16070dbc180a12ff180e15ff190003ff19050dff1a080fee1b0c12ff1c1219ff1d010bff1d0b11d71f080fff1f0f17ff200b16ff22121cff230005ff230e1553230e1571250f14ff251319ff25171eff26020eff270f1614280e1aff29131eff2a0912ff2b1119392b1c22ff2c171fff2d1217fe310109fe31161e8831171e23311b24ff32111cff331620ff340a15ff352129ff361922e5381c23fe3b1623ff3c0f1dfe3d1923c83d1f27fe3e030ffe3e242cff3f2b31ff441320ff441b22fe44202aa6451b2bff45252fff47091afe482129fe482b34ff4a232ee94d3138ff4e2730ff4f1023fd501929ff5032370b51212fff542b35ff56343cff590518ff5a1d2ffe5a2734ff5a3b43ff5b303ace5e2f37ff5e323fff5f1428ff632132ff63363fff64364153643641e365424aff662839ff663c44fd6737416f69303bff693843ad6c3641ff6f3d46ff701930fe704c54ff722c41fe723e4a8c72434dff742239ff783443ff793c48ff7b0d2aff7b424d397b4650ff80505afe812842ff823f4dfe851b3bff854853bd854d57dd86364bfe864652ff884b57278d4d58ff8f5863ff90626cff924054ff94314eff945660eb972344ff97525dff99485cff9f5865ff9f626bfea24e63fea4687511a46c79ffa62a4cffa63658fea9606d6dab4562feab5e68ffae5268ffae5974feae6570bcaf6772feb05c6d9ab07883feb3677652b53155ffb53b60ffb66d76e2b94a69feb96d77febb6273ffbc516fd4be5673fec16e7b7ec18793ffc34469fec37781fec4697fffc53c5fffc77c86c6c84e70fecb5f7cffce7e8cfecf7b88e3d0456bffd15677fdd17186ffd1869336d298a6ffd4929d20d56584ffd84e72ffd9597dffd97e909bdb868ffedc8c9dffdc9daa14dd768cffdf627effe06e91ffe26987ffe37e97ffe45578ffe45d83ffe56b8dd1e57893afe59eadffe5bbbbfce5cac1ffe7aab4ffe7c0c1ffe9889effea95a1ffea9eaf51eb6587ffeb7693ffebaab925ec6d8effec7394e8edc3c4ffee7b9fffeeabb863eeb4bffeef5d81ffefaaba7cefacba3bf0b5be94f0bcc8fff0cec8fff1b9c4aff1bcc7d9f28ca7fff2bbc6c6f2bcc6ebf38098fff38ea6e5f396aefef398adb1f39fb4fff484a2fff494acccf4a9b9fef6668bfff67296fff76e8ffff7b7c4fff7bebefff87990fff8a1b7e8f8a2a9fff8c2cafffab1b4fffb789cfffb89a2fffb92a6fffc809ffffc83a8fffc9db4fffcb0c0fffd8bacfffd92b1fffd98affffd99b9fffda1bffffda4b7fffda8befffdb8c6fffdc8d8fffea8c6fffeafc8fffeb4cefffebcd2ff",
+            "canh": "00000000310413123406160a3e06190d490821fc58102c2b5a0f2d20600f2e56601130ad6113301862133485651133fe6d183b126f15383c6f183c6b70173bcf731d42fd7a1f44327b26490e7c1c41e47f153cfd80224844841d44b1842048fe87284e23882951fd8b264e788d244d8c8d28505a8d3b5e0a9028514d9030561c91335a149228529a923359fd931d49fd932750bc972851e9972953cb98335b299b2651fd9e2c6afe9e335d349f3d63fca0436817a12c58d8a12f5b66a3315bfea3325ea6a5486ffca736603aa93260e9ac2857fdac376571ad3679fdae35647dae3964feaf456f2caf4e750fb03764afb04570c5b1416c50b2315ffeb24e76fdb33d6a88b3416e40b3426bfeb4456e46b54d761db65178d6b7587e0bb93a695ab94d7822bb3768babb3e6bdcbb5a7cfebc3b67febc3f6d95bc4186fcbe2f60febe5591fdbf3b6aebbf497665bf507dacc03879fec04770fec04d7a7bc0527d59c13b6cccc44675a1c45078fec5537f2fc83869fec9416ffec9568226ca5d84feca688f11cd4a78edcd4f7d6dcd578436ce4975fece4b79dece5983e4ce6a936fce6b90fed0679018d1527cfed1bec3fcd24b7cb8d258858dd3527fc2d455844fd5779d14d64a91fed6538483d74078fed7578744d76993c3d85f89fed9628dd2d96d93ddd9bfc9feda5682fedabdca62db638ceddb81a40edc4f81cddc5c8b96dc64923cdc7aa11cddbccaceddbdc9e8ddbdcbdbde5d8c5bde679362de6c9746df5fa7fedf6d987adf6e96fedfbacafae15888a7e24a7efee25e9075e26694b3e279a21fe2a3c009e3658ffee3759f2ee3799dfee3bccca4e483a5fee4a8c40be4bbcd51e4becffee4c7d3ffe56a999be5779deae6598cfde673a052e675a14ae69ab4fce6bbce93e75589e7e87da628e880aa23e9bccfbeea649769ea73a189ea7aa659ea81a93eeab6d00feabad171eb74a1a3eb7ea933ebb9cf45ebb9d03becb0cb2eecb4ce1decbaccfdedaecb16edb4d021edb5ce25edb6d019edb7cf4aedb7d212edb9d17bedbdd2efeebfd70def6396bdef6399d2ef77a3c1ef79a66cef82ad60ef82af90ef8fb0fcefb3cd37efb5d032efb7d040efbbd357f090b836f0acca2af0b7d187f0b9d0b0f0c1d7fff16d99fdf179a97cf183adc9f195bb41f2528afef26fb9fdf284aeb1f287b2a5f28bb56ff295bb7bf296bf50f2a7c1fbf2b4cf67f3679ceaf372a1daf48ab5d4f493bc65f594badef598bd48f59dc270f5b6d35ef66095fef693bcb8f77cabebf794bce9f799c093f79ac283f7a1c55cf7b6d2e0f89ec555f984a9fdf9a2c6c0f9abcd9bf9accdcaf9b2d3d5f9b4d0f7f9bbd1fefa79a6fefaa2c7edfaa7cba8fb6ea0fefbb5d3e9fc90c9fefc98bafefd84b6fefd8eb5fefd9fc4fefdabc9fefdbaddfffdc6e1fffea2d5fefeb1d4fe"
           }
         }
       }
@@ -280,11 +426,11 @@
     }
   },
   "sfx": {
-    "tieu-linh-ultimate": "tieu-linh/ultimate.wav",
-    "tieu-linh-ultimate-vfx": "tieu-linh/ultimate-vfx.wav",
-    "tieu-linh-ultimate-hit": "tieu-linh/ultimate-hit.wav",
     "tieu-linh-hit": "tieu-linh/hit.wav",
     "tieu-linh-passive": "tieu-linh/passive.wav",
+    "tieu-linh-ultimate": "tieu-linh/ult-cast.wav",
+    "tieu-linh-ultimate-hit": "tieu-linh/ult-hit.wav",
+    "tieu-linh-ultimate-vfx": "tieu-linh/ult-burst.wav",
     "tieu-linh-atk-roots": "tieu-linh/atk-roots-f0820d9e.wav",
     "tieu-linh-atk-bloom": "tieu-linh/atk-bloom-53b39920.wav",
     "tieu-linh-atk-chomp": "tieu-linh/atk-chomp-75033279.wav"
