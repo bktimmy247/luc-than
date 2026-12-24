@@ -21,7 +21,7 @@ export const TRUC_NHAN_VO_COT_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'truc_nhan_vo_cot.basic', name: "Uốn Cung Bắn Mình", description: "Uốn cong thân tre như cây cung rồi bắn mình thành cú đá xuyên qua một địch, lộn nhào từ sau lưng địch về.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'truc_nhan_vo_cot.basic', name: "Uốn Cung Bắn Mình", description: "Uốn cong thân tre như cây cung rồi bắn mình thành cú đá xuyên qua một địch.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'truc_nhan_vo_cot.skill', name: "Đòn Trúc", description: "Alias hiển thị của đòn thường, Trúc Nhân Vô Cốt không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'truc_nhan_vo_cot.ultimate', name: "Trúc Ngục Xuyên Tâm", description: "Người tre dựng lồng tre nhốt địch, đá từng ngọn giáo tre xuyên lồng rồi phi cước phá tan lồng; cộng 15 nộ của bản thân.", target: '1 địch',

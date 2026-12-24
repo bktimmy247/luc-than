@@ -661,7 +661,7 @@
  "truc-nhan-vo-cot": {
   "hero": "Trúc Nhân Vô Cốt",
   "name": "Uốn Cung Bắn Mình",
-  "desc": "Uốn cong thân tre như cây cung rồi bắn mình thành cú đá xuyên qua một địch, lộn nhào từ sau lưng địch về.",
+  "desc": "Uốn cong thân tre như cây cung rồi bắn mình thành cú đá xuyên qua một địch.",
   "release": 230,
   "hits": [
    760
@@ -1390,7 +1390,7 @@
  "mong-diep-lang": {
   "hero": "Mộng Diệp Lang",
   "name": "Vồ Mồi Đè Cào",
-  "desc": "Rình thấp rồi vồ ngã một địch, đè lên cào hai vuốt nhỏ một vuốt lớn rồi lộn người nhảy về; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
+  "desc": "Rình thấp rồi vồ ngã một địch, đè lên cào hai vuốt nhỏ một vuốt lớn; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
   "release": 230,
   "hits": [
    760
@@ -1479,7 +1479,7 @@
  "chu-tuoc-hoa-than": {
   "hero": "Chu Tước Hỏa Thần",
   "name": "Cụp Cánh Bổ Nhào",
-  "desc": "Vỗ cánh bay lên cao, cụp cánh lao chéo cả người qua một địch rồi lượn vòng về; tăng bạo kích 8% cho bản thân trong 2 lượt.",
+  "desc": "Vỗ cánh bay lên cao, cụp cánh lao chéo cả người xuyên qua một địch; tăng bạo kích 8% cho bản thân trong 2 lượt.",
   "release": 230,
   "hits": [
    760

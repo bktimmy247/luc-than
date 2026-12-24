@@ -21,7 +21,7 @@ export const MONG_DIEP_LANG_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'mong_diep_lang.basic', name: "Vồ Mồi Đè Cào", description: "Rình thấp rồi vồ ngã một địch, đè lên cào hai vuốt nhỏ một vuốt lớn rồi lộn người nhảy về; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'mong_diep_lang.basic', name: "Vồ Mồi Đè Cào", description: "Rình thấp rồi vồ ngã một địch, đè lên cào hai vuốt nhỏ một vuốt lớn; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'mong_diep_lang.skill', name: "Đòn Mộng", description: "Alias hiển thị của đòn thường, Mộng Diệp Lang không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'mong_diep_lang.ultimate', name: "Tuyệt Kỹ Mộng", description: "Lang quân nhắm mắt xoay người như đang mơ, quạt mở rộng che mặt rồi hạ xuống; gây ngủ cho mục tiêu trong 1 lượt (50% xác suất).", target: 'Toàn bộ địch',

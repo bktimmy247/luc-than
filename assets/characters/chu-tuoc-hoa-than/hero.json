@@ -28,7 +28,7 @@
     "basic": {
       "name": "Cụp Cánh Bổ Nhào",
       "cost": 0,
-      "desc": "Vỗ cánh bay lên cao, cụp cánh lao chéo cả người qua một địch rồi lượn vòng về; tăng bạo kích 8% cho bản thân trong 2 lượt.",
+      "desc": "Vỗ cánh bay lên cao, cụp cánh lao chéo cả người xuyên qua một địch; tăng bạo kích 8% cho bản thân trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",

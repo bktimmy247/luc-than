@@ -28,7 +28,7 @@
     "basic": {
       "name": "Uốn Cung Bắn Mình",
       "cost": 0,
-      "desc": "Uốn cong thân tre như cây cung rồi bắn mình thành cú đá xuyên qua một địch, lộn nhào từ sau lưng địch về.",
+      "desc": "Uốn cong thân tre như cây cung rồi bắn mình thành cú đá xuyên qua một địch.",
       "fx": {
         "kind": "damage",
         "target": "enemy",

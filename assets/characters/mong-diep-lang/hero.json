@@ -28,7 +28,7 @@
     "basic": {
       "name": "Vồ Mồi Đè Cào",
       "cost": 0,
-      "desc": "Rình thấp rồi vồ ngã một địch, đè lên cào hai vuốt nhỏ một vuốt lớn rồi lộn người nhảy về; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
+      "desc": "Rình thấp rồi vồ ngã một địch, đè lên cào hai vuốt nhỏ một vuốt lớn; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
       "fx": {
         "kind": "damage",
         "target": "enemy",
