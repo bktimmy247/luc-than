@@ -7805,6 +7805,8 @@ function integratedConfig(sessionId, battleId) {
             endChapter({ referenceLoop: true, autoContinue: payload.resultAction === "next" });
           } else navTo("campaign");
         };
+      } else if (lease.mode === "train" && lease.battleId === "luyen_tap") {
+        activeBattle.onEnd = () => { ST.mode = null; startTraining(); };
       }
       if(!finishIntegratedBattle(payload))return;
     } else {
