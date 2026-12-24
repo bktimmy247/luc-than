@@ -1325,6 +1325,7 @@
   "desc": "Dang cánh lướt tới móc liềm, kéo lê địch trên đất về rồi hất ngược lên không. Đánh 2 mục tiêu hàng trước, 80% Công. Gieo 1 tầng Ma Nhãn (tối đa 3 tầng); mục tiêu đã có Ma Nhãn thì hồi 25% sát thương đã gây.",
   "release": 230,
   "hits": [
+   540,
    760
   ],
   "shake": 4,
@@ -1337,17 +1338,20 @@
    {
     "cue": "da-diep-basic",
     "at": "hit",
-    "lead": 320
+    "lead": 320,
+    "hit": 1
    },
    {
     "cue": "da-diep-basic-hit",
     "at": "hit",
-    "lead": 13
+    "lead": 13,
+    "hit": 1
    },
    {
     "cue": "da-diep-basic-hit",
     "at": "hit",
-    "lead": 237
+    "lead": 237,
+    "hit": 1
    }
   ]
  },

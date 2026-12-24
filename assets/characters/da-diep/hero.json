@@ -63,13 +63,14 @@
         "clip": "basic",
         "release": 230,
         "hits": [
+          540,
           760
         ],
         "vfxEnd": 1300,
         "recovery": 1300,
         "scene": {
           "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/da-diep/atk-scene-d6f7b47f.json",
+          "src": "assets/vfx/da-diep/atk-scene-1e8e1ea5.json",
           "vfx": "vfx-atk-scene",
           "dim": 0,
           "shake": 4,
@@ -92,17 +93,20 @@
           {
             "cue": "da-diep-basic",
             "at": "hit",
-            "lead": 320
+            "lead": 320,
+            "hit": 1
           },
           {
             "cue": "da-diep-basic-hit",
             "at": "hit",
-            "lead": 13
+            "lead": 13,
+            "hit": 1
           },
           {
             "cue": "da-diep-basic-hit",
             "at": "hit",
-            "lead": 237
+            "lead": 237,
+            "hit": 1
           }
         ]
       },
