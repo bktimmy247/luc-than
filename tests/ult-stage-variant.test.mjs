@@ -54,8 +54,7 @@ test('every staged ultimate but the Thach Dien model has its own variant, and ea
     assert.ok(Object.keys(a).indexOf('stageVariant') === Object.keys(a).indexOf('stage') + 1, slug + ': the block sits next to area.stage');
     (byMode[a.stage.mode] ??= new Set()).add(sv.kind);
   }
-  // chain 4 -> 3 on 24/12/2026: Tỏa Liên left the family, its ultimate is now a painted scene (tests/ult-painted-scene.test.mjs)
-  const MIN = {erupt: 4, fall: 3, wave: 5, volley: 3, chain: 3, pull: 4};
+  const MIN = {erupt: 4, fall: 3, wave: 5, volley: 3, chain: 4, pull: 4};
   for (const [mode, n] of Object.entries(MIN)) assert.ok((byMode[mode]?.size || 0) >= n, `${mode}: at least ${n} different looks (${[...(byMode[mode] || [])]})`);
   const fall = VARIANT.filter(s => ult(s).area.stage.mode === 'fall').map(s => ult(s).area.stageVariant.kind);
   assert.ok(fall.includes('rain') && fall.includes('waves'), 'the owner\'s two examples: one wave of many pieces (rain) and several waves');

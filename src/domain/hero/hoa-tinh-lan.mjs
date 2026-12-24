@@ -24,7 +24,7 @@ export const HOA_TINH_LAN_HERO = Object.freeze({
     basic: Object.freeze({ id: 'hoa_tinh_lan.basic', name: "Viêm Quyền Trách", description: "Hoả Tinh Lân vung song quyền bốc lửa, tung một cú đấm thẳng bùng cháy vào mục tiêu.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'hoa_tinh_lan.skill', name: "Viêm Quyền Trách", description: "Alias hiển thị của đòn thường, Hoả Tinh Lân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'hoa_tinh_lan.ultimate', name: "Liệt Diễm Trấn Địa", description: "Hoả Tinh Lân quét một vệt lửa lớn ngang trận, giáng nắm đấm dung nham khổng lồ vào giữa đội hình địch rồi gọi hỏa thân trồi lên từ biển lửa, thiêu cháy toàn bộ kẻ địch; cộng 15 nộ cho bản thân.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'hoa_tinh_lan.ultimate', name: "Liệt Diễm Trấn Địa", description: "Hoả Tinh Lân bật nhảy lên không, giơ cao nắm đấm rực lửa rồi giáng mạnh xuống đất, một vụ nổ lửa bùng lên nứt toác mặt đất quanh mục tiêu; cộng 15 nộ cho bản thân.", target: 'Toàn bộ địch',
       effects: [{"do":"status","who":"target","status":"burn","pctAtk":0.25,"turns":2,"chance":0.4},{"do":"energy","who":"self","value":15}], cost: 60, cooldown: 0 })
   })
 });

@@ -1,5 +1,5 @@
-// Painted full-screen ultimates (owner 24/12/2026: "duyệt các bản ulti", for Toán Bàn, Trùng Cổ and Vạn Tượng, then
-// "Đưa cả hai vào game" for Tiểu Linh and Tỏa Liên): the scene is
+// Painted full-screen ultimates (owner 24/12/2026: "duyệt các bản ulti"; Trùng Cổ and Vạn Tượng keep theirs, Toán Bàn, Tiểu
+// Linh, Tỏa Liên and Hỏa Tinh Lân got their earlier ones back the same evening: "Trả lại ulti cũ"): the scene is
 // drawn by src/runtime/ult-painters.js from pictures kept as one palette index per pixel, in two blows (the owner: when all
 // is gone "thì phải còn hiệu ứng hoặc nổ lần damage nữa"), and the damage numbers stay above it.
 import test from 'node:test';
@@ -8,8 +8,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), json = p => JSON.parse(read(p));
-// damage of the one blow before; 0: Tiểu Linh has no blow of her own, she only sets off her poison (tests/tieu-linh.test.mjs)
-const HEROES = {'toan-ban-thuong-nhan': 924, 'trung-co-dong-tu': 924, 'van-tuong-son-nhan': 924, 'toa-lien-tu-nu': 924, 'tieu-linh': 0};
+// damage of the one blow before
+const HEROES = {'trung-co-dong-tu': 924, 'van-tuong-son-nhan': 924};
 const hero = s => json(`assets/characters/${s}/hero.json`), ult = s => hero(s).battle.actions.ultimate;
 
 function boot(extra = {}) {
@@ -27,7 +27,7 @@ test('two blows on every enemy, together exactly as strong as the single blow be
     const key = s.replaceAll('-', '_'), e = createSplusCombat({units: [H(key), H('a', 2, 0), H('b', 2, 1)], rng: () => .5}), u = ult(s);
     e.start(); e.act('1:' + key, 'ultimate', '2:a');
     assert.equal(u.hits.length, 2, s); assert.equal(hero(s).kit.ultimate.hits, 2, s);
-    if (was) for (const t of ['2:a', '2:b']) {
+    for (const t of ['2:a', '2:b']) {
       const blows = e.events.filter(x => x.type === 'damage' && x.targetId === t && x.action === 'ultimate' && !x.secondary).map(x => x.amount);
       assert.equal(blows.length, 2, s); assert.ok(Math.abs(blows[0] + blows[1] - was) <= 2, `${s}: ${blows} against ${was}`);
     }
@@ -47,7 +47,7 @@ test('each frame of a picture is read from a clean canvas, not on top of the fra
   const W = 4, H = 1, cells = [[255, 0, 0, 0], [0, 255, 0, 0], [0, 0, 255, 0]]; let bits = Array(W).fill(0);
   const g = boot({document: {createElement: () => ({getContext: () => ({clearRect() { bits = bits.map(() => 0); }, drawImage(im, sx) { cells[sx / W].forEach((v, i) => { if (v) bits[i] = v; }); },
     getImageData: () => { const d = new Uint8ClampedArray(W * H * 4); bits.forEach((v, i) => d.set([200, 120, 40, v], i * 4)); return {data: d}; }})})}, fetch: async () => ({blob: async () => ({})}), createImageBitmap: async () => ({close() {}}), URL, Image: class {}});
-  const st = {scene: true, painter: 'toan-ban', bytes: {'vfx-ult-x': 'p'}, palettes: {p: '00000000c87828ff'}};
+  const st = {scene: true, painter: 'trung-co', bytes: {'vfx-ult-x': 'p'}, palettes: {p: '00000000c87828ff'}};
   const def = {slug: 't', battle: {actions: {ultimate: {acting: st}}}, clips: {'vfx-ult-x': {frames: 3, cellW: W, cellH: H, pages: [{src: 'x.webp', cols: 3, rows: 1, frames: 3}]}}};
   await g.ultActing.prepare(def, st);
   assert.deepEqual(Array.from(g.ultActing.heat.get('t|vfx-ult-x').cells, c => [c.x, c.w]), [[0, 1], [1, 1], [2, 1]]);
@@ -70,4 +70,16 @@ test('the sound table the game page plays from names the new files', () => {
     const h = hero(s); for (const c of ult(s).sfx) assert.equal(table[c.cue], h.sfx[c.cue], c.cue);
     assert.deepEqual(Object.keys(table).filter(k => k.startsWith(s + '-ultimate')).sort(), ult(s).sfx.map(c => c.cue).sort(), s + ': no cue of the old ultimate left');
   }
+});
+
+test('owner 24/12/2026 "Trả lại ulti cũ": four heroes are back on their earlier ultimate, scene, blows and sounds together', () => {
+  const src = read('src/ui/folded/mobile-render-sfx-head.html'), table = JSON.parse(src.match(/const authoredFiles = (?:\/\*HV_AUTHORED_SFX\*\/)?(\{[^}]*\})/)[1]);
+  const painters = vm.runInContext('ULT_PAINTERS', boot());
+  for (const [s, hits] of Object.entries({'hoa-tinh-lan': 2, 'toan-ban-thuong-nhan': 1, 'tieu-linh': 1, 'toa-lien-tu-nu': 1})) {
+    const h = hero(s), u = ult(s); assert.equal(u.acting, undefined, s); assert.equal(u.hits.length, hits, s);
+    assert.ok(!Object.keys(json(`assets/vfx/${s}/provenance.json`).clips).some(k => k.startsWith('vfx-ult-')), s + ': no picture of the scene left');
+    assert.deepEqual(Object.keys(table).filter(k => k.startsWith(s + '-ultimate')).sort(), u.sfx.map(c => c.cue).sort(), s);
+    for (const c of u.sfx) assert.equal(table[c.cue], h.sfx[c.cue], c.cue);
+  }
+  assert.deepEqual(Object.keys(painters).sort(), ['trung-co', 'van-tuong']);
 });

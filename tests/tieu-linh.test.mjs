@@ -33,18 +33,6 @@ test("Tiểu Linh ultimate: heals the team, detonates poison and confuses every 
   for(const id of ['2:a','2:b'])assert.ok(e.hasStatus(id,'confusion'),id);
 });
 
-// Owner 24/12/2026 ("Đưa cả hai vào game"): the poison goes off in two halves, the second when the petal storm bursts.
-test("Tiểu Linh ultimate: two blows, together exactly as strong as the one before, heal and debuffs once",()=>{
-  const e=make([H('tieu_linh',1,0),H('ally',1,1,{hp:4e5}),H('a',2,0),H('b',2,1)]);
-  e.act('1:tieu_linh','basic','2:a');
-  const from=e.events.length;e.unit('1:tieu_linh').energy=100;
-  e.act('1:tieu_linh','ultimate','2:a');
-  const ult=e.events.slice(from),blows=ult.filter(x=>x.type==='damage'&&x.targetId==='2:a').map(x=>x.amount);
-  assert.deepEqual(blows,[578,577]); // 1155 in one blow before
-  assert.equal(ult.filter(x=>x.type==='damage'&&x.targetId==='2:b').length,0,'an enemy without poison takes no damage');
-  assert.equal(ult.filter(x=>x.type==='heal'&&x.targetId==='1:ally').length,1);
-});
-
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----
 const make0=units=>{const e=createSplusCombat({units,rng:()=>0});e.start();return e;};
 const U=(o={})=>[H('tieu_linh',1,0,o.HERO),H('ally',1,1,o.ALLY),H('a',2,0,o.A),H('b',2,1,o.B)];
