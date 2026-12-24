@@ -10,8 +10,8 @@ test('authored VFX reaches the configured end even when body recovery is longer'
  assert.match(source,/makeVfxClock\(def.slug,kind,spec.release,Math.max\(spec.release\+1,Number\(spec.vfxEnd\)\|\|duration\),speed,originalVfxMs,leadPlan\)/);
  for(const slug of ['hoa-tinh-lan','bach-ho-sat-than']){
   const hero=JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8'));
-  const spec=hero.battle.actions.basic,configured=config.heroes[slug].basic;
-  assert.ok(spec.recovery>spec.vfxEnd);
+  const spec=hero.battle.actions.basic,cfg=config.heroes[slug].basic,configured=cfg==='original'?spec.vfxEnd-spec.release:cfg;
+  if(!spec.scene)assert.ok(spec.recovery>spec.vfxEnd); // a painted basic ends with its body (tests/atk-scene.test.mjs)
   for(const speed of [1,3]){
    const c=context.makeVfxClock(slug,'basic',spec.release,spec.vfxEnd,speed*hero.battle.tempo.basic);
    assert.ok(Math.abs(context.vfxClockWall(c,spec.vfxEnd)-context.vfxClockWall(c,spec.release)-configured)<1e-8);

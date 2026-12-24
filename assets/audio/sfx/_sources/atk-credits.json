@@ -1,0 +1,170 @@
+{
+ "note": "Recordings layered into the atk-*.wav files (scripts/hero/atk-scene/sfx.py). Everything else in those files is synthesised.",
+ "sources": [
+  {
+   "name": "barexp",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "flamst",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "metal",
+   "author": "Contributors to the Freedoom project",
+   "source": "https://github.com/freedoom/freedoom",
+   "license": "BSD-3-Clause",
+   "heroes": [
+    "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "ambi_glass_rub",
+   "author": "ani_music",
+   "source": "http://freesound.org/people/ani_music/sounds/198403/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "nguyet-diep"
+   ]
+  },
+  {
+   "name": "perc_bell",
+   "author": "AlaskaRobotics",
+   "source": "http://freesound.org/people/AlaskaRobotics/sounds/221515/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "perc_door",
+   "author": "hullum",
+   "source": "https://freesound.org/people/hullum/sounds/415579/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "armor-impact-393843",
+   "author": "see _pixabay/index.json",
+   "source": "assets/audio/sfx/_pixabay/index.json",
+   "license": "Pixabay Content License",
+   "heroes": [
+    "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "bach-ho-sat-than/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/bach-ho-sat-than/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "bach-ho-sat-than/claw-kiemthe",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/bach-ho-sat-than/claw-kiemthe.wav",
+   "license": "game asset",
+   "heroes": [
+    "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "bach-ho-sat-than/sutu-hong",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/bach-ho-sat-than/sutu-hong.wav",
+   "license": "game asset",
+   "heroes": [
+    "bach-ho-sat-than"
+   ]
+  },
+  {
+   "name": "long-ky-lenh-chu/basic",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/long-ky-lenh-chu/basic.wav",
+   "license": "game asset",
+   "heroes": [
+    "long-ky-lenh-chu"
+   ]
+  },
+  {
+   "name": "long-ky-lenh-chu/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/long-ky-lenh-chu/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "long-ky-lenh-chu"
+   ]
+  },
+  {
+   "name": "long-ky-lenh-chu/hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/long-ky-lenh-chu/hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "long-ky-lenh-chu"
+   ]
+  },
+  {
+   "name": "long-ky-lenh-chu/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/long-ky-lenh-chu/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "long-ky-lenh-chu"
+   ]
+  },
+  {
+   "name": "long-ky-lenh-chu/ultimate-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/long-ky-lenh-chu/ultimate-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "long-ky-lenh-chu"
+   ]
+  },
+  {
+   "name": "nghiep-hoa-tu-la/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/nghiep-hoa-tu-la/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "nghiep-hoa-tu-la/ultimate-vfx",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/nghiep-hoa-tu-la/ultimate-vfx.wav",
+   "license": "game asset",
+   "heroes": [
+    "nghiep-hoa-tu-la"
+   ]
+  },
+  {
+   "name": "nguyet-diep/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/nguyet-diep/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "nguyet-diep"
+   ]
+  }
+ ]
+}

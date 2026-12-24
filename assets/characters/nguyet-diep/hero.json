@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp, Linh Kính xóa tối đa 2 hiệu ứng bất lợi cho 2 đồng minh đang bị khống chế hoặc ít máu nhất; đồng minh được thanh tẩy +15% Né tránh 1 hiệp và hồi máu bằng 30% Công của Nguyệt Diệp. Bản thân kháng 30% khống chế."
     },
     "basic": {
-      "name": "Thừa Phong Xuất Hồn",
+      "name": "Âm Dương Song Ngư",
       "cost": 0,
-      "desc": "Hai hồn kiếm nối đuôi xuyên cả hàng địch (trước rồi sau), mỗi hồn nổ ở 1 địch: 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.",
+      "desc": "Thả đôi linh ngư đen trắng lượn quanh rồi va vào nhau, lần lượt trúng địch trước rồi địch sau cùng hàng: 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,50 +54,53 @@
   "vfxMeta": "assets/vfx/nguyet-diep/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.2,
+      "basic": 1,
       "ultimate": 1
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1300,
+        "release": 230,
         "hits": [
-          1700,
-          2050
+          760,
+          880
         ],
-        "vfxEnd": 2050,
-        "recovery": 2708,
+        "vfxEnd": 1500,
+        "recovery": 1500,
         "hitTargets": "sequential",
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.3,
-            0.55
-          ],
-          "scale": 1.35,
-          "arc": 0,
-          "frames": [
-            4,
-            7
-          ],
-          "perTarget": true,
-          "flight": 400
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/nguyet-diep/atk-scene-445dd22c.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 3,
+          "clips": [
+            "ultimate"
+          ]
         },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1.35,
-          "startFrame": 8,
-          "shake": 4
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
         },
         "sfx": [
           {
-            "cue": "nguyet-diep-basic",
+            "cue": "nguyet-diep-atk-koi",
             "at": "release",
-            "lead": 0
+            "lead": 60
           },
           {
-            "cue": "nguyet-diep-basic-hit",
+            "cue": "nguyet-diep-atk-swim",
+            "at": "hit",
+            "lead": 470
+          },
+          {
+            "cue": "nguyet-diep-atk-taiji",
             "at": "hit"
           }
         ]
@@ -357,12 +360,13 @@
     }
   },
   "sfx": {
-    "nguyet-diep-basic": "nguyet-diep/basic.wav",
-    "nguyet-diep-basic-hit": "nguyet-diep/basic-hit.wav",
     "nguyet-diep-ultimate": "nguyet-diep/ultimate.wav",
     "nguyet-diep-ultimate-vfx": "nguyet-diep/ultimate-vfx.wav",
     "nguyet-diep-ultimate-hit": "nguyet-diep/ultimate-hit.wav",
-    "nguyet-diep-passive": "nguyet-diep/passive.wav"
+    "nguyet-diep-passive": "nguyet-diep/passive.wav",
+    "nguyet-diep-atk-koi": "nguyet-diep/atk-koi-9e18b0a7.wav",
+    "nguyet-diep-atk-swim": "nguyet-diep/atk-swim-e31bbd6b.wav",
+    "nguyet-diep-atk-taiji": "nguyet-diep/atk-taiji-faa2a309.wav"
   },
   "surfaces": [
     "roster",

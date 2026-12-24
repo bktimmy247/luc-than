@@ -156,6 +156,24 @@
       "generator": "scripts/hero/build-tula-plume.py",
       "sha256": "a7221be21ea71db386f7615c552955c528de738db7d62ccadb42e694a9317684",
       "bytes": 10166
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-d0feb3f2.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 859,
+      "atlasWidth": 2048,
+      "atlasHeight": 859,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Lục Đạo Khép Vòng (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "d0feb3f21a05bebc6b2f139d13aefe6d35dc7c32166e4845198a8f58bfbeea51",
+      "bytes": 548992
     }
   },
   "sfx": {
@@ -244,6 +262,55 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK tr_bsqf_c (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "nghiep-hoa-tu-la-atk-gather": {
+      "file": "nghiep-hoa-tu-la/atk-gather-c71dc216.wav",
+      "sha256": "c71dc2166cc9d62ac8194b27f38fd322aaa6eaf902ea85a4540576cc30c6dc51",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "gust",
+        "crack",
+        "own:ultimate-vfx"
+      ]
+    },
+    "nghiep-hoa-tu-la-atk-launch": {
+      "file": "nghiep-hoa-tu-la/atk-launch-49693760.wav",
+      "sha256": "496937601b2a46a4e0535d4837526a66c7f2dbce446c38c3ae8d53b929fa7b94",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "bsd:flamst",
+        "air",
+        "bsd:flamst",
+        "air",
+        "bsd:flamst"
+      ]
+    },
+    "nghiep-hoa-tu-la-atk-lock": {
+      "file": "nghiep-hoa-tu-la/atk-lock-f4d28c39.wav",
+      "sha256": "f4d28c3990ae50b3299ec443a8d76cf1df0c5cd05903050d1374900b70426e7e",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "bsd:metal",
+        "ring",
+        "cc0:perc_door",
+        "ring",
+        "air",
+        "sweep"
+      ]
+    },
+    "nghiep-hoa-tu-la-atk-hit": {
+      "file": "nghiep-hoa-tu-la/atk-hit-2f4dea99.wav",
+      "sha256": "2f4dea99fb633ccd55f3334de6e24f2b55601dd39328f6717af4271e4a3aefa3",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "bsd:barexp",
+        "own:basic-hit",
+        "cc0:perc_bell",
+        "gust",
+        "crack"
+      ]
     }
   }
 }
