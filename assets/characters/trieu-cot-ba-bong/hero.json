@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Triều",
+      "name": "Cốt Long Cưỡi Sóng",
       "cost": 0,
-      "desc": "Bà bóng lắc gậy xương cá, quét gậy ngang về bên phải; hỗn loạn cho mục tiêu trong 1 lượt (25% xác suất).",
+      "desc": "Gọi xương rồng biển trồi theo sóng, ngoạm một địch; 25% gây hỗn loạn 1 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,45 +54,54 @@
   "vfxMeta": "assets/vfx/trieu-cot-ba-bong/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2270,
+        "release": 230,
         "hits": [
-          2670
+          760
         ],
-        "vfxEnd": 3230,
-        "recovery": 4032,
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/trieu-cot-ba-bong/atk-scene-46434690.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
-            "cue": "trieu-cot-ba-bong-basic",
+            "cue": "trieu-cot-ba-bong-atk-well",
             "at": "release",
-            "lead": 0
+            "lead": 80
           },
           {
-            "cue": "trieu-cot-ba-bong-basic-hit",
+            "cue": "trieu-cot-ba-bong-atk-surge",
+            "at": "hit",
+            "lead": 430
+          },
+          {
+            "cue": "trieu-cot-ba-bong-atk-jaws",
             "at": "hit"
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -272,12 +281,13 @@
     }
   },
   "sfx": {
-    "trieu-cot-ba-bong-basic": "trieu-cot-ba-bong/basic.wav",
-    "trieu-cot-ba-bong-basic-hit": "trieu-cot-ba-bong/basic-hit.wav",
     "trieu-cot-ba-bong-ultimate": "trieu-cot-ba-bong/ultimate.wav",
     "trieu-cot-ba-bong-ultimate-vfx": "trieu-cot-ba-bong/ultimate-vfx.wav",
     "trieu-cot-ba-bong-ultimate-hit": "trieu-cot-ba-bong/ultimate-hit.wav",
-    "trieu-cot-ba-bong-hit": "trieu-cot-ba-bong/hit.wav"
+    "trieu-cot-ba-bong-hit": "trieu-cot-ba-bong/hit.wav",
+    "trieu-cot-ba-bong-atk-well": "trieu-cot-ba-bong/atk-well-e7528c2a.wav",
+    "trieu-cot-ba-bong-atk-surge": "trieu-cot-ba-bong/atk-surge-06151571.wav",
+    "trieu-cot-ba-bong-atk-jaws": "trieu-cot-ba-bong/atk-jaws-cd97f26c.wav"
   },
   "surfaces": [
     "roster",

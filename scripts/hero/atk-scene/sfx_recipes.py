@@ -27,3 +27,23 @@ R['nguyet-diep']=[
  G('atk-koi',60,.4,[(0,.7,'bubble',dict(d=.32,n=12,f0=420,f1=1500)),(.02,.45,'ring',dict(f=784,d=.36,r=.16,b=.04,p=(1,2,3)))]),
  M('atk-swim',470,.46,[(0,.75,'splash',dict(d=.22,r=.1,lo=500,hi=4200)),(.2,.75,'splash',dict(d=.22,r=.1,lo=700,hi=5600)),(0,.55,'air',dict(d=.44,lo=300,hi=3800,pk=.93)),(.05,.35,'cc0:ambi_glass_rub',dict(d=.38,in2=.2,out=.05))]),
  H('atk-taiji',1.05,[(0,.8,'boom',dict(f0=160,f1=52,d=.5,r=.13)),(0,.7,'own:basic-hit',{}),(0,.7,'splash',dict(d=.5,r=.11,lo=600,hi=7000)),(0,.5,'ring',dict(f=1175,d=.9,r=.26,p=(1,2,3.01))),(.012,.42,'ring',dict(f=1760,d=.8,r=.22,p=(1,2,3.01)))])]
+# coins drop and clink into a heap, a throaty croak, one heavy gold thump, coins settle
+R['toan-ban-thuong-nhan']=[
+ G('atk-coins',90,.44,[(.035*i,.5,'ring',dict(f=2500+240*(i*5%7),d=.16,r=.04)) for i in range(9)]+[(0,.3,'own:passive',dict(d=.4))]),
+ M('atk-croak',330,.32,[(0,.85,'voice',dict(f=92,d=.16,vow=(420,980,2200),glide=1.25,rough=.7)),(.1,.55,'voice',dict(f=112,d=.14,vow=(500,1100,2300),glide=.8,rough=.7)),(.12,.7,'air',dict(d=.2,lo=250,hi=3200,pk=.95))]),
+ H('atk-gulp',1.05,[(0,.9,'boom',dict(f0=150,f1=46,d=.55,r=.14)),(0,.75,'own:basic-hit',{}),(0,.6,'knock',dict(f=210,r=.05)),(.01,.55,'cc0:tabla_ghe2',dict(d=.3))]+[(.06+.045*i,.42*(1-i/13),'ring',dict(f=2700+310*(i*5%7),d=.2,r=.05)) for i in range(12)])]
+# water wells up, ribs rattle inside the running wave, jaws and spray
+R['trieu-cot-ba-bong']=[
+ G('atk-well',80,.4,[(0,.7,'bubble',dict(d=.32,n=20,f0=170,f1=640)),(0,.55,'splash',dict(d=.36,r=.3,lo=180,hi=1900))]),
+ M('atk-surge',430,.42,[(0,.8,'air',dict(d=.41,lo=160,hi=2800,pk=.92)),(0,.55,'splash',dict(d=.4,r=.5,lo=300,hi=3400))]+[(.05+.045*i,.4,'knock',dict(f=1250+130*(i%3),r=.011,d=.03)) for i in range(7)]),
+ H('atk-jaws',1.1,[(0,.85,'boom',dict(f0=140,f1=44,d=.55,r=.14)),(0,.9,'knock',dict(f=780,r=.022,n=2,gap=.018)),(0,.7,'own:basic-hit',{}),(.01,.85,'splash',dict(d=.8,r=.2,lo=350,hi=7000)),(.12,.4,'bubble',dict(d=.6,n=18,f0=240,f1=900))])]
+# a swarm hum gathers into one low buzz, the charge, a horn blow; the hum scatters
+R['trung-co-dong-tu']=[
+ G('atk-swarm',60,.5,[(0,.7,'zap',dict(d=.48,f=165,r=.5)),(.06,.5,'zap',dict(d=.42,f=214,r=.5)),(0,.45,'gust',dict(d=.48,lo=1400,hi=6500,f=33))]),
+ M('atk-charge',300,.3,[(0,.8,'zap',dict(d=.29,f=88,r=.6)),(0,.75,'air',dict(d=.29,lo=220,hi=3600,pk=.95))]),
+ H('atk-horn',1.0,[(0,.85,'boom',dict(f0=185,f1=54,d=.5,r=.12)),(0,.9,'knock',dict(f=330,r=.045)),(0,.7,'own:basic-hit',{}),(.02,.6,'sweep',dict(d=.24,lo=500,hi=5200,pk=.8)),(.16,.35,'zap',dict(d=.6,f=196,r=.25))])]
+# pebbles lift, a falling whistle that drops in pitch, one stone slam, grit runs off
+R['van-tuong-son-nhan']=[
+ G('atk-lift',40,.46,[(0,.7,'gust',dict(d=.44,lo=40,hi=300,f=14)),(.04,.6,'crack',dict(d=.38,n=24,lo=500,hi=2600,r=.3,g=.02)),(0,.25,'own:passive',dict(d=.4))]),
+ M('atk-fall',200,.2,[(0,.9,'air',dict(d=.195,lo=90,hi=2100,pk=.97,pw=2.6))]),
+ H('atk-rock',1.2,[(0,.95,'boom',dict(f0=112,f1=36,d=.7,r=.19)),(0,.7,'own:basic-hit',{}),(0,.85,'crack',dict(d=.7,n=70,lo=110,hi=1900,r=.13,g=.04)),(.16,.45,'crack',dict(d=.7,n=30,lo=500,hi=3600,r=.24,g=.022))])]

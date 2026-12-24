@@ -59,6 +59,16 @@
    ]
   },
   {
+   "name": "tabla_ghe2",
+   "author": "dio_333",
+   "source": "http://freesound.org/people/dio_333/sounds/130405/",
+   "license": "CC0 1.0",
+   "via": "Sonic Pi sample library",
+   "heroes": [
+    "toan-ban-thuong-nhan"
+   ]
+  },
+  {
    "name": "armor-impact-393843",
    "author": "see _pixabay/index.json",
    "source": "assets/audio/sfx/_pixabay/index.json",
@@ -164,6 +174,60 @@
    "license": "game asset",
    "heroes": [
     "nguyet-diep"
+   ]
+  },
+  {
+   "name": "toan-ban-thuong-nhan/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/toan-ban-thuong-nhan/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "toan-ban-thuong-nhan"
+   ]
+  },
+  {
+   "name": "toan-ban-thuong-nhan/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/toan-ban-thuong-nhan/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "toan-ban-thuong-nhan"
+   ]
+  },
+  {
+   "name": "trieu-cot-ba-bong/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/trieu-cot-ba-bong/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "trieu-cot-ba-bong"
+   ]
+  },
+  {
+   "name": "trung-co-dong-tu/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/trung-co-dong-tu/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "trung-co-dong-tu"
+   ]
+  },
+  {
+   "name": "van-tuong-son-nhan/basic-hit",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/van-tuong-son-nhan/basic-hit.wav",
+   "license": "game asset",
+   "heroes": [
+    "van-tuong-son-nhan"
+   ]
+  },
+  {
+   "name": "van-tuong-son-nhan/passive",
+   "author": "already in the game",
+   "source": "assets/audio/sfx/van-tuong-son-nhan/passive.wav",
+   "license": "game asset",
+   "heroes": [
+    "van-tuong-son-nhan"
    ]
   }
  ]

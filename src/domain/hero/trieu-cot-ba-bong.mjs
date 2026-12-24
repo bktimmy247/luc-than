@@ -21,7 +21,7 @@ export const TRIEU_COT_BA_BONG_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'trieu_cot_ba_bong.basic', name: "Đòn Triều", description: "Bà bóng lắc gậy xương cá, quét gậy ngang về bên phải; hỗn loạn cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'trieu_cot_ba_bong.basic', name: "Cốt Long Cưỡi Sóng", description: "Gọi xương rồng biển trồi theo sóng, ngoạm một địch; 25% gây hỗn loạn 1 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'trieu_cot_ba_bong.skill', name: "Đòn Triều", description: "Alias hiển thị của đòn thường, Triều Cốt Bà Bóng không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'trieu_cot_ba_bong.ultimate', name: "Tuyệt Kỹ Triều", description: "Bà bóng giơ cao gậy, miệng niệm chú, thân người lắc lư như lên đồng; hỗn loạn cho mục tiêu trong 1 lượt (45% xác suất), giảm tốc 20% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

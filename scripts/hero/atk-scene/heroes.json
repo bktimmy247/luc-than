@@ -228,5 +228,212 @@
     ]
    }
   ]
+ },
+ "toan-ban-thuong-nhan": {
+  "hero": "Toán Bàn Thương Nhân",
+  "name": "Thiềm Thừ Đòi Nợ",
+  "desc": "Tung tiền cổ gọi cóc vàng ba chân nhảy tới đớp một địch; tăng bạo kích 10% cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-coins",
+    "at": "release",
+    "lead": 90,
+    "layers": [
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "own:passive"
+    ]
+   },
+   {
+    "file": "atk-croak",
+    "at": "hit",
+    "lead": 330,
+    "layers": [
+     "voice",
+     "voice",
+     "air"
+    ]
+   },
+   {
+    "file": "atk-gulp",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:basic-hit",
+     "knock",
+     "cc0:tabla_ghe2",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring",
+     "ring"
+    ]
+   }
+  ]
+ },
+ "trieu-cot-ba-bong": {
+  "hero": "Triều Cốt Bà Bóng",
+  "name": "Cốt Long Cưỡi Sóng",
+  "desc": "Gọi xương rồng biển trồi theo sóng, ngoạm một địch; 25% gây hỗn loạn 1 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-well",
+    "at": "release",
+    "lead": 80,
+    "layers": [
+     "bubble",
+     "splash"
+    ]
+   },
+   {
+    "file": "atk-surge",
+    "at": "hit",
+    "lead": 430,
+    "layers": [
+     "air",
+     "splash",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock",
+     "knock"
+    ]
+   },
+   {
+    "file": "atk-jaws",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "knock",
+     "own:basic-hit",
+     "splash",
+     "bubble"
+    ]
+   }
+  ]
+ },
+ "trung-co-dong-tu": {
+  "hero": "Trùng Cổ Đồng Tử",
+  "name": "Bầy Cổ Tụ Vương",
+  "desc": "Thả bầy cổ trùng tụ thành bọ sừng, húc tung một địch; giảm công 10% cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-swarm",
+    "at": "release",
+    "lead": 60,
+    "layers": [
+     "zap",
+     "zap",
+     "gust"
+    ]
+   },
+   {
+    "file": "atk-charge",
+    "at": "hit",
+    "lead": 300,
+    "layers": [
+     "zap",
+     "air"
+    ]
+   },
+   {
+    "file": "atk-horn",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "knock",
+     "own:basic-hit",
+     "sweep",
+     "zap"
+    ]
+   }
+  ]
+ },
+ "van-tuong-son-nhan": {
+  "hero": "Vạn Tượng Sơn Nhân",
+  "name": "Linh Sơn Giáng Thế",
+  "desc": "Gọi một ngọn linh sơn rơi xuống đầu một địch; giảm giáp 10% cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 5,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "sfx": [
+   {
+    "file": "atk-lift",
+    "at": "release",
+    "lead": 40,
+    "layers": [
+     "gust",
+     "crack",
+     "own:passive"
+    ]
+   },
+   {
+    "file": "atk-fall",
+    "at": "hit",
+    "lead": 200,
+    "layers": [
+     "air"
+    ]
+   },
+   {
+    "file": "atk-rock",
+    "at": "hit",
+    "layers": [
+     "boom",
+     "own:basic-hit",
+     "crack",
+     "crack"
+    ]
+   }
+  ]
  }
 }
