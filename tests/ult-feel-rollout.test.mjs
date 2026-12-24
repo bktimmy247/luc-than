@@ -6,7 +6,7 @@ import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import vm from 'node:vm';
 const ult = slug => JSON.parse(readFileSync(new URL(`../assets/characters/${slug}/hero.json`, import.meta.url), 'utf8')).battle.actions.ultimate;
 const battle = readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
-const ROLLOUT = ['thach-dien-phat-tu', 'hoa-tinh-lan', 'da-diep', 'nyx'];
+const ROLLOUT = ['thach-dien-phat-tu', 'da-diep', 'nyx']; // Hoả Tinh Lân is staged since 24/12/2026: ult-scene.test.mjs, hoa-tinh-lan-fire.test.mjs
 // Owner 14/12/2026 "làm toàn bộ tướng còn lại": every other ultimate, except Lang Van (PR #521 owns her cinematic).
 const ALL = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s) && !ult(s).acting?.scene).sort(); // staged ultimates (owner 23/12/2026) are checked in ult-scene.test.mjs
 const WAITING = ['lang-van', 'bach-dien']; // Lang Van: PR #521. Bach Dien: battle.owner legacy, drawn by her own canvas runtime
@@ -90,14 +90,6 @@ test('authoredFeelImpact with a target id knocks only that target', () => {
   assert.deepEqual([...vm.runInContext('authoredFeel.knocks.keys()', g)], ['e2']);
   vm.runInContext('authoredFeelImpact', g)(info, 0);
   assert.deepEqual([...vm.runInContext('authoredFeel.knocks.keys()', g)].sort(), ['e1', 'e2']);
-});
-
-test("Hoa Tinh Lan keeps her night-black dim and her own quake; the new flash adds no second shake", () => {
-  const u = ult('hoa-tinh-lan');
-  assert.deepEqual(u.cinematic.dim, {color: '#020308', alpha: 0.85, from: 4208, full: 4333, to: 6037, out: 260});
-  assert.equal(u.quake.shake, 5);
-  assert.equal(u.cinematic.impact.shake, 0);
-  assert.equal(u.cinematic.slowmo.at, u.hits[0], 'hitstop lands on the slam');
 });
 
 test('Da Diep keeps the even dim with no screen flash (owner 03/12/2026)', () => {
