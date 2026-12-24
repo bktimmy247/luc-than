@@ -23,6 +23,16 @@ test('audio: every cue in the runtime map points at a file that exists', () => {
   assert.deepEqual(missing, [], `missing files: ${JSON.stringify(missing)}`);
 });
 
+test('audio: the map the game really ships (the folded head fragment) points at files that exist, Hoả Tinh Lân at his new ones', () => {
+  // 24/12/2026: hero.json named the re-cut sounds, but the fragment is what index.html and battle.html load, and it still named the removed files
+  const src = readFileSync(join(ROOT, 'src', 'ui', 'folded', 'mobile-render-sfx-head.html'), 'utf8');
+  const map = JSON.parse(/const authoredFiles = (?:\/\*HV_AUTHORED_SFX\*\/)?(\{[^}]*\})/.exec(src)[1]);
+  assert.ok(Object.keys(map).length > 300, 'the map is populated');
+  assert.deepEqual(Object.entries(map).filter(([, f]) => !existsSync(join(SFX, f))), []);
+  const hero = JSON.parse(readFileSync(join(ROOT, 'assets', 'characters', 'hoa-tinh-lan', 'hero.json'), 'utf8'));
+  for (const [cue, f] of Object.entries(hero.sfx)) assert.equal(map[cue], f, cue);
+});
+
 test('audio: a cue may point at .m4a only when that file really exists', () => {
   // Kỳ Vân ships AAC mixes on purpose (tests/ky-van-audio.test.mjs validates the mp4a payload), so the rule is not
   // "no m4a" but "the file you point at must be there" — that is what left Bé An silent.
