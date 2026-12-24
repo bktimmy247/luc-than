@@ -29,8 +29,8 @@ const enemies = [[1065, 340], [1065, 520], [1065, 700], [1235, 340], [1235, 520]
 
 test('every area.stage ultimate has a cue to re-strike and gets a wave rhythm', () => {
   const g = sandbox();
-  // 27 since the owner replaced four more of them with painted scenes (24/12/2026, tests/ult-painted-scene.test.mjs)
-  assert.ok(STAGED.length >= 27, `${STAGED.length} staged heroes`);
+  // two of the ultis staged here became painted scenes (24/12/2026, tests/ult-painted-scene.test.mjs)
+  assert.ok(STAGED.length >= 29, `${STAGED.length} staged heroes`);
   let withWaves = 0;
   for (const s of STAGED) {
     const h = hero(s), u = h.battle.actions.ultimate;
