@@ -23,14 +23,20 @@ test('audio: every cue in the runtime map points at a file that exists', () => {
   assert.deepEqual(missing, [], `missing files: ${JSON.stringify(missing)}`);
 });
 
-test('audio: the map the game really ships (the folded head fragment) points at files that exist, Hoả Tinh Lân at his new ones', () => {
-  // 24/12/2026: hero.json named the re-cut sounds, but the fragment is what index.html and battle.html load, and it still named the removed files
+test('audio: the map the game really ships (the folded head fragment) points at files that exist and that hero.json names', () => {
+  // 24/12/2026: hero.json named the new ultimate sounds, but the fragment is what index.html and battle.html load, and it still named
+  // removed files (Hoả Tinh Lân fell silent) or the sounds of the ultimates before #641 (twelve heroes)
   const src = readFileSync(join(ROOT, 'src', 'ui', 'folded', 'mobile-render-sfx-head.html'), 'utf8');
   const map = JSON.parse(/const authoredFiles = (?:\/\*HV_AUTHORED_SFX\*\/)?(\{[^}]*\})/.exec(src)[1]);
   assert.ok(Object.keys(map).length > 300, 'the map is populated');
   assert.deepEqual(Object.entries(map).filter(([, f]) => !existsSync(join(SFX, f))), []);
-  const hero = JSON.parse(readFileSync(join(ROOT, 'assets', 'characters', 'hoa-tinh-lan', 'hero.json'), 'utf8'));
-  for (const [cue, f] of Object.entries(hero.sfx)) assert.equal(map[cue], f, cue);
+  const wrong = [];
+  for (const d of readdirSync(join(ROOT, 'assets', 'characters'), { withFileTypes: true })) {
+    const p = join(ROOT, 'assets', 'characters', d.name, 'hero.json');
+    if (!d.isDirectory() || !existsSync(p)) continue;
+    for (const [cue, f] of Object.entries(JSON.parse(readFileSync(p, 'utf8')).sfx || {})) if (map[cue] !== f) wrong.push(`${cue}: ${map[cue]} instead of ${f}`);
+  }
+  assert.deepEqual(wrong, []);
 });
 
 test('audio: a cue may point at .m4a only when that file really exists', () => {
