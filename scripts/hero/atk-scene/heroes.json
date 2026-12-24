@@ -1182,5 +1182,120 @@
     "lead": 88
    }
   ]
+ },
+ "bach-y-van-phong": {
+  "hero": "Bạch Y Vân Phong",
+  "name": "Khinh Công Điểm Đầu",
+  "desc": "Phe phẩy quạt bay lên, nhón chân điểm lên đầu một địch ba nhịp rồi đạp bật ra. Gây 100% sát thương phép. 30% gắn ấn Thất Phong 2 hiệp: −15% Tốc độ, −10% Tấn công.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "van-phong-basic",
+    "at": "hit",
+    "lead": 75
+   },
+   {
+    "cue": "van-phong-impact",
+    "at": "hit",
+    "lead": 128
+   },
+   {
+    "cue": "van-phong-basic",
+    "at": "hit",
+    "lead": 244
+   },
+   {
+    "cue": "van-phong-basic",
+    "at": "hit",
+    "lead": 361
+   }
+  ]
+ },
+ "hau-tho-dia-mau": {
+  "hero": "Hậu Thổ Địa Mẫu",
+  "name": "Lật Đất Hất Người",
+  "desc": "Quỳ xuống ấn hai tay vào đất, phiến đất dưới chân một địch lật lên hất địch bay lộn.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "hau-tho-dia-mau-basic",
+    "at": "hit",
+    "lead": 330
+   },
+   {
+    "cue": "hau-tho-dia-mau-basic-hit",
+    "at": "hit",
+    "lead": 134
+   }
+  ]
+ },
+ "ho-lo-thon-thien-dong": {
+  "hero": "Hồ Lô Thôn Thiên Đồng",
+  "name": "Vung Hồ Lô Đánh Bay",
+  "desc": "Chạy tới lấy đà vung hồ lô như gậy bóng chày, đánh một địch bay vút lên trời rồi rơi xuống.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "ho-lo-thon-thien-dong-basic",
+    "at": "hit",
+    "lead": 200
+   },
+   {
+    "cue": "ho-lo-thon-thien-dong-basic-hit",
+    "at": "hit",
+    "lead": 90
+   }
+  ]
+ },
+ "khiet-dan": {
+  "hero": "Khiết Đan",
+  "name": "Múa Trượng Cắm Băng",
+  "desc": "Múa trượng một vòng rồi cắm xuống đất, băng nhọn mọc chạy dọc cả hàng. Xuyên qua mọi địch cùng hàng ngang (mục tiêu trước rồi tới địch đứng sau cùng hàng), gây 110% sát thương phép và giảm tốc 15% cho từng địch trúng đòn trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "khiet-dan-basic",
+    "at": "hit",
+    "lead": 280
+   },
+   {
+    "cue": "khiet-dan-basic-hit",
+    "at": "hit",
+    "lead": 30
+   }
+  ]
  }
 }

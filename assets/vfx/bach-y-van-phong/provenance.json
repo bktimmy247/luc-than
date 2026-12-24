@@ -101,6 +101,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "0b1e89457e99038c6cd0ef40316dc8c1a0ce3d40f628ea6c3dad79bc5bf2cf2d",
       "bytes": 852022
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-9f3a6069.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 147,
+      "atlasWidth": 2048,
+      "atlasHeight": 147,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Khinh Công Điểm Đầu (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "9f3a606920f23ce6e2513291b734c841af7d571a54dbbd4e926fb61fd42214a3",
+      "bytes": 39368
     }
   },
   "sfx": {
