@@ -5,7 +5,7 @@ export const TOA_LIEN_TU_NU_KIT = Object.freeze({
   key: 'toa_lien_tu_nu',
   passive: Object.freeze({ name: "Thiên Phú Tỏa" }),
   basic: Object.freeze({ name: "Đòn Tỏa", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Tỏa", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Tuyệt Kỹ Tỏa", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const TOA_LIEN_TU_NU_HERO = Object.freeze({

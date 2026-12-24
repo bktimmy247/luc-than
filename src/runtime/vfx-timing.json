@@ -33,6 +33,8 @@
     "toan-ban-thuong-nhan": { "basic": "original", "lead": "original", "ultimate": "original" },
     "trieu-cot-ba-bong": { "basic": "original", "lead": "original" },
     "trung-co-dong-tu": { "basic": "original", "lead": "original", "ultimate": "original" },
-    "van-tuong-son-nhan": { "basic": "original", "lead": "original", "ultimate": "original" }
+    "van-tuong-son-nhan": { "basic": "original", "lead": "original", "ultimate": "original" },
+    "tieu-linh": { "ultimate": "original" },
+    "toa-lien-tu-nu": { "ultimate": "original" }
   }
 }

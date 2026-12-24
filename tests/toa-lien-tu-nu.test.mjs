@@ -20,11 +20,11 @@ test("Tỏa Liên Tù Nữ basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:toa_lien_tu_nu','2:b','basic').length,0);
 });
 
-test("Tỏa Liên Tù Nữ ultimate: 1 hit(s), every enemy",()=>{
+test("Tỏa Liên Tù Nữ ultimate: 2 hit(s), every enemy",()=>{
   const e=make([H('toa_lien_tu_nu',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:toa_lien_tu_nu','ultimate','2:a');
-  assert.equal(hits(e,'1:toa_lien_tu_nu','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:toa_lien_tu_nu','2:b','ultimate').length,1);
+  assert.equal(hits(e,'1:toa_lien_tu_nu','2:a','ultimate').length,2);
+  assert.equal(hits(e,'1:toa_lien_tu_nu','2:b','ultimate').length,2);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

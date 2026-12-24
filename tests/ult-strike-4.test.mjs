@@ -7,10 +7,10 @@ import vm from 'node:vm';
 // Khiết Đan, and the five first-round single-target ultis) get the flourish blocks of round 1 (tests/ult-strike.test.mjs);
 // AUTHORED_VFX_HOLD draws their star/core bursts as a neighbouring frame, and Khiết Đan's snow-white comet landings take
 // the wash colour (no white flash). Additive data only, the hero's own frames only.
-// Heroes whose ultimate the owner replaced on 23/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
+// Heroes whose ultimate the owner replaced on 23 and 24/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const NINE = ['tieu-linh', 'lang-nguyet', 'nguyet-diep', 'khiet-dan', 'thiet-thi-ma-quan', 'can-hon-phan-quan'];
-const HELD = ['tieu-linh', 'lang-nguyet'];
+const NINE = ['lang-nguyet', 'nguyet-diep', 'khiet-dan', 'thiet-thi-ma-quan', 'can-hon-phan-quan'];
+const HELD = ['lang-nguyet'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
