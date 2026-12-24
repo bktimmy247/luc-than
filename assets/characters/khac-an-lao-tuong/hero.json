@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Khắc",
+      "name": "Đóng Dấu Liên Hoàn",
       "cost": 0,
-      "desc": "Lão tượng nhúng con dấu vào mực son rồi ấn mạnh tay về bên phải; choáng cho mục tiêu trong 1 lượt (20% xác suất).",
+      "desc": "Chạy áp sát, vung ấn nện trái, nện phải rồi bật lên dập một cú; choáng cho mục tiêu trong 1 lượt (20% xác suất).",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,45 +54,55 @@
   "vfxMeta": "assets/vfx/khac-an-lao-tuong/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2140,
+        "release": 230,
         "hits": [
-          2540
+          760
         ],
-        "vfxEnd": 3100,
-        "recovery": 4032,
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/khac-an-lao-tuong/atk-scene-f0408a9e.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate",
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "khac-an-lao-tuong-basic",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "lead": 355
           },
           {
             "cue": "khac-an-lao-tuong-basic-hit",
             "at": "hit"
+          },
+          {
+            "cue": "khac-an-lao-tuong-basic",
+            "at": "hit",
+            "lead": 228
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",

@@ -21,7 +21,7 @@ export const KHAC_AN_LAO_TUONG_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'khac_an_lao_tuong.basic', name: "Đòn Khắc", description: "Lão tượng nhúng con dấu vào mực son rồi ấn mạnh tay về bên phải; choáng cho mục tiêu trong 1 lượt (20% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'khac_an_lao_tuong.basic', name: "Đóng Dấu Liên Hoàn", description: "Chạy áp sát, vung ấn nện trái, nện phải rồi bật lên dập một cú; choáng cho mục tiêu trong 1 lượt (20% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'khac_an_lao_tuong.skill', name: "Đòn Khắc", description: "Alias hiển thị của đòn thường, Khắc Ấn Lão Tượng không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'khac_an_lao_tuong.ultimate', name: "Tuyệt Kỹ Khắc", description: "Lão tượng hai tay nâng con dấu ngọc lên quá đầu rồi giáng mạnh xuống; choáng cho mục tiêu trong 1 lượt (50% xác suất).", target: 'Toàn bộ địch',

@@ -626,5 +626,120 @@
     ]
    }
   ]
+ },
+ "khac-an-lao-tuong": {
+  "hero": "Khắc Ấn Lão Tượng",
+  "name": "Đóng Dấu Liên Hoàn",
+  "desc": "Chạy áp sát, vung ấn nện trái, nện phải rồi bật lên dập một cú; choáng cho mục tiêu trong 1 lượt (20% xác suất).",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "khac-an-lao-tuong-basic",
+    "at": "hit",
+    "lead": 355
+   },
+   {
+    "cue": "khac-an-lao-tuong-basic-hit",
+    "at": "hit"
+   },
+   {
+    "cue": "khac-an-lao-tuong-basic",
+    "at": "hit",
+    "lead": 228
+   }
+  ]
+ },
+ "truc-nhan-vo-cot": {
+  "hero": "Trúc Nhân Vô Cốt",
+  "name": "Uốn Cung Bắn Mình",
+  "desc": "Uốn cong thân tre như cây cung rồi bắn mình thành cú đá xuyên qua một địch, lộn nhào từ sau lưng địch về.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "truc-nhan-vo-cot-basic",
+    "at": "hit",
+    "lead": 330
+   },
+   {
+    "cue": "truc-nhan-vo-cot-basic-hit",
+    "at": "hit",
+    "lead": 60
+   }
+  ]
+ },
+ "tam-lo-hong-nu": {
+  "hero": "Tâm Lô Hồng Nữ",
+  "name": "Áp Sát Nổ Lửa",
+  "desc": "Chạy sát vào, xoay người đẩy hai tay cho lửa nổ ngay bụng một địch, sức nổ hất cả hai bật ra; hồi máu đồng đội ít máu nhất bằng 40% công.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "tam-lo-hong-nu-basic",
+    "at": "hit",
+    "lead": 260
+   },
+   {
+    "cue": "tam-lo-hong-nu-basic-hit",
+    "at": "hit"
+   }
+  ]
+ },
+ "dinh-ba-hai-tac-cam": {
+  "hero": "Đinh Ba Hải Tặc Câm",
+  "name": "Xiên Bổng Quật Sấp",
+  "desc": "Lao tới xiên một địch, nhấc bổng qua đầu rồi quật sấp xuống đất; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "dinh-ba-hai-tac-cam-basic",
+    "at": "hit",
+    "lead": 398
+   },
+   {
+    "cue": "dinh-ba-hai-tac-cam-basic-hit",
+    "at": "hit"
+   },
+   {
+    "cue": "dinh-ba-hai-tac-cam-basic-hit",
+    "at": "hit",
+    "lead": 311
+   }
+  ]
  }
 }

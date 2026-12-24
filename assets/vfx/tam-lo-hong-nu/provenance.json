@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "30ea5140860fbdc059c6370ba7f8e01bf07ef06f54179923c9abd9ced2872f27",
       "bytes": 562524
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-5fd2a98a.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 290,
+      "atlasWidth": 2048,
+      "atlasHeight": 290,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Áp Sát Nổ Lửa (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "5fd2a98ac607ea815562f3b5e87d4af76bde1737e59b5d731e5a0a2ff7010878",
+      "bytes": 50088
     }
   },
   "sfx": {

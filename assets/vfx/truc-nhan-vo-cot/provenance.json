@@ -62,8 +62,8 @@
       "atlasHeight": 864,
       "frameMs": 48,
       "blend": "source-over",
-      "pivot": 144.0,
-      "foot": 144.0,
+      "pivot": 144,
+      "foot": 144,
       "role": "Trúc Ngục Xuyên Tâm: ring",
       "sha256": "494029e27739606161ea6ae7772f359fe90fab5e354724f72a5c3cf0671fe330",
       "bytes": 101978
@@ -80,7 +80,7 @@
       "frameMs": 60,
       "blend": "source-over",
       "pivot": 162.5,
-      "foot": 65.0,
+      "foot": 65,
       "role": "Trúc Ngục Xuyên Tâm: crack",
       "sha256": "aab39bec05ea5c2b89537e1807f9d814cd83e200ed083ab80536fddd7a62e5a2",
       "bytes": 41032
@@ -114,7 +114,7 @@
       "frameMs": 55,
       "blend": "source-over",
       "pivot": 206.3,
-      "foot": 193.0,
+      "foot": 193,
       "role": "Trúc Ngục Xuyên Tâm: cage",
       "sha256": "e6344e508d027a09f622fe8526fa34689062d3bdd028ff229fda99a01fec18b9",
       "bytes": 590654
@@ -130,8 +130,8 @@
       "atlasHeight": 834,
       "frameMs": 62,
       "blend": "source-over",
-      "pivot": 139.0,
-      "foot": 139.0,
+      "pivot": 139,
+      "foot": 139,
       "role": "Trúc Ngục Xuyên Tâm: boom",
       "sha256": "f1b27b21fb8c1ffce8563c40e09b2a1e790012a0adf7c7e8c4402e7a16128511",
       "bytes": 289804
@@ -148,7 +148,7 @@
       "frameMs": 55,
       "blend": "source-over",
       "pivot": 248.5,
-      "foot": 52.0,
+      "foot": 52,
       "role": "Trúc Ngục Xuyên Tâm: cut",
       "sha256": "e16319dbc41b4a405772abed8d7f6d1cbcba702d09ea1ae86702f1903e682201",
       "bytes": 50626
@@ -181,8 +181,8 @@
       "atlasHeight": 620,
       "frameMs": 62,
       "blend": "source-over",
-      "pivot": 62.0,
-      "foot": 62.0,
+      "pivot": 62,
+      "foot": 62,
       "role": "Trúc Ngục Xuyên Tâm: dust",
       "sha256": "ffd35c5ec93510f106b82237235d7da5099e14366ce4b2a92dd648abd8f8c356",
       "bytes": 28766
@@ -199,7 +199,7 @@
       "frameMs": 50,
       "blend": "source-over",
       "pivot": 41.5,
-      "foot": 14.0,
+      "foot": 14,
       "role": "Trúc Ngục Xuyên Tâm: leaf",
       "sha256": "69a42acae8ac7d5384b6447c57d5a52fe9b2b997ae67fdd808096c08b1d667f8",
       "bytes": 972
@@ -221,6 +221,24 @@
       "role": "thân tướng: vài khung của đòn thường",
       "sha256": "743957e6aedef1e86e8dc54437d0f93f7231a09d85a819c6bcd1345c9d30979a",
       "bytes": 95268
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-4b790fc2.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 244,
+      "atlasWidth": 2048,
+      "atlasHeight": 244,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Uốn Cung Bắn Mình (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "4b790fc2998627bd3e4a1a9347c78e82c11ef632eb87f2fe2548a852c7b71acd",
+      "bytes": 98208
     }
   },
   "sfx": {
