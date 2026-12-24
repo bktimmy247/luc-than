@@ -5,7 +5,7 @@ export const TOAN_BAN_THUONG_NHAN_KIT = Object.freeze({
   key: 'toan_ban_thuong_nhan',
   passive: Object.freeze({ name: "Thiên Phú Toán" }),
   basic: Object.freeze({ name: "Đòn Toán", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Toán", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Vạn Kim Toán Mệnh", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const TOAN_BAN_THUONG_NHAN_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const TOAN_BAN_THUONG_NHAN_HERO = Object.freeze({
     basic: Object.freeze({ id: 'toan_ban_thuong_nhan.basic', name: "Thiềm Thừ Đòi Nợ", description: "Tung tiền cổ gọi cóc vàng ba chân nhảy tới đớp một địch; tăng bạo kích 10% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'toan_ban_thuong_nhan.skill', name: "Đòn Toán", description: "Alias hiển thị của đòn thường, Toán Bàn Thương Nhân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'toan_ban_thuong_nhan.ultimate', name: "Tuyệt Kỹ Toán", description: "Bộc phát tuyệt kỹ; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'toan_ban_thuong_nhan.ultimate', name: "Vạn Kim Toán Mệnh", description: "Bộc phát tuyệt kỹ; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: 'Toàn bộ địch',
       effects: [{"do":"status","who":"self","status":"critDamage","value":0.3,"turns":2},{"do":"execute","belowHp":0.15}], cost: 60, cooldown: 0 })
   })
 });

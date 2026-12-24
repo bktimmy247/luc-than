@@ -5,7 +5,7 @@ export const TRUNG_CO_DONG_TU_KIT = Object.freeze({
   key: 'trung_co_dong_tu',
   passive: Object.freeze({ name: "Thiên Phú Trùng" }),
   basic: Object.freeze({ name: "Đòn Trùng", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Trùng", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Vạn Cổ Kết Kén", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const TRUNG_CO_DONG_TU_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const TRUNG_CO_DONG_TU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'trung_co_dong_tu.basic', name: "Bầy Cổ Tụ Vương", description: "Thả bầy cổ trùng tụ thành bọ sừng, húc tung một địch; giảm công 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'trung_co_dong_tu.skill', name: "Đòn Trùng", description: "Alias hiển thị của đòn thường, Trùng Cổ Đồng Tử không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'trung_co_dong_tu.ultimate', name: "Tuyệt Kỹ Trùng", description: "Cậu bé hạ lồng tre xuống, giật tung nắp lồng rồi hai tay giơ cao gọi trùng; câm lặng cho mục tiêu trong 1 lượt (40% xác suất), giảm hồi máu 30% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'trung_co_dong_tu.ultimate', name: "Vạn Cổ Kết Kén", description: "Cậu bé hạ lồng tre xuống, giật tung nắp lồng rồi hai tay giơ cao gọi trùng; câm lặng cho mục tiêu trong 1 lượt (40% xác suất), giảm hồi máu 30% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',
       effects: [{"do":"status","who":"target","status":"silence","turns":1,"chance":0.4},{"do":"status","who":"target","status":"healDown","value":0.3,"turns":2}], cost: 60, cooldown: 0 })
   })
 });
