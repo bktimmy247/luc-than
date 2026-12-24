@@ -1698,7 +1698,6 @@ function authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
 // white star core, white comic speed lines). Those frames are drawn as a neighbouring frame of the same clip instead,
 // wherever the clip is drawn. The atlas stays byte-identical. Opt-in by hero slug + clip key: {frame: shown frame}.
 var AUTHORED_VFX_HOLD={
- 'van-tuong-son-nhan|vfx-ultimate':{18:17},
  'hau-tho-dia-mau|vfx-ultimate':{9:8,10:8,11:8,12:15,13:15,14:15},
  'mong-diep-lang|vfx-ultimate':{20:19,21:22},
  'thach-dien-phat-tu|vfx-ultimate':{6:5,7:5,8:5,9:11,10:11,14:13,15:13,16:13},
@@ -1706,7 +1705,6 @@ var AUTHORED_VFX_HOLD={
  'nam-doc-tieu-vu|vfx-ultimate':{5:6},
  'toa-lien-tu-nu|vfx-ultimate':{16:15,20:22,21:22},
  'kinh-ho-yeu|vfx-ultimate':{20:19,21:22},
- 'toan-ban-thuong-nhan|vfx-ultimate':{8:7,9:10},
  // round 3 (owner 17/12/2026 "Làm cả 7", after "Đề xuất tiếp"): the star/core bursts of the last seven team ultis
  'bach-y-van-phong|vfx-ultimate':{18:17,19:20},
  'chi-dien-hon-su|vfx-ultimate':{20:19},

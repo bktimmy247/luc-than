@@ -12,58 +12,35 @@
     "name": "Vạn Tượng Sơn Nhân",
     "role": "Pháp sư (triệu hồi)",
     "col": "#a07a4a",
-    "stats": {
-      "hp": 1000,
-      "mp": 70,
-      "atk": 138,
-      "def": 56,
-      "spd": 101
-    }
+    "stats": {"hp": 1000, "mp": 70, "atk": 138, "def": 56, "spd": 101}
   },
   "kit": {
-    "passive": {
-      "name": "Thiên Phú Vạn",
-      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
-    },
+    "passive": {"name": "Thiên Phú Vạn", "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."},
     "basic": {
       "name": "Linh Sơn Giáng Thế",
       "cost": 0,
       "desc": "Gọi một ngọn linh sơn rơi xuống đầu một địch; giảm giáp 10% cho mục tiêu trong 2 lượt.",
-      "fx": {
-        "kind": "damage",
-        "target": "enemy",
-        "power": 1.1
-      }
+      "fx": {"kind": "damage", "target": "enemy", "power": 1.1}
     },
     "ultimate": {
       "name": "Tuyệt Kỹ Vạn",
       "cost": 60,
       "desc": "Sơn nhân xoay người khoát tay rộng như đang vẽ cả dãy núi; thêm sát thương 20% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.",
-      "fx": {
-        "kind": "damage",
-        "target": "aoe_enemy",
-        "power": 2
-      }
+      "fx": {"kind": "damage", "target": "aoe_enemy", "power": 2},
+      "hits": 2
     }
   },
-  "art": {
-    "portrait": "assets/characters/van-tuong-son-nhan/portrait-012593fe.webp"
-  },
+  "art": {"portrait": "assets/characters/van-tuong-son-nhan/portrait-012593fe.webp"},
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/van-tuong-son-nhan/",
   "vfxMeta": "assets/vfx/van-tuong-son-nhan/provenance.json",
   "battle": {
-    "tempo": {
-      "basic": 1,
-      "ultimate": 1.2
-    },
+    "tempo": {"basic": 1, "ultimate": 1},
     "actions": {
       "basic": {
         "clip": "basic",
         "release": 230,
-        "hits": [
-          760
-        ],
+        "hits": [760],
         "vfxEnd": 1500,
         "recovery": 1500,
         "scene": {
@@ -72,256 +49,62 @@
           "vfx": "vfx-atk-scene",
           "dim": 0,
           "shake": 5,
-          "clips": [
-            "ultimate"
-          ]
+          "clips": ["ultimate"]
         },
-        "feel": {
-          "holdRanged": 95,
-          "knockRanged": 0.1,
-          "knockMs": 90,
-          "recoverMs": 420,
-          "recoil": 0,
-          "flash": 0.35,
-          "flashMs": 150,
-          "dust": 10
-        },
-        "sfx": [
-          {
-            "cue": "van-tuong-son-nhan-atk-lift",
-            "at": "release",
-            "lead": 40
-          },
-          {
-            "cue": "van-tuong-son-nhan-atk-fall",
-            "at": "hit",
-            "lead": 200
-          },
-          {
-            "cue": "van-tuong-son-nhan-atk-rock",
-            "at": "hit"
-          }
-        ]
+        "feel": {"holdRanged": 95, "knockRanged": 0.1, "knockMs": 90, "recoverMs": 420, "recoil": 0, "flash": 0.35, "flashMs": 150, "dust": 10},
+        "sfx": [{"cue": "van-tuong-son-nhan-atk-lift", "at": "release", "lead": 40}, {"cue": "van-tuong-son-nhan-atk-fall", "at": "hit", "lead": 200}, {"cue": "van-tuong-son-nhan-atk-rock", "at": "hit"}]
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 1814,
-        "hits": [
-          2214
-        ],
-        "vfxEnd": 3974,
-        "recovery": 4032,
-        "sfx": [
-          {
-            "cue": "van-tuong-son-nhan-ultimate",
-            "at": "release"
-          },
-          {
-            "cue": "van-tuong-son-nhan-ultimate-vfx",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "van-tuong-son-nhan-ultimate-hit",
-            "at": "hit"
-          }
-        ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "stage": {
-            "mode": "wave",
-            "impactFrame": 6
-          },
-          "stageVariant": {
-            "kind": "lanes",
-            "n": 2,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cuộn tranh núi trải qua hàng trước và hàng sau",
-            "size": [
-              0.45,
-              0.55
-            ],
-            "color": "#c89a3a"
-          }
-        },
+        "release": 300,
+        "hits": [3250, 4820],
+        "vfxEnd": 6240,
+        "recovery": 6300,
+        "holdLastMs": 2268,
+        "sfx": [{"cue": "van-tuong-son-nhan-ultimate", "at": "release", "lead": 0}, {"cue": "van-tuong-son-nhan-ultimate-hit", "at": "hit", "hit": 0, "lead": 5}],
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 1814, impact on hit 0 (2214)",
-          "dim": {
-            "color": "#120c04",
-            "alpha": 0.4,
-            "from": 1214,
-            "full": 1814,
-            "to": 2914,
-            "out": 400
+          "source": "chủ dự án 24/12/2026: \"duyệt các bản ulti\" (núi trồi từ biển mây đội địch lên, núi ngược khép xuống, dãy núi vỡ tung); không chớp trắng",
+          "impact": {"hit": 0, "flash": 0, "shake": 0, "shakeMs": 460},
+          "slowmo": {"at": 3250, "ms": 7, "factor": 0.06},
+          "feel": {"hit": 0, "victim": {"flash": 0, "flashMs": 180, "knock": 0, "lift": 0, "delay": 0, "knockMs": 1, "recoverMs": 1, "color": "#2a7a80"}}
+        },
+        "acting": {
+          "scene": true,
+          "painter": "van-tuong",
+          "keys": [{"at": 0}, {"at": 900}, {"at": 1590, "sy": 0.95}, {"at": 1710, "dy": -0.06, "sy": 1}, {"at": 1950, "dy": 0}, {"at": 3250}],
+          "frames": [[0, 0, "vfx-ult-body"], [300, 1, "vfx-ult-body"], [600, 2, "vfx-ult-body"], [900, 3, "vfx-ult-body"], [1200, 4, "vfx-ult-body"], [1590, 5, "vfx-ult-body"], [1710, 6, "vfx-ult-body"], [1850, 7, "vfx-ult-body"], [2070, 8, "vfx-ult-body"], [2650, 9, "vfx-ult-body"], [2950, 5, "vfx-ult-body"], [3090, 6, "vfx-ult-body"], [3250, 7, "vfx-ult-body"], [3450, 8, "vfx-ult-body"], [4200, 10, "vfx-ult-body"], [4520, 5, "vfx-ult-body"], [4700, 6, "vfx-ult-body"], [4820, 7, "vfx-ult-body"], [5060, 8, "vfx-ult-body"], [5500, 11, "vfx-ult-body"], [5950, 0, "vfx-ult-body"]],
+          "front": {"from": 860, "to": 6000, "hud": [1650, 5320]},
+          "bytes": {
+            "vfx-ult-sea": "cloud",
+            "vfx-ult-fog": "cloud",
+            "vfx-ult-peak": "stone",
+            "vfx-ult-sky": "stone",
+            "vfx-ult-range": "stone",
+            "vfx-ult-range-glow": "stone"
           },
-          "zoom": {
-            "from": 2184,
-            "full": 2214,
-            "to": 2474,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 2214,
-            "ms": 6,
-            "factor": 0.06
-          },
-          "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#fff1c8",
-            "shake": 8,
-            "shakeMs": 420
-          },
-          "feel": {
-            "charge": {
-              "from": 914,
-              "to": 1814,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 714,
-              "full": 1734,
-              "to": 2214,
-              "out": 260,
-              "amount": 0.05
-            },
-            "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#ffd36e"
-            },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
-            }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              5,
-              8
-            ],
-            "from": 1900,
-            "to": 2200,
-            "size": 1.5,
-            "lanes": 3,
-            "trail": 2,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hổ và hạc vàng của đòn đánh thường chạy qua từng hàng địch trước khi núi rơi"
-          },
-          "wash": {
-            "color": "#e0b65a",
-            "from": 1700,
-            "full": 2150,
-            "to": 3300,
-            "out": 500,
-            "ground": 0.26,
-            "tint": 0.16,
-            "edge": 0.3,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng mực của tranh"
-          },
-          "linger": {
-            "clip": "vfx-ultimate",
-            "frames": [
-              21,
-              23
-            ],
-            "band": [
-              0.45,
-              1
-            ],
-            "hit": 0,
-            "delay": 250,
-            "ms": 3000,
-            "size": 1.6,
-            "drop": 0.1,
-            "alpha": 0.85,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bụi đá và lá bay của ulti còn rơi quanh chân địch vài nhịp"
-          },
-          "strike": [
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                4,
-                11
-              ],
-              "impact": 8,
-              "layer": "under",
-              "pieces": "one",
-              "size": 4,
-              "y": 1.4,
-              "entry": "unroll",
-              "entryMs": 520,
-              "until": 3450,
-              "fade": 520,
-              "alpha": 0.5,
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bức tranh sơn thủy mở ra thành tấm nền to sau lưng địch"
-            },
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                19,
-                22
-              ],
-              "impact": 19,
-              "size": [
-                0.95,
-                1.15
-              ],
-              "entry": "fall",
-              "entryMs": 300,
-              "from": 2.5,
-              "at": 60,
-              "mirror": "alt",
-              "fill": 2,
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; núi trong tranh rơi xuống đè từng địch, thêm vài ngọn rơi xuống đất trống"
-            }
-          ]
+          "sprites": ["vfx-ult-rock"],
+          "cam": [{"at": 0}, {"at": 4600, "z": 1}],
+          "shakes": [{"at": 1650, "ms": 700, "amp": 6}, {"at": 3230, "ms": 420, "amp": 10}, {"at": 4810, "ms": 460, "amp": 11}],
+          "grades": [{"color": "#060a1c", "alpha": 0.8, "from": 260, "full": 900, "to": 5450, "out": 600}],
+          "palettes": {
+            "cloud": "00000000546b8f09566c8e0b566c8e0e556b8e11546b8f14566c8e17546a8e1f576d8f1a5e71900a566c8f22556b8e27546b8e2c536a8e33546a8e39556b8e40546a8d4852698c51536a8d5950688c69546a8d602b3a52ff50678c7151688d782e3f58ff50678c80323f55ff4f668b87314158ff32425cff4e668b8f33435cff34445fff354661ff38455bff51698d9538475fff374965ff374a63ff50688d9e7d8493323a4961ff50678ca73e4a5dff9290920c3a4d69ff4e668cb03e4d63ff4c648aba888b9329949192123e506cff9693920e444f60ff4d658ac39391921c40536fff919092229d9692094a6287d5445b81ea98949216486085df77809266425674ff4b5360ff4f678dca6c7a9285475f84ea425879ff4b586cff929093374a6186eb515660ff445b7eff4d648ae28f8e9341495b78ff8b8c934d4b6389eb465d82ff526a8fd7617391b5585a60ff486084ff4d668ceb545c6aff4b5f7eff50688ce7808693734a6187ff50688eeb525f75ff546c91e06e7c92a44c6388ff4c628bff4a6489ff778193915e5e61ff526b91eb5f7392cc52637fff4e658dff4e658aff939192585a626fff4f688cff596e8ee86a7992c0576e93eb617492d659667cff656261ff52698fff566987ff606774ff666669ffb0a2912c556d91ff5e7292ea5a6d8bff8f8e937f657692df6d6761ff626d7fff5a7092ff686c75ff657792ea717d92cf6f6b6cff808692b061728cff5e7393ff766c60ff687386ff6e727bff929093956d7b92ea647692ffa99e9263747f93dd818692c1777270ffd3b88f0a6a7991ff7f7261ff747f93e9737885ff989493a07b7878ffd5bb9312717d92ff868994ce7a8293ead3ba9317d7bc930fb0a29171a89d9284d2b9921cdabf950bd2ba9422868994da897a66ff778091ff808693eb7e7f86ff867e77ffccb49141d1b89137898b93e17d8493ffd5bb932f9a9593bea19993af888a93eacdb5924a83868fffddc194268a8582ffb6a5918f938474ff8e8e93eb858994ff8a898dffa19993c79c9694d38b8d93ff958a7eff9a9593e0969393ea908d8effbaa7909dd7bd9453929195ff95908fff9b8f84ffa18e75ff9f9893ea989393ff9e958effbca991b59c9794ffdfc29461a59683ffa99d92eab1a292d8dbbf9471a29992ffbba891c5ae9879ffccb38fa4a89b8dffa79c93ffb3a492eab09e87ffe0c3947fada092ffc0ab8fdbb2a290ffbca37effb8a48bffc0ab90eab7a792ffd1b58ec9c0a989ffbdaa91ffdfc192b3eacd9b8dc7ac84ffc5ae8fffcfb48eead8ba8ed8cbb18effd0b388ffedd39f9fd2b68fffd8b88affe0bf8eeadcbd8dffefd5a0bae2c18efff1d8a3c9e6c692fff1d9a5d7eacb97ffefd4a1e7edcf9bfff1d9a5eef0d4a0fff2dca8f5f2d8a3fff3dca8fbf3dca7fff3dda9fff6dba8ff",
+            "stone": "00000000080805090909040b0909060a0b0a050b090b090b0c0a040c0a0c0a0c0c0b070d0d0c070e0e0d080f0f0e081115130a17171b1613223338583043442a010201ff010205ff020507ff01050bff080502ff02090dff050709ff010913ff030e08ff080a0cff030d11ff0a0908ff020d17ff090d0fff020f1dff20323a93100a02ff031117ff031310ff0d0e09ff0d0d0eff031224ff0b0f13ff01161cff081217ff172228cb05141dff0a1310ff11100dff071716ff101112ff03162bff051823ff0f1316ff0b161aff041733ff191003ff091628ff08191eff051e13ff051d21ff101712ff051b28ff16130fff141414ff111619ff0c1b19ff051d30ff031f2aff0f181dff0b1b24ff0a1b30ff061c3bff081f28ff0b1e21ff15181bff171816ff101c1fff1a1611ff151c11ff1c1805ff062422ff052137ff082130ff151b1ffe0e211aff0c202bff151d19ff101f25ff072143ff141d23ff0c2326ff191b1cff1c1b17ff09262bff0f2036ff092436ff181e20ff0e2621ff042b30ff07263cff0e252eff211b10ff142321ff07254fff13232aff192025ff1e1e1dff291b03ff0c2934ff1a221eff072947ff0d2545ff142819ff0c2e1fff221e18ff1d2315ff0f2a2bff092c3eff12263cff142731ff162826ff19242bff1d2426ff212221ff0c3032ff102c3aff0c2b54ff25231dff0b2f47ff1e291fff142e32ff1b2a2cff2a2312ff133129ff183020ff21272aff0e333dff142c46ff093350ff0a2f62ff252623ff1b2b36ff17303bff1c302cff123346ff2c271dff133732ff133158ff252d25ff242c2fff372606ff103850ff14383dff103a46ff2b2a27ff1b3533ff0c3960ff332a16ff223138ff183c26ff28331dff1d3541ff23352bff103c57ff19374fff0f3873ff2f312bff154240ff2a3335ff1c3e39ff362e20ff173f4fff1d3d46ff1a3962ff233c32ff14425eff2a3840ff11446eff1e472eff423211ff393528ff333833ff2d4026ff1e4355ff3a5351c2204741ff294337ff144487ff29404dff1e4c50ff1c4a66ff423a24ff344042ff245037ff174f79ff3d3e33ff344b30ff294c5bff304d40ff29524aff364950ff50401dff49432eff25595cfe81977e1243483fff285571ff2c5c3cff1e5795ff3b5841ff325e52ff445250ff3b5665ff534c37fe7b977a3c5d4c25ff306570fe3d6746ff555744fe45615aff625635ff3e7066ff4a714ffe3b7287ff5f6352ff755e2dff6d6341fe829e7a6f587071ff537d56ff4b8276ff806c3bff737155ff4b8d96fe60895fff94783aff668f82fe8b7c4ffe6a9a62fe838469ff90ae85b064a89bfea78744ff7aa274ffa39766fe84b772fec19542ff91ac8fff7bc2affec2a563fed9a647ff9eca84feccbb80fe9fd7bcfeeabc5bffbbe390ffbfe8c7fff4e285ffe1f7b3ff"
+          }
         }
       }
     },
-    "reactions": {
-      "hitCue": "van-tuong-son-nhan-hit",
-      "hit": "hit",
-      "death": "fall-die",
-      "durationMs": 4032
-    }
+    "reactions": {"hitCue": "van-tuong-son-nhan-hit", "hit": "hit", "death": "fall-die", "durationMs": 4032},
+    "drawOnTop": true
   },
   "sfx": {
-    "van-tuong-son-nhan-ultimate-vfx": "van-tuong-son-nhan/ultimate-vfx.wav",
     "van-tuong-son-nhan-hit": "van-tuong-son-nhan/hit.wav",
-    "van-tuong-son-nhan-ultimate": "van-tuong-son-nhan/ultimate.wav",
-    "van-tuong-son-nhan-ultimate-hit": "van-tuong-son-nhan/ultimate-hit.wav",
     "van-tuong-son-nhan-atk-lift": "van-tuong-son-nhan/atk-lift-71e5b5e4.wav",
     "van-tuong-son-nhan-atk-fall": "van-tuong-son-nhan/atk-fall-4111a3a3.wav",
-    "van-tuong-son-nhan-atk-rock": "van-tuong-son-nhan/atk-rock-be02e2a5.wav"
+    "van-tuong-son-nhan-atk-rock": "van-tuong-son-nhan/atk-rock-be02e2a5.wav",
+    "van-tuong-son-nhan-ultimate": "van-tuong-son-nhan/ult-cast.wav",
+    "van-tuong-son-nhan-ultimate-hit": "van-tuong-son-nhan/ult-burst.wav"
   },
-  "surfaces": [
-    "roster",
-    "formation",
-    "hero-detail",
-    "battle"
-  ],
+  "surfaces": ["roster", "formation", "hero-detail", "battle"],
   "approval": {
     "animation": "six-state pack kiemthe-sixstate-20261120-202742-uniform (--framing uniform, idle anchor locked); owner review pending",
     "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",

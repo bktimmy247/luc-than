@@ -12,58 +12,35 @@
     "name": "Trùng Cổ Đồng Tử",
     "role": "Pháp sư (nguyền)",
     "col": "#5f9f5a",
-    "stats": {
-      "hp": 1300,
-      "mp": 70,
-      "atk": 200,
-      "def": 74,
-      "spd": 101
-    }
+    "stats": {"hp": 1300, "mp": 70, "atk": 200, "def": 74, "spd": 101}
   },
   "kit": {
-    "passive": {
-      "name": "Thiên Phú Trùng",
-      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
-    },
+    "passive": {"name": "Thiên Phú Trùng", "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."},
     "basic": {
       "name": "Bầy Cổ Tụ Vương",
       "cost": 0,
       "desc": "Thả bầy cổ trùng tụ thành bọ sừng, húc tung một địch; giảm công 10% cho mục tiêu trong 2 lượt.",
-      "fx": {
-        "kind": "damage",
-        "target": "enemy",
-        "power": 1.1
-      }
+      "fx": {"kind": "damage", "target": "enemy", "power": 1.1}
     },
     "ultimate": {
       "name": "Tuyệt Kỹ Trùng",
       "cost": 60,
       "desc": "Cậu bé hạ lồng tre xuống, giật tung nắp lồng rồi hai tay giơ cao gọi trùng; câm lặng cho mục tiêu trong 1 lượt (40% xác suất), giảm hồi máu 30% cho mục tiêu trong 2 lượt.",
-      "fx": {
-        "kind": "damage",
-        "target": "aoe_enemy",
-        "power": 2
-      }
+      "fx": {"kind": "damage", "target": "aoe_enemy", "power": 2},
+      "hits": 2
     }
   },
-  "art": {
-    "portrait": "assets/characters/trung-co-dong-tu/portrait-ff2cd138.webp"
-  },
+  "art": {"portrait": "assets/characters/trung-co-dong-tu/portrait-ff2cd138.webp"},
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/trung-co-dong-tu/",
   "vfxMeta": "assets/vfx/trung-co-dong-tu/provenance.json",
   "battle": {
-    "tempo": {
-      "basic": 1,
-      "ultimate": 1.2
-    },
+    "tempo": {"basic": 1, "ultimate": 1},
     "actions": {
       "basic": {
         "clip": "basic",
         "release": 230,
-        "hits": [
-          760
-        ],
+        "hits": [760],
         "vfxEnd": 1500,
         "recovery": 1500,
         "scene": {
@@ -72,237 +49,56 @@
           "vfx": "vfx-atk-scene",
           "dim": 0,
           "shake": 4,
-          "clips": [
-            "ultimate"
-          ]
+          "clips": ["ultimate"]
         },
-        "feel": {
-          "holdRanged": 95,
-          "knockRanged": 0.1,
-          "knockMs": 90,
-          "recoverMs": 420,
-          "recoil": 0,
-          "flash": 0.35,
-          "flashMs": 150,
-          "dust": 10
-        },
-        "sfx": [
-          {
-            "cue": "trung-co-dong-tu-atk-swarm",
-            "at": "release",
-            "lead": 60
-          },
-          {
-            "cue": "trung-co-dong-tu-atk-charge",
-            "at": "hit",
-            "lead": 300
-          },
-          {
-            "cue": "trung-co-dong-tu-atk-horn",
-            "at": "hit"
-          }
-        ]
+        "feel": {"holdRanged": 95, "knockRanged": 0.1, "knockMs": 90, "recoverMs": 420, "recoil": 0, "flash": 0.35, "flashMs": 150, "dust": 10},
+        "sfx": [{"cue": "trung-co-dong-tu-atk-swarm", "at": "release", "lead": 60}, {"cue": "trung-co-dong-tu-atk-charge", "at": "hit", "lead": 300}, {"cue": "trung-co-dong-tu-atk-horn", "at": "hit"}]
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2620,
-        "hits": [
-          3020
-        ],
-        "vfxEnd": 4032,
-        "recovery": 4032,
-        "sfx": [
-          {
-            "cue": "trung-co-dong-tu-ultimate",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "trung-co-dong-tu-ultimate-vfx",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "trung-co-dong-tu-ultimate-hit",
-            "at": "hit"
-          }
-        ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "stage": {
-            "mode": "chain",
-            "impactFrame": 9
-          },
-          "stageVariant": {
-            "kind": "hop",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; bầy trùng nhảy sang từng địch, mỗi chỗ bung một ổ trùng nhỏ",
-            "mainSize": 0.55,
-            "size": [
-              0.3,
-              0.38
-            ],
-            "color": "#5a2ab8"
-          }
-        },
+        "release": 300,
+        "hits": [3920, 4760],
+        "vfxEnd": 6340,
+        "recovery": 6400,
+        "holdLastMs": 2368,
+        "sfx": [{"cue": "trung-co-dong-tu-ultimate", "at": "release", "lead": 0}, {"cue": "trung-co-dong-tu-ultimate-hit", "at": "hit", "hit": 0, "lead": 10}],
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2620, impact on hit 0 (3020)",
-          "dim": {
-            "color": "#040c06",
-            "alpha": 0.4,
-            "from": 2020,
-            "full": 2620,
-            "to": 3720,
-            "out": 400
-          },
-          "zoom": {
-            "from": 2990,
-            "full": 3020,
-            "to": 3280,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 3020,
-            "ms": 6,
-            "factor": 0.06
-          },
-          "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#e8ffd8",
-            "shake": 8,
-            "shakeMs": 420
-          },
-          "feel": {
-            "charge": {
-              "from": 1720,
-              "to": 2620,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 1520,
-              "full": 2540,
-              "to": 3020,
-              "out": 260,
-              "amount": 0.05
-            },
-            "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#9be36a"
-            },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
-            }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              5,
-              8
-            ],
-            "from": 2700,
-            "to": 3000,
-            "size": 1.6,
-            "lanes": 3,
-            "trail": 2,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bầy trùng xanh của đòn đánh thường bay qua từng hàng địch"
-          },
-          "wash": {
-            "color": "#7a4ae0",
-            "from": 2400,
-            "full": 2900,
-            "to": 3800,
-            "out": 400,
-            "ground": 0.24,
-            "tint": 0.16,
-            "edge": 0.32,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím độc"
-          },
-          "strike": [
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                2,
-                19
-              ],
-              "impact": 9,
-              "layer": "under",
-              "pieces": "one",
-              "size": 2.4,
-              "x": 0.2,
-              "lift": -0.3,
-              "flip": true,
-              "entry": "rise",
-              "entryMs": 500,
-              "until": 3700,
-              "fade": 400,
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; con rết khổng lồ trồi lên sau hàng địch, quay đầu phun độc lên cả sân địch"
-            },
-            {
-              "clip": "vfx-basic",
-              "frames": [
-                10,
-                14
-              ],
-              "impact": 10,
-              "size": [
-                0.7,
-                0.85
-              ],
-              "entry": "pop",
-              "entryMs": 120,
-              "at": 60,
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; độc nổ tím trên từng địch"
-            }
-          ]
+          "source": "chủ dự án 24/12/2026: \"duyệt các bản ulti\" (sông bọ cánh cứng, địch bị quấn kén tơ rồi kén nổ tung); không chớp trắng",
+          "impact": {"hit": 0, "flash": 0, "shake": 0, "shakeMs": 460},
+          "slowmo": {"at": 3920, "ms": 7, "factor": 0.06},
+          "feel": {"hit": 0, "victim": {"flash": 0, "flashMs": 180, "knock": 0, "lift": 0, "delay": 0, "knockMs": 1, "recoverMs": 1, "color": "#6ac83a"}}
+        },
+        "acting": {
+          "scene": true,
+          "painter": "trung-co",
+          "keys": [{"at": 0}, {"at": 900}, {"at": 3920}],
+          "frames": [[0, 0, "vfx-ult-body"], [200, 1, "vfx-ult-body"], [420, 2, "vfx-ult-body"], [600, 4, "vfx-ult-body"], [760, 5, "vfx-ult-body"], [900, 6, "vfx-ult-body"], [1050, 7, "vfx-ult-body"], [1300, 9, "vfx-ult-body"], [1500, 10, "vfx-ult-body"], [1800, 11, "vfx-ult-body"], [2300, 12, "vfx-ult-body"], [2900, 13, "vfx-ult-body"], [3720, 9, "vfx-ult-body"], [3920, 11, "vfx-ult-body"], [4560, 9, "vfx-ult-body"], [4760, 12, "vfx-ult-body"], [5200, 8, "vfx-ult-body"], [5700, 3, "vfx-ult-body"], [6050, 0, "vfx-ult-body"]],
+          "front": {"from": 860, "to": 6050, "hud": [1900, 5500]},
+          "bytes": {"vfx-ult-cage": "light", "vfx-ult-near": "bug", "vfx-ult-cocoon": "silk", "vfx-ult-open": "silk"},
+          "sprites": ["vfx-ult-bug", "vfx-ult-fly"],
+          "cam": [{"at": 0}, {"at": 4600, "z": 1}],
+          "shakes": [{"at": 3900, "ms": 240, "amp": 5}, {"at": 4750, "ms": 420, "amp": 10}],
+          "grades": [{"color": "#06030e", "alpha": 0.9, "from": 260, "full": 900, "to": 5500, "out": 600}],
+          "palettes": {
+            "light": "000000000a4228090a42280a0b422b0b05491e0c0c412e0c064f050c0b44290e0c45290f0c472a120c482a150d4a2b170e4a2e190a540d1a0e4b2f1b0e4c2f1d0b560f1e0f4d311f104e31200c552022114f33220c562223114f3323124f332511513224115133230d57242513503524115a0b23125233250d5921271253332713533428135c0928135534290f5a292b1455362a1356332a1455362b1457352b135e182a1458332d115e222e1558362d1558342e1758372b145a322f1758382e155a352f1562102e155a3631155c33311460243113602b33165c343219640c3214612934175d353316641b33165f3535175e3734165f3636175f373515642c3617661b361860383618613636176429381c5e38361861363815652a39186235391962373819623739226804361864363a1b633b361a63363a1b6338391c68163a1964363b1868283b1869293e1a66363d1f6b133e1969353f1b67373f1c6838401a6937401c6c26401f663d401b6a37421b6a3743246f0d411d6e25431d6c38431d6c37441f6a3c441d6d38461d6e37471e7127471d6f37481d6f35491e6f394927711247216d3c481e7137491f6f3a4b1d71374b1e73384b1e73384c2373244c1e73384d246f3f4c1f74384e22723d4d20743a4e2075394f2a76144e2077344f23733d4f21753a5221763a51207737512078385220783853217938542179375525763d53277a2754227a3855317a125325793d55237b3857237d3a59257c3c58237e385a257e3c5a327c1959247f3a5c2d7f295a2582395e25833a5f2583385f29803e5f26843961268439622a823d623282235f2785396327873a642c85406428883b66288a3b6836852566288c3a6a2d89406b298e3a6c3488336a2a8f3b6e308c3f6e3c8a206d2b913b702c933c72388c35702c943c742d953c75349040742d963c762e973c78419029752f993c7936933f78319b3c7c3797417c44942c7b339c3b7f379a427f359e3b8040963d7f379f3b823e9a41824998258139a03b843d9d45853aa13b853ca23c863da33b87489c38863fa43c8841a1448840a43c8a519d2f8942a53b8c46a3458c43a73c8d45a83c8f47a93b914aa5459056a3338f4aab3c924daa43934dad3b954eab469750ae3c985aa9389852b03b9a54ae479a54b13c9c56b23c9e56b1479f58b33b9f5ab53ca15ab445a263af43a05cb63ba25eb739a55fb44ea35eb83fa45eb846a660b93ca662ba3da765b74ba864bc3baa62bb47ab67bd3bac69bb4aae6abf3baf6ac049b26dc23bb26fc247b571c43bb574c63cb974c34fb978c83bbc76c849bc7bcb3bbf7bcc47c07ec854c17ecd3bc182ce3cc47fcf4ac685d13cc884d04fc989d33ccb89d44ccd8cd63cce8fd73cd18fd851d392da3cd496dc3bd794dd4ad99ade3dda97dc59dc9ddf44e1a1e150e8",
+            "bug": "0000000005080924030507370e14101206090b5b0305066d0d12134903040580181e24370406069225342724030506ae030505c81d212c6d1723167d1e2c1367010202db2530235a010202ed212d1275000000ff29361968000002ff080d0ddb31482d37000100ff010005ff010101ff000201ff000200ff010103ff162419a3010108ff000400ff1b291e91000401ff02010bff010303ff020500ff000601ff030301ff020213ff03030fff010702ff020705ff040217ff040608ff060312ff070d0eed000b01ff010a05ff01090dff030615ff020a07ff05041bff050905ff030b02ff000d07ff020c05ff000e03ff010c0eff2a3d1775080323ff03091aff090618ff060c05ff06071eff030c12ff021005ff2f421c68080625ff030f0aff011012ff011209ff090c09ff070e07ff0a0629ff001503ff011211ff1a291db50c081fff01150aff081107ff18211cc8090a25ff021316ff131b18db011513ff0b0e0fff0a1009ff100d03ff0c0d1bff0c0a2bff02190cff0a120dff011814ff0b1308ff071223ff011e05ff0d150aff110c26ff021b17ff33471975021f0eff0f0d30ff131403ff32345984384c2068121f10ed022016ff0f180bff30452482111713ff022510ff012807ff14112eff181b2deb131620ff032419ff161137ff4056275a181a04ff131c0eff022919ff032b11ff3a501975141a2fff3f552068526b3525013109ff022e19ff023012ff1c1536ff49622c4a1f3118dc182214ff3f551a75033419ff023712ff1e2307ff1b2023ff455b21681f193eff0a3021ff44581b75033919ff023d0dff48611f615e773f15415c1a75192534ff023e17ff495e2268465b1e75576f2f3a486222674c60236805411bff024513ff271e43ff364d29a5475f1d751f2d19ff262d09ff4e6326684d65226804471aff4d67256727371bed41592a8d113b2bff4b622075024c16ff5065296832482bc05169256830224bff566d2e594f651d75084c1fff035119ff2a294cfe536b2967566c256853691f75035819ff586e246808551fff2c3c0cff586f29672f4934dd035e18ff5b7028685c712368586d21753b2854ff2f3c28fe085d1eff0f5726fe5d7328681e4a31fd5d732d676075276860762e68264555fe08681dff0e6126ff63782a683c2796ff364a0dfe61762675758e422c403462ff69803459687e2d670b7220ff146b2aff778d3c41285b42fd479d616715762bff0f7f24ff8fa25e0b485c0dff47573bfd4c6c42d277882e747a8d35665d7a44aa1c8132ff54945b89148e29ff555185ff239137ff189e2cff653fdfff3c8157fb919e4061a6b4641b627511ff3d8796fe2aab3efe6a7b57f5a7ac427441bb5cff83961affbfcd6f45c5c95e58c1c75e6860aec2ffd8e5862da0a96ef4b8ce82a2a8ba2eff7bee9effc5f0b9ff",
+            "silk": "000000000d0810122d2026122f22263e4b3939124c3b39241e151bad32252775291d2292140d14d44233325b0a060dff0a060eff0d080fff0f0911ff160f15ed110b12ff130c13ff140e14ff160f15ff67534912181017ff2d2024c8191117ff1b1319ff1c1419ff1e151aff1f161bff20171cff2d2124db22181dff221721ff23191eff1c2119ff241a1fff413131ad2b1f24ed261b20ff271c21ff291d22ff2b1d27ff2b1f23ff2c2024ff2e2225ff302227ff312426ff332528ff826c5b1235252fff352729ff27361eff38292bff392c2bff3a2a2eff433332e67c65593f3c2d2eff3f2d34ff3f302fff56433ec1423230ff264c2bff443237ff443532ff483834ff48363aff285c1aff4b3a35ff715b508d4d3b3dff4e3d37ff414a2dff9c856d12584640e6514039ff523f41ff54433aff2f6b1cff57463cff336244ff584445ff5a483eff5d4b3fff5e4a49ff614e41ff515e3aff377a1eff486b26ff6b564ce9796255be644f4cff645143ff685445ff3b7b3cff6a5450ff6a5846ff437267ffb79f7f123e8820ff6e5951ff6e5b48ff587340ff715a59ff725e4aff2d9b31ff745e54ff947b6a9c76614dff7c6559ed6a771aff756649ff786255ff469623ff7a615cff897161d0517a8cff7a654fff489247ff786769ff7c6756ff7d6a50ff737544ff7f675fff618547ffc9b39112816d52ff4e906fff816c5bff3faf1eff847055ff856d65ff33b73bff51a328ff817652ff867160ff887358ff8e7764edcab79424628e81ff8a7858ffc5b1903e7f8b21ffbca98a5a50a855ff8c746aff8b7762ff99816ddba98f7aad8f795cff8d7f58ff678db0ff6b9e4eff927e5fff927c6bff39d039ffdbc99f1293845cff5eb833ff978263ff3fd055ff998372ff998a5fff9c8766ffa48c72e96caa88ff4ed147ff8ea525ff9f8c65ff9e8c70ff6eb952ffb69d82c2e5d8ad12a09264ffcdba9573a48b7dff54d16affa5906bff7da7beffa69476ffa69768ff96a75affac976fff69d15fffac9d6cffb9a27be4ae9c7bffb19c72ffa3ba28ffb1a36fff72cda3ff84cf58ffb7a276ffb4a57effdac99f86b7a873ffbda779ffb6ae71ffb9ab81ffbbac77ff95cf78ffc8b384e9bdb177ffc2ad7dffdfd0a296bdb284ffc0b37bffc5b381ffc2b87cffc3b888ff95d0c9ffc9b684ffc6bb80ffe3d6a6a5c5c17effccba87ffc8cf2fffc0d14effc9bf84ffc8c08dffe1d3a3b9cfbe8affccc485ffd3c18dffcfc58bffd9c793edcec887ffd5c590ffccd083ffd2cb8bffe5d9a8c8d9c892ffd6cc92ffd4cf8cffdccb96ffd7d190ffd4d48dffe5d8a7dbdbcf95ffd9d294ffccd1d1ffdecf9affd8d694ffdbd398ffe0d19dffddd49dffdcd79affe5d9a8ede0d6a0ffe3d4a1ffdfd99fffe4d7a4ffe2daa3ffe4d8a9ffe5daa6ffe6dba9ffe6dbabff"
+          }
         }
       }
     },
-    "reactions": {
-      "hitCue": "trung-co-dong-tu-hit",
-      "hit": "hit",
-      "death": "fall-die",
-      "durationMs": 4032
-    }
+    "reactions": {"hitCue": "trung-co-dong-tu-hit", "hit": "hit", "death": "fall-die", "durationMs": 4032},
+    "drawOnTop": true
   },
   "sfx": {
-    "trung-co-dong-tu-ultimate": "trung-co-dong-tu/ultimate.wav",
-    "trung-co-dong-tu-ultimate-vfx": "trung-co-dong-tu/ultimate-vfx.wav",
-    "trung-co-dong-tu-ultimate-hit": "trung-co-dong-tu/ultimate-hit.wav",
     "trung-co-dong-tu-hit": "trung-co-dong-tu/hit.wav",
     "trung-co-dong-tu-atk-swarm": "trung-co-dong-tu/atk-swarm-82aa976c.wav",
     "trung-co-dong-tu-atk-charge": "trung-co-dong-tu/atk-charge-6a9a62d6.wav",
-    "trung-co-dong-tu-atk-horn": "trung-co-dong-tu/atk-horn-49c724c0.wav"
+    "trung-co-dong-tu-atk-horn": "trung-co-dong-tu/atk-horn-49c724c0.wav",
+    "trung-co-dong-tu-ultimate": "trung-co-dong-tu/ult-cast.wav",
+    "trung-co-dong-tu-ultimate-hit": "trung-co-dong-tu/ult-burst.wav"
   },
-  "surfaces": [
-    "roster",
-    "formation",
-    "hero-detail",
-    "battle"
-  ],
+  "surfaces": ["roster", "formation", "hero-detail", "battle"],
   "approval": {
     "animation": "six-state pack kiemthe-sixstate-20261121-174923-uniform (--framing uniform, idle anchor locked); owner review pending",
     "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",

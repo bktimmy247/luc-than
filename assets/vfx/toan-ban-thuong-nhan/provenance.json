@@ -1,7 +1,8 @@
 {
   "source": {
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+    "ultimate": "Ulti mới 24/12/2026 (chủ dự án duyệt): thác vàng chôn địch, địch hóa tượng vàng rồi nổ ra xu. Hình dựng bằng Blender và numpy, thân tướng từ khung clip ulti cũ"
   },
   "clips": {
     "vfx-basic": {
@@ -52,58 +53,6 @@
       "sha256": "24bc87daa25fb9a4835b29c2699d55b29c81dc393bb1985e798f01d57a8e51d0",
       "bytes": 467494
     },
-    "vfx-ultimate": {
-      "file": "vfx-ultimate-b6630e91.webp",
-      "frames": 24,
-      "cols": 8,
-      "rows": 3,
-      "cellW": 360,
-      "cellH": 202,
-      "atlasWidth": 2880,
-      "atlasHeight": 606,
-      "frameMs": 90,
-      "blend": "source-over",
-      "pivot": 180,
-      "foot": 101,
-      "sourceClip": "vfxulti.mp4",
-      "sourceFrames": [
-        0,
-        3,
-        6,
-        9,
-        12,
-        15,
-        19,
-        22,
-        25,
-        28,
-        31,
-        34,
-        37,
-        40,
-        43,
-        46,
-        49,
-        52,
-        56,
-        59,
-        62,
-        65,
-        68,
-        71
-      ],
-      "sourceFrameCount": 72,
-      "sourceRect": [
-        0,
-        0,
-        1280,
-        720
-      ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
-      "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "b6630e91014e5969cc9ac68d7338cb1ea655e215ab5f6f17bc963a5142a3056c",
-      "bytes": 753178
-    },
     "vfx-atk-scene": {
       "file": "atk-scene-796b9c81.webp",
       "frames": 1,
@@ -121,6 +70,401 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "796b9c8193f9db7e93954f9518279c43f44a8e2046554d702423dd0d42093584",
       "bytes": 217372
+    },
+    "vfx-ult-coin": {
+      "file": "vfx-ult-coin-9456d6ed.webp",
+      "frames": 12,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 576,
+      "cellH": 576,
+      "atlasWidth": 3456,
+      "atlasHeight": 576,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 288.0,
+      "foot": 288.0,
+      "role": "đồng tiền lớn xoay",
+      "sha256": "9456d6eded841f32110ecb30f764024f80c8578df45d5715a40702517a9c6611",
+      "bytes": 273368,
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-coin-9456d6ed.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3456,
+          "atlasHeight": 576,
+          "frames": 6,
+          "sha256": "9456d6eded841f32110ecb30f764024f80c8578df45d5715a40702517a9c6611",
+          "bytes": 136698
+        },
+        {
+          "file": "vfx-ult-coin-f91ca3c4.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3456,
+          "atlasHeight": 576,
+          "frames": 6,
+          "sha256": "f91ca3c4b8bb9897916d397862b84120c1a520b962879a4e851a323c7906df00",
+          "bytes": 136670
+        }
+      ]
+    },
+    "vfx-ult-fall": {
+      "file": "vfx-ult-fall-84da34a6.webp",
+      "frames": 12,
+      "cols": 7,
+      "rows": 1,
+      "cellW": 470,
+      "cellH": 884,
+      "atlasWidth": 3290,
+      "atlasHeight": 884,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 235.0,
+      "foot": 442.0,
+      "role": "thác vàng",
+      "sha256": "84da34a6ea3b714634ddeb0824ccc7fe6ed27e9103a174c2e54c4672f3f3f71a",
+      "bytes": 780490,
+      "pageFrames": 7,
+      "pages": [
+        {
+          "file": "vfx-ult-fall-84da34a6.webp",
+          "cols": 7,
+          "rows": 1,
+          "atlasWidth": 3290,
+          "atlasHeight": 884,
+          "frames": 7,
+          "sha256": "84da34a6ea3b714634ddeb0824ccc7fe6ed27e9103a174c2e54c4672f3f3f71a",
+          "bytes": 457558
+        },
+        {
+          "file": "vfx-ult-fall-dc14b7f5.webp",
+          "cols": 7,
+          "rows": 1,
+          "atlasWidth": 3290,
+          "atlasHeight": 884,
+          "frames": 5,
+          "sha256": "dc14b7f5e2e8027e71ca153de05f6b463953dc1c8c99236e59f1d82c809c6760",
+          "bytes": 322932
+        }
+      ]
+    },
+    "vfx-ult-rain": {
+      "file": "vfx-ult-rain-259f51a7.webp",
+      "frames": 12,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 517,
+      "cellH": 972,
+      "atlasWidth": 3102,
+      "atlasHeight": 972,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 258.5,
+      "foot": 486.0,
+      "role": "xu vàng rơi sát ống kính",
+      "sha256": "259f51a79e468f82e4fa64430fec0e232ff5aba907ce8974a9b47df539c37662",
+      "bytes": 769414,
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-rain-259f51a7.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 6,
+          "sha256": "259f51a79e468f82e4fa64430fec0e232ff5aba907ce8974a9b47df539c37662",
+          "bytes": 383720
+        },
+        {
+          "file": "vfx-ult-rain-0f31b947.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 6,
+          "sha256": "0f31b947f868f801c45e6a6aea26e047357ef8126d54d4d19bab780eca3bc08d",
+          "bytes": 385694
+        }
+      ]
+    },
+    "vfx-ult-pile0": {
+      "file": "vfx-ult-pile0-267e4272.webp",
+      "frames": 8,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 517,
+      "cellH": 972,
+      "atlasWidth": 3102,
+      "atlasHeight": 972,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 258.5,
+      "foot": 486.0,
+      "role": "đống vàng dâng, lớp 0",
+      "sha256": "267e427278d87c5d317bea1736e81a0f299771380a453ec5ffac8a5b85afd1c8",
+      "bytes": 186760,
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-pile0-267e4272.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 6,
+          "sha256": "267e427278d87c5d317bea1736e81a0f299771380a453ec5ffac8a5b85afd1c8",
+          "bytes": 128130
+        },
+        {
+          "file": "vfx-ult-pile0-2247a3a8.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 2,
+          "sha256": "2247a3a8b0c160bef2bdf6199660d039315fe64ae350d5520034b988e35c6515",
+          "bytes": 58630
+        }
+      ]
+    },
+    "vfx-ult-pile1": {
+      "file": "vfx-ult-pile1-e19223ca.webp",
+      "frames": 8,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 517,
+      "cellH": 972,
+      "atlasWidth": 3102,
+      "atlasHeight": 972,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 258.5,
+      "foot": 486.0,
+      "role": "đống vàng dâng, lớp 1",
+      "sha256": "e19223caf18c8f02e0daaf843e2af724cfe403143c02471e8d38962d14f88699",
+      "bytes": 240400,
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-pile1-e19223ca.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 6,
+          "sha256": "e19223caf18c8f02e0daaf843e2af724cfe403143c02471e8d38962d14f88699",
+          "bytes": 172740
+        },
+        {
+          "file": "vfx-ult-pile1-b3fd5715.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 2,
+          "sha256": "b3fd57156cad471906bc88f49d9941d06b04e206eaa1f01ffa7e01a5ad738a01",
+          "bytes": 67660
+        }
+      ]
+    },
+    "vfx-ult-pile2": {
+      "file": "vfx-ult-pile2-e6bbc3cc.webp",
+      "frames": 8,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 517,
+      "cellH": 972,
+      "atlasWidth": 3102,
+      "atlasHeight": 972,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 258.5,
+      "foot": 486.0,
+      "role": "đống vàng dâng, lớp 2",
+      "sha256": "e6bbc3cc1fd09480d0c496fab8bb63584753d6ba9bfbe4a2f6a10904313d81fa",
+      "bytes": 276546,
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-pile2-e6bbc3cc.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 6,
+          "sha256": "e6bbc3cc1fd09480d0c496fab8bb63584753d6ba9bfbe4a2f6a10904313d81fa",
+          "bytes": 198184
+        },
+        {
+          "file": "vfx-ult-pile2-bb18ad85.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 2,
+          "sha256": "bb18ad8587d2a4117f1cd35b89ca1ee95cc676875d2c658dd9f2be927778803f",
+          "bytes": 78362
+        }
+      ]
+    },
+    "vfx-ult-pile3": {
+      "file": "vfx-ult-pile3-c1428953.webp",
+      "frames": 8,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 517,
+      "cellH": 972,
+      "atlasWidth": 3102,
+      "atlasHeight": 972,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 258.5,
+      "foot": 486.0,
+      "role": "đống vàng dâng, lớp 3",
+      "sha256": "c142895335ec662845bb235ad91f009be91c47e455f558b24a23c913351bf1fb",
+      "bytes": 333082,
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-pile3-c1428953.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 6,
+          "sha256": "c142895335ec662845bb235ad91f009be91c47e455f558b24a23c913351bf1fb",
+          "bytes": 239874
+        },
+        {
+          "file": "vfx-ult-pile3-30a9999d.webp",
+          "cols": 6,
+          "rows": 1,
+          "atlasWidth": 3102,
+          "atlasHeight": 972,
+          "frames": 2,
+          "sha256": "30a9999d49dd410a56bd466dc57f011dfd7e74e40210c64aa3cfb70056832870",
+          "bytes": 93208
+        }
+      ]
+    },
+    "vfx-ult-coins": {
+      "file": "vfx-ult-coins-c725c108.webp",
+      "frames": 4,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 705,
+      "cellH": 1326,
+      "atlasWidth": 2115,
+      "atlasHeight": 1326,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 352.5,
+      "foot": 663.0,
+      "role": "xu vàng nằm lại trên sàn, 4 lớp",
+      "sha256": "c725c1089ba90bb81bc96e697b38f6e9864f987ae82852f91a4dfc381287acb1",
+      "bytes": 164016,
+      "pageFrames": 3,
+      "pages": [
+        {
+          "file": "vfx-ult-coins-c725c108.webp",
+          "cols": 3,
+          "rows": 1,
+          "atlasWidth": 2115,
+          "atlasHeight": 1326,
+          "frames": 3,
+          "sha256": "c725c1089ba90bb81bc96e697b38f6e9864f987ae82852f91a4dfc381287acb1",
+          "bytes": 126536
+        },
+        {
+          "file": "vfx-ult-coins-854bbc6d.webp",
+          "cols": 3,
+          "rows": 1,
+          "atlasWidth": 2115,
+          "atlasHeight": 1326,
+          "frames": 1,
+          "sha256": "854bbc6db1875f665aec4f142ab86f6bb4345ab027970c869b4a149d29a1be2a",
+          "bytes": 37480
+        }
+      ]
+    },
+    "vfx-ult-burst": {
+      "file": "vfx-ult-burst-21af4e07.webp",
+      "frames": 13,
+      "cols": 8,
+      "rows": 1,
+      "cellW": 480,
+      "cellH": 480,
+      "atlasWidth": 3840,
+      "atlasHeight": 480,
+      "frameMs": 46,
+      "blend": "source-over",
+      "pivot": 240.0,
+      "foot": 240.0,
+      "role": "tượng vàng nổ ra xu",
+      "sha256": "21af4e07c4d8b464f5f0acdf3a53268f2978785aec3df0f6d3626a9a9bbe5ba9",
+      "bytes": 526716,
+      "pageFrames": 8,
+      "pages": [
+        {
+          "file": "vfx-ult-burst-21af4e07.webp",
+          "cols": 8,
+          "rows": 1,
+          "atlasWidth": 3840,
+          "atlasHeight": 480,
+          "frames": 8,
+          "sha256": "21af4e07c4d8b464f5f0acdf3a53268f2978785aec3df0f6d3626a9a9bbe5ba9",
+          "bytes": 231702
+        },
+        {
+          "file": "vfx-ult-burst-64f0f396.webp",
+          "cols": 8,
+          "rows": 1,
+          "atlasWidth": 3840,
+          "atlasHeight": 480,
+          "frames": 5,
+          "sha256": "64f0f396513adeb7e7f091c6dbbbbd52e9e205486d2baed665f6b6d4063b3e71",
+          "bytes": 295014
+        }
+      ]
+    },
+    "vfx-ult-coin-s": {
+      "file": "vfx-ult-coin-s-df9795e7.webp",
+      "frames": 12,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 192,
+      "cellH": 192,
+      "atlasWidth": 1536,
+      "atlasHeight": 384,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 96.0,
+      "foot": 96.0,
+      "role": "xu nhỏ xoay",
+      "sha256": "df9795e7b45a2c57497e10b62439d0eb18e1b5107167a5d2100278292372c8d0",
+      "bytes": 89976
+    },
+    "vfx-ult-body": {
+      "file": "vfx-ult-body-93b1186b.webp",
+      "frames": 8,
+      "cols": 8,
+      "rows": 1,
+      "cellW": 250,
+      "cellH": 251,
+      "atlasWidth": 2000,
+      "atlasHeight": 251,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 135.8,
+      "foot": 249.16,
+      "role": "thân tướng: khung của chính clip ulti cũ, bản nét",
+      "sha256": "93b1186bdeb4b50baf168a5ddd519a195c47b75ff9c987a953ac2b9dc8eb534f",
+      "bytes": 244102,
+      "scaleFix": 0.60087
     }
   },
   "sfx": {
@@ -150,32 +494,6 @@
       "channels": 1,
       "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
     },
-    "toan-ban-thuong-nhan-ultimate": {
-      "file": "toan-ban-thuong-nhan/ultimate.wav",
-      "source": "ulti.mp4",
-      "trim": [
-        2.28,
-        0.74
-      ],
-      "sha256": "a963c7229530de29107544b5ad09ffd7e7e7335234b6684a352c484659240d14",
-      "durationMs": 740,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "toan-ban-thuong-nhan-ultimate-vfx": {
-      "file": "toan-ban-thuong-nhan/ultimate-vfx.wav",
-      "source": "vfxulti.mp4",
-      "trim": [
-        1.2,
-        1.01
-      ],
-      "sha256": "0b0b8621ad601b67d13f80141984933522da5054e16e5e6c34fdfad0488ae4fc",
-      "durationMs": 1010,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
-    },
     "toan-ban-thuong-nhan-hit": {
       "file": "toan-ban-thuong-nhan/hit.wav",
       "source": "hit.mp4",
@@ -188,15 +506,6 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "toan-ban-thuong-nhan-ultimate-hit": {
-      "file": "toan-ban-thuong-nhan/ultimate-hit.wav",
-      "source": "SKILLPACK/sfx/shaolin/sl_fmdf_f.wav",
-      "sha256": "2b702fc23dfbd4a86e4bed39e8c7c34c1f76f35df100c2d0a9b86dc7e86e49f2",
-      "durationMs": 597,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "Kiếm Thế SKILLPACK sl_fmdf_f (kho Kiếm Thế, phái shaolin); owner review pending"
     },
     "toan-ban-thuong-nhan-passive": {
       "file": "toan-ban-thuong-nhan/passive.wav",
@@ -256,6 +565,24 @@
         "ring",
         "ring"
       ]
+    },
+    "toan-ban-thuong-nhan-ultimate": {
+      "file": "toan-ban-thuong-nhan/ult-cast.wav",
+      "source": "tổng hợp bằng numpy",
+      "sha256": "8d5f5a4d2d1f0a6d98f7aa0a3c2c634de4fd37edd8d178fb004ad87a2e0d09cb",
+      "durationMs": 4498,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tự tổng hợp 24/12/2026 (cộng hưởng và nhiễu lọc, không lấy mẫu của ai), theo yêu cầu của chủ dự án: tiếng phải hợp hình"
+    },
+    "toan-ban-thuong-nhan-ultimate-hit": {
+      "file": "toan-ban-thuong-nhan/ult-burst.wav",
+      "source": "tổng hợp bằng numpy",
+      "sha256": "264d183cd7754801766e442d84ae17ef9f6a878766278dc65fef62ee8a785d4a",
+      "durationMs": 3020,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tự tổng hợp 24/12/2026 (cộng hưởng và nhiễu lọc, không lấy mẫu của ai), theo yêu cầu của chủ dự án: tiếng phải hợp hình"
     }
   }
 }

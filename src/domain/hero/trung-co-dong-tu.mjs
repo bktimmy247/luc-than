@@ -5,7 +5,7 @@ export const TRUNG_CO_DONG_TU_KIT = Object.freeze({
   key: 'trung_co_dong_tu',
   passive: Object.freeze({ name: "Thiên Phú Trùng" }),
   basic: Object.freeze({ name: "Đòn Trùng", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Trùng", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Tuyệt Kỹ Trùng", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const TRUNG_CO_DONG_TU_HERO = Object.freeze({
