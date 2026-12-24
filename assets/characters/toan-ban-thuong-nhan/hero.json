@@ -12,296 +12,93 @@
     "name": "Toán Bàn Thương Nhân",
     "role": "Xạ thủ (bạo kích)",
     "col": "#c9a641",
-    "stats": {
-      "hp": 1300,
-      "mp": 60,
-      "atk": 205,
-      "def": 74,
-      "spd": 104
-    }
+    "stats": {"hp": 1300, "mp": 60, "atk": 205, "def": 74, "spd": 104}
   },
   "kit": {
-    "passive": {
-      "name": "Thiên Phú Toán",
-      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
-    },
+    "passive": {"name": "Thiên Phú Toán", "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."},
     "basic": {
       "name": "Đòn Toán",
       "cost": 0,
       "desc": "Tung đòn đánh đặc trưng; tăng bạo kích 10% cho bản thân trong 2 lượt.",
-      "fx": {
-        "kind": "damage",
-        "target": "enemy",
-        "power": 1.1
-      }
+      "fx": {"kind": "damage", "target": "enemy", "power": 1.1}
     },
     "ultimate": {
       "name": "Tuyệt Kỹ Toán",
       "cost": 60,
       "desc": "Bộc phát tuyệt kỹ; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.",
-      "fx": {
-        "kind": "damage",
-        "target": "aoe_enemy",
-        "power": 2
-      }
+      "fx": {"kind": "damage", "target": "aoe_enemy", "power": 2},
+      "hits": 2
     }
   },
-  "art": {
-    "portrait": "assets/characters/toan-ban-thuong-nhan/portrait-923456fd.webp"
-  },
+  "art": {"portrait": "assets/characters/toan-ban-thuong-nhan/portrait-923456fd.webp"},
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/toan-ban-thuong-nhan/",
   "vfxMeta": "assets/vfx/toan-ban-thuong-nhan/provenance.json",
   "battle": {
-    "tempo": {
-      "basic": 1.3,
-      "ultimate": 1.2
-    },
+    "tempo": {"basic": 1.3, "ultimate": 1},
     "actions": {
       "basic": {
         "clip": "basic",
         "release": 1030,
-        "hits": [
-          1430
-        ],
+        "hits": [1430],
         "vfxEnd": 1990,
         "recovery": 3029,
-        "sfx": [
-          {
-            "cue": "toan-ban-thuong-nhan-basic",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "toan-ban-thuong-nhan-basic-hit",
-            "at": "hit"
-          }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        "sfx": [{"cue": "toan-ban-thuong-nhan-basic", "at": "release", "lead": 0}, {"cue": "toan-ban-thuong-nhan-basic-hit", "at": "hit"}],
+        "projectile": {"vfx": "vfx-basic", "from": [0.55, 0.5], "scale": 1.25, "arc": 0, "flight": 400},
+        "impact": {"vfx": "vfx-basic", "anchor": "body", "scale": 1, "shake": 4}
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2120,
-        "hits": [
-          2520
-        ],
-        "vfxEnd": 3029,
-        "recovery": 3029,
-        "sfx": [
-          {
-            "cue": "toan-ban-thuong-nhan-ultimate",
-            "at": "hit",
-            "hit": 0,
-            "lead": 240
-          },
-          {
-            "cue": "toan-ban-thuong-nhan-ultimate-vfx",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "toan-ban-thuong-nhan-ultimate-hit",
-            "at": "hit"
-          }
-        ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "stage": {
-            "mode": "volley",
-            "impactFrame": 8
-          },
-          "stageVariant": {
-            "kind": "rain",
-            "fill": 2,
-            "size": [
-              0.4,
-              0.55
-            ],
-            "fallMs": 260,
-            "step": 30,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; mưa đồng tiền vàng rơi khắp sân địch",
-            "color": "#e0b040"
-          }
-        },
+        "release": 300,
+        "hits": [3620, 4300],
+        "vfxEnd": 5990,
+        "recovery": 6050,
+        "holdLastMs": 3021,
+        "sfx": [{"cue": "toan-ban-thuong-nhan-ultimate", "at": "release", "lead": 0}, {"cue": "toan-ban-thuong-nhan-ultimate-hit", "at": "hit", "hit": 0, "lead": 40}],
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2120, impact on hit 0 (2520)",
-          "dim": {
-            "color": "#0c0a04",
-            "alpha": 0.4,
-            "from": 1520,
-            "full": 2120,
-            "to": 3029,
-            "out": 400
+          "source": "chủ dự án 24/12/2026: \"duyệt các bản ulti\" (thác vàng chôn địch, địch hóa tượng vàng rồi nổ ra xu); không chớp trắng",
+          "impact": {"hit": 0, "flash": 0, "shake": 0, "shakeMs": 460},
+          "slowmo": {"at": 3620, "ms": 7, "factor": 0.06},
+          "feel": {"hit": 0, "victim": {"flash": 0, "flashMs": 180, "knock": 0, "lift": 0, "delay": 0, "knockMs": 1, "recoverMs": 1, "color": "#e09a1e"}}
+        },
+        "acting": {
+          "scene": true,
+          "painter": "toan-ban",
+          "keys": [{"at": 0}, {"at": 780, "sy": 0.97}, {"at": 900, "dy": -0.08}, {"at": 1160, "dy": 0}, {"at": 3460}, {"at": 3600, "dy": -0.06}, {"at": 3820, "dy": 0}, {"at": 4240, "sy": 0.96}, {"at": 4330, "dy": -0.1, "sy": 1}, {"at": 4560, "dy": 0}, {"at": 5660}, {"at": 5740, "sy": 0.95}, {"at": 5860, "sy": 1}],
+          "frames": [[0, 0, "vfx-ult-body"], [260, 1, "vfx-ult-body"], [560, 2, "vfx-ult-body"], [780, 3, "vfx-ult-body"], [900, 4, "vfx-ult-body"], [1220, 5, "vfx-ult-body"], [1580, 4, "vfx-ult-body"], [1950, 5, "vfx-ult-body"], [2450, 6, "vfx-ult-body"], [2960, 7, "vfx-ult-body"], [3320, 6, "vfx-ult-body"], [3560, 4, "vfx-ult-body"], [4180, 5, "vfx-ult-body"], [4300, 6, "vfx-ult-body"], [4600, 7, "vfx-ult-body"], [4760, 4, "vfx-ult-body"], [5160, 3, "vfx-ult-body"], [5700, 1, "vfx-ult-body"], [5890, 0, "vfx-ult-body"]],
+          "front": {"from": 860, "to": 5060, "hud": [1950, 3680]},
+          "bytes": {
+            "vfx-ult-coin": "gold",
+            "vfx-ult-fall": "gold",
+            "vfx-ult-rain": "gold",
+            "vfx-ult-pile0": "gold",
+            "vfx-ult-pile1": "gold",
+            "vfx-ult-pile2": "gold",
+            "vfx-ult-pile3": "gold",
+            "vfx-ult-coins": "gold",
+            "vfx-ult-burst": "gold"
           },
-          "zoom": {
-            "from": 2490,
-            "full": 2520,
-            "to": 2780,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 2520,
-            "ms": 6,
-            "factor": 0.06
-          },
-          "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#fff6d8",
-            "shake": 8,
-            "shakeMs": 420
-          },
-          "feel": {
-            "charge": {
-              "from": 1220,
-              "to": 2120,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 1020,
-              "full": 2040,
-              "to": 2520,
-              "out": 260,
-              "amount": 0.05
-            },
-            "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#ffe08a"
-            },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
-            }
-          },
-          "wash": {
-            "color": "#e8b840",
-            "from": 2050,
-            "full": 2500,
-            "to": 3000,
-            "out": 400,
-            "ground": 0.26,
-            "tint": 0.16,
-            "edge": 0.3,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng tiền"
-          },
-          "linger": {
-            "clip": "vfx-basic",
-            "frames": [
-              11,
-              15
-            ],
-            "band": [
-              0.3,
-              1
-            ],
-            "hit": 0,
-            "delay": 300,
-            "ms": 2800,
-            "size": 1.4,
-            "drop": 0.1,
-            "alpha": 0.85,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đồng tiền vàng của đòn đánh thường còn rơi lách cách quanh chân địch vài nhịp"
-          },
-          "strike": [
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                1,
-                7
-              ],
-              "impact": 7,
-              "layer": "under",
-              "pieces": "one",
-              "size": 2.2,
-              "lift": 0.35,
-              "entry": "pop",
-              "entryMs": 360,
-              "at": -300,
-              "until": 3000,
-              "fade": 300,
-              "alpha": 0.55,
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bàn tính vàng khổng lồ hiện trên đầu cả sân địch"
-            },
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                12,
-                18
-              ],
-              "impact": 13,
-              "size": [
-                0.8,
-                0.9
-              ],
-              "entry": "rise",
-              "entryMs": 220,
-              "at": 80,
-              "mirror": "alt",
-              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc tiền vàng cuốn từng địch"
-            }
-          ]
+          "sprites": ["vfx-ult-coin-s"],
+          "cam": [{"at": 0}, {"at": 4600, "z": 1}],
+          "shakes": [{"at": 1610, "ms": 200, "amp": 4}, {"at": 1950, "ms": 1100, "amp": 4}, {"at": 3600, "ms": 240, "amp": 6}, {"at": 4290, "ms": 420, "amp": 11}],
+          "grades": [{"color": "#0b0202", "alpha": 0.88, "from": 260, "full": 900, "to": 4880, "out": 600}],
+          "palettes": {
+            "gold": "000000001504020c130402101707020915050214130402191605021f1704012d1d060225190502381e0602461c0502561e0702691504027e1e060191150401a0170401b1160301c2150301d31b0301e4120301ff6d2e07481f0100fd1e0802ff7f3e0d242c0300fe250902ff3d1001da2e0c02ff370600fe712f066e350e01ff361303fd420b00ff3b1102ff5d2303b5411402ff4a1000ff491803ff9e5c1a155b2102da551400ff9e550e2f511b02ff5e1b01ff582103ff863d0892612403ffa558114b682001ff5e2c04fd6a2801ff783405da682b0cff732501ff732c02ff6d3102ff904409b47c2c01ff6b3b13fa783202ff76340dffb161136c833102ff7f3601ff7a3d03ffc38a3b0d82380bff8a3502ff853a01ff944407d97d4115fe864001ff8b3c09ff913902ff8d3f01ff87420dff854b04fed08a3223934102ff8e4601ff9a3c02ff90430cff974009ff884b1bfe944702ff905719e59b4502ff99470aff924b0fffa14203ff964c01ffa04709ff9b4c09ffa14b02ff935604ff9c5001ffb56411b6ad5a0bd9a94902ff9b5118ff9e510affa34e0fff935c22faa05602ffaa4c0affa65204ff9d5812ffa5560bffdea84819b05103ffa65a02ffab5310ffae5906ffa85c0cffa45d1cffa26507ffd07e2092ac6002ffaf5a14ffe09a3648b75609ffb0600bffad6115ffb85e05ffa46b2bfbde912d6fb26603ffb0660effba5f12ffc07016d9e6ae4633b26620ffb8660cffc26009ffb66915ffefb44827b66d07ffb07216ffc06a09ffc16816ffbb6e11ffd6831fb6bb6e23ffbd7306ffcd690cffc37010ffb57730fdbe7319ffbf770effc9701dffc97409ffc67713ffc27823ffcf7212ffd6821adac57d17ffc77f0cffcb7a1bffc68c3bddd07910ffde720effc38236fec98023ffcd8013ffd07c2affda791cffd2801cffce841affd97e11ffc88c13fff4c65b50d18625ffd48614ffc98e2cfed48a1cffdb851effde8514ffd48936ffd88928ffcc9649efeca233b7e98016ffd98d18ffd78e23ffe28b1affd1991effe99a2adae38b27ffdc931effda922bffd3963ffee4931effe19336ffef8d1bfff9ce616fe0991fffe29728fff6c05193ed922affd8a528ffe29c30ffeb9921ffe59e25ffe69c40ffd9a859f8f59920ffdfa740fef29b30ffeda029ffe8a527ffeaa234ffe4ad2ffff6b43edaf9c653b2efa92cfff8a426ffeca64dffefa93bfff9a436fff2ae30ffe5b93bffedb631ffecb349fefbad2ffff5b23bfffbae42fff8b530fff9c153e9fdb738fff5bd38fff9b750ffefc343feeec164fafcb943fffdc13efffce276b9fdc24dfffcbf5efff3cf4bfffcc945fffddd69d5fdca56fffccd6dfefdd34efffed55ffffddc56fffeea7ee2fedc70fffde25ffffee569fffee485fefee776fffeef6cfffff083fffeef9fff"
+          }
         }
       }
     },
-    "reactions": {
-      "hitCue": "toan-ban-thuong-nhan-hit",
-      "hit": "hit",
-      "death": "fall-die",
-      "durationMs": 3029
-    }
+    "reactions": {"hitCue": "toan-ban-thuong-nhan-hit", "hit": "hit", "death": "fall-die", "durationMs": 3029},
+    "drawOnTop": true
   },
   "sfx": {
     "toan-ban-thuong-nhan-basic": "toan-ban-thuong-nhan/basic.wav",
     "toan-ban-thuong-nhan-basic-hit": "toan-ban-thuong-nhan/basic-hit.wav",
-    "toan-ban-thuong-nhan-ultimate": "toan-ban-thuong-nhan/ultimate.wav",
-    "toan-ban-thuong-nhan-ultimate-vfx": "toan-ban-thuong-nhan/ultimate-vfx.wav",
     "toan-ban-thuong-nhan-hit": "toan-ban-thuong-nhan/hit.wav",
-    "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ultimate-hit.wav"
+    "toan-ban-thuong-nhan-ultimate": "toan-ban-thuong-nhan/ult-cast.wav",
+    "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ult-burst.wav"
   },
-  "surfaces": [
-    "roster",
-    "formation",
-    "hero-detail",
-    "battle"
-  ],
+  "surfaces": ["roster", "formation", "hero-detail", "battle"],
   "approval": {
     "animation": "six-state pack kiemthe-sixstate-20261120-200859-uniform (--framing uniform, idle anchor locked); owner review pending",
     "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",

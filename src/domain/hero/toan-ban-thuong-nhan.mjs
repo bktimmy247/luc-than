@@ -5,7 +5,7 @@ export const TOAN_BAN_THUONG_NHAN_KIT = Object.freeze({
   key: 'toan_ban_thuong_nhan',
   passive: Object.freeze({ name: "Thiên Phú Toán" }),
   basic: Object.freeze({ name: "Đòn Toán", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Tuyệt Kỹ Toán", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Tuyệt Kỹ Toán", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const TOAN_BAN_THUONG_NHAN_HERO = Object.freeze({

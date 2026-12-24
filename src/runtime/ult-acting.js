@@ -11,6 +11,9 @@
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
 // anchored to an empty slot is not drawn. 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
 // effects painted over (almost) the whole phone screen.
+// Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Toán Bàn, Trùng Cổ, Vạn Tượng): acting.painter names a scene in
+// ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
+// byte per pixel, sprites its small ones; front {from,to,hud} as below, the scene paints the struck foes too.
 // Full-screen fire (Hỏa Tinh Lân, owner 24/12/2026: "a duyệt luôn rồi ko cần sửa"):
 //   props[].heat   {t:[[ms,cell,steps?]],step,loop?,palette?,burn?} a clip of ONE byte per pixel (fire strength, or an index
 //                  into acting.palettes[palette]). It is decoded once at battle start, kept as cropped bytes and coloured
@@ -174,7 +177,7 @@ var ultActing=(()=>{
   const n=(P.from||0),t=Math.floor((age-P.keys[0].at)/(P.frameMs||c.frameMs||60));return P.loop?n+t%(P.count||c.frames):Math.min(c.frames-1,n+t);
  }
  // ---- one byte per pixel -------------------------------------------------------------------------------------------
- const heatId=(def,key)=>def.slug+'|'+key,heatClips=st=>(st.props||[]).filter(P=>P.heat).map(P=>P.vfx);
+ const heatId=(def,key)=>def.slug+'|'+key,heatClips=st=>[...(st.props||[]).filter(P=>P.heat).map(P=>P.vfx),...Object.keys(st.bytes||{})];
  async function picture(src){
   const b=await(await fetch(src)).blob();
   try{return await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch{}
@@ -183,15 +186,15 @@ var ultActing=(()=>{
  /** Decodes a heat clip page by page and keeps only the painted box of every cell, one byte per pixel. */
  function loadHeat(def,key){
   const id=heatId(def,key),c=def.clips[key];if(!c||heat.has(id)||typeof fetch!=='function')return heat.get(id)?.ready;
-  const st=def.battle.actions.ultimate.acting,floor=st.props.some(P=>P.vfx===key&&P.heat.palette)?1:13,q=lowMemory()?2:1,W=Math.floor(c.cellW/q),H=Math.floor(c.cellH/q),e={w:W,h:H,q,cells:[],done:false};
+  const st=def.battle.actions.ultimate.acting,colour=st.bytes?.[key]?shades(st,st.bytes[key]).near:null,floor=colour||st.props.some(P=>P.vfx===key&&P.heat.palette)?1:13,q=lowMemory()?2:1,W=Math.floor(c.cellW/q),H=Math.floor(c.cellH/q),e={w:W,h:H,q,cells:[],done:false};
   e.ready=(async()=>{
    const cv=document.createElement('canvas');cv.width=c.cellW;cv.height=c.cellH;const g=cv.getContext('2d',{willReadFrequently:true});
    for(const pg of c.pages){
     const im=await picture(pg.src);if(heat.get(id)!==e)return;
     for(let n=0;n<pg.frames;n++){
-     g.drawImage(im,n%pg.cols*c.cellW,Math.floor(n/pg.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
+     g.clearRect(0,0,c.cellW,c.cellH);g.drawImage(im,n%pg.cols*c.cellW,Math.floor(n/pg.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
      const d=g.getImageData(0,0,c.cellW,c.cellH).data,all=new Uint8Array(W*H);let x0=W,x1=-1,y0=H,y1=-1;
-     for(let y=0,o=0;y<H;y++)for(let x=0,s=y*q*c.cellW*4;x<W;x++,o++,s+=q*4){const v=d[s];if(v<floor)continue;all[o]=v;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}
+     for(let y=0,o=0;y<H;y++)for(let x=0,s=y*q*c.cellW*4;x<W;x++,o++,s+=q*4){const v=colour?colour(d[s],d[s+1],d[s+2],d[s+3]):d[s];if(v<floor)continue;all[o]=v;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}
      if(x1<0){e.cells.push({x:0,y:0,w:0,h:0,d:all.slice(0,0)});continue;}
      const w=x1-x0+1,h=y1-y0+1,o=new Uint8Array(w*h);for(let y=0;y<h;y++)o.set(all.subarray((y+y0)*W+x0,(y+y0)*W+x0+w),y*w);
      e.cells.push({x:x0,y:y0,w,h,d:o});
@@ -238,6 +241,83 @@ var ultActing=(()=>{
   }
   s.g.putImageData(s.im,0,0);return s.cv;
  }
+ // ---- painted scenes (Toán Bàn, Trùng Cổ, Vạn Tượng) --------------------------------------------------------------
+ /** Colours of a clip kept as one byte per pixel: entry 0 is empty, the rest are RRGGBBAA of acting.palettes[name]. */
+ function shades(st,name){
+  const all=st.__shades||(Object.defineProperty(st,'__shades',{value:{},enumerable:false}),st.__shades);if(all[name])return all[name];
+  const hex=st.palettes[name],n=hex.length/8,c=new Uint8Array(n*4),px=new Uint32Array(256),memo=new Int16Array(1<<19).fill(-1);
+  for(let i=0;i<n*4;i++)c[i]=parseInt(hex.slice(i*2,i*2+2),16);for(let i=0;i<n;i++)px[i]=pack(c[i*4],c[i*4+1],c[i*4+2],c[i*4+3]);
+  return all[name]={px,near(r,g,b,a){
+   if(a<8)return 0;const key=(r>>3)<<14|(g>>3)<<9|(b>>3)<<4|a>>4;let v=memo[key];if(v>=0)return v;
+   let best=1e9;v=1;for(let i=1,o=4;i<n;i++,o+=4){const w=a/255,A=(c[o+3]-a)*1.4,R=(c[o]-r)*w,G=(c[o+1]-g)*w,B=(c[o+2]-b)*w,d=R*R*.8+G*G*1.3+B*B*.6+A*A;if(d<best){best=d;v=i;}}
+   return memo[key]=v;}};
+ }
+ /** One frame of a byte clip on a canvas the size of its painted box; `slot` keeps copies that show different frames apart. */
+ function byteCell(p,def,key,frame,slot){
+  const e=heat.get(heatId(def,key));if(!e?.done||!e.cells[frame]?.w)return null;
+  const all=p.bytes||(p.bytes=new Map()),id=key+'#'+slot,c=e.cells[frame],fade=p.stage.wide&&def.clips[key].cellH>800;let s=all.get(id);
+  if(!s){const w=Math.max(...e.cells.map(q=>q.w)),h=Math.max(...e.cells.map(q=>q.h)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');let m=all.get(key);if(!m){const im=g.createImageData(w,h);all.set(key,m={im,px:new Uint32Array(im.data.buffer)});}all.set(id,s={...m,cv,g,w,f:-1});}
+  if(s.f!==frame){
+   const L=shades(p.st,p.st.bytes[key]).px,{px,w}=s;px.fill(0);for(let y=0,a=0;y<c.h;y++)for(let x=0,o=y*w;x<c.w;x++,o++,a++)px[o]=L[c.d[a]];s.g.putImageData(s.im,0,0);s.f=frame;
+   // on a screen wider than the painting its two side edges fade out instead of ending in a straight cut
+   if(fade){const g=s.g,m=g.createLinearGradient(-c.x,0,e.w-c.x,0);for(const [o,a] of [[0,0],[.16,1],[.84,1],[1,0]])m.addColorStop(o,`rgba(0,0,0,${a})`);g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,w,s.cv.height);g.globalCompositeOperation='source-over';}
+  }
+  return {cv:s.cv,c,q:e.q};
+ }
+ const PAINT_EASE={in2:k=>k*k,out2:k=>1-(1-k)*(1-k),back:k=>1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2)};
+ const FIELD={x:800,y:435,css:1/.92414,cols:[262,343],rows:[318,486,656]};
+ /**
+  * What a painted scene (ULT_PAINTERS) draws with. The scene always works in the picture its art was painted for: a phone
+  * held upright, the caster on the left, foes on the right, (800,435) the middle, H=91 one body of the far row. The context
+  * already carries the way from there to the real screen (stage() above, mirrored when the caster stands on the right).
+  */
+ function painterApi(ctx,p,info,age){
+  const st=p.st,def=info.def,S=p.stage,k=S.h/STAGE.unit,f=p.f,H=STAGE.unit,inX=x=>FIELD.x+(x-S.x)*f/k,inY=y=>FIELD.y+(y-S.y)/k,time=stamp;
+  const at=(a,b,e)=>{const v=clamp((age-a)/Math.max(1,b-a),0,1);return (PAINT_EASE[e]||AUTHORED_ACTING_EASE[e]||AUTHORED_ACTING_EASE.io)(v);};
+  if(!p.cast){
+   p.cast=info.targets.map((id,n)=>{const u=getUnit(id),s=(Number(u?.slot)||0)%6;return u&&{u,n,id,slot:s,row:s%3,col:s>2?1:0};}).filter(Boolean);
+   const foes={x:FIELD.x+((FIELD.cols[0]+FIELD.cols[1])/2-195)*FIELD.css,y:FIELD.y+(FIELD.rows[1]-402)*FIELD.css},home={x:inX(p.home.x),y:inY(p.home.y)},h=p.h/k;
+   p.inner={...p,f:1,h,k:H/h,home,target:foes,foes,foe:[],kx:1.147,ky:1.256,crop:null};
+  }
+  // the art has a fixed place for every foe: where the formation differs from it, the foe drifts there while it is dark
+  const F=st.front,q=at(F.from,F.from+520)*(1-at(F.to-420,F.to-40));
+  for(const s of p.cast){const x=inX(s.u.homeAnchor?.x??s.u.x),y=inY(s.u.homeAnchor?.y??s.u.y);s.h=authoredBodyHeight(s.u)/k;s.x=mix(x,FIELD.x+(FIELD.cols[s.col]-195)*FIELD.css,q);s.y=mix(y,FIELD.y+(FIELD.rows[s.row]-402)*FIELD.css,q);}
+  const A={ctx,age,time,H,L:p.cast,k:at,r:rand,low:lowMemory(),wide:S.wide,
+   X:x=>FIELD.x+(x-195)*FIELD.css,Y:y=>FIELD.y+(y-402)*FIELD.css,
+   P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},
+   dot(x,y,r,col,a=1,blend){if(a<=.004||r<=0)return;ctx.save();ctx.globalAlpha*=Math.min(1,a);if(blend)ctx.globalCompositeOperation=blend;ctx.drawImage(glow(rgb(col)),x-r,y-r,2*r,2*r);ctx.restore();},
+   part:(P,i)=>drawParts(ctx,p.inner,def,P,age,i),
+   /** Frame `fr` of the scene's clip, `h` bodies tall, its pivot at (x,y). */
+   spr(key,fr,x,y,h,o={}){
+    const a=o.a==null?1:clamp(o.a,0,1);if(a<=.004)return;key='vfx-ult-'+key;const c=def.clips[key];if(!c)return;fr=clamp(Math.floor(fr),0,c.frames-1);
+    const b=st.bytes?.[key]?byteCell(p,def,key,fr,o.slot||0):null;if(st.bytes?.[key]&&!b)return;const s=h*H/c.cellH;
+    ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);if(o.rot)ctx.rotate(o.rot*Math.PI/180);if(o.sx!=null||o.sy!=null)ctx.scale(o.sx??1,o.sy??1);if(o.clip)o.clip(ctx,h*H);
+    if(b){ctx.scale(o.flip?-s:s,s);ctx.drawImage(b.cv,0,0,b.c.w,b.c.h,b.c.x*b.q-c.pivot,b.c.y*b.q-c.foot,b.c.w*b.q,b.c.h*b.q);}
+    else authoredSprite(ctx,def,key,fr,0,0,s,!!o.flip,{alpha:1});
+    ctx.restore();},
+   /** A picture as large as the whole painting (884 css px tall); dx/dy in bodies. */
+   full(key,fr,a,o={}){if(a>.004)A.spr(key,fr,FIELD.x+(o.dx||0)*H,FIELD.y+(o.dy||0)*H,884*FIELD.css/H*(o.s||1),{...o,a});},
+   /** Quick painter for hundreds of copies of a small sprite clip: put(frame,x,y,height in bodies,angle). */
+   sheet(key){
+    key='vfx-ult-'+key;const c=def.clips[key],pg=c?.pages[0],im=c&&authoredPage(def,key,0,pg,c);if(!im||!authoredReady(im))return null;
+    // box: [x0,y0,x1,y1] of the cell (0 to 1) paints that part only
+    return (fr,x,y,h,ang,[x0,y0,x1,y1]=[0,0,1,1])=>{const s=h*H/c.cellH,w=c.cellW,e=c.cellH;ctx.translate(x,y);ctx.rotate(ang);ctx.drawImage(im,(fr%pg.cols+x0)*w,(Math.floor(fr/pg.cols)+y0)*e,(x1-x0)*w,(y1-y0)*e,(x0*w-c.pivot)*s,(y0*e-c.foot)*s,(x1-x0)*w*s,(y1-y0)*e*s);ctx.rotate(-ang);ctx.translate(-x,-y);};},
+   /** Struck foe i with its feet at (x,y); map: a colour map (dark to light) painted instead of its own colours. */
+   unit(i,x,y,o={}){
+    const s=A.L[i],u=s.u,a=o.a==null?1:clamp(o.a,0,1),z=o.s||1;if(a<=.01)return;
+    ctx.save();ctx.translate(x,y);if(o.rot){ctx.translate(0,-.45*s.h*z);ctx.rotate(o.rot*Math.PI/180);ctx.translate(0,.45*s.h*z);}
+    ctx.scale(z*(o.sx??1)*f/k,z*(o.sy??1)/k);ctx.translate(-u.x,-u.y);
+    if(!o.map&&a>=.995)bodyOnly(ctx,u,time);else{const c=charred(p,u,o.map||null,o.key||'',time,o);ctx.globalAlpha*=a;ctx.drawImage(c.cv,c.x,c.y,c.w,c.h);}
+    ctx.restore();}
+  };
+  return A;
+ }
+ function drawScene(ctx,p,info,age,z){
+  const X=ULT_PAINTERS[p.st.painter],S=p.stage,k=S.h/STAGE.unit;if(!X?.[z])return;
+  ctx.save();ctx.translate(S.x,S.y);ctx.scale(k*p.f,k);ctx.translate(-FIELD.x,-FIELD.y);X[z](painterApi(ctx,p,info,age));ctx.restore();
+ }
+ /** Numbers go above a painted scene, which fills the screen between them and the foes. */
+ const numbersOnTop=()=>!!current()?.acting.st.painter;
  // ---- struck foes inside the effect --------------------------------------------------------------------------------
  /** The staged ultimate that paints `u` itself right now, or null (the roster paints it). */
  function taken(u,time){
@@ -253,11 +333,12 @@ var ultActing=(()=>{
  }
  const bodyOnly=(ctx,u,time)=>{const was=authoredBodyOnlyPass;authoredBodyOnlyPass=true;try{drawUnit(ctx,u,time);}finally{authoredBodyOnlyPass=was;}};
  /** The foe's body run through a dark-to-gold colour map, refreshed about 12 times a second. */
- function charred(p,u,m,k,time){
-  const all=p.char||(p.char=new Map()),h=authoredBodyHeight(u),q=lowMemory()?.9:1.5,W=Math.ceil(3.2*h*q),H=Math.ceil(2.4*h*q);let s=all.get(u.id);
-  if(!s){const cv=document.createElement('canvas');cv.width=W;cv.height=H;all.set(u.id,s={cv,g:cv.getContext('2d',{willReadFrequently:true}),at:-1e9,map:null,q});s.g.imageSmoothingQuality='low';} // a CPU canvas: smooth scaling of a whole page costs 13 ms
-  if(s.map!==k||time-s.at>=80){
+ function charred(p,u,m,k,time,o={}){
+  const id=o.map!==undefined||o.key?u.id+'|'+k:u.id,all=p.char||(p.char=new Map()),h=authoredBodyHeight(u),q=lowMemory()?.9:1.5,W=Math.ceil(3.2*h*q),H=Math.ceil(2.4*h*q);let s=all.get(id);
+  if(!s){const cv=document.createElement('canvas');cv.width=W;cv.height=H;all.set(id,s={cv,g:cv.getContext('2d',{willReadFrequently:true}),at:-1e9,map:null,q});s.g.imageSmoothingQuality='low';} // a CPU canvas: smooth scaling of a whole page costs 13 ms
+  if(s.map!==k||!o.still&&time-s.at>=80){
    const g=s.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,s.cv.width,s.cv.height);g.setTransform(s.q,0,0,s.q,-(u.x-1.6*h)*s.q,-(u.y-2.05*h)*s.q);bodyOnly(g,u,time);
+   if(!m){s.map=k;s.at=time;return {cv:s.cv,x:u.x-1.6*h,y:u.y-2.05*h,w:s.cv.width/s.q,h:s.cv.height/s.q};}
    const im=g.getImageData(0,0,s.cv.width,s.cv.height),d=im.data,lum=i=>d[i]*.35+d[i+1]*.5+d[i+2]*.15;
    if(s.map!==k){
     const hist=new Uint32Array(256);let n=0,c=0,lo=255,hi=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>128){hist[Math.round(lum(i))]++;n++;}
@@ -265,7 +346,7 @@ var ultActing=(()=>{
     s.lo=lo;s.lut=Array.from({length:256},(_,v)=>{const t=clamp((v-lo)/Math.max(20,hi-lo),0,1);let j=1;while(j<m.length-1&&m[j][0]<t)j++;const a=m[j-1],b=m[j],w=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1);return [1,3,5].map(o=>mix(parseInt(a[1].slice(o,o+2),16),parseInt(b[1].slice(o,o+2),16),w));});
     s.map=k;s.lag=(Number(u.slot)||0)%6*13; // the six foes take turns instead of all being recoloured in the same frame
    }else s.lag=0;
-   for(let i=0;i<d.length;i+=4)if(d[i+3]){const c=s.lut[Math.round(lum(i))];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];}
+   const w=o.keep||0,z=1-w;for(let i=0;i<d.length;i+=4)if(d[i+3]){const c=s.lut[Math.round(lum(i))];d[i]=d[i]*w+c[0]*z;d[i+1]=d[i+1]*w+c[1]*z;d[i+2]=d[i+2]*w+c[2]*z;}
    g.putImageData(im,0,0);s.at=time-s.lag;
   }
   return {cv:s.cv,x:u.x-1.6*h,y:u.y-2.05*h,w:s.cv.width/s.q,h:s.cv.height/s.q};
@@ -337,6 +418,7 @@ var ultActing=(()=>{
   for(const g of st.grades||[])if(on(g,'floor')){const l=authoredCinematicLevel(g,age);if(l<=0)continue;ctx.save();ctx.globalAlpha=l*(g.alpha??1);if(g.blend)ctx.globalCompositeOperation=g.blend;ctx.fillStyle=g.color;ctx.fillRect(-300,-300,WORLD.width+600,WORLD.height+600);ctx.restore();}
   if(z==='mid')p.midAt=stamp;
   for(const P of st.props||[])if(on(P,'over'))drawProp(ctx,p,def,P,age,info);
+  if(st.painter)drawScene(ctx,p,info,age,z);
   for(const C of st.chains||[])if(on(C,'mid'))drawChain(ctx,p,C,age);
   for(const R of st.ribbons||[])if(on(R,'mid'))drawRibbon(ctx,p,R,age);
   (st.parts||[]).forEach((P,k)=>{if(on(P,'over'))drawParts(ctx,p,def,P,age,k);});
@@ -348,7 +430,7 @@ var ultActing=(()=>{
   */
  const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
  /** Clips the stage draws, for the decode before the cast. */
- const clips=st=>st.scene?[...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx):[];
+ const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx):[];
  /** Heat clips of a staged ultimate, decoded; the cast waits for them (they normally finish at battle start). */
  const prepare=(def,st,ms=4000)=>{const L=st?.scene?heatClips(st):[];return L.length?Promise.race([Promise.all(L.map(k=>loadHeat(def,k))),new Promise(r=>setTimeout(r,ms))]):null;};
  /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */
@@ -358,5 +440,5 @@ var ultActing=(()=>{
   for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;void prepare(d,u.acting);
    for(const key of new Set([u.clip,...clips(u.acting)]))for(const pg of d.clips[key]?.pages||[])fetch(pg.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});}
  }
- return {current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat};
+ return {current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop};
 })();
