@@ -21,7 +21,7 @@ export const TRUNG_CO_DONG_TU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'trung_co_dong_tu.basic', name: "Đòn Trùng", description: "Cậu bé mở cửa lồng tre trên lưng, đưa tay chỉ về bên phải ra lệnh; giảm công 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'trung_co_dong_tu.basic', name: "Bầy Cổ Tụ Vương", description: "Thả bầy cổ trùng tụ thành bọ sừng, húc tung một địch; giảm công 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'trung_co_dong_tu.skill', name: "Đòn Trùng", description: "Alias hiển thị của đòn thường, Trùng Cổ Đồng Tử không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'trung_co_dong_tu.ultimate', name: "Tuyệt Kỹ Trùng", description: "Cậu bé hạ lồng tre xuống, giật tung nắp lồng rồi hai tay giơ cao gọi trùng; câm lặng cho mục tiêu trong 1 lượt (40% xác suất), giảm hồi máu 30% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "431b7859107e8da94a2c05fd3eaad69769c82d09bb38d88a5786eb53d254bf14",
       "bytes": 428906
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-9d3d0d8d.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 229,
+      "atlasWidth": 2048,
+      "atlasHeight": 229,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Linh Sơn Giáng Thế (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "9d3d0d8d14f44e10739057a4690a4160d5b5ac07d67203ad64b363820a4d0f73",
+      "bytes": 94882
     }
   },
   "sfx": {
@@ -181,6 +199,35 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK kl_bdbq_c (kho Kiếm Thế, phái kunlun); owner review pending"
+    },
+    "van-tuong-son-nhan-atk-lift": {
+      "file": "van-tuong-son-nhan/atk-lift-71e5b5e4.wav",
+      "sha256": "71e5b5e488413901b9582f75813d5b66741e669776c1fe54c41615a2b3fa330c",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "gust",
+        "crack",
+        "own:passive"
+      ]
+    },
+    "van-tuong-son-nhan-atk-fall": {
+      "file": "van-tuong-son-nhan/atk-fall-4111a3a3.wav",
+      "sha256": "4111a3a3f1f333d7cebfd5c7174e992ab8857c283dc52fccf1f1d8bf778af942",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air"
+      ]
+    },
+    "van-tuong-son-nhan-atk-rock": {
+      "file": "van-tuong-son-nhan/atk-rock-be02e2a5.wav",
+      "sha256": "be02e2a57e7e5d27f1dc387a5d2a1a2bd62f7ea7a6182ba1ba1a2ce02adb1312",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "crack",
+        "crack"
+      ]
     }
   }
 }

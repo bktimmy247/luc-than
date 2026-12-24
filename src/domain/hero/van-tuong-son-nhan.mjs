@@ -21,7 +21,7 @@ export const VAN_TUONG_SON_NHAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'van_tuong_son_nhan.basic', name: "Đòn Vạn", description: "Sơn nhân vẽ ngón tay trong không khí như phác họa rồi chỉ về bên phải; giảm giáp 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'van_tuong_son_nhan.basic', name: "Linh Sơn Giáng Thế", description: "Gọi một ngọn linh sơn rơi xuống đầu một địch; giảm giáp 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'van_tuong_son_nhan.skill', name: "Đòn Vạn", description: "Alias hiển thị của đòn thường, Vạn Tượng Sơn Nhân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'van_tuong_son_nhan.ultimate', name: "Tuyệt Kỹ Vạn", description: "Sơn nhân xoay người khoát tay rộng như đang vẽ cả dãy núi; thêm sát thương 20% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',

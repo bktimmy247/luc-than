@@ -103,6 +103,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "b6630e91014e5969cc9ac68d7338cb1ea655e215ab5f6f17bc963a5142a3056c",
       "bytes": 753178
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-796b9c81.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 321,
+      "atlasWidth": 2048,
+      "atlasHeight": 321,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Thiềm Thừ Đòi Nợ (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "796b9c8193f9db7e93954f9518279c43f44a8e2046554d702423dd0d42093584",
+      "bytes": 217372
     }
   },
   "sfx": {
@@ -188,6 +206,56 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sl_bdmw_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    },
+    "toan-ban-thuong-nhan-atk-coins": {
+      "file": "toan-ban-thuong-nhan/atk-coins-9dc65507.wav",
+      "sha256": "9dc65507b2c5fb20b9068362ba7d7d1760d2c604fa37092b110d22c51639a4cc",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "own:passive"
+      ]
+    },
+    "toan-ban-thuong-nhan-atk-croak": {
+      "file": "toan-ban-thuong-nhan/atk-croak-feffaaab.wav",
+      "sha256": "feffaaabcaf9ce51ab7b2c2e8db7c01e5f45666c8c354c0d9ec48bd4fdd05394",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "voice",
+        "voice",
+        "air"
+      ]
+    },
+    "toan-ban-thuong-nhan-atk-gulp": {
+      "file": "toan-ban-thuong-nhan/atk-gulp-10b1d2c3.wav",
+      "sha256": "10b1d2c3e1abd4d80bf60b455b46f61611bc7414a45f86f6a183bbd78a1622a5",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "knock",
+        "cc0:tabla_ghe2",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring",
+        "ring"
+      ]
     }
   }
 }
