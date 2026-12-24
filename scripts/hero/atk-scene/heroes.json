@@ -1077,5 +1077,110 @@
     "lead": 172
    }
   ]
+ },
+ "nam-doc-tieu-vu": {
+  "hero": "Nấm Độc Tiểu Vu",
+  "name": "Chúi Mũ Phụt Bào Tử",
+  "desc": "Đứng xa chúi mũ nấm như nòng pháo, phụt hai loạt bào tử nhỏ rồi một loạt lớn.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "nam-doc-tieu-vu-basic",
+    "at": "hit",
+    "lead": 250
+   },
+   {
+    "cue": "nam-doc-tieu-vu-basic-hit",
+    "at": "hit",
+    "lead": 52
+   }
+  ]
+ },
+ "qua-nhan-khong-mat": {
+  "hero": "Quả Nhân Không Mặt",
+  "name": "Ngửa Cổ Húc Đầu",
+  "desc": "Chạy tới ngửa hẳn người ra sau rồi lấy cái đầu quả húc một cú choáng váng; hồi máu bản thân bằng 30% công.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "qua-nhan-khong-mat-basic",
+    "at": "hit",
+    "lead": 29
+   },
+   {
+    "cue": "qua-nhan-khong-mat-basic-hit",
+    "at": "hit",
+    "lead": 53
+   }
+  ]
+ },
+ "tam-ti-lao-mau": {
+  "hero": "Tàm Ti Lão Mẫu",
+  "name": "Kéo Tơ Quay Vụ",
+  "desc": "Phóng tơ quấn quanh một địch rồi giật mạnh cho địch quay tít như con vụ; trói chân cho mục tiêu trong 1 lượt (30% xác suất).",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "tam-ti-lao-mau-basic",
+    "at": "hit",
+    "lead": 330
+   },
+   {
+    "cue": "tam-ti-lao-mau-basic-hit",
+    "at": "hit",
+    "lead": 71
+   }
+  ]
+ },
+ "thanh-de-xuan-than": {
+  "hero": "Thanh Đế Xuân Thần",
+  "name": "Gõ Trượng Vũ Khúc Hoa",
+  "desc": "Đứng xa gõ trượng hai nhịp, vòng hoa nhấc một địch xoay múa rồi vung trượng quật xuống; hồi máu đồng đội ít máu nhất bằng 40% công.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "thanh-de-xuan-than-basic",
+    "at": "hit",
+    "lead": 350
+   },
+   {
+    "cue": "thanh-de-xuan-than-basic-hit",
+    "at": "hit",
+    "lead": 88
+   }
+  ]
  }
 }
