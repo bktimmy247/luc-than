@@ -1,9 +1,11 @@
-// ---- Painted scenes of two ultimates (owner 24/12/2026: "duyệt các bản ulti") -------------------------------------------
+// ---- Painted scenes of three ultimates (owner 24/12/2026: "duyệt các bản ulti") -----------------------------------------
 // Trùng Cổ Đồng Tử (a river of jewel beetles, silk cocoons that burst open) and Vạn Tượng Sơn Nhân (mountains lift the foes
 // out of a sea of clouds and break apart). Named by hero.json acting.painter, drawn with painterApi() of ult-acting.js. They
 // only draw: hits, damage and effects stay in the combat domain. Owner's rules for both: no white flash, no cracked ground,
 // and the scene never just fades out: it ends on a second blast that carries the second hit, with something of it left on the
 // field. (Toán Bàn, Tiểu Linh and Tỏa Liên had one too until the owner took them back the same day: "Trả lại ulti cũ".)
+// Hỏa Tinh Lân: fire painted stroke by stroke, every frame its own picture (approved the same evening: "Ưng, sửa rồi quay"),
+// with the leap of his earlier ultimate between the uppercut and the pillar of fire ("cú nhảy vút lên ulti cũ e nên ghép vào").
 var ULT_PAINTERS=(()=>{
  const TAU=Math.PI*2,css=v=>v/.92414/91; // css px of the painting -> bodies
 
@@ -147,5 +149,52 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong};
+ // Hỏa Tinh Lân: a sweep round the whole field, an uppercut with black claw strokes, the leap, the dive that raises a pillar
+ // of fire, embers. Clips f/b/o/vb/vo/g: floor, behind and in front of the foes, the leap behind and in front of him, glow.
+ const hoaTinhLan=(()=>{
+  const H1=2160,H2=3300,FIST=[146,116];
+  const T={f:[1160,1227,1330,1430,1580,1730,1880,2000,2134,2267,2401,2535,2668,2800,2950,3073,3207,3341,3474,3590,3740,3890,4040,4190,4307,4440,4573,4707,4840,4974,-5107],b:[1127,1160,1194,1227,1261,1280,1330,1380,1430,1480,1530,1580,1630,1680,1730,-1780,2034,2067,2100,2134,2167,2201,2234,2267,2301,2334,2368,2401,2468,2535,2601,2668,2750,-2800,3274,3307,3341,3374,3407,3441,3474,3508,3540,3590,3640,3690,3740,3790,3840,3890,3940,3990,4040,4090,4140,4190,4240,4307,4440,4573,4707,4840,-4974],o:[1027,1060,1094,1127,1160,1194,1227,1261,1280,1330,1380,1430,1480,1530,1580,1630,-1680,1967,2000,2034,2067,2100,2134,2167,2201,2234,2267,2301,2334,2368,2401,2468,2535,2601,2668,-2750,3274,3307,3341,3374,3407,3441,3474,3508,3540,3590,3640,3690,3740,3790,3840,3890,3940,3990,4040,4090,4140,4190,4240,4307,4440,4573,4707,4840,-4974],vb:[2000,2034,2067,2100,2134,2167,2201,2234,2267,2301,2334,2368,2401,2434,2468,2501,2535,2568,2601,2635,2668,2700,2750,2800,2850,2900,2950,3000,3040,3073,3107,3140,3174,3207,3240,3274,3307,3341,3374,3407,3441,3474,3508,-3540],vo:[2000,2034,2067,2100,2134,2167,2201,2234,2267,2301,2334,2368,2401,2434,2468,2501,2535,2568,2601,2635,2668,2700,2750,2800,2850,2900,2950,3000,3040,3073,3107,3140,3174,3207,-3240],g:[1027,1060,1094,1127,1160,1194,1227,1261,1280,1330,1380,1430,1480,1530,1580,1630,1680,1730,1780,1830,1880,1900,1933,1967,2000,2034,2067,2100,2134,2167,2201,2234,2267,2301,2334,2368,2401,2468,2535,2601,2668,2750,2800,2850,2900,2950,3000,3040,3073,3107,3140,3174,3207,3240,3274,3307,3341,3374,3407,3441,3474,3508,3540,3590,3640,3690,3740,3790,3840,3890,3940,3990,4040,4090,4140,4190,4240,4307,4440,4573,4707,4840,-4974]}; // khung: start of every picture in ms; a negative time means nothing is painted from then on
+  const PART={vb:0.6145,vo:0.5611}; // these two pictures hold only a part of the painting: their share of its height
+  const AMBER=[[0,'#0c0505'],[.4,'#4a150c'],[.7,'#c04a16'],[1,'#ffc060']],COAL=[[0,'#0a0404'],[.45,'#1c0a08'],[.68,'#6a160a'],[.88,'#c8440c'],[1,'#ffb84a']];
+  const show=(A,k)=>{const L=T[k];let n=-1,on=false;for(const v of L){if(Math.abs(v)>A.age)break;on=v>=0;if(on)n++;}if(on)A.full(k,n,1,{s:PART[k]||1});};
+  const glow=A=>{const c=A.ctx;c.save();c.globalCompositeOperation='lighter';show(A,'g');c.restore();};
+  /** One spark: a needle of dark orange with a gold core, head forward. Everything in css px of the painting. */
+  const needle=(A,x,y,ang,l,w,cols)=>{const c=A.ctx,q=1/.92414;c.save();c.translate(A.X(x),A.Y(y));c.rotate(ang);c.scale(q,q);for(const [col,z,o] of [[cols[0],1,0],[cols[1],.5,w*.12]]){c.fillStyle=col;c.beginPath();c.moveTo(-l/2,o);c.quadraticCurveTo(l*.22,-w*z*1.1+o,l/2,o);c.quadraticCurveTo(l*.22,w*z*1.1+o,-l/2,o);c.fill();}c.restore();};
+  const RED=['#f4500a','#ffb040'];
+  const sparks=(A,t0,n,seed,[x0,y0,x1,y1],ang,spread,v,life,o={})=>{
+   const t=A.age-t0,ms=o.ms||80,drag=o.drag??2.2,g=o.g||0,L=o.l||.045,W=o.w||[1.2,3.2],N=A.low?Math.ceil(n*.6):n;if(t<=0||t>ms+life[1])return;
+   for(let i=0;i<N;i++){const r=q=>A.r(i,seed+q),q=(t-r(1)*ms)/1000,lf=(life[0]+(life[1]-life[0])*r(2))/1000;if(q<=0||q>=lf)continue;
+    const a=(ang+(r(3)+r(4)+r(5)-1.5)*2*spread)*Math.PI/180,s=v[0]+(v[1]-v[0])*r(6),e=(1-Math.exp(-drag*q))/drag,d=Math.exp(-drag*q),vx=Math.cos(a)*s*d,vy=Math.sin(a)*s*d+g*q,w=(W[0]+(W[1]-W[0])*r(7));
+    needle(A,x0+(x1-x0)*r(8)+Math.cos(a)*s*e+(o.sway||0)*Math.sin(q*5+r(9)*6),y0+(y1-y0)*r(10)+Math.sin(a)*s*e+.5*g*q*q,Math.atan2(vy,vx),Math.max(3.2*w,Math.hypot(vx,vy)*L+3),w*(1-q/lf)**.6,o.cols||RED);}
+  };
+  /** Feet, lean and squash of struck foe s: swept, thrown by the uppercut, landing, thrown again by the pillar, landing. */
+  const pose=(A,s)=>{
+   const t=A.age,k=A.k,H=A.H,i=s.n,jolt=(a,m)=>{const d=t-a;return d>0&&d<260?Math.sin(d/13+i*2)*m*(1-d/260):0;};
+   const w=1180+(s.col?0:90)+s.row*24,g=H1+s.row*22+s.col*16,h=H2+s.row*20,a=k(w,w+90,'out')*(1-k(w+230,w+520)),b=k(g,g+150,'out')*(1-k(2560,2860,'in2')),c=k(h,h+170,'out')*(1-k(3860,4140,'in2'));
+   const land=k(2850,2900)*(1-k(2900,3020))+k(4130,4180)*(1-k(4180,4330)),air=c>.4?Math.sin(t/150+i*1.7)*.045:0;
+   return {x:s.x+(.20*a+.10*b+jolt(w,.03)+jolt(g,.05)+jolt(h,.05))*H,y:s.y-((.34+.08*s.col)*b+(.32+.14*s.col+.10*(s.row%2)+air)*c)*H,rot:12*a+(s.col?14:22)*b+(s.col?24:-16)*c+c*Math.sin(t/210+i)*5,sx:1+.10*land,sy:1-.13*land,burn:k(w,w+60),coal:k(g,g+60)};
+  };
+  return {
+   floor(A){show(A,'f');},
+   mid(A){
+    const t=A.age;show(A,'b');show(A,'vb');if(t<=860||t>=5240)return;
+    A.L.forEach((s,i)=>{const p=pose(A,s),q={rot:p.rot,sx:p.sx,sy:p.sy},out=1-A.k(4720+i*30,5180);
+     if(p.coal<1||out<1)A.unit(i,p.x,p.y,q);if(p.burn>0&&p.coal<1)A.unit(i,p.x,p.y,{...q,map:AMBER,key:'am',a:.62*p.burn});if(p.coal>0)A.unit(i,p.x,p.y,{...q,map:COAL,key:'coal',a:p.coal*out*(.93+.05*Math.sin(t/90+i))});});
+   },
+   over(A){
+    const t=A.age;show(A,'o');show(A,'vo');glow(A);
+    if(t>820&&t<1160){const p=A.P('home',0,0),c=A.ctx;c.save();c.translate(p.x-A.X(128),p.y-A.Y(486));sparks(A,820,34,2,[20,360,200,520],20,85,[60,160],[160,330],{w:[1,2.6],ms:220});c.restore();}
+    sparks(A,1120,34,40,[230,380,390,610],10,75,[180,520],[260,620],{w:[1,3],g:300,ms:240});
+    sparks(A,2010,34,80,[116,470,194,520],-90,36,[260,900],[260,560],{w:[1.1,3],g:300,ms:110});sparks(A,2100,34,120,[112,190,180,430],-90,22,[80,320],[300,620],{w:[.9,2.4],ms:420});
+    sparks(A,H1+5,54,160,[210,300,400,640],-58,32,[260,760],[300,760],{w:[1.1,3.2],g:520,ms:160});
+    sparks(A,2400,48,200,[104,128,184,208],0,200,[260,620],[260,620],{w:[1,3],ms:70,drag:3});
+    // he draws the fire back into his fist before the dive
+    if(t>2560&&t<3230)for(let j=0;j<46;j++){const r=q=>A.r(j,240+q),v=(t-2560-340*r(1))/(200+130*r(2));if(v<=0||v>=1)continue;const a=6.28*r(3)+v*.9,R=(90+80*r(4))*(1-v**1.7)+14;needle(A,FIST[0]+R*Math.cos(a),FIST[1]+R*Math.sin(a),a,8+30*v,1.2+1.6*v,RED);}
+    sparks(A,H2-20,26,280,[125,470,175,486],-90,60,[160,460],[220,460],{w:[1,2.6],g:300,ms:70});sparks(A,H2-10,40,320,[140,470,196,490],-90,62,[260,900],[260,560],{w:[1.2,3.2],g:900,ms:60});
+    sparks(A,H2,70,360,[190,560,410,740],-90,17,[520,1500],[420,900],{l:.036,w:[1.1,3.2],ms:520,drag:1.2});
+    sparks(A,3900,100,400,[200,250,400,690],-90,16,[40,170],[600,1100],{l:.05,w:[.8,2.2],ms:800,drag:.3,sway:6,cols:['#ff7a1c','#ffc860']});
+   }
+  };
+ })();
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan};
 })();

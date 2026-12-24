@@ -1,7 +1,9 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import vm from 'node:vm';
 // Owner 02/12/2026 (Hoả Tinh Lân ulti): night-black dim instead of green, jump peak >= 2x the enemy body,
 // slam lands on the punch-down frame 13 with Nguyet Diep's ground quake.
-const hero=JSON.parse(readFileSync('assets/characters/hoa-tinh-lan/hero.json','utf8'));
+// 24/12/2026: the owner approved a staged ultimate for this hero (tests/ult-painted-scene.test.mjs), so the shared jump and quake
+// paths below are exercised with the ultimate the hero had before, frozen in tests/fixtures/ults-before-scene.json.
+const hero=JSON.parse(readFileSync('tests/fixtures/ults-before-scene.json','utf8'))['hoa-tinh-lan'];
 const nd=JSON.parse(readFileSync('assets/characters/nguyet-diep/hero.json','utf8'));
 const u=hero.battle.actions.ultimate;
 const src=readFileSync('src/runtime/authored-hero.js','utf8');
