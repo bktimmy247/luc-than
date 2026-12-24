@@ -104,7 +104,8 @@ test('the art of one staged ultimate stays in less than 44 MiB, no page above 12
 
 for (const team of [1, 2]) test(`the whole ultimate draws finite, balanced frames and the hero ends on his own square (team ${team})`, () => {
   for (const s of HEROES) {
-    const me = caster(team), foes = six(3 - team), {g, info, spec} = sandbox(me, foes, s), before = JSON.stringify([me, foes]);
+    for (const alive of ult(s).acting.painter ? [[0, 1, 2, 3, 4, 5], [4], [0, 5]] : [[0, 1, 2, 3, 4, 5]]) {
+    const me = caster(team), foes = six(3 - team, alive), {g, info, spec} = sandbox(me, foes, s), before = JSON.stringify([me, foes]);
     g.authoredSprite = (ctx, def, key, frame, x, y, k) => { assert.ok(def.clips[key] && Number.isFinite(k), `${s} ${key}`); ctx.drawImage(x, y, frame); return true; };
     g.authoredGhostSprite = (def, key, frame) => { assert.ok(def.clips[key] && frame >= 0, `${s} ghost ${key}`); return null; };
     const end = Math.max(spec.recovery, spec.vfxEnd); let drew = 0;
@@ -117,6 +118,7 @@ for (const team of [1, 2]) test(`the whole ultimate draws finite, balanced frame
     assert.deepEqual([last.x, last.y, last.a, Math.abs(last.rot % 360), last.s], [me.x, me.y, 1, 0, 1], s + ': back home');
     for (const [k, v] of Object.entries(spec.acting)) if (['cam', 'shakes', 'props', 'parts'].includes(k)) for (const x of v) assert.ok((x.at ?? x.keys?.[0].at ?? 0) <= end, `${s} ${k} starts inside the ultimate`);
     assert.equal(JSON.stringify([me, foes]), before, s + ': drawing never moves or hurts a unit');
+    }
   }
 });
 

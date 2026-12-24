@@ -259,8 +259,8 @@ var ultActing=(()=>{
   if(!s){const w=Math.max(...e.cells.map(q=>q.w)),h=Math.max(...e.cells.map(q=>q.h)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');let m=all.get(key);if(!m){const im=g.createImageData(w,h);all.set(key,m={im,px:new Uint32Array(im.data.buffer)});}all.set(id,s={...m,cv,g,w,f:-1});}
   if(s.f!==frame){
    const L=shades(p.st,p.st.bytes[key]).px,{px,w}=s;px.fill(0);for(let y=0,a=0;y<c.h;y++)for(let x=0,o=y*w;x<c.w;x++,o++,a++)px[o]=L[c.d[a]];s.g.putImageData(s.im,0,0);s.f=frame;
-   // on a screen wider than the painting its two side edges fade out instead of ending in a straight cut
-   if(fade){const g=s.g,m=g.createLinearGradient(-c.x,0,e.w-c.x,0);for(const [o,a] of [[0,0],[.16,1],[.84,1],[1,0]])m.addColorStop(o,`rgba(0,0,0,${a})`);g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,w,s.cv.height);g.globalCompositeOperation='source-over';}
+   // on a screen wider than the painting its side edges fade out instead of ending in a straight cut, slowly towards the middle of the field
+   if(fade){const g=s.g,m=g.createLinearGradient(-c.x,0,e.w-c.x,0);for(const [o,a] of [[0,0],[.12,.06],[.27,.45],[.42,1],[.84,1],[1,0]])m.addColorStop(o,`rgba(0,0,0,${a})`);g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,w,s.cv.height);g.globalCompositeOperation='source-over';}
   }
   return {cv:s.cv,c,q:e.q};
  }
@@ -362,7 +362,7 @@ var ultActing=(()=>{
    ctx.restore();
   }
  }
- /** On a screen wider than the painted box, its two side edges fade out instead of ending in a straight cut. */
+ /** On a screen wider than the painted box, its side edges fade out instead of ending in a straight cut, slowly towards the middle of the field. */
  function soft(ctx,p,paint){
   const s=p.stage,q=1.2,W=Math.ceil(s.half*2*q),H=Math.ceil(WORLD.height*q);let c=p.soft;
   if(!c){const cv=document.createElement('canvas');cv.width=W;cv.height=H;c=p.soft={cv,g:cv.getContext('2d')};}
