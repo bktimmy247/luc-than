@@ -80,10 +80,16 @@
  "toa-lien-tu-nu-ultimate": 1.1,
  "toa-lien-tu-nu-ultimate-hit": 1.1,
  "toa-lien-tu-nu-ultimate-vfx": 1.1,
+ "toan-ban-thuong-nhan-ultimate": 1.0,
+ "toan-ban-thuong-nhan-ultimate-hit": 1.0,
  "trieu-cot-ba-bong-ultimate": 9.0,
  "trieu-cot-ba-bong-ultimate-hit": 9.0,
  "trieu-cot-ba-bong-ultimate-vfx": 9.0,
+ "trung-co-dong-tu-ultimate": 0.8,
+ "trung-co-dong-tu-ultimate-hit": 0.8,
  "van-phong-ultimate": 0.9,
  "van-phong-ultimate-hit": 0.9,
- "van-phong-ultimate-wind": 0.9
+ "van-phong-ultimate-wind": 0.9,
+ "van-tuong-son-nhan-ultimate": 1.0,
+ "van-tuong-son-nhan-ultimate-hit": 1.0
 }

@@ -49,6 +49,24 @@
       "sha256": "fa51058ba372cc8a854a47b67a06afd8ea11d74b525118816381b99ccd008fda",
       "bytes": 294612
     },
+    "vfx-atk-scene": {
+      "file": "atk-scene-9d8bfa9e.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 206,
+      "atlasWidth": 2048,
+      "atlasHeight": 206,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Bầy Cổ Tụ Vương (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "9d8bfa9e16820c4be8abcfd62e82061010d45d36a0154ff6551491d4d90e811a",
+      "bytes": 152428
+    },
     "vfx-ult-cage": {
       "file": "vfx-ult-cage-d91c6f1e.webp",
       "frames": 1,
@@ -264,6 +282,37 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    },
+    "trung-co-dong-tu-atk-swarm": {
+      "file": "trung-co-dong-tu/atk-swarm-82aa976c.wav",
+      "sha256": "82aa976cee6557db326f54debc39b5b4113465b952f36d0458e8bb3b391e5fe3",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "zap",
+        "zap",
+        "gust"
+      ]
+    },
+    "trung-co-dong-tu-atk-charge": {
+      "file": "trung-co-dong-tu/atk-charge-6a9a62d6.wav",
+      "sha256": "6a9a62d6b28646b07c532d9d629f2ed2eb88ce141e0c42a2950a2773b9c00801",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "zap",
+        "air"
+      ]
+    },
+    "trung-co-dong-tu-atk-horn": {
+      "file": "trung-co-dong-tu/atk-horn-49c724c0.wav",
+      "sha256": "49c724c02683b9931ccc87eb23bd3b9df389edcf74e618fd0e00839bf9e96606",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "own:basic-hit",
+        "sweep",
+        "zap"
+      ]
     },
     "trung-co-dong-tu-ultimate": {
       "file": "trung-co-dong-tu/ult-cast.wav",

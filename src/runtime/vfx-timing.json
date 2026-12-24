@@ -28,10 +28,11 @@
     "lang-tieu": { "ultimate": "original" },
     "dao-ngau-tuong-quan": { "ultimate": "original" },
     "chu-tuoc-hoa-than": { "ultimate": "original" },
-    "toan-ban-thuong-nhan": { "ultimate": "original" },
-    "trung-co-dong-tu": { "ultimate": "original" },
-    "van-tuong-son-nhan": { "ultimate": "original" },
     "khaos": { "basic": "original", "lead": "original" },
-    "nghiep-hoa-tu-la": { "basic": "original", "lead": "original" }
+    "nghiep-hoa-tu-la": { "basic": "original", "lead": "original" },
+    "toan-ban-thuong-nhan": { "basic": "original", "lead": "original", "ultimate": "original" },
+    "trieu-cot-ba-bong": { "basic": "original", "lead": "original" },
+    "trung-co-dong-tu": { "basic": "original", "lead": "original", "ultimate": "original" },
+    "van-tuong-son-nhan": { "basic": "original", "lead": "original", "ultimate": "original" }
   }
 }

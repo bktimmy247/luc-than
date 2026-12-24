@@ -17,9 +17,9 @@
   "kit": {
     "passive": {"name": "Thiên Phú Vạn", "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."},
     "basic": {
-      "name": "Đòn Vạn",
+      "name": "Linh Sơn Giáng Thế",
       "cost": 0,
-      "desc": "Sơn nhân vẽ ngón tay trong không khí như phác họa rồi chỉ về bên phải; giảm giáp 10% cho mục tiêu trong 2 lượt.",
+      "desc": "Gọi một ngọn linh sơn rơi xuống đầu một địch; giảm giáp 10% cho mục tiêu trong 2 lượt.",
       "fx": {"kind": "damage", "target": "enemy", "power": 1.1}
     },
     "ultimate": {
@@ -35,17 +35,24 @@
   "vfxBase": "assets/vfx/van-tuong-son-nhan/",
   "vfxMeta": "assets/vfx/van-tuong-son-nhan/provenance.json",
   "battle": {
-    "tempo": {"basic": 1.3, "ultimate": 1},
+    "tempo": {"basic": 1, "ultimate": 1},
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2280,
-        "hits": [2680],
-        "vfxEnd": 3240,
-        "recovery": 4032,
-        "sfx": [{"cue": "van-tuong-son-nhan-basic", "at": "release", "lead": 0}, {"cue": "van-tuong-son-nhan-basic-hit", "at": "hit"}],
-        "projectile": {"vfx": "vfx-basic", "from": [0.55, 0.5], "scale": 1.25, "arc": 0, "flight": 400},
-        "impact": {"vfx": "vfx-basic", "anchor": "body", "scale": 1, "shake": 4}
+        "release": 230,
+        "hits": [760],
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/van-tuong-son-nhan/atk-scene-a5686317.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 5,
+          "clips": ["ultimate"]
+        },
+        "feel": {"holdRanged": 95, "knockRanged": 0.1, "knockMs": 90, "recoverMs": 420, "recoil": 0, "flash": 0.35, "flashMs": 150, "dust": 10},
+        "sfx": [{"cue": "van-tuong-son-nhan-atk-lift", "at": "release", "lead": 40}, {"cue": "van-tuong-son-nhan-atk-fall", "at": "hit", "lead": 200}, {"cue": "van-tuong-son-nhan-atk-rock", "at": "hit"}]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -90,9 +97,10 @@
     "drawOnTop": true
   },
   "sfx": {
-    "van-tuong-son-nhan-basic": "van-tuong-son-nhan/basic.wav",
-    "van-tuong-son-nhan-basic-hit": "van-tuong-son-nhan/basic-hit.wav",
     "van-tuong-son-nhan-hit": "van-tuong-son-nhan/hit.wav",
+    "van-tuong-son-nhan-atk-lift": "van-tuong-son-nhan/atk-lift-71e5b5e4.wav",
+    "van-tuong-son-nhan-atk-fall": "van-tuong-son-nhan/atk-fall-4111a3a3.wav",
+    "van-tuong-son-nhan-atk-rock": "van-tuong-son-nhan/atk-rock-be02e2a5.wav",
     "van-tuong-son-nhan-ultimate": "van-tuong-son-nhan/ult-cast.wav",
     "van-tuong-son-nhan-ultimate-hit": "van-tuong-son-nhan/ult-burst.wav"
   },
