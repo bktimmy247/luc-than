@@ -18,7 +18,7 @@
     "kim-o-chien-than": { "ultimate": "original" },
     "long-ky-lenh-chu": { "ultimate": 4230, "basic": "original", "lead": "original" },
     "huyet-anh": { "ultimate": "original" },
-    "ngu-cot-kiem-co": { "ultimate": "original" },
+    "ngu-cot-kiem-co": { "ultimate": "original", "basic": "original", "lead": "original" },
     "ho-lo-thon-thien-dong": { "ultimate": "original" },
     "dinh-ba-hai-tac-cam": { "ultimate": "original", "basic": "original", "lead": "original" },
     "xich-nhat-dao-dong": { "ultimate": "original" },
@@ -41,6 +41,13 @@
     "khac-an-lao-tuong": { "basic": "original", "lead": "original" },
     "tam-lo-hong-nu": { "basic": "original", "lead": "original" },
     "can-hon-phan-quan": { "basic": "original", "lead": "original" },
-    "bach-nhan-dong-nhan": { "basic": "original", "lead": "original" }
+    "bach-nhan-dong-nhan": { "basic": "original", "lead": "original" },
+    "huong-hoa-vo-dau-tang": { "basic": "original", "lead": "original" },
+    "bich-diep-thuyen-phu": { "basic": "original", "lead": "original" },
+    "hai-nhan-dong-tu": { "basic": "original", "lead": "original" },
+    "dang-lung-ngu-nu": { "basic": "original", "lead": "original" },
+    "kinh-ho-yeu": { "basic": "original", "lead": "original" },
+    "dang-phat-yeu-co": { "basic": "original", "lead": "original" },
+    "hoa-nghiet-nu": { "basic": "original", "lead": "original" }
   }
 }

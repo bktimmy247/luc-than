@@ -852,5 +852,230 @@
     "lead": 130
    }
   ]
+ },
+ "dang-lung-ngu-nu": {
+  "hero": "Đăng Lung Ngư Nữ",
+  "name": "Quay Đèn Lấy Đà",
+  "desc": "Xoay người quay đèn cá vàng mỗi lúc một nhanh rồi nện một cú văng địch; giảm tốc 15% cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "dang-lung-ngu-nu-basic",
+    "at": "hit",
+    "lead": 130
+   },
+   {
+    "cue": "dang-lung-ngu-nu-basic-hit",
+    "at": "hit",
+    "lead": 160
+   },
+   {
+    "cue": "dang-lung-ngu-nu-basic",
+    "at": "hit",
+    "lead": 240
+   }
+  ]
+ },
+ "kinh-ho-yeu": {
+  "hero": "Kính Hồ Yêu",
+  "name": "Trượt Gương Quét Chân",
+  "desc": "Ngả người trượt trên mặt gương luồn dưới chân làm một địch lộn nhào ngã; hỗn loạn cho mục tiêu trong 1 lượt (25% xác suất).",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "kinh-ho-yeu-basic",
+    "at": "hit",
+    "lead": 300
+   },
+   {
+    "cue": "kinh-ho-yeu-basic-hit",
+    "at": "hit",
+    "lead": 130
+   }
+  ]
+ },
+ "dang-phat-yeu-co": {
+  "hero": "Đằng Phát Yêu Cơ",
+  "name": "Níu Tóc Bay Đạp",
+  "desc": "Quăng bím tóc níu lấy một địch, kéo mình bay vút tới đạp hai chân rồi lộn người đáp đất.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "dang-phat-yeu-co-basic",
+    "at": "hit",
+    "lead": 300
+   },
+   {
+    "cue": "dang-phat-yeu-co-basic-hit",
+    "at": "hit",
+    "lead": 23
+   }
+  ]
+ },
+ "hoa-nghiet-nu": {
+  "hero": "Hoa Nghiệt Nữ",
+  "name": "Lặn Đất Trồi Lên",
+  "desc": "Rút rễ lặn xuống đất, luống đất chạy tới rồi trồi lên hất một địch bay lộn; hồi máu bản thân bằng 30% công.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "hoa-nghiet-nu-basic",
+    "at": "hit",
+    "lead": 400
+   },
+   {
+    "cue": "hoa-nghiet-nu-basic-hit",
+    "at": "hit",
+    "lead": 140
+   }
+  ]
+ },
+ "huong-hoa-vo-dau-tang": {
+  "hero": "Hương Hỏa Vô Đầu Tăng",
+  "name": "Hóa Khói Vỗ Lưng",
+  "desc": "Tan thành khói nhang, hiện ra sau lưng một địch rồi vỗ một chưởng vàng đẩy ngược lại; tạo khiên 6% máu tối đa cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "huong-hoa-vo-dau-tang-basic",
+    "at": "hit",
+    "lead": 400
+   },
+   {
+    "cue": "huong-hoa-vo-dau-tang-basic-hit",
+    "at": "hit",
+    "lead": 90
+   }
+  ]
+ },
+ "bich-diep-thuyen-phu": {
+  "hero": "Bích Diệp Thuyền Phu",
+  "name": "Chèo Hất Tung",
+  "desc": "Chèo tới gần, xoay mái chèo lấy đà rồi hất từ dưới lên, một địch lộn nhào trên không; hồi máu đồng đội ít máu nhất bằng 40% công.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "bich-diep-thuyen-phu-basic",
+    "at": "hit",
+    "lead": 430
+   },
+   {
+    "cue": "bich-diep-thuyen-phu-basic-hit",
+    "at": "hit"
+   }
+  ]
+ },
+ "hai-nhan-dong-tu": {
+  "hero": "Hải Nhãn Đồng Tử",
+  "name": "Xoáy Nước Nhấn Chìm",
+  "desc": "Đứng xa nhìn chằm chằm, xoáy nước mở dưới chân cuốn một địch chìm dần rồi phun vọt lên; rút 10 nộ của mục tiêu.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "hai-nhan-dong-tu-basic",
+    "at": "hit",
+    "lead": 340
+   },
+   {
+    "cue": "hai-nhan-dong-tu-basic-hit",
+    "at": "hit",
+    "lead": 130
+   }
+  ]
+ },
+ "ngu-cot-kiem-co": {
+  "hero": "Ngư Cốt Kiếm Cơ",
+  "name": "Bốn Nhịp Đâm Liên Hồi",
+  "desc": "Lướt tới sát, đâm ba nhát nhanh, rút người lại rồi đâm một nhát sâu; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "ngu-cot-kiem-co-basic",
+    "at": "hit",
+    "lead": 180
+   },
+   {
+    "cue": "ngu-cot-kiem-co-basic-hit",
+    "at": "hit",
+    "lead": 130
+   },
+   {
+    "cue": "ngu-cot-kiem-co-basic",
+    "at": "hit",
+    "lead": 270
+   },
+   {
+    "cue": "ngu-cot-kiem-co-basic",
+    "at": "hit",
+    "lead": 172
+   }
+  ]
  }
 }

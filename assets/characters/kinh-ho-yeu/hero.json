@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Kính",
+      "name": "Trượt Gương Quét Chân",
       "cost": 0,
-      "desc": "Tung đòn đánh đặc trưng; hỗn loạn cho mục tiêu trong 1 lượt (25% xác suất).",
+      "desc": "Ngả người trượt trên mặt gương luồn dưới chân làm một địch lộn nhào ngã; hỗn loạn cho mục tiêu trong 1 lượt (25% xác suất).",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,45 +54,51 @@
   "vfxMeta": "assets/vfx/kinh-ho-yeu/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 909,
+        "release": 230,
         "hits": [
-          1309
+          760
         ],
-        "vfxEnd": 1869,
-        "recovery": 3029,
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/kinh-ho-yeu/atk-scene-599112ec.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate",
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "kinh-ho-yeu-basic",
-            "at": "release",
-            "lead": 169
+            "at": "hit",
+            "lead": 300
           },
           {
             "cue": "kinh-ho-yeu-basic-hit",
-            "at": "hit"
+            "at": "hit",
+            "lead": 130
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
