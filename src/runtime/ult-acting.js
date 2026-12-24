@@ -11,10 +11,10 @@
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
 // anchored to an empty slot is not drawn. 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
 // effects painted over (almost) the whole phone screen.
-// Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Toán Bàn, Trùng Cổ, Vạn Tượng, Tiểu Linh, Tỏa Liên): acting.painter names a scene in
+// Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
 // byte per pixel, sprites its small ones; front {from,to,hud} as below, the scene paints the struck foes too.
-// Full-screen fire (Hỏa Tinh Lân, owner 24/12/2026: "a duyệt luôn rồi ko cần sửa"):
+// Full-screen fire (built for Hỏa Tinh Lân 24/12/2026, who has his earlier ultimate back since that evening; no hero uses it now):
 //   props[].heat   {t:[[ms,cell,steps?]],step,loop?,palette?,burn?} a clip of ONE byte per pixel (fire strength, or an index
 //                  into acting.palettes[palette]). It is decoded once at battle start, kept as cropped bytes and coloured
 //                  here frame by frame, so 4.5 s of full-screen fire does not need 450 MiB of decoded pictures. `steps`>1:
@@ -241,7 +241,7 @@ var ultActing=(()=>{
   }
   s.g.putImageData(s.im,0,0);return s.cv;
  }
- // ---- painted scenes (Toán Bàn, Trùng Cổ, Vạn Tượng) --------------------------------------------------------------
+ // ---- painted scenes (Trùng Cổ, Vạn Tượng) --------------------------------------------------------------
  /** Colours of a clip kept as one byte per pixel: entry 0 is empty, the rest are RRGGBBAA of acting.palettes[name]. */
  function shades(st,name){
   const all=st.__shades||(Object.defineProperty(st,'__shades',{value:{},enumerable:false}),st.__shades);if(all[name])return all[name];

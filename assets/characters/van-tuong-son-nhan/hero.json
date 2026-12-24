@@ -25,7 +25,7 @@
     "ultimate": {
       "name": "Vạn Sơn Khép Trời",
       "cost": 60,
-      "desc": "Sơn nhân xoay người khoát tay rộng như đang vẽ cả dãy núi; thêm sát thương 20% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.",
+      "desc": "Sơn nhân gọi núi trồi từ biển mây đội địch lên, núi ngược từ trời khép xuống rồi cả dãy núi vỡ tung; thêm sát thương 20% công lên toàn bộ địch, tạo khiên 8% máu tối đa cho đồng đội trong 2 lượt.",
       "fx": {"kind": "damage", "target": "aoe_enemy", "power": 2},
       "hits": 2
     }

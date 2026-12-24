@@ -12,7 +12,7 @@ test('default phase uses the configured duration for short and long sources', ()
 });
 test('approved overrides and original preservation', () => {
   const expected = {
-    'hoa-tinh-lan': { basic: 1500, ultimate: 941 }, 'lang-chan': { basic: 941 } /* painted basic (24/12) */,
+    'hoa-tinh-lan': { basic: 1500, ultimate: 2000 }, 'lang-chan': { basic: 941 } /* painted basic (24/12) */,
     'tho-a': { basic: 1500 }, 'tinh-mac': { basic: 941 }, 'bach-dien': { basic: 900 },
     'bach-ho-sat-than': { basic: 941, ultimate: 2500 } /* painted basic keeps its own length */, 'lang-nguyet': { basic: 941 /* painted basic (24/12) */, ultimate: 2200 },
     'nguyet-diep': { ultimate: 3900 }, 'khiet-dan': { ultimate: 2800 },

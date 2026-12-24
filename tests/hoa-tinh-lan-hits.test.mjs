@@ -1,6 +1,6 @@
 // Hoả Tinh Lân owner fixes 2026-12-01: hits counted frame-by-frame from the owner clips.
 //   atk.mp4 (24 fps): punches land on f37, f48, f60, f63, f67, f76  -> 6 hits
-//   ultimate: the fist lands at 2120 ms, the fire bursts at 2830 ms (new staging, owner 24/12/2026) -> 2 hits on EVERY enemy
+//   ultimate.mp4 (24 fps): slam f103, eruption f111 (screen darkens f101-f104) -> 2 hits on EVERY enemy
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { HOA_TINH_LAN_KIT } from '../src/domain/hero/hoa-tinh-lan.mjs';
 const hero = JSON.parse(readFileSync(new URL('../assets/characters/hoa-tinh-lan/hero.json', import.meta.url), 'utf8'));
 const meta = JSON.parse(readFileSync(new URL('../assets/characters/hoa-tinh-lan/runtime-meta.json', import.meta.url), 'utf8'));
 const ms = f => Math.round(f * 1000 / 24);
-const BASIC = [37, 48, 60, 63, 67, 76].map(ms), ULTI = [2120, 2830];
+const BASIC = [37, 48, 60, 63, 67, 76].map(ms), ULTI = [103, 111].map(ms);
 const H = (key, team = 1, slot = 0) => ({ id: `${team}:${key}`, sourceId: `hero_splus_${key}`, team, slot, hp: 1e6, maxHp: 1e6, atk: 1000, def: 200, speed: 100, energy: 100, crit: 0, accuracy: 100, statuses: [] });
 const make = rng => { const e = createSplusCombat({ units: [H('hoa_tinh_lan'), H('a', 2, 0), H('b', 2, 1), H('c', 2, 3)], rng: () => rng }); e.start(); return e; };
 const dmg = (e, action, tgt) => e.events.filter(x => x.type === 'damage' && x.sourceId === '1:hoa_tinh_lan' && x.action === action && !x.secondary && (!tgt || x.targetId === tgt));
@@ -25,14 +25,15 @@ test('basic: 6 punch markers at the clip frames, one per-punch SFX cue on each',
   assert.ok(b.hits.every(h => h > b.release && h < b.recovery));
 });
 
-test('ultimate: 2 impact markers, one SFX per impact, the stage goes night-black (owner 02/12) before the first impact', () => {
+test('ultimate: 2 impact markers, one SFX per impact, cinematic dim is night-black (owner 02/12) + zoom on enemies', () => {
   const u = hero.battle.actions.ultimate;
   assert.deepEqual(u.hits, ULTI);
   const hitCues = u.sfx.filter(s => s.at === 'hit');
   assert.deepEqual(hitCues.map(s => s.hit), [0, 1]);
   assert.equal(hero.kit.ultimate.hits, 2); assert.equal(HOA_TINH_LAN_KIT.ultimate.hits, 2);
-  const dark = u.acting.grades.filter(g => !g.blend && Math.max(...[1, 3, 5].map(i => parseInt(g.color.slice(i, i + 2), 16))) <= 32);
-  assert.ok(dark.some(g => g.full < u.hits[0] && g.to > u.hits[1] && (g.alpha ?? 1) >= .7), 'the stage is dark from before the fist until after the eruption');
+  assert.equal(u.cinematic.dim.color, '#020308');
+  assert.ok(u.cinematic.dim.from < u.hits[0] && u.cinematic.dim.full <= u.hits[1], 'darkening starts before the slam (clip f101) and is full by the eruption');
+  assert.equal(u.cinematic.zoom.focus, 'enemies');
   assert.ok(!u.hitTargets, 'default plan = every enemy every hit');
 });
 

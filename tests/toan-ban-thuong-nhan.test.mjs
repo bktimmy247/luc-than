@@ -20,11 +20,11 @@ test("Toán Bàn Thương Nhân basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:toan_ban_thuong_nhan','2:b','basic').length,0);
 });
 
-test("Toán Bàn Thương Nhân ultimate: 2 hit(s), every enemy",()=>{
+test("Toán Bàn Thương Nhân ultimate: 1 hit(s), every enemy",()=>{
   const e=make([H('toan_ban_thuong_nhan',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:toan_ban_thuong_nhan','ultimate','2:a');
-  assert.equal(hits(e,'1:toan_ban_thuong_nhan','2:a','ultimate').length,2);
-  assert.equal(hits(e,'1:toan_ban_thuong_nhan','2:b','ultimate').length,2);
+  assert.equal(hits(e,'1:toan_ban_thuong_nhan','2:a','ultimate').length,1);
+  assert.equal(hits(e,'1:toan_ban_thuong_nhan','2:b','ultimate').length,1);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----
