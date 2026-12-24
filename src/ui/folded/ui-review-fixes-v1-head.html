@@ -1,23 +1,6 @@
 <style id="hv-ui-review-fixes">/* Rà soát UI/UX 17/12/2026 (owner: "Làm cả 5"). Chỉ lớp vẽ, dựa trên bộ Giang Hồ Đồ
    (assets/ui/kit/ghd/). Cài sau theme Giang Hồ Đồ nên đè lên các lớp cũ. */
 
-/* ---------- Độ dễ đọc: nhãn vòng Lịch Luyện giống nhãn Trợ trận (nền tối, chữ to hơn) ---------- */
-html body .hv-lich-spoke{width:76px;margin-left:-38px}
-html body .hv-lich-spoke small{box-sizing:border-box;width:76px;max-width:76px;padding:2px 4px 3px;border-radius:6px;
-  background:rgba(30,18,8,.8);box-shadow:0 0 0 1px rgba(226,192,122,.35);color:#fff2cf;
-  font:700 11px/1.2 system-ui,-apple-system,sans-serif!important;text-shadow:0 1px 2px #000}
-html body .hv-lich-spoke small b{font-size:11.5px!important;font-weight:800;color:#ffe7a4}
-html body .hv-lich-spoke.is-locked small{color:#e9d8b2}
-/* Nhãn luôn nằm trên ô tròn bên cạnh (không bị icon ải sau che). Ô khoá đã tối bằng span:after nên bỏ opacity để nhãn thoát lớp. */
-html body .hv-lich-spoke.is-locked{opacity:1}
-html body .hv-lich-spoke.is-locked span{opacity:.9}
-html body .hv-lich-spoke small{position:relative;z-index:3}
-/* Vòng 11 ải rất chật: nhãn gọn lại. Ải chưa làm xong đã có ổ khoá trên icon nên chỉ giữ tên, bỏ dòng "Sắp mở". */
-html body .hv-lich-spoke small{padding:1px 3px 2px;font-size:10px!important;line-height:1.12!important}
-html body .hv-lich-spoke small b{font-size:10.5px!important;line-height:1.12!important}
-html body .hv-lich-spoke.is-soon small{font-size:0!important}
-html body .hv-lich-spoke.is-soon small b{display:block}
-@media(max-width:360px){html body .hv-lich-spoke{width:68px;margin-left:-34px}html body .hv-lich-spoke small{width:68px;max-width:68px;font-size:10px!important}}
 html body #hvGearRoot .hv-assist-spoke small{font-size:12px!important;font-weight:700!important;background:rgba(30,18,8,.82)!important;
   box-shadow:0 0 0 1px rgba(226,192,122,.35);max-height:34px!important}
 

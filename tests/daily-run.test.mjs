@@ -312,7 +312,7 @@ test('L21-P4: lacquer journal + Lịch Luyện wheel; no second hub landmark; in
   assert.match(ui, /prepareClaimIdle/);
   assert.match(ui, /prepareLichEnter/);
   assert.match(ui, /Nhật Ký Mơ/);
-  assert.match(ui, /Lịch luyện/);
+  assert.match(ui, /Lịch Luyện/);
   assert.match(ui, /data-daily-sign/);
   assert.match(ui, /data-lich-spoke/);
   assert.match(ui, /data-lich-back/);
@@ -323,8 +323,8 @@ test('L21-P4: lacquer journal + Lịch Luyện wheel; no second hub landmark; in
   assert.match(css, /#hvDailyRoot/);
   assert.match(css, /#hvLichRoot/);
   assert.match(css, /[.]hv-daily-cal/);
-  assert.match(css, /[.]hv-lich-spoke/);
-  assert.match(css, /lich-hall\.jpg/);
+  assert.match(css, /[.]hv-lich-card/);
+  assert.match(css, /san-dinh\/courtyard\.webp/);
   assert.match(css, /#hvLichRoot\{[^}]*inset:\s*0/);
   assert.match(css, /#hvLichRoot\{[^}]*z-index:\s*80/);
   assert.doesNotMatch(css, /bottom:calc\(76px/);
@@ -385,7 +385,7 @@ test('L76-T2: nan lock is CSS overlay; spoke JPG has no baked padlock', () => {
   const ui = readFileSync(uiPath, 'utf8');
   const css = readFileSync(cssPath, 'utf8');
   assert.match(ui, /locked \? '<i class="hv-lich-lock"/);
-  assert.match(ui, /<\/span>' \+ \(locked \? '<i class="hv-lich-lock"/);
+  assert.match(ui, /data-lich-status=/);
   assert.doesNotMatch(ui, /🔒/);
   assert.match(css, /[.]hv-lich-lock\{/);
   assert.match(css, /[.]hv-lich-lock:before/);
