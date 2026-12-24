@@ -7,8 +7,9 @@ import vm from 'node:vm';
 // copies of a run of the hero's own painted frames on every victim (or one big copy over the enemy side, or on empty
 // ground between them), each landing on its victim's own hit; AUTHORED_VFX_HOLD draws the near-white frames of a
 // painted clip as a neighbouring frame. Additive data only, the hero's own frames only.
+// Heroes whose ultimate the owner replaced with a staged one (23 and 24/12/2026) are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const SEVEN = ['van-tuong-son-nhan', 'khac-an-lao-tuong', 'hau-tho-dia-mau', 'dang-phat-yeu-co', 'trung-co-dong-tu', 'mong-diep-lang', 'thach-dien-phat-tu'];
+const SEVEN = ['khac-an-lao-tuong', 'hau-tho-dia-mau', 'dang-phat-yeu-co', 'mong-diep-lang', 'thach-dien-phat-tu'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
@@ -66,7 +67,7 @@ test('the change is additive: everything main had is unchanged except the stage 
 test('no near-white frame is ever drawn: held frames map to a frame of the same clip that is not held', () => {
   const g = sandbox();
   const hold = vm.runInContext('AUTHORED_VFX_HOLD', g);
-  for (const k of ['hau-tho-dia-mau|vfx-ultimate', 'mong-diep-lang|vfx-ultimate', 'thach-dien-phat-tu|vfx-ultimate', 'van-tuong-son-nhan|vfx-ultimate']) assert.ok(k in hold, k); // later rounds add more (tests/ult-strike-2)
+  for (const k of ['hau-tho-dia-mau|vfx-ultimate', 'mong-diep-lang|vfx-ultimate', 'thach-dien-phat-tu|vfx-ultimate']) assert.ok(k in hold, k); // later rounds add more (tests/ult-strike-2)
   for (const [k, t] of Object.entries(hold)) {
     const [slug, key] = k.split('|'), n = pack(slug).clips[key].frames;
     for (const [from, to] of Object.entries(t)) assert.ok(Number(from) < n && to >= 0 && to < n && !(String(to) in t), `${k} ${from}->${to}`);

@@ -20,11 +20,11 @@ test("Trùng Cổ Đồng Tử basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:trung_co_dong_tu','2:b','basic').length,0);
 });
 
-test("Trùng Cổ Đồng Tử ultimate: 1 hit(s), every enemy",()=>{
+test("Trùng Cổ Đồng Tử ultimate: 2 hit(s), every enemy",()=>{
   const e=make([H('trung_co_dong_tu',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:trung_co_dong_tu','ultimate','2:a');
-  assert.equal(hits(e,'1:trung_co_dong_tu','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:trung_co_dong_tu','2:b','ultimate').length,1);
+  assert.equal(hits(e,'1:trung_co_dong_tu','2:a','ultimate').length,2);
+  assert.equal(hits(e,'1:trung_co_dong_tu','2:b','ultimate').length,2);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

@@ -60,7 +60,8 @@ test('edge frames map to clean frames of the same clip and are never drawn as pr
 test('a basic impact that opens on art entering from its border starts on its first whole frame; ultimates and hero.json startFrame are untouched', () => {
   const g = sandbox(), st = vm.runInContext('AUTHORED_BASIC_IMPACT_START', g);
   for (const [slug, f] of Object.entries(st)) {
-    const b = hero(slug).battle.actions.basic; assert.equal(b.impact.vfx, 'vfx-basic', slug); assert.equal(b.impact.startFrame, undefined, slug + ': data not edited');
+    const b = hero(slug).battle.actions.basic; if (b.scene) continue; // painted basic (tests/atk-scene.test.mjs): the old impact clip is only the AFK farm's now
+    assert.equal(b.impact.vfx, 'vfx-basic', slug); assert.equal(b.impact.startFrame, undefined, slug + ': data not edited');
     assert.ok(Number.isInteger(f) && f > 0 && f <= 7 && f < pack(slug).clips['vfx-basic'].frames, slug);
   }
   const src = readFileSync('src/runtime/authored-hero.js', 'utf8');

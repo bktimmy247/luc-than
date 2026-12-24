@@ -64,7 +64,7 @@
         "acting": {
           "scene": true,
           "painter": "van-tuong",
-          "keys": [{"at": 0}, {"at": 900}, {"at": 1590, "sy": 0.95}, {"at": 1710, "dy": -0.06}, {"at": 3250}],
+          "keys": [{"at": 0}, {"at": 900}, {"at": 1590, "sy": 0.95}, {"at": 1710, "dy": -0.06, "sy": 1}, {"at": 1950, "dy": 0}, {"at": 3250}],
           "frames": [[0, 0, "vfx-ult-body"], [300, 1, "vfx-ult-body"], [600, 2, "vfx-ult-body"], [900, 3, "vfx-ult-body"], [1200, 4, "vfx-ult-body"], [1590, 5, "vfx-ult-body"], [1710, 6, "vfx-ult-body"], [1850, 7, "vfx-ult-body"], [2070, 8, "vfx-ult-body"], [2650, 9, "vfx-ult-body"], [2950, 5, "vfx-ult-body"], [3090, 6, "vfx-ult-body"], [3250, 7, "vfx-ult-body"], [3450, 8, "vfx-ult-body"], [4200, 10, "vfx-ult-body"], [4520, 5, "vfx-ult-body"], [4700, 6, "vfx-ult-body"], [4820, 7, "vfx-ult-body"], [5060, 8, "vfx-ult-body"], [5500, 11, "vfx-ult-body"], [5950, 0, "vfx-ult-body"]],
           "front": {"from": 860, "to": 6000, "hud": [1650, 5320]},
           "bytes": {

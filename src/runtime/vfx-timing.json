@@ -8,15 +8,15 @@
     "cot-luan-thiet-nu": { "ultimate": "original" },
     "tinh-mac": { "basic": "original", "ultimate": "original" },
     "bach-dien": { "basic": 900 },
-    "bach-ho-sat-than": { "basic": 500, "ultimate": 2500 },
+    "bach-ho-sat-than": { "basic": "original", "ultimate": 2500, "lead": "original" },
     "lang-nguyet": { "basic": 1500, "ultimate": 2200 },
-    "nguyet-diep": { "ultimate": 3900 },
+    "nguyet-diep": { "ultimate": 3900, "basic": "original", "lead": "original" },
     "tu-diep-tien": { "basic": "original", "ultimate": "original" },
     "khiet-dan": { "ultimate": 2800 },
     "nyx": { "basic": 210, "ultimate": "original" },
     "da-diep": { "ultimate": "original" },
     "kim-o-chien-than": { "ultimate": "original" },
-    "long-ky-lenh-chu": { "ultimate": 4230 },
+    "long-ky-lenh-chu": { "ultimate": 4230, "basic": "original", "lead": "original" },
     "huyet-anh": { "ultimate": "original" },
     "ngu-cot-kiem-co": { "ultimate": "original" },
     "ho-lo-thon-thien-dong": { "ultimate": "original" },
@@ -31,6 +31,7 @@
     "toan-ban-thuong-nhan": { "ultimate": "original" },
     "trung-co-dong-tu": { "ultimate": "original" },
     "van-tuong-son-nhan": { "ultimate": "original" },
-    "khaos": { "basic": "original", "lead": "original" }
+    "khaos": { "basic": "original", "lead": "original" },
+    "nghiep-hoa-tu-la": { "basic": "original", "lead": "original" }
   }
 }
