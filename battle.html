@@ -13944,6 +13944,9 @@ async function runLegacyScene(actor,targetId,battleId,strike){
   if(!__hvIsSkipping()){
    await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);
    if(!await awaitAuthoredClips(def,[spec.scene.vfx,...(spec.scene.clips||[])],battleId))return false;
+   // long sheets are split over several pages: have every page the poses use decoded before the first frame
+   const poses=(sc.data?.frames||[]).map(f=>authoredPage(def,f[1],Math.floor(f[2]/(def.clips[f[1]]?.pageFrames||1))));
+   for(let i=0;i<50&&current()&&poses.some(im=>im&&!authoredReady(im));i++)await new Promise(r=>setTimeout(r,40));
    if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
   }
   if(!current())return false;
