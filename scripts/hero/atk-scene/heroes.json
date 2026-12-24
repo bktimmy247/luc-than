@@ -1716,5 +1716,39 @@
     "lead": 426
    }
   ]
+ },
+ "hong-thuong": {
+  "hero": "Hồng Thương",
+  "name": "Hai Thương Rồi Hất Ngược",
+  "desc": "Đâm thấp, đâm cao rồi hất ngược thương đánh bay địch, 3 đòn lên 1 mục tiêu.",
+  "release": 230,
+  "hits": [
+   507,
+   630,
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "scene": "ht-hat",
+  "cues": [
+   {
+    "cue": "hong-thuong-atk-dam",
+    "at": "hit",
+    "lead": 20,
+    "hit": 0
+   },
+   {
+    "cue": "hong-thuong-atk-dam",
+    "at": "hit",
+    "lead": 20,
+    "hit": 1
+   },
+   {
+    "cue": "hong-thuong-impact",
+    "at": "hit",
+    "lead": 25,
+    "hit": 2
+   }
+  ]
  }
 }
