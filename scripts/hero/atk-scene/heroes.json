@@ -741,5 +741,116 @@
     "lead": 311
    }
   ]
+ },
+ "can-hon-phan-quan": {
+  "hero": "Cân Hồn Phán Quan",
+  "name": "Sổ Tử Gạch Tên",
+  "desc": "Đứng xa chấm bút son, gạch hai nét vào không trung, vết mực đỏ rạch chéo lên người một địch; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "can-hon-phan-quan-basic",
+    "at": "hit",
+    "lead": 79
+   },
+   {
+    "cue": "can-hon-phan-quan-basic-hit",
+    "at": "hit"
+   },
+   {
+    "cue": "can-hon-phan-quan-basic-hit",
+    "at": "hit",
+    "lead": 226
+   }
+  ]
+ },
+ "mo-bia-kiem-khach": {
+  "hero": "Mộ Bia Kiếm Khách",
+  "name": "Vác Bia Húc Thẳng",
+  "desc": "Vác bia mộ chạy lấy đà, húc cả tảng đá vào ngực một địch rồi ủi lùi một đoạn; giảm giáp 15% cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "mo-bia-kiem-khach-basic",
+    "at": "hit",
+    "lead": 400
+   },
+   {
+    "cue": "mo-bia-kiem-khach-basic-hit",
+    "at": "hit",
+    "lead": 120
+   }
+  ]
+ },
+ "cot-luan-thiet-nu": {
+  "hero": "Cốt Luân Thiết Nữ",
+  "name": "Nhào Lộn Nghiền Bánh",
+  "desc": "Lấy đà nhào lộn lên cao, cả người xoay tròn nghiền bánh xe lên đầu một địch rồi bật ra; cấm khiên cho mục tiêu trong 1 lượt (50% xác suất).",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "cot-luan-thiet-nu-basic",
+    "at": "hit",
+    "lead": 300
+   },
+   {
+    "cue": "cot-luan-thiet-nu-basic-hit",
+    "at": "hit",
+    "lead": 120
+   }
+  ]
+ },
+ "bach-nhan-dong-nhan": {
+  "hero": "Bách Nhãn Đồng Nhân",
+  "name": "Dậm Chân Chấn Đất",
+  "desc": "Nhảy lên dậm một cú, sóng đất chạy tới hất tung một địch lên; tăng bạo kích 10% cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "bach-nhan-dong-nhan-basic",
+    "at": "hit",
+    "lead": 181
+   },
+   {
+    "cue": "bach-nhan-dong-nhan-basic-hit",
+    "at": "hit",
+    "lead": 130
+   }
+  ]
  }
 }
