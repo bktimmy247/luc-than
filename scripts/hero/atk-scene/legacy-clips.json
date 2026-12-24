@@ -972,5 +972,375 @@
     ]
    }
   }
+ },
+ "dinh-loi": {
+  "sourceId": "dinh_loi",
+  "body": 301.6,
+  "cast": null,
+  "clips": {
+   "idle": {
+    "frames": 64,
+    "cellW": 480,
+    "cellH": 270,
+    "pivot": 240.0,
+    "foot": 237.43,
+    "scaleFix": 1.28946,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/dinh-loi/idle-atlas.png",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 3840,
+      "atlasHeight": 2160
+     }
+    ]
+   },
+   "basic": {
+    "frames": 64,
+    "cellW": 480,
+    "cellH": 270,
+    "pivot": 240.0,
+    "foot": 238.25,
+    "scaleFix": 1.32281,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/dinh-loi/basic-cast-atlas.png",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 3840,
+      "atlasHeight": 2160
+     }
+    ]
+   },
+   "ultimate": {
+    "frames": 64,
+    "cellW": 480,
+    "cellH": 270,
+    "pivot": 240.0,
+    "foot": 238.66,
+    "scaleFix": 1.34014,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/dinh-loi/ultimate-cast-atlas.png",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 3840,
+      "atlasHeight": 2160
+     }
+    ]
+   },
+   "run": {
+    "frames": 64,
+    "cellW": 480,
+    "cellH": 270,
+    "pivot": 240.0,
+    "foot": 237.84,
+    "scaleFix": 1.30592,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/dinh-loi/run-atlas.png",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 3840,
+      "atlasHeight": 2160
+     }
+    ]
+   },
+   "special": {
+    "frames": 64,
+    "cellW": 480,
+    "cellH": 270,
+    "pivot": 240.0,
+    "foot": 237.43,
+    "scaleFix": 1.28946,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/dinh-loi/skill1-cast-atlas.png",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 3840,
+      "atlasHeight": 2160
+     }
+    ]
+   }
+  }
+ },
+ "luc-anh": {
+  "sourceId": "luc_anh",
+  "body": 273.6,
+  "cast": null,
+  "clips": {
+   "idle": {
+    "frames": 64,
+    "cellW": 240,
+    "cellH": 240,
+    "pivot": 120.0,
+    "foot": 199.83,
+    "scaleFix": 1.19496,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/luc-anh/idle-atlas.webp",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 1920,
+      "atlasHeight": 1920
+     }
+    ]
+   },
+   "basic": {
+    "frames": 64,
+    "cellW": 240,
+    "cellH": 240,
+    "pivot": 120.0,
+    "foot": 204.3,
+    "scaleFix": 1.34461,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/luc-anh/basic-atlas.webp",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 1920,
+      "atlasHeight": 1920
+     }
+    ]
+   },
+   "ultimate": {
+    "frames": 64,
+    "cellW": 240,
+    "cellH": 240,
+    "pivot": 120.0,
+    "foot": 211.63,
+    "scaleFix": 1.69171,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/luc-anh/ultimate-atlas.webp",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 1920,
+      "atlasHeight": 1920
+     }
+    ]
+   },
+   "run": {
+    "frames": 61,
+    "cellW": 240,
+    "cellH": 240,
+    "pivot": 120.0,
+    "foot": 208.28,
+    "scaleFix": 1.51318,
+    "pageFrames": 61,
+    "pages": [
+     {
+      "src": "assets/characters/luc-anh/run-atlas.webp",
+      "frames": 61,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 1920,
+      "atlasHeight": 1920
+     }
+    ]
+   },
+   "special": {
+    "frames": 59,
+    "cellW": 240,
+    "cellH": 240,
+    "pivot": 120.0,
+    "foot": 209.49,
+    "scaleFix": 1.57319,
+    "pageFrames": 59,
+    "pages": [
+     {
+      "src": "assets/characters/luc-anh/skill1-atlas.webp",
+      "frames": 59,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 1920,
+      "atlasHeight": 1920
+     }
+    ]
+   }
+  }
+ },
+ "ong-pho": {
+  "sourceId": "ong_hang_pho",
+  "body": 266,
+  "cast": null,
+  "clips": {
+   "idle": {
+    "frames": 48,
+    "cellW": 240,
+    "cellH": 135,
+    "pivot": 120.0,
+    "foot": 115.61,
+    "scaleFix": 2.16601,
+    "pageFrames": 48,
+    "pages": [
+     {
+      "src": "assets/battle-runtime/embedded-12.png",
+      "frames": 48,
+      "cols": 8,
+      "rows": 6,
+      "atlasWidth": 1920,
+      "atlasHeight": 810
+     }
+    ]
+   },
+   "basic": {
+    "frames": 61,
+    "cellW": 240,
+    "cellH": 135,
+    "pivot": 120.0,
+    "foot": 115.45,
+    "scaleFix": 2.14882,
+    "pageFrames": 61,
+    "pages": [
+     {
+      "src": "assets/battle-runtime/embedded-11.png",
+      "frames": 61,
+      "cols": 10,
+      "rows": 7,
+      "atlasWidth": 2400,
+      "atlasHeight": 945
+     }
+    ]
+   },
+   "special": {
+    "frames": 74,
+    "cellW": 240,
+    "cellH": 135,
+    "pivot": 120.0,
+    "foot": 116.07,
+    "scaleFix": 2.21927,
+    "pageFrames": 74,
+    "pages": [
+     {
+      "src": "assets/battle-runtime/embedded-15.png",
+      "frames": 74,
+      "cols": 8,
+      "rows": 10,
+      "atlasWidth": 1920,
+      "atlasHeight": 1350
+     }
+    ]
+   },
+   "ultimate": {
+    "frames": 64,
+    "cellW": 240,
+    "cellH": 135,
+    "pivot": 120.0,
+    "foot": 114.99,
+    "scaleFix": 2.09885,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/ong-pho/ultimate-sheet-64-alpha-clean-v310.png",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 1920,
+      "atlasHeight": 1080
+     }
+    ]
+   }
+  }
+ },
+ "thay-mo": {
+  "sourceId": "thay_mo",
+  "body": 329.5,
+  "cast": null,
+  "clips": {
+   "idle": {
+    "frames": 96,
+    "cellW": 241,
+    "cellH": 270,
+    "pivot": 120.5,
+    "foot": 245.87,
+    "scaleFix": 1.3254,
+    "pageFrames": 96,
+    "pages": [
+     {
+      "src": "assets/characters/thay-mo/idle-v3193-atlas.png",
+      "frames": 96,
+      "cols": 12,
+      "rows": 8,
+      "atlasWidth": 2892,
+      "atlasHeight": 2160
+     }
+    ]
+   },
+   "basic": {
+    "frames": 56,
+    "cellW": 348,
+    "cellH": 278,
+    "pivot": 174.0,
+    "foot": 252.5,
+    "scaleFix": 1.30224,
+    "pageFrames": 56,
+    "pages": [
+     {
+      "src": "assets/characters/thay-mo/skill1-cast-v3204-atlas.png",
+      "frames": 56,
+      "cols": 11,
+      "rows": 6,
+      "atlasWidth": 3828,
+      "atlasHeight": 1668
+     }
+    ]
+   },
+   "special": {
+    "frames": 96,
+    "cellW": 313,
+    "cellH": 276,
+    "pivot": 156.5,
+    "foot": 251.5,
+    "scaleFix": 1.30224,
+    "pageFrames": 96,
+    "pages": [
+     {
+      "src": "assets/characters/thay-mo/basic-cast-v3198-atlas.png",
+      "frames": 96,
+      "cols": 12,
+      "rows": 8,
+      "atlasWidth": 3756,
+      "atlasHeight": 2208
+     }
+    ]
+   },
+   "ultimate": {
+    "frames": 64,
+    "cellW": 378,
+    "cellH": 278,
+    "pivot": 189.0,
+    "foot": 252.37,
+    "scaleFix": 1.2947,
+    "pageFrames": 64,
+    "pages": [
+     {
+      "src": "assets/characters/thay-mo/ultimate-cast-v3210-atlas.png",
+      "frames": 64,
+      "cols": 8,
+      "rows": 8,
+      "atlasWidth": 3024,
+      "atlasHeight": 2224
+     }
+    ]
+   }
+  }
  }
 }

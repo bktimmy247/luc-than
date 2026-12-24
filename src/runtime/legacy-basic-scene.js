@@ -9,45 +9,46 @@ var legacySceneCast={
 };
 function legacySceneDef(u){return u&&typeof LEGACY_BASIC_SCENES!=='undefined'&&LEGACY_BASIC_SCENES[u.sourceId]||null;}
 function legacySceneTakes(actor,action){return (action==='basic'||action==='atk')&&!!legacySceneDef(actor);}
-// Plays the scene up to its last hit, calls `strike(hit)` on every hit marker, then `finish` and the rest of the scene.
-// Returns false when the battle moved on. Used by the S+ path below and by the four oldest heroes in performAction.
-async function runLegacyScene(actor,targetId,battleId,strike){
+// Opens the painted scene of `actor` on the first target (the others get the same blow, one drawing each).
+// hit(i) plays the cues of beat i and resolves on its marker, done() on the last frame, close() always puts him back home.
+// Each of them answers false once the battle has moved on.
+async function openLegacyScene(actor,targetIds,battleId){
  const def=legacySceneDef(actor),kind='basic',spec=def.battle.actions.basic,speed=authoredSpeed();
- const info={actor,def,spec,kind,battleId,speed,start:0,targets:[targetId],plan:null,abort:new AbortController()};
+ const info={actor,def,spec,kind,battleId,speed,start:0,targets:targetIds.slice(),plan:null,abort:new AbortController()};
  const current=()=>state.battleId===battleId&&!info.abort.signal.aborted;
  const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
- const sc=authoredSceneData(spec.scene.src);let home=null;
- try{
-  if(!__hvIsSkipping()){
-   await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);
-   if(!await awaitAuthoredClips(def,[spec.scene.vfx,...(spec.scene.clips||[])],battleId))return false;
-   // long sheets are split over several pages: have every page the poses use decoded before the first frame
-   const poses=(sc.data?.frames||[]).map(f=>authoredPage(def,f[1],Math.floor(f[2]/(def.clips[f[1]]?.pageFrames||1))));
-   for(let i=0;i<50&&current()&&poses.some(im=>im&&!authoredReady(im));i++)await new Promise(r=>setTimeout(r,40));
-   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
-  }
-  if(!current())return false;
+ const sc=authoredSceneData(spec.scene.src),duration=Math.max(spec.recovery,spec.vfxEnd);let home=null;
+ const close=()=>{
+  if(info.abort.signal.aborted)return;
+  if(home&&state.battleId===battleId){actor.x=home.x;actor.y=home.y;}
+  info.abort.abort();authoredActions.delete(info);
+  if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
+ };
+ if(!__hvIsSkipping()){
+  await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);
+  await awaitAuthoredClips(def,[spec.scene.vfx,...(spec.scene.clips||[])],battleId);
+  // long sheets are split over several pages: have every page the poses use decoded before the first frame
+  const poses=(sc.data?.frames||[]).map(f=>authoredPage(def,f[1],Math.floor(f[2]/(def.clips[f[1]]?.pageFrames||1))));
+  for(let i=0;i<50&&current()&&poses.some(im=>im&&!authoredReady(im));i++)await new Promise(r=>setTimeout(r,40));
+  if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
+ }
+ if(current()){
   info.scenic=authoredScenePlan(info);home=info.scenic&&info.scenic.home;
-  const duration=Math.max(spec.recovery,spec.vfxEnd);
   info.clock=makeVfxClock('legacy-basic-scene',kind,spec.release,duration,speed,duration-spec.release,null);
   info.clock.duration=info.clock.original;info.clock.rate=1; // the scene is painted for its own length, like every other painted basic
   info.start=performance.now();authoredActions.add(info);
   authoredMotions.set(actor.id,{kind,start:info.start,speed,duration,clock:info.clock,scenic:info.scenic?info:null,legacyScene:true});
   setUnitState(actor,'attack',duration/speed);
-  for(let hit=0;hit<spec.hits.length;hit++){
-   const cues=(spec.sfx||[]).filter(s=>s.hit==null||Number(s.hit)===hit).sort((a,b)=>(Number(b.lead)||0)-(Number(a.lead)||0));
-   for(const s of cues){if(!await wait(Math.max(0,spec.hits[hit]-(Number(s.lead)||0))))return false;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
-   if(!await wait(spec.hits[hit]))return false;
-   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'legacy-scene-hit',hit,at:performance.now()});
-   if(info.scenic)authoredSceneImpact(info,hit);
-   strike(hit,spec.hits.length);
-  }
-  return await wait(duration);
- }finally{
-  if(home&&state.battleId===battleId){actor.x=home.x;actor.y=home.y;}
-  info.abort.abort();authoredActions.delete(info);
-  if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
  }
+ return {hits:spec.hits.length,close,done:()=>current()?wait(duration):Promise.resolve(false),hit:async hit=>{
+  if(!current())return false;
+  const cues=(spec.sfx||[]).filter(s=>s.hit==null||Number(s.hit)===hit).sort((a,b)=>(Number(b.lead)||0)-(Number(a.lead)||0));
+  for(const s of cues){if(!await wait(Math.max(0,spec.hits[hit]-(Number(s.lead)||0))))return false;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
+  if(!await wait(spec.hits[hit]))return false;
+  if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'legacy-scene-hit',hit,at:performance.now()});
+  if(info.scenic)authoredSceneImpact(info,hit);
+  return true;
+ }};
 }
 async function performLegacySceneBasic(actor,target,e,battleId){
  const def=legacySceneDef(actor),before=beginActionDamageTotal(actor),rule=legacySceneCast[def.cast]||null;
@@ -58,7 +59,7 @@ async function performLegacySceneBasic(actor,target,e,battleId){
  const trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':'+def.slug+':'+state.actionCount+':'+actor.id;
  trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:aim?[aim.id]:[],skillId:'basic',position:{x:actor.x,y:actor.y}});
  const present=fn=>{const totals=new Map();splusPresentation=totals;try{return fn();}finally{flushSplusPresentation();splusPresentation=null;updateTeamCounters();splusStateView();}};
- let cast=null,ended=false,done=false;
+ let cast=null,ended=false,done=false,scene=null;
  const end=()=>{if(ended||!cast?.ok)return;ended=true;if(rule)present(()=>rule.end(e,actor.id,cast.castId));};
  const strike=(hit,hits)=>{
   trace?.marker('impact',{actionId:presentationId,hit,targetId:aim?.id||null});
@@ -71,7 +72,12 @@ async function performLegacySceneBasic(actor,target,e,battleId){
   });
  };
  try{
-  if(!aim||!await runLegacyScene(actor,aim.id,battleId,(hit,hits)=>{strike(hit,hits);if(hit===hits-1){(typeof deathHold!=='undefined')&&deathHold.release();end();}}))return;
+  if(!aim)return;
+  scene=await openLegacyScene(actor,[aim.id],battleId);
+  for(let hit=0;hit<scene.hits;hit++){if(!await scene.hit(hit))return;strike(hit,scene.hits);}
+  (typeof deathHold!=='undefined')&&deathHold.release();end();
+  if(!await scene.done())return;
+  scene.close();
   if(cast?.ok){state.actionCount++;state.actionBreakdown.basic=(state.actionBreakdown.basic||0)+1;const rec=intelUnit(actor);if(rec)rec.actions++;addLog(actor.name+' · '+title);}
   updateTeamCounters();splusStateView();updateActorHud(actor);
   finishActionDamageTotal(before);
@@ -80,6 +86,7 @@ async function performLegacySceneBasic(actor,target,e,battleId){
   if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
   done=true;void advanceTurn();
  }finally{
+  scene?.close();
   if(state.battleId===battleId){end();if(!done&&state.locked&&state.currentId===actor.id){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}}
  }
 }
