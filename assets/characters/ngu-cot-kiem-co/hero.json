@@ -63,11 +63,11 @@
         "hits": [
           760
         ],
-        "vfxEnd": 1500,
-        "recovery": 1500,
+        "vfxEnd": 1300,
+        "recovery": 1300,
         "scene": {
           "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/ngu-cot-kiem-co/atk-scene-2ddce24e.json",
+          "src": "assets/vfx/ngu-cot-kiem-co/atk-scene-5aed9a52.json",
           "vfx": "vfx-atk-scene",
           "dim": 0,
           "shake": 4,

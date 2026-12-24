@@ -240,7 +240,7 @@
       "bytes": 13062
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-9dec4918.webp",
+      "file": "atk-scene-bec3a9a6.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -254,8 +254,8 @@
       "foot": 0,
       "role": "basic attack Vung Hồ Lô Đánh Bay (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "9dec49180f999cb75c98d1c8b478ea5d17617291cad09a55ad02a757392d723b",
-      "bytes": 100100
+      "sha256": "bec3a9a6b00ebdaba37b07780276459a0f036596a38ffb652f2311d4efe1ceab",
+      "bytes": 100114
     }
   },
   "sfx": {

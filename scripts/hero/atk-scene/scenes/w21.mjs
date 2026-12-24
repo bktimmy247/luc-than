@@ -14,13 +14,13 @@ export default {
  over({c,t}){AN('C');fx(c,'rc',RCUT,HX+62,GY-92,t-690,{k:.46,kx:-1,r0:-2.0,r1:.2,life:220,id:1});fx(c,'rc',RCUT,HX+66,GY-92,t-1012,{k:.58,kx:-1,r0:-2.2,r1:.3,life:240,id:2});AN('T');
   const net=(T,rot,k,y,id,life)=>{const h=t-T;if(!NET||h<0||h>life)return;const g=outC((h+10)/70),e=sm(seg(h,life*.55,life));c.save();c.translate(PX,GY+y);c.rotate(rot);c.beginPath();c.rect(-300,-160,600*g,320);c.clip();raw(c,NET,[NET.w/2,NET.h/2],0,0,k,0,1-e);c.restore()};
   net(728,-.10,.66,-128,1,820);net(1044,.62,.92,-100,2,470);boom(c,PX-6,GY-122,t-735,INK,{k:.5,seed:5,rgb:'255,170,140',a0:-.8,a1:.4});boom(c,PX,GY-100,t-1050,INK,{k:.85,seed:4,rgb:'255,180,150',a0:-.4,a1:1.2});fx(c,'ib',INKB,PX+34,GY-74,t-1056,{k:.36,rot:.5,life:260,id:3})}}),
-'mo-bia-kiem-khach':base2('mo-bia-kiem-khach',{...B,title:'Vác Bia Húc Thẳng',
+'mo-bia-kiem-khach':base2('mo-bia-kiem-khach',{...B,ret:1420,title:'Vác Bia Húc Thẳng',
  frames:[[0,'b0'],[80,'u1'],[240,'r3'],...runs(420,1060,W,46),[1060,'r9'],[1260,'r2'],[1420,'u2'],...runs(1520,1960,W,54),[1985,'b0']],
  pos:t=>({x:key(t,80,0,380,-34,'o',420,-34,1050,372,'I',1250,452,'o',1420,436,'s',1520,430,1965,0,'s'),y:0,rot:key(t,80,0,360,-.16,'o',520,.12,1000,.20,'I',1050,.05,'I',1260,.12,'o',1420,0),sx:t>1520&&t<1980?-1:key(t,380,1,1000,1.05,1050,.88,'I',1180,1),sy:key(t,240,1,380,.90,'o',520,1)}),
  vic:t=>({dx:key(t,1046,0,1250,92,'o',1460,84,1850,0,'s'),dy:0,rot:key(t,1046,0,1100,.28,'o',1260,.16,1330,-.05,'o',1500,0),sx:key(t,1040,1,1062,.70,'I',1240,.92,1330,1),sy:key(t,1040,1,1062,1.06,1240,1)}),
  under({c,t}){AN('T');shade(c,PX-40,GY-80,.34*sm(seg(t,660,960))*(1-seg(t,1300,1520)));if(t>1000)light(c,PX,GY,140,'230,220,200',.34*seg(t,1000,1050)*(1-seg(t,1200,1550)),.3)},
  over({c,t}){AN('X');for(let i=0;i<7;i++){const T=470+i*84,x=key(T,420,-34,1050,372,'I');puff(c,HX+x-40,t-T,{k:.26+.03*i,life:300,id:i})}for(let i=0;i<4;i++)puff(c,PX-40+i*26,t-1075-i*46,{k:.34,life:300,id:i+9});AN('T');const h=t-1050;boom(c,PX-46,GY-96,h,STEEL,{k:1.0,rgb:'255,244,220',a0:-1.1,a1:.7,v:900});rub(c,PX-44,GY-86,h,{k:.55,ay:.5,life:300});chunks(c,'rk',PX-46,GY-90,h,ROCK,{n:10,v:700,big:.26,life:720,seed:5,wx:20,g:1900,a0:-2.2,a1:.2})}}),
-'cot-luan-thiet-nu':base2('cot-luan-thiet-nu',{...B,title:'Nhào Lộn Nghiền Bánh',
+'cot-luan-thiet-nu':base2('cot-luan-thiet-nu',{...B,ret:1480,title:'Nhào Lộn Nghiền Bánh',
  frames:[[0,'r0'],[70,'r2'],[140,'r3'],...runs(200,500,W,56),[500,'u3'],[560,'u9'],[1230,'u11'],[1400,'u13'],[1500,'r3'],...runs(1560,1960,W,56),[1985,'r0']],
  pos:t=>({x:key(t,100,0,500,176,'s',1030,448,'l',1200,470,'l',1400,318,'o',1560,310,1965,0,'s'),y:t<1030?key(t,500,0,800,-196,'o',860,-198,1030,-104,'I'):key(t,1030,-104,1190,-98,1290,-140,'o',1400,0,'I'),rot:t<500?key(t,100,0,220,.14,460,-.06):t<1240?key(t,500,0,560,.3,1030,12.57,'l',1200,25.13,'l',1240,25.13):key(t,1400,0,1430,.08,1520,0),sx:t>1560&&t<1980?-1:1,sy:key(t,440,1,500,.86,'o',560,1,1390,1,1430,.88,'o',1530,1)}),
  vic:t=>({dx:t>1040&&t<1210?4*Math.sin(t*.35):0,dy:0,rot:0,sx:key(t,1030,1,1062,1.20,'o',1200,1.24,1400,.96,1500,1),sy:key(t,1030,1,1062,.64,'o',1200,.60,1290,.8,1400,1.06,1500,1)}),

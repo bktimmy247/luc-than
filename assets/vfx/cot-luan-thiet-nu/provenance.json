@@ -155,7 +155,7 @@
       "bytes": 98602
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-1726f83b.webp",
+      "file": "atk-scene-1d2a3af0.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -169,8 +169,8 @@
       "foot": 0,
       "role": "basic attack Nhào Lộn Nghiền Bánh (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "1726f83bab76dfd94cbfe24a3b19e18dc76b5d78389749419bb5c835f49a03cc",
-      "bytes": 53686
+      "sha256": "1d2a3af094ecd683f4d4cb42fe58e7a67acd5b1486bf55b44dfa6032784ee850",
+      "bytes": 53682
     }
   },
   "sfx": {

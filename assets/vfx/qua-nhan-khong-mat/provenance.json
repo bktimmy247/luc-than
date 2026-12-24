@@ -101,7 +101,7 @@
       "bytes": 1140380
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-d65b6835.webp",
+      "file": "atk-scene-6033b800.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -115,8 +115,8 @@
       "foot": 0,
       "role": "basic attack Ngửa Cổ Húc Đầu (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "d65b683548b45ad7c4b428a9db5b522f86ac7d528468b146e9ae40a3560c1d56",
-      "bytes": 53356
+      "sha256": "6033b800cca72c85ff1d54fd77dafcf4312390c5d587aa37f7a9983c9aeccb8e",
+      "bytes": 53374
     }
   },
   "sfx": {

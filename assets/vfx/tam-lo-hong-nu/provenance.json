@@ -102,7 +102,7 @@
       "bytes": 562524
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-5fd2a98a.webp",
+      "file": "atk-scene-a6b5f9ab.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -116,8 +116,8 @@
       "foot": 0,
       "role": "basic attack Áp Sát Nổ Lửa (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "5fd2a98ac607ea815562f3b5e87d4af76bde1737e59b5d731e5a0a2ff7010878",
-      "bytes": 50088
+      "sha256": "a6b5f9ab7fe19f4569317be7f4c4b4cc3aca11408cef7af861bf6e5c05149af2",
+      "bytes": 50090
     }
   },
   "sfx": {

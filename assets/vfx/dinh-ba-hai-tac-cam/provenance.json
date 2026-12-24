@@ -206,7 +206,7 @@
       "bytes": 62148
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-2de525b0.webp",
+      "file": "atk-scene-624345b6.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -220,8 +220,8 @@
       "foot": 0,
       "role": "basic attack Xiên Bổng Quật Sấp (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "2de525b0163c43bf4de4bb6d437a6ffc3890bd003e84e1042cb6c6f53cdf5f38",
-      "bytes": 72048
+      "sha256": "624345b663ac8b88e9df394fd316195ad5eba8e899dd2bbd6acf7e976dea51cd",
+      "bytes": 72172
     }
   },
   "sfx": {
