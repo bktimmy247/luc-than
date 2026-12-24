@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Vạn Tỏa Lưu Tinh",
       "cost": 60,
-      "desc": "Tù nữ gầm lên giật đứt toàn bộ xiềng xích trên người, hai tay dang rộng; choáng cho mục tiêu trong 1 lượt (40% xác suất), giảm tốc 20% cho mục tiêu trong 2 lượt.",
+      "desc": "Tù nữ giật đứt xiềng xích kết thành quả chùy khổng lồ, còng chân địch rồi quét qua ba hàng, chùy bay lên trời và vỡ tung; choáng cho mục tiêu trong 1 lượt (40% xác suất), giảm tốc 20% cho mục tiêu trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
