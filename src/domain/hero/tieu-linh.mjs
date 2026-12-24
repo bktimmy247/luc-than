@@ -5,7 +5,7 @@ export const TIEU_LINH_KIT = Object.freeze({
   key: 'tieu_linh',
   passive: Object.freeze({ name: "Tà Hoa Diệu Thuật & Bảo Hiệp Thoát Thân" }),
   basic: Object.freeze({ name: "Khô Mộc Đập Đất & Phóng Khói", cost: 0, hits: 1, target: 'enemy', multiplier: 0.9 }),
-  ultimate: Object.freeze({ name: "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2.1 })
+  ultimate: Object.freeze({ name: "Khô Mộc Hồi Xuân", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2.1 })
 });
 
 export const TIEU_LINH_HERO = Object.freeze({
@@ -14,7 +14,7 @@ export const TIEU_LINH_HERO = Object.freeze({
   recommendedSlots: [0,1,2], weapon: "Gậy cành khô và hồ lô",
   profileVersion: 'tieu-linh/2026-10-23-scaffold', gender: "Nam", age: "Thiếu niên",
   introduction: "Thầy lang nhỏ lang thang, sau lưng là hồ lô gốm nứt phì khói hoa đào; ai yếu nhất thì được cứu trước.",
-  voice: Object.freeze({ lobby: "", ultimate: "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận!" }),
+  voice: Object.freeze({ lobby: "", ultimate: "Khô Mộc Hồi Xuân!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tieu-linh/portrait-5e51851b.webp' }),
   iconId: 'splus.tieu_linh.ultimate', passiveName: "Tà Hoa Diệu Thuật & Bảo Hiệp Thoát Thân",
   passive: Object.freeze({ id: 'tieu_linh.passive', name: "Tà Hoa Diệu Thuật & Bảo Hiệp Thoát Thân", target: 'Bản thân',
@@ -24,7 +24,7 @@ export const TIEU_LINH_HERO = Object.freeze({
     basic: Object.freeze({ id: 'tieu_linh.basic', name: "Hoa Yêu Đớp Mồi", description: "Cắm gậy gọi hoa yêu mọc lên đớp một địch: 90% Công, gắn 1 tầng Độc Mộc Chú, hồi 20 Nộ. 40% tỉ lệ giảm 15% tốc mục tiêu trong 1 hiệp.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'tieu_linh.skill', name: "Khô Mộc Đập Đất & Phóng Khói", description: "Alias hiển thị của đòn thường, Tiểu Linh không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'tieu_linh.ultimate', name: "Vạn Cổ Hồ Lô - Loạn Thế Hồi Xuân Trận", description: "Hồ lô phun bão khói đào: hồi 6% HP tối đa của Tiểu Linh cho cả đội, giải sạch hiệu ứng xấu cho đồng đội dưới 50% HP, ban Hưng Phấn 2 hiệp (+10% Công, +10% bạo kích). Với địch: kích nổ toàn bộ sát thương độc còn lại (không mất tầng) và gây Hỗn Loạn 1 hiệp (15% cơ hội đánh nhầm đồng đội, giảm 30% kháng hiệu ứng, giảm 10% sát thương gây ra).", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'tieu_linh.ultimate', name: "Khô Mộc Hồi Xuân", description: "Hồ lô phun bão khói đào: hồi 6% HP tối đa của Tiểu Linh cho cả đội, giải sạch hiệu ứng xấu cho đồng đội dưới 50% HP, ban Hưng Phấn 2 hiệp (+10% Công, +10% bạo kích). Với địch: kích nổ toàn bộ sát thương độc còn lại (không mất tầng) và gây Hỗn Loạn 1 hiệp (15% cơ hội đánh nhầm đồng đội, giảm 30% kháng hiệu ứng, giảm 10% sát thương gây ra).", target: 'Toàn bộ địch',
       effects: [{"when":"hit","action":"ultimate","do":"status","who":"target","status":"confusion","value":0.2,"turns":1}], cost: 60, cooldown: 0 })
   })
 });
