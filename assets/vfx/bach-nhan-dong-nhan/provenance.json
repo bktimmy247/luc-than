@@ -190,6 +190,24 @@
       "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "13dd1707513256e2869dd91a539b42e93a3982dc095e84ed34a743a9ff4911fe",
       "bytes": 35604
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-edc646bd.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 151,
+      "atlasWidth": 2048,
+      "atlasHeight": 151,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Dậm Chân Chấn Đất (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "edc646bd80ef0b12163bfb01222adf86618ff1fef02f0fa79a7997e59178c6a9",
+      "bytes": 35066
     }
   },
   "sfx": {

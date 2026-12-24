@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "e4278c81ca28b3e972e5b8be8342f9746c778fe50cc9ab9f2c945ff635e65dd8",
       "bytes": 673942
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-99ceb769.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 265,
+      "atlasWidth": 2048,
+      "atlasHeight": 265,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Chèo Hất Tung (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "99ceb7690e2eee556f48c0b51ebe99e21715d66de4640fc3615a925d914453ba",
+      "bytes": 39866
     }
   },
   "sfx": {

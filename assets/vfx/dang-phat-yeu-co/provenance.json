@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "9655a162c6065a2b637a1b5ca20c7f3426e378fd3d2345a8faaae679d6076d40",
       "bytes": 523604
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-919b2e8c.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 208,
+      "atlasWidth": 2048,
+      "atlasHeight": 208,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Níu Tóc Bay Đạp (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "919b2e8c1159d2b851390a658c02f3483b8554c01d1a2703680f95be22385443",
+      "bytes": 82526
     }
   },
   "sfx": {

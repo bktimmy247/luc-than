@@ -101,6 +101,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "0b1e89457e99038c6cd0ef40316dc8c1a0ce3d40f628ea6c3dad79bc5bf2cf2d",
       "bytes": 852022
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-b0aa2d0c.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 399,
+      "atlasWidth": 2048,
+      "atlasHeight": 399,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Hóa Gió Cuốn Xoay (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "b0aa2d0c4f041453406084b4422758234384bcc2120a5138a47f150b541ed298",
+      "bytes": 180668
     }
   },
   "sfx": {

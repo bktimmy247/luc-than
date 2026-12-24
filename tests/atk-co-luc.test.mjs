@@ -145,11 +145,11 @@ test('the victim reads as hit, not as a dodge: shudder in the hold, flinch pose,
  tick(10);assert.equal(context.authoredFeelKnock(foe,now()).sx,undefined);
 });
 
-test('Cốt Luân throws her wheel from her slot (owner 20/12/2026 "cốt luân đúng là cần từ xa"); Thổ A keeps his step', () => {
+test('Cốt Luân fights her new painted attack (owner 24/12/2026 picked "Nhào Lộn Nghiền Bánh" over the 20/12 wheel throw); Thổ A keeps his step', () => {
   const read = s => JSON.parse(readFileSync(`assets/characters/${s}/hero.json`, 'utf8')).battle.actions.basic;
   const cl = read('cot-luan-thiet-nu');
-  assert.equal(cl.lunge, undefined, 'no dash before the throw');
-  assert.equal(cl.projectile.vfx, 'vfx-basic'); assert.deepEqual(cl.hits, [1870]); assert.equal(cl.release, 1470);
+  assert.equal(cl.lunge, undefined, 'the scene moves her, no second dash'); assert.equal(cl.projectile, undefined, 'no wheel is thrown');
+  assert.ok(cl.scene, 'painted scene'); assert.equal(cl.hits.length, 1, 'still one blow');
   assert.ok(read('tho-a').lunge, 'Thổ A unchanged (owner: "Thổ A thì giữ yên")');
 });
 

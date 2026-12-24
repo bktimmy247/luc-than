@@ -201,22 +201,22 @@
       "bytes": 188942
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-ff1cc12c.webp",
+      "file": "atk-scene-6b755ee5.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
       "cellW": 2048,
-      "cellH": 898,
+      "cellH": 1086,
       "atlasWidth": 2048,
-      "atlasHeight": 898,
+      "atlasHeight": 1086,
       "frameMs": 1000,
       "blend": null,
       "pivot": 0,
       "foot": 0,
       "role": "basic attack Cờ Cuốn Thương Xuyên (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "ff1cc12c65f999f293ae96ed70c56b175b104adee00f4f8a758177dc7b324c64",
-      "bytes": 584804
+      "sha256": "6b755ee5f9f1163855a8c6a7b4aa31f89eed059c05921de5a441056a24cf2bf3",
+      "bytes": 664108
     }
   },
   "sfx": {

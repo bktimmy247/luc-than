@@ -21,7 +21,7 @@ export const QUA_NHAN_KHONG_MAT_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'qua_nhan_khong_mat.basic', name: "Đòn Quả", description: "Tướng không mặt giơ tay hái quả trên người rồi tung lên ném về bên phải; hồi máu bản thân bằng 30% công.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'qua_nhan_khong_mat.basic', name: "Ngửa Cổ Húc Đầu", description: "Chạy tới ngửa hẳn người ra sau rồi lấy cái đầu quả húc một cú choáng váng; hồi máu bản thân bằng 30% công.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'qua_nhan_khong_mat.skill', name: "Đòn Quả", description: "Alias hiển thị của đòn thường, Quả Nhân Không Mặt không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'qua_nhan_khong_mat.ultimate', name: "Tuyệt Kỹ Quả", description: "Tướng dang tay, thân mình mọc cành lá vươn cao rồi rung mạnh; hồi máu đồng đội bằng 60% công, hút máu 15% cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',

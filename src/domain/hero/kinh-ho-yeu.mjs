@@ -21,7 +21,7 @@ export const KINH_HO_YEU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'kinh_ho_yeu.basic', name: "Đòn Kính", description: "Tung đòn đánh đặc trưng; hỗn loạn cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'kinh_ho_yeu.basic', name: "Trượt Gương Quét Chân", description: "Ngả người trượt trên mặt gương luồn dưới chân làm một địch lộn nhào ngã; hỗn loạn cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'kinh_ho_yeu.skill', name: "Đòn Kính", description: "Alias hiển thị của đòn thường, Kính Hồ Yêu không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'kinh_ho_yeu.ultimate', name: "Tuyệt Kỹ Kính", description: "Bộc phát tuyệt kỹ; hỗn loạn cho mục tiêu trong 1 lượt (45% xác suất).", target: 'Toàn bộ địch',

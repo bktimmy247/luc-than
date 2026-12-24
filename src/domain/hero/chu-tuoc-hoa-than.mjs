@@ -21,7 +21,7 @@ export const CHU_TUOC_HOA_THAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'chu_tuoc_hoa_than.basic', name: "Đòn Chu", description: "Hỏa thần dang đôi cánh lửa, vỗ mạnh một cái về bên phải; tăng bạo kích 8% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'chu_tuoc_hoa_than.basic', name: "Cụp Cánh Bổ Nhào", description: "Vỗ cánh bay lên cao, cụp cánh lao chéo cả người xuyên qua một địch; tăng bạo kích 8% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'chu_tuoc_hoa_than.skill', name: "Đòn Chu", description: "Alias hiển thị của đòn thường, Chu Tước Hỏa Thần không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'chu_tuoc_hoa_than.ultimate', name: "Phần Thiên Liệt Diễm", description: "Hỏa thần hóa phượng hoàng lượn qua rải lửa, lửa bắt vào từng địch rồi lan thành biển lửa; thiêu đốt 8% công mỗi lượt trong 2 lượt và giảm giáp 15% trong 2 lượt.", target: 'Toàn bộ địch',

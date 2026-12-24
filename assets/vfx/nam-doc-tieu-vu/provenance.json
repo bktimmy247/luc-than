@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "a8e8fe6a7e0d333ab3f07709d1e7956e9bf493d044278014aae0eda716756b29",
       "bytes": 737180
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-c0426804.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 120,
+      "atlasWidth": 2048,
+      "atlasHeight": 120,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Chúi Mũ Phụt Bào Tử (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "c0426804bf5cd04fbdf47fa195155f749f3ff431f4183426b029987a08a9bd04",
+      "bytes": 57508
     }
   },
   "sfx": {

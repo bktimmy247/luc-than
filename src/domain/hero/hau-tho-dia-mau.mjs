@@ -21,7 +21,7 @@ export const HAU_THO_DIA_MAU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'hau_tho_dia_mau.basic', name: "Đòn Hậu", description: "Địa mẫu cúi xuống đặt bàn tay lên mặt đất rồi hất mạnh lên.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'hau_tho_dia_mau.basic', name: "Lật Đất Hất Người", description: "Quỳ xuống ấn hai tay vào đất, phiến đất dưới chân một địch lật lên hất địch bay lộn.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'hau_tho_dia_mau.skill', name: "Đòn Hậu", description: "Alias hiển thị của đòn thường, Hậu Thổ Địa Mẫu không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'hau_tho_dia_mau.ultimate', name: "Tuyệt Kỹ Hậu", description: "Địa mẫu ngồi xuống, hai tay ôm lấy mặt đất, đất rung chuyển dữ dội; tạo khiên 5% máu tối đa cho đồng đội trong 2 lượt.", target: 'Toàn bộ địch',

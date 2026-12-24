@@ -21,7 +21,7 @@ export const DANG_LUNG_NGU_NU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'dang_lung_ngu_nu.basic', name: "Đòn Đăng", description: "Thiếu nữ đuôi cá xoay người vung chiếc đèn lồng cá chép về bên phải; giảm tốc 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'dang_lung_ngu_nu.basic', name: "Quay Đèn Lấy Đà", description: "Xoay người quay đèn cá vàng mỗi lúc một nhanh rồi nện một cú văng địch; giảm tốc 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'dang_lung_ngu_nu.skill', name: "Đòn Đăng", description: "Alias hiển thị của đòn thường, Đăng Lung Ngư Nữ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'dang_lung_ngu_nu.ultimate', name: "Tuyệt Kỹ Đăng", description: "Thiếu nữ nhảy vọt lên uốn đuôi cá, giơ cao đèn lồng rồi buông tay thả; giảm tốc 25% cho mục tiêu trong 2 lượt, chậm nộ 30% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

@@ -70,6 +70,15 @@ test('the change is additive: everything main had is unchanged except the stage 
       // owner 23/12/2026 picked a new basic attack (Cưỡi Mây Quật Bút, tests/khaos-surf.test.mjs); the ulti stays as it was
       for (const h of [now, was]) { delete h.battle.actions.basic; delete h.battle.tempo.basic; for (const c of Object.keys(h.sfx)) if (/^khaos-(basic|surf)/.test(c)) delete h.sfx[c]; }
     }
+    // owner 23/12/2026: a new painted basic attack (tests/atk-scene.test.mjs) replaces the old one: its timing and sounds
+    // differ from main; the ulti and everything else must still be the same, with as many damage hits as before.
+    if (now.battle.actions.basic?.scene && !was.battle.actions.basic.scene) {
+      assert.equal(now.battle.actions.basic.hits.length, was.battle.actions.basic.hits.length, slug + ': same number of basic hits');
+      for (const x of [now, was]) {
+        delete x.battle.actions.basic; delete x.battle.tempo.basic;
+        for (const cue of Object.keys(x.sfx)) if (/-(basic|atk)(-|$)/.test(cue)) delete x.sfx[cue];
+      }
+    }
     // host and kit are balance data (22/12/2026 balance pass); this test guards the ulti presentation.
     delete now.host; delete was.host; delete now.kit; delete was.kit;
     assert.deepEqual(now, was, slug);
