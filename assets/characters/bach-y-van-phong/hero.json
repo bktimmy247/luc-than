@@ -26,9 +26,9 @@
       "desc": "Vĩnh viễn +20% Né tránh, +15% Kháng khống chế. Né đòn thành công: hóa khói mực phản kích ngẫu nhiên 1 địch 60% sát thương và hồi 15 Nộ khí. Đồng minh cùng hàng bị chí mạng: đỡ bớt 30% sát thương (1 lần/trận)."
     },
     "basic": {
-      "name": "Khinh Công Điểm Đầu",
+      "name": "Hóa Gió Cuốn Xoay",
       "cost": 0,
-      "desc": "Phe phẩy quạt bay lên, nhón chân điểm lên đầu một địch ba nhịp rồi đạp bật ra. Gây 100% sát thương phép. 30% gắn ấn Thất Phong 2 hiệp: −15% Tốc độ, −10% Tấn công.",
+      "desc": "Xoay người thành cơn lốc, cuốn một địch xoay theo rồi quạt văng ra. Gây 100% sát thương phép. 30% gắn ấn Thất Phong 2 hiệp: −15% Tốc độ, −10% Tấn công.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -68,7 +68,7 @@
         "recovery": 1300,
         "scene": {
           "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
-          "src": "assets/vfx/bach-y-van-phong/atk-scene-f838281a.json",
+          "src": "assets/vfx/bach-y-van-phong/atk-scene-b2c660ab.json",
           "vfx": "vfx-atk-scene",
           "dim": 0,
           "shake": 4,
@@ -100,12 +100,7 @@
           {
             "cue": "van-phong-basic",
             "at": "hit",
-            "lead": 244
-          },
-          {
-            "cue": "van-phong-basic",
-            "at": "hit",
-            "lead": 361
+            "lead": 300
           }
         ]
       },

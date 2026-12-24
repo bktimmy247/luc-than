@@ -1185,8 +1185,8 @@
  },
  "bach-y-van-phong": {
   "hero": "Bạch Y Vân Phong",
-  "name": "Khinh Công Điểm Đầu",
-  "desc": "Phe phẩy quạt bay lên, nhón chân điểm lên đầu một địch ba nhịp rồi đạp bật ra. Gây 100% sát thương phép. 30% gắn ấn Thất Phong 2 hiệp: −15% Tốc độ, −10% Tấn công.",
+  "name": "Hóa Gió Cuốn Xoay",
+  "desc": "Xoay người thành cơn lốc, cuốn một địch xoay theo rồi quạt văng ra. Gây 100% sát thương phép. 30% gắn ấn Thất Phong 2 hiệp: −15% Tốc độ, −10% Tấn công.",
   "release": 230,
   "hits": [
    760
@@ -1210,12 +1210,7 @@
    {
     "cue": "van-phong-basic",
     "at": "hit",
-    "lead": 244
-   },
-   {
-    "cue": "van-phong-basic",
-    "at": "hit",
-    "lead": 361
+    "lead": 300
    }
   ]
  },
@@ -1295,6 +1290,241 @@
     "cue": "khiet-dan-basic-hit",
     "at": "hit",
     "lead": 30
+   }
+  ]
+ },
+ "kho-lau-cham-nu": {
+  "hero": "Khô Lâu Chẩm Nữ",
+  "name": "Đánh Gối Tới Tấp",
+  "desc": "Chạy tới vung gối đánh trái, đánh phải, đánh trái rồi một cú thật mạnh, bông bay tung; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "kho-lau-cham-nu-basic",
+    "at": "hit",
+    "lead": 249
+   },
+   {
+    "cue": "kho-lau-cham-nu-basic-hit",
+    "at": "hit",
+    "lead": 130
+   }
+  ]
+ },
+ "da-diep": {
+  "hero": "Dạ Diệp",
+  "name": "Móc Liềm Kéo Lê",
+  "desc": "Dang cánh lướt tới móc liềm, kéo lê địch trên đất về rồi hất ngược lên không. Đánh 2 mục tiêu hàng trước, 80% Công. Gieo 1 tầng Ma Nhãn (tối đa 3 tầng); mục tiêu đã có Ma Nhãn thì hồi 25% sát thương đã gây.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "da-diep-basic",
+    "at": "hit",
+    "lead": 320
+   },
+   {
+    "cue": "da-diep-basic-hit",
+    "at": "hit",
+    "lead": 13
+   },
+   {
+    "cue": "da-diep-basic-hit",
+    "at": "hit",
+    "lead": 237
+   }
+  ]
+ },
+ "dao-ngau-tuong-quan": {
+  "hero": "Đào Ngẫu Tướng Quân",
+  "name": "Nấp Khiên Đẩy Giáo",
+  "desc": "Nấp sau khiên tiến từng bước, huých khiên hai cái rồi đâm giáo xuyên tới; tạo khiên 6% máu tối đa cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "dao-ngau-tuong-quan-basic",
+    "at": "hit",
+    "lead": 100
+   },
+   {
+    "cue": "dao-ngau-tuong-quan-basic-hit",
+    "at": "hit",
+    "lead": 131
+   },
+   {
+    "cue": "dao-ngau-tuong-quan-basic",
+    "at": "hit",
+    "lead": 230
+   },
+   {
+    "cue": "dao-ngau-tuong-quan-basic",
+    "at": "hit",
+    "lead": 353
+   }
+  ]
+ },
+ "mong-diep-lang": {
+  "hero": "Mộng Diệp Lang",
+  "name": "Vồ Mồi Đè Cào",
+  "desc": "Rình thấp rồi vồ ngã một địch, đè lên cào hai vuốt nhỏ một vuốt lớn rồi lộn người nhảy về; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "mong-diep-lang-basic",
+    "at": "hit",
+    "lead": 60
+   },
+   {
+    "cue": "mong-diep-lang-basic-hit",
+    "at": "hit",
+    "lead": 122
+   },
+   {
+    "cue": "mong-diep-lang-basic",
+    "at": "hit",
+    "lead": 223
+   },
+   {
+    "cue": "mong-diep-lang-basic",
+    "at": "hit",
+    "lead": 152
+   }
+  ]
+ },
+ "xich-nhat-dao-dong": {
+  "hero": "Xích Nhật Đao Đồng",
+  "name": "Hất Đao Bổ Không",
+  "desc": "Chạy tới hất đao cho một địch bay lên, nhảy theo rồi bổ xuống từ trên không; tăng bạo kích 10% cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "xich-nhat-dao-dong-basic",
+    "at": "hit",
+    "lead": 320
+   },
+   {
+    "cue": "xich-nhat-dao-dong-basic-hit",
+    "at": "hit"
+   }
+  ]
+ },
+ "chuc-long-hoa-dong": {
+  "hero": "Chúc Long Hỏa Đồng",
+  "name": "Hít Căng Phun Lửa",
+  "desc": "Đứng xa hít căng bụng rồi phun một luồng lửa dài đẩy lùi một địch; thiêu đốt 20% công mỗi lượt cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "chuc-long-hoa-dong-basic",
+    "at": "hit",
+    "lead": 170
+   },
+   {
+    "cue": "chuc-long-hoa-dong-basic-hit",
+    "at": "hit",
+    "lead": 100
+   }
+  ]
+ },
+ "chu-tuoc-hoa-than": {
+  "hero": "Chu Tước Hỏa Thần",
+  "name": "Cụp Cánh Bổ Nhào",
+  "desc": "Vỗ cánh bay lên cao, cụp cánh lao chéo cả người qua một địch rồi lượn vòng về; tăng bạo kích 8% cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "chu-tuoc-hoa-than-basic",
+    "at": "hit",
+    "lead": 250
+   },
+   {
+    "cue": "chu-tuoc-hoa-than-basic-hit",
+    "at": "hit",
+    "lead": 110
+   }
+  ]
+ },
+ "chi-dien-hon-su": {
+  "hero": "Chỉ Diện Hồn Sư",
+  "name": "Gấp Người Như Giấy",
+  "desc": "Đứng xa vẫy tay gấp dọc một địch như tờ giấy, chụp tay gấp ngang bẹp xuống đất rồi bung ra; giảm công 10% cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate"
+  ],
+  "cues": [
+   {
+    "cue": "chi-dien-hon-su-basic",
+    "at": "hit",
+    "lead": 300
+   },
+   {
+    "cue": "chi-dien-hon-su-basic-hit",
+    "at": "hit",
+    "lead": 90
    }
   ]
  }

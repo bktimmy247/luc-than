@@ -21,7 +21,7 @@ export const DAO_NGAU_TUONG_QUAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'dao_ngau_tuong_quan.basic', name: "Đòn Đào", description: "Tướng quân gốm giơ khiên lên che, rồi đâm trường thương mạnh về bên phải; tạo khiên 6% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'dao_ngau_tuong_quan.basic', name: "Nấp Khiên Đẩy Giáo", description: "Nấp sau khiên tiến từng bước, huých khiên hai cái rồi đâm giáo xuyên tới; tạo khiên 6% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'dao_ngau_tuong_quan.skill', name: "Đòn Đào", description: "Alias hiển thị của đòn thường, Đào Ngẫu Tướng Quân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'dao_ngau_tuong_quan.ultimate', name: "Vạn Quân Đào Dũng", description: "Tướng quân hô quân, lính đất nung trồi lên xung phong ba hàng rồi tượng tướng khổng lồ đâm thương xuyên cả đội hình; tạo khiên 6% máu tối đa cho đồng đội trong 2 lượt, giảm công 15% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

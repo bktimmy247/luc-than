@@ -103,22 +103,22 @@
       "bytes": 852022
     },
     "vfx-atk-scene": {
-      "file": "atk-scene-9f3a6069.webp",
+      "file": "atk-scene-b0aa2d0c.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
       "cellW": 2048,
-      "cellH": 147,
+      "cellH": 399,
       "atlasWidth": 2048,
-      "atlasHeight": 147,
+      "atlasHeight": 399,
       "frameMs": 1000,
       "blend": null,
       "pivot": 0,
       "foot": 0,
-      "role": "basic attack Khinh Công Điểm Đầu (hero.json battle.actions.basic.scene)",
+      "role": "basic attack Hóa Gió Cuốn Xoay (hero.json battle.actions.basic.scene)",
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
-      "sha256": "9f3a606920f23ce6e2513291b734c841af7d571a54dbbd4e926fb61fd42214a3",
-      "bytes": 39368
+      "sha256": "b0aa2d0c4f041453406084b4422758234384bcc2120a5138a47f150b541ed298",
+      "bytes": 180668
     }
   },
   "sfx": {

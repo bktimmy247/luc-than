@@ -21,7 +21,7 @@ export const CHI_DIEN_HON_SU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'chi_dien_hon_su.basic', name: "Đòn Chỉ", description: "Hồn sư vung tay áo, búng ngón tay như phóng phi tiêu về bên phải; giảm công 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'chi_dien_hon_su.basic', name: "Gấp Người Như Giấy", description: "Đứng xa vẫy tay gấp dọc một địch như tờ giấy, chụp tay gấp ngang bẹp xuống đất rồi bung ra; giảm công 10% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'chi_dien_hon_su.skill', name: "Đòn Chỉ", description: "Alias hiển thị của đòn thường, Chỉ Diện Hồn Sư không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'chi_dien_hon_su.ultimate', name: "Tuyệt Kỹ Chỉ", description: "Hồn sư gỡ mặt nạ của mình ném lên cao, dang hai tay ra như điều khiển rối; câm lặng cho mục tiêu trong 1 lượt (40% xác suất), giảm hồi máu 30% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',
