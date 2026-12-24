@@ -103,6 +103,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "2e946104d6207a0e41f7b9c624acd7bf737029a1c0263fa24020d97c91eafd9f",
       "bytes": 720450
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-fa06d583.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 161,
+      "atlasWidth": 2048,
+      "atlasHeight": 161,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Sao Băng Xuyên Ba Lượt (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "fa06d5835ca8eaf646f8749af0b36ac650822d085245cfaaa667395f182f617c",
+      "bytes": 77518
     }
   },
   "sfx": {

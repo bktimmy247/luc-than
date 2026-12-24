@@ -21,7 +21,7 @@ export const LANG_CHAN_HERO = Object.freeze({
     description: "Dưới chân luôn có trận đồ Âm Dương Ngư xoay chậm. Khi áp sát hoặc tấn công, trận đồ hấp thu chấn động: nhận thêm 15% Tốc độ và chuyển 10% sát thương gây ra thành giáp khí hộ thể.",
     effects: [{"when":"always","do":"stat","stat":"speed","value":0.15},{"when":"hit","action":"basic","do":"heal","who":"self","pctMaxHp":0.03}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'lang_chan.basic', name: "Lưu Tinh Cản Nguyệt", description: "Hóa thành vệt sao băng lam bạch lướt xuyên thấu áp sát mục tiêu trước mặt, tung nhát chém vòng cung mang khí lưu Thái Cực: 120% sát thương Băng/Lôi, 50% tỉ lệ gián đoạn và đẩy lùi 15% Thanh Hành Động.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'lang_chan.basic', name: "Sao Băng Xuyên Ba Lượt", description: "Lướt xuyên qua mục tiêu ba lượt qua lại, lượt cuối chém mạnh nhất: 120% sát thương Băng/Lôi, 50% tỉ lệ gián đoạn và đẩy lùi 15% Thanh Hành Động.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'lang_chan.skill', name: "Lưu Tinh Cản Nguyệt", description: "Alias hiển thị của đòn thường, Lăng Chân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'lang_chan.ultimate', name: "Bát Quái Kiếm Trận — Vạn Kiếm Quy Tông", description: "Phóng kiếm lên không rồi giẫm mạnh xuống, khai mở trận đồ Thái Cực Bát Quái khổng lồ. Vạn luồng kiếm khí lam ngọc lao xuống tâm trận, hút chặt kẻ địch: 220% sát thương toàn sân, toàn bộ địch giảm 25% Tốc độ và bị phong tỏa di chuyển trong 2 hiệp.", target: 'Toàn bộ địch',

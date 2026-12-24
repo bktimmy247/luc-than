@@ -1531,5 +1531,190 @@
     "lead": 90
    }
   ]
+ },
+ "sa-lau-lao-quy": {
+  "hero": "Sa Lậu Lão Quỷ",
+  "name": "Tua Ngược Đánh Lại",
+  "desc": "Quật dải cát hất địch lên, quay ngược thời gian kéo địch về chỗ cũ rồi quật lần nữa. Giảm tốc 15% cho mục tiêu trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "sa-lau-lao-quy-basic",
+    "at": "hit",
+    "lead": 157
+   },
+   {
+    "cue": "sa-lau-lao-quy-basic-hit",
+    "at": "hit",
+    "lead": 148
+   },
+   {
+    "cue": "sa-lau-lao-quy-basic",
+    "at": "hit",
+    "lead": 544
+   }
+  ]
+ },
+ "thach-dien-phat-tu": {
+  "hero": "Thạch Diện Phật Tử",
+  "name": "Chúc Đầu Khoan Đá",
+  "desc": "Nhảy lên cao, chúc đầu đá xuống xoay như mũi khoan vào một địch; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "thach-dien-phat-tu-basic",
+    "at": "hit",
+    "lead": 170
+   },
+   {
+    "cue": "thach-dien-phat-tu-basic-hit",
+    "at": "hit",
+    "lead": 96
+   }
+  ]
+ },
+ "kim-o-chien-than": {
+  "hero": "Kim Ô Chiến Thần",
+  "name": "Dấu Chân Mặt Trời",
+  "desc": "Chạy một vòng quanh địch để lại dấu chân cháy sáng, dậm một cái cho cả vòng bùng lửa.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "kim-o-chien-than-basic",
+    "at": "hit",
+    "lead": 102
+   },
+   {
+    "cue": "kim-o-chien-than-basic-hit",
+    "at": "hit",
+    "lead": 141
+   }
+  ]
+ },
+ "lang-chan": {
+  "hero": "Lăng Chân",
+  "name": "Sao Băng Xuyên Ba Lượt",
+  "desc": "Lướt xuyên qua mục tiêu ba lượt qua lại, lượt cuối chém mạnh nhất: 120% sát thương Băng/Lôi, 50% tỉ lệ gián đoạn và đẩy lùi 15% Thanh Hành Động.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "lang-chan-basic",
+    "at": "hit",
+    "lead": 171
+   },
+   {
+    "cue": "lang-chan-basic-hit",
+    "at": "hit",
+    "lead": 145
+   },
+   {
+    "cue": "lang-chan-basic",
+    "at": "hit",
+    "lead": 492
+   },
+   {
+    "cue": "lang-chan-basic",
+    "at": "hit",
+    "lead": 339
+   }
+  ]
+ },
+ "lang-nguyet": {
+  "hero": "Lăng Nguyệt",
+  "name": "Đạp Ngực Lộn Bắn",
+  "desc": "Đạp lên ngực địch lộn ngược ra sau, bắn trả một tên từ trên không: 110% Công, bỏ qua 20% phòng ngự, gắn 1 tầng Phong Khắc, hồi 20 Nộ. Nếu bạo kích: đẩy lùi 15% thanh hành động của mục tiêu.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "ultimate",
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "lang-nguyet-basic",
+    "at": "hit",
+    "lead": 7
+   },
+   {
+    "cue": "lang-nguyet-basic-hit",
+    "at": "hit",
+    "lead": 96
+   },
+   {
+    "cue": "lang-nguyet-basic",
+    "at": "hit",
+    "lead": 314
+   }
+  ]
+ },
+ "lang-tieu": {
+  "hero": "Lăng Tiêu",
+  "name": "Đâm Ấn Dẫn Sét",
+  "desc": "Đâm một kiếm để lại dấu lôi, lùi ra trỏ tay gọi sét đánh đúng dấu: 100% Công, gắn 1 tầng Lôi Ấn, hồi 20 Nộ. Nếu bạo kích: bản thân được đẩy 15% thanh hành động và gắn thêm 1 tầng.",
+  "release": 230,
+  "hits": [
+   760
+  ],
+  "shake": 4,
+  "dim": 0,
+  "clips": [
+   "run"
+  ],
+  "cues": [
+   {
+    "cue": "lang-tieu-basic",
+    "at": "hit",
+    "lead": 109
+   },
+   {
+    "cue": "lang-tieu-basic-hit",
+    "at": "hit",
+    "lead": 115
+   },
+   {
+    "cue": "lang-tieu-basic",
+    "at": "hit",
+    "lead": 426
+   }
+  ]
  }
 }

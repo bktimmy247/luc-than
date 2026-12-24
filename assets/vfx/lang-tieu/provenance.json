@@ -116,8 +116,8 @@
       "atlasHeight": 1056,
       "frameMs": 42,
       "blend": "source-over",
-      "pivot": 176.0,
-      "foot": 176.0,
+      "pivot": 176,
+      "foot": 176,
       "role": "Lôi Ảnh Liên Trảm: arc",
       "sha256": "79c5a497b271a0187feece0f8ba8576a30d606152ab2699d8025f22a9283744c",
       "bytes": 178480
@@ -167,7 +167,7 @@
       "atlasHeight": 717,
       "frameMs": 75,
       "blend": "source-over",
-      "pivot": 251.0,
+      "pivot": 251,
       "foot": 191.4,
       "role": "Lôi Ảnh Liên Trảm: blast",
       "sha256": "56c2648ff6aaddaa4cea8765a0b1cc37e42899f516251952454d0a9821842d34",
@@ -190,6 +190,24 @@
       "role": "thân tướng: vài khung của đòn thường",
       "sha256": "9cf071194d3807778d118ac187c4e97d778289a997639c08af1d5c30280c24e5",
       "bytes": 53668
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-9d48ccba.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 315,
+      "atlasWidth": 2048,
+      "atlasHeight": 315,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Đâm Ấn Dẫn Sét (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "9d48ccbaa057d12b2503721db301cc38cde45d387402e869abafed3ecb1cdc49",
+      "bytes": 71844
     }
   },
   "sfx": {
