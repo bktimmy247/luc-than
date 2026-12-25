@@ -197,7 +197,8 @@
     if (!fig) {
       cv.classList.add('vc-idle-fitting');
       const m = authoredAtlas(heroId, cv);
-      fig = (m && await measureAtlas(m)) || await measureCanvas(cv);
+      // Tướng có atlas: ảnh tải chậm thì lượt sau đo lại ngay, đừng tốn ~2 s lấy mẫu canvas còn trống.
+      fig = m ? await measureAtlas(m) : await measureCanvas(cv);
       if (!fig) {
         // Chưa có khung hình nào: để lần poll sau thử lại, đừng đoán số.
         cv.classList.remove('vc-idle-fitting');
