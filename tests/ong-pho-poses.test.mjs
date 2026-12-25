@@ -50,3 +50,15 @@ test('actions start and end on the standing figure, and he goes home without run
     for (let f = from; f <= to; f += .5) assert.ok(!/run|dash/.test(at(clip, f).pose), `${clip} ${f}`);
   assert.equal(at('fall', 32).pose, 'down');
 });
+
+test('every direct hit makes him flinch, but never over his own action or on a burn tick', () => {
+  const line = battle.match(/  if\(event\.type==='damage'&&!event\.dot&&!event\.legacyImpact\)\{.*isOngPho.*\n/)[0];
+  const run = (event, unit) => {
+    const states = [], timers = [];
+    new Function('event', 'getUnit', 'isOngPho', 'setUnitState', 'ONG_PHO_HIT_MS', 'motionDuration', 'setTimeout', line)(event, () => unit, u => u?.id === 'op', (u, s) => { u.state = s; states.push(s); }, 500, ms => ms, f => timers.push(f));
+    timers.forEach(f => f()); return states;
+  };
+  assert.deepEqual(run({ type: 'damage' }, { id: 'op', hp: 5, state: 'idle' }), ['hurt', 'idle']);
+  for (const [event, unit] of [[{ type: 'damage' }, { id: 'op', hp: 5, state: 'ultimate' }], [{ type: 'damage' }, { id: 'op', hp: 0, state: 'idle' }], [{ type: 'damage', dot: true }, { id: 'op', hp: 5, state: 'idle' }], [{ type: 'damage' }, { id: 'x', hp: 5, state: 'idle' }]])
+    assert.deepEqual(run(event, unit), []);
+});

@@ -5036,6 +5036,8 @@ function splusEvent(event) {
   if(event.type==='death'){const u=getUnit(event.targetId);if(isHongThuong(u))hongThuongImage('fall-die');}
   if(event.type==='damage'){const u=getUnit(event.targetId);if(isTieuPhong(u)&&u.hp>0&&!u._tieuPhongAction){setUnitState(u,'hurt',TIEU_PHONG_META.clips.hit.durationMs);tieuPhongImage('hit');}}
   if(event.type==='death'){const u=getUnit(event.targetId);if(isTieuPhong(u))tieuPhongImage('fall-die');}
+  // Ông Phở only flinched under the old heroes' blows; now under everyone's. Never over his own action, never on a burn tick.
+  if(event.type==='damage'&&!event.dot&&!event.legacyImpact){const u=getUnit(event.targetId);if(isOngPho(u)&&u.hp>0&&u.state==='idle'){setUnitState(u,'hurt',ONG_PHO_HIT_MS);setTimeout(()=>{if(u.hp>0&&u.state==='hurt')setUnitState(u,'idle',800);},motionDuration(ONG_PHO_HIT_MS));}}
   if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}
   if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}
   // Persistent parasite art is derived from the combat HUD status, never a timed burst.
