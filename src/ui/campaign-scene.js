@@ -103,7 +103,7 @@ const spriteSpecs = {
   // Native-size Blender atlas: render down to the same body footprint instead of upscaling a 347×320 cell.
   linh_dong: { src: 'assets/characters/linh-dong/campaign-lite/idle-atlas.webp', frames: 96, cols: 8, cellW: 240, cellH: 220, ms: 42, pivot: 120, foot: 220, body: 165 },
   bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/idle-atlas.webp', frames: 32, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 },
-  ong_hang_pho: { src: 'assets/battle-runtime/embedded-12.png', frames: 48, cols: 8, cellW: 240, cellH: 135, ms: 120, pivot: 100, foot: 128, body: 124 },
+  ong_hang_pho: { src: 'assets/characters/ong-pho/scene-idle.webp', frames: 16, cols: 4, cellW: 317, cellH: 346, ms: 177, pivot: 197, foot: 304, body: 234 },
   luc_anh: { ...LUC_ANH_IDLE_1080, src: 'assets/characters/luc-anh/campaign-lite/idle-atlas.webp', cellW: 240, cellH: 240, pivot: 120, foot: 213.5, body: 199, atlasWidth: 1920, atlasHeight: 2880 },
   thay_mo: { src: 'assets/characters/thay-mo/idle-v3193-atlas.png', frames: 96, cols: 12, cellW: 235, cellH: 264, strideW: 241, strideH: 270, pad: 3, durations: AFK_THAY_MO_IDLE_DURATIONS, pivot: 117.5, foot: 260, body: 250 },
   dinh_loi: { src: 'assets/characters/dinh-loi/campaign-lite/idle-atlas.webp', frames: 64, cols: 8, cellW: 240, cellH: 135, ms: 62.5, pivot: 132.5, foot: 129, body: 116.5 }
@@ -131,7 +131,7 @@ const farmAttackSpecs = {
   co_nuong: { src:'assets/characters/co-nuong/basic.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:215,foot:431,body:409 },
   linh_dong: {src:'assets/characters/linh-dong/basic-atlas.webp',frames:44,cols:8,cellW:480,cellH:440,ms:34,pivot:240,foot:424,body:335,moveToTarget:true},
   bach_dien: {src:'assets/characters/bach-dien/basic-atlas.webp',frames:30,cols:6,cellW:480,cellH:440,ms:1000/30,pivot:253.5,foot:415,body:395,moveToTarget:true},
-  ong_hang_pho: { src:'assets/battle-runtime/embedded-11.png', frames:61, cols:10, cellW:240, cellH:135, ms:2500/61, pivot:100, foot:125, body:119 },
+  ong_hang_pho: { src:'assets/characters/ong-pho/scene-basic.webp', frames:31, cols:8, cellW:352, cellH:382, ms:2500/31, pivot:158, foot:340, body:234 },
   luc_anh: { src:'assets/characters/luc-anh/basic-atlas.webp', frames:64, cols:8, cellW:240, cellH:240, ms:38, pivot:120, foot:190, body:148 },
   thay_mo: { src:'assets/characters/thay-mo/basic-cast-v3198-atlas.png', frames:96, cols:12, cellW:307, cellH:270, strideW:313, strideH:276, pad:3, durations:[60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60], ms:62.5, pivot:117.5, foot:265, body:263 },
   dinh_loi: { src:'assets/characters/dinh-loi/basic-cast-atlas.png', frames:64, cols:8, cellW:480, cellH:270, ms:62.5, pivot:265, foot:255, body:235 }
@@ -158,7 +158,7 @@ const runSpecs = {
   co_nuong: { src:'assets/characters/co-nuong/run.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:156,foot:423,body:409 },
   luc_anh: { src: 'assets/characters/luc-anh/run-atlas.webp', frames:61, cols:8, cellW:240, cellH:240, ms:28, pivot:120, foot:213.5, body:199 },
   dinh_loi: { src:'assets/characters/dinh-loi/run-atlas.png', frames:64, cols:8, cellW:480, cellH:270, ms:63, pivot:265, foot:258, body:233 },
-  ong_hang_pho: { src:'assets/battle-runtime/embedded-11.png', frames:9, startFrame:28, cols:10, cellW:240, cellH:135, ms:41, pivot:100, foot:125, body:119 },
+  ong_hang_pho: { src:'assets/characters/ong-pho/scene-run.webp', frames:6, cols:3, cellW:317, cellH:346, ms:85, pivot:197, foot:304, body:234 },
   linh_dong: { src: 'assets/characters/linh-dong/campaign-lite/run-atlas.webp', frames: 96, cols: 8, cellW: 240, cellH: 220, ms: 42, pivot: 120, foot: 220, body: 165 },
   bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/run-atlas.webp', frames: 45, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 }
 };

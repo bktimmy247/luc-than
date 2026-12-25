@@ -8,7 +8,7 @@ import {createCampaignResourcePackCache,campaignResourceKey} from '../src/assets
 const original=readFileSync('scripts/qa-battle-formation-scale.mjs','utf8');
 let hook=rawRenderHook(original);
 hook=hook.replace(/  const wanted=src=>[^\n]+;/,String.raw`  const wanted=src=>/assets\/(?:characters\/(?:linh-dong|bach-dien|dinh-loi|luc-anh|thay-mo)\/[^?#]*idle[^?#]*\.(?:webp|png)|characters\/battle-persistent-v1\/(?:luc-idle|dinh-idle)\/[^?#]*\.(?:webp|png)|battle-runtime\/embedded-(?:0[3-9]|10|12)\.(?:webp|png))/i.test(src);`)
- .replace("const want=isSpecial(u,'linh_dong')?'linh-dong':isSpecial(u,'bach_dien')?'bach-dien':'embedded-';","const known=['linh_dong','bach_dien','dinh_loi','luc_anh','thay_mo'].find(id=>isSpecial(u,id));const want=known==='luc_anh'?'luc-idle':known==='dinh_loi'?'dinh-idle':known?known.replace('_','-'):isSpecial(u,'ong_hang_pho')?'embedded-12':'embedded-';");
+ .replace("const want=isSpecial(u,'linh_dong')?'linh-dong':isSpecial(u,'bach_dien')?'bach-dien':'embedded-';","const known=['linh_dong','bach_dien','dinh_loi','luc_anh','thay_mo'].find(id=>isSpecial(u,id));const want=known==='luc_anh'?'luc-idle':known==='dinh_loi'?'dinh-idle':known?known.replace('_','-'):isSpecial(u,'ong_hang_pho')?'ong-pho/scene-':'embedded-';");
 // Give the isolated static fixture an explicit icon; Chromium otherwise requests
 // an unrelated /favicon.ico absent from the game asset contract.
 hook+=`document.addEventListener('DOMContentLoaded',()=>{const icon=document.createElement('link');icon.rel='icon';icon.href='data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>';document.head.append(icon);});`;

@@ -90,9 +90,9 @@ test('all authored production VFX/animation packs physically exist', () => {
     'assets/characters/bach-dien/skill1_vfx-atlas.webp',
     'assets/characters/bach-dien/ultimate-atlas.webp',
     'assets/characters/bach-dien/ultimate_vfx-atlas.webp',
-    // Ông Phở legacy authored owner
-    'assets/characters/ong-pho/ultimate-sheet-64-alpha-clean-v310.png',
-    ...[11,12,13,14,15].map(n=>`assets/battle-runtime/embedded-${n}.png`)
+    // Ông Phở, redrawn 25/12/2026: one atlas of poses in battle, four sheets for the map and the result screen
+    read('src/runtime/ong-pho-poses.js').match(/assets\/characters\/ong-pho\/poses-[0-9a-f]{8}\.webp/)[0],
+    ...['idle','run','basic','fall'].map(n=>`assets/characters/ong-pho/scene-${n}.webp`)
   ];
   for (const path of required) assert.ok(exists(path), path);
 });
