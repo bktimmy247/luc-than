@@ -1,7 +1,7 @@
 // Hoả Cơ (clip chủ dự án gửi 25/12/2026): Song Nòng Phún Hỏa, Thiên Hỏa Cạn Bình, nội tại Áp Nhiệt Tích Bình.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
@@ -69,4 +69,10 @@ test('no white flash and no near-white fire',()=>{
 });
 test('the fall only goes backwards: recoil frames, then the drop, nothing from the forward stumble',()=>{
  assert.equal(meta.clips['fall-die'].frames,18);assert.equal(hero.battle.reactions.death,'fall-die');
+});
+test('Hoả Cơ speaks on the hero screen only, and the line stops when it closes',()=>{
+ const index=read('index.html');assert.ok(index.includes("hoa_co:{hero:'assets/audio/voice-hoa-co-hero.mp3'}"));
+ assert.ok(existsSync(new URL('../assets/audio/voice-hoa-co-hero.mp3',import.meta.url)));
+ assert.match(index,/ST\.screen==='heroDetail'&&_lucAnhVoice\)_lucAnhVoice\.pause\(\)/);
+ assert.ok(!JSON.stringify(hero.sfx).includes('voice'),'no shout during the ultimate');
 });
