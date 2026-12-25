@@ -1,0 +1,248 @@
+{
+  "source": {
+    "vfx": "tách từ clip tuyệt kỹ và clip đánh thường chủ dự án gửi 24/12/2026 (luc-than-vfx/tuong-me-hoac/goc): khoá nền, dựng lại theo từng khung; cú nổ hoa và vòng mê hoặc ghép từ các mảnh tim, vệt tim, cánh hoa trong chính clip đó",
+    "sfx": "âm trong chính các clip đó, riêng tiếng trầm lần nổ cuối từ thư viện Pixabay của game"
+  },
+  "clips": {
+    "vfx-ult-heart": {
+      "file": "vfx-ult-heart-0f7b97a2.webp",
+      "frames": 15,
+      "cols": 5,
+      "rows": 3,
+      "cellW": 372,
+      "cellH": 372,
+      "atlasWidth": 1860,
+      "atlasHeight": 1116,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 186,
+      "foot": 186,
+      "role": "trái tim khổng lồ: tụ sáng, nứt đôi, ba vệt tim xé ra",
+      "sha256": "0f7b97a26b20744c34347b08c6452373faf2058d8c1aac7969398d314d9928d1",
+      "bytes": 447912,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh; xám ô-liu và trắng đưa về dải hồng, không có điểm gần trắng"
+    },
+    "vfx-ult-comet": {
+      "file": "vfx-ult-comet-9b6d1788.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 304,
+      "cellH": 112,
+      "atlasWidth": 608,
+      "atlasHeight": 224,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 250,
+      "foot": 56,
+      "role": "một vệt tim lửa hồng bay về phía trước",
+      "sha256": "9b6d1788b1e33368e32fbb7d3305bb580b690508a63a58f22ce8ab16bd54a5a8",
+      "bytes": 43638,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh; xám ô-liu và trắng đưa về dải hồng, không có điểm gần trắng"
+    },
+    "vfx-ult-bits": {
+      "file": "vfx-ult-bits-79928bad.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 96,
+      "cellH": 96,
+      "atlasWidth": 384,
+      "atlasHeight": 192,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 48,
+      "foot": 48,
+      "role": "cánh hoa tím, tim nhỏ, đốm sao trong clip tuyệt kỹ",
+      "sha256": "79928bad8e420491d15f8ec322387dce43dfb64237e5bdc50f4a5a94772c2cfc",
+      "bytes": 24278,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh; xám ô-liu và trắng đưa về dải hồng, không có điểm gần trắng"
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-c19a14a8.webp",
+      "frames": 12,
+      "cols": 6,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 300,
+      "atlasWidth": 1800,
+      "atlasHeight": 600,
+      "frameMs": 46,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 150,
+      "role": "đầu roi nổ sao hồng tại mục tiêu, cánh hoa và tim văng ra",
+      "sha256": "c19a14a8b702162060851de17a84afaf06a07ab5b47940c4ce7f2d630abdfd3e",
+      "bytes": 245340,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh; xám ô-liu và trắng đưa về dải hồng, không có điểm gần trắng"
+    },
+    "vfx-ult-bloom": {
+      "file": "vfx-ult-bloom-f5e8d08a.webp",
+      "frames": 14,
+      "cols": 5,
+      "rows": 3,
+      "cellW": 372,
+      "cellH": 372,
+      "atlasWidth": 1860,
+      "atlasHeight": 1116,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 186,
+      "foot": 186,
+      "role": "tim và cánh hoa bung tròn",
+      "sha256": "f5e8d08a2ba446898657c9595bd769b0463ad881c7cbd7d5c92aa7247b54d626",
+      "bytes": 503052,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh; xám ô-liu và trắng đưa về dải hồng, không có điểm gần trắng"
+    },
+    "vfx-charm": {
+      "file": "vfx-charm-46e3420b.webp",
+      "frames": 16,
+      "cols": 4,
+      "rows": 4,
+      "cellW": 200,
+      "cellH": 120,
+      "atlasWidth": 800,
+      "atlasHeight": 480,
+      "frameMs": 75,
+      "blend": "source-over",
+      "pivot": 100,
+      "foot": 60,
+      "role": "vòng tim quay trên đầu kẻ đang bị Mê Hoặc",
+      "sha256": "46e3420b413bbb63d07b99fd1be368a0c1505342204275232ab023b99bec41ce",
+      "bytes": 98882,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh; xám ô-liu và trắng đưa về dải hồng, không có điểm gần trắng"
+    }
+  },
+  "sfx": {
+    "mi-ma-basic": {
+      "file": "mi-ma/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        0.66,
+        0.6
+      ],
+      "sha256": "63792baab5003bc8cc151a225ef80c3c1a711ed6c37a348a7fc02cf4e43c2e47",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-basic-lash-1": {
+      "file": "mi-ma/basic-lash-1.wav",
+      "source": "atk.mp4",
+      "trim": [
+        1.318,
+        0.42
+      ],
+      "sha256": "440a85d1b98d3d58e00e38a34a1bdbdf101d2452788413cf1567b19294bb278a",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-basic-lash-2": {
+      "file": "mi-ma/basic-lash-2.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.068,
+        0.62
+      ],
+      "sha256": "699d22b389a1532b9c9778f4acd9dbf4be7d82a3050fb78f01e9999eb8277df8",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-ultimate": {
+      "file": "mi-ma/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        1.15,
+        0.75
+      ],
+      "sha256": "56a023c304b12f7d539af19c60fff3deb5e927b49ff9239b193a98c9c9b96e70",
+      "durationMs": 750,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-ultimate-heart": {
+      "file": "mi-ma/ultimate-heart.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        1.36,
+        1.1
+      ],
+      "sha256": "0a357d2fb2179c70b64821d08cc9d7356f7b208dee6f1be400ddb71203c9c5d2",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-ultimate-crack": {
+      "file": "mi-ma/ultimate-crack.wav",
+      "source": "atk.mp4",
+      "trim": [
+        1.318,
+        0.34
+      ],
+      "sha256": "40ea4fabee5b0872e8e00da3876044a7e8fbdd835a22c43a4f383f4b32b6e0e3",
+      "durationMs": 340,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-ultimate-comet": {
+      "file": "mi-ma/ultimate-comet.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        2.36,
+        0.95
+      ],
+      "sha256": "189ec207509685f46f1880a3150c10f2f365ece77105ffc089b57e92ba8ff26d",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-ultimate-swirl": {
+      "file": "mi-ma/ultimate-swirl.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        2.72,
+        1.25
+      ],
+      "sha256": "471aa896097fe331f590d06f28c4adb86da5ead4bfd7e8e7d4534a27694c4127",
+      "durationMs": 1250,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-ultimate-hit": {
+      "file": "mi-ma/ultimate-hit.wav",
+      "source": "assets/audio/sfx/_pixabay/supernatural-explosion-104295.mp3",
+      "trim": [
+        0,
+        1.35
+      ],
+      "sha256": "d25929a27760c26d48c6ffdd2a9cd26e021c1a4a8f207ac9f0d33b5735a7c9a1",
+      "durationMs": 1350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Pixabay Content License, freesound_community, https://pixabay.com/sound-effects/ (xem _pixabay/index.json); cắt và chỉnh mức; chờ chủ dự án nghe duyệt"
+    },
+    "mi-ma-hit": {
+      "file": "mi-ma/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        0.958,
+        0.5
+      ],
+      "sha256": "3a7994a07244ae320dbad1b04c5db4d04cd5a775e9a88e2a9f01142fa2d77239",
+      "durationMs": 500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 24/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    }
+  }
+}
