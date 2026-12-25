@@ -135,6 +135,14 @@
     "hit": 0.8609986504723346,
     "fall-die": 0.9855456250689616
   },
+  "hoa-co": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
+  },
   "hoa-tinh-lan": {
     "idle": 1,
     "run": 1.008695652173913,
