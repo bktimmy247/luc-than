@@ -1048,7 +1048,8 @@ html body .screen.screen{background:linear-gradient(180deg,rgba(253,249,239,.96)
    --vc-idle-h dưới đây CHỈ là giá trị tạm trước khi đo; script đo ghi đè theo từng tướng,
    nên không tướng nào còn cỡ cứng 48.2%/480x440. */
 #hvHeroDetailRoot[data-vc-layout]{--vc-idle-h:48%}
-#hvHeroDetailRoot[data-vc-layout] .hstage > canvas.vc-idle-fitting{opacity:0!important}
+#hvHeroDetailRoot[data-vc-layout] .hstage > canvas.vc-idle-fitting,
+#hvHeroDetailRoot[data-vc-layout] .hstage > canvas:not([data-vc-idle-fit]){opacity:0!important}
 
 /* Roster concept: lacquered wood, compact gold-framed portraits, live search. */
 #hvHeroRosterV4[data-roster-concept="dark-hall"]{background:linear-gradient(#160e0755,#160e0766),url('assets/ui/an-ba-dao/hall-v1.webp') center/cover;color:#efdfbc;padding:max(6px,env(safe-area-inset-top)) 8px 0;font-family:'Noto Serif','Times New Roman',serif;isolation:isolate}

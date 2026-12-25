@@ -340,6 +340,8 @@
         vcRoot.style.removeProperty('--vc-idle-h');
         vcRoot.style.removeProperty('--vc-idle-shift-u');
         vcRoot.style.removeProperty('--vc-idle-shift-x-u');
+        // Căn lại ngay khi màn vẽ xong, trước khi trình duyệt kịp hiện khung chưa căn.
+        queueMicrotask(() => { globalThis.__hvIdleFit?.tick(); });
       } else { delete vcRoot.dataset.vcElement; vcRoot.style.removeProperty('--vc-idle-scale'); vcRoot.style.removeProperty('--vc-idle-h'); vcRoot.style.removeProperty('--vc-idle-shift-u'); vcRoot.style.removeProperty('--vc-idle-shift-x-u'); }
     }
     const children = Array.from(body.children), stage = body.querySelector('.hstage');

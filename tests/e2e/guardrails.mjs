@@ -523,6 +523,29 @@ async function main() {
     check('save.migration', false, 'no save to migrate');
   }
 
+  // ---- hero detail: the figure never jumps ------------------------------------
+  // Owner 2026-12-25: after a repaint the hero showed at a provisional size, off the floor ring.
+  // Every frame the player can see must already have the measured box, on open and on repaint.
+  // One hero per detail renderer, plus the newest two; HERO_FRAME=all sweeps the whole roster.
+  await send('Page.navigate', { url: `${base}/index.html?qa=unlock-all` });
+  await waitFor(`typeof renderHeroDetail==='function'&&typeof AUTHORED_DETAIL_IDLE==='object'&&!!document.getElementById('hvLoginContinue')`, 60000);
+  await sleep(700);
+  const frameHeroes = process.env.HERO_FRAME === 'all'
+    ? await ev(`Object.keys(DATA.heroes).filter(id=>DATA.heroes[id].rarity==='ssr'||AUTHORED_DETAIL_IDLE[id])`)
+    : ['tich_dao', 'luc_anh', 'dinh_loi', 'be_an', 'hoa_co', 'mi_ma'];
+  await ev(`(()=>{window.__boxes=[];(function f(){const c=document.querySelector('#hdBody > .hstage > canvas');if(c&&c.isConnected){const r=c.getBoundingClientRect();if(r.width&&getComputedStyle(c).opacity!=='0'){const v=[r.left,r.top,r.width,r.height].map(n=>Math.round(n)).join(',');if(__boxes[__boxes.length-1]!==v)__boxes.push(v);}}requestAnimationFrame(f);})();return true;})()`);
+  const jumps = [];
+  for (const id of frameHeroes) {
+    await ev(`(()=>{P.heroes[${JSON.stringify(id)}]={...(P.heroes[${JSON.stringify(id)}]||{}),owned:true,level:30,stars:5};__boxes.length=0;renderHeroDetail(${JSON.stringify(id)});showScreen('heroDetail');return true;})()`);
+    const fitted = await waitFor(`document.querySelector('#hdBody > .hstage > canvas')?.dataset.vcIdleFit==='ok'`, 12000, 50);
+    await sleep(120);
+    await ev(`(()=>{renderHeroDetail(${JSON.stringify(id)});return true;})()`);
+    await sleep(450);
+    const boxes = await ev(`__boxes.slice()`);
+    if (!fitted || boxes.length !== 1) jumps.push(`${id}: ${fitted ? boxes.join(' -> ') || 'never shown' : 'not fitted'}`);
+  }
+  check('hero-detail.figure-steady', jumps.length === 0, jumps.slice(0, 6).join(' | '));
+
   await Promise.race([send('Page.close').catch(() => {}), sleep(5000)]);
 
   // ---- structure goldens -----------------------------------------------------
