@@ -35,6 +35,8 @@ jobs:
       - name: Build
         working-directory: target
         run: npm ci && npm run build
+      - name: Video encoder
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Record
         working-directory: target
         continue-on-error: true
