@@ -51,6 +51,7 @@
     linh_dong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/linh-dong-basic.webp', ultimate: 'assets/ui/skills/linh-dong-ultimate.webp', passive: 'assets/ui/skills/linh-dong-passive.webp' } },
     long_ky_lenh_chu: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/long-ky-lenh-chu-basic.webp', ultimate: 'assets/ui/skills/long-ky-lenh-chu-ultimate.webp', passive: 'assets/ui/skills/long-ky-lenh-chu-passive.webp' } },
     luc_anh: { job: 'Huyền thuật sư', skillIcons: { basic: 'assets/ui/skills/luc-anh-basic.webp', ultimate: 'assets/ui/skills/luc-anh-ultimate.webp', passive: 'assets/ui/skills/luc-anh-passive.webp' } },
+    ky_nuong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/ky-nuong-basic.webp', ultimate: 'assets/ui/skills/ky-nuong-ultimate.webp', passive: 'assets/ui/skills/ky-nuong-passive.webp' } },
     mi_ma: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/mi-ma-basic.webp', ultimate: 'assets/ui/skills/mi-ma-ultimate.webp', passive: 'assets/ui/skills/mi-ma-passive.webp' } },
     mo_bia_kiem_khach: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/mo-bia-kiem-khach-basic.webp', ultimate: 'assets/ui/skills/mo-bia-kiem-khach-ultimate.webp', passive: 'assets/ui/skills/mo-bia-kiem-khach-passive.webp' } },
     mong_diep_lang: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/mong-diep-lang-basic.webp', ultimate: 'assets/ui/skills/mong-diep-lang-ultimate.webp', passive: 'assets/ui/skills/mong-diep-lang-passive.webp' } },

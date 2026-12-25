@@ -7,9 +7,11 @@
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
 //   cam, shakes, grades: camera keys, canvas shake, colour washes (never white)
+//   preyTrack / words (Kỳ Nương): the throw of the one foe the later hits single out (hitTargets 'prey'), and brush words
+//            [{at,ms,text:[line,...],ref,dx,dy,s,col,edge}] stamped over the field, nobody says them
 // Anchors besides 'home' and 'target': 'foes' is the centre of the enemy formation (offsets follow the real column and
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
-// anchored to an empty slot is not drawn. 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
+// anchored to an empty slot is not drawn; 'prey' is that singled-out foe, 'rider0'/'rider1' the two foes trading squares (live). 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
 // effects painted over (almost) the whole phone screen.
 // Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
@@ -61,9 +63,11 @@ var ultActing=(()=>{
  function base(p,ref){
   if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
   if(ref==='stage')return {o:p.stage,kx:1,ky:1};
+  if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
+  if(ref==='rider0'||ref==='rider1')return {o:p.riderAt?.(Number(ref[5]),p.at??ageOf(current(),stamp))||p.foes,kx:1,ky:1};
   if(typeof ref==='string'&&ref.startsWith('foe'))return {o:p.foe[Number(ref.slice(3))]||p.foes,kx:1,ky:1};
  }
- const missing=(p,ref)=>typeof ref==='string'&&/^foe\d$/.test(ref)&&!p.foe[Number(ref.slice(3))];
+ const missing=(p,ref)=>ref==='prey'?!p.prey:ref==='rider0'||ref==='rider1'?!p.riderAt:typeof ref==='string'&&/^foe\d$/.test(ref)&&!p.foe[Number(ref.slice(3))];
  function track(keys,age,from){
   let a=null,b=null,l={...from};
   for(const k of keys){const n={...l,...k,ease:k.ease};if(k.at<=age){a=n;l=n;}else{b=n;break;}}
@@ -80,6 +84,8 @@ var ultActing=(()=>{
   const squash=(x,y)=>{o.sx=(o.sx||1)*x;o.sy=(o.sy||1)*y;o.sk=o.sk||0;},keys=st.victims?st.victims[(Number(u.slot)||0)%3]:st.victim;
   const v=keys&&track(keys,age,TRACK);
   if(v){o.dx+=v.dx*h*p.f;o.dy+=v.dy*h;o.rot=(o.rot||0)+v.rot*p.f;squash(v.sx,v.sy);}
+  const w=st.preyTrack&&u.id===p.preyId&&track(st.preyTrack,ageOf(i,time),TRACK);
+  if(w){o.dx+=w.dx*h*p.f;o.dy+=w.dy*h;o.rot=(o.rot||0)+w.rot*p.f;squash(w.sx,w.sy);}
   const burn=st.vtint&&track(st.vtint.keys,age,{a:0});
   if(burn&&burn.a>.01){
    const a=burn.a*(.78+.22*Math.sin(age*.021+n*2.1)*Math.sin(age*.0131+n)),t=st.vtint.tremble||0;
@@ -142,7 +148,7 @@ var ultActing=(()=>{
    const r=q=>rand(i+k*97,q),born=ms>1?(P.even?i/n:r(1))*ms:0,L=mix(life[0],life[1],r(2)),t=t0-born;if(t<0||t>=L)continue;
    const u=t/L,s=t/1000,ox=(P.dx||0)+(P.box?(r(3)-.5)*P.box[0]:0),oy=(P.dy||0)+(P.box?(r(4)-.5)*P.box[1]:0);let o;
    if(P.follow){const q=authoredActingPose(p,P.follow==='body'?p.st.keys:P.follow,P.at+born);if(!q)continue;o={x:q.x+p.f*ox*H,y:q.y+oy*H};}
-   else o=authoredActingPoint(p,P.ref||'target',ox,oy,false);
+   else{p.at=P.at+born;o=authoredActingPoint(p,P.ref||'target',ox,oy,false);p.at=null;}
    const a=((P.ang||0)+(r(5)-.5)*(P.spread??360))*Math.PI/180,sp=mix(v[0],v[1],r(6))*H,drag=P.drag||0,slow=drag?Math.exp(-drag*s):1,go=drag?(1-slow)/drag:s,g=(P.g||0)*H;
    const vx=Math.cos(a)*sp*p.f,vy=Math.sin(a)*sp*flat,rad=P.radial?P.radial*H*(.6+.8*r(7)):0;
    const x=o.x+Math.cos(a)*rad*p.f+vx*go+(P.sway?Math.sin(s*5+i)*P.sway*H*u:0),y=Math.min(floor,o.y+Math.sin(a)*rad*flat+vy*go+.5*g*s*s);
@@ -153,10 +159,10 @@ var ultActing=(()=>{
  }
  // a ribbon is a bundle of thin staggered strands along the path, not one flat band
  function drawRibbon(ctx,p,R,age){
-  const keys=R.keys||p.st.keys,ms=R.ms||200,t1=Math.min(age,R.to),t0=Math.max(R.from,age-ms),fade=age>R.to?1-(age-R.to)/ms:1;if(age<R.from||t1<=t0||fade<=0)return;
+  if(R.keys&&missing(p,R.keys[0].ref))return;const keys=R.keys||p.st.keys,ms=R.ms||200,t1=Math.min(age,R.to),t0=Math.max(R.from,age-ms),fade=age>R.to?1-(age-R.to)/ms:1;if(age<R.from||t1<=t0||fade<=0)return;
   const N=22,H=authoredActingH(p,'target'),W=(R.w||.3)*H,A=[];
   for(let i=0;i<=N;i++){
-   const q=authoredActingPose(p,keys,t0+(t1-t0)*i/N);if(!q)continue;
+   p.at=t0+(t1-t0)*i/N;const q=authoredActingPose(p,keys,p.at);p.at=null;if(!q)continue;
    const h=H*q.s/(p.k||1),r=q.rot*Math.PI/180*p.f,ox=p.f*(R.dx||0)*h,mid=-.42*h,oy=(R.dy??-.5)*h-mid;A.push([q.x+ox*Math.cos(r)-oy*Math.sin(r),q.y+mid+ox*Math.sin(r)+oy*Math.cos(r)]);
   }
   const last=A.length-1;if(last<2)return;
@@ -390,13 +396,16 @@ var ultActing=(()=>{
   }
   const c=def.clips[P.vfx];if(!c||missing(p,P.keys[0].ref))return;
   const paint=(t,am,tint)=>{
-   if(P.until!=null&&t>P.until)return;const q=authoredActingPose(p,P.keys,t);if(!q||q.a*am<=.01)return;
+   if(P.until!=null&&t>P.until)return;p.at=t;const q=authoredActingPose(p,P.keys,t);p.at=null;if(!q||q.a*am<=.01)return;
    const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
    ctx.save();
    if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
    ctx.globalAlpha*=clamp(q.a*am,0,1);ctx.translate(q.x+(q.shake?q.shake*H*Math.sin(age*.19):0),q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx,q.sy);
    if(tint){const g=authoredGhostSprite(def,P.vfx,frame,tint);if(g){ctx.scale(mirror?-s:s,s);ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);}}
-   else authoredSprite(ctx,def,P.vfx,frame,0,0,s,mirror,P.blend?{alpha:1,blend:P.blend}:{alpha:1});
+   else if(p.st.bytes?.[P.vfx]){
+    const n=p.slots||(p.slots=new Map()),o=P.src||P;if(!n.has(o))n.set(o,n.size);const b=byteCell(p,def,P.vfx,frame,n.get(o)+(am===1?'':'t'));
+    if(b){if(P.blend)ctx.globalCompositeOperation=P.blend;ctx.scale(mirror?-s:s,s);ctx.drawImage(b.cv,0,0,b.c.w,b.c.h,b.c.x*b.q-c.pivot,b.c.y*b.q-c.foot,b.c.w*b.q,b.c.h*b.q);}
+   }else authoredSprite(ctx,def,P.vfx,frame,0,0,s,mirror,P.blend?{alpha:1,blend:P.blend}:{alpha:1});
    ctx.restore();
   };
   for(const g of P.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o<1&&o>.02)paint(t,(g.alpha||.4)*(1-o),g.tint);}
@@ -414,6 +423,19 @@ var ultActing=(()=>{
    ctx.restore();
   }
  }
+ /** Brush words stamped over the field: each line drops in a little larger than it lands, holds, then thins out. */
+ function drawWords(ctx,p,W,age){
+  const t=age-W.at;if(t<0||t>=W.ms||missing(p,W.ref))return;const o=authoredActingPoint(p,W.ref,W.dx,W.dy,false),H=authoredActingH(p,W.ref),S=(W.s||.8)*H,out=clamp((W.ms-t)/(W.out||260),0,1);
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.font=`400 ${S}px "HV Brush", "Times New Roman", Georgia, serif`;
+  let x=o.x;if(p.crop){const half=Math.max(...W.text.map(q=>ctx.measureText(q).width))/2+S*.12;const m=(p.crop.right-p.crop.left)*.07;x=clamp(x,p.crop.left+half+m,p.crop.right-half-m);}
+  const y=p.stage?.wide?Math.max(o.y,(p.stage.y??0)-(p.stage.h??0)/2+S*.6):o.y;
+  W.text.forEach((line,n)=>{const k=clamp((t-n*(W.gap??130))/150,0,1);if(k<=0)return;const z=1+(1-k)*(1-k)*.9+(1-out)*.06;
+   ctx.save();ctx.translate(x,y+(n-(W.text.length-1)/2)*S*1.02);ctx.scale(z,z);ctx.globalAlpha*=k*out;
+   ctx.lineWidth=S*.17;ctx.strokeStyle=W.edge||'rgba(6,20,40,.9)';ctx.strokeText(line,0,0);
+   const g=ctx.createLinearGradient(0,-S*.45,0,S*.45);(W.col||['#ffe39a','#f0b23c','#b8701a']).forEach((c,i,a)=>g.addColorStop(i/Math.max(1,a.length-1),c));
+   ctx.lineWidth=S*.035;ctx.strokeStyle=g;ctx.strokeText(line,0,0);ctx.fillStyle=g;ctx.fillText(line,0,0);ctx.restore();});
+  ctx.restore();
+ }
  /** One layer of the stage: 'floor' under every hero, 'mid' behind the caster, 'over' above everyone. */
  function draw(ctx,info,age,z){
   const p=info.acting,st=p.st,def=info.def;if(!st.scene||skipping())return;const on=(o,d)=>(o.z||d)===z;
@@ -424,6 +446,7 @@ var ultActing=(()=>{
   for(const C of st.chains||[])if(on(C,'mid'))drawChain(ctx,p,C,age);
   for(const R of st.ribbons||[])if(on(R,'mid'))drawRibbon(ctx,p,R,age);
   (st.parts||[]).forEach((P,k)=>{if(on(P,'over'))drawParts(ctx,p,def,P,age,k);});
+  if(z==='over')for(const W of st.words||[])drawWords(ctx,p,W,age);
  }
  /**
   * Hit plan of a wheel that rolls through the formation (Cốt Luân): spec.lanes[i]=[formation row, or null for everyone,
@@ -432,7 +455,7 @@ var ultActing=(()=>{
   */
  const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
  /** Clips the stage draws, for the decode before the cast. */
- const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx):[];
+ const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>!st.bytes?.[k]):[];
  /** Heat clips of a staged ultimate, decoded; the cast waits for them (they normally finish at battle start). */
  const prepare=(def,st,ms=4000)=>{const L=st?.scene?heatClips(st):[];return L.length?Promise.race([Promise.all(L.map(k=>loadHeat(def,k))),new Promise(r=>setTimeout(r,ms))]):null;};
  /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */
