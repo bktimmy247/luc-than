@@ -32,11 +32,13 @@ test('every key names a painted pose and frames only go forward', () => {
   });
 });
 
-test('the blow shows on the frame that deals the damage, not before', () => {
-  const contact = [['skill1', 36, 'smash'], ['skill1', 45, 'sweep'], ['attack', 42, 'smash'], ['ultimate', 45, 'slam'], ['ultimate', 49, 'low'], ['ultimate', 52, 'sweep'], ['ultimate', 55, 'smash']];
-  for (const [clip, frame, pose] of contact) {
+test('the blow is on screen when the damage and the sound land, at most half a frame early', () => {
+  // lead: a screen only shows a pose at its next refresh, so the first blow is painted a little (18-27 ms) ahead of its contact time.
+  const contact = [['skill1', 36, 'smash', .5], ['skill1', 45, 'sweep', .5], ['attack', 42, 'smash', .5], ['ultimate', 45, 'slam', .3], ['ultimate', 49, 'low', 0], ['ultimate', 52, 'sweep', 0], ['ultimate', 55, 'smash', 0]];
+  for (const [clip, frame, pose, lead] of contact) {
+    assert.equal(at(clip, frame - lead).pose, pose, `${clip} ${frame}`);
     assert.equal(at(clip, frame).pose, pose, `${clip} ${frame}`);
-    assert.notEqual(at(clip, frame - .05).pose, pose, `${clip} just before ${frame}`);
+    assert.notEqual(at(clip, frame - lead - .05).pose, pose, `${clip} just before ${frame}`);
   }
   for (const [name, value] of [['SKILL1_IMPACT', 36], ['SKILL1_SECOND_HIT', 45], ['ULTIMATE_IMPACT', 45], ['IMPACT', 42]]) assert.match(battle, new RegExp(`const ONG_PHO_${name}_FRAME = ${value};`));
 });
