@@ -32,6 +32,7 @@
     hau_tho_dia_mau: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/hau-tho-dia-mau-basic.webp', ultimate: 'assets/ui/skills/hau-tho-dia-mau-ultimate.webp', passive: 'assets/ui/skills/hau-tho-dia-mau-passive.webp' } },
     ho_lo_thon_thien_dong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/ho-lo-thon-thien-dong-basic.webp', ultimate: 'assets/ui/skills/ho-lo-thon-thien-dong-ultimate.webp', passive: 'assets/ui/skills/ho-lo-thon-thien-dong-passive.webp' } },
     hoa_nghiet_nu: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/hoa-nghiet-nu-basic.webp', ultimate: 'assets/ui/skills/hoa-nghiet-nu-ultimate.webp', passive: 'assets/ui/skills/hoa-nghiet-nu-passive.webp' } },
+    hoa_co: { job: 'Pháo thủ', skillIcons: { basic: 'assets/ui/skills/hoa-co-basic.webp', ultimate: 'assets/ui/skills/hoa-co-ultimate.webp', passive: 'assets/ui/skills/hoa-co-passive.webp' } },
     hoa_tinh_lan: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/hoa-tinh-lan-basic.webp', ultimate: 'assets/ui/skills/hoa-tinh-lan-ultimate.webp', passive: 'assets/ui/skills/hoa-tinh-lan-passive.webp' } },
     hong_thuong: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/hong-thuong-basic.webp', ultimate: 'assets/ui/skills/hong-thuong-ultimate.webp', passive: 'assets/ui/skills/hong-thuong-passive.webp' } },
     huong_hoa_vo_dau_tang: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/huong-hoa-vo-dau-tang-basic.webp', ultimate: 'assets/ui/skills/huong-hoa-vo-dau-tang-ultimate.webp', passive: 'assets/ui/skills/huong-hoa-vo-dau-tang-passive.webp' } },

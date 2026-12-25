@@ -1,0 +1,346 @@
+{
+  "source": {
+    "vfx": "tách từ clip đòn thường và hai clip tuyệt kỹ chủ dự án gửi 25/12/2026, riêng bản xám được tô màu bằng bảng lấy từ chính các clip đó",
+    "sfx": "âm trong chính các clip đó"
+  },
+  "clips": {
+    "vfx-jet-a": {
+      "frames": 16,
+      "cellW": 576,
+      "cellH": 291,
+      "frameMs": 40,
+      "blend": "source-over",
+      "pivot": 288,
+      "foot": 141,
+      "role": "loạt lửa đầu của hai nòng",
+      "keying": "tách từ nền đen theo độ mạnh của lửa; màu theo bảng lấy từ clip, sáng nhất là vàng",
+      "edgeFade": 0.3,
+      "file": "vfx-jet-a-0-1c70f599.webp",
+      "cols": 4,
+      "rows": 4,
+      "atlasWidth": 2304,
+      "atlasHeight": 1164,
+      "sha256": "1c70f5991c30387cc042d1b812256e144e3380aff088b3ac4e7e0084462854f6",
+      "bytes": 556330
+    },
+    "vfx-jet-b": {
+      "frames": 15,
+      "cellW": 576,
+      "cellH": 291,
+      "frameMs": 42,
+      "blend": "source-over",
+      "pivot": 288,
+      "foot": 141,
+      "role": "loạt lửa thứ hai, sàn và mục tiêu bén lửa",
+      "keying": "tách từ nền đen theo độ mạnh của lửa; màu theo bảng lấy từ clip, sáng nhất là vàng",
+      "edgeFade": 0.3,
+      "file": "vfx-jet-b-0-c622ff69.webp",
+      "cols": 5,
+      "rows": 3,
+      "atlasWidth": 2880,
+      "atlasHeight": 873,
+      "sha256": "c622ff69c19e92d3505dcd221811c295b981c862184dcb29b8aecd0e5bf710a5",
+      "bytes": 982322
+    },
+    "vfx-ult-wave": {
+      "frames": 44,
+      "cellW": 496,
+      "cellH": 256,
+      "frameMs": 42,
+      "blend": "source-over",
+      "pageFrames": 24,
+      "pivot": 248,
+      "foot": 230.78787878787878,
+      "role": "sóng lửa cuộn trên sàn rồi cháy lại",
+      "pages": [
+        {
+          "file": "vfx-ult-wave-0-ed02f8c4.webp",
+          "cols": 8,
+          "rows": 3,
+          "frames": 24,
+          "atlasWidth": 3968,
+          "atlasHeight": 768,
+          "sha256": "ed02f8c4e46e25639e3e7e13dd2d1ce21b3ced0b553880ad3c5acddae9f20b56",
+          "bytes": 184650
+        },
+        {
+          "file": "vfx-ult-wave-1-136c065c.webp",
+          "cols": 8,
+          "rows": 3,
+          "frames": 20,
+          "atlasWidth": 3968,
+          "atlasHeight": 768,
+          "sha256": "136c065c05d7b4f15ef72b45843472f14b5d9cef1342be715a3fb7db33f2aaad",
+          "bytes": 361790
+        }
+      ],
+      "keying": "tách từ nền đen theo độ mạnh của lửa; màu theo bảng lấy từ clip, sáng nhất là vàng"
+    },
+    "vfx-ult-meteor": {
+      "frames": 36,
+      "cellW": 420,
+      "cellH": 300,
+      "frameMs": 42,
+      "blend": "source-over",
+      "pageFrames": 24,
+      "pivot": 210,
+      "foot": 276.4285714285714,
+      "role": "mưa đạn lửa rơi xuống từng hàng địch",
+      "pages": [
+        {
+          "file": "vfx-ult-meteor-0-39084f14.webp",
+          "cols": 8,
+          "rows": 3,
+          "frames": 24,
+          "atlasWidth": 3360,
+          "atlasHeight": 900,
+          "sha256": "39084f14a9a6027824cde0960c3a327dc99ef6dc9640dfce9ee2c73d07782e69",
+          "bytes": 147470
+        },
+        {
+          "file": "vfx-ult-meteor-1-d01868f0.webp",
+          "cols": 8,
+          "rows": 2,
+          "frames": 12,
+          "atlasWidth": 3360,
+          "atlasHeight": 600,
+          "sha256": "d01868f06ea08215a60ca7eb5e2bd232ed184f95fe9912923742301612ccba64",
+          "bytes": 156546
+        }
+      ],
+      "keying": "tách từ nền đen theo độ mạnh của lửa; màu theo bảng lấy từ clip, sáng nhất là vàng"
+    },
+    "vfx-ult-boom": {
+      "frames": 44,
+      "cellW": 724,
+      "cellH": 416,
+      "frameMs": 42,
+      "blend": "source-over",
+      "pageFrames": 10,
+      "pivot": 362.0,
+      "foot": 352.44444444444446,
+      "role": "quả lớn nổ, vòng sóng lửa, nấm lửa rồi tàn",
+      "pages": [
+        {
+          "file": "vfx-ult-boom-0-a5553690.webp",
+          "cols": 5,
+          "rows": 2,
+          "frames": 10,
+          "atlasWidth": 3620,
+          "atlasHeight": 832,
+          "sha256": "a55536906ff3c03a93f735e641f3936d9e3dd63fb3905bcc1451ec3251cad9ed",
+          "bytes": 105098
+        },
+        {
+          "file": "vfx-ult-boom-1-6d77e970.webp",
+          "cols": 5,
+          "rows": 2,
+          "frames": 10,
+          "atlasWidth": 3620,
+          "atlasHeight": 832,
+          "sha256": "6d77e97023cabefbf15a322f12037f3322a4f3c9b226d89851de61aede995a76",
+          "bytes": 130442
+        },
+        {
+          "file": "vfx-ult-boom-2-656ce6b4.webp",
+          "cols": 5,
+          "rows": 2,
+          "frames": 10,
+          "atlasWidth": 3620,
+          "atlasHeight": 832,
+          "sha256": "656ce6b4139011ea4f7479b2a89d8c85f08063165c8cc85edf89ab266db89acf",
+          "bytes": 138410
+        },
+        {
+          "file": "vfx-ult-boom-3-51ffe1cb.webp",
+          "cols": 5,
+          "rows": 2,
+          "frames": 10,
+          "atlasWidth": 3620,
+          "atlasHeight": 832,
+          "sha256": "51ffe1cb1f481d6353d1f32710bf0500296ac5a84dae31910a3eab510291be1b",
+          "bytes": 77918
+        },
+        {
+          "file": "vfx-ult-boom-4-45911d3d.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 3620,
+          "atlasHeight": 416,
+          "sha256": "45911d3dd0503e33e07eb0a6a924d7b12d8f5a2ff0e025cbb2991b3ee7c79a45",
+          "bytes": 21394
+        }
+      ],
+      "keying": "tách từ nền đen theo độ mạnh của lửa; màu theo bảng lấy từ clip, sáng nhất là vàng"
+    },
+    "vfx-ult-linger": {
+      "frames": 18,
+      "cellW": 420,
+      "cellH": 193,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 210,
+      "foot": 156.23809523809524,
+      "role": "lửa còn cháy trên sàn",
+      "keying": "tách từ nền đen theo độ mạnh của lửa; màu theo bảng lấy từ clip, sáng nhất là vàng",
+      "file": "vfx-ult-linger-0-7543d65d.webp",
+      "cols": 9,
+      "rows": 2,
+      "atlasWidth": 3780,
+      "atlasHeight": 386,
+      "sha256": "7543d65d5679128e6cf472a8ca2caa742d7be4f899530ba31bd30a59b4c50140",
+      "bytes": 84612
+    },
+    "vfx-ult-shell": {
+      "frames": 8,
+      "cellW": 300,
+      "cellH": 120,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 254,
+      "foot": 60,
+      "role": "đạn lửa bắn lên trời",
+      "keying": "tách từ nền đen theo độ mạnh của lửa; màu theo bảng lấy từ clip, sáng nhất là vàng",
+      "file": "vfx-ult-shell-0-47cb44e4.webp",
+      "cols": 8,
+      "rows": 1,
+      "atlasWidth": 2400,
+      "atlasHeight": 120,
+      "sha256": "47cb44e4a2b54b5143fc49333e3dc46408c1a6fcb1a99147248288208a46639b",
+      "bytes": 88340
+    }
+  },
+  "sfx": {
+    "hoa-co-basic": {
+      "file": "hoa-co/basic.wav",
+      "source": "atk 10.mp4",
+      "trim": [
+        0.72,
+        0.42
+      ],
+      "sha256": "c6e5686a972b26800d735afcda7a21846c1afa23e01f009382aef03bfffc591c",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-basic-blast-1": {
+      "file": "hoa-co/basic-blast-1.wav",
+      "source": "vfxatk 6.mp4",
+      "trim": [
+        0.1,
+        0.9
+      ],
+      "sha256": "2c5b2d0fa41b20feea3d3d47e14e71f4e062aa863857fa68c2f392be8ad96f57",
+      "durationMs": 900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-basic-blast-2": {
+      "file": "hoa-co/basic-blast-2.wav",
+      "source": "vfxatk 6.mp4",
+      "trim": [
+        2.48,
+        1.05
+      ],
+      "sha256": "2eb1947af1f14402a98c422db60e753f892726903771164b26cdc24ec5abadd1",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-ultimate": {
+      "file": "hoa-co/ultimate.wav",
+      "source": "ulti 8.mp4",
+      "trim": [
+        0.88,
+        0.62
+      ],
+      "sha256": "4e97c0671f646bfd8f2797e5077cb4da6cc3c4c8f4fd7511222ea5cb815f53c7",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-ultimate-shot-1": {
+      "file": "hoa-co/ultimate-shot-1.wav",
+      "source": "ulti 8.mp4",
+      "trim": [
+        1.22,
+        0.42
+      ],
+      "sha256": "cc73d89e5bc3ff2a3ad976dac02bd4ff07870caee6040a1612ba7a1412212ca6",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-ultimate-shot-2": {
+      "file": "hoa-co/ultimate-shot-2.wav",
+      "source": "ulti 8.mp4",
+      "trim": [
+        1.84,
+        0.4
+      ],
+      "sha256": "e989010832a23fc62a72f2327ee3a3a2e7770c16ddb0a919fade2749adaed2b4",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-ultimate-wave": {
+      "file": "hoa-co/ultimate-wave.wav",
+      "source": "ulti 8.mp4",
+      "trim": [
+        2.14,
+        1.45
+      ],
+      "sha256": "4c5c0cfa1aa08419f28401576fd2eaaa5c04d6fa66b42ddbd5aa055ad5da0d35",
+      "durationMs": 1450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-ultimate-rain": {
+      "file": "hoa-co/ultimate-rain.wav",
+      "source": "vfxulti2.mp4",
+      "trim": [
+        1.24,
+        1.15
+      ],
+      "sha256": "be4a4e2b8bd1fc7999abff646d06017256be6aecaafd4b02945777122687609e",
+      "durationMs": 1150,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-ultimate-boom": {
+      "file": "hoa-co/ultimate-boom.wav",
+      "source": "vfxulti2.mp4",
+      "trim": [
+        3.16,
+        2.05
+      ],
+      "sha256": "9122fa96504613748ca10d2857f905d8138431060023daab89aaddf8108b0f65",
+      "durationMs": 2050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    },
+    "hoa-co-hit": {
+      "file": "hoa-co/hit.wav",
+      "source": "hit 6.mp4",
+      "trim": [
+        1.24,
+        0.62
+      ],
+      "sha256": "296b0eecfa7f0bcca3e276dc306aa109b55ad65f111cb354a791ffdda317b237",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh trong clip chủ dự án gửi 25/12/2026; cắt, nâng dải trung, chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

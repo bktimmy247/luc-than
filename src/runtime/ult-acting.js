@@ -14,7 +14,7 @@
 // Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
 // byte per pixel, sprites its small ones; front {from,to,hud} as below, the scene paints the struck foes too.
-// Full-screen fire (built for Hỏa Tinh Lân 24/12/2026, who has his earlier ultimate back since that evening; no hero uses it now):
+// Full-screen fire (built for Hỏa Tinh Lân 24/12/2026, now a painted scene of his own; used by Hoả Cơ since 25/12/2026):
 //   props[].heat   {t:[[ms,cell,steps?]],step,loop?,palette?,burn?} a clip of ONE byte per pixel (fire strength, or an index
 //                  into acting.palettes[palette]). It is decoded once at battle start, kept as cropped bytes and coloured
 //                  here frame by frame, so 4.5 s of full-screen fire does not need 450 MiB of decoded pictures. `steps`>1:
@@ -318,8 +318,8 @@ var ultActing=(()=>{
   const X=ULT_PAINTERS[p.st.painter],S=p.stage,k=S.h/STAGE.unit;if(!X?.[z])return;
   ctx.save();ctx.translate(S.x,S.y);ctx.scale(k*p.f,k);ctx.translate(-FIELD.x,-FIELD.y);X[z](painterApi(ctx,p,info,age));ctx.restore();
  }
- /** Numbers go above a painted scene, which fills the screen between them and the foes. */
- const numbersOnTop=()=>!!current()?.acting.st.painter;
+ /** Numbers go above a scene that paints the struck foes itself (`painter` or `front`): it fills the screen between them. */
+ const numbersOnTop=()=>{const st=current()?.acting.st;return !!(st&&(st.painter||st.front));};
  // ---- struck foes inside the effect --------------------------------------------------------------------------------
  /** The staged ultimate that paints `u` itself right now, or null (the roster paints it). */
  function taken(u,time){

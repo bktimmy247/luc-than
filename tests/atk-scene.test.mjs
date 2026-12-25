@@ -7,7 +7,7 @@ import vm from 'node:vm';
 // Painted basic attacks (owner 23/12/2026): scene files baked by scripts/hero/atk-scene. Presentation only.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8'), sha = b => createHash('sha256').update(b).digest('hex');
 const heroes = readdirSync('assets/characters').filter(s => existsSync(`assets/characters/${s}/hero.json`)).map(s => [s, JSON.parse(readFileSync(`assets/characters/${s}/hero.json`, 'utf8'))]).filter(([, h]) => h.battle?.actions?.basic?.scene);
-const KEEP = ['tho-a', 'huyet-anh', 'hoa-tinh-lan', 'tu-diep-tien', 'khaos'];
+const KEEP = ['tho-a', 'huyet-anh', 'hoa-tinh-lan', 'tu-diep-tien', 'khaos', 'hoa-co'];
 const part = runtime.slice(runtime.indexOf('const authoredSceneStore='), runtime.indexOf('// Start of every paint: step the body'));
 function sandbox(units) {
   const g = vm.createContext({ Math, Number, Map, Set, Object, Infinity, state: { battleId: 1 }, getUnit: id => units[id] || null, authoredBodyHeight: () => 190, authoredFeelSm: t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, fetch: () => new Promise(() => {}) });
