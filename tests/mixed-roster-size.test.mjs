@@ -23,7 +23,7 @@ test('real Linh Đồng/Bạch Diện bodies match mixed-roster peers at the sam
   // Compare character height, not alpha-box diagonal: hats, bells and stray
   // particles can widen a clip without making its body taller.
   const peers = [
-    { id: 'ong_pho', height: await visibleHeight('assets/characters/ong-pho/scene-idle.webp', 317, 346, 0, 4) * CUSTOM_ALPHA['ong-pho'].idle },
+    { id: 'ong_pho', height: await visibleHeight('assets/characters/ong-pho/scene-idle.webp', 272, 383, 0, 4) * CUSTOM_ALPHA['ong-pho'].idle },
     { id: 'dinh_loi', height: await visibleHeight('assets/characters/dinh-loi/idle-atlas.png', 480, 270) * (348 / 270) }
   ];
   for (const hero of ['linh_dong', 'bach_dien']) for (const action of ['idle', 'attack', 'ultimate']) {

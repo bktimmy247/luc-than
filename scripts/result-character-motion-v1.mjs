@@ -122,9 +122,9 @@ const manifest = {
   },
   ong_pho: {
     aliases: ['ong_hang_pho', 'ong-pho-gif-test', 'ong_pho'],
-    run: clip('assets/characters/ong-pho/scene-run.webp', 6, 3, 317, 346, 85),
-    idle: clip('assets/characters/ong-pho/scene-idle.webp', 16, 4, 317, 346, 177),
-    fall: clip('assets/characters/ong-pho/scene-fall.webp', 16, 4, 317, 346, 100)
+    run: clip('assets/characters/ong-pho/scene-run.webp', 6, 3, 530, 383, 85, { visualScale: 1.1 }),
+    idle: clip('assets/characters/ong-pho/scene-idle.webp', 16, 4, 272, 383, 177, { visualScale: 1.1 }),
+    fall: clip('assets/characters/ong-pho/scene-fall.webp', 16, 4, 532, 383, 100, { visualScale: 1.1 })
   }
 };
 

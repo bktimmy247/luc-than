@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
-// Ông Phở redrawn (owner 25/12/2026, "Mẫu 2"): one atlas of painted poses plus a score in the old sheets' frame numbers.
+// Ông Phở redrawn (owner 25/12/2026, "Mẫu 4"): one atlas of painted poses plus a score in the old sheets' frame numbers.
 const source = readFileSync('src/runtime/ong-pho-poses.js', 'utf8');
 const battle = readFileSync('battle.html', 'utf8');
 const poses = new Function(source + ';return ongPhoPoses;')();
@@ -41,6 +41,14 @@ test('the blow is on screen when the damage and the sound land, at most half a f
     assert.notEqual(at(clip, frame - lead - .05).pose, pose, `${clip} just before ${frame}`);
   }
   for (const [name, value] of [['SKILL1_IMPACT', 36], ['SKILL1_SECOND_HIT', 45], ['ULTIMATE_IMPACT', 45], ['IMPACT', 42]]) assert.match(battle, new RegExp(`const ONG_PHO_${name}_FRAME = ${value};`));
+});
+
+test('the noodle whip turns over his hat before the ultimate: the pot passes right, front, left, back, ever faster', () => {
+  const turns = SCORE.ultimate.filter(k => k[1].startsWith('whirl'));
+  turns.forEach((k, i) => assert.equal(k[1], 'whirl' + (i % 4 + 1)));
+  assert.ok(turns.length >= 12);
+  const step = turns.slice(1).map((k, i) => k[0] - turns[i][0]);
+  assert.ok(step.at(-1) < step[0] * .7);
 });
 
 test('actions start and end on the standing figure, and he goes home without running', () => {
