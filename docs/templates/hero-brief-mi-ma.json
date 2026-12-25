@@ -1,0 +1,53 @@
+{
+  "_help": "Chủ dự án gửi 6 clip và hình tướng 24/12/2026, giao đặt tên và viết bộ chiêu. Tên, chỉ số và các con số là đề xuất chờ chủ dự án chốt; số của chiêu chỉnh ở MI_MA trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "mi_ma",
+  "slug": "mi-ma",
+  "name": "Mị Ma",
+  "fullName": "Mị Ma - Roi Tình Đoạt Tâm",
+  "he": "moc",
+  "faction": "an_ba_dao",
+  "archetype": "mystic",
+  "rarity": "ssr",
+  "color": "#d0359b",
+  "role": "Pháp sư mê hoặc",
+  "weapon": "Roi",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Ma nữ cánh dơi sống bằng si mê của kẻ khác. Một nụ hôn gió của nàng đủ khiến chiến hữu quay roi đánh lẫn nhau.",
+  "voice": {
+    "lobby": "Nhìn vào mắt ta này… từ giờ, tim chàng là của ta.",
+    "ultimate": "Nhất Vẫn Đoạt Tâm!"
+  },
+  "stats": {
+    "hp": 1060,
+    "mp": 60,
+    "atk": 140,
+    "def": 58,
+    "spd": 110
+  },
+  "kit": {
+    "passive": {
+      "name": "Mị Cốt Thiên Thành",
+      "desc": "Kẻ trúng [Mê Hoặc] không dùng được tuyệt kỹ và phải đánh thường vào đồng đội đứng gần nhất. Mỗi lần như vậy, Mị Ma hồi máu bằng 50% sát thương hắn gây ra (nhiều nhất bằng 100% Công của nàng) và nhận 15 nộ. Tỉnh lại, hắn miễn nhiễm [Mê Hoặc] trong 2 hiệp."
+    },
+    "basic": {
+      "name": "Roi Tình Hút Phách",
+      "power": 1.1,
+      "target": "enemy",
+      "hits": 2,
+      "desc": "Lướt tới quất 2 roi vào địch hàng trước, nhát đầu 45% Công, nhát sau 65% Công, hút 30% sát thương thành máu cho bản thân. Nhát sau có 25% cơ hội đặt [Mê Hoặc] 1 lượt."
+    },
+    "ultimate": {
+      "name": "Nhất Vẫn Đoạt Tâm",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 2,
+      "desc": "Gửi một nụ hôn gió hóa thành trái tim khổng lồ trên đầu toàn địch, nụ hôn thứ hai làm tim vỡ, từng mảnh lao vào mọi địch rồi nở thành hoa nổ tung. Tổng 200% Công lên mỗi địch. Khi hoa nổ, 2 địch có Công cao nhất trúng [Mê Hoặc] 1 lượt."
+    }
+  }
+}
