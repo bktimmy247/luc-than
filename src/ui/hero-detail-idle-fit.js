@@ -15,6 +15,11 @@
 // Vì thế footline là TRUNG VỊ TRÊN CẢ VÒNG IDLE, không phụ thuộc QA bắt được khung nào:
 // tướng có atlas authored thì đo thẳng mọi ô của atlas (tức thì, không chờ animation);
 // tướng có renderer riêng thì lấy trung vị qua các khung sống.
+//
+// Owner 2026-12-25 ("hoả cơ thì bị rung giật ko ổn định"): mỗi lần màn chi tiết vẽ lại, canvas
+// mới hiện ở cỡ tạm rồi mới nhảy về khung đo được; vẽ lại CÙNG tướng thì kẹt luôn ở cỡ tạm.
+// Nay trạng thái "đã căn" gắn vào chính canvas: canvas chưa căn thì CSS giữ ẩn, và mount() gọi
+// tick() ngay nên tướng đã đo rồi được căn trước lần vẽ đầu tiên, không còn khung hình lệch.
 (() => {
   if (typeof document === 'undefined' || !document.body) return;
   if (globalThis.__HV_IDLE_FIT__) return;
@@ -180,6 +185,12 @@
     return all && all[heroId] ? all[heroId] : null;
   }
 
+  // Không căn được (thiếu mốc sân khấu): vẫn cho hiện ở cỡ tạm, đừng để tướng biến mất.
+  function release(cv) {
+    cv.classList.remove('vc-idle-fitting');
+    cv.dataset.vcIdleFit = 'default';
+  }
+
   async function applyFor(root, stage, cv) {
     const heroId = stage.dataset.heroId || root.dataset.heroId || '';
     let fig = cache.get(heroId);
@@ -202,7 +213,7 @@
     }
     const stageBox = stage.getBoundingClientRect();
     const power = stage.querySelector('.vc-power-row');
-    if (!power) { cv.classList.remove('vc-idle-fitting'); return false; }
+    if (!power) { release(cv); return false; }
     const powerBox = power.getBoundingClientRect();
     const fit = fitBox({
       stageW: stageBox.width,
@@ -212,7 +223,7 @@
       figBottom: fig.figBottom,
       foot: fig.foot,
     });
-    if (!fit) { cv.classList.remove('vc-idle-fitting'); return false; }
+    if (!fit) { release(cv); return false; }
     root.style.setProperty('--vc-idle-h', fit.heightPct.toFixed(3) + '%');
     root.style.setProperty('--vc-idle-shift-u', fit.shiftU.toFixed(2));
     root.style.removeProperty('--vc-idle-shift-x-u');
@@ -232,17 +243,21 @@
     const cv = stage && stage.querySelector(':scope > canvas');
     if (!cv) return;
     const key = (stage.dataset.heroId || '') + ':' + cv.width + 'x' + cv.height;
-    if (busy) return;
-    if (root.dataset.vcIdleFit === 'ok' && key === lastKey) return;
-    busy = true;
+    // mount() xoá --vc-idle-h và có thể thay canvas mới cho cùng một tướng: cả hai đều phải căn lại.
+    const fitted = cv.dataset.vcIdleFit === 'ok' && root.style.getPropertyValue('--vc-idle-h') !== '';
+    if (fitted && key === lastKey) return;
+    // Tướng đã đo thì căn ngay, không chờ lượt đo của tướng khác đang chạy.
+    if (busy && !cache.has(stage.dataset.heroId || '')) return;
+    const mine = !busy;
+    if (mine) busy = true;
     try {
       if (await applyFor(root, stage, cv)) lastKey = key;
-    } finally { busy = false; }
+    } finally { if (mine) busy = false; }
   }
 
   setInterval(tick, POLL_MS);
   if (typeof window !== 'undefined') {
     window.__hvIdleFit = { fitBox, cache, tick, FIGURE_U, median, scanAlpha, combine };
-    window.addEventListener('resize', () => { lastKey = ''; });
+    window.addEventListener('resize', () => { lastKey = ''; tick(); });
   }
 })();
