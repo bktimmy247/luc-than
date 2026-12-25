@@ -75,8 +75,16 @@ try{
       expect(run.result.winner===(win?'player':'enemy')&&run.result.actions>0&&!run.result.next,'real fixture outcome or result actions wrong');
       await shot('result');
       await resultTap(page);
-      if(direct)await page.wait("!location.pathname.endsWith('/battle.html')",60000);
-      await boot(page);
+      if(direct){
+        await page.wait("!location.pathname.endsWith('/battle.html')",60000);
+        // The accepted same-tab return automatically resumes the already
+        // entered guest. Its login CTA may briefly exist before the gate hides.
+        // Never click it here: require the real auto-resume to succeed.
+        await page.wait('document.getElementById("hvLoginRoot")?.hidden===true && '+hallVisible,60000);
+        await waitBootReady(page);
+      }else{
+        await boot(page);
+      }
       await page.wait(hallVisible,60000);
       run.after=await page.evaluate(snapshot);
       expect(run.after.stamina===116&&run.after.mode===null&&run.after.reports===1&&run.after.last?.mode==='train'&&run.after.last?.battleId==='luyen_tap'&&run.after.last?.win===win,'wrong return, stamina or persisted report');
@@ -92,7 +100,7 @@ try{
       run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>({url:e.params.response.url,status:e.params.response.status}));
       expect(!run.exceptions.length&&!run.assetErrors.length,'runtime/asset errors');
       run.ok=true;
-    }catch(error){run.ok=false;run.errors.push(String(error.stack||error));try{await shot('failure');}catch{}}
+    }catch(error){run.ok=false;run.errors.push(String(error.stack||error));try{await shot('failure');run.failure=await page.evaluate("({url:location.href,login:document.getElementById('hvLoginRoot')?.hidden,loginVisible:!!document.getElementById('hvLoginContinue')?.offsetParent,hall:!!document.querySelector('#hvTrainRoot.is-open:not([hidden])'),lease:sessionStorage.getItem('hvBattleHostLease'),event:sessionStorage.getItem('hvBattleHostEvent'),boot:window.HV_BOOT_DONE,mode:typeof ST==='object'?ST.mode:null})");}catch{}}
     finally{await page.close();}
   }
 }finally{
