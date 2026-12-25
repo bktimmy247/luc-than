@@ -21,19 +21,17 @@ window.__FC={freeze(){now=rp();fr=true;},async step(ms){now+=ms;for(let k=0;k<12
 const unit = (id, sourceId, team, slot, x = {}) => ({ id, sourceId, name: sourceId, team, slot, hp: 90000, atk: 2200, def: 80, speed: 10, accuracy: 10000, evasion: 0, crit: 0, energy: 100, level: 30, stars: 6, rarity: 5, ...x });
 const report = { label, scope: 'Headless Chrome, production build, 390x844 at 2x, stepped clock; not a phone', clips: {}, errors: [] };
 const W = 390, H = 844, browser = await startBrowser(), page = await browser.page(W, H, 2);
-async function film(clip, seconds, start, live = false) { // live: the page's own clock (the win screen slides with CSS)
+async function film(clip, seconds, start) { // CSS animations are stepped by hand too, or they would run ahead of the frames
   const dir = join(out, clip); mkdirSync(dir, { recursive: true });
   if (start) await page.evaluate(`(()=>{window.__done=0;Promise.resolve((()=>${start})()).then(()=>window.__done=1,e=>window.__done=String(e))})()`);
-  const log = [], times = [], began = Date.now(); let frames = Math.round(seconds * 30);
+  const log = [], frames = Math.round(seconds * 30);
   for (let i = 0; i < frames; i++) {
-    if (live) { times.push(Date.now() - began); if (times.at(-1) > seconds * 1000) frames = i + 1; }
-    else log.push(await page.evaluate(`(async()=>{await __FC.step(${STEP});const u=window.__HON_VIET__?.getUnits().find(u=>u.id==='op');return u?[u.state,Math.round(u.x),Math.round(u.y),u.hp].join(' '):''})()`, true));
+    log.push(await page.evaluate(`(async()=>{await __FC.step(${STEP});for(const a of document.getAnimations()){if(a.playState==='finished')continue;const end=a.effect?.getComputedTiming?.().endTime??Infinity,t=(+a.currentTime||0)+(a.__film?${STEP}:0);if(!a.__film){a.__film=1;a.pause();}if(t>=end)a.finish();else a.currentTime=t;}const u=window.__HON_VIET__?.getUnits().find(u=>u.id==='op');return u?[u.state,Math.round(u.x),Math.round(u.y),u.hp].join(' '):''})()`, true));
     const shot = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 90 });
     writeFileSync(join(dir, String(i).padStart(4, '0') + '.jpg'), Buffer.from(shot.data, 'base64'));
   }
   const mp4 = join(out, clip + '.mp4');
-  const list = join(dir, 'list.txt'); if (live) writeFileSync(list, times.map((t, i) => `file '${String(i).padStart(4, '0')}.jpg'\nduration ${(((times[i + 1] ?? t + 33) - t) / 1000).toFixed(3)}`).join('\n'));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...(live ? ['-f', 'concat', '-safe', '0', '-i', list, '-r', '30'] : ['-framerate', '30', '-i', join(dir, '%04d.jpg')]), '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', mp4]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', join(dir, '%04d.jpg'), '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', mp4]);
   report.clips[clip] = { frames, done: await page.evaluate('window.__done').catch(() => null), states: log.filter((s, i) => i === 0 || s.split(' ')[0] !== log[i - 1].split(' ')[0]) };
   if (process.env.HV_EMIT_VIDEO === '1') { const b = readFileSync(mp4).toString('base64'); const n = Math.ceil(b.length / 60000); let text = ''; for (let i = 0; i < n; i++) text += `HV_VIDEO:${label}:${clip}:${i}/${n}:${b.slice(i * 60000, (i + 1) * 60000)}\n`; writeFileSync(join(out, clip + '.b64'), text); }
 }
@@ -62,8 +60,8 @@ try {
   await open('op-b', 1, true); await page.evaluate('__FC.freeze()'); for (let i = 0; i < 6; i++) await page.evaluate(`__FC.step(${STEP})`, true);
   await film('5-nga', 4.4, `__HON_VIET__.qaForceAuthoredAction('foe','basic')`);
   await open('op-c', 90000);
-  await page.evaluate(`(()=>{const h=__HON_VIET__.getUnits().find(u=>u.id==='op');const s={player:[{...JSON.parse(JSON.stringify({id:h.id,sourceId:h.sourceId,name:'Ông Phở',team:'player',hp:h.hp,maxHp:h.maxHp})),damage:99999,kills:3}],enemy:[],rewards:[]};window.__showIntegratedResultV6(true,s);})()`).catch(e => report.errors.push('result: ' + e.message));
-  await film('6-thang', 5, null, true);
+  await page.evaluate('__FC.freeze()');
+  await film('6-thang', 5, `{const h=__HON_VIET__.getUnits().find(u=>u.id==='op');window.__showIntegratedResultV6(true,{player:[{id:h.id,sourceId:h.sourceId,name:'Ông Phở',team:'player',hp:h.hp,maxHp:h.maxHp,damage:99999,kills:3}],enemy:[],rewards:[]});}`.replace(/^\{(.*)\}$/s, '(()=>{$1})()'));
 } catch (error) { report.errors.push(String(error.stack || error)); }
 report.exceptions = page.events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails?.exception?.description || e.params.exceptionDetails?.text).slice(0, 6);
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2)); writeSync(1, 'HV_REPORT ' + JSON.stringify(report) + '\n');
