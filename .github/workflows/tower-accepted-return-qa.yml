@@ -1,0 +1,106 @@
+name: Tower accepted result QA
+on:
+  pull_request:
+    paths:
+      - 'src/domain/tower/**'
+      - 'src/ui/tower-battle-runtime.js'
+      - 'src/ui/folded/tower-battle-v1-body.html'
+      - 'tests/tower-accepted-return.test.mjs'
+      - 'scripts/qa-tower-return-browser.mjs'
+      - '.github/workflows/tower-accepted-return-qa.yml'
+permissions: {contents: read}
+jobs:
+  existing-save-baseline:
+    if: github.head_ref == 'dot/tower-return-20261226'
+    name: Existing-save main Tower iframe baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Build untouched base with same QA driver
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          cp scripts/qa-tower-return-browser.mjs "$RUNNER_TEMP/tower-return-driver.mjs"
+          git fetch --depth=1 origin "$BASE_SHA"
+          git checkout --detach "$BASE_SHA"
+          cp "$RUNNER_TEMP/tower-return-driver.mjs" scripts/qa-tower-return-browser.mjs
+          npm ci
+          npm run build
+      - name: Play baseline actual iframe Tower wins/loss
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          QA_TOWER_BASELINE=1 QA_TOWER_REVISION="$(git rev-parse HEAD)" node scripts/qa-tower-return-browser.mjs
+      - name: Upload baseline evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tower-return-baseline
+          path: evidence/tower-return/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+  accepted-result:
+    name: Tower result iframe/direct and retry QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - name: Actual Tower wins/losses, failed writes, reconnect and replay
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-tower-return-browser.mjs
+      - name: Upload Tower accepted result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tower-return-current
+          path: evidence/tower-return/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+  existing-save-parity:
+    if: github.head_ref == 'dot/tower-return-20261226'
+    name: Compare Tower payout against main existing-save baseline
+    needs: [existing-save-baseline, accepted-result]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: tower-return-baseline, path: baseline}
+      - uses: actions/download-artifact@v4
+        with: {name: tower-return-current, path: current}
+      - name: Compare actual saved reward and participation state
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const base=JSON.parse(readFileSync('baseline/report.json')),next=JSON.parse(readFileSync('current/report.json'));
+          assert.ok(base.ok&&next.ok);
+          const progress=(r,key)=>Object.fromEntries(r.after[key].map(q=>[q.id,q.progress-(r.before[key].find(x=>x.id===q.id)?.progress||0)]));
+          const outcome=r=>({
+            gold:r.after.gold-r.before.gold, gems:r.after.gems-r.before.gems, stamina:r.after.stamina-r.before.stamina,
+            shards:r.after.shardTotal-r.before.shardTotal,
+            floor:r.after.tower.floor,best:r.after.tower.best,sigils:r.after.tower.sigils,
+            selectedTrial:r.after.tower.selectedTrial,claimedSigils:r.after.tower.claimedSigils,
+            stuckFloor:r.after.tower.stuckFloor,stuck:r.after.tower.stuck,trialMastery:r.after.tower.mastery,
+            reports:r.after.reports,report:{mode:r.after.last.mode,battleId:r.after.last.battleId,win:r.after.last.win,total:r.after.last.playerTotal,alive:r.after.last.playerAlive,supportUsed:r.after.last.supportUsed,masteryGain:r.after.last.masteryGain},
+            milestoneMail:r.after.milestoneMail,mailDelta:r.after.mail-r.before.mail,journalDelta:r.after.journal-r.before.journal,chatDelta:r.after.chat-r.before.chat,
+            daily:progress(r,'daily'),weekly:progress(r,'weekly'),mastery:r.after.mastery,relationship:r.after.relationship,settlementReceipts:r.after.settlementReceipts
+          });
+          const pairs=[['iframe-win','iframe-win'],['iframe-loss','iframe-loss'],['iframe-milestone','iframe-milestone'],
+            ['iframe-win','direct-win'],['iframe-loss','direct-loss'],['iframe-milestone','direct-milestone'],['iframe-win','iframe-recovery']];
+          for(const [a,b] of pairs){
+            const left=outcome(base.runs.find(r=>r.name===a)),right=outcome(next.runs.find(r=>r.name===b));
+            assert.deepEqual(right,left,b+' payout/progress differs from existing-save main '+a);
+            console.log('TOWER_PARITY_PASS '+a+' -> '+b+' '+JSON.stringify(right));
+          }
+          JS

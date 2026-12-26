@@ -71,7 +71,9 @@ export function emptyTower() {
     mastery: {},
     claimedSigils: [],
     stuckFloor: 0,
-    stuckSince: 0
+    stuckSince: 0,
+    attemptSeq: 0,
+    pendingBattle: null
   };
 }
 
@@ -94,7 +96,68 @@ export function normalizeTower(tower) {
     : [];
   next.stuckFloor = Math.max(0, asInt(tower.stuckFloor, 0));
   next.stuckSince = Math.max(0, asInt(tower.stuckSince, 0));
+  next.attemptSeq = Number.isSafeInteger(tower.attemptSeq) && tower.attemptSeq >= 0 ? tower.attemptSeq : 0;
+  const pending = normalizeTowerBattleContext(tower.pendingBattle);
+  if (pending && pending.attemptSeq === next.attemptSeq && pending.floor === next.floor) next.pendingBattle = pending;
   return next;
+}
+
+// A new committed charge creates one attempt. The context is persisted in the
+// save and later copied into the accepted battle lease; never infer it from a
+// newly selected trial or current floor on a full-page return.
+export function normalizeTowerBattleContext(context) {
+  if (!context || typeof context !== 'object') return null;
+  const { attemptSeq, floor, trialId, entryId } = context;
+  if (!Number.isSafeInteger(attemptSeq) || attemptSeq < 1 ||
+      !Number.isSafeInteger(floor) || floor < 1 ||
+      typeof entryId !== 'string' || !entryId.startsWith('tower.enter:' + attemptSeq + ':r') ||
+      !/^tower\.enter:\d+:r\d+$/.test(entryId)) return null;
+  if (trialId !== null && (!findTowerTrial(trialId) || !towerTrialOffer(floor).includes(trialId))) return null;
+  return { attemptSeq, floor, trialId, entryId };
+}
+
+export function sameTowerBattleContext(left, right) {
+  const a = normalizeTowerBattleContext(left), b = normalizeTowerBattleContext(right);
+  return Boolean(a && b && a.attemptSeq === b.attemptSeq && a.floor === b.floor &&
+    a.trialId === b.trialId && a.entryId === b.entryId);
+}
+
+export function towerBattleContextMatches(player, context) {
+  const tower = normalizeTower(player?.tower);
+  return sameTowerBattleContext(tower.pendingBattle, context);
+}
+
+export function prepareTowerBattleEntry(player) {
+  const climb = prepareTowerClimb(player);
+  if (!climb.ok) return climb;
+  const trialId = climb.trial?.id ?? null;
+  if (trialId !== null && !towerTrialOffer(climb.floor).includes(trialId)) {
+    return towerFail('TRIAL_NOT_OFFERED', 'Ấn đang chọn không mở ở tầng này. Anh chọn lại Ấn.');
+  }
+  const attemptSeq = climb.tower.attemptSeq + 1;
+  if (!Number.isSafeInteger(attemptSeq)) return towerFail('ATTEMPT_LIMIT', 'Chưa thể xác nhận lượt leo mới.');
+  const revision = Number.isSafeInteger(player?.revision) && player.revision >= 0 ? player.revision : 0;
+  const context = { attemptSeq, floor: climb.floor, trialId, entryId: 'tower.enter:' + attemptSeq + ':r' + revision };
+  climb.tower.attemptSeq = attemptSeq;
+  climb.tower.pendingBattle = { ...context };
+  return { ...climb, context };
+}
+
+export function prepareTowerBattleSettlement(player, { context, report, rng, ssrPool, now } = {}) {
+  if (!towerBattleContextMatches(player, context)) {
+    return towerFail('STALE_TOWER_ATTEMPT', 'Kết quả không khớp lượt leo Tháp đang chờ.');
+  }
+  if (!report || typeof report.win !== 'boolean' ||
+      !Number.isInteger(report.playerTotal) || report.playerTotal < 1 ||
+      !Number.isInteger(report.playerAlive) || report.playerAlive < 0 || report.playerAlive > report.playerTotal) {
+    return towerFail('INVALID_TOWER_REPORT', 'Kết quả Tháp thiếu báo cáo đội hình thật.');
+  }
+  const outcome = report.win
+    ? prepareTowerClear(player, { floor: context.floor, trialId: context.trialId, report, rng, ssrPool, now })
+    : prepareTowerFail(player, { now });
+  if (!outcome.ok) return outcome;
+  outcome.tower.pendingBattle = null;
+  return { ...outcome, context: normalizeTowerBattleContext(context), win: report.win };
 }
 
 export function towerArt(kind) {
