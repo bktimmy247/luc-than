@@ -1580,8 +1580,6 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
 function authoredHitPlan(spec,targetIds){
  const n=spec.hits.length,mode=spec.hitTargets;
  if(mode==='sequential')return spec.hits.map((_,i)=>({targets:targetIds[i]?[targetIds[i]]:[],index:0}));
- // 'each': hit i belongs to target i alone, and the combat domain hears its own index (Huyền Cầm: the blow, then its echo).
- if(mode==='each')return spec.hits.map((_,i)=>({targets:targetIds[i]?[targetIds[i]]:[],index:i}));
  // 'slotOrder': swords fall one by one in spec.order (formation slots), repeated spec.waves times;
  // occupied slots are packed first so no beat is spent on an empty slot.
  if(mode==='slotOrder'){
@@ -2882,6 +2880,8 @@ function authoredActFoe(k,t,out){
  else if(k.hum&&t<k.hum[2])out.dx+=Math.sin(t/k.hum[1]*Math.PI*2)*k.hum[0]*k.h*Math.pow(1-t/k.hum[2],1.5);
  if(real<k.delay)out.flash=Math.max(out.flash,k.flash);
 }
+// hitTargets 'each': hit i belongs to target i alone, and the combat domain hears its own index (Huyền Cầm: the blow, then its echo).
+function authoredEachPlan(spec,ids){return spec.hits.map((_,i)=>({targets:ids[i]?[ids[i]]:[],index:i}));}
 // The attacker's pose, or null: {x (px, screen), y, sx, sy, sk}.
 function authoredActBody(u,def,m,elapsed){
  const rows=m&&m.kind==='basic'?def.battle.actions?.basic?.act?.body:null;if(!rows||authoredFeelReduced())return null;
@@ -4002,7 +4002,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);if(spec.swap&&cast.board)authoredBoardSwap(info,cast.board);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):spec.hitTargets==='each'?authoredEachPlan(spec,info.targets):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);if(spec.swap&&cast.board)authoredBoardSwap(info,cast.board);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json

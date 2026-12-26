@@ -57,7 +57,7 @@ test('Huyền Cầm: the plan of the battle page deals exactly the domain damage
  const b=basic('huyen-cam'),mk=()=>createSplusCombat({units:[{id:'1:me',team:1,slot:1,sourceId:'hero_splus_huyen_cam',atk:200,def:50,hp:1e6,maxHp:1e6,speed:200,accuracy:10000,evasion:0,crit:0},...[1,4].map(s=>({id:'2:'+s,team:2,slot:s,sourceId:'hero_splus_tieu_linh',atk:100,def:50,hp:1e6,maxHp:1e6,speed:10,accuracy:0,evasion:0,crit:0}))],rng:()=>.5});
  const sum=e=>e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:me').map(x=>[x.targetId,x.amount]);
  const plain=mk();plain.start();plain.act('1:me','basic');
- const e=mk();e.start();const cast=e.act('1:me','basic',undefined,{deferAuthored:true}),plan=c.authoredHitPlan(b,cast.targetIds);
+ const e=mk();e.start();const cast=e.act('1:me','basic',undefined,{deferAuthored:true}),plan=c.authoredEachPlan(b,cast.targetIds);
  plan.forEach(s=>s.targets.forEach(id=>e.resolveAuthoredImpact('1:me',cast.castId,id,s.index)));e.finishAuthoredCast('1:me',cast.castId);
  assert.equal(sum(plain).length,2);assert.deepEqual(sum(e),sum(plain));
 });
