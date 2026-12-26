@@ -2588,7 +2588,7 @@ function relStory(id){const h=DATA.heroes[id];return REL_CORE_STORIES[id]||{hook
 function relRank(id){const b=relState(id).bond;let r=REL_RANKS[0];for(const x of REL_RANKS)if(b>=x.p)r=x;return r;}
 function relNextGate(id){const st=relState(id);return [20,50,80][st.stage]||100;}
 function relAdd(id,amt,why){if(!P.heroes?.[id]?.owned)return 0;const st=relState(id),before=st.bond;st.bond=Math.min(100,st.bond+Math.max(0,amt||0));if(st.bond>before&&why)st.last=why;return st.bond-before;}
-function relationshipBattleProgress(win){ensureRelationships();const gain=(win?3:1)+(win&&typeof clanBondBonus==='function'?clanBondBonus():0);const ids=[...new Set((P.squad||[]).map(x=>x.id).filter(Boolean))];ids.forEach(id=>{relAdd(id,gain,win?'Cùng thắng một trận':'Cùng trải qua thất bại');relState(id).battleWins+=(win?1:0);});persist();}
+function relationshipBattleProgress(win,save=true){ensureRelationships();const gain=(win?3:1)+(win&&typeof clanBondBonus==='function'?clanBondBonus():0);const ids=[...new Set((P.squad||[]).map(x=>x.id).filter(Boolean))];ids.forEach(id=>{relAdd(id,gain,win?'Cùng thắng một trận':'Cùng trải qua thất bại');relState(id).battleWins+=(win?1:0);});if(save)persist();}
 function relTalk(id){ensureRelationships();const day=today(),key=id+':'+day;if(P.relationshipDaily[key])return {ok:false,msg:'Hôm nay đã trò chuyện với tướng này.'};P.relationshipDaily[key]=1;const add=relAdd(id,4,'Một cuộc trò chuyện riêng');if(typeof clanDutyProgress==='function')clanDutyProgress('talk',1);persist();return {ok:true,add};}
 function relStoryAvailable(id){const st=relState(id),gate=[20,50,80][st.stage];return gate!=null&&st.bond>=gate;}
 function relAdvanceStory(id,choiceId){const st=relState(id),story=relStory(id),gate=[20,50,80][st.stage];if(gate==null)return {ok:false,msg:'Câu chuyện cá nhân đã hoàn tất.'};if(st.bond<gate)return {ok:false,msg:'Cần thân thiết '+gate+' để mở chương này.'};if(st.stage===1){const ch=story.choices.find(x=>x.id===choiceId);if(!ch)return {ok:false,msg:'Hãy chọn một cách trả lời.'};st.choice=ch.style;}st.completed.push(st.stage);st.stage++;P.gold+=100+st.stage*60;if(st.stage===3)P.gems+=30;persist();return {ok:true,stage:st.stage};}
@@ -7431,6 +7431,15 @@ function integratedConfig(sessionId, battleId) {
   function openIntegratedBattle() {
     if (!S.deploy || activeBattle) return;
     const battleId = S.replay?.battleId || "battle";
+    const towerContext = battleId === "__tower" && ST.mode === "tower" ? window.HonVietTowerBattle?.battleContext?.() : null;
+    if (battleId === "__tower" && !towerContext) {
+      S.deploy = false;
+      S.onBattleEnd = null;
+      ST.mode = null;
+      toast("Chưa xác nhận được lượt leo Tháp. Anh quay lại thử lượt mới.");
+      navTo("tower");
+      return;
+    }
     const sessionId = `hv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     if (typeof replayEvent === "function") replayEvent("battleStart", { engine: "hon-viet", allyIds: S.allies.map((unit) => unit.id), foeIds: S.foes.map((unit) => unit.id) });
     S.deploy = false;
@@ -7443,6 +7452,7 @@ function integratedConfig(sessionId, battleId) {
       battleId,
       onEnd: S.onBattleEnd,
       huntAttemptId: battleId === '__hunt' && ST.mode === 'hunt' ? P.hunt?.pendingAttempt?.id : null,
+      ...(towerContext ? { towerContext } : {}),
       startedAt: Date.now(),
       tapAt: performance.now()
     };
@@ -7475,6 +7485,7 @@ function integratedConfig(sessionId, battleId) {
       sessionStorage.setItem("hvBattleHostLease", JSON.stringify({
         sessionId, battleId, mode: ST.mode || "campaign",
         ...(activeBattle.huntAttemptId ? { huntAttemptId: activeBattle.huntAttemptId } : {}),
+        ...(activeBattle.towerContext ? { towerContext: activeBattle.towerContext } : {}),
         chapterIdx: ST.chapterIdx ?? null,
         campaignBattleIndex: ST.campaignBattleIndex ?? 0,
         ...(activeBattle.rogueContext ? { rogueContext: activeBattle.rogueContext } : {})
@@ -7567,6 +7578,7 @@ function integratedConfig(sessionId, battleId) {
     const commandId="battle.settlement:"+battleSession+":"+safeText(payload.battleId,"battle");
     // HV_CAMPAIGN_LOOT_SETTLEMENT_V1: one receipt for battle and seal loot.
     const previous=window.HonVietTransaction?.read?.(P,commandId);
+    const towerContext = ST.mode === "tower" && payload.battleId === "__tower" ? activeBattle?.towerContext : null;
     const mainQuestPrepared=payload.win&&!previous?window.__HV_MAIN_QUEST_RUNTIME_V1?.prepareBattleSettlement?.(payload):null;
     const sealLoot=payload.win?(previous?(previous.result?.sealLoot||{}):(window.HonVietSealLoot?.prepare?.(payload.battleId,ST,commandId)||{})):{};
     const transaction=window.HonVietTransaction?.commit?.({
@@ -7574,7 +7586,23 @@ function integratedConfig(sessionId, battleId) {
       transactionId:commandId,
       reward:{...sealLoot,gold:gold+(sealLoot.gold||0)+(mainQuestPrepared?.reward?.gold||0),gems:(sealLoot.gems||0)+(mainQuestPrepared?.reward?.gems||0)},
       source:"battle.settlement",
-      mutate:player=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:Boolean(payload.win),sealLoot,chapter:typeof hvApplyCampaignChapterSettlement==="function"?hvApplyCampaignChapterSettlement(player,payload):null,mainQuest:window.__HV_MAIN_QUEST_RUNTIME_V1?.applyBattleSettlement?.(player,mainQuestPrepared)||null,playerXp:hvCampaignSettlementXp(player,payload),masteryGain:masteryBattleProgress(Boolean(payload.win),false),petBond:typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null})
+      mutate:player=>{
+        const result={ok:true,battleId:safeText(payload.battleId,"battle"),win:Boolean(payload.win),sealLoot,chapter:typeof hvApplyCampaignChapterSettlement==="function"?hvApplyCampaignChapterSettlement(player,payload):null,mainQuest:window.__HV_MAIN_QUEST_RUNTIME_V1?.applyBattleSettlement?.(player,mainQuestPrepared)||null,playerXp:hvCampaignSettlementXp(player,payload),masteryGain:masteryBattleProgress(Boolean(payload.win),false),petBond:typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null};
+        if (towerContext) {
+          // Tower participation and mode payout must be committed together.
+          // A failed save must not leave a paid battle with an unadvanced floor.
+          if (payload.win && typeof questProgress === "function") {
+            questProgress("win", 1, false);
+            const signatureCount = Math.max(0, Math.round(payload.playerSignatureActions || 0));
+            if (signatureCount) questProgress("skill", signatureCount, false);
+          }
+          if (typeof relationshipBattleProgress === "function") relationshipBattleProgress(Boolean(payload.win), false);
+          const tower = window.HonVietTowerBattle?.applyBattleSettlement?.(player,towerContext,payload,result.masteryGain);
+          if (!tower?.ok) return tower || {ok:false,code:"TOWER_SETTLEMENT_UNAVAILABLE",message:"Kết quả Tháp chưa sẵn sàng."};
+          result.tower = tower.result;
+        }
+        return result;
+      }
     });
     if (!transaction?.ok) {
       if (typeof toast==="function") toast(ST.mode === "hunt"
@@ -7587,14 +7615,14 @@ function integratedConfig(sessionId, battleId) {
       window.__HV_MAIN_QUEST_RUNTIME_V1?.notifyBattleSettlement?.(transaction.result?.mainQuest);
       window.HonVietOpeningLoop?.record?.("campaign.win",{sourceId:safeText(payload.battleId,"battle"),periodKey:"permanent",route:{screen:"campaign"}});
     }
-    if (payload.win && !transaction.duplicate && typeof questProgress === "function") {
+    if (!towerContext && payload.win && !transaction.duplicate && typeof questProgress === "function") {
       questProgress("win", 1);
       const signatureCount = Math.max(0, Math.round(payload.playerSignatureActions || 0));
       if (signatureCount) questProgress("skill", signatureCount);
       if (ST.mode === "train") questProgress("train", 1);
     }
     if (typeof refreshResbar === "function") refreshResbar();
-    if (payload.win && typeof toast === "function") toast("Thắng trận bằng engine Hồn Việt · +🪙 "+gold+(typeof petBondSuffix==="function"?petBondSuffix(transaction.result?.petBond):""));
+    if (payload.win && (!towerContext || !transaction.duplicate) && typeof toast === "function") toast("Thắng trận bằng engine Hồn Việt · +🪙 "+gold+(typeof petBondSuffix==="function"?petBondSuffix(transaction.result?.petBond):""));
     if(transaction.result?.playerXp) toast('+'+transaction.result.playerXp+' EXP · Cấp '+hvPlayerLevel(P.hvPlayerProgress?.xp));
     return transaction;
   }
@@ -7620,9 +7648,39 @@ function integratedConfig(sessionId, battleId) {
     frame.name = "";
   }
 
+  // Only Tower needs this mode-owned recovery journal. It carries the real
+  // result event and the already accepted floor/trial/charge context across a
+  // reload, not a newly fabricated encounter/result.
+  function holdTowerResult(payload) {
+    try {
+      sessionStorage.setItem("hvBattleHostLease", JSON.stringify({
+        sessionId:activeBattle.sessionId,battleId:"__tower",mode:"tower",towerContext:activeBattle.towerContext,
+        chapterIdx:ST.chapterIdx ?? null,campaignBattleIndex:ST.campaignBattleIndex ?? 0
+      }));
+      sessionStorage.setItem("hvBattleHostEvent", JSON.stringify({source:"hon-viet-battle",type:"battle-result",payload}));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function releaseTowerResult(sessionId) {
+    try {
+      const lease=JSON.parse(sessionStorage.getItem("hvBattleHostLease")||"null");
+      const event=JSON.parse(sessionStorage.getItem("hvBattleHostEvent")||"null");
+      if(lease?.mode==="tower" && lease.sessionId===sessionId)sessionStorage.removeItem("hvBattleHostLease");
+      if(event?.payload?.battleId==="__tower" && event.payload.sessionId===sessionId)sessionStorage.removeItem("hvBattleHostEvent");
+      sessionStorage.removeItem("hvBattleConfig:"+sessionId);
+      const url=new URL(location.href);
+      if(url.searchParams.has("hvBattleReturn")){
+        url.searchParams.delete("hvBattleReturn");history.replaceState({},"",url.pathname+url.search+url.hash);
+      }
+      window.name="";
+    } catch (_) {}
+  }
+
   function finishIntegratedBattle(payload) {
     if (!activeBattle || payload.sessionId !== activeBattle.sessionId) return false;
     const isHuntResult = ST.mode === "hunt" || activeBattle.battleId === "__hunt" || payload.battleId === "__hunt";
+    const isTowerResult = ST.mode === "tower" || activeBattle.battleId === "__tower" || payload.battleId === "__tower";
     if (isHuntResult && (ST.mode !== "hunt" || activeBattle.battleId !== "__hunt" || payload.battleId !== "__hunt")) {
       toast("Kết quả không khớp lượt Săn Boss đang chờ.");
       return false;
@@ -7646,6 +7704,16 @@ function integratedConfig(sessionId, battleId) {
         (payload.battleId !== "__rogue" || !window.HonVietExpedition?.canSettleBattle?.(activeBattle.rogueContext, Boolean(payload.win)))) {
       toast("Kết quả không khớp chuyến Hành Tẩu đang chờ.");
       return false;
+    }
+    let towerResultHeld = false;
+    if (isTowerResult) {
+      const previous = window.HonVietTransaction?.read?.(P,"battle.settlement:"+payload.sessionId+":__tower");
+      if (ST.mode !== "tower" || activeBattle.battleId !== "__tower" || payload.battleId !== "__tower" ||
+          !window.HonVietTowerBattle?.canSettleBattle?.(activeBattle.towerContext,payload,previous)) {
+        toast("Kết quả Tháp không khớp lượt leo đã ghi nhận. Kết quả được giữ; anh tải lại để kiểm tra.");
+        return false;
+      }
+      towerResultHeld = holdTowerResult(payload);
     }
     syncResultIntoMongGioi(payload);
     // Săn Boss settles via the consumed attempt before the generic battle
@@ -7677,15 +7745,27 @@ function integratedConfig(sessionId, battleId) {
       if (isHuntResult) {
         toast(directReturn ? 'Chiến lợi phẩm đã lưu; anh tải lại trang để chốt nốt báo cáo trận.'
           : 'Chiến lợi phẩm đã lưu; anh bấm lại nút kết quả để chốt nốt báo cáo trận.');
+      } else if (isTowerResult) {
+        const fullPage = directReturn && !overlay.classList.contains("is-open");
+        toast(fullPage ? "Chưa lưu được kết quả Tháp. Anh tải lại trang để nhận lại."
+          : "Chưa lưu được kết quả Tháp. Anh bấm lại nút kết quả để nhận.");
+        if(!fullPage && towerResultHeld){
+          try{const url=new URL(location.href);url.searchParams.set("hvBattleReturn","1");history.replaceState({},"",url.pathname+url.search+url.hash);}catch(_){}
+        }
       } else if (expeditionResult) toast(expeditionRetryMessage());
       else toast('Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
       frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
-      if(new URLSearchParams(location.search).get('hvBattleReturn')==='1')navTo('campaign');
+      if(directReturn && !isTowerResult)navTo('campaign');
+      if(directReturn && isTowerResult && !overlay.classList.contains("is-open"))navTo("tower");
       return false;
     }
-    if(!settlement.duplicate&&typeof relationshipBattleProgress==='function') relationshipBattleProgress(Boolean(payload.win));
+    if(!isTowerResult&&!settlement.duplicate&&typeof relationshipBattleProgress==='function') relationshipBattleProgress(Boolean(payload.win));
     const masteryGain=settlement.result?.masteryGain||[];
-    if(!settlement.duplicate && payload.intelligence && typeof payload.intelligence === "object"){
+    if(isTowerResult){
+      const report=(P.battleReports||[]).find(row=>row?.sessionId===payload.sessionId && row.battleId==="__tower");
+      if(report)window.__HV_LAST_BATTLE_REPORT=report;
+      try { window.HonVietTowerBattle?.notifySettlement?.(settlement.result?.tower,settlement.duplicate); } catch (_) {}
+    }else if(!settlement.duplicate && payload.intelligence && typeof payload.intelligence === "object"){
       P.battleReports=Array.isArray(P.battleReports)?P.battleReports:[];
       const _playerUnits=Array.isArray(payload.units)?payload.units.filter(u=>u&&u.team==='player'):[];
       const _alivePlayers=_playerUnits.filter(u=>Number(u.hp)>0);
@@ -7719,6 +7799,7 @@ function integratedConfig(sessionId, battleId) {
     }
     activeBattle = null;
     closeOverlay();
+    if(isTowerResult)releaseTowerResult(payload.sessionId);
     if (!expeditionResult && typeof callback === "function") callback(Boolean(payload.win), payload.resultAction === "next" ? "next" : "confirm");
     else if (!expeditionResult && typeof navTo === "function") navTo("hub");
     return true;
@@ -7726,6 +7807,13 @@ function integratedConfig(sessionId, battleId) {
 
   function abortIntegratedBattle(target='hub') {
     if (!activeBattle) return;
+    if(activeBattle.battleId==="__tower"){
+      if(!window.HonVietTowerBattle?.abandonBattle?.(activeBattle.towerContext)){
+        toast("Kết quả/lượt Tháp đang chờ lưu. Anh thử lại trước khi rời trận.");
+        return false;
+      }
+      releaseTowerResult(activeBattle.sessionId);
+    }
     activeBattle = null;
     S.onBattleEnd = null;
     S.phase = "over";
@@ -7844,6 +7932,7 @@ function integratedConfig(sessionId, battleId) {
       ST.campaignBattles=sequence;
     }
     activeBattle = { sessionId: payload.sessionId || lease?.sessionId, battleId: payload.battleId || lease?.battleId, onEnd: null };
+    if(lease.mode==="tower" && lease.battleId==="__tower")activeBattle.towerContext=lease.towerContext;
     if (message.type === "battle-result" && lease.mode === "rogue" && lease.battleId === "__rogue") {
       if (!window.HonVietExpedition?.canSettleBattle?.(lease.rogueContext, Boolean(payload.win))) {
         activeBattle = null;
@@ -7859,6 +7948,9 @@ function integratedConfig(sessionId, battleId) {
       if (lease.mode === "hunt" && lease.battleId === "__hunt") {
         activeBattle.huntAttemptId = lease.huntAttemptId;
         activeBattle.onEnd = () => { ST.mode = null; navTo("hunt"); };
+      }
+      if (lease.mode === "tower" && lease.battleId === "__tower") {
+        activeBattle.onEnd = () => window.HonVietTowerBattle?.returnFromBattle?.();
       }
       if (lease?.mode === "campaign") {
         const idx = lease.chapterIdx, stageIndex = Number(lease.campaignBattleIndex) || 0;
@@ -7884,7 +7976,8 @@ function integratedConfig(sessionId, battleId) {
       }
       if(!finishIntegratedBattle(payload))return;
     } else {
-      abortIntegratedBattle(payload.target || "campaign");
+      const aborted = abortIntegratedBattle(payload.target || "campaign");
+      if(lease.mode==="tower" && aborted===false)return false;
     }
     try {
       const url = new URL(location.href);
