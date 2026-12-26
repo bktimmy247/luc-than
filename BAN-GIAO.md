@@ -89,7 +89,7 @@ Bảng này là ảnh chụp lúc viết. **Tệp trong `trang-thai/` luôn mớ
 | Việc | Lúc viết | Đã có | Việc kế |
 | --- | --- | --- | --- |
 | [huyen-cam-net](trang-thai/huyen-cam-net.md) | XONG | PR 672 đã gộp 17:04 | không còn |
-| [tao-hinh-2-5d](trang-thai/tao-hinh-2-5d.md) | Bên A | ảnh so với Tiểu Linh, câu lệnh thử | ảnh đứng mới của Tuyết Vô Ngân, gửi anh duyệt |
+| [tao-hinh-2-5d](trang-thai/tao-hinh-2-5d.md) | Bên A | ảnh so với Tiểu Linh, câu lệnh thử | ảnh đứng mới của Thanh Ngưu, rồi năm tướng dưới, gửi anh duyệt từng tướng |
 | [thanh-nguu](trang-thai/thanh-nguu.md) | Bên A | nhánh feat/thanh-nguu, 2 giọng | luật, cân bằng, hiệu ứng; hình chờ duyệt ảnh đứng mới |
 | [cu-luc](trang-thai/cu-luc.md) | Bên A (nhận lại từ Bên B 21:15) | PR 676, đủ cả tướng, thiết kế mới của Bên B | soát lại trên main mới, anh xem ảnh trong trận, nói gộp mới gộp |
 | [song-dong](trang-thai/song-dong.md) | CHỜ ANH | bộ chiêu, 3 trên 4 clip hiệu ứng | luật chiêu, hiệu ứng |
@@ -100,7 +100,7 @@ Bảng này là ảnh chụp lúc viết. **Tệp trong `trang-thai/` luôn mớ
 | [sau-tuong-chua-quay](trang-thai/sau-tuong-chua-quay.md) | CHỜ ANH | bộ chiêu, câu lệnh | cần thêm tín dụng Flow |
 | [viec-giu-lai](trang-thai/viec-giu-lai.md) | GIỮ LẠI | PR 623, 624, ulti Toán Bàn… | không đụng tới |
 
-**Hình nhân vật của sáu tướng còn lại đang dừng** (Thanh Ngưu, Song Đồng, Tàn Nguyệt, Lãng Thạch, Hồi Khắc, Biến Sắc): từng tướng cần ảnh đứng mới và lời duyệt của anh. Khung dáng người trong `khung-hinh/` là chất cũ, giữ để tham khảo mốc thời gian và để thử, đừng dựng tiếp trên đó.
+**Hình nhân vật của sáu tướng còn lại đang dừng** (Thanh Ngưu, Song Đồng, Tàn Nguyệt, Lãng Thạch, Hồi Khắc, Biến Sắc): từng tướng cần ảnh đứng mới và lời duyệt của anh. Bên A đang tạo ảnh theo thứ tự đó. **Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân giữ hình đang có, không vẽ lại:** "3 tướng đã xong thì thôi nhé làm tướng khác đi". Khung dáng người trong `khung-hinh/` là chất cũ, giữ để tham khảo mốc thời gian và để thử, đừng dựng tiếp trên đó.
 
 Chỉ có repo, không có Chrome của anh thì làm được: luật chiêu, bài kiểm và cân bằng của năm tướng chưa ai nhận, và hiệu ứng của Song Đồng (thiếu nửa sau một clip). Thanh Ngưu thì chỉ khi Bên A đã dừng. Khung hình và bộ kịch bản Cự Lực trong nhánh này là bản cũ, PR 676 đã thay. Có ElevenLabs thì làm thêm được giọng.
 

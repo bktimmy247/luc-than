@@ -1,9 +1,9 @@
 # Âm Dương Song Đồng (Hỏa, SSR, hỗ trợ)
 - Trạng thái: CHỜ ANH
 - Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 21:15
+- Cập nhật: 2026-12-26 21:18
 - Nhánh, PR: chưa có
-- Bước kế: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng từ 3 clip đã đủ khung. Hình người: gửi ảnh đứng mới, chờ anh duyệt đúng tướng này rồi mới quay
+- Bước kế: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng từ 3 clip đã đủ khung. Hình người: Bên A đang lo ảnh đứng mới (việc tao-hinh-2-5d), chờ anh duyệt đúng tướng này rồi mới quay
 
 ## Đã xong
 - Quay đủ 16 clip. Khung hình 15 trên 16 clip ở khung-hinh/song-dong, lỗi từng clip ở CLIP.md và KHUNG.md cùng thư mục.

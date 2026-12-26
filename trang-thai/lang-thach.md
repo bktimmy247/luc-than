@@ -1,9 +1,9 @@
 # Lãng Thạch Tiểu Tử (Thủy, SSR, xạ thủ)
 - Trạng thái: CHỜ ANH
 - Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 21:15
+- Cập nhật: 2026-12-26 21:18
 - Nhánh, PR: chưa có
-- Bước kế: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng ulti (khung chụp từ Flow). Hình người: gửi ảnh đứng mới, chờ anh duyệt đúng tướng này rồi mới quay
+- Bước kế: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng ulti (khung chụp từ Flow). Hình người: Bên A đang lo ảnh đứng mới (việc tao-hinh-2-5d), chờ anh duyệt đúng tướng này rồi mới quay
 
 ## Đã xong
 - Quay đủ 7 clip trên Flow. Mã từng clip, mốc ra đòn và lỗi cần xóa: khung-hinh/lang-thach/CLIP.md.
