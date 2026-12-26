@@ -25,7 +25,7 @@
 //   props[].victims:true + front {from,to,hud:[from,to]}  the struck foes are painted at this point of the layer, between
 //                  the fire behind them and the fire in front, instead of in the roster; victims then has six tracks, one
 //                  per slot, and char:[{from,full,to,out,lag,alpha,map}] turns them to embers through a colour map
-// Foes used as weapons (Cự Lực Đô Vật 26/12/2026): grapple {weapon:track, others:track, swirl:[..], fall:[..]} paints the
+// Foes used as weapons (Cự Lực Đô Vật 26/12/2026): grapple {weapon:track, others:track, streak, over:[a,b]} paints the
 //   struck foes itself between front.from and front.to, by their order in the hit list and not by slot. targets[0] is the
 //   weapon. A track is a key track with four more numbers: r/th an orbit round the anchor (th in degrees, 0 = the caster's
 //   front, seen from above at .38), out 1 = the body points away from the middle, piv the point of the body that sits on
@@ -419,12 +419,15 @@ var ultActing=(()=>{
   }
   // the pile is stacked in the order they land; everywhere else the nearer foe covers the farther one
   const stacked=age>=(G.stack?.[0]??1e9)&&age<(G.stack?.[1]??0);
-  list.sort((a,b)=>stacked?(a.q.n||99)-(b.q.n||99):a.ground-b.ground);
+  // `over`: while the weapon hits somebody it stays in front of everyone
+  const over=G.over&&age>=G.over[0]&&age<G.over[1];if(over)for(const o of list)if(!o.q.n&&!o.q.big)o.depth=1;
+  list.sort((a,b)=>stacked?(a.q.n||99)-(b.q.n||99):over?(a.q.n?0:1)-(b.q.n?0:1)||a.ground-b.ground:a.ground-b.ground);
   for(const o of list){
    if((o.depth<0)!==(side==='back')||o.a<=.01)continue;const u=o.q.u,H=authoredBodyHeight(u),z=o.s/p.k;
-   if(o.g>.01){ctx.save();ctx.globalAlpha*=clamp(o.g,0,1)*.62;ctx.fillStyle='#070402';ctx.beginPath();ctx.ellipse(o.fall?o.q.seat.x:o.x,o.fall?p.foes.y+.05*h:o.ground,h*.62*o.g,h*.2*o.g,0,0,7);ctx.fill();ctx.restore();}
+   const gone=u.hp<=0&&G.dead?1-clamp((age-G.dead[0])/(G.dead[1]-G.dead[0]),0,1):1;
+   if(o.g>.01){ctx.save();ctx.globalAlpha*=clamp(o.g,0,1)*.62*gone;ctx.fillStyle='#070402';ctx.beginPath();ctx.ellipse(o.x,o.fall?p.foes.y+.05*h:o.ground,h*.62*o.g,h*.2*o.g,0,0,7);ctx.fill();ctx.restore();}
    if(o.fall>.01&&G.streak){const c=info.def.clips[G.streak.vfx];if(c)authoredSprite(ctx,info.def,G.streak.vfx,0,o.x,o.y+.1*h,h*G.streak.s/c.cellH,false,{alpha:clamp(o.fall,0,1)});}
-   ctx.save();ctx.globalAlpha*=clamp(o.a,0,1)*(u.hp<=0&&G.dead?1-clamp((age-G.dead[0])/(G.dead[1]-G.dead[0]),0,1):1);ctx.translate(o.x,o.y);if(o.rot)ctx.rotate(o.rot*Math.PI/180*p.f);ctx.scale(o.sx*z,o.sy*z);
+   ctx.save();ctx.globalAlpha*=clamp(o.a,0,1)*gone;ctx.translate(o.x,o.y);if(o.rot)ctx.rotate(o.rot*Math.PI/180*p.f);ctx.scale(o.sx*z,o.sy*z);
    limp(ctx,u,0,o.piv*H,time,o.calm);ctx.restore();
   }
  }
