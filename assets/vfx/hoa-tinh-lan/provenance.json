@@ -2,7 +2,535 @@
   "source": {
     "sfx": "basic/ultimate: owner clip audio cut per punch (.qa cut-sfx.py); hit/passive: Kiem The SKILLPACK (unchanged)"
   },
-  "clips": {},
+  "clips": {
+    "vfx-ult-body": {
+      "file": "vfx-ult-body-d328a046.webp",
+      "frames": 14,
+      "cols": 7,
+      "rows": 2,
+      "cellW": 451,
+      "cellH": 258,
+      "atlasWidth": 3157,
+      "atlasHeight": 516,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 228.16,
+      "foot": 235.36,
+      "role": "thân tướng: các khung của ulti cũ và đòn thường, vùng kem kéo về cam vàng",
+      "body": 218.88,
+      "scaleFix": 0.9087,
+      "sha256": "d328a04692d4941b865fc1e9cfc573f775068f890becae0c79684ed3e3e9d947",
+      "bytes": 331564
+    },
+    "vfx-ult-f": {
+      "frames": 30,
+      "cellW": 470,
+      "cellH": 884,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 7,
+      "pivot": 235.0,
+      "foot": 442.0,
+      "role": "sàn cháy",
+      "pages": [
+        {
+          "file": "vfx-ult-f-0-2033f93b.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 3290,
+          "atlasHeight": 884,
+          "sha256": "2033f93bcc3c9cea336f24b40255bb694bb56f5a52d8871d285dd1f26a0ec358",
+          "bytes": 188508
+        },
+        {
+          "file": "vfx-ult-f-1-71b86db7.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 3290,
+          "atlasHeight": 884,
+          "sha256": "71b86db74ebcf4fd1132044c1bca1ae243a148ee21c006e11c32a6da0ea16a5b",
+          "bytes": 287146
+        },
+        {
+          "file": "vfx-ult-f-2-5b19e34f.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 3290,
+          "atlasHeight": 884,
+          "sha256": "5b19e34fccc441a60c672cd203a931bb1eaae61afab135a550e82d72ae4bf1f1",
+          "bytes": 285322
+        },
+        {
+          "file": "vfx-ult-f-3-e928c7dd.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 3290,
+          "atlasHeight": 884,
+          "sha256": "e928c7dde01a48eff163b318e5e96697db9f25f8e6a7d0945ba6fb9e524d80e6",
+          "bytes": 440282
+        },
+        {
+          "file": "vfx-ult-f-4-cc03f856.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 940,
+          "atlasHeight": 884,
+          "sha256": "cc03f8568513d17a513ae4562ec4c90f08229f5e1dd88a2f6f36063e9b9e12ab",
+          "bytes": 52712
+        }
+      ]
+    },
+    "vfx-ult-b": {
+      "frames": 60,
+      "cellW": 528,
+      "cellH": 994,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 5,
+      "pivot": 264.0,
+      "foot": 497.0,
+      "role": "lửa sau lưng địch: quét, móc, cột",
+      "pages": [
+        {
+          "file": "vfx-ult-b-0-3f05dc65.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "3f05dc65f08a12b8a58345a5012b07e490f398d0c20c4d042ca15f469f8f96f8",
+          "bytes": 39692
+        },
+        {
+          "file": "vfx-ult-b-1-7bf5624a.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "7bf5624addfdffb4009fc5053974cd3563f7d25bd9ac835c44006f1685478d70",
+          "bytes": 61772
+        },
+        {
+          "file": "vfx-ult-b-2-56cd40cc.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "56cd40cc8b01e4130539704dfa5c0973cceb7bfcc0919005bc302a65b779ccbd",
+          "bytes": 39360
+        },
+        {
+          "file": "vfx-ult-b-3-132bb750.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "132bb750eb9812f99671abd66d22fe1109b1d18eb9d57494f233ce5fcc4142b0",
+          "bytes": 148948
+        },
+        {
+          "file": "vfx-ult-b-4-68ccf2f4.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "68ccf2f431353e53adbdd271dcb16f5b2ab1119f47d240c4c39bde4841469c49",
+          "bytes": 253574
+        },
+        {
+          "file": "vfx-ult-b-5-2f57dda8.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "2f57dda8cff06e9c62c57717df28119105de84b5482e4decb4f0b020e303ae2b",
+          "bytes": 271640
+        },
+        {
+          "file": "vfx-ult-b-6-9703a5b9.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "9703a5b9dc7d6352449f80d23f570f92d797b14b65510b25337db393ea58c5a4",
+          "bytes": 92626
+        },
+        {
+          "file": "vfx-ult-b-7-fac52593.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "fac5259396e4b8d64ceeff1219bcd624d4d3826d1db1249588ef54256b0187d9",
+          "bytes": 193782
+        },
+        {
+          "file": "vfx-ult-b-8-9f47ac99.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "9f47ac99a8efc93d56f0391c0b79b2cbc6fe1ab2b4c7de7fa617f0031ef2c4d9",
+          "bytes": 182438
+        },
+        {
+          "file": "vfx-ult-b-9-55dc9acf.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "55dc9acf3de3addbbe74a3298f86e18c6232a0f8822014074c0e247c218cd009",
+          "bytes": 208926
+        },
+        {
+          "file": "vfx-ult-b-10-d3ed9b89.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "d3ed9b89b1dec2b3c6b5ece313337196dcce3ad0ee004a916ad3a23f256d4815",
+          "bytes": 213948
+        },
+        {
+          "file": "vfx-ult-b-11-fdd471fd.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "fdd471fdda74bfe8e8b4f4848671d02a103240c990e7350e48e460a30de791ba",
+          "bytes": 84166
+        }
+      ]
+    },
+    "vfx-ult-o": {
+      "frames": 62,
+      "cellW": 528,
+      "cellH": 994,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 5,
+      "pivot": 264.0,
+      "foot": 497.0,
+      "role": "lửa trước mặt địch",
+      "pages": [
+        {
+          "file": "vfx-ult-o-0-a8adced9.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "a8adced9370f51793d9d3fdb8596867629293d0954b8f353b271c0a72289aae3",
+          "bytes": 96826
+        },
+        {
+          "file": "vfx-ult-o-1-f825727f.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "f825727ff5c07a44e47bedb2726b7f22c2a3d5a20b915e39fea3550f01c3e140",
+          "bytes": 158878
+        },
+        {
+          "file": "vfx-ult-o-2-e8289785.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "e8289785531144228b6764e5e005fc07f3d4f907ca8c62be52c4f78ce9ef1ba3",
+          "bytes": 110044
+        },
+        {
+          "file": "vfx-ult-o-3-9c8a6917.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "9c8a6917a95c5fbb609e3fa506a59118c02f4124945d85bb79dc6b381374a3a2",
+          "bytes": 91576
+        },
+        {
+          "file": "vfx-ult-o-4-59208f71.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "59208f71ac8dc845afd05911ad103151383f48973cbc69ff54bc56ab2df1e346",
+          "bytes": 184690
+        },
+        {
+          "file": "vfx-ult-o-5-f5dbba39.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "f5dbba39a3e52ab2e4436164a4c1b713023945ac9df8bed0d42f408b30963a98",
+          "bytes": 189104
+        },
+        {
+          "file": "vfx-ult-o-6-b2c33462.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "b2c33462e21e1f550525b43c6a84465091b7dbe6f86b9fe655498c93d78287f5",
+          "bytes": 72094
+        },
+        {
+          "file": "vfx-ult-o-7-b870af0d.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "b870af0db5be98768e24966b65f41e3ff2a20c4a283e72434add2f0c3e018fc3",
+          "bytes": 59464
+        },
+        {
+          "file": "vfx-ult-o-8-873acc1b.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "873acc1b42d67ebb1a475762aadd67fb738a7f00f82cf229cb8f22b02d805273",
+          "bytes": 78958
+        },
+        {
+          "file": "vfx-ult-o-9-78718c66.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "78718c66260c44d97ce06f75077f98559c5f74dbde5e161285b4e149c505b222",
+          "bytes": 87052
+        },
+        {
+          "file": "vfx-ult-o-10-974cd47b.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "974cd47bbde3c36f451afc30e8c959c58e728aeaf8ed5b1dbf67c3046d7c5076",
+          "bytes": 128882
+        },
+        {
+          "file": "vfx-ult-o-11-cdfdba9b.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2640,
+          "atlasHeight": 994,
+          "sha256": "cdfdba9bb777114a3d33174a76310c868c5b12a8870be12c86610d36c9baa94a",
+          "bytes": 87722
+        },
+        {
+          "file": "vfx-ult-o-12-f778e2fd.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1056,
+          "atlasHeight": 994,
+          "sha256": "f778e2fdcb9a7ea140c747291ba27edd6f3234d185b6b4067fc520b117eb1f48",
+          "bytes": 15252
+        }
+      ]
+    },
+    "vfx-ult-vb": {
+      "frames": 43,
+      "cellW": 423,
+      "cellH": 679,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 9,
+      "pivot": 277.5,
+      "foot": 527.5,
+      "role": "vệt bay lên, vòng lửa, vệt giáng: phần sau tướng",
+      "pages": [
+        {
+          "file": "vfx-ult-vb-0-8b9e932e.webp",
+          "cols": 9,
+          "rows": 1,
+          "frames": 9,
+          "atlasWidth": 3807,
+          "atlasHeight": 679,
+          "sha256": "8b9e932e85077b97031bdaf7d9af04bd0842c740c792a59334fd57d38e24c54f",
+          "bytes": 126244
+        },
+        {
+          "file": "vfx-ult-vb-1-84ca600e.webp",
+          "cols": 9,
+          "rows": 1,
+          "frames": 9,
+          "atlasWidth": 3807,
+          "atlasHeight": 679,
+          "sha256": "84ca600ee6dbb6e5c0c66772d80ec090a5b96a22fe21390dca271ca6f377ba11",
+          "bytes": 167320
+        },
+        {
+          "file": "vfx-ult-vb-2-b30756a1.webp",
+          "cols": 9,
+          "rows": 1,
+          "frames": 9,
+          "atlasWidth": 3807,
+          "atlasHeight": 679,
+          "sha256": "b30756a1f9d5282bba077bf9f4f046ad57c14b19ea9db05286fcef6bb3426272",
+          "bytes": 130674
+        },
+        {
+          "file": "vfx-ult-vb-3-18e7e861.webp",
+          "cols": 9,
+          "rows": 1,
+          "frames": 9,
+          "atlasWidth": 3807,
+          "atlasHeight": 679,
+          "sha256": "18e7e861fbdf778a0d9366e4b0845be805b4d3df8af1dc99b4e1af94f7db9673",
+          "bytes": 134224
+        },
+        {
+          "file": "vfx-ult-vb-4-606e368e.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 2961,
+          "atlasHeight": 679,
+          "sha256": "606e368e42fd0d7970442565d41c38ebffb2e740f9afc2324eab0e169b90a080",
+          "bytes": 76662
+        }
+      ]
+    },
+    "vfx-ult-vo": {
+      "frames": 34,
+      "cellW": 376,
+      "cellH": 620,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 10,
+      "pivot": 237.5,
+      "foot": 470.5,
+      "role": "như trên, phần trước tướng",
+      "pages": [
+        {
+          "file": "vfx-ult-vo-0-fb336159.webp",
+          "cols": 10,
+          "rows": 1,
+          "frames": 10,
+          "atlasWidth": 3760,
+          "atlasHeight": 620,
+          "sha256": "fb33615921ff9fa4828370192bf6848510f3b37e2b74bb4748ea3cf22287fa34",
+          "bytes": 84282
+        },
+        {
+          "file": "vfx-ult-vo-1-f602f8c6.webp",
+          "cols": 10,
+          "rows": 1,
+          "frames": 10,
+          "atlasWidth": 3760,
+          "atlasHeight": 620,
+          "sha256": "f602f8c6cbcf29b1cced424548f53a417d711738e242018612a9aff8f6f21ef0",
+          "bytes": 89354
+        },
+        {
+          "file": "vfx-ult-vo-2-91424833.webp",
+          "cols": 10,
+          "rows": 1,
+          "frames": 10,
+          "atlasWidth": 3760,
+          "atlasHeight": 620,
+          "sha256": "914248333588125312217614fd4957fa30c9980c02e296b568c937160bde853b",
+          "bytes": 68750
+        },
+        {
+          "file": "vfx-ult-vo-3-f4e6c9bc.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 1504,
+          "atlasHeight": 620,
+          "sha256": "f4e6c9bcaf84ed4945dce038ec32edf66cb201b7f2390227b5c5a74d2d6b2025",
+          "bytes": 8428
+        }
+      ]
+    },
+    "vfx-ult-g": {
+      "frames": 82,
+      "cellW": 94,
+      "cellH": 177,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 24,
+      "pivot": 47.0,
+      "foot": 88.5,
+      "role": "quầng sáng (cộng)",
+      "pages": [
+        {
+          "file": "vfx-ult-g-0-059c6338.webp",
+          "cols": 24,
+          "rows": 1,
+          "frames": 24,
+          "atlasWidth": 2256,
+          "atlasHeight": 177,
+          "sha256": "059c6338f5ad0cc71eaf3d91f8c37b7ff567a964b2991dc0f7e8d4d6cb3694e7",
+          "bytes": 40608
+        },
+        {
+          "file": "vfx-ult-g-1-d9e0be26.webp",
+          "cols": 24,
+          "rows": 1,
+          "frames": 24,
+          "atlasWidth": 2256,
+          "atlasHeight": 177,
+          "sha256": "d9e0be26e70754b3f8f55108a42251a2226e72db1e6c2da5474cd0afacc0b6c9",
+          "bytes": 108856
+        },
+        {
+          "file": "vfx-ult-g-2-3b4a6a47.webp",
+          "cols": 24,
+          "rows": 1,
+          "frames": 24,
+          "atlasWidth": 2256,
+          "atlasHeight": 177,
+          "sha256": "3b4a6a47167fcbd409d7555c49aaf05ddc69d053747c44c4b015160ecf1aa804",
+          "bytes": 135536
+        },
+        {
+          "file": "vfx-ult-g-3-901c3e74.webp",
+          "cols": 10,
+          "rows": 1,
+          "frames": 10,
+          "atlasWidth": 940,
+          "atlasHeight": 177,
+          "sha256": "901c3e74d81c26d455a7256acff8cd4dbe532f93b0ce2b0984f9e41ff9ee6e66",
+          "bytes": 42074
+        }
+      ]
+    }
+  },
   "sfx": {
     "hoa-tinh-lan-hit": {
       "file": "hoa-tinh-lan/hit.wav",
@@ -93,34 +621,34 @@
       "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
     },
     "hoa-tinh-lan-ultimate": {
-      "file": "hoa-tinh-lan/ultimate.wav",
+      "file": "hoa-tinh-lan/ultimate-khop.wav",
       "source": "ultimate.mp4",
-      "trim": [
-        1.9,
-        2.3917
-      ],
-      "sha256": "c9b77af3bda6e05a699dbf2882efc0732770463a042bb931973cd9f79f95fb32",
-      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+      "cut": "ghép lại từ chính các tiếng ulti cũ và tiếng đấm của tướng (ultimate, ultimate-hit-1, ultimate-hit-2, basic-punch-1/3/4/5, passive), đặt đúng nhịp của cảnh lửa vẽ",
+      "sha256": "f7c14fd2ebb7659d67893e070de6e930f4a15f524e6a139210c834b7ced0bb2f",
+      "durationMs": 2050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "chủ dự án 24/12/2026: \"vẫn lấy sfx của ulti cũ nhé nếu cần khớp thì tuỳ biến mà khớp\""
     },
     "hoa-tinh-lan-ultimate-hit-1": {
-      "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+      "file": "hoa-tinh-lan/ultimate-hit-1-khop.wav",
       "source": "ultimate.mp4",
-      "trim": [
-        4.2917,
-        0.3333
-      ],
-      "sha256": "5e373f671d45c43d4bcffd5bd2ad51d428137c6ffc7ad30f27c071c0eb397623",
-      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+      "cut": "ghép lại từ chính các tiếng ulti cũ và tiếng đấm của tướng (ultimate, ultimate-hit-1, ultimate-hit-2, basic-punch-1/3/4/5, passive), đặt đúng nhịp của cảnh lửa vẽ",
+      "sha256": "1447b6c794f67ab014ed33b103bc0771b09f81d4c180d6b0cbeedc026987518d",
+      "durationMs": 1180,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "chủ dự án 24/12/2026: \"vẫn lấy sfx của ulti cũ nhé nếu cần khớp thì tuỳ biến mà khớp\""
     },
     "hoa-tinh-lan-ultimate-hit-2": {
-      "file": "hoa-tinh-lan/ultimate-hit-2.wav",
+      "file": "hoa-tinh-lan/ultimate-hit-2-khop.wav",
       "source": "ultimate.mp4",
-      "trim": [
-        4.625,
-        1.405
-      ],
-      "sha256": "12b12774a0615b10634091c31bf0311d294baf58fd0d38e2f6108650b41f6e27",
-      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+      "cut": "ghép lại từ chính các tiếng ulti cũ và tiếng đấm của tướng (ultimate, ultimate-hit-1, ultimate-hit-2, basic-punch-1/3/4/5, passive), đặt đúng nhịp của cảnh lửa vẽ",
+      "sha256": "b2fdb1b783d146060cdf42e7b05b39e602f88bf22b2dfb0eae1a0408f9bb9658",
+      "durationMs": 2000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "chủ dự án 24/12/2026: \"vẫn lấy sfx của ulti cũ nhé nếu cần khớp thì tuỳ biến mà khớp\""
     }
   }
 }

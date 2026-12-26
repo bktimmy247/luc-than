@@ -98,3 +98,32 @@ test('the shell installs the idle-fit runtime next to the tabs runtime', () => {
   const ui = read('src/ui/hero-detail-tabs.js');
   assert.doesNotMatch(ui, /idleH:|idleShiftU:|idleShiftXU:/);
 });
+
+test('a repaint of the same hero is fitted again before it can be seen', async () => {
+  // Owner 2026-12-25: vẽ lại cùng tướng thì canvas mới kẹt ở cỡ tạm (to hơn, chân lệch vòng sàn).
+  const power = { getBoundingClientRect: () => ({ top: 414.62 }) };
+  const canvas = () => ({ id: 'authoredDetailIdle', width: 1791, height: 1314, dataset: {}, isConnected: true, classList: { add() {}, remove() {} } });
+  const vars = new Map();
+  let cv = canvas();
+  const stage = { dataset: { heroId: 'hoa_co' }, querySelector: q => q === '.vc-power-row' ? power : cv, getBoundingClientRect: () => ({ top: 0, width: 420, height: 746.66 }) };
+  const root = { dataset: {}, hidden: false, hasAttribute: () => true, removeAttribute() {}, classList: { contains: () => true },
+    style: { setProperty: (k, v) => vars.set(k, v), removeProperty: k => vars.delete(k), getPropertyValue: k => vars.get(k) || '' } };
+  const window = { addEventListener() {} };
+  const context = { window, console, setInterval: () => 1, setTimeout: () => 1,
+    document: { body: {}, getElementById: () => root, querySelector: () => stage } };
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(read('src/ui/hero-detail-idle-fit.js'), context);
+  const fit = window.__hvIdleFit;
+  fit.cache.set('hoa_co', { figTop: 0.06, figBottom: 0.94, foot: 0.93 });
+  await fit.tick();
+  const height = vars.get('--vc-idle-h');
+  assert.ok(height); assert.equal(cv.dataset.vcIdleFit, 'ok');
+  vars.clear(); cv = canvas();           // đúng việc mount() làm khi vẽ lại
+  fit.tick();                            // không await: phải xong trong cùng lượt, trước khi vẽ
+  assert.equal(vars.get('--vc-idle-h'), height); assert.equal(cv.dataset.vcIdleFit, 'ok');
+  // Chưa căn thì ẩn, và mount() gọi căn ngay — ở cả bản nguồn lẫn bản gập đang chạy.
+  for (const f of ['src/ui/hero-detail-vo-cac.css', 'src/ui/folded/core-screen-polish-v1-head.html']) assert.ok(read(f).includes('.hstage > canvas:not([data-vc-idle-fit]){opacity:0!important}'), f);
+  for (const f of ['src/ui/hero-detail-tabs.js', 'src/ui/folded/hero-detail-tabs-body.html']) assert.ok(read(f).includes('queueMicrotask(() => { globalThis.__hvIdleFit?.tick(); });'), f);
+  assert.ok(read('src/ui/folded/hero-detail-tabs-body.html').includes(read('src/ui/hero-detail-idle-fit.js').trim()), 'the folded copy matches the source');
+});

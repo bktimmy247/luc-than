@@ -1,0 +1,53 @@
+{
+  "_help": "Tướng của chủ dự án (clip gửi 25/12/2026). Bộ chiêu, chỉ số và các con số là đề xuất chờ chủ dự án chốt; chỉnh ở HOA_CO trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "hoa_co",
+  "slug": "hoa-co",
+  "name": "Hoả Cơ",
+  "fullName": "Hoả Cơ - Thiên Hỏa Cạn Bình",
+  "he": "hoa",
+  "faction": "an_ba_dao",
+  "archetype": "ranger",
+  "rarity": "ssr",
+  "color": "#e8641a",
+  "role": "Pháo thủ",
+  "weapon": "Song pháo phun lửa",
+  "gender": "",
+  "age": "",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Pháo thủ mang hai bình lửa trên lưng. Càng bị dồn ép, áp suất trong bình càng cao, và khi van mở thì cả bầu trời cùng rơi xuống.",
+  "voice": {
+    "lobby": "Hai bình đã đầy. Chỉ chờ mở van.",
+    "ultimate": "Thiên Hỏa Cạn Bình!"
+  },
+  "stats": {
+    "hp": 1120,
+    "mp": 60,
+    "atk": 142,
+    "def": 62,
+    "spd": 102
+  },
+  "kit": {
+    "passive": {
+      "name": "Áp Nhiệt Tích Bình",
+      "desc": "Mỗi lần đánh thường hoặc trúng đòn của địch, hai bình sau lưng nén thêm 1 tầng [Áp Nhiệt], nhiều nhất 5 tầng. Mỗi tầng tăng 3% Công. Khi dùng tuyệt kỹ, bình xả cạn: mỗi tầng làm cú nổ cuối mạnh thêm 6%."
+    },
+    "basic": {
+      "name": "Song Nòng Phún Hỏa",
+      "power": 1,
+      "target": "enemy",
+      "hits": 2,
+      "desc": "Hai nòng súng phun 2 loạt lửa xuyên thẳng hàng địch đối diện, trúng cả kẻ đứng sau, mỗi loạt 50% Công. Loạt thứ hai làm địch bén lửa: thiêu đốt 15% Công mỗi lượt trong 2 lượt."
+    },
+    "ultimate": {
+      "name": "Thiên Hỏa Cạn Bình",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 4,
+      "desc": "Xả van hai bình, bắn đạn lửa lên trời rồi quét sóng lửa qua cả ba hàng địch. Đạn rơi lại thành mưa lửa, quả lớn nhất nổ giữa đội hình. Tổng 200% Công lên toàn bộ địch, chia 4 nhịp, nặng nhất ở cú nổ cuối. Địch còn sống bị thiêu đốt 20% Công mỗi lượt trong 2 lượt."
+    }
+  }
+}

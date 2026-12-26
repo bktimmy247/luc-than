@@ -974,4 +974,5 @@
    --vc-idle-h dưới đây CHỈ là giá trị tạm trước khi đo; script đo ghi đè theo từng tướng,
    nên không tướng nào còn cỡ cứng 48.2%/480x440. */
 #hvHeroDetailRoot[data-vc-layout]{--vc-idle-h:48%}
-#hvHeroDetailRoot[data-vc-layout] .hstage > canvas.vc-idle-fitting{opacity:0!important}
+#hvHeroDetailRoot[data-vc-layout] .hstage > canvas.vc-idle-fitting,
+#hvHeroDetailRoot[data-vc-layout] .hstage > canvas:not([data-vc-idle-fit]){opacity:0!important}

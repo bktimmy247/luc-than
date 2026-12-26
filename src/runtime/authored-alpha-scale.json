@@ -135,6 +135,14 @@
     "hit": 0.8609986504723346,
     "fall-die": 0.9855456250689616
   },
+  "hoa-co": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
+  },
   "hoa-tinh-lan": {
     "idle": 1,
     "run": 1.008695652173913,
@@ -476,6 +484,38 @@
     "run": 1,
     "basic": 1,
     "ultimate": 0.7143,
+    "hit": 1,
+    "fall-die": 1
+  },
+  "mi-ma": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
+  },
+  "ky-nuong": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
+  },
+  "huyen-cam": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
+  },
+  "tuyet-vo-ngan": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
     "hit": 1,
     "fall-die": 1
   }

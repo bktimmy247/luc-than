@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_ky_nuong",
+  "aliases": [
+    "ky-nuong",
+    "hero_splus_ky_nuong",
+    "ky_nuong"
+  ],
+  "referenceBodyHeight": 202,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 202,
+      "footX": 100,
+      "footY": 204
+    },
+    "run": {
+      "bodyHeight": 202,
+      "footX": 100,
+      "footY": 204
+    },
+    "basic": {
+      "bodyHeight": 202,
+      "footX": 100,
+      "footY": 204
+    },
+    "ultimate": {
+      "bodyHeight": 202,
+      "footX": 100,
+      "footY": 204
+    },
+    "hit": {
+      "bodyHeight": 202,
+      "footX": 100,
+      "footY": 204
+    },
+    "fall-die": {
+      "bodyHeight": 202,
+      "footX": 140,
+      "footY": 204
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261225-175245: one shared scale for every state; body 403px / foot line 408px measured from idle alpha at full cell, x0.5."
+}

@@ -1,0 +1,307 @@
+{
+  "source": {
+    "vfx": "khung hình chụp từ clip hiệu ứng băng của chủ dự án trên Flow 26/12/2026 (luc-than-vfx/tuyet-vo-ngan/khung-hinh/vfx-ulti-1280, chụp cỡ gốc 1280x720): độ sáng trên nền đen làm độ đục, nhuộm dải lam băng, che dấu sao",
+    "sfx": "TẠM THỜI: cắt từ tiếng đã có trong game, chờ tiếng của clip gốc"
+  },
+  "clips": {
+    "vfx-scar": {
+      "file": "vfx-scar-e62b2320.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 320,
+      "cellH": 257,
+      "atlasWidth": 960,
+      "atlasHeight": 514,
+      "frameMs": 520,
+      "blend": "source-over",
+      "pivot": 160,
+      "foot": 129,
+      "role": "vết tuyết chưa mở, nằm im trên người địch",
+      "sha256": "e62b23208e74fb8bfbc81a10a7faaec8e66a1ef54fc82dccc44b9dd10438d16e",
+      "bytes": 85466,
+      "keying": "độ sáng trên nền đen làm độ đục, nhuộm dải lam băng, bỏ dấu sao"
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-327af6d5.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 520,
+      "cellH": 418,
+      "atlasWidth": 2080,
+      "atlasHeight": 836,
+      "frameMs": 54,
+      "blend": "source-over",
+      "pivot": 260,
+      "foot": 209,
+      "role": "nhát chém mảnh như sợi tóc, để lại vết rồi tan thành bụi băng",
+      "sha256": "327af6d52e374bad0b64b8789bd87061b255d3e0c6a1057804bfc43f11dc3d22",
+      "bytes": 360974,
+      "keying": "độ sáng trên nền đen làm độ đục, nhuộm dải lam băng, bỏ dấu sao"
+    },
+    "vfx-bloom": {
+      "file": "vfx-bloom-b347bb2b.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 448,
+      "cellH": 378,
+      "atlasWidth": 1792,
+      "atlasHeight": 1134,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 224,
+      "foot": 192,
+      "role": "vết tuyết mở: cành băng nhọn mọc bung rồi vỡ",
+      "sha256": "b347bb2b2abff3e0901a576f95e9eb97f4319505f22f87708fa71a3861c72661",
+      "bytes": 1075406,
+      "keying": "độ sáng trên nền đen làm độ đục, nhuộm dải lam băng, bỏ dấu sao"
+    },
+    "vfx-flake": {
+      "file": "vfx-flake-d1490733.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 132,
+      "cellH": 128,
+      "atlasWidth": 132,
+      "atlasHeight": 128,
+      "frameMs": 400,
+      "blend": "source-over",
+      "pivot": 66,
+      "foot": 64,
+      "role": "một bông tuyết",
+      "sha256": "d14907336e2ba3680a848952262e9cd2bf39c7f42a90c6eae0e77305fe45182a",
+      "bytes": 12804,
+      "keying": "độ sáng trên nền đen làm độ đục, nhuộm dải lam băng, bỏ dấu sao"
+    },
+    "vfx-ult-streak": {
+      "file": "vfx-ult-streak-4eb81d12.webp",
+      "frames": 4,
+      "cols": 1,
+      "rows": 4,
+      "cellW": 1280,
+      "cellH": 128,
+      "atlasWidth": 1280,
+      "atlasHeight": 512,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 64,
+      "role": "vệt lam sẫm lao xuyên mục tiêu",
+      "sha256": "4eb81d124ec87dd1c38c2bc5a0b5b903014282dea6acaad83e59c2d926d996e8",
+      "bytes": 87748,
+      "keying": "độ sáng trên nền đen làm độ đục, nhuộm dải lam băng, bỏ dấu sao"
+    },
+    "vfx-ult-ice": {
+      "frames": 28,
+      "cellW": 1088,
+      "cellH": 704,
+      "frameMs": 45,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 544,
+      "foot": 366,
+      "role": "nét chém nằm im, băng mọc nhánh, vỡ vụn, mảnh rơi và sương lạnh",
+      "pages": [
+        {
+          "file": "vfx-ult-ice-0-1698d0f0.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "1698d0f06cf9627858c59d71badbbd18ddb1c1ea337f6f46e5387b775c0aee65",
+          "bytes": 214742
+        },
+        {
+          "file": "vfx-ult-ice-1-41a63c5a.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "41a63c5af7029149635ff8bfb086674af7e7a9c08d82808f96475a739f1c5eaa",
+          "bytes": 500910
+        },
+        {
+          "file": "vfx-ult-ice-2-5cc59fa5.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "5cc59fa5b972c1c4401299b35f8120ce99590959591928bf9c5509c8dd6c8b74",
+          "bytes": 752028
+        },
+        {
+          "file": "vfx-ult-ice-3-cae5a850.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "cae5a85066587d23d08f6e98e66fc57d08803d6e400eaac41137baca565de664",
+          "bytes": 968916
+        },
+        {
+          "file": "vfx-ult-ice-4-c680ddda.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "c680ddda10d6cad160bf94c025cd288d0d86714f53b6d8aba278002a3b23d3f3",
+          "bytes": 1159186
+        },
+        {
+          "file": "vfx-ult-ice-5-0c39bde8.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "0c39bde882e44b2ad5a86cf1622bffc4f5b4d9a629b4941e1b07988c88e46807",
+          "bytes": 1177888
+        },
+        {
+          "file": "vfx-ult-ice-6-863c9279.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "863c927975898c064fb1014b12bc78475c4f1d9a30a52dfbbe68fc6814ed5c90",
+          "bytes": 778240
+        }
+      ],
+      "keying": "độ sáng trên nền đen làm độ đục, nhuộm dải lam băng, bỏ dấu sao"
+    }
+  },
+  "sfx": {
+    "tuyet-vo-ngan-basic": {
+      "file": "tuyet-vo-ngan/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "own:ultimate-ice",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "692a376219b52be512083539e344f2b23361045160816ddd4eb9e49da3ad88ee",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-basic-hit": {
+      "file": "tuyet-vo-ngan/basic-hit.wav",
+      "source": "assets/audio/sfx/tinh-mac/slash-3.wav",
+      "trim": [
+        0,
+        0.8
+      ],
+      "sha256": "5daddf2e15e74768c364d2a05bd343a4aa57e7243f0e3c4630813e303e57a0db",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-ultimate": {
+      "file": "tuyet-vo-ngan/ultimate.wav",
+      "source": "assets/audio/sfx/huyet-anh/ultimate.wav",
+      "trim": [
+        0,
+        0.55
+      ],
+      "sha256": "c02af8702610ceeb0aba0248cd22f3937d8d99428db610dc74121e86c75f1a2b",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-ultimate-dash": {
+      "file": "tuyet-vo-ngan/ultimate-dash.wav",
+      "source": "assets/audio/sfx/tich-dao/blink.wav",
+      "trim": [
+        0,
+        0.35
+      ],
+      "sha256": "8f6f94d6401a718766a78e07afc10032b4debef099cac2e9120fb4cecf81bd03",
+      "durationMs": 350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-ultimate-ice": {
+      "file": "tuyet-vo-ngan/ultimate-ice.wav",
+      "source": "assets/audio/sfx/mi-ma/ultimate-crack.wav",
+      "trim": [
+        0,
+        0.34
+      ],
+      "sha256": "9a6f0a5aef665a89c37fe9f4b7048b39747ed7023e1dba182b31cc022203f55e",
+      "durationMs": 340,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-ultimate-hit": {
+      "file": "tuyet-vo-ngan/ultimate-hit.wav",
+      "source": "assets/audio/sfx/tinh-mac/ult-boom.wav",
+      "trim": [
+        0,
+        1.596
+      ],
+      "sha256": "dc5cf487a1f7eab28457996f0f519041156aa6dda144e58f2780f0374586ae43",
+      "durationMs": 1596,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-open": {
+      "file": "tuyet-vo-ngan/open.wav",
+      "source": "assets/audio/sfx/mi-ma/ultimate-crack.wav",
+      "trim": [
+        0,
+        0.34
+      ],
+      "sha256": "e685a7175f5bffbfb725631e229def2b8fa460716ebcc05373325d934be69714",
+      "durationMs": 340,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-hit": {
+      "file": "tuyet-vo-ngan/hit.wav",
+      "source": "assets/audio/sfx/tinh-mac/hit.wav",
+      "trim": [
+        0,
+        0.39
+      ],
+      "sha256": "095f08b4e355d81dd57dac7134bc880ac2b65125444074e0c47e15bb2912ea6b",
+      "durationMs": 390,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-atk-hit": {
+      "file": "tuyet-vo-ngan/atk-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "own:basic-hit",
+        "own:open",
+        "px:armor-impact-393843",
+        "px:sword-slash-476148"
+      ],
+      "sha256": "c4793b4a2c702227ce6ff0c8caaec3a450c7a5cd734ad206491430f5d974c22f",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

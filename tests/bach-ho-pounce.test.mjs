@@ -102,7 +102,7 @@ test('runtime gates pounce on mode==="pounce"; other lungers use the dash path (
  assert.match(src,/lungeSpec\.mode==='pounce'/,'pounce is opt-in via mode');
  assert.match(src,/if\(!clipLeads\)armMotion\(\);/,'every other hero keeps the old arm order (armMotion is idempotent for pounce)');
  // Non-pounce lungers: the 19/12/2026 dash path (same anchor/dashMs); the plain slide stays for step and dashFeel:false.
- assert.match(src,/dashFeel\?authoredDashTween\(actor,anchor,dashMs,battleId,def\):tweenUnit\(actor,anchor\.x,anchor\.y,dashMs,battleId\)/);
+ assert.match(src,/dashFeel\?authoredDashTween\(actor,anchor,dashMs,battleId,def,lungeSpec\.trail\):tweenUnit\(actor,anchor\.x,anchor\.y,dashMs,battleId\)/);
  // The pounce branch hides the body only during the bite window and springs back after the bite hold.
  assert.match(src,/pnHide=true/);
  assert.match(src,/pounceReturn=\{from:anchor,to:lungeOrigin/);

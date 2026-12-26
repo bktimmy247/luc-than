@@ -32,6 +32,7 @@
     hau_tho_dia_mau: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/hau-tho-dia-mau-basic.webp', ultimate: 'assets/ui/skills/hau-tho-dia-mau-ultimate.webp', passive: 'assets/ui/skills/hau-tho-dia-mau-passive.webp' } },
     ho_lo_thon_thien_dong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/ho-lo-thon-thien-dong-basic.webp', ultimate: 'assets/ui/skills/ho-lo-thon-thien-dong-ultimate.webp', passive: 'assets/ui/skills/ho-lo-thon-thien-dong-passive.webp' } },
     hoa_nghiet_nu: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/hoa-nghiet-nu-basic.webp', ultimate: 'assets/ui/skills/hoa-nghiet-nu-ultimate.webp', passive: 'assets/ui/skills/hoa-nghiet-nu-passive.webp' } },
+    hoa_co: { job: 'Pháo thủ', skillIcons: { basic: 'assets/ui/skills/hoa-co-basic.webp', ultimate: 'assets/ui/skills/hoa-co-ultimate.webp', passive: 'assets/ui/skills/hoa-co-passive.webp' } },
     hoa_tinh_lan: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/hoa-tinh-lan-basic.webp', ultimate: 'assets/ui/skills/hoa-tinh-lan-ultimate.webp', passive: 'assets/ui/skills/hoa-tinh-lan-passive.webp' } },
     hong_thuong: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/hong-thuong-basic.webp', ultimate: 'assets/ui/skills/hong-thuong-ultimate.webp', passive: 'assets/ui/skills/hong-thuong-passive.webp' } },
     huong_hoa_vo_dau_tang: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/huong-hoa-vo-dau-tang-basic.webp', ultimate: 'assets/ui/skills/huong-hoa-vo-dau-tang-ultimate.webp', passive: 'assets/ui/skills/huong-hoa-vo-dau-tang-passive.webp' } },
@@ -50,6 +51,10 @@
     linh_dong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/linh-dong-basic.webp', ultimate: 'assets/ui/skills/linh-dong-ultimate.webp', passive: 'assets/ui/skills/linh-dong-passive.webp' } },
     long_ky_lenh_chu: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/long-ky-lenh-chu-basic.webp', ultimate: 'assets/ui/skills/long-ky-lenh-chu-ultimate.webp', passive: 'assets/ui/skills/long-ky-lenh-chu-passive.webp' } },
     luc_anh: { job: 'Huyền thuật sư', skillIcons: { basic: 'assets/ui/skills/luc-anh-basic.webp', ultimate: 'assets/ui/skills/luc-anh-ultimate.webp', passive: 'assets/ui/skills/luc-anh-passive.webp' } },
+    huyen_cam: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/huyen-cam-basic.webp', ultimate: 'assets/ui/skills/huyen-cam-ultimate.webp', passive: 'assets/ui/skills/huyen-cam-passive.webp' } },
+    tuyet_vo_ngan: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/tuyet-vo-ngan-basic.webp', ultimate: 'assets/ui/skills/tuyet-vo-ngan-ultimate.webp', passive: 'assets/ui/skills/tuyet-vo-ngan-passive.webp' } },
+    ky_nuong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/ky-nuong-basic.webp', ultimate: 'assets/ui/skills/ky-nuong-ultimate.webp', passive: 'assets/ui/skills/ky-nuong-passive.webp' } },
+    mi_ma: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/mi-ma-basic.webp', ultimate: 'assets/ui/skills/mi-ma-ultimate.webp', passive: 'assets/ui/skills/mi-ma-passive.webp' } },
     mo_bia_kiem_khach: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/mo-bia-kiem-khach-basic.webp', ultimate: 'assets/ui/skills/mo-bia-kiem-khach-ultimate.webp', passive: 'assets/ui/skills/mo-bia-kiem-khach-passive.webp' } },
     mong_diep_lang: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/mong-diep-lang-basic.webp', ultimate: 'assets/ui/skills/mong-diep-lang-ultimate.webp', passive: 'assets/ui/skills/mong-diep-lang-passive.webp' } },
     nam_doc_tieu_vu: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/nam-doc-tieu-vu-basic.webp', ultimate: 'assets/ui/skills/nam-doc-tieu-vu-ultimate.webp', passive: 'assets/ui/skills/nam-doc-tieu-vu-passive.webp' } },
@@ -338,6 +343,8 @@
         vcRoot.style.removeProperty('--vc-idle-h');
         vcRoot.style.removeProperty('--vc-idle-shift-u');
         vcRoot.style.removeProperty('--vc-idle-shift-x-u');
+        // Căn lại ngay khi màn vẽ xong, trước khi trình duyệt kịp hiện khung chưa căn.
+        queueMicrotask(() => { globalThis.__hvIdleFit?.tick(); });
       } else { delete vcRoot.dataset.vcElement; vcRoot.style.removeProperty('--vc-idle-scale'); vcRoot.style.removeProperty('--vc-idle-h'); vcRoot.style.removeProperty('--vc-idle-shift-u'); vcRoot.style.removeProperty('--vc-idle-shift-x-u'); }
     }
     const children = Array.from(body.children), stage = body.querySelector('.hstage');
