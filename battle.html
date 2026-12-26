@@ -15686,7 +15686,7 @@ function battleFeedbackViewTop(){
 // two frames and a whole crit burst would land on one frame; on this clock every number is drawn
 // through its pop and each line of a burst lands on a later frame than the one before it.
 // The hit-stop does not hold this clock, so a crit's number pops while the frame holds.
-var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.066;
+var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.09;
 function tickBattleFloaterClock(floater,now=performance.now()){
   if(typeof floater.anim!=='number'){floater.anim=0;floater.animAt=floater.animFrom=now;return;}
   floater.anim+=Math.min(BATTLE_FLOATER_STEP_S,Math.max(0,(now-floater.animAt)/1000));
@@ -21484,7 +21484,7 @@ const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31*DAMAGE_FLOATER_CRIT_
 // Landing size and the shrink after it: a straight, even shrink. His reference video measures 2.25, 1.75, 1.25
 // and 1.0 times rest on four frames at 30 fps. A curve that eases out loses most of the size at once and
 // reads as too fast (owner 26/12/2026: "e co nhanh quá ko?").
-const DAMAGE_FLOATER_CRIT_PEAK=2.3,DAMAGE_FLOATER_CRIT_CHAIN=.08,DAMAGE_FLOATER_CRIT_SHRINK_S=.1;
+const DAMAGE_FLOATER_CRIT_PEAK=2.3,DAMAGE_FLOATER_CRIT_CHAIN=.08,DAMAGE_FLOATER_CRIT_SHRINK_S=.18;
 function damageFloaterFonts(){
   const g=typeof globalThis!=='undefined'?globalThis:{};
   if(g.__hvDamageFonts||typeof FontFace==='undefined'||typeof document==='undefined'||!document.fonts)return;

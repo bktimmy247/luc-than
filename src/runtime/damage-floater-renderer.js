@@ -18,7 +18,7 @@ const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31*DAMAGE_FLOATER_CRIT_
 // Landing size and the shrink after it: a straight, even shrink. His reference video measures 2.25, 1.75, 1.25
 // and 1.0 times rest on four frames at 30 fps. A curve that eases out loses most of the size at once and
 // reads as too fast (owner 26/12/2026: "e co nhanh quá ko?").
-const DAMAGE_FLOATER_CRIT_PEAK=2.3,DAMAGE_FLOATER_CRIT_CHAIN=.08,DAMAGE_FLOATER_CRIT_SHRINK_S=.1;
+const DAMAGE_FLOATER_CRIT_PEAK=2.3,DAMAGE_FLOATER_CRIT_CHAIN=.08,DAMAGE_FLOATER_CRIT_SHRINK_S=.18;
 function damageFloaterFonts(){
   const g=typeof globalThis!=='undefined'?globalThis:{};
   if(g.__hvDamageFonts||typeof FontFace==='undefined'||typeof document==='undefined'||!document.fonts)return;
