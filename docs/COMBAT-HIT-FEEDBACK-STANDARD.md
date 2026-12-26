@@ -28,3 +28,16 @@ Owner approved: 18/10/2026. References: IMG_7503.png, IMG_7504.png supplied in t
 - Kiểm hình/nhịp trong full game ở desktop/mobile, hai phe, x1/x2/x3; kiểm số không bị VFX che, bị crop; chỉ chồng nhẹ có chủ đích, không che mất chữ số.
 - Kiểm bóng khi idle/run/attack/fall, airborne và phase ẩn; không vẽ hai bóng.
 - Ghi riêng source/unit, full build, browser, physical iPhone/Safari và deploy. Không gọi source pass là đã live.
+
+## Số chí mạng: đập vào rồi đứng yên (26/12/2026)
+
+Chủ dự án gửi video một game khác và chê số chí mạng của mình "chưa được như họ". Mục này thay các mô tả chí mạng cũ ở mục 3 và 4 phía trên; damage, mục tiêu và cân bằng không đổi.
+
+- **Khung đầu là khung to nhất.** Chí mạng hiện ra ở 2,3 lần cỡ nghỉ (mỗi nấc chuỗi thêm 0,08), rồi co đều (đường thẳng, không giảm tốc) về cỡ nghỉ trong 180 ms. Video mẫu co trong khoảng 100 ms; chủ dự án xem hai bản cạnh nhau và chọn bản chậm hơn này (27/12/2026). Số đang to không vượt mép trên màn hình. Không phình từ nhỏ, không nảy lại, không lắc ngang, không chạy chữ số cuối. Máy yếu vẫn luôn vẽ khung to nhất.
+- **Rồi đứng yên và mờ đi tại chỗ.** Cả cột số của mục tiêu đang có chí mạng không bay lên. Dòng đang nghỉ không phồng khi dòng mới tới: chênh lệch to và nhỏ chính là lực.
+- **Cỡ nghỉ bằng số đánh thường (18 px).** Trước đó chỉ khoảng 14 px, nhỏ hơn cả đòn thường. Mọi dòng trong chuỗi nghỉ cùng cỡ. Ý "to quá" của chủ dự án ngày 17/12 vẫn giữ: cỡ nghỉ còn 0,58 bản đầu tiên (31 px).
+- **Viền dày gần đen**, chữ từ hồng xuống đỏ, vừa đập vào thì sáng hơn. Không chớp trắng, kể cả trên chữ. **Giữ nhãn BẠO KÍCH** (chủ dự án yêu cầu 26/12/2026, không được tự bỏ): nằm dưới dòng chí mạng mới nhất, font Paytone One, to rồi co cùng số, có ngôi sao vector đứng trước.
+- **Chồng số hơi lệch ngang** (tối đa 7 px, cố định theo dòng); dòng mới đè 1/3 dòng trước, các dòng cách nhau 90 ms để không dính vào nhau khi co chậm.
+- Giữ nguyên các ý đã chốt 17/12: kéo ngang 1,4 lần, mỗi dòng 4 chữ số khi đủ lớn, nổ ngay trên đầu, không thêm số 0, tối đa 3 đến 5 dòng.
+- Giảm chuyển động: không đập to, không chạy chữ số, cột số không trượt.
+- Điện thoại dọc, khi hai cột địch cùng ăn chí mạng: số hàng trước phình về phía giữa sân thay vì chui dưới số hàng sau.

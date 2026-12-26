@@ -88,6 +88,7 @@ try{
     await page.wait('!!document.querySelector(".hvh-loot[open]")',10000);
     expect(await page.evaluate('document.querySelector(".hvh-loot[open]").dataset.lootUid')===String(gear.uid),'popup displayed wrong receipt item');
     await page.wait('[...document.querySelectorAll(".hvh-loot img")].every(img=>img.complete&&img.naturalWidth>0)',10000);
+    expect(await page.evaluate('[...document.querySelectorAll(".hvh-loot-card .hvh-loot-item")].every(img=>img.getBoundingClientRect().bottom<=img.closest(".hvh-loot-card").querySelector("strong").getBoundingClientRect().top+1)'), 'item art overlapped name');
     await shot('hunt-'+i+'-loot');
     if(i===0){
       const uiState='JSON.stringify({gear:P.gear,inventory:P.inventory,gold:P.gold,gems:P.gems,hoat:P.hoat,revision:P.revision})';
@@ -106,6 +107,7 @@ try{
       m.equipped=await page.evaluate('({gold:P.gold,gems:P.gems,hoat:P.hoat,inventory:P.inventory.length,gear:P.gear,power:hvShownPower(teamPower())})');
       expect(m.equipped.gear[m.preview.slot]===gear.uid&&m.equipped.power===m.preview.after,'equipped item or predicted power mismatch');
       for(const k of ['gold','gems','hoat','inventory'])expect(m.equipped[k]===actual[k],'equip changed '+k);
+      expect(await page.evaluate('document.querySelectorAll(".hvh-loot-card").length')===1,'equipped state duplicated item');
       await shot('hunt-0-equipped');
       await page.evaluate("document.querySelector('[data-loot-enhance]').scrollIntoView({block:'center'})");
       await page.click('[data-loot-enhance]');

@@ -2376,11 +2376,14 @@ function prepareFishCast(player, { rng } = {}) {
     } else {
       const cost = item && typeof enhCost === 'function' ? enhCost(item) : { gold: 0, hoat: 0 };
       const now = teamHp();
-      let next = now;
+      const primary = item && DATA?.items?.statName?.[item.slot];
+      const shownItem = it => globalThis.hvShownItemStat?.(it) ?? itemStat(it);
+      const beforeStat = item ? shownItem(item) : 0;
+      let next = now, afterStat = beforeStat;
       if (item && item.lvl < gearMaxLvl(item)) {
-        try { item.lvl += 1; next = teamHp(); } finally { item.lvl -= 1; }
+        try { item.lvl += 1; next = teamHp(); afterStat = shownItem(item); } finally { item.lvl -= 1; }
       }
-      body.innerHTML = `${item && typeof hvAffixLinesHtml === 'function' ? hvAffixLinesHtml(item) : ''}<div class="hv-gear-cost"><span>Lv ${item ? item.lvl : 0} → ${item ? Math.min(15, item.lvl + 1) : 1}</span><span>HP ${(globalThis.hvShownStat?.(now) ?? now)} → ${(globalThis.hvShownStat?.(next) ?? next)}</span></div>
+      body.innerHTML = `${item && typeof hvAffixLinesHtml === 'function' ? hvAffixLinesHtml(item) : ''}<div class="hv-gear-cost"><span>Lv ${item ? item.lvl : 0} → ${item ? Math.min(15, item.lvl + 1) : 1}</span><span>${primary ? primary + ' ' + beforeStat + ' → ' + afterStat : 'HP ' + (globalThis.hvShownStat?.(now) ?? now) + ' → ' + (globalThis.hvShownStat?.(next) ?? next)}</span></div>
         <div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">${cost.gold}</span><span><img src="assets/items/materials/hoat-luc.png" alt="">${cost.hoat}</span></div>
         <div class="hv-gear-actions"><button type="button" data-gear-enhance ${item && item.lvl < gearMaxLvl(item) ? '' : 'disabled'}>Cường hóa</button><button type="button" data-gear-enhance-all ${item ? '' : 'disabled'}>Cường hóa nhanh</button></div>`;
     }

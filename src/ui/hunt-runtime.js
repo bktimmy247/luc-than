@@ -132,6 +132,7 @@
     const initialSlot = slots.find(slot => (P.gear?.[slot.id] ?? null) === null) || slots[0];
     let slotId = initialSlot?.id;
     let comparing = false;
+    let lastEquip = null;
     const opener = document.activeElement;
     const node = (tag, cls, value) => {
       const el = document.createElement(tag);
@@ -199,9 +200,10 @@
     const shownPower = n => typeof hvShownPower === 'function' ? hvShownPower(n) : n;
     function draw(message) {
       content.replaceChildren();
-      dialog.dataset.phase = comparing ? 'compare' : 'reveal';
       const owned = itemOf(uid);
       const currentUid = P.gear?.[slotId] ?? null;
+      const equippedHere = comparing && currentUid === uid;
+      dialog.dataset.phase = equippedHere ? 'equipped' : comparing ? 'compare' : 'reveal';
       const current = itemOf(currentUid);
       const note = node('p', 'hvh-loot-note', message || 'Đã cất vào Túi đồ');
       note.setAttribute('role', 'status');
@@ -221,8 +223,8 @@
         content.append(label);
       }
       const cards = node('div', 'hvh-loot-cards');
-      if (comparing) cards.append(gearCard(current, 'Đang mặc'));
-      cards.append(gearCard(owned || item, 'Món vừa nhận'));
+      if (comparing && !equippedHere) cards.append(gearCard(current, 'Đang mặc'));
+      cards.append(gearCard(owned || item, equippedHere ? 'Đã trang bị' : 'Món vừa nhận'));
       content.append(cards);
       const actions = node('div', 'hvh-loot-actions');
       if (!comparing && owned && slots.length) {
@@ -232,18 +234,19 @@
       } else if (comparing && owned && slots.length) {
         const preview = api.preview(slotId, uid);
         if (preview?.ok) {
-          const before = shownPower(preview.before.power), after = shownPower(preview.after.power);
+          const powerPreview = equippedHere && lastEquip?.slotId === slotId ? lastEquip.preview : preview;
+          const before = shownPower(powerPreview.before.power), after = shownPower(powerPreview.after.power);
           const diff = after - before;
           const power = node('section', 'hvh-loot-power');
           power.dataset.lootBefore = String(before);
           power.dataset.lootAfter = String(after);
-          power.append(node('small', '', 'Lực chiến đội dự kiến'), node('strong', '', fmt(before) + ' → ' + fmt(after)));
+          power.append(node('small', '', equippedHere ? 'Lực chiến đội sau trang bị' : 'Lực chiến đội dự kiến'), node('strong', '', fmt(before) + ' → ' + fmt(after)));
           const change = node('b', diff < 0 ? 'is-down' : 'is-up', (diff > 0 ? '+' : '') + fmt(diff));
           power.append(change);
           const stats = node('div', 'hvh-loot-deltas');
           for (const [key, text] of [['hp','HP'],['atk','Công'],['def','Thủ'],['spd','Tốc']]) {
             const stat = v => key === 'spd' || typeof hvShownStat !== 'function' ? v : hvShownStat(v);
-            const old = stat(preview.before.bonus[key]), next = stat(preview.after.bonus[key]);
+            const old = stat(powerPreview.before.bonus[key]), next = stat(powerPreview.after.bonus[key]);
             const delta = next-old;
             stats.append(node('span', delta < 0 ? 'is-down' : '', text + ' ' + (delta > 0 ? '+' : '') + fmt(delta)));
           }
@@ -265,6 +268,7 @@
               if (P.revision !== revision || (P.gear?.[slotId] ?? null) !== currentUid) return draw('Dữ liệu đã thay đổi. Anh xem lại chỉ số trước khi trang bị.');
               const result = api.change(slotId, uid, 'equip');
               if (!result?.ok || P.gear?.[slotId] !== uid) return draw(result?.message || 'Chưa lưu được. Món đồ vẫn ở Túi đồ.');
+              lastEquip = { slotId, preview: { before: preview.before, after: { ...preview.after, power: teamPower() } } };
               refreshResbar?.();
               draw('Đã trang bị · lực chiến ' + fmt(before) + ' → ' + fmt(shownPower(teamPower())));
             }, 'hvh-loot-primary');
