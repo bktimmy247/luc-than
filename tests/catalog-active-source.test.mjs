@@ -28,7 +28,7 @@ test('active index catalog is classified without silently hiding known legacy is
   const report = validateCatalog(catalog);
   const codes = new Set(report.issues.map((entry) => entry.code));
 
-  assert.equal(report.summary.playableHeroCount, 84);
+  assert.equal(report.summary.playableHeroCount, 85);
   assert.equal(report.summary.nonPlayableHeroCount, 11);
   assert.deepEqual(report.summary.npcIds, ['narrator', 'mob_sale', 'boss_chungcu']);
   assert.equal(report.summary.enemyCount, 11);
@@ -40,9 +40,9 @@ test('active index catalog is classified without silently hiding known legacy is
   assert.equal(report.summary.issueCountByCode.MISSING_SCENE_REF, 5);
   // Chương truyện và lời thoại giờ trỏ về đội hình chính thức: không còn phần thưởng tướng cũ.
   assert.equal(report.summary.issueCountByCode.LEGACY_REWARD_HERO, undefined);
-  // The 64 authored hero.json installs are shipped DATA heroes that the official catalog registry
+  // The 65 authored hero.json installs are shipped DATA heroes that the official catalog registry
   // does not list yet: main's dist reports them as UNKNOWN_PLAYABLE_ID (not hidden, not dropped).
-  assert.equal(report.summary.issueCountByCode.UNKNOWN_PLAYABLE_ID, 64);
+  assert.equal(report.summary.issueCountByCode.UNKNOWN_PLAYABLE_ID, 65);
   // Chương 2–6 trỏ về tướng S+ cài từ hero.json. Bộ đọc tĩnh không thấy khối cài đó (giống 57
   // UNKNOWN_PLAYABLE_ID ở trên), nên báo UNKNOWN_REWARD_HERO_ID; mỗi id đó phải là tướng playable thật.
   const unknownRewards = report.issues.filter((entry) => entry.code === 'UNKNOWN_REWARD_HERO_ID');
