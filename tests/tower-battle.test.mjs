@@ -42,7 +42,7 @@ test('L65-T1: wrap startTower calls runBattle __tower and never auto-wins', () =
   const ui = read('src/ui/tower-battle-runtime.js');
   assert.match(ui, /startTower = function/);
   assert.match(ui, /runBattle\('__tower'/);
-  assert.match(ui, /prepareTowerClimb/);
+  assert.match(ui, /prepareTowerBattleEntry/);
   assert.doesNotMatch(ui, /towerPowerWinReport/);
   assert.doesNotMatch(ui, /prepareTowerAttempt/);
   const frozen = read('src/ui/tower-runtime.js');
@@ -83,10 +83,10 @@ test('L65-T3: win/lose settle uses real report, stamina 5, gold formula', () => 
   assert.equal(fail.passed, false);
   assert.equal(fail.tower.floor, 1);
   const ui = read('src/ui/tower-battle-runtime.js');
-  assert.match(ui, /prepareTowerClear/);
-  assert.match(ui, /prepareTowerFail/);
-  assert.match(ui, /__HV_LAST_BATTLE_REPORT/);
-  assert.match(ui, /spendStamina/);
+  assert.match(ui, /prepareTowerBattleSettlement/);
+  assert.match(ui, /reportFromPayload/);
+  assert.doesNotMatch(ui, /__HV_LAST_BATTLE_REPORT|playerAlive: 6/);
+  assert.match(ui, /cost: \{ stamina: cost \}/);
 });
 
 test('L65-T4: stub lane loads runtime; no battle.html; no tower-3d rewrite', () => {

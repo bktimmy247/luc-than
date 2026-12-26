@@ -29,12 +29,12 @@ test('phase A only gets shorter; phase B and every post-release marker keep thei
   const {old,neu,plan,duration}=clocks(h,game),s=h.spec;
   const shift=ctx.vfxClockWall(old,s.release)-ctx.vfxClockWall(neu,s.release);
   assert.ok(shift>=-1e-9,`${h.slug} x${game}: phase A never slower`);
-  if(game===1&&plan&&!s.scene)faster++;
+  if(game===1&&plan&&!s.scene&&!s.act&&!s.acting)faster++;
   for(const at of [s.release,...s.hits,s.vfxEnd||duration,duration])
    assert.ok(Math.abs((ctx.vfxClockWall(old,at)-ctx.vfxClockWall(old,s.release))-(ctx.vfxClockWall(neu,at)-ctx.vfxClockWall(neu,s.release)))<1e-6,`${h.slug} x${game} marker ${at}`);
  }
- // painted scenes are authored at their final speed, so there is no wind-up left to shorten
- const clips=heroes.filter(h=>!h.spec.scene).length;
+ // painted scenes, `act` and `acting` bodies are authored at their final speed, so there is no wind-up left to shorten
+ const clips=heroes.filter(h=>!h.spec.scene&&!h.spec.act&&!h.spec.acting).length;
  assert.ok(faster>=clips*0.8,`most heroes get a snappier wind-up (${faster}/${clips})`);
 });
 test('the warped clock is monotonic and age/wall are inverses before release',()=>{
