@@ -1,9 +1,9 @@
 # Cự Lực Đô Vật (Thổ, SSR, đột kích)
 - Trạng thái: ĐANG LÀM
-- Ai đang làm: Bên A
-- Cập nhật: 2026-12-26 21:12
-- Nhánh, PR: feat/cu-luc (luật chiêu, phần vẽ địch bị nhấc và ném), chưa mở PR
-- Bước kế: viết bài kiểm luật chiêu, chạy giả lập tỉ lệ thắng, dàn cảnh ulti không cần hình tướng
+- Ai đang làm: Bên B
+- Cập nhật: 2026-12-26 21:14
+- Nhánh, PR: PR 676 (Bên B dựng tiếp trên feat/cu-luc, tạo hình mới)
+- Bước kế: Bên B làm tiếp ở PR 676; Bên A đã dừng, không đẩy gì thêm lên feat/cu-luc
 
 ## Đã xong
 - Luật chiêu trong splus-mechanics.mjs, khối CU_LUC (t/eng.py).
