@@ -7630,7 +7630,11 @@ function integratedConfig(sessionId, battleId) {
     syncResultIntoMongGioi(payload);
     // Săn Boss settles via the consumed attempt before the generic battle
     // receipt and before clearing the active lease. A failed save can retry.
-    if (ST.mode === "hunt" && activeBattle.battleId === "__hunt") {
+    if (ST.mode === "hunt" || activeBattle.battleId === "__hunt" || payload.battleId === "__hunt") {
+      if (ST.mode !== "hunt" || activeBattle.battleId !== "__hunt" || payload.battleId !== "__hunt") {
+        toast("Kết quả không khớp lượt Săn Boss đang chờ.");
+        return false;
+      }
       const huntSettlement = window.HonVietHunt?.settleBattle?.(payload, activeBattle.huntAttemptId);
       if (!huntSettlement?.ok) {
         toast("Chưa lưu được chiến lợi phẩm Săn Boss. Anh bấm lại để thử nhận.");

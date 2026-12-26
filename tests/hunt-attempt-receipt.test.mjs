@@ -8,6 +8,7 @@ const plain = s => s.replace(/^export /gm, '').replace(/^<script[^>]*>/, '').rep
 function load(path) {
   const observed = { day: 30, fail: null, announced: 0, quests: 0, battles: 0, toasts: [] };
   const c = createContext({
+    URLSearchParams,
     P: {
       revision: 0, stamina: 120, clearedChapters: [0, 1, 2], gold: 500, gems: 800, so: 0, shards: {},
       hunt: { day: 30, attempts: 2, contract: null, contractDone: false, marks: {}, best: {}, claimedMarks: {} },
@@ -214,4 +215,62 @@ test('host captures consumed hunt ID, settles before clearing lease, restores di
   assert.ok(finish.indexOf('HonVietHunt?.settleBattle?.(payload') < finish.indexOf('const settlement = applyLegacyMetaWinHooks(payload)'));
   assert.match(finish, /if \(!huntSettlement\?\.ok\) \{[\s\S]*?return false;/);
   assert.match(src, /lease\.mode === "hunt" && lease\.battleId === "__hunt"[\s\S]*?activeBattle\.huntAttemptId = lease\.huntAttemptId;[\s\S]*?navTo\("hunt"\)/);
+});
+
+test('host rejects stale session/mode/battle and retries generic save after hunt receipt without double loot', () => {
+  const { c, api, observed } = load('src/ui/folded/hunt-runtime-v1-body.html');
+  api.select('finisher');
+  const attempt=api.start();
+  const before=JSON.stringify(c.P);
+  let closes=0, callbacks=0, errors=0;
+  c.activeBattle={sessionId:'actual-session',battleId:'__hunt',huntAttemptId:attempt.attempt.id,
+    onEnd:()=>{callbacks++;c.ST.mode=null;}};
+  c.frame={contentWindow:{postMessage(message){if(message.type==='battle-settlement-error')errors++;}}};
+  c.location={origin:'http://localhost',search:''};
+  c.S={phase:'battle',replay:null};
+  c.safeText=(x,fallback)=>typeof x==='string'&&x?x:fallback;
+  c.syncResultIntoMongGioi=()=>{};
+  c.applyLegacyMetaWinHooks=payload=>c.hvRunCommittedTransaction({
+    commandId:'battle.settlement:'+payload.sessionId+':'+payload.battleId,source:'battle.settlement',
+    mutate:player=>{player.gold+=180;return {ok:true};}
+  });
+  c.closeOverlay=()=>{closes++;};
+  const host=read('index.html');
+  runInContext(host.slice(host.indexOf('  function finishIntegratedBattle(payload)'),host.indexOf('  function abortIntegratedBattle(')),c);
+  const result={...battle(),sessionId:'actual-session',win:true,round:2,actionCount:6,intelligence:{}};
+  assert.equal(c.finishIntegratedBattle({...result,sessionId:'other-session'}),false);
+  assert.equal(c.finishIntegratedBattle({...result,battleId:'luyen_tap'}),false);
+  c.ST.mode='train';
+  assert.equal(c.finishIntegratedBattle(result),false);
+  c.ST.mode='hunt';
+  assert.equal(JSON.stringify(c.P),before);
+  assert.equal(closes,0);assert.equal(callbacks,0);
+  observed.fail='battle.settlement';
+  assert.equal(c.finishIntegratedBattle(result),false);
+  const saved=JSON.stringify(c.P);
+  assert.equal(c.P.inventory.length,2);
+  assert.equal(c.P.mail.length,1);
+  assert.equal(c.P.gems,860);
+  assert.equal(c.P.gold,2806);
+  assert.equal(c.P.battleReports,undefined);
+  assert.equal(c.P.hunt.pendingAttempt,null);
+  assert.equal(observed.announced,1);
+  assert.equal(errors,1);assert.equal(closes,0);assert.equal(callbacks,0);
+  assert.ok(c.activeBattle);
+  observed.fail=null;
+  assert.equal(c.finishIntegratedBattle(result),true);
+  assert.equal(c.P.inventory.length,2);
+  assert.equal(c.P.mail.length,1);
+  assert.equal(c.P.gems,860);
+  assert.equal(c.P.gold,2986);
+  assert.equal(c.P.battleReports.length,1);
+  assert.equal(c.P.battleReports[0].mode,'hunt');
+  assert.equal(c.P.stamina,114);
+  assert.equal(observed.announced,1);
+  assert.equal(closes,1);assert.equal(callbacks,1);
+  assert.equal(c.activeBattle,null);
+  const final=JSON.stringify(c.P);
+  assert.notEqual(saved,final);
+  assert.equal(c.finishIntegratedBattle(result),false);
+  assert.equal(JSON.stringify(c.P),final);
 });
