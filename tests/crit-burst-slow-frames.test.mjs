@@ -43,8 +43,9 @@ for(const fps of [5,10,30,60]){
       assert.equal(ages[0],0,'drawn first at the start of its pop');
       assert.ok(ages.filter(a=>a<.16).length>=Math.min(4,Math.ceil(.16*fps)),`pop drawn over several frames, got ${ages.slice(0,6)}`);
     }
-    // The whole burst is up within a reasonable time even on a slow phone.
-    assert.ok(firstFrame.at(-1)<=Math.max(5,Math.ceil(.3*fps)),`last line at frame ${firstFrame.at(-1)}`);
+    // The whole burst is up within a reasonable time even on a slow phone. Lines are 90 ms apart
+    // since the owner picked the slower shrink (27/12/2026), so five lines need about 0.4 s.
+    assert.ok(firstFrame.at(-1)<=Math.max(5,Math.ceil(.42*fps)),`last line at frame ${firstFrame.at(-1)}`);
   });
 }
 test('the hit-stop holds the battle, not the numbers: a crit still pops during the freeze',()=>{
