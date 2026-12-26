@@ -33,7 +33,7 @@ for(const fps of [5,10,30,60]){
     const {c,frame,drawn}=battle();
     c.addBattleHitFloater(c.unit,'BẠO KÍCH −12345','red');
     const lines=c.floaters.filter(f=>f.isCrit);
-    assert.equal(lines.length,5,'a 5-digit crit bursts into 5 lines');
+    assert.equal(lines.length,3,'a crit bursts into 3 lines');
     for(let i=0;i<Math.ceil(fps*2);i++)frame(1000/fps);
     const firstFrame=lines.map(f=>drawn.findIndex(list=>list.some(s=>s.f===f)));
     assert.ok(firstFrame.every(i=>i>=0),'every line is drawn');
@@ -44,8 +44,8 @@ for(const fps of [5,10,30,60]){
       assert.ok(ages.filter(a=>a<.16).length>=Math.min(4,Math.ceil(.16*fps)),`pop drawn over several frames, got ${ages.slice(0,6)}`);
     }
     // The whole burst is up within a reasonable time even on a slow phone. Lines are 90 ms apart
-    // since the owner picked the slower shrink (27/12/2026), so five lines need about 0.4 s.
-    assert.ok(firstFrame.at(-1)<=Math.max(5,Math.ceil(.42*fps)),`last line at frame ${firstFrame.at(-1)}`);
+    // since the owner picked the slower shrink (27/12/2026), so three lines need about 0.2 s.
+    assert.ok(firstFrame.at(-1)<=Math.max(5,Math.ceil(.25*fps)),`last line at frame ${firstFrame.at(-1)}`);
   });
 }
 test('the hit-stop holds the battle, not the numbers: a crit still pops during the freeze',()=>{
