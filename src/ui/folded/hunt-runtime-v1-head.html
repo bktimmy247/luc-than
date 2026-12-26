@@ -177,4 +177,45 @@
 #hvHuntRoot[data-hunt-boss-id="nhen_det_ac_mong"] .hvh-bg{background-image:url('assets/ui/hunt/hunt-full-xa.webp')}
 #hvHuntRoot[data-hunt-boss-id="dong_ho_cat_vo"] .hvh-stage,
 #hvHuntRoot[data-hunt-boss-id="dong_ho_cat_vo"] .hvh-bg{background-image:url('assets/ui/hunt/hunt-full-nguu.webp')}
+
+/* Chiến Lợi Phẩm — same approved lacquer pavilion, live receipt and art.
+   No flashes: a localized warm pool on the wood and subtle alpha lighting. */
+.hvh-loot{--loot-accent:#c9bfa3;--loot-tint:#ead7b660;position:fixed;width:min(94vw,470px);max-width:none;max-height:min(92dvh,790px);padding:12px 15px 16px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border:1px solid #b17c49;border-radius:12px;color:#fff0c9;background:#26140d url('assets/ui/festival/bbr/gac-den-66477eff.webp') center/cover no-repeat;box-shadow:0 12px 42px #000c;text-align:center}
+.hvh-loot::backdrop{background:rgba(14,7,5,.86)}
+.hvh-loot[data-rarity=ss]{--loot-accent:#ddafff;--loot-tint:#ceadff80}
+.hvh-loot[data-rarity=ssr]{--loot-accent:#ffd58a;--loot-tint:#ffe5aa85}
+.hvh-loot-title{margin:0 auto 12px;padding:19px 10px;max-width:82%;color:#ffe4ac;font:700 clamp(20px,5.8vw,29px)/1.2 Georgia,serif;text-shadow:0 2px 3px #1a0803;background:url('assets/ui/festival/bbr/gac-den-lotus-plaque-b275475a.webp') center/100% 100% no-repeat}
+.hvh-loot-close{position:absolute;right:7px;top:8px;width:44px;height:44px;border:1px solid #bc8b47;border-radius:50%;color:#ffdf9d;background:#37170fee;font:26px Georgia,serif}
+.hvh-loot-body{display:grid;gap:9px;padding:10px;border:1px solid #986b3e80;border-radius:8px;background:linear-gradient(#221310a8,#201108f5);text-shadow:0 1px 2px #000}
+.hvh-loot-cards{display:grid;grid-template-columns:1fr;gap:8px;min-width:0}
+.hvh-loot[data-phase=compare] .hvh-loot-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hvh-loot-card{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:9px 5px;border:1px solid #aa75494a;border-radius:7px;background:#27160cbc;text-align:center;font-size:13px;line-height:1.3}
+.hvh-loot[data-phase=reveal] .hvh-loot-card{border-color:var(--loot-accent);background:radial-gradient(ellipse at 50% 34%,#9b65424d,#201109dc 72%)}
+.hvh-loot-card:last-child{border-color:var(--loot-accent)}
+.hvh-loot-caption{color:#d5bf98;font-size:12px}
+.hvh-loot-card strong{font:700 16px/1.25 Georgia,serif;color:#fff1d0;overflow-wrap:anywhere}
+.hvh-loot[data-phase=reveal] .hvh-loot-card strong{font-size:23px}
+.hvh-loot-grade{color:var(--loot-accent);font-size:14px}
+.hvh-loot-stat{color:#fff1d0;font-size:13px}
+.hvh-loot-art{position:relative;isolation:isolate;width:100%;height:105px;display:grid;place-items:center}
+.hvh-loot[data-phase=reveal] .hvh-loot-art{height:clamp(170px,29dvh,236px);background:radial-gradient(ellipse 42% 65% at 50% 38%,#fbc5803d,transparent 85%)}
+.hvh-loot[data-phase=reveal] .hvh-loot-art::before{content:"";position:absolute;z-index:-1;left:17%;right:17%;bottom:9%;height:14%;border-radius:50%;background:radial-gradient(ellipse,#e6a96080,#7b491d30 55%,transparent 72%);filter:blur(5px)}
+.hvh-loot-art{overflow:hidden;min-height:0;flex:none}.hvh-loot-item{position:absolute;inset:0;margin:auto;width:92%;height:100%;max-width:92%;max-height:100%;object-fit:contain;filter:drop-shadow(0 7px 7px #130701b0)}
+.hvh-loot[data-phase=reveal] .hvh-loot-art::after{content:"";position:absolute;inset:0;pointer-events:none;mask:var(--loot-cutout) center/contain no-repeat;-webkit-mask:var(--loot-cutout) center/contain no-repeat;background:radial-gradient(ellipse at 49% 18%,var(--loot-tint),transparent 72%);mix-blend-mode:soft-light;animation:hvh-loot-light .75s ease-out both}
+@keyframes hvh-loot-light{from{opacity:0}to{opacity:1}}
+.hvh-loot-affixes{max-width:100%;font-size:11px;color:#e5bd8e;overflow-wrap:anywhere}
+.hvh-loot-slot{display:grid;gap:5px;text-align:left;font-size:13px;color:#e6cc9c}
+.hvh-loot-slot select{width:100%;min-height:44px;padding:5px 8px;background:#3c2416;color:#ffebbb;border:1px solid #ab7f4e;border-radius:6px;font-size:14px}
+.hvh-loot-power{display:grid;gap:5px;padding:8px 5px;background:#39220fdb;border:1px solid #b17a43;border-radius:7px;font-size:13px}
+.hvh-loot-power strong{font-size:18px;color:#ffe0a0}
+.hvh-loot-deltas{display:flex;flex-wrap:wrap;gap:4px 9px;justify-content:center;color:#b9d6ab}
+.hvh-loot-power .is-up{color:#a4e0ad}.hvh-loot-power .is-down{color:#ffb2a2}
+.hvh-loot-note{margin:0;color:#e8d1aa;font-size:13px;line-height:1.35}
+.hvh-loot-actions{display:grid;gap:6px}
+.hvh-loot-actions button{min-height:44px;width:100%;font:700 15px/1.3 Georgia,serif;border-radius:6px;padding:8px 10px}
+.hvh-loot-primary{background:linear-gradient(#c99345,#7a421c);border:1px solid #f1cd87;color:#fff3d3;text-shadow:0 1px 2px #562b0a}
+.hvh-loot-secondary{border:1px solid #a87845;background:#411b13;color:#f2d9b0}
+.hvh-loot :is(button,select):focus-visible{outline:2px solid #ffd58a;outline-offset:2px}
+@media(max-width:340px){.hvh-loot{padding:8px}.hvh-loot-body{padding:7px}.hvh-loot-card{padding:6px 3px}.hvh-loot-card strong{font-size:14px}.hvh-loot-art{height:85px}}
+@media(prefers-reduced-motion:reduce){.hvh-loot *{animation:none!important;transition:none!important}}
 </style>

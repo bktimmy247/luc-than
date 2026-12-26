@@ -7783,6 +7783,7 @@ function integratedConfig(sessionId, battleId) {
       window.__MG_LAST_REPLAY = S.replay;
     }
     const callback = activeBattle.onEnd;
+    const huntLootAttempt = isHuntResult ? activeBattle.huntAttemptId : null;
     // The expedition receipt is distinct from generic battle participation.
     // Keep the accepted callback/event if its save fails, so retry can settle
     // the missing journey result without duplicating the participation reward.
@@ -7803,6 +7804,8 @@ function integratedConfig(sessionId, battleId) {
     if(isTowerResult)releaseTowerResult(payload.sessionId);
     if (!expeditionResult && typeof callback === "function") callback(Boolean(payload.win), payload.resultAction === "next" ? "next" : "confirm");
     else if (!expeditionResult && typeof navTo === "function") navTo("hub");
+    // Show only the already committed item, once the real result and hall are restored.
+    if (huntLootAttempt) { try { window.HonVietHunt?.presentCommittedLoot?.(huntLootAttempt); } catch (_) {} }
     return true;
   }
 
