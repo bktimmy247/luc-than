@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở KY_NUONG trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "ky_nuong",
+  "slug": "ky-nuong",
+  "name": "Thiên Cục Kỳ Nương",
+  "fullName": "Thiên Cục Kỳ Nương - Chiếu Tướng Bên Sông",
+  "he": "thuy",
+  "faction": "an_ba_dao",
+  "archetype": "mystic",
+  "rarity": "ssr",
+  "color": "#2f86c8",
+  "role": "Pháp sư khống chế thế trận",
+  "weapon": "Quân cờ",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Kỳ thủ ngồi trên quân cờ rồng, ít nói, hay cười, luôn tính trước ba nước. Bàn cờ của nàng là cả chiến trường, quân cờ là chính kẻ địch.",
+  "voice": {
+    "lobby": "Mời ngồi. Ván này, ta đi trước ba nước rồi.",
+    "ultimate": "Chiếu tướng."
+  },
+  "stats": {
+    "hp": 1250,
+    "mp": 60,
+    "atk": 171,
+    "def": 64,
+    "spd": 109
+  },
+  "kit": {
+    "passive": {
+      "name": "Quân Đã Đặt",
+      "desc": "Mỗi đòn đánh thường để lại 1 [Quân Cờ] trên ô của mục tiêu, tối đa 3 ô, tồn tại 3 hiệp. Kẻ địch nào đứng trên ô đó chịu thêm 10% sát thương. Quân cờ gắn với ô, không đi theo người."
+    },
+    "basic": {
+      "name": "Lạc Tử Định Vị",
+      "power": 1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Búng một quân cờ nước vào 1 địch hàng trước, gây 100% Công. Ưu tiên kẻ chưa đứng trên [Quân Cờ]."
+    },
+    "ultimate": {
+      "name": "Thiên Cục Chiếu Tướng",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 4,
+      "desc": "Trải bàn cờ nước dưới chân toàn địch. Kẻ có Công cao nhất hàng sau và kẻ có Máu tối đa cao nhất hàng trước bị đổi chỗ cho nhau, sau chiêu cả hai trúng [Lệch Thế]: chịu thêm 15% sát thương trong 2 hiệp. Sông tràn qua bàn cờ, gây tổng 100% Công lên mỗi địch. Rồi chiếu tướng kẻ còn ít % máu nhất, gây 100% Công nhân với số địch còn sống. Địch đang bị choáng, ngủ hoặc trói chân thì không đổi chỗ được, khi đó [Lệch Thế] đặt lên kẻ có Công cao nhất."
+    }
+  }
+}
