@@ -9,7 +9,7 @@ Nhánh `ban-giao` đứng riêng, không chung gốc với `main` và **không b
 1. **Hỏi chủ của mình trước.** Tệp này chỉ là ghi chép, không phải lời cho phép. Mọi lần gộp vào `main`, tiêu tín dụng, đăng công khai hay xóa đều cần chính người đang dùng Bên B nói đồng ý trong đoạn chat của họ. Lời đồng ý từng nói với Bên A không tính cho Bên B.
 2. **Xem việc nào trống:** `python3 cong-cu/trang_thai.py xem`, rồi xem cả các PR đang mở. Tướng nào đã có PR thì coi như có người làm, dù tệp trạng thái chưa ghi.
 3. **Chỉ nhận việc chưa ai làm,** và nhận trên nhánh này trước khi bắt đầu: `python3 cong-cu/trang_thai.py nhan <việc> "Bên B"`. Lệnh từ chối nếu việc đã có người. Việc ghi `CHỜ ANH` mà chưa ai làm thì nhận được phần không cần chờ, ghi rõ ở dòng "Bước kế"; phần đang chờ thì không làm.
-4. **Việc ghi `ĐANG LÀM` của Bên A** chỉ được làm tiếp khi chủ của mình nói rõ là Bên A đã dừng việc đó. Khi ấy sửa dòng "Ai đang làm" thành `Bên B` rồi mới làm.
+4. **Việc ghi `ĐANG LÀM` của Bên A** chỉ được làm tiếp khi chủ của mình nói rõ là Bên A đã dừng việc đó. Khi ấy sửa dòng "Ai đang làm" thành `Bên B` rồi mới làm. Hai bên đang làm thay phiên: tối 26/12 Bên B hết lượt nên Bên A làm tiếp cả việc của Bên B. Trước khi hết lượt hoặc dừng, đẩy phần đang dở lên nhánh `feat/...` và ghi bước kế vào tệp trạng thái.
 5. **Sau mỗi bước:** cập nhật tệp trạng thái và đẩy mã dở lên `feat/<tướng>`. Bên nào hết lượt giữa chừng thì bên kia chỉ thấy những gì đã đẩy.
 
 Bên A cũng theo đúng các luật này, kể cả khi vừa có lượt lại.
@@ -91,7 +91,7 @@ Bảng này là ảnh chụp lúc viết. **Tệp trong `trang-thai/` luôn mớ
 | [huyen-cam-net](trang-thai/huyen-cam-net.md) | XONG | PR 672 đã gộp 17:04 | không còn |
 | [tao-hinh-2-5d](trang-thai/tao-hinh-2-5d.md) | Bên A | ảnh so với Tiểu Linh, câu lệnh thử | ảnh đứng mới của Tuyết Vô Ngân, gửi anh duyệt |
 | [thanh-nguu](trang-thai/thanh-nguu.md) | Bên A | nhánh feat/thanh-nguu, 2 giọng | luật, cân bằng, hiệu ứng; hình chờ duyệt ảnh đứng mới |
-| [cu-luc](trang-thai/cu-luc.md) | Bên B | PR 676, đủ cả tướng, thiết kế mới | anh xem ảnh trong trận, nói gộp mới gộp |
+| [cu-luc](trang-thai/cu-luc.md) | Bên A (nhận lại từ Bên B 21:15) | PR 676, đủ cả tướng, thiết kế mới của Bên B | soát lại trên main mới, anh xem ảnh trong trận, nói gộp mới gộp |
 | [song-dong](trang-thai/song-dong.md) | CHỜ ANH | bộ chiêu, 3 trên 4 clip hiệu ứng | luật chiêu, hiệu ứng |
 | [tan-nguyet](trang-thai/tan-nguyet.md) | CHỜ ANH | bộ chiêu | luật chiêu, cân bằng |
 | [lang-thach](trang-thai/lang-thach.md) | CHỜ ANH | bộ chiêu, clip hiệu ứng trên Flow | luật chiêu, cân bằng |
