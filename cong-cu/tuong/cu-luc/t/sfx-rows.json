@@ -1,0 +1,106 @@
+{
+ "tuyet-vo-ngan-basic": {
+  "file": "tuyet-vo-ngan/basic.wav",
+  "source": "assets/audio/sfx/huyet-anh/basic.wav",
+  "trim": [
+   0,
+   0.55
+  ],
+  "sha256": "410649bc586bf6df2aa4ddd2420af3812102c951514f0aa83b8b4f49404f26a9",
+  "durationMs": 550,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "tuyet-vo-ngan-basic-hit": {
+  "file": "tuyet-vo-ngan/basic-hit.wav",
+  "source": "assets/audio/sfx/tinh-mac/slash-3.wav",
+  "trim": [
+   0,
+   0.8
+  ],
+  "sha256": "5daddf2e15e74768c364d2a05bd343a4aa57e7243f0e3c4630813e303e57a0db",
+  "durationMs": 800,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "tuyet-vo-ngan-ultimate": {
+  "file": "tuyet-vo-ngan/ultimate.wav",
+  "source": "assets/audio/sfx/huyet-anh/ultimate.wav",
+  "trim": [
+   0,
+   0.55
+  ],
+  "sha256": "c02af8702610ceeb0aba0248cd22f3937d8d99428db610dc74121e86c75f1a2b",
+  "durationMs": 550,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "tuyet-vo-ngan-ultimate-dash": {
+  "file": "tuyet-vo-ngan/ultimate-dash.wav",
+  "source": "assets/audio/sfx/tich-dao/blink.wav",
+  "trim": [
+   0,
+   0.35
+  ],
+  "sha256": "8f6f94d6401a718766a78e07afc10032b4debef099cac2e9120fb4cecf81bd03",
+  "durationMs": 350,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "tuyet-vo-ngan-ultimate-ice": {
+  "file": "tuyet-vo-ngan/ultimate-ice.wav",
+  "source": "assets/audio/sfx/mi-ma/ultimate-crack.wav",
+  "trim": [
+   0,
+   0.34
+  ],
+  "sha256": "9a6f0a5aef665a89c37fe9f4b7048b39747ed7023e1dba182b31cc022203f55e",
+  "durationMs": 340,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "tuyet-vo-ngan-ultimate-hit": {
+  "file": "tuyet-vo-ngan/ultimate-hit.wav",
+  "source": "assets/audio/sfx/tinh-mac/ult-boom.wav",
+  "trim": [
+   0,
+   1.596
+  ],
+  "sha256": "dc5cf487a1f7eab28457996f0f519041156aa6dda144e58f2780f0374586ae43",
+  "durationMs": 1596,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "tuyet-vo-ngan-open": {
+  "file": "tuyet-vo-ngan/open.wav",
+  "source": "assets/audio/sfx/mi-ma/ultimate-crack.wav",
+  "trim": [
+   0,
+   0.34
+  ],
+  "sha256": "e685a7175f5bffbfb725631e229def2b8fa460716ebcc05373325d934be69714",
+  "durationMs": 340,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "tuyet-vo-ngan-hit": {
+  "file": "tuyet-vo-ngan/hit.wav",
+  "source": "assets/audio/sfx/tinh-mac/hit.wav",
+  "trim": [
+   0,
+   0.39
+  ],
+  "sha256": "095f08b4e355d81dd57dac7134bc880ac2b65125444074e0c47e15bb2912ea6b",
+  "durationMs": 390,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ }
+}

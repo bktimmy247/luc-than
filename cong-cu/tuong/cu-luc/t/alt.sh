@@ -1,0 +1,1 @@
+cd /root/cl/alt; rm -rf dist; cp -rs /home/claude/luc-than/dist dist && rm dist/battle.html && sed 's/getUnits: () => units\.map(/getUnits: () => (window.__UNITS=units).map(/' /home/claude/luc-than/dist/battle.html > dist/battle.html
