@@ -18,7 +18,7 @@ const TOWER_TRIALS = Object.freeze({
   intact: Object.freeze({
     id: 'intact',
     name: 'Ấn Vẹn Đội',
-    desc: 'Thắng khi còn ít nhất 5 chiến binh sống.',
+    desc: 'Thắng với ít nhất 5 tướng sống; nếu đội dưới 5 tướng, tất cả phải sống.',
     sigils: 1,
     goldBonus: 0.2
   }),
@@ -519,7 +519,7 @@ function prepareTowerClaimMilestone(player, n) {
           </div>
         </div>
         <div class="hv-tower-panel">
-          <p class="hv-tower-copy">Đủ lực chiến thì qua tầng. Thiếu thì phải tăng lực — kẹt vài ngày sẽ được bù. Thua không tụt tầng.</p>
+          <p class="hv-tower-copy">${trials[tower.selectedTrial]?.desc || 'Lực chiến chỉ để tham khảo. Thắng trận mới qua tầng; thua không tụt tầng.'}</p>
           <div class="hv-tower-trials">
             ${offer.map(id => {
               const trial = trials[id] || { id, name: id, desc: '', goldBonus: 0, sigils: 0 };

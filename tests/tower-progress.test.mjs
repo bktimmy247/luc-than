@@ -24,7 +24,8 @@ import {
   towerFloorGold,
   towerPowerGate,
   towerRequiredPower,
-  towerTrialOffer
+  towerTrialOffer,
+  towerTrialMet
 } from '../src/domain/tower/tower-progress.mjs';
 
 function player(extra = {}) {
@@ -120,6 +121,55 @@ test('L22-T3: rotating trials, bonus on success, milestone claim rejects duplica
   assert.equal(rich.gold, 200);
   assert.equal(prepareTowerClaimMilestone({ ...rich, tower: claim.tower, gold: claim.gold }, 3).code, 'ALREADY_CLAIMED');
   assert.equal(prepareTowerClaimMilestone(player(), 3).code, 'NOT_ENOUGH_SIGILS');
+});
+
+test('Ấn Vẹn Đội explains the existing min(5, squad size) rule and keeps rewards unchanged', () => {
+  const intact = TOWER_TRIALS.intact;
+  assert.equal(intact.desc, 'Thắng với ít nhất 5 tướng sống; nếu đội dưới 5 tướng, tất cả phải sống.');
+  const armed = player({ tower: { ...emptyTower(), selectedTrial: 'intact' } });
+  for (let total = 1; total <= 6; total++) {
+    const needed = Math.min(5, total);
+    for (let alive = 0; alive <= total; alive++) {
+      const report = { win: true, playerTotal: total, playerAlive: alive, round: 8 };
+      const passed = alive >= needed;
+      assert.equal(towerTrialMet(intact, report), passed, `team ${total}, alive ${alive}`);
+      assert.equal(towerTrialMet(intact, { ...report, win: false }), false);
+      const clear = prepareTowerClear(armed, { floor: 1, report });
+      assert.equal(clear.trialOk, passed);
+      assert.equal(clear.tower.sigils, passed ? 1 : 0);
+      assert.equal(clear.goldGain, towerFloorGold(1) + (passed ? 30 : 0));
+      assert.equal(clear.tower.floor, 2);
+    }
+  }
+});
+
+test('Ấn Vẹn Đội copy and predicate stay aligned in the source and folded runtime', () => {
+  const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  const domain = src('src/domain/tower/tower-progress.mjs').replace(/^export /gm, '');
+  const runtime = src('src/ui/tower-runtime.js');
+  const foldedTower = src('src/ui/folded/tower-runtime-v1-body.html');
+  const foldedBattle = src('src/ui/folded/tower-battle-v1-body.html');
+  assert.ok(foldedTower.includes(domain));
+  assert.ok(foldedBattle.includes(domain));
+  assert.ok(foldedTower.includes(runtime));
+  // The index fallback also owns a legacy copy of this rule.
+  const legacy = src('index.html');
+  const trials = legacy.slice(legacy.indexOf('const TOWER_TRIALS=Object.freeze({'), legacy.indexOf('const TOWER_SIGIL_MILESTONES=Object.freeze('));
+  const predicate = legacy.slice(legacy.indexOf('function towerTrialResult('), legacy.indexOf('function towerClaimSigilMilestone('));
+  const fallback = new Function(trials + predicate + '\nreturn { trial: TOWER_TRIALS.intact, met: towerTrialResult };')();
+  assert.equal(fallback.trial.desc, TOWER_TRIALS.intact.desc);
+  for (let total = 1; total <= 6; total++) for (let alive = 0; alive <= total; alive++) {
+    const report = { win: true, playerTotal: total, playerAlive: alive };
+    assert.equal(fallback.met(fallback.trial, report), towerTrialMet(TOWER_TRIALS.intact, report));
+  }
+  // Test the same copy the player sees when selecting a trial (no extra UI).
+  const copy = runtime.match(/<p class="hv-tower-copy">([^<]+)<\/p>/)?.[1];
+  assert.ok(copy);
+  const renderCopy = new Function('trials', 'tower', 'return `' + copy + '`;');
+  assert.equal(renderCopy(TOWER_TRIALS, { selectedTrial: 'intact' }), TOWER_TRIALS.intact.desc);
+  assert.equal(renderCopy(TOWER_TRIALS, { selectedTrial: 'swift' }), TOWER_TRIALS.swift.desc);
+  assert.match(renderCopy(TOWER_TRIALS, { selectedTrial: null }), /chỉ để tham khảo.*Thắng trận mới qua tầng/);
+  assert.match(runtime, /aria-label="\${trial.name}\. \${trial.desc}"/);
 });
 
 test('L22-P1: required power rises with the floor and floor 1 sits under a 6-hero start', () => {

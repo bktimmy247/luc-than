@@ -17,7 +17,7 @@ export const TOWER_TRIALS = Object.freeze({
   intact: Object.freeze({
     id: 'intact',
     name: 'Ấn Vẹn Đội',
-    desc: 'Thắng khi còn ít nhất 5 chiến binh sống.',
+    desc: 'Thắng với ít nhất 5 tướng sống; nếu đội dưới 5 tướng, tất cả phải sống.',
     sigils: 1,
     goldBonus: 0.2
   }),
