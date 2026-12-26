@@ -68,6 +68,8 @@ Không gradient, không sàn, không background object.
 
 ### 5. ATK — animation ra đòn / kỹ năng
 
+Trước khi điền, đọc `docs/ATK-CO-LUC-GUIDE.md` để mô tả đủ các nhịp lấy đà, tăng tốc, chạm, dư lực và về dáng đứng.
+
 Điền `[MÔ TẢ HÀNH ĐỘNG RA ĐÒN CỦA NHÂN VẬT]`.
 
 ```
