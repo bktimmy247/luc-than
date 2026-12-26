@@ -39,7 +39,7 @@ async function one(spec){
   for(;n<(act==='basic'?170:420);n++){
    const q=JSON.parse(await page.evaluate(`(async()=>{await __FC.step(${STEP});return JSON.stringify([window.__done,__HON_VIET__.getUnits().filter(u=>u.id.startsWith('foe')).map(u=>u.hp),performance.now(),(__HV_AUTHORED_QA().actions[0]||{}).age||0,(u=>[Math.round(u.x),Math.round(u.y)])(__HON_VIET__.getUnits().find(u=>u.id==='me'))])})()`,true));
    const k=q[1].join();if(hps.at(-1)?.[1]!==k)hps.push([Math.round(q[2]-t0),k]);meta.push([Math.round(q[2]-t0),q[3],...q[4]]);
-   if(n%(act==="basic"?EVERY:12)===0){const img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:80,clip:{x:120,y:90,width:720,height:360,scale:1}});writeFileSync(join(dir,'f'+String(n).padStart(4,'0')+'.jpg'),Buffer.from(img.data,'base64'));}
+   if(n%(act==="basic"?EVERY:12)===0){const img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:80,clip:{x:100,y:90,width:760,height:360,scale:1}});writeFileSync(join(dir,'f'+String(n).padStart(4,'0')+'.jpg'),Buffer.from(img.data,'base64'));}
    if(q[0]){end=end||n;if(n>end+22)break;}
   }
   const x=JSON.parse(await page.evaluate('JSON.stringify([window.__cues,window.__HV_BASIC_FEEL_LOG])'));
