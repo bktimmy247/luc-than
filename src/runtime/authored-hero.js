@@ -1580,6 +1580,8 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
 function authoredHitPlan(spec,targetIds){
  const n=spec.hits.length,mode=spec.hitTargets;
  if(mode==='sequential')return spec.hits.map((_,i)=>({targets:targetIds[i]?[targetIds[i]]:[],index:0}));
+ // 'each': hit i belongs to target i alone, and the combat domain hears its own index (Huyền Cầm: the blow, then its echo).
+ if(mode==='each')return spec.hits.map((_,i)=>({targets:targetIds[i]?[targetIds[i]]:[],index:i}));
  // 'slotOrder': swords fall one by one in spec.order (formation slots), repeated spec.waves times;
  // occupied slots are packed first so no beat is spent on an empty slot.
  if(mode==='slotOrder'){

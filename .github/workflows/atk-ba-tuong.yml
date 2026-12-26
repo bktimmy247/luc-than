@@ -22,7 +22,7 @@ jobs:
         with: {path: pr, persist-credentials: false}
       - uses: actions/checkout@v4
         if: matrix.side == 'truoc'
-        with: {ref: 8499f93, path: main, persist-credentials: false}
+        with: {ref: 8499f935fb8d583b31430cb8afa62426ed5e4b0e, path: main, persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - name: Chup

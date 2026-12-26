@@ -148,7 +148,7 @@
             0.95
           ]
         },
-        "hitTargets": "sequential",
+        "hitTargets": "each",
         "feel": {
           "holdRanged": 84,
           "recoil": 0,
