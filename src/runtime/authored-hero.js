@@ -574,7 +574,7 @@ function authoredDashStart(actor,def,from,to,ms,trail){
  if(authoredDashReduced()||!actor)return;
  const now=performance.now(),dir=to.x>=from.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0),pale=authoredDashTint(def,0.42);
  authoredDashPose.set(actor.id,{at:now,ms:Math.max(1,ms),dir,stopped:false,stopAt:0,col});
- if(trail&&def?.clips?.[trail])authoredDashFx.push({kind:'slash',paint:trail,def,actor,x0:from.x,y0:from.y-h*0.42,dir,h,at:now,live:Math.max(1,ms),fade:200});
+ if(trail&&def?.clips?.[trail])authoredDashFx.push({kind:'slash',paint:trail,def,actor,x0:from.x,y0:from.y-h*0.42,dir,h,at:now,live:Math.max(1,ms),fade:130});
  else{
  authoredDashFx.push({kind:'ring',x:from.x,y:from.y,at:now,ms:320,r0:h*0.08,r1:h*0.55,col});
  authoredDashFx.push({kind:'slash',actor,x0:from.x,y0:from.y-h*0.45,dir,h,at:now,live:Math.max(1,ms),fade:120,col:pale,core:col});
@@ -673,7 +673,7 @@ function drawAuthoredDashLayer(ctx){
    const len=Math.hypot(tx-f.x0,ty-f.y0);
    if(len>4&&f.paint){
     const c=f.def.clips[f.paint],n=c.frames,fr=f.end?Math.min(n-1,1+Math.floor(fadeK*(n-1))):0,L=len+f.h*.5;
-    ctx.translate((f.x0+tx)/2-f.dir*f.h*.1,(f.y0+ty)/2);ctx.rotate(Math.atan2(ty-f.y0,Math.abs(tx-f.x0))*f.dir);ctx.scale(L/c.cellW*f.dir,f.h*.42/c.cellH);authoredSprite(ctx,f.def,f.paint,fr,0,0,1,false);
+    ctx.translate((f.x0+tx)/2-f.dir*f.h*.1,(f.y0+ty)/2);ctx.rotate(Math.atan2(ty-f.y0,Math.abs(tx-f.x0))*f.dir);ctx.scale(L/c.cellW*f.dir,f.h*.17/c.cellH);ctx.globalAlpha*=.85*(1-Math.max(0,fadeK));authoredSprite(ctx,f.def,f.paint,fr,0,0,1,false);
    }else if(len>4){
     const a=0.8*(1-Math.max(0,fadeK)),wid=f.h*0.085*(1-0.5*Math.max(0,fadeK)),nx=-(ty-f.y0)/len,ny=(tx-f.x0)/len;
     const g=ctx.createLinearGradient(f.x0,f.y0,tx,ty);

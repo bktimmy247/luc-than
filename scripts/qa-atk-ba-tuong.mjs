@@ -14,19 +14,19 @@ const tick=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()
 window.__FC={freeze(){now=rp();fr=true;},async step(ms){now+=ms;for(let k=0;k<12;k++){const due=[...ts].filter(([i,t])=>t.at<=now).sort((a,b)=>a[1].at-b[1].at);for(const [i,t] of due)if(ts.delete(i))try{t.f(...t.a);}catch(e){console.error(e);}await tick();if(!due.length&&k>2)break;}
  const q=[...rafs];rafs.clear();for(const [i,f] of q)try{f(now);}catch(e){console.error(e);}await tick();await tick();for(const [x,t] of an)try{x.currentTime=now-t;}catch(e){}return now;}};})();`;
 const unit=(id,s,team,slot,speed)=>({id,sourceId:s,name:s,team,slot,hp:90000,atk:2200,def:80,speed,accuracy:10000,evasion:0,crit:0,energy:20,level:30,stars:6,rarity:5});
-const FOES=['thiet_thi_ma_quan','lang_nguyet','khiet_dan'],PALS=['tieu_linh','khac_an_lao_tuong'];
+const FOES=['thiet_thi_ma_quan','khiet_dan'],PALS=['tieu_linh','khac_an_lao_tuong'];
 const br=await startBrowser();
 async function one(spec){
  const [hero,side='player',spd='1',act='basic']=spec.split(':'),name=[hero,side,'x'+spd,act].join('-'),page=await br.page(W,H,1.5),dir=join(OUT,name);
  try{
   rmSync(dir,{recursive:true,force:true});mkdirSync(dir,{recursive:true});
   const s='atk3-'+name,foe=side==='player'?'enemy':'player',cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:s,battleId:s,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
-   heroes:[unit('me',hero,side,1,400),...PALS.map((p,i)=>unit('pal'+i,p,side,3+i*2,90-i)),unit('foe',FOES[0],foe,1,10),unit('foe1',FOES[1],foe,2,9),unit('foe2',FOES[2],foe,4,8)]};
+   heroes:[unit('me',hero,side,1,400),...PALS.map((p,i)=>unit('pal'+i,p,side,3+i*2,90-i)),unit('foe',FOES[0],foe,1,10),unit('foe1',FOES[1],foe,4,9)]};
   if(act==='ultimate')cfg.heroes[0].energy=100;
   await page.send('Page.addScriptToEvaluateOnNewDocument',{source:FC});await page.send('Page.navigate',{url:br.origin+'/__blank'});await sleep(300);
   await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+s)},${JSON.stringify(JSON.stringify(cfg))})`);
   await page.send('Page.navigate',{url:br.origin+'/battle.html?embedded=1&qaPhase01=1&session='+s});
-  await page.wait('!!window.__HON_VIET__&&window.__HON_VIET__.getUnits().length>=6',60000);
+  await page.wait('!!window.__HON_VIET__&&window.__HON_VIET__.getUnits().length>=5',60000);
   await page.evaluate(`(()=>{const a=__HON_VIET__;if(a.getState().mode!=='battle')a.start();})()`);await page.wait('__HON_VIET__.getState().mode==="battle"',30000);
   await page.evaluate(`(()=>{const a=__HON_VIET__;if(a.getState().auto)a.toggleAuto?.();})()`);await page.wait('!document.documentElement.classList.contains("hv-entry-boot")',60000).catch(()=>{});await sleep(2500);
   const idle=()=>page.wait(`(()=>{const s=__HON_VIET__.getState(),u=__HON_VIET__.getUnits();return !!s.currentId&&!s.locked&&u.find(q=>q.id===s.currentId)?.team===${JSON.stringify(side)}&&u.every(q=>Math.abs(q.x-(q.homeAnchor?.x??q.x))<2)})()`,25000);
@@ -39,7 +39,7 @@ async function one(spec){
   for(;n<(act==='basic'?170:420);n++){
    const q=JSON.parse(await page.evaluate(`(async()=>{await __FC.step(${STEP});return JSON.stringify([window.__done,__HON_VIET__.getUnits().filter(u=>u.id.startsWith('foe')).map(u=>u.hp),performance.now(),(__HV_AUTHORED_QA().actions[0]||{}).age||0,(u=>[Math.round(u.x),Math.round(u.y)])(__HON_VIET__.getUnits().find(u=>u.id==='me'))])})()`,true));
    const k=q[1].join();if(hps.at(-1)?.[1]!==k)hps.push([Math.round(q[2]-t0),k]);meta.push([Math.round(q[2]-t0),q[3],...q[4]]);
-   if(n%EVERY===0){const img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:80,clip:{x:120,y:90,width:720,height:360,scale:1}});writeFileSync(join(dir,'f'+String(n).padStart(4,'0')+'.jpg'),Buffer.from(img.data,'base64'));}
+   if(n%(act==="basic"?EVERY:12)===0){const img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:80,clip:{x:120,y:90,width:720,height:360,scale:1}});writeFileSync(join(dir,'f'+String(n).padStart(4,'0')+'.jpg'),Buffer.from(img.data,'base64'));}
    if(q[0]){end=end||n;if(n>end+22)break;}
   }
   const x=JSON.parse(await page.evaluate('JSON.stringify([window.__cues,window.__HV_BASIC_FEEL_LOG])'));
