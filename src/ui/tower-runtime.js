@@ -135,7 +135,7 @@
           </div>
         </div>
         <div class="hv-tower-panel">
-          <p class="hv-tower-copy">${trials[tower.selectedTrial]?.desc || 'Lực chiến chỉ để tham khảo. Thắng trận mới qua tầng; thua không tụt tầng.'}</p>
+          <p class="hv-tower-copy"${trials[tower.selectedTrial] ? ' data-trial-selected' : ''} aria-live="polite">${trials[tower.selectedTrial]?.desc || 'Lực chiến chỉ để tham khảo. Thắng trận mới qua tầng; thua không tụt tầng.'}</p>
           <div class="hv-tower-trials">
             ${offer.map(id => {
               const trial = trials[id] || { id, name: id, desc: '', goldBonus: 0, sigils: 0 };

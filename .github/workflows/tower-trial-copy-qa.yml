@@ -5,6 +5,7 @@ on:
       - 'src/domain/tower/**'
       - 'src/ui/tower*'
       - 'src/ui/folded/tower*'
+      - 'src/ui/folded/index-concepts-head.html'
       - 'tests/tower-progress.test.mjs'
       - 'scripts/qa-tower-trial-copy-browser.mjs'
       - '.github/workflows/tower-trial-copy-qa.yml'

@@ -163,13 +163,17 @@ test('Ấn Vẹn Đội copy and predicate stay aligned in the source and folded
     assert.equal(fallback.met(fallback.trial, report), towerTrialMet(TOWER_TRIALS.intact, report));
   }
   // Test the same copy the player sees when selecting a trial (no extra UI).
-  const copy = runtime.match(/<p class="hv-tower-copy">([^<]+)<\/p>/)?.[1];
+  const copy = runtime.match(/<p class="hv-tower-copy"[^>]*>([^<]+)<\/p>/)?.[1];
   assert.ok(copy);
   const renderCopy = new Function('trials', 'tower', 'return `' + copy + '`;');
   assert.equal(renderCopy(TOWER_TRIALS, { selectedTrial: 'intact' }), TOWER_TRIALS.intact.desc);
   assert.equal(renderCopy(TOWER_TRIALS, { selectedTrial: 'swift' }), TOWER_TRIALS.swift.desc);
   assert.match(renderCopy(TOWER_TRIALS, { selectedTrial: null }), /chỉ để tham khảo.*Thắng trận mới qua tầng/);
   assert.match(runtime, /aria-label="\${trial.name}\. \${trial.desc}"/);
+  assert.match(runtime, /data-trial-selected/);
+  const concept = src('src/ui/folded/index-concepts-head.html');
+  assert.match(concept, /#hvTowerRoot \.hv-tower-copy\{display:none!important\}/);
+  assert.match(concept, /#hvTowerRoot \.hv-tower-copy\[data-trial-selected\]\{\s*display:block!important/);
 });
 
 test('Tower trial selection replays one accepted receipt but permits intentional reselection after save/reload', () => {
