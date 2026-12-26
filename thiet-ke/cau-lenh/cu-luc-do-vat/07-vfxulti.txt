@@ -1,0 +1,5 @@
+tạo video hiệu ứng VFX 2D game skill kèm âm thanh SFX, không có nhân vật! Trong 2 giây đầu, một cơn lốc đất nằm ngang màu nâu đỏ và hổ phách xoay ba vòng ở giữa khung, vòng sau rộng hơn vòng trước, mép lốc rách thành những lưỡi bụi nhọn. Rồi lốc bốc thẳng lên cao và biến mất, khung hình trống một nhịp ngắn. Giây thứ ba, bốn cú rơi liên tiếp chạm gần đáy khung ở nửa bên phải, mỗi cú ép ra một vành bụi dẹt, cú cuối to nhất. Bụi cuộn chậm và vài hòn đất nhỏ còn lăn tới hết clip.
+
+Chất hiệu ứng: ánh sáng và năng lượng vẽ tay, trong và loãng, nét nhọn hai đầu, mép rách tự tan, có khe tối bên trong, hạt to hạt nhỏ rất khác nhau. Không bóng như nhựa, không khối 3D đặc, không nứt đất, không phải quả cầu sáng hay vụ nổ chung chung. Chỗ sáng nhất là vàng nhạt hoặc màu của hệ, KHÔNG chớp trắng, không quầng sáng phủ kín khung ở bất kỳ khung hình nào.
+Có tiếng: tiếng lốc vù vù, một nhịp im, bốn tiếng rơi bịch dồn dập với tiếng cuối trầm nhất, tiếng đất rơi lả tả. Không nhạc, không giọng nói.
+Video ngang 16:9, 4 giây, máy quay đứng yên, nền đen tuyền phẳng, không sàn, không logo, KHÔNG có chữ hay ký tự ở bất cứ đâu. Hiệu ứng nằm gọn trong khung, không chạm 4 mép.

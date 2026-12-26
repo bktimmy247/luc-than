@@ -1,0 +1,119 @@
+{
+ "ky-nuong-basic": {
+  "file": "ky-nuong/basic.wav",
+  "source": "assets/audio/sfx/trieu-cot-ba-bong/atk-surge-06151571.wav",
+  "trim": [
+   0,
+   0.42
+  ],
+  "sha256": "21280033e035f09778aa533ddf6eb0cd3744d0a43275b33a37c6df252dcc2ce9",
+  "durationMs": 420,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-basic-hit": {
+  "file": "ky-nuong/basic-hit.wav",
+  "source": "assets/audio/sfx/dang-lung-ngu-nu/basic-hit.wav",
+  "trim": [
+   0.08,
+   0.92
+  ],
+  "sha256": "fb82d9df709e435cb303ec02f8eacfbaa8850a1f9e2f7cc81eb90311f38058ea",
+  "durationMs": 920,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-ultimate": {
+  "file": "ky-nuong/ultimate.wav",
+  "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ult-cast.wav",
+  "trim": [
+   0.55,
+   1.5
+  ],
+  "sha256": "0a12e762dc99559442b44bb945326fb6862c9d212654e08f52910a591da03ff4",
+  "durationMs": 1500,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-ultimate-swap": {
+  "file": "ky-nuong/ultimate-swap.wav",
+  "source": "assets/audio/sfx/bich-diep-thuyen-phu/basic.wav",
+  "trim": [
+   0.1,
+   0.8
+  ],
+  "sha256": "750d2e674364c8576954a88b5ec23586b50257c87eb04d82c03216d4eea614b5",
+  "durationMs": 800,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-ultimate-land": {
+  "file": "ky-nuong/ultimate-land.wav",
+  "source": "assets/audio/sfx/_pixabay/water-splash-02-352021.mp3",
+  "trim": [
+   0.17,
+   1.1
+  ],
+  "sha256": "7910fee3ab2b20dc9d2110c0dc91ea7c8127cd499400c4d3d346a7f947c9dc4a",
+  "durationMs": 1100,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "Pixabay Content License, https://pixabay.com/sound-effects/ (xem _pixabay/index.json); tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-ultimate-wave": {
+  "file": "ky-nuong/ultimate-wave.wav",
+  "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ultimate-vfx.wav",
+  "trim": [
+   0,
+   1.5
+  ],
+  "sha256": "752904b5c50d07e61bf1cf453700de843b10a22306eedfa2b0e2753f84d0e58e",
+  "durationMs": 1500,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-ultimate-lock": {
+  "file": "ky-nuong/ultimate-lock.wav",
+  "source": "assets/audio/sfx/trieu-cot-ba-bong/atk-jaws-cd97f26c.wav",
+  "trim": [
+   0,
+   0.8
+  ],
+  "sha256": "65d521dce1129f153d7238561114247f190e8058c3f151386ee31fc5643a3200",
+  "durationMs": 800,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-ultimate-hit": {
+  "file": "ky-nuong/ultimate-hit.wav",
+  "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ult-burst.wav",
+  "trim": [
+   0.08,
+   2.0
+  ],
+  "sha256": "575a0d9636c7477442bbd10b0172ec652dae8dd1a9da9ec21cf00d40a585b8e2",
+  "durationMs": 2000,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ },
+ "ky-nuong-hit": {
+  "file": "ky-nuong/hit.wav",
+  "source": "assets/audio/sfx/dang-lung-ngu-nu/hit.wav",
+  "trim": [
+   0,
+   0.43
+  ],
+  "sha256": "23769837725b0e7efd97f480d7b37cebcbe5e7bbf840c1a57b2f745c7e2d7989",
+  "durationMs": 430,
+  "sampleRate": 44100,
+  "channels": 1,
+  "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+ }
+}

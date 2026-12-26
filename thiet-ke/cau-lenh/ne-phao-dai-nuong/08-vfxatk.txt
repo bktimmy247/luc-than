@@ -1,0 +1,5 @@
+tạo video hiệu ứng VFX 2D game skill kèm âm thanh SFX, không có nhân vật! Trên nền tối, một bóng tròn nâu đỏ mờ hiện gần đáy khung ở nửa bên phải và thu nhỏ dần cho rõ nét. Một khối đất nâu tròn dẹt rơi thẳng xuống đúng bóng đó, hơi nén bật ngược thành một luồng gió đất phụt lên cao, vành đất rách tung ra hai bên. Vài hòn đất nhỏ lăn và bụi mỏng tan chậm tới hết clip.
+
+Chất hiệu ứng: ánh sáng và năng lượng vẽ tay, trong và loãng, nét nhọn hai đầu, mép rách tự tan, có khe tối bên trong, hạt to hạt nhỏ rất khác nhau. Không bóng như nhựa, không khối 3D đặc, không nứt đất, không phải quả cầu sáng hay vụ nổ chung chung. Chỗ sáng nhất là vàng nhạt hoặc màu của hệ, KHÔNG chớp trắng, không quầng sáng phủ kín khung ở bất kỳ khung hình nào.
+Có tiếng: tiếng rít rơi xuống, một tiếng nổ pháo đất đanh và vang, tiếng đất rơi lả tả. Không nhạc, không giọng nói.
+Video ngang 16:9, 4 giây, máy quay đứng yên, nền đen tuyền phẳng, không sàn, không logo, KHÔNG có chữ hay ký tự ở bất cứ đâu. Hiệu ứng nằm gọn trong khung, không chạm 4 mép.

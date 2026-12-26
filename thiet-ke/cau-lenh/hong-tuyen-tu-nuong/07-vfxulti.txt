@@ -1,0 +1,5 @@
+tạo video hiệu ứng VFX 2D game skill kèm âm thanh SFX, không có nhân vật! Một sợi chỉ lửa đỏ cam mảnh chạy vào từ mép trái, đi GẤP KHÚC lên xuống như mũi khâu qua bốn điểm rồi vòng về một điểm ở nửa bên phải khung. Đường khâu hiện từng mũi một. Rồi cả đường chỉ bị giật căng, co dúm về điểm đó thành một nút thắt nhỏ rung bần bật. Lửa từ hai đầu chỉ chạy vào gặp nhau ở nút, bung ra thành những cánh lửa mỏng rách mép xếp lớp như bông hoa vải. Mẩu chỉ cháy đỏ rơi lả tả tới hết clip.
+
+Chất hiệu ứng: ánh sáng và năng lượng vẽ tay, trong và loãng, nét nhọn hai đầu, mép rách tự tan, có khe tối bên trong, hạt to hạt nhỏ rất khác nhau. Không bóng như nhựa, không khối 3D đặc, không nứt đất, không phải quả cầu sáng hay vụ nổ chung chung. Chỗ sáng nhất là vàng nhạt hoặc màu của hệ, KHÔNG chớp trắng, không quầng sáng phủ kín khung ở bất kỳ khung hình nào.
+Có tiếng: tiếng chỉ rút nhanh, tiếng siết căng cọt kẹt, tiếng lửa chạy xèo, một tiếng bùng trầm. Không nhạc, không giọng nói.
+Video ngang 16:9, 4 giây, máy quay đứng yên, nền đen tuyền phẳng, không sàn, không logo, KHÔNG có chữ hay ký tự ở bất cứ đâu. Hiệu ứng nằm gọn trong khung, không chạm 4 mép.

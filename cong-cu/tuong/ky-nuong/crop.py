@@ -1,0 +1,45 @@
+import os
+from PIL import Image
+D='/tmp/claude-tool-results/29547747-de7f-545c-911f-7b901e3ee09a/mcp-claude-in-chrome-blob-%s.jpg'
+two={'ulti-2':"""8,11=1798220073420-o0malq-ff8e0031
+2,5=1798220089985-hgxmld-d833c5dc
+14,17=1798220089985-8l5st0-2213007b
+20,24=1798220089985-xrmbym-907ff16a
+27,30=1798220089985-ccijlj-d5eb1d4d
+33,36=1798220089985-6xdj13-10eba6cd
+39,42=1798220089986-19enn0-473e885a
+45,48=1798220089986-88rtx0-486efddc
+50,52=1798220094749-pqw881-02d32632
+54,56=1798220094749-7fe910-3479fd97
+58,60=1798220094750-97xxnw-9b7c8332
+62,65=1798220094750-q1br75-fe7f8e3b
+68,71=1798220094750-pmy7zc-d4a1bf7a
+75,80=1798220094750-n5q3kd-5f08a490""",'ulti-1':"""3,6=1798220136951-m8owyw-15b5102c
+9,12=1798220136951-mqpp8i-2675809c
+15,18=1798220136951-dyahhn-0bc98cee
+21,24=1798220136952-91orm6-5743670b
+30,38=1798220136952-gyz7z7-e20e84ab
+44,50=1798220136952-jsf22g-29860d1d
+56,58=1798220142142-j50d59-1b756bf9
+60,63=1798220142142-dwgs7s-85672238
+66,69=1798220142142-2288hf-62643fa8
+72,75=1798220142142-b3q80x-e7bed4fb
+78,81=1798220142143-c0e807-dd4d359d
+84,87=1798220142143-o9r362-70eb1345
+90,94=1798220142143-5cp1sc-de1c8a18"""}
+four="""24,28,32,36=1798220176260-bt67ge-43726e67
+40,44,48,52=1798220176261-zyhhir-17fbef55
+55,57,59,61=1798220176261-txzxc4-4ae14845
+63,65,68,71=1798220176261-hp6buu-d899dd09
+74,78,82,87=1798220176261-oogui2-bd16cd83"""
+for n,t in two.items():
+    os.makedirs(f'vfx/{n}',exist_ok=True)
+    for l in t.split('\n'):
+        k,f=l.split('=');im=Image.open(D%f)
+        for i,a in enumerate(k.split(',')): im.crop((i*784,0,i*784+783,440)).save(f'vfx/{n}/{int(a):03d}.png')
+os.makedirs('vfx/atk',exist_ok=True)
+s=1568/1920
+for l in four.split('\n'):
+    k,f=l.split('=');im=Image.open(D%f);
+    for i,a in enumerate(k.split(',')):
+        x=(i&1)*634;y=(i>>1)*356; im.crop((x+1,y+1,x+633,y+355)).save(f'vfx/atk/{int(a):03d}.png')

@@ -1,0 +1,93 @@
+{
+ "ultimate": {
+  "file": "ultimate-3b7e9301.webp",
+  "frames": 30,
+  "cols": 6,
+  "rows": 5,
+  "cellW": 336,
+  "cellH": 308,
+  "atlasWidth": 2016,
+  "atlasHeight": 1540,
+  "frameMs": 90,
+  "pivot": 168.0,
+  "foot": 285.59999999999997
+ },
+ "vfx-ult-shade": {
+  "file": "vfx-ult-shade-d99850d5.webp",
+  "frames": 6,
+  "cols": 6,
+  "rows": 1,
+  "cellW": 336,
+  "cellH": 308,
+  "atlasWidth": 2016,
+  "atlasHeight": 308,
+  "frameMs": 60,
+  "pivot": 168.0,
+  "foot": 285.59999999999997
+ },
+ "vfx-ult-moon": {
+  "file": "vfx-ult-moon-665f6da6.webp",
+  "frames": 1,
+  "cols": 1,
+  "rows": 1,
+  "cellW": 512,
+  "cellH": 512,
+  "atlasWidth": 512,
+  "atlasHeight": 512,
+  "frameMs": 60,
+  "pivot": 256,
+  "foot": 256
+ },
+ "vfx-ult-crack": {
+  "file": "vfx-ult-crack-eb61af9e.webp",
+  "frames": 4,
+  "cols": 2,
+  "rows": 2,
+  "cellW": 600,
+  "cellH": 228,
+  "atlasWidth": 1200,
+  "atlasHeight": 456,
+  "frameMs": 45,
+  "pivot": 300,
+  "foot": 114
+ },
+ "vfx-ult-crescent": {
+  "file": "vfx-ult-crescent-920d9409.webp",
+  "frames": 8,
+  "cols": 4,
+  "rows": 2,
+  "cellW": 336,
+  "cellH": 336,
+  "atlasWidth": 1344,
+  "atlasHeight": 672,
+  "frameMs": 40,
+  "pivot": 168,
+  "foot": 168
+ },
+ "vfx-ult-x": {
+  "file": "vfx-ult-x-a9e97be2.webp",
+  "frames": 8,
+  "cols": 4,
+  "rows": 2,
+  "cellW": 460,
+  "cellH": 370,
+  "atlasWidth": 1840,
+  "atlasHeight": 740,
+  "frameMs": 60,
+  "pivot": 230,
+  "foot": 185
+ },
+ "vfx-ult-burst": {
+  "file": "vfx-ult-burst-ce9885e9.webp",
+  "frames": 14,
+  "cols": 7,
+  "rows": 2,
+  "cellW": 360,
+  "cellH": 360,
+  "atlasWidth": 2520,
+  "atlasHeight": 720,
+  "frameMs": 52,
+  "pivot": 180,
+  "foot": 180
+ }
+}

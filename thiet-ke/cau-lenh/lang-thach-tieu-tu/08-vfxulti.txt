@@ -1,0 +1,5 @@
+tạo video hiệu ứng VFX 2D game skill kèm âm thanh SFX, không có nhân vật! Ở nửa bên phải khung, một vệt lam mảnh lướt qua và chạm vào khoảng không. Chỗ chạm gợn lên một vòng sóng DỰNG ĐỨNG như mặt nước nhìn thẳng, vòng này lan ra thành ba vòng lồng nhau, mép rách, trong suốt. Vệt lam quay lại chạm lần nữa, thêm vòng chồng lên. Mọi vòng đứng lặng một nhịp, rồi cùng co sập thật nhanh vào giữa và ép bung ra những tia nước lam sẫm nhọn dài ngắn khác nhau. Giọt nước rơi chậm tới hết clip.
+
+Chất hiệu ứng: ánh sáng và năng lượng vẽ tay, trong và loãng, nét nhọn hai đầu, mép rách tự tan, có khe tối bên trong, hạt to hạt nhỏ rất khác nhau. Không bóng như nhựa, không khối 3D đặc, không nứt đất, không phải quả cầu sáng hay vụ nổ chung chung. Chỗ sáng nhất là vàng nhạt hoặc màu của hệ, KHÔNG chớp trắng, không quầng sáng phủ kín khung ở bất kỳ khung hình nào.
+Có tiếng: hai tiếng tõm trong và vang, một nhịp lặng, tiếng nước ép nổ trầm, tiếng giọt rơi. Không nhạc, không giọng nói.
+Video ngang 16:9, 4 giây, máy quay đứng yên, nền đen tuyền phẳng, không sàn, không logo, KHÔNG có chữ hay ký tự ở bất cứ đâu. Hiệu ứng nằm gọn trong khung, không chạm 4 mép.

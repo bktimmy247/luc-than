@@ -1,0 +1,352 @@
+{
+"ong_hang_pho": {
+"hp": 1850,
+"atk": 75,
+"def": 95
+},
+"bach_dien": {
+"hp": 1210,
+"atk": 179,
+"def": 65
+},
+"co_nuong": {
+"hp": 1080,
+"atk": 134,
+"def": 64
+},
+"chu_tuoc_hoa_than": {
+"hp": 1300,
+"atk": 170,
+"def": 71
+},
+"hoa_tinh_lan": {
+"hp": 1260,
+"atk": 140,
+"def": 79
+},
+"kim_o_chien_than": {
+"hp": 1320,
+"atk": 200,
+"def": 72
+},
+"nghiep_hoa_tu_la": {
+"hp": 1450,
+"atk": 162,
+"def": 92
+},
+"nyx": {
+"hp": 1100,
+"atk": 178,
+"def": 55
+},
+"can_hon_phan_quan": {
+"hp": 1400,
+"atk": 192,
+"def": 85
+},
+"chi_dien_hon_su": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"tam_lo_hong_nu": {
+"hp": 1150,
+"atk": 120,
+"def": 70
+},
+"xich_nhat_dao_dong": {
+"hp": 1400,
+"atk": 200,
+"def": 88
+},
+"chuc_long_hoa_dong": {
+"hp": 1160,
+"atk": 165,
+"def": 63
+},
+"huong_hoa_vo_dau_tang": {
+"hp": 1600,
+"atk": 75,
+"def": 110
+},
+"hong_thuong": {
+"hp": 1350,
+"atk": 185,
+"def": 76
+},
+"ky_van": {
+"hp": 1300,
+"atk": 186,
+"def": 71
+},
+"tieu_phong": {
+"hp": 1280,
+"atk": 169,
+"def": 66
+},
+"lang_tieu": {
+"hp": 1080,
+"atk": 158,
+"def": 58
+},
+"bach_ho_sat_than": {
+"hp": 1100,
+"atk": 170,
+"def": 60
+},
+"thiet_thi_ma_quan": {
+"hp": 1500,
+"atk": 97,
+"def": 135
+},
+"cot_luan_thiet_nu": {
+"hp": 1280,
+"atk": 142,
+"def": 81
+},
+"toa_lien_tu_nu": {
+"hp": 1200,
+"atk": 125,
+"def": 75
+},
+"bach_nhan_dong_nhan": {
+"hp": 1300,
+"atk": 205,
+"def": 74
+},
+"mo_bia_kiem_khach": {
+"hp": 1400,
+"atk": 200,
+"def": 88
+},
+"thiet_hac_dao_nhan": {
+"hp": 1400,
+"atk": 200,
+"def": 88
+},
+"toan_ban_thuong_nhan": {
+"hp": 1300,
+"atk": 205,
+"def": 74
+},
+"dinh_loi": {
+"hp": 1320,
+"atk": 67,
+"def": 98
+},
+"thiet_phien_ke_nu": {
+"hp": 1300,
+"atk": 205,
+"def": 74
+},
+"van_phong": {
+"hp": 910,
+"atk": 120,
+"def": 46
+},
+"lang_nguyet": {
+"hp": 1040,
+"atk": 162,
+"def": 54
+},
+"thanh_de_xuan_than": {
+"hp": 1200,
+"atk": 125,
+"def": 74
+},
+"tieu_linh": {
+"hp": 1040,
+"atk": 105,
+"def": 62
+},
+"tam_ti_lao_mau": {
+"hp": 1400,
+"atk": 165,
+"def": 88
+},
+"tich_dao": {
+"hp": 1340,
+"atk": 183,
+"def": 77
+},
+"da_diep": {
+"hp": 1420,
+"atk": 75,
+"def": 135
+},
+"tinh_mac": {
+"hp": 1180,
+"atk": 158,
+"def": 62
+},
+"dang_phat_yeu_co": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"hoa_nghiet_nu": {
+"hp": 1100,
+"atk": 155,
+"def": 60
+},
+"qua_nhan_khong_mat": {
+"hp": 1290,
+"atk": 135,
+"def": 79
+},
+"truc_nhan_vo_cot": {
+"hp": 1400,
+"atk": 200,
+"def": 88
+},
+"nam_doc_tieu_vu": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"trung_co_dong_tu": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"khaos": {
+"hp": 1080,
+"atk": 148,
+"def": 52
+},
+"khiet_dan": {
+"hp": 1450,
+"atk": 162,
+"def": 92
+},
+"lang_chan": {
+"hp": 1420,
+"atk": 191,
+"def": 66
+},
+"lang_van": {
+"hp": 1010,
+"atk": 125,
+"def": 57
+},
+"ngu_cot_kiem_co": {
+"hp": 1350,
+"atk": 150,
+"def": 85
+},
+"nguyet_diep": {
+"hp": 960,
+"atk": 124,
+"def": 50
+},
+"be_an": {
+"hp": 1850,
+"atk": 75,
+"def": 80
+},
+"long_ky_lenh_chu": {
+"hp": 1400,
+"atk": 200,
+"def": 88
+},
+"bich_diep_thuyen_phu": {
+"hp": 1280,
+"atk": 133,
+"def": 78
+},
+"dang_lung_ngu_nu": {
+"hp": 1240,
+"atk": 179,
+"def": 66
+},
+"hai_nhan_dong_tu": {
+"hp": 1060,
+"atk": 92,
+"def": 66
+},
+"kinh_ho_yeu": {
+"hp": 1300,
+"atk": 196,
+"def": 74
+},
+"dinh_ba_hai_tac_cam": {
+"hp": 1450,
+"atk": 195,
+"def": 92
+},
+"trieu_cot_ba_bong": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"thay_mo": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"luc_anh": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"linh_dong": {
+"hp": 1300,
+"atk": 178,
+"def": 70
+},
+"tho_a": {
+"hp": 1600,
+"atk": 75,
+"def": 110
+},
+"hau_tho_dia_mau": {
+"hp": 1730,
+"atk": 126,
+"def": 116
+},
+"ho_lo_thon_thien_dong": {
+"hp": 1300,
+"atk": 184,
+"def": 73
+},
+"khac_an_lao_tuong": {
+"hp": 1070,
+"atk": 112,
+"def": 67
+},
+"van_tuong_son_nhan": {
+"hp": 1000,
+"atk": 138,
+"def": 56
+},
+"dao_ngau_tuong_quan": {
+"hp": 1600,
+"atk": 75,
+"def": 110
+},
+"kho_lau_cham_nu": {
+"hp": 1300,
+"atk": 200,
+"def": 74
+},
+"mong_diep_lang": {
+"hp": 1300,
+"atk": 199,
+"def": 74
+},
+"thach_dien_phat_tu": {
+"hp": 1600,
+"atk": 75,
+"def": 110
+},
+"sa_lau_lao_quy": {
+"hp": 1300,
+"atk": 136,
+"def": 81
+},
+"thach_thai_mau": {
+"hp": 1660,
+"atk": 93,
+"def": 113
+}
+}

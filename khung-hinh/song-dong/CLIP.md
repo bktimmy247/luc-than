@@ -1,0 +1,21 @@
+# Âm Dương Song Đồng, clip Flow (26/12, đủ 16 clip)
+Dự án Flow "Tháng 12 25 - 16:10" (e48c0ab6-0a06-4f0d-aeff-cef33cb760cf). Trang clip = .../edit/ID. File gốc chưa tải. 24 khung một giây.
+- Ảnh khung hai đứa: "Chỉnh sửa hình ảnh hai…" (bản thu nhỏ). Ảnh Hắc Đồng một mình: "Editing character positi…" (bản thu nhỏ).
+- idle db9934c4-2719-494d-8f2c-853b4df5e74b: sạch, lặp cả clip.
+- run 9ea5db72-b470-4cc9-9a1f-4b56e511f273: lặp cả clip, bước ngắn.
+- hit 8c78d458-087e-4c92-a559-080926083842: giật khung 14 đến 48; sao mờ trên nền khung 4 đến 24, ngoài người.
+- atkden 176de2f0-b9f7-4e2c-9cf1-a8631b93dfdf: ra đòn 44, tiếng to nhất 1,6 đến 2,0 s. Khung 38 đến 42 dư một thanh tre dựng đứng và vệt gió trắng: bỏ, đi thẳng 37 sang 43. Đèn hóa cầu lửa 40 đến 68.
+- atktrang 3ac805c8-8270-4b79-a196-74e0cf7d1b65: đèn sáng nhất 32 đến 44; quầng vàng quanh đèn lem nền, sao mờ ngoài người.
+- tatden 3abb9bab-8f16-466c-b26c-4f5a5aed1d3f: em trắng tan khung 24 đến 38, đèn ngà tắt và gãy gánh 49 đến 59, vệt gió trắng 62 đến 72 (nằm ngoài người, xóa), đứng một mình từ 79. Người nhỏ dần khoảng 10% từ khung 75 để khớp ảnh một mình.
+- ulti 9720f57a-4e7b-498f-8887-761146d281ba: xoay 24 đến 50, hất đèn 59 đến 66, tiếng to nhất 2,4 và 2,8 s. Đèn bay chạm mép phải khoảng 62 đến 68 (cố ý). Từ 54 đòn gánh thành hai thanh; cuối clip không còn đèn, nên hòa về idle.
+- idle1minh 01651550-c265-4976-b3ad-6fc1496b1117: sạch, lặp cả clip. Người nhỏ hơn ảnh hai đứa khoảng 15%: khi dựng phóng lên cho bằng.
+- atk1minh 03e558bd-ebd5-4bc5-baae-151633dfbb27: ra đòn 36 đến 40, tiếng to nhất 1,4 s. LỖI: vệt gió và khói trắng khung 28 đến 46, đè lên người ở 32 đến 40: nhảy thẳng 27 sang 47 hoặc quay lại.
+- hit1minh 3219a58e-0339-46e8-9773-043a34529e29: giật khung 18 đến 48, sạch.
+- falldie1minh 1ad20544-8f83-4d41-a89c-1bcb17ee33b8: ngã 24 đến 44, nằm yên từ 59, không chạm mép. Lửa đèn đen chưa tắt hẳn, tối đi khi dựng.
+- ulti1minh BẢN 1 (bỏ nếu bản 2 đạt) 191a5666-06ef-4c18-b63b-18031762b244: khung 0 đến 55 tốt, từ 58 người to lên khoảng 30%, đèn hóa đèn sắt lớn, có khói.
+- vfxatkden f7ce9540-c86d-4e19-bf7c-ff380fb8edb9 (nền đen): cầu than bay 0 đến 34, nổ từ 35, to nhất 50 đến 60, tan tới hết. Không khung trắng. Chùm nổ chạm mép phải từ 57: làm mờ mép.
+- ulti1minh BẢN DÙNG 56b53ecb-b834-42cb-af20-84320fa8c40d: quật trái 19, nhảy 34 đến 54, vụt khung 58, tiếng to nhất 2,6 s, về dáng đứng từ 84. Khung 17 đến 21 có vệt gió trắng bên trái; vầng lửa cam 57 đến 70 đè nhẹ chân, giữ được vì hợp hệ Hỏa.
+- vfxatktrang e03fadba-6108-4ef1-8b48-3ed9be4823b8 (nền đen): quầng hiện 0 đến 24, dải xoắn 30 đến 70, tan từ 80. Hàng chữ nhỏ ở góc phải dưới mọi khung: cắt bỏ.
+- vfxulti1 2db71a6e-ce35-4e5b-81b6-15d0f5936d44 (nền đen): vòng lửa hai màu 0 đến 44, đổ xuống 49, lửa quét sang phải 54 đến hết, dải vàng trôi bên trái. Không khung trắng. Lửa chạm mép phải và đáy (cố ý); cuối clip lửa chưa tắt: tự làm mờ dần.
+- vfxulti2 c1ddcdc3-08ca-4f23-b7fa-00dbc328a00f (nền đen): hai đốm lửa chạm nhau 26, hoa lửa nở 29 đến 44, mưa lửa 49 đến 79, tàn dần tới hết. Không khung trắng.
+- ĐỦ 16 clip (17 lần quay, ulti1minh quay hai lần). Khung đã lưu: xem KHUNG.md. Tiếng chỉ đo độ to.

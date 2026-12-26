@@ -1,0 +1,1 @@
+cd @GOC@/alt; rm -rf dist; cp -rs @REPO@/dist dist && rm dist/battle.html && sed 's/getUnits: () => units\.map(/getUnits: () => (window.__UNITS=units).map(/' @REPO@/dist/battle.html > dist/battle.html
