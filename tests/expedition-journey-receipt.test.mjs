@@ -210,3 +210,55 @@ test('integrated host captures the accepted expedition context and validates bef
   const close=shell.indexOf('activeBattle = null;',callback);
   assert.ok(capture>0&&lease>capture&&guard>finish&&generic>guard&&callback>generic&&close>callback);
 });
+
+test('failed expedition save after generic battle receipt/report keeps the live callback and direct lease for retry',async()=>{
+  const source=fixture();source.startRogueRun();source.rogueChooseRoute('rift');
+  const context=JSON.parse(JSON.stringify(source.window.HonVietExpedition.battleContext()));
+  const target=fixture(JSON.parse(source.saved)),h=directReturn(target,context);
+  // Execute the actual host finish function, with generic participation using
+  // the real receipt owner. Fail only the later expedition save, not the
+  // generic battle receipt or the battle report save preceding it.
+  const begin=shell.indexOf('  function finishIntegratedBattle(payload) {');
+  const end=shell.indexOf('  function abortIntegratedBattle(',begin);
+  assert.ok(begin>=0&&end>begin);
+  let failRogue=true,closed=0,errorReplies=0;
+  const persist=target.persist;
+  target.persist=()=>failRogue&&target.P.receipts?.['rogue.win:1:1']?false:persist();
+  Object.assign(target,{
+    S:{phase:'battle',replay:null},
+    syncResultIntoMongGioi(){},
+    applyLegacyMetaWinHooks(payload){
+      const id='battle.settlement:'+payload.sessionId+':'+payload.battleId;
+      return target.hvRunCommittedTransaction({
+        commandId:id,source:'battle.settlement',
+        mutate:player=>{player.gold+=180;return {ok:true,masteryGain:[]};}
+      });
+    },
+    safeText:(x,fallback)=>String(x||fallback),
+    location:{...target.location,origin:'https://game.test'},
+    frame:{contentWindow:{postMessage(){errorReplies++;}}},
+    closeOverlay(){closed++;}
+  });
+  vm.runInContext(shell.slice(begin,end),target);
+  const finish=target.finishIntegratedBattle;
+  // Minimal real result payload fields consumed by the host's report path.
+  // The direct event/lease remain the exact ones built by directReturn().
+  target.finishIntegratedBattle=payload=>finish({...payload,intelligence:{damage:1},units:[{team:'player',hp:10,energy:0}],round:1,actionCount:6});
+  assert.equal(await h.boot(),undefined);
+  assert.equal(target.P.gold,580);
+  assert.equal(target.P.battleReports.length,1);
+  assert.equal(target.P.rogue.pending,false);
+  assert.equal(target.P.rogue.sigils,0);
+  assert.equal(target.P.receipts['rogue.win:1:1'],undefined);
+  assert.equal(h.storage.size,2);
+  assert.equal(typeof target.activeBattle.onEnd,'function');
+  assert.equal(closed,0);assert.equal(errorReplies,1);
+  failRogue=false;
+  assert.equal(await h.boot(),true);
+  assert.equal(target.P.gold,931);
+  assert.equal(target.P.battleReports.length,1);
+  assert.equal(target.P.rogue.sigils,2);
+  assert.equal(target.P.rogue.pending,true);
+  assert.equal(target.P.receipts['rogue.win:1:1'].status,'success');
+  assert.equal(h.storage.size,0);assert.equal(closed,1);
+});
