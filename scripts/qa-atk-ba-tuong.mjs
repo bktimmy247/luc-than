@@ -1,10 +1,10 @@
-// Quay đòn đánh thường trong trận thật, từng khung một với đồng hồ giả (không rớt khung), để so trước và sau.
+// Chụp khung tĩnh của đòn đánh thường trong trận thật, theo đồng hồ giả (không rớt khung), để so trước và sau. Không dựng video.
 // node scripts/qa-atk-ba-tuong.mjs <nhãn> hero[:SIDE[:SPEED[:ultimate]]],...   -> evidence/atk3/<nhãn>/<tên>/{fNNNN.jpg,meta.json}
 // Cần dist đã dựng và CHROME_PATH. meta.json ghi mốc chạm, thời điểm từng tiếng được gọi, và số đo lực.
 import { startBrowser } from './qa-battle-readiness-browser.mjs';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-const sleep=ms=>new Promise(r=>setTimeout(r,ms)),[,,label='run',list='ky_nuong,huyen_cam,tuyet_vo_ngan']=process.argv,OUT=resolve('evidence/atk3',label),STEP=1000/60,W=960,H=540;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),[,,label='run',list='ky_nuong,huyen_cam,tuyet_vo_ngan']=process.argv,OUT=resolve('evidence/atk3',label),EVERY=+process.env.EVERY||2,STEP=1000/60,W=960,H=540;
 const FC=`(()=>{const rp=performance.now.bind(performance),rst=window.setTimeout.bind(window),rct=window.clearTimeout.bind(window),rraf=window.requestAnimationFrame.bind(window),rd=Date.now;
 let fr=false,now=0,id=1e8,ts=new Map(),rafs=new Map();const d0=rd()-rp();performance.now=()=>fr?now:rp();Date.now=()=>d0+performance.now();
 window.setTimeout=(f,ms,...a)=>{if(!fr)return rst(f,ms,...a);const i=++id;ts.set(i,{at:now+Math.max(0,+ms||0),f,a});return i;};window.clearTimeout=i=>{ts.delete(i);rct(i);};
@@ -39,7 +39,7 @@ async function one(spec){
   for(;n<(act==='basic'?170:420);n++){
    const q=JSON.parse(await page.evaluate(`(async()=>{await __FC.step(${STEP});return JSON.stringify([window.__done,__HON_VIET__.getUnits().filter(u=>u.id.startsWith('foe')).map(u=>u.hp),performance.now(),(__HV_AUTHORED_QA().actions[0]||{}).age||0,(u=>[Math.round(u.x),Math.round(u.y)])(__HON_VIET__.getUnits().find(u=>u.id==='me'))])})()`,true));
    const k=q[1].join();if(hps.at(-1)?.[1]!==k)hps.push([Math.round(q[2]-t0),k]);meta.push([Math.round(q[2]-t0),q[3],...q[4]]);
-   const img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:88,clip:{x:0,y:0,width:W,height:H,scale:1}});writeFileSync(join(dir,'f'+String(n).padStart(4,'0')+'.jpg'),Buffer.from(img.data,'base64'));
+   if(n%EVERY===0){const img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:80,clip:{x:0,y:0,width:W,height:H,scale:1}});writeFileSync(join(dir,'f'+String(n).padStart(4,'0')+'.jpg'),Buffer.from(img.data,'base64'));}
    if(q[0]){end=end||n;if(n>end+22)break;}
   }
   const x=JSON.parse(await page.evaluate('JSON.stringify([window.__cues,window.__HV_BASIC_FEEL_LOG])'));
