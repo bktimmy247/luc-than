@@ -59,15 +59,17 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   // leave holes. Preserve each row's lifetime and value; never aggregate damage.
   const rows=floaters.filter(f=>f.unitId===unit.id&&f.isDamage===isDamage&&f.life>0);
   // Crits landing within 450ms of the previous crit on the same unit form a chain:
-  // each one pops a little larger, and every row already up bounces as it lands.
+  // each one lands a little larger. Every line of a chain keeps its own small sideways offset, so the
+  // pile looks thrown together like his reference instead of a tidy column.
   const lastCrit=isCrit?rows.filter(f=>f.isCrit).at(-1):null;
   const chain=lastCrit&&now-lastCrit.createdAt<=450?(lastCrit.chain||1)+1:1;
+  const side=isCrit?inward*[0,7,-6,5][(chain-1)%4]:0;
   // Crits on one target that land together pop one after another, so a burst reads as a run of
   // lines; any hit behind a held line waits its turn too. A held line is not drawn and does not
   // age; it shows once the line before it has popped (see updateBattleHitFloater), and the stack
   // makes room for it only then.
   const last=isDamage?rows.at(-1):null;
-  const showAt=last&&(isCrit||last.held)?Math.min(now+180,Math.max(now,last.createdAt+45)):now;
+  const showAt=last&&(isCrit||last.held)?Math.min(now+200,Math.max(now,last.createdAt+50)):now;
   // The visible queue is capped, not the combat/event history: 3 lines, 4 in a crit chain.
   // In a mass crit (two or more other targets just took crits, as in an AoE ult) a chain keeps
   // 3 lines, so each target's stack stays clear of the target standing above it.
@@ -77,7 +79,7 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
     if(index>=0)floaters.splice(index,1);
   }
   const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
-  const floater={unitId:unit.id,createdAt:isDamage?showAt:now,x,y,text:normalized,color,large,isDamage,isCrit,chain,
+  const floater={unitId:unit.id,createdAt:isDamage?showAt:now,x:x+side,y,side,text:normalized,color,large,isDamage,isCrit,chain,
     life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true,inward,isShield:Boolean(shieldHit)};
   if(!isDamage){
     let ceiling=y-22;
@@ -133,23 +135,17 @@ function battleCritBurstParts(total,mass){
   for(let count=5;count>3;count--){const parts=split(count);if(Math.min(...parts)>=1000)return parts;}
   return split(3);
 }
-// Room a damage row needs above its middle. A crit's BẠO KÍCH label hangs below its digits
-// (see drawCompactDamageFloater), so only the digits count here.
-var BATTLE_CRIT_PX=31*.45;
-function battleHitRowClearance(row){
-  if(!row.isCrit)return 13;
-  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74;
-}
+// Room a damage row needs above its middle, for a crit at rest (every crit rests at the same size).
+var BATTLE_CRIT_PX=31*.58;
+function battleHitRowClearance(row){return row.isCrit?BATTLE_CRIT_PX*.74:13;}
 // Full height of a crit's digits with their outline: Lilita One digits stand 0.74 of the font size,
-// and the 1.5px stroke adds half its width above and below.
-function battleCritDigitHeight(row){
-  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74+1.5;
-}
+// and the outline (7*.58, about 4px) adds half its width above and below.
+function battleCritDigitHeight(){return BATTLE_CRIT_PX*.74+4;}
 // Distance from the middle of the row below up to this row's middle. Crit lines overlap: each newer
 // line covers the bottom third of the line before it (owner 17/12/2026: "dòng nảy sau phải đè 1/3
 // dòng trước") and is painted on top of it. Other rows clear the row below.
 function battleHitRowStep(row,below){
-  if(row.isCrit&&below.isCrit)return Math.round(battleCritDigitHeight(below)/2+battleCritDigitHeight(row)/6);
+  if(row.isCrit&&below.isCrit)return Math.round(battleCritDigitHeight()*2/3);
   return Math.round(battleHitRowClearance(below))+(row.isCrit?5:1);
 }
 // Restack one target's shown damage rows under the line that just appeared: newest at the
@@ -162,8 +158,6 @@ function stackBattleHitRows(newest){
   const top=battleFeedbackViewTop(),inward=newest.inward||1;
   for(const row of rows){
     row.bumpAt=now;row.bumpAnim=typeof row.anim==='number'?row.anim:undefined;
-    // Only the newest line keeps its BẠO KÍCH label: it hangs below the digits, where the next line lands.
-    if(row.isCrit)row.labelHidden=true;
   }
   let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){
@@ -173,8 +167,8 @@ function stackBattleHitRows(newest){
     row.y=newest.y-offset;
     row.pushY=still?0:shown-row.y;
     // A row pushed up to the top of the screen fades out there instead of being cut off.
-    if(row.y<top+(row.isCrit?20:16))row.life=Math.min(row.life,.22);
-    row.x=newest.x-inward*rank*3;
+    if(row.y<top+(row.isCrit?14:16))row.life=Math.min(row.life,.22);
+    row.x=row.isCrit?newest.x-(newest.side||0)+(row.side||0):newest.x-(newest.side||0)-inward*rank*3;
     row.anchorX=newest.anchorX;row.anchorY=newest.anchorY;
   }
 }
@@ -194,7 +188,7 @@ function battleFeedbackViewTop(){
 // two frames and a whole crit burst would land on one frame; on this clock every number is drawn
 // through its pop and each line of a burst lands on a later frame than the one before it.
 // The hit-stop does not hold this clock, so a crit's number pops while the frame holds.
-var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.04;
+var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.05;
 function tickBattleFloaterClock(floater,now=performance.now()){
   if(typeof floater.anim!=='number'){floater.anim=0;floater.animAt=now;return;}
   floater.anim+=Math.min(BATTLE_FLOATER_STEP_S,Math.max(0,(now-floater.animAt)/1000));
@@ -223,7 +217,8 @@ function updateBattleHitFloater(floater,delta){
     if(Math.abs(floater.pushY)<.3)floater.pushY=0;
   }
   floater.life-=delta*(floater.isDamage?.78:.82);
-  floater.y-=delta*(floater.isDamage?27:42);
+  // A crit stands where it landed and fades there; its column holds still with it. Other numbers float up.
+  if(!(floater.isDamage&&floaters.some(f=>f.isCrit&&f.unitId===floater.unitId&&f.life>0)))floater.y-=delta*(floater.isDamage?27:42);
   floater.x+=(floater.drift||0)*delta;
 }
 function drawBattleFootShadow(context,unit,time){
