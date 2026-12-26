@@ -1,0 +1,123 @@
+{
+ "hong-thuong": {
+  "sourceId": "hero_splus_hong_thuong",
+  "body": 423,
+  "cast": "deferHongThuong",
+  "clips": {
+   "basic": {
+    "frames": 14,
+    "cellW": 546,
+    "cellH": 474,
+    "pivot": 195.31,
+    "foot": 454.25,
+    "scaleFix": 1.04344,
+    "pageFrames": 14,
+    "pages": [
+     {
+      "src": "assets/characters/hong-thuong/basic.webp",
+      "frames": 14,
+      "cols": 5,
+      "rows": 3,
+      "atlasWidth": 2730,
+      "atlasHeight": 1422
+     }
+    ]
+   },
+   "run": {
+    "frames": 18,
+    "cellW": 686,
+    "cellH": 474,
+    "pivot": 228.66,
+    "foot": 454.25,
+    "scaleFix": 1.04598,
+    "pageFrames": 18,
+    "pages": [
+     {
+      "src": "assets/characters/hong-thuong/run.webp",
+      "frames": 18,
+      "cols": 5,
+      "rows": 4,
+      "atlasWidth": 3430,
+      "atlasHeight": 1896
+     }
+    ]
+   },
+   "hit": {
+    "frames": 18,
+    "cellW": 518,
+    "cellH": 474,
+    "pivot": 237.44,
+    "foot": 454.25,
+    "scaleFix": 1.04092,
+    "pageFrames": 18,
+    "pages": [
+     {
+      "src": "assets/characters/hong-thuong/hit.webp",
+      "frames": 18,
+      "cols": 5,
+      "rows": 4,
+      "atlasWidth": 2590,
+      "atlasHeight": 1896
+     }
+    ]
+   },
+   "ultimate": {
+    "frames": 5,
+    "cellW": 618,
+    "cellH": 474,
+    "pivot": 247.97,
+    "foot": 454.25,
+    "scaleFix": 1.03467,
+    "pageFrames": 5,
+    "pages": [
+     {
+      "src": "assets/characters/hong-thuong/ult-cluster.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "atlasWidth": 3090,
+      "atlasHeight": 474
+     }
+    ]
+   },
+   "special": {
+    "frames": 9,
+    "cellW": 618,
+    "cellH": 474,
+    "pivot": 247.97,
+    "foot": 454.25,
+    "scaleFix": 1.00098,
+    "pageFrames": 9,
+    "pages": [
+     {
+      "src": "assets/characters/hong-thuong/ult-finisher.webp",
+      "frames": 9,
+      "cols": 5,
+      "rows": 2,
+      "atlasWidth": 3090,
+      "atlasHeight": 948
+     }
+    ]
+   },
+   "idle": {
+    "frames": 1,
+    "cellW": 468,
+    "cellH": 474,
+    "pivot": 191.79,
+    "foot": 454.25,
+    "scaleFix": 0.99866,
+    "pageFrames": 1,
+    "pages": [
+     {
+      "src": "assets/characters/hong-thuong/idle-authored-0.webp",
+      "frames": 1,
+      "cols": 4,
+      "rows": 1,
+      "atlasWidth": 1872,
+      "atlasHeight": 948
+     }
+    ]
+   }
+  }
+ }
+}

@@ -26,9 +26,9 @@
       "desc": "Dưới chân luôn có trận đồ Âm Dương Ngư xoay chậm. Khi áp sát hoặc tấn công, trận đồ hấp thu chấn động: nhận thêm 15% Tốc độ và chuyển 10% sát thương gây ra thành giáp khí hộ thể."
     },
     "basic": {
-      "name": "Lưu Tinh Cản Nguyệt",
+      "name": "Sao Băng Xuyên Ba Lượt",
       "cost": 0,
-      "desc": "Hóa thành vệt sao băng lam bạch lướt xuyên thấu áp sát mục tiêu trước mặt, tung nhát chém vòng cung mang khí lưu Thái Cực: 120% sát thương Băng/Lôi, 50% tỉ lệ gián đoạn và đẩy lùi 15% Thanh Hành Động.",
+      "desc": "Lướt xuyên qua mục tiêu ba lượt qua lại, lượt cuối chém mạnh nhất: 120% sát thương Băng/Lôi, 50% tỉ lệ gián đoạn và đẩy lùi 15% Thanh Hành Động.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,49 +54,61 @@
   "vfxMeta": "assets/vfx/lang-chan/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.5,
+      "basic": 1,
       "ultimate": 1.3
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2600,
+        "release": 230,
         "hits": [
-          3400,
-          4600
+          760
         ],
-        "vfxEnd": 5500,
-        "recovery": 5900,
+        "vfxEnd": 1300,
+        "recovery": 1300,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/lang-chan/atk-scene-46bbbd7b.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate",
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "lang-chan-basic",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "lang-chan-shadow-wind",
             "at": "hit",
-            "lead": 620
+            "lead": 171
           },
           {
             "cue": "lang-chan-basic-hit",
-            "at": "hit"
+            "at": "hit",
+            "lead": 145
+          },
+          {
+            "cue": "lang-chan-basic",
+            "at": "hit",
+            "lead": 492
+          },
+          {
+            "cue": "lang-chan-basic",
+            "at": "hit",
+            "lead": 339
           }
-        ],
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 5
-        },
-        "shadow": {
-          "clip": "basic",
-          "tint": "lighter",
-          "alpha": 0.9,
-          "scale": 1.05,
-          "lead": 700,
-          "lift": 0.1
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -256,8 +268,7 @@
     "lang-chan-ultimate-vfx": "lang-chan/ultimate-vfx.wav",
     "lang-chan-ultimate-hit": "lang-chan/ultimate-hit.wav",
     "lang-chan-hit": "lang-chan/hit.wav",
-    "lang-chan-passive": "lang-chan/passive.wav",
-    "lang-chan-shadow-wind": "lang-chan/shadow-wind.wav"
+    "lang-chan-passive": "lang-chan/passive.wav"
   },
   "surfaces": [
     "roster",
