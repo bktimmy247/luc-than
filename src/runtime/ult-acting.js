@@ -422,12 +422,13 @@ var ultActing=(()=>{
   // `over`: while the weapon hits somebody it stays in front of everyone
   const over=G.over&&age>=G.over[0]&&age<G.over[1];if(over)for(const o of list)if(!o.q.n&&!o.q.big)o.depth=1;
   list.sort((a,b)=>stacked?(a.q.n||99)-(b.q.n||99):over?(a.q.n?0:1)-(b.q.n?0:1)||a.ground-b.ground:a.ground-b.ground);
-  for(const o of list){
-   if((o.depth<0)!==(side==='back')||o.a<=.01)continue;const u=o.q.u,H=authoredBodyHeight(u),z=o.s/p.k;
-   const gone=u.hp<=0&&G.dead?1-clamp((age-G.dead[0])/(G.dead[1]-G.dead[0]),0,1):1;
-   if(o.g>.01){ctx.save();ctx.globalAlpha*=clamp(o.g,0,1)*.62*gone;ctx.fillStyle='#070402';ctx.beginPath();ctx.ellipse(o.x,o.fall?p.foes.y+.05*h:o.ground,h*.62*o.g,h*.2*o.g,0,0,7);ctx.fill();ctx.restore();}
+  const mine=list.filter(o=>(o.depth<0)===(side==='back')&&o.a>.01),gone=u=>u.hp<=0&&G.dead?1-clamp((age-G.dead[0])/(G.dead[1]-G.dead[0]),0,1):1;
+  // every shadow lies on the ground, so it goes under all the bodies: the last one to drop never darkens the pile below it
+  for(const o of mine)if(o.g>.01){ctx.save();ctx.globalAlpha*=clamp(o.g,0,1)*.62*gone(o.q.u);ctx.fillStyle='#070402';ctx.beginPath();ctx.ellipse(o.x,o.fall?p.foes.y+.05*h:o.ground,h*.62*o.g,h*.2*o.g,0,0,7);ctx.fill();ctx.restore();}
+  for(const o of mine){
+   const u=o.q.u,H=authoredBodyHeight(u),z=o.s/p.k;
    if(o.fall>.01&&G.streak){const c=info.def.clips[G.streak.vfx];if(c)authoredSprite(ctx,info.def,G.streak.vfx,0,o.x,o.y+.1*h,h*G.streak.s/c.cellH,false,{alpha:clamp(o.fall,0,1)});}
-   ctx.save();ctx.globalAlpha*=clamp(o.a,0,1)*gone;ctx.translate(o.x,o.y);if(o.rot)ctx.rotate(o.rot*Math.PI/180*p.f);ctx.scale(o.sx*z,o.sy*z);
+   ctx.save();ctx.globalAlpha*=clamp(o.a,0,1)*gone(u);ctx.translate(o.x,o.y);if(o.rot)ctx.rotate(o.rot*Math.PI/180*p.f);ctx.scale(o.sx*z,o.sy*z);
    limp(ctx,u,0,o.piv*H,time,o.calm);ctx.restore();
   }
  }
