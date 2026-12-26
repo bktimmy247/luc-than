@@ -105,7 +105,7 @@ Chỉ có repo, không có Chrome của anh: làm được Song Đồng (thiếu
 - `huong-dan/DUNG-TUONG.md`: dựng một tướng từ khung hình tới PR. `QUAY-CLIP-FLOW.md`: tạo ảnh và clip. `TIEU-CHUAN-ULTI.md`: vì sao một ulti được khen hay bị chê.
 - `thiet-ke/`: `bo-chieu-13-tuong.md`, `ky-nuong-huyen-cam-song-dong.md` (có cả câu lệnh), `13-y-tuong-tuong.md`, `cau-lenh/<tướng>/` để chép dán.
 - `khung-hinh/<tướng>/`: `CLIP.md` (mã clip trên Flow, mốc ra đòn, lỗi cần xóa), `KHUNG.md` (cách cắt), và khung hình webp không mất nét.
-- `cong-cu/`: `trang_thai.py`, `tao-bo-dung.py`, `giai-khung.py`, `nen-khung.py`, `tuong/` (bộ kịch bản của ba tướng đã dựng), `can-bang/` (giả lập tỷ lệ thắng), `chup-khung/` (chụp từ Flow), `co-ve/` (bộ cọ vẽ hiệu ứng).
+- `cong-cu/`: `trang_thai.py`, `tao-bo-dung.py`, `giai-khung.py`, `nen-khung.py`, `tuong/` (bộ kịch bản của ba tướng đã dựng, thêm bộ đang làm dở của từng tướng do bên đang dựng đẩy lên; bộ dở giữ nguyên đường dẫn thật như `/root/cl`, chép về đúng chỗ đó là chạy), `can-bang/` (giả lập tỷ lệ thắng), `chup-khung/` (chụp từ Flow), `co-ve/` (bộ cọ vẽ hiệu ứng).
 - `ulti-de-danh/`: chiêu Huyết Nguyệt Giáng, để dành cho Tàn Nguyệt.
 
 ## 8. Những gì không có ở đây
