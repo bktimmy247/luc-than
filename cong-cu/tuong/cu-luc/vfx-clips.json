@@ -1,0 +1,116 @@
+{
+ "vfx-ult-loc": {
+  "frames": 12,
+  "cellW": 1088,
+  "cellH": 704,
+  "frameMs": 45,
+  "blend": "source-over",
+  "pivot": 532,
+  "foot": 400,
+  "role": "lốc đất quay quanh người rồi vọt lên thành vòi",
+  "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+  "pageFrames": 4,
+  "pages": [
+   {
+    "file": "vfx-ult-loc-0-240654f6.webp",
+    "cols": 2,
+    "rows": 2,
+    "frames": 4,
+    "atlasWidth": 2176,
+    "atlasHeight": 1408,
+    "sha256": "240654f63ce7bb0198f4b7111edd39e21b9591d4bf58c46b057ffdbfbd498880",
+    "bytes": 267914
+   },
+   {
+    "file": "vfx-ult-loc-1-bddde36d.webp",
+    "cols": 2,
+    "rows": 2,
+    "frames": 4,
+    "atlasWidth": 2176,
+    "atlasHeight": 1408,
+    "sha256": "bddde36d8e57f10a817bcc8460714eac52a8274008b1af826c584f4e76cc04f3",
+    "bytes": 497350
+   },
+   {
+    "file": "vfx-ult-loc-2-baa9b51f.webp",
+    "cols": 2,
+    "rows": 2,
+    "frames": 4,
+    "atlasWidth": 2176,
+    "atlasHeight": 1408,
+    "sha256": "baa9b51f5287f8675d72cc91c5a4c3f788e07080266b516922d02f6739d53598",
+    "bytes": 558940
+   }
+  ]
+ },
+ "vfx-ult-roi": {
+  "frames": 10,
+  "cellW": 760,
+  "cellH": 624,
+  "frameMs": 50,
+  "blend": "source-over",
+  "pivot": 420,
+  "foot": 508,
+  "role": "đất bung rồi vành bụi cuộn quanh đống người",
+  "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+  "pageFrames": 6,
+  "pages": [
+   {
+    "file": "vfx-ult-roi-0-20a5688f.webp",
+    "cols": 2,
+    "rows": 3,
+    "frames": 6,
+    "atlasWidth": 1520,
+    "atlasHeight": 1872,
+    "sha256": "20a5688fa60664066df6d4df1fd90ec21fb786f2d6d2448bfab769fee7b35d45",
+    "bytes": 821474
+   },
+   {
+    "file": "vfx-ult-roi-1-ee911dc1.webp",
+    "cols": 2,
+    "rows": 3,
+    "frames": 4,
+    "atlasWidth": 1520,
+    "atlasHeight": 1872,
+    "sha256": "ee911dc12fe92097ec1d323eeae9e0708462da0f1c43fc0e5a36d26e708a484e",
+    "bytes": 419776
+   }
+  ]
+ },
+ "vfx-vet": {
+  "frames": 1,
+  "cellW": 272,
+  "cellH": 506,
+  "frameMs": 60,
+  "blend": "source-over",
+  "pivot": 136,
+  "foot": 494,
+  "role": "vệt đất cháy kéo sau người đang bay",
+  "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+  "file": "vfx-vet-46817f76.webp",
+  "cols": 1,
+  "rows": 1,
+  "atlasWidth": 272,
+  "atlasHeight": 506,
+  "sha256": "46817f768c8c9de970e84fb2a540cd9b74f1e0ff927dacbb005dd9b1bc76063f",
+  "bytes": 27960
+ },
+ "vfx-boc": {
+  "frames": 8,
+  "cellW": 496,
+  "cellH": 416,
+  "frameMs": 54,
+  "blend": "source-over",
+  "pivot": 248,
+  "foot": 330,
+  "role": "đất bật và bụi ở chỗ hai người đập vào nhau",
+  "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+  "file": "vfx-boc-1092a09c.webp",
+  "cols": 4,
+  "rows": 2,
+  "atlasWidth": 1984,
+  "atlasHeight": 832,
+  "sha256": "1092a09c34a884c32218b00f514fd9406cba2bc69f769c2aaa817b4ac85b0d39",
+  "bytes": 403850
+ }
+}
