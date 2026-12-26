@@ -177,4 +177,31 @@
 #hvHuntRoot[data-hunt-boss-id="nhen_det_ac_mong"] .hvh-bg{background-image:url('assets/ui/hunt/hunt-full-xa.webp')}
 #hvHuntRoot[data-hunt-boss-id="dong_ho_cat_vo"] .hvh-stage,
 #hvHuntRoot[data-hunt-boss-id="dong_ho_cat_vo"] .hvh-bg{background-image:url('assets/ui/hunt/hunt-full-nguu.webp')}
+
+/* Săn Boss receipt reveal: no full-screen flash, no combat layer changes. */
+dialog.hvh-loot { --hvh-loot-accent:#a89a72; position:fixed; z-index:25000; width:min(calc(100% - 24px),600px); max-height:calc(100dvh - 32px); overflow:auto; box-sizing:border-box; padding:22px; color:#f9e8c6; border:2px solid var(--hvh-loot-accent); border-radius:17px; background:radial-gradient(ellipse at 50% 0,#613e36,#261717 62%); box-shadow:0 14px 58px #140e0cc9; text-align:center }
+dialog.hvh-loot.is-epic { --hvh-loot-accent:#ac89c8; --hvh-glint:#b38bd0; --hvh-glint-duration:560ms }
+dialog.hvh-loot.is-legendary { --hvh-loot-accent:#e3b16c; --hvh-glint:#eab661; --hvh-glint-duration:1100ms; background:radial-gradient(ellipse at 50% 0,#784a29,#291813 68%); box-shadow:0 14px 58px #140e0cc9,inset 0 0 38px #a7642c48 }
+dialog.hvh-loot:is(.is-epic,.is-legendary)::before { content:""; position:absolute; inset:3px 18% auto; height:2px; pointer-events:none; background:linear-gradient(90deg,transparent,var(--hvh-glint),transparent); opacity:.6; animation:hvh-loot-glint var(--hvh-glint-duration) ease-out both }
+dialog.hvh-loot[open] { animation:hvh-loot-in 340ms ease-out both }
+dialog.hvh-loot::backdrop { background:#140e0cb8 }
+dialog.hvh-loot h2 { margin:3px 0 14px; font-size:clamp(20px,5vw,29px); font-weight:800 }
+.hvh-loot-kicker { margin:0; color:#e6ba7d; letter-spacing:.12em; font-size:11px; font-weight:bold }
+.hvh-loot-cards { display:flex; gap:9px; align-items:stretch; justify-content:center }
+.hvh-loot-card { min-width:0; flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:5px; border:1px solid #9c794f; border-radius:10px; padding:10px 6px; background:#2b1b18; color:#f9e8c6; overflow-wrap:anywhere }
+.hvh-loot-card small { color:#dbb58e }
+.hvh-loot-card img { width:66px; height:66px; object-fit:contain }
+.hvh-loot-rarity { color:#f5c275 }
+.hvh-loot-affixes { font-size:.78em }
+.hvh-loot-slot { display:grid; gap:5px; text-align:left; margin:0 0 9px }
+.hvh-loot-slot select { width:100%; min-height:40px; padding:5px 8px; color:#f9e8c6; background:#391f19; border:1px solid #a87a53; border-radius:6px }
+.hvh-loot-note { margin:10px 0; line-height:1.35; color:#f5d39c; min-height:1.2em }
+.hvh-loot-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center }
+.hvh-loot-actions button { min-height:44px; padding:7px 13px; border:1px solid #c09967; border-radius:8px; font:inherit; font-weight:700; cursor:pointer }
+.hvh-loot-primary { color:#281812; background:#e4b475 }
+.hvh-loot-alt { color:#f9e8c6; background:#4a2c25 }
+.hvh-loot-actions button:focus-visible,.hvh-loot-slot select:focus-visible { outline:2px solid #ffd385; outline-offset:2px }
+@keyframes hvh-loot-in { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+@keyframes hvh-loot-glint { from { opacity:0; transform:scaleX(.4) } 40% { opacity:.75 } to { opacity:.35; transform:none } }
+@media (prefers-reduced-motion:reduce) { dialog.hvh-loot[open],dialog.hvh-loot:is(.is-epic,.is-legendary)::before { animation:none } }
 </style>
