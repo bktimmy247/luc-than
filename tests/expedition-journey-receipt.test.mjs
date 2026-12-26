@@ -253,6 +253,7 @@ test('failed expedition save after generic battle receipt/report keeps the live 
   assert.equal(h.storage.size,2);
   assert.equal(typeof target.activeBattle.onEnd,'function');
   assert.equal(closed,0);assert.equal(errorReplies,1);
+  assert.match(target.toasts.at(-1),/tải lại trang để thử nhận lại/);
   failRogue=false;
   assert.equal(await h.boot(),true);
   assert.equal(target.P.gold,931);
@@ -261,4 +262,50 @@ test('failed expedition save after generic battle receipt/report keeps the live 
   assert.equal(target.P.rogue.pending,true);
   assert.equal(target.P.receipts['rogue.win:1:1'].status,'success');
   assert.equal(h.storage.size,0);assert.equal(closed,1);
+});
+
+test('iframe settlement failure gives retry-button guidance and retains the callback in both save layers',()=>{
+  const target=fixture();target.startRogueRun();target.rogueChooseRoute('rift');target.startRogueBattle();
+  const context=target.window.HonVietExpedition.battleContext();
+  let failGeneric=true,closed=0,replies=0;
+  target.failSave=true;
+  Object.assign(target,{
+    URLSearchParams,location:{search:'',origin:'https://game.test'},
+    activeBattle:{sessionId:'iframe',battleId:'__rogue',rogueContext:context,onEnd:target.callbacks.at(-1)},
+    S:{phase:'battle',replay:null},
+    syncResultIntoMongGioi(){},
+    applyLegacyMetaWinHooks:()=>({ok:!failGeneric,duplicate:!failGeneric,result:{}}),
+    frame:{contentWindow:{postMessage(){replies++;}}},
+    closeOverlay(){closed++;}
+  });
+  const begin=shell.indexOf('  function finishIntegratedBattle(payload) {'),end=shell.indexOf('  function abortIntegratedBattle(',begin);
+  vm.runInContext(shell.slice(begin,end),target);
+  const payload={sessionId:'iframe',battleId:'__rogue',win:true};
+  assert.equal(target.finishIntegratedBattle(payload),false);
+  assert.match(target.toasts.at(-1),/bấm Xác nhận lại, đừng tải lại trang/);
+  failGeneric=false;
+  assert.equal(target.finishIntegratedBattle(payload),false);
+  assert.match(target.toasts.at(-1),/bấm Xác nhận lại, đừng tải lại trang/);
+  assert.equal(typeof target.activeBattle.onEnd,'function');assert.equal(replies,2);assert.equal(closed,0);
+  assert.equal(target.P.gold,400);assert.equal(target.P.rogue.sigils,0);
+  target.failSave=false;
+  assert.equal(target.finishIntegratedBattle(payload),true);
+  assert.equal(target.P.gold,751);assert.equal(target.P.rogue.sigils,2);assert.equal(closed,1);
+});
+
+test('real result button owner re-enables Confirm on the accepted host save error so iframe can retry',()=>{
+  const actions=read('src/ui/folded/m0-p0-runtime-repair-v1-body.html').match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+  const rootEvents={},windowEvents=[],sent=[];
+  const button={dataset:{resultAction:'back'},disabled:false,isConnected:true};
+  const status={textContent:''};
+  const root={contains:()=>true,addEventListener:(e,fn)=>rootEvents[e]=fn,querySelectorAll:()=>[button],querySelector:()=>status};
+  const parent={};
+  const window={addEventListener:(e,fn)=>{if(e==='message')windowEvents.push(fn);},__HV_BATTLE_RESULT_API:{embedded:()=>true,sessionId:()=> 'iframe',publish:action=>{sent.push(action);return true;},retry:()=>sent.push('retry')}};
+  const env=vm.createContext({window,parent,location:{origin:'https://game.test'},document:{getElementById:()=>root},console});
+  vm.runInContext(actions,env);
+  const click={target:{closest:()=>button},preventDefault(){},stopPropagation(){}};
+  rootEvents.click(click);assert.equal(button.disabled,true);
+  windowEvents[0]({source:parent,origin:'https://game.test',data:{source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:'iframe'}}});
+  assert.equal(button.disabled,false);assert.match(status.textContent,/Bấm lại/);
+  rootEvents.click(click);assert.deepEqual(sent,['confirm','retry','confirm']);
 });

@@ -7629,7 +7629,11 @@ function integratedConfig(sessionId, battleId) {
       if (typeof toast === "function") toast("Trận thử QA (qaGod/qaUlti): không tính thưởng và tiến trình.");
       return true;
     }
-    if (activeBattle.battleId === "__rogue" &&
+    const expeditionResult = activeBattle.battleId === "__rogue";
+    const expeditionRetryMessage = () => new URLSearchParams(location.search).get('hvBattleReturn') === '1'
+      ? "Chưa lưu được thưởng Hành Tẩu. Anh tải lại trang để thử nhận lại."
+      : "Chưa lưu được thưởng Hành Tẩu. Anh bấm Xác nhận lại, đừng tải lại trang.";
+    if (expeditionResult &&
         (payload.battleId !== "__rogue" || !window.HonVietExpedition?.canSettleBattle?.(activeBattle.rogueContext, Boolean(payload.win)))) {
       toast("Kết quả không khớp chuyến Hành Tẩu đang chờ.");
       return false;
@@ -7648,7 +7652,7 @@ function integratedConfig(sessionId, battleId) {
     }
     const settlement = applyLegacyMetaWinHooks(payload);
     if(!settlement?.ok){
-      toast('Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
+      toast(expeditionResult ? expeditionRetryMessage() : 'Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
       frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
       if(new URLSearchParams(location.search).get('hvBattleReturn')==='1')navTo('campaign');
       return false;
@@ -7672,12 +7676,11 @@ function integratedConfig(sessionId, battleId) {
       window.__MG_LAST_REPLAY = S.replay;
     }
     const callback = activeBattle.onEnd;
-    const expeditionResult = activeBattle.battleId === "__rogue";
     // The expedition receipt is distinct from generic battle participation.
     // Keep the accepted callback/event if its save fails, so retry can settle
     // the missing journey result without duplicating the participation reward.
     if (expeditionResult && (typeof callback !== "function" || callback(Boolean(payload.win)) !== true)) {
-      toast("Chưa lưu được thưởng Hành Tẩu. Anh thử xác nhận lại hoặc tải lại trang.");
+      toast(expeditionRetryMessage());
       frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
       return false;
     }
