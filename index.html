@@ -7442,6 +7442,7 @@ function integratedConfig(sessionId, battleId) {
       sessionId,
       battleId,
       onEnd: S.onBattleEnd,
+      huntAttemptId: battleId === '__hunt' && ST.mode === 'hunt' ? P.hunt?.pendingAttempt?.id : null,
       startedAt: Date.now(),
       tapAt: performance.now()
     };
@@ -7470,6 +7471,7 @@ function integratedConfig(sessionId, battleId) {
     try {
       sessionStorage.setItem("hvBattleHostLease", JSON.stringify({
         sessionId, battleId, mode: ST.mode || "campaign",
+        ...(activeBattle.huntAttemptId ? { huntAttemptId: activeBattle.huntAttemptId } : {}),
         chapterIdx: ST.chapterIdx ?? null,
         campaignBattleIndex: ST.campaignBattleIndex ?? 0
       }));
@@ -7626,6 +7628,16 @@ function integratedConfig(sessionId, battleId) {
       return true;
     }
     syncResultIntoMongGioi(payload);
+    // Săn Boss settles via the consumed attempt before the generic battle
+    // receipt and before clearing the active lease. A failed save can retry.
+    if (ST.mode === "hunt" && activeBattle.battleId === "__hunt") {
+      const huntSettlement = window.HonVietHunt?.settleBattle?.(payload, activeBattle.huntAttemptId);
+      if (!huntSettlement?.ok) {
+        toast("Chưa lưu được chiến lợi phẩm Săn Boss. Anh bấm lại để thử nhận.");
+        frame.contentWindow?.postMessage({source:"hon-viet-parent",type:"battle-settlement-error",payload:{sessionId:payload.sessionId}},location.origin);
+        return false;
+      }
+    }
     // The live combat engine runs in battle.html. Mirror its round/judgement
     // back into the parent so challenge stars and the next encounter use the
     // same 15-hiệp result instead of the retired legacy loop's counters.
@@ -7791,6 +7803,10 @@ function integratedConfig(sessionId, battleId) {
     }
     activeBattle = { sessionId: payload.sessionId || lease?.sessionId, battleId: payload.battleId || lease?.battleId, onEnd: null };
     if (message.type === "battle-result") {
+      if (lease.mode === "hunt" && lease.battleId === "__hunt") {
+        activeBattle.huntAttemptId = lease.huntAttemptId;
+        activeBattle.onEnd = () => { ST.mode = null; navTo("hunt"); };
+      }
       if (lease?.mode === "campaign") {
         const idx = lease.chapterIdx, stageIndex = Number(lease.campaignBattleIndex) || 0;
         activeBattle.onEnd = function (win) {
