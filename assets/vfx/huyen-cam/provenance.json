@@ -149,7 +149,7 @@
       "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
     },
     "vfx-ult-snap": {
-      "file": "vfx-ult-snap-a99ea5c2.webp",
+      "file": "vfx-ult-snap-6f0e7938.webp",
       "frames": 12,
       "cols": 4,
       "rows": 3,
@@ -162,8 +162,8 @@
       "pivot": 320,
       "foot": 180,
       "role": "bảy dây thắt lại một điểm rồi bung vòng sáng, tàn lửa đồng và khói chàm",
-      "sha256": "a99ea5c2f68755e095f937e9c78813ed659c0ab58174429e45a8a7a9e6acaf71",
-      "bytes": 1106034,
+      "sha256": "6f0e7938a224bc32a86d514e4c794b34e8db509251c21e9a6a9c752618d4c90c",
+      "bytes": 1083774,
       "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
     },
     "vfx-nick": {
