@@ -21,6 +21,7 @@
     "hoa-co": { "basic": "original", "ultimate": "original" },
     "mi-ma": { "basic": "original", "lead": { "frameMs": 56, "holdFrameMs": 76 }, "ultimate": "original" },
     "ky-nuong": { "basic": "original", "lead": { "frameMs": 56, "holdFrameMs": 76 }, "ultimate": "original" },
+    "tuyet-vo-ngan": { "basic": "original", "lead": { "frameMs": 56, "holdFrameMs": 76 }, "ultimate": "original" },
     "huyen-cam": { "basic": "original", "lead": { "frameMs": 56, "holdFrameMs": 76 }, "ultimate": "original" },
     "ngu-cot-kiem-co": { "ultimate": "original", "basic": "original", "lead": "original" },
     "ho-lo-thon-thien-dong": { "ultimate": "original", "basic": "original", "lead": "original" },
