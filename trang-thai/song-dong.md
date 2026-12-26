@@ -1,9 +1,9 @@
 # Âm Dương Song Đồng (Hỏa, SSR, hỗ trợ)
-- Trạng thái: TRỐNG
+- Trạng thái: CHỜ ANH
 - Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 17:00
+- Cập nhật: 2026-12-26 21:15
 - Nhánh, PR: chưa có
-- Bước kế: chụp nốt 15 khung của vfx-ulti2 từ Flow (cần Chrome của chủ dự án), hoặc dựng trước 15 clip đã có
+- Bước kế: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng từ 3 clip đã đủ khung. Hình người: gửi ảnh đứng mới, chờ anh duyệt đúng tướng này rồi mới quay
 
 ## Đã xong
 - Quay đủ 16 clip. Khung hình 15 trên 16 clip ở khung-hinh/song-dong, lỗi từng clip ở CLIP.md và KHUNG.md cùng thư mục.
@@ -11,4 +11,5 @@
 ## Đang dở
 - vfx-ulti2 mới có khung 3 đến 26, thiếu 29 đến 94. Danh sách khung cần chụp ở KHUNG.md.
 ## Cần nhớ
+- **Hình nhân vật đang dừng:** từ 17:01 ngày 26/12 anh muốn chất Tiểu Linh (thiet-ke/tao-hinh/README.md). Clip dáng người đã quay là chất cũ; đừng dựng tiếp trên đó và đừng quay lại khi anh chưa duyệt ảnh đứng mới của tướng này. Clip hiệu ứng vẫn dùng được.
 - Tướng này có hai dạng: hai đứa, rồi còn một mình Hắc Đồng (các clip tên ...1minh). Người một mình nhỏ hơn khoảng 15%, phóng lên cho bằng.

@@ -2,6 +2,8 @@
 
 Đường này đã chạy thật với Kỳ Nương, Huyền Cầm và Tuyết Vô Ngân. `docs/HERO-INTEGRATION-STANDARD.md` trên `main` vẫn là chuẩn của repo; quy trình một lệnh ở đó cần tệp video gốc. Tướng ở đây chỉ có khung hình chụp từ Flow nên dùng bộ kịch bản riêng để ra cùng một loại gói 6 động tác, rồi nhập bằng `scripts/import-sixstate-pack.mjs` như thường.
 
+**Trước hết:** hình nhân vật phải theo chất Tiểu Linh và được anh duyệt (`thiet-ke/tao-hinh/README.md`). Khi chưa duyệt thì chỉ làm luật chiêu, cân bằng, giọng và hiệu ứng.
+
 ## 1. Môi trường
 
 - Node 22, Python 3, ffmpeg. Gói Python: `numpy scipy pillow opencv-python-headless openpyxl`.

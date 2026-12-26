@@ -1,0 +1,9 @@
+STYLE. The attached picture is ONLY a style reference: copy its rendering, materials, light, face type and body proportions. Do not copy its character, clothes, bottle, smoke, branch, flowers or pose.
+A 2.5D character for an Eastern folk-fantasy mobile game: it reads as a hand-sculpted, hand-painted collectible figure rendered in 3D, then finished with fine brushwork. Every form is built from soft light and shadow with real volume and ambient occlusion in the folds. Edges are where one material meets another: NO outlines, NO ink lines, NO cel shading, NO flat colour areas, NO rim-light contour.
+One soft warm key light from the upper right, gentle shadow on the left side, no hard highlights.
+Materials are matte, natural and used: coarse woven cloth with visible weave, frayed hems, stitched patches, hemp rope, cloth wrappings, old wood, straw, worn leather, dull hammered metal only in small pieces. Hand-made, uneven, asymmetrical details. Nothing glossy, nothing plastic, no polished plate armour, no gems, no glowing lines or glowing seams.
+Muted earthy palette with low saturation and ONE accent colour.
+Semi-realistic face: small natural eyes with normal-size irises, real eyelids, a modelled nose with nostrils, soft cheeks, real skin with slight colour variation. No anime eyes, no glowing eyes.
+Proportions: about 3.5 to 4 heads tall, natural limbs, normal-size hands and feet. Not a squat big-head chibi.
+
+FRAME. Horizontal 16:9. One character only, whole body visible, 3/4 view with face and chest turned to the RIGHT of the picture, body about 70% of the picture height, generous empty margin on all four sides, nothing touching the edge. Background: one flat even chroma green #00FF00, no gradient, no floor, no cast shadow, no text, no logo. No green anywhere on the character. No magic effects, no particles, no smoke.

@@ -1,3 +1,5 @@
+[CŨ TỪ 17:01 NGÀY 26/12: đoạn phong cách ngay dưới đây ra chất bóng, viền đậm mà anh không ưng. ĐỪNG DÁN đoạn đó. Phần tả nhân vật phía sau vẫn dùng. Xem thiet-ke/tao-hinh/README.md]
+
 Ảnh một vật dụng cho game chibi 3D cao cấp, cùng chất liệu với tướng trong ảnh tham chiếu: MỘT quả pháo đất tròn dẹt như cái chậu úp, đất sét nâu đỏ còn ướt, vành in hoa văn thừng, đáy mỏng, nhìn nghiêng 3/4.
 
 Chỉ có đúng vật này, không người, không hiệu ứng, không bóng đổ, không màu xanh lá. Ảnh ngang 16:9, vật nằm giữa khung, chiếm khoảng 2/3 khung. Nền một màu CHROMA GREEN #00FF00 phẳng, không sàn, không chữ, không logo.

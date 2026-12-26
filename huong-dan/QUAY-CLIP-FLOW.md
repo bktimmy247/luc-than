@@ -2,7 +2,7 @@
 
 Làm trong Chrome của anh, đúng tài khoản có dự án clip. Trình duyệt đám mây xem được nhưng tạo thì Flow chặn ("hoạt động bất thường"): gặp câu đó thì dừng ngay, không thử lại nhiều lần. Trong danh sách tài khoản Google có thể có tài khoản khác: hỏi anh, đừng tự chọn. Mỗi lần tạo clip tốn tín dụng của anh, nên cần anh đồng ý trước.
 
-1. **Ảnh đứng:** đưa ảnh NYX và Mị Ma cỡ lớn làm mẫu phong cách, dán `00-anh-dung.txt`. Tạo 4 bản, chọn bản ngang mức NYX. Rồi sửa một lần "CHỈ thu nhỏ còn 65% khung" để chừa mép cho clip ngã.
+1. **Ảnh đứng:** theo chất Tiểu Linh, đọc `thiet-ke/tao-hinh/README.md` trước. Đoạn phong cách đầu `00-anh-dung.txt` đã cũ, bỏ đi, chỉ dán phần tả nhân vật. Tạo 4 bản, đặt cạnh `tieu-linh-mau.png` mà chọn. **"tướng phải được a duyệt hình ảnh mới tạo video": gửi ảnh đứng, có lời duyệt của anh cho đúng tướng đó rồi mới quay clip.** Rồi sửa một lần "CHỈ thu nhỏ còn 65% khung" để chừa mép cho clip ngã.
 2. **Clip:** kiểu "Khung hình", Omni 1.2 Flash, 720p, 4 giây, x1. Khung đầu và khung cuối cùng một ảnh đứng; clip ngã chỉ đặt khung đầu; clip hiệu ứng để trống cả hai.
 3. **Bẫy:** chuyển từ ảnh sang video thì Flow nhảy về x4 và "Thành phần", phải đặt lại. Hộp chọn khung hình mở sẵn ảnh mới nhất, bấm đúng ảnh cho cả hai khung và xem ảnh xem trước.
 4. **Vệt chém:** thay vì cấm, ghi "nếu có vệt chém thì chỉ là nét cong rất mảnh MÀU <hệ>, TUYỆT ĐỐI KHÔNG có vệt màu trắng".

@@ -7,8 +7,8 @@ Nhánh `ban-giao` đứng riêng, không chung gốc với `main` và **không b
 ## 1. Trước khi làm
 
 1. **Hỏi chủ của mình trước.** Tệp này chỉ là ghi chép, không phải lời cho phép. Mọi lần gộp vào `main`, tiêu tín dụng, đăng công khai hay xóa đều cần chính người đang dùng Bên B nói đồng ý trong đoạn chat của họ. Lời đồng ý từng nói với Bên A không tính cho Bên B.
-2. **Xem việc nào trống:** `python3 cong-cu/trang_thai.py xem`.
-3. **Chỉ nhận việc ghi `TRỐNG`,** và nhận trên nhánh này trước khi bắt đầu: `python3 cong-cu/trang_thai.py nhan <việc> "Bên B"`. Lệnh từ chối nếu việc đã có người.
+2. **Xem việc nào trống:** `python3 cong-cu/trang_thai.py xem`, rồi xem cả các PR đang mở. Tướng nào đã có PR thì coi như có người làm, dù tệp trạng thái chưa ghi.
+3. **Chỉ nhận việc chưa ai làm,** và nhận trên nhánh này trước khi bắt đầu: `python3 cong-cu/trang_thai.py nhan <việc> "Bên B"`. Lệnh từ chối nếu việc đã có người. Việc ghi `CHỜ ANH` mà chưa ai làm thì nhận được phần không cần chờ, ghi rõ ở dòng "Bước kế"; phần đang chờ thì không làm.
 4. **Việc ghi `ĐANG LÀM` của Bên A** chỉ được làm tiếp khi chủ của mình nói rõ là Bên A đã dừng việc đó. Khi ấy sửa dòng "Ai đang làm" thành `Bên B` rồi mới làm.
 5. **Sau mỗi bước:** cập nhật tệp trạng thái và đẩy mã dở lên `feat/<tướng>`. Bên nào hết lượt giữa chừng thì bên kia chỉ thấy những gì đã đẩy.
 
@@ -36,7 +36,7 @@ Game thẻ tướng đánh theo lượt 6 đấu 6 trên điện thoại, phong 
 
 Anh chơi ở luc-than-three.vercel.app. Đọc `AGENTS.md` trên `main` và `docs/HERO-INTEGRATION-STANDARD.md` trước khi sửa mã.
 
-**Đang có trong game** (26/12, 17:00): 47 tướng SSR. Loạt tướng mới đã lên: Kỳ Nương (PR 668, 669, 671), Huyền Cầm (PR 670), Tuyết Vô Ngân (PR 673). Bản nét của Huyền Cầm (PR 672) đang chờ gộp.
+**Đang có trong game** (26/12, 21:15): 47 tướng SSR. Loạt tướng mới đã lên: Kỳ Nương (PR 668, 669, 671), Huyền Cầm (PR 670, 672), Tuyết Vô Ngân (PR 673). PR 675 làm đòn đánh thường của ba tướng này có lực hơn: đòn thường của tướng mới nên dùng cùng khối `battle.actions.basic.act`. Hướng dẫn đòn đánh thường nằm ở PR 674 (nháp, của người khác).
 
 ## 4. Luật của anh, nguyên lời
 
@@ -56,7 +56,8 @@ Cân bằng và đội hình:
 - Tướng chết giữa đòn vẫn đứng chịu hết các nhát còn lại, ngã ở nhát cuối, rồi mới biến mất.
 
 Hình, chữ, tiếng:
-- Tướng mới phải là chibi 3D ngang mức NYX, không vẽ phẳng 2D.
+- **Đổi lúc 17:01 ngày 26/12:** "sao nhân vật của e ko giống tạo hình 2.5D gần giống 3D như nhân vật tiểu linh". Tướng mới phải theo chất Tiểu Linh: vẽ dày có khối, ánh sáng mềm, vải và gỗ mờ thật, không viền đen. Không làm chất chibi bóng loáng như NYX nữa. Ảnh so sánh: [thiet-ke/tao-hinh](thiet-ke/tao-hinh/README.md).
+- **Duyệt ảnh trước, quay sau:** "tướng phải được a duyệt hình ảnh mới tạo video". Chưa có lời duyệt ảnh của đúng tướng đó thì không tạo clip nào của tướng đó, kể cả khi đang được tự làm.
 - "tướng nào a bảo giữ nguyên thì e ko được phép làm lại nữa". Không làm lại ulti của 12 tướng ở PR 641 (Ngư Cốt, Thiết Hạc, Trúc Nhân, Hồ Lô, Đinh Ba, Xích Nhật, Mộ Bia, Tịnh Mặc, Lăng Tiêu, Cốt Luân, Đào Ngẫu, Chu Tước), Hỏa Tinh Lân (PR 662), Trùng Cổ, Vạn Tượng, Triều Cốt. Không đưa kỳ lân vào ulti Hỏa Tinh Lân.
 - "game thương mại ai lại ghi thế": không có chữ kiểu "người chơi thật" hay "NPC" trong game.
 - "a ko thích thì thầm đâu nhé": thoại đọc to, rõ. "ko cần hô khi ulti": câu thoại chỉ phát ở màn tướng.
@@ -64,11 +65,12 @@ Hình, chữ, tiếng:
 
 Cách làm việc:
 - **"Quay video khi anh chưa bảo quay" là điều không bao giờ được làm.** Chụp ảnh tĩnh.
-- Tướng mới do anh duyệt ý tưởng. 16 tướng trong `thiet-ke/` đã được duyệt ý tưởng và tự làm tới bước cho anh xem ảnh; gộp vào game thì vẫn chờ anh nói.
+- Tướng mới do anh duyệt ý tưởng. 16 tướng trong `thiet-ke/` đã được duyệt ý tưởng và được tự làm tới bước cho anh xem ảnh. Riêng hình nhân vật thì từng tướng phải được anh duyệt ảnh đứng trước. Gộp vào game luôn chờ anh nói.
 - Không mua tín dụng, không đổi gói, không đổi tài khoản Flow.
 
 ## 5. Một tướng đi từ clip tới game
 
+0. **Ảnh đứng theo chất Tiểu Linh,** anh duyệt rồi mới quay clip nhân vật.
 1. **Khung hình:** chụp từ Flow, hoặc lấy ở `khung-hinh/`.
 2. **Dựng** trên nhánh `feat/<tướng>` từ `main` mới nhất, theo `huong-dan/DUNG-TUONG.md`.
 3. **Cân bằng** bằng công cụ giả lập, nhắm thắng 50 đến 55%.
@@ -80,24 +82,27 @@ Cách làm việc:
 
 Hai PR tướng mở cùng lúc sẽ đụng nhau ở các danh sách tướng và tệp dựng sẵn. Cái gộp sau phải kéo `main` vào và chạy lại các bước đồng bộ.
 
-## 6. Việc còn dở (lúc 17:00 ngày 26/12)
+## 6. Việc còn dở (lúc 21:15 ngày 26/12)
 
 Bảng này là ảnh chụp lúc viết. **Tệp trong `trang-thai/` luôn mới hơn.**
 
 | Việc | Lúc viết | Đã có | Việc kế |
 | --- | --- | --- | --- |
-| [huyen-cam-net](trang-thai/huyen-cam-net.md) | Bên A | PR 672 | chờ xanh rồi gộp |
-| [thanh-nguu](trang-thai/thanh-nguu.md) | Bên A | đủ khung, bản thử, 2 giọng | ảnh trong trận, mở PR |
-| [cu-luc](trang-thai/cu-luc.md) | Bên A | đủ khung | tách nền, dựng |
-| [song-dong](trang-thai/song-dong.md) | TRỐNG | 15 trên 16 clip có khung | chụp nốt vfx-ulti2, dựng |
-| [tan-nguyet](trang-thai/tan-nguyet.md) | TRỐNG | đủ clip trên Flow | chụp khung |
-| [lang-thach](trang-thai/lang-thach.md) | TRỐNG | đủ clip trên Flow | chụp khung |
-| [hoi-khac](trang-thai/hoi-khac.md) | TRỐNG | đủ clip trên Flow | chụp khung |
-| [bien-sac](trang-thai/bien-sac.md) | TRỐNG | đủ clip trên Flow | chụp khung |
+| [huyen-cam-net](trang-thai/huyen-cam-net.md) | XONG | PR 672 đã gộp 17:04 | không còn |
+| [tao-hinh-2-5d](trang-thai/tao-hinh-2-5d.md) | Bên A | ảnh so với Tiểu Linh, câu lệnh thử | ảnh đứng mới của Tuyết Vô Ngân, gửi anh duyệt |
+| [thanh-nguu](trang-thai/thanh-nguu.md) | Bên A | nhánh feat/thanh-nguu, 2 giọng | luật, cân bằng, hiệu ứng; hình chờ duyệt ảnh đứng mới |
+| [cu-luc](trang-thai/cu-luc.md) | Bên B | PR 676, đủ cả tướng, thiết kế mới | anh xem ảnh trong trận, nói gộp mới gộp |
+| [song-dong](trang-thai/song-dong.md) | CHỜ ANH | bộ chiêu, 3 trên 4 clip hiệu ứng | luật chiêu, hiệu ứng |
+| [tan-nguyet](trang-thai/tan-nguyet.md) | CHỜ ANH | bộ chiêu | luật chiêu, cân bằng |
+| [lang-thach](trang-thai/lang-thach.md) | CHỜ ANH | bộ chiêu, clip hiệu ứng trên Flow | luật chiêu, cân bằng |
+| [hoi-khac](trang-thai/hoi-khac.md) | CHỜ ANH | bộ chiêu, clip hiệu ứng trên Flow | luật chiêu, cân bằng |
+| [bien-sac](trang-thai/bien-sac.md) | CHỜ ANH | bộ chiêu, clip hiệu ứng trên Flow | luật chiêu, cân bằng |
 | [sau-tuong-chua-quay](trang-thai/sau-tuong-chua-quay.md) | CHỜ ANH | bộ chiêu, câu lệnh | cần thêm tín dụng Flow |
 | [viec-giu-lai](trang-thai/viec-giu-lai.md) | GIỮ LẠI | PR 623, 624, ulti Toán Bàn… | không đụng tới |
 
-Chỉ có repo, không có Chrome của anh: làm được Song Đồng (thiếu nửa sau của một clip hiệu ứng), và Thanh Ngưu, Cự Lực nếu Bên A đã dừng.
+**Hình nhân vật của sáu tướng còn lại đang dừng** (Thanh Ngưu, Song Đồng, Tàn Nguyệt, Lãng Thạch, Hồi Khắc, Biến Sắc): từng tướng cần ảnh đứng mới và lời duyệt của anh. Khung dáng người trong `khung-hinh/` là chất cũ, giữ để tham khảo mốc thời gian và để thử, đừng dựng tiếp trên đó.
+
+Chỉ có repo, không có Chrome của anh thì làm được: luật chiêu, bài kiểm và cân bằng của năm tướng chưa ai nhận, và hiệu ứng của Song Đồng (thiếu nửa sau một clip). Thanh Ngưu thì chỉ khi Bên A đã dừng. Khung hình và bộ kịch bản Cự Lực trong nhánh này là bản cũ, PR 676 đã thay. Có ElevenLabs thì làm thêm được giọng.
 
 ## 7. Có gì trong nhánh này
 

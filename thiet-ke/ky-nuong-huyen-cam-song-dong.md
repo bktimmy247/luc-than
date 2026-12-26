@@ -1,5 +1,7 @@
 # Ba tướng mới: Kỳ Nương, Huyền Cầm, Song Đồng
 
+> **Tạo hình đã đổi lúc 17:01 ngày 26/12.** Các cụm "phong cách chibi đầu to thân nhỏ, nét sắc" trong câu lệnh ảnh đứng ở tệp này đã cũ, đừng dùng. Chất mới theo Tiểu Linh: thiet-ke/tao-hinh/README.md.
+
 Nên làm Thiên Cục Kỳ Nương trước: ít clip, game đã có sẵn nền đổi chỗ, và hệ Thủy đang thiếu một SSR. Hệ, vai và mọi con số dưới đây là đề xuất, sẽ cân lại bằng giả lập khi đưa vào game.
 
 | Tướng | Hệ, bậc | Vai | Cần tạo |

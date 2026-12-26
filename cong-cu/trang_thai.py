@@ -3,7 +3,7 @@
 
   python3 trang_thai.py xem                         bảng mọi việc, đọc thẳng từ GitHub
   python3 trang_thai.py doc  <việc>                 in tệp trạng thái mới nhất
-  python3 trang_thai.py nhan <việc> "Bên B"         nhận việc; chỉ nhận được khi trạng thái là TRỐNG
+  python3 trang_thai.py nhan <việc> "Bên B"         nhận việc; chỉ khi chưa ai làm. Việc CHỜ ANH thì chỉ làm phần ghi ở "Bước kế"
   python3 trang_thai.py ghi  <việc> <tệp.md>        ghi đè tệp trạng thái bằng tệp vừa sửa (sửa từ bản `doc` mới nhất)
 
 Mỗi việc một tệp trang-thai/<việc>.md. Hai bên cùng ghi một lúc thì GitHub từ chối bên sau: chạy `doc` rồi làm lại."""
@@ -38,8 +38,10 @@ def main(a):
     elif a[0] == 'doc': print(lay(a[1])[0], end='')
     elif a[0] == 'nhan':
         s, sha = lay(a[1])
-        if dong(s, 'Trạng thái') != 'TRỐNG': sys.exit(f"không nhận được: {dong(s,'Trạng thái')}, {dong(s,'Ai đang làm')}, {dong(s,'Cập nhật')}")
-        s = re.sub(r'^- Trạng thái:.*$', '- Trạng thái: ĐANG LÀM', s, count=1, flags=re.M); s = re.sub(r'^- Ai đang làm:.*$', '- Ai đang làm: ' + a[2], s, count=1, flags=re.M); dat(a[1], s, sha, f'{a[1]}: {a[2]} nhận việc')
+        t = dong(s, 'Trạng thái')
+        if t not in ('TRỐNG', 'CHỜ ANH') or dong(s, 'Ai đang làm') != 'chưa ai': sys.exit(f"không nhận được: {dong(s,'Trạng thái')}, {dong(s,'Ai đang làm')}, {dong(s,'Cập nhật')}")
+        if t == 'TRỐNG': s = re.sub(r'^- Trạng thái:.*$', '- Trạng thái: ĐANG LÀM', s, count=1, flags=re.M)
+        s = re.sub(r'^- Ai đang làm:.*$', '- Ai đang làm: ' + a[2], s, count=1, flags=re.M); dat(a[1], s, sha, f'{a[1]}: {a[2]} nhận việc')
     else:
         _, sha = lay(a[1]); s = open(a[2], encoding='utf8').read(); dat(a[1], s, sha, f"{a[1]}: {dong(s,'Bước kế')[:60]}")
 main(sys.argv[1:])
