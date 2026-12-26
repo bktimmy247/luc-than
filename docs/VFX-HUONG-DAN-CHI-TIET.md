@@ -620,7 +620,7 @@ Tự kiểm trước khi gửi: đặt video trước/sau cạnh nhau ở cỡ �
 | Bạch Hổ Sát Thần | Giữ bầy hổ thần; các màn lớn khác của đợt 15/12 đã bỏ. | 15/12/2026 |
 | Khiết Đan | Xoáy nước dưới chân địch (không trên đầu); sao băng còn rơi thì còn nảy damage. | 18/12/2026 |
 | Hải Nhãn Đồng Tử, Bách Nhãn Đồng Nhân | Hiệu ứng chạm mép lấp bằng nửa đối xứng, không cắt, không làm mờ. | 14/12/2026 |
-| Số chí mạng | Đập vào to nhất ngay khung đầu, co về trong 0,18 giây rồi đứng yên; nghỉ bằng cỡ số thường, viền dày gần đen, có nhãn BẠO KÍCH dưới dòng mới nhất (chủ dự án yêu cầu giữ). Nổ ngay trên đầu, số 4 chữ số không bắt đầu bằng 0, dòng sau đè 1/3 dòng trước. Chi tiết: `docs/COMBAT-HIT-FEEDBACK-STANDARD.md`. | 26/12/2026 (trước đó PR 547) |
+| Số chí mạng | Đập vào to nhất ngay khung đầu, co về trong 0,18 giây rồi đứng yên; nghỉ bằng cỡ số thường, viền dày gần đen, có nhãn BẠO KÍCH dưới dòng mới nhất (chủ dự án yêu cầu giữ). Mỗi chí mạng đúng 3 dòng. Nổ ngay trên đầu, số 4 chữ số không bắt đầu bằng 0, dòng sau đè 1/3 dòng trước. Chi tiết: `docs/COMBAT-HIT-FEEDBACK-STANDARD.md`. | 26/12/2026 (trước đó PR 547) |
 
 Khi một đề xuất mới chạm vào các điểm này, ghi rõ trong đề xuất và hỏi trước, đừng tự đổi.
 
