@@ -1,13 +1,14 @@
 # Huyền Cầm: bản hiệu ứng nét cho iPhone
-- Trạng thái: ĐANG LÀM
-- Ai đang làm: Bên A
-- Cập nhật: 2026-12-26 17:00
-- Nhánh, PR: feat/huyen-cam-net, PR 672
-- Bước kế: chờ kiểm tra của PR 672 xanh rồi gộp squash (chủ dự án đã nói gộp lúc 16:44 ngày 26/12)
+- Trạng thái: XONG
+- Ai đang làm: không ai
+- Cập nhật: 2026-12-26 21:15
+- Nhánh, PR: PR 672 đã gộp vào main (8499f93)
+- Bước kế: không còn việc gì
 
 ## Đã xong
-- Hiệu ứng dây âm vẽ lại từ khung 1280x720, giữ nguyên thiết kế. Đã kéo main sau PR 673 vào nhánh.
+- Hiệu ứng dây âm vẽ lại từ khung 1280x720, giữ nguyên thiết kế. Gộp lúc 17:04, lên game lúc 17:08 ngày 26/12, main xanh hết.
 ## Đang dở
-- Chờ kiểm tra tự động trên bản cuối. Sau khi gộp: xem main xanh và game đã lên bản mới.
+- Không có.
 ## Cần nhớ
-- Lời gộp của chủ dự án là nói với Bên A. Bên B muốn gộp thì hỏi lại chủ của mình.
+- Chưa thử trên iPhone thật, mới giả lập. Tiếng chiêu đang mượn của tướng khác.
+- acting.fine trong hero.json là công tắc giữ nét trên iPhone, đừng tắt.
