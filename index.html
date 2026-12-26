@@ -7442,6 +7442,7 @@ function integratedConfig(sessionId, battleId) {
       sessionId,
       battleId,
       onEnd: S.onBattleEnd,
+      huntAttemptId: battleId === '__hunt' && ST.mode === 'hunt' ? P.hunt?.pendingAttempt?.id : null,
       startedAt: Date.now(),
       tapAt: performance.now()
     };
@@ -7473,6 +7474,7 @@ function integratedConfig(sessionId, battleId) {
     try {
       sessionStorage.setItem("hvBattleHostLease", JSON.stringify({
         sessionId, battleId, mode: ST.mode || "campaign",
+        ...(activeBattle.huntAttemptId ? { huntAttemptId: activeBattle.huntAttemptId } : {}),
         chapterIdx: ST.chapterIdx ?? null,
         campaignBattleIndex: ST.campaignBattleIndex ?? 0,
         ...(activeBattle.rogueContext ? { rogueContext: activeBattle.rogueContext } : {})
@@ -7575,7 +7577,9 @@ function integratedConfig(sessionId, battleId) {
       mutate:player=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:Boolean(payload.win),sealLoot,chapter:typeof hvApplyCampaignChapterSettlement==="function"?hvApplyCampaignChapterSettlement(player,payload):null,mainQuest:window.__HV_MAIN_QUEST_RUNTIME_V1?.applyBattleSettlement?.(player,mainQuestPrepared)||null,playerXp:hvCampaignSettlementXp(player,payload),masteryGain:masteryBattleProgress(Boolean(payload.win),false),petBond:typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null})
     });
     if (!transaction?.ok) {
-      if (typeof toast==="function") toast("Kết quả trận chưa được lưu; chưa phát phần thưởng.");
+      if (typeof toast==="function") toast(ST.mode === "hunt"
+        ? "Chưa lưu được báo cáo và thưởng trận Săn Boss."
+        : "Kết quả trận chưa được lưu; chưa phát phần thưởng.");
       return;
     }
     ST.chapterSettlement=transaction.result?.chapter||null;
@@ -7618,6 +7622,11 @@ function integratedConfig(sessionId, battleId) {
 
   function finishIntegratedBattle(payload) {
     if (!activeBattle || payload.sessionId !== activeBattle.sessionId) return false;
+    const isHuntResult = ST.mode === "hunt" || activeBattle.battleId === "__hunt" || payload.battleId === "__hunt";
+    if (isHuntResult && (ST.mode !== "hunt" || activeBattle.battleId !== "__hunt" || payload.battleId !== "__hunt")) {
+      toast("Kết quả không khớp lượt Săn Boss đang chờ.");
+      return false;
+    }
     if (payload.qa && (payload.qa.god || payload.qa.ulti)) {
       // Tran thu QA (qaGod/qaUlti): khong settle, khong onEnd, khong persist. Chi chan o may khach.
       activeBattle = null;
@@ -7639,6 +7648,18 @@ function integratedConfig(sessionId, battleId) {
       return false;
     }
     syncResultIntoMongGioi(payload);
+    // Săn Boss settles via the consumed attempt before the generic battle
+    // receipt and before clearing the active lease. A failed save can retry.
+    if (isHuntResult) {
+      const huntSettlement = window.HonVietHunt?.settleBattle?.(payload, activeBattle.huntAttemptId);
+      if (!huntSettlement?.ok) {
+        const directReturn = new URLSearchParams(location.search).get('hvBattleReturn') === '1';
+        toast(directReturn ? "Chưa lưu được chiến lợi phẩm Săn Boss. Anh tải lại trang để thử nhận."
+          : "Chưa lưu được chiến lợi phẩm Săn Boss. Anh bấm lại nút kết quả để thử nhận.");
+        frame.contentWindow?.postMessage({source:"hon-viet-parent",type:"battle-settlement-error",payload:{sessionId:payload.sessionId}},location.origin);
+        return false;
+      }
+    }
     // The live combat engine runs in battle.html. Mirror its round/judgement
     // back into the parent so challenge stars and the next encounter use the
     // same 15-hiệp result instead of the retired legacy loop's counters.
@@ -7652,7 +7673,12 @@ function integratedConfig(sessionId, battleId) {
     }
     const settlement = applyLegacyMetaWinHooks(payload);
     if(!settlement?.ok){
-      toast(expeditionResult ? expeditionRetryMessage() : 'Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
+      const directReturn = new URLSearchParams(location.search).get('hvBattleReturn') === '1';
+      if (isHuntResult) {
+        toast(directReturn ? 'Chiến lợi phẩm đã lưu; anh tải lại trang để chốt nốt báo cáo trận.'
+          : 'Chiến lợi phẩm đã lưu; anh bấm lại nút kết quả để chốt nốt báo cáo trận.');
+      } else if (expeditionResult) toast(expeditionRetryMessage());
+      else toast('Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
       frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
       if(new URLSearchParams(location.search).get('hvBattleReturn')==='1')navTo('campaign');
       return false;
@@ -7830,6 +7856,10 @@ function integratedConfig(sessionId, battleId) {
       activeBattle.onEnd = win => window.HonVietExpedition.settleBattle(lease.rogueContext, win, { restore: true });
     }
     if (message.type === "battle-result") {
+      if (lease.mode === "hunt" && lease.battleId === "__hunt") {
+        activeBattle.huntAttemptId = lease.huntAttemptId;
+        activeBattle.onEnd = () => { ST.mode = null; navTo("hunt"); };
+      }
       if (lease?.mode === "campaign") {
         const idx = lease.chapterIdx, stageIndex = Number(lease.campaignBattleIndex) || 0;
         activeBattle.onEnd = function (win) {
