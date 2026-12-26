@@ -18,7 +18,7 @@ const TOWER_TRIALS = Object.freeze({
   intact: Object.freeze({
     id: 'intact',
     name: 'Ấn Vẹn Đội',
-    desc: 'Thắng khi còn ít nhất 5 chiến binh sống.',
+    desc: 'Thắng với ít nhất 5 tướng sống; nếu đội dưới 5 tướng, tất cả phải sống.',
     sigils: 1,
     goldBonus: 0.2
   }),
@@ -582,7 +582,7 @@ function prepareTowerClaimMilestone(player, n) {
           </div>
         </div>
         <div class="hv-tower-panel">
-          <p class="hv-tower-copy">Đủ lực chiến thì qua tầng. Thiếu thì phải tăng lực — kẹt vài ngày sẽ được bù. Thua không tụt tầng.</p>
+          <p class="hv-tower-copy"${trials[tower.selectedTrial] ? ' data-trial-selected' : ''} aria-live="polite">${trials[tower.selectedTrial]?.desc || 'Lực chiến chỉ để tham khảo. Thắng trận mới qua tầng; thua không tụt tầng.'}</p>
           <div class="hv-tower-trials">
             ${offer.map(id => {
               const trial = trials[id] || { id, name: id, desc: '', goldBonus: 0, sigils: 0 };
@@ -667,7 +667,11 @@ function prepareTowerClaimMilestone(player, n) {
       toast?.(result.message);
       return;
     }
-    if (commitTower(result, 'tower.trial:' + (nextId || 'none') + ':' + result.tower.floor, 'tower.trial').ok) {
+    // A trial is a toggle, not a one-time floor reward. Replaying the same
+    // accepted command stays idempotent; another click after a saved selection
+    // gets the new durable save revision, even at the same floor.
+    const commandId = 'tower.trial:' + (nextId || 'none') + ':' + result.tower.floor + ':r' + Math.max(0, Math.floor(Number(P.revision) || 0));
+    if (commitTower(result, commandId, 'tower.trial').ok) {
       renderTower();
     }
   };

@@ -2,6 +2,7 @@ name: Tower accepted result QA
 on:
   pull_request:
     paths:
+      - 'index.html'
       - 'src/domain/tower/**'
       - 'src/ui/tower-battle-runtime.js'
       - 'src/ui/folded/tower-battle-v1-body.html'

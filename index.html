@@ -5833,7 +5833,7 @@ Object.assign(DATA.voice,{
 });
 /* ---- Thông Thiên Tháp · v2.67 Ấn Thử Tháp ---- */
 const TOWER_TRIALS=Object.freeze({
-  intact:{id:'intact',icon:'🛡️',name:'Ấn Vẹn Đội',desc:'Thắng khi còn ít nhất 5 chiến binh sống.',sigils:1,goldBonus:.20},
+  intact:{id:'intact',icon:'🛡️',name:'Ấn Vẹn Đội',desc:'Thắng với ít nhất 5 tướng sống; nếu đội dưới 5 tướng, tất cả phải sống.',sigils:1,goldBonus:.20},
   swift:{id:'swift',icon:'⚡',name:'Ấn Tốc Kết',desc:'Kết thúc chiến thắng không quá lượt 4.',sigils:1,goldBonus:.25},
   self:{id:'self',icon:'🗡️',name:'Ấn Tự Lực',desc:'Thắng mà không gọi Viện Tướng.',sigils:1,goldBonus:.15},
   reserve:{id:'reserve',icon:'🔥',name:'Ấn Dư Nộ',desc:'Thắng với Nộ trung bình của người sống sót ≥ 25.',sigils:2,goldBonus:.25}
@@ -7456,6 +7456,9 @@ function integratedConfig(sessionId, battleId) {
       startedAt: Date.now(),
       tapAt: performance.now()
     };
+    if (ST.mode === "rogue" && battleId === "__rogue") {
+      activeBattle.rogueContext = window.HonVietExpedition?.battleContext?.() || null;
+    }
     S.onBattleEnd = null;
     loading.hidden = false;
     loading.firstChild.textContent = "Đang tải…";
@@ -7484,7 +7487,8 @@ function integratedConfig(sessionId, battleId) {
         ...(activeBattle.huntAttemptId ? { huntAttemptId: activeBattle.huntAttemptId } : {}),
         ...(activeBattle.towerContext ? { towerContext: activeBattle.towerContext } : {}),
         chapterIdx: ST.chapterIdx ?? null,
-        campaignBattleIndex: ST.campaignBattleIndex ?? 0
+        campaignBattleIndex: ST.campaignBattleIndex ?? 0,
+        ...(activeBattle.rogueContext ? { rogueContext: activeBattle.rogueContext } : {})
       }));
     } catch (_) {}
     // iOS Safari can stall on a very large srcdoc/base64 document. Load the real battle file instead.
@@ -7692,6 +7696,15 @@ function integratedConfig(sessionId, battleId) {
       if (typeof toast === "function") toast("Trận thử QA (qaGod/qaUlti): không tính thưởng và tiến trình.");
       return true;
     }
+    const expeditionResult = activeBattle.battleId === "__rogue";
+    const expeditionRetryMessage = () => new URLSearchParams(location.search).get('hvBattleReturn') === '1'
+      ? "Chưa lưu được thưởng Hành Tẩu. Anh tải lại trang để thử nhận lại."
+      : "Chưa lưu được thưởng Hành Tẩu. Anh bấm Xác nhận lại, đừng tải lại trang.";
+    if (expeditionResult &&
+        (payload.battleId !== "__rogue" || !window.HonVietExpedition?.canSettleBattle?.(activeBattle.rogueContext, Boolean(payload.win)))) {
+      toast("Kết quả không khớp chuyến Hành Tẩu đang chờ.");
+      return false;
+    }
     let towerResultHeld = false;
     if (isTowerResult) {
       const previous = window.HonVietTransaction?.read?.(P,"battle.settlement:"+payload.sessionId+":__tower");
@@ -7739,7 +7752,8 @@ function integratedConfig(sessionId, battleId) {
         if(!fullPage && towerResultHeld){
           try{const url=new URL(location.href);url.searchParams.set("hvBattleReturn","1");history.replaceState({},"",url.pathname+url.search+url.hash);}catch(_){}
         }
-      } else toast('Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
+      } else if (expeditionResult) toast(expeditionRetryMessage());
+      else toast('Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
       frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
       if(directReturn && !isTowerResult)navTo('campaign');
       if(directReturn && isTowerResult && !overlay.classList.contains("is-open"))navTo("tower");
@@ -7768,11 +7782,26 @@ function integratedConfig(sessionId, battleId) {
       window.__MG_LAST_REPLAY = S.replay;
     }
     const callback = activeBattle.onEnd;
+    // The expedition receipt is distinct from generic battle participation.
+    // Keep the accepted callback/event if its save fails, so retry can settle
+    // the missing journey result without duplicating the participation reward.
+    if (expeditionResult) {
+      const context = activeBattle.rogueContext, win = Boolean(payload.win);
+      // The shipping runBattleCompeteLoot wrapper calls cb(win) without
+      // returning its value. Only the saved, context-matched receipt can
+      // prove settlement, not a wrapper's return value.
+      if (typeof callback === "function") callback(win);
+      if (typeof callback !== "function" || !window.HonVietExpedition?.hasSettledBattle?.(context, win)) {
+        toast(expeditionRetryMessage());
+        frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
+        return false;
+      }
+    }
     activeBattle = null;
     closeOverlay();
     if(isTowerResult)releaseTowerResult(payload.sessionId);
-    if (typeof callback === "function") callback(Boolean(payload.win), payload.resultAction === "next" ? "next" : "confirm");
-    else if (typeof navTo === "function") navTo("hub");
+    if (!expeditionResult && typeof callback === "function") callback(Boolean(payload.win), payload.resultAction === "next" ? "next" : "confirm");
+    else if (!expeditionResult && typeof navTo === "function") navTo("hub");
     return true;
   }
 
@@ -7904,6 +7933,17 @@ function integratedConfig(sessionId, battleId) {
     }
     activeBattle = { sessionId: payload.sessionId || lease?.sessionId, battleId: payload.battleId || lease?.battleId, onEnd: null };
     if(lease.mode==="tower" && lease.battleId==="__tower")activeBattle.towerContext=lease.towerContext;
+    if (message.type === "battle-result" && lease.mode === "rogue" && lease.battleId === "__rogue") {
+      if (!window.HonVietExpedition?.canSettleBattle?.(lease.rogueContext, Boolean(payload.win))) {
+        activeBattle = null;
+        ST.mode = null;
+        navTo("expedition");
+        toast("Chưa xác định được chuyến Hành Tẩu của trận này. Kết quả vẫn được giữ.");
+        return false;
+      }
+      activeBattle.rogueContext = lease.rogueContext;
+      activeBattle.onEnd = win => window.HonVietExpedition.settleBattle(lease.rogueContext, win, { restore: true });
+    }
     if (message.type === "battle-result") {
       if (lease.mode === "hunt" && lease.battleId === "__hunt") {
         activeBattle.huntAttemptId = lease.huntAttemptId;
