@@ -7,7 +7,9 @@ import * as xp from '../src/domain/campaign/player-progress.mjs';
 
 const battle=readFileSync(new URL('../dist/battle.html',import.meta.url),'utf8');
 const host=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
-const actions=readFileSync(new URL('../src/ui/result-actions-runtime.js',import.meta.url),'utf8');
+const actionSource=readFileSync(new URL('../src/ui/result-actions-runtime.js',import.meta.url),'utf8').trim();
+const actions=battle.match(/<script id="m0-p0-result-action-owner-v1">([\s\S]*?)<\/script>/)?.[1]?.trim();
+if(!actions)throw new Error('Built battle result click owner is missing');
 function section(text,start,end){const a=text.indexOf(start),b=text.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,start);return text.slice(a,b);}
 function run(source,env={}){const ctx=vm.createContext({console,URL,URLSearchParams,...env});vm.runInContext(source,ctx);return ctx;}
 const result={sessionId:'regression',battleId:'stage-2',win:true,resultAction:'next',rewards:[{id:'gold',value:180}],units:[{team:'player',hp:100}]};
@@ -52,20 +54,22 @@ test('storage failure keeps full-page result in place and permits a successful r
  const t=transport(true);assert.throws(()=>t.ctx.postToHonVietHost('battle-result',result),/Chưa lưu/);assert.equal(t.nav.length,0);
  t.unblock();assert.equal(t.ctx.postToHonVietHost('battle-result',result),true);assert.equal(t.saved[0][1].payload.resultAction,'next');assert.deepEqual(t.nav,['index.html?hvBattleReturn=1']);
 });
-test('iframe result uses the annotated parent transport; Back uses the same full-page bridge',()=>{
+test('iframe result and top-level host return both use the battle transport',()=>{
  const t=transport(false,true);assert.equal(t.ctx.postToHonVietHost('battle-result',result),true);assert.equal(t.sent[0][0].schema,'hon-viet-battle/v1');assert.equal(t.nav.length,0);
- const page=transport();page.ctx.postToHonVietHost('battle-nav',{sessionId:'regression',target:'campaign'});assert.equal(page.saved[0][1].type,'battle-nav');assert.equal(page.nav.length,1);
+ const page=transport();page.ctx.postToHonVietHost('battle-result',{...result,resultAction:'confirm'});
+ assert.equal(page.saved[0][1].type,'battle-result');assert.equal(page.saved[0][1].payload.resultAction,'confirm');assert.equal(page.nav.length,1);
 });
 
-function actionHarness(){
- const events={},messages={},sent=[],buttons=['confirm','next','back'].map(action=>({dataset:{resultAction:action},isConnected:true,disabled:false}));
+function actionHarness({embedded=true}={}){
+ const events={},messages={},sent=[],buttons=['confirm','next','back'].map(action=>({dataset:{resultAction:action},isConnected:true,disabled:false})).concat({dataset:{nav:'forge'},isConnected:true,disabled:false});
  let status=null,fail=false;
  const root={contains:b=>buttons.includes(b),addEventListener:(e,f)=>events[e]=f,querySelectorAll:()=>buttons,querySelector:s=>s==='[data-result-status]'?status:{append:p=>{status=p;}}};
- const parent={},window={addEventListener:(e,f)=>messages[e]=f,__HV_BATTLE_RESULT_API:{embedded:()=>true,sessionId:()=>result.sessionId,publish:action=>{if(fail)return false;sent.push(action);return true;},retry(){sent.push('retry');}},postToHonVietHost:(...args)=>{sent.push(args);return true;}};
+ const parent={},window={addEventListener:(e,f)=>messages[e]=f,__HV_BATTLE_RESULT_API:{embedded:()=>embedded,continue:()=>{sent.push('continue');return true;},sessionId:()=>result.sessionId,publish:action=>{if(fail)return false;sent.push(action);return true;},retry(){sent.push('retry');}},postToHonVietHost:(...args)=>{sent.push(args);return true;}};
  run(actions,{window,parent,location:{origin:'https://game.test'},console:{error(){}},document:{getElementById:()=>root,createElement:()=>({dataset:{},setAttribute(){}})}});
  return{events,sent,buttons,window,click(i){events.click({target:{closest:()=>buttons[i]},preventDefault(){},stopPropagation(){}});},fail(v){fail=v;},status:()=>status,
  nack(){messages.message({source:parent,origin:'https://game.test',data:{source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:result.sessionId}}});}};
 }
+test('built result click owner stays in sync with its canonical source',()=>assert.equal(actions,actionSource));
 test('one click owner covers touch-generated clicks and double activation cannot publish twice',()=>{
  const a=actionHarness();assert.deepEqual(Object.keys(a.events),['click']);a.click(1);a.click(1);assert.deepEqual(a.sent,['next']);assert.ok(a.buttons.every(b=>b.disabled));
 });
@@ -73,7 +77,15 @@ test('publish failure and host save rejection re-enable buttons with a visible r
  const a=actionHarness();a.fail(true);a.click(0);assert.ok(a.buttons.every(b=>!b.disabled));assert.match(a.status().textContent,/bấm lại/i);
  a.fail(false);a.click(0);a.nack();assert.ok(a.buttons.every(b=>!b.disabled));a.click(0);assert.deepEqual(a.sent,['confirm','retry','confirm']);
 });
-test('defeat Back does not post to itself on a full-page battle',()=>{const a=actionHarness();a.click(2);assert.equal(a.sent[0][0],'battle-nav');assert.equal(a.sent[0][1].target,'campaign');});
+test('result Back settles once without redirecting to campaign or aborting its mode',()=>{
+ const a=actionHarness();a.click(2);a.click(2);assert.deepEqual(a.sent,['confirm']);
+});
+test('standalone battle Back returns through its existing continuation bridge',()=>{
+ const a=actionHarness({embedded:false});a.click(2);a.click(2);assert.deepEqual(a.sent,['continue']);
+});
+test('the explicit equipment tip still opens its intended destination',()=>{
+ const a=actionHarness();a.click(3);assert.equal(JSON.stringify(a.sent),JSON.stringify([['battle-nav',{sessionId:result.sessionId,target:'forge'}]]));
+});
 
 function settlementHarness(){
  let player={gold:500,revision:0,squad:[{id:'hero'}],heroes:{hero:{owned:true}},mastery:{hero:{xp:98,battles:0,wins:0}},hvPlayerProgress:{version:1,xp:80,clears:['0:0'],afkRemainder:0}};
@@ -103,6 +115,20 @@ test('visible reward rows use values and labels from the result, with no fictiti
  const html=ctx.renderResultRewards({progression:{rewardDetails:[{id:'gold',name:'Vàng',value:180},{id:'playerXp',name:'EXP người chơi',value:88},{id:'mastery',name:'Tinh Thông',value:4},{id:'gems',name:'Ngọc',value:0}]}});
  assert.match(html,/\+180/);assert.match(html,/\+88/);assert.match(html,/EXP người chơi/);assert.doesNotMatch(html,/Trang bị|EXP tướng|data-reward-id="gems"/);
  const escaped=ctx.renderResultRewards({rewards:[{id:'gold',value:1,name:'<img onerror=bad>'}]});assert.doesNotMatch(escaped,/<img onerror/);
+});
+test('built integrated result renders campaign victory, other victories, and defeat without requiring a private bridge variable',()=>{
+ const code=section(battle,' function renderResultRewards(',' window.__showIntegratedResultV6=show;');
+ const script=code+'\nglobalThis.render=show;';
+ for(const [victory,advances,expected] of [[true,true,'next'],[true,false,'back'],[true,undefined,'back'],[false,true,'back'],[false,false,'back']]){
+  const root={},window={__HV_RESULT_MOTION_CAN_DRAW:()=>true};
+  if(advances!==undefined)window.__HV_BATTLE_RESULT_API={canAdvance:()=>advances};
+  const ctx=run(script,{root,window,mvpFromSnapshot:()=>({name:'Bé An',damage:42,kills:1})});
+  assert.doesNotThrow(()=>ctx.render(victory,{rewards:[{id:'gold',name:'Vàng',value:180}]}));
+  assert.match(root.innerHTML,new RegExp('data-result-action="'+expected+'"'));
+  assert.match(root.innerHTML,/data-result-action="confirm"/);
+  assert.match(root.innerHTML,victory?/Chiến lợi phẩm/:/irv-tips/);
+  if(!victory||advances!==true)assert.doesNotMatch(root.innerHTML,/Ải sau|data-result-action="next"/);
+ }
 });
 test('result idle uses verified Lục Ảnh RGBA and exact padded Thầy Mo cells/timing',()=>{
  const line=battle.match(/const MANIFEST=(\{[^\n]+\});/);assert.ok(line);const manifest=JSON.parse(line[1]);
