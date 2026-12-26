@@ -189,18 +189,20 @@ var ultActing=(()=>{
   try{return await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch{}
   const im=new Image(),url=URL.createObjectURL(b);im.src=url;try{await im.decode();return im;}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
  }
- /** Decodes a heat clip page by page and keeps only the painted box of every cell, one byte per pixel. */
+ const DITHER=[-3,1,-2,2,3,-1,2,-2,-2,2,-3,1,3,-1,2,-1]; // a fine clip hides the steps between its 255 colours in a tiny grain
+ /** Decodes a heat clip page by page and keeps only the painted box of every cell, one byte per pixel. Phones keep every
+  *  second pixel, which shows as blur on near full-screen water: acting.fine keeps them all. */
  function loadHeat(def,key){
   const id=heatId(def,key),c=def.clips[key];if(!c||heat.has(id)||typeof fetch!=='function')return heat.get(id)?.ready;
-  const st=def.battle.actions.ultimate.acting,colour=st.bytes?.[key]?shades(st,st.bytes[key]).near:null,floor=colour||st.props.some(P=>P.vfx===key&&P.heat.palette)?1:13,q=lowMemory()?2:1,W=Math.floor(c.cellW/q),H=Math.floor(c.cellH/q),e={w:W,h:H,q,cells:[],done:false};
+  const st=def.battle.actions.ultimate.acting,colour=st.bytes?.[key]?shades(st,st.bytes[key]).near:null,floor=colour||st.props.some(P=>P.vfx===key&&P.heat.palette)?1:13,q=lowMemory()&&!st.fine?2:1,W=Math.floor(c.cellW/q),H=Math.floor(c.cellH/q),e={w:W,h:H,q,cells:[],done:false};
   e.ready=(async()=>{
    const cv=document.createElement('canvas');cv.width=c.cellW;cv.height=c.cellH;const g=cv.getContext('2d',{willReadFrequently:true});
    for(const pg of c.pages){
     const im=await picture(pg.src);if(heat.get(id)!==e)return;
     for(let n=0;n<pg.frames;n++){
      g.clearRect(0,0,c.cellW,c.cellH);g.drawImage(im,n%pg.cols*c.cellW,Math.floor(n/pg.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
-     const d=g.getImageData(0,0,c.cellW,c.cellH).data,all=new Uint8Array(W*H);let x0=W,x1=-1,y0=H,y1=-1;
-     for(let y=0,o=0;y<H;y++)for(let x=0,s=y*q*c.cellW*4;x<W;x++,o++,s+=q*4){const v=colour?colour(d[s],d[s+1],d[s+2],d[s+3]):d[s];if(v<floor)continue;all[o]=v;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}
+     const d=g.getImageData(0,0,c.cellW,c.cellH).data,all=new Uint8Array(W*H);let x0=W,x1=-1,y0=H,y1=-1,busy=performance.now();
+     for(let y=0,o=0;y<H;y++){if(st.fine&&!(y&31)&&performance.now()-busy>6){await new Promise(r=>setTimeout(r,0));busy=performance.now();}for(let x=0,s=y*q*c.cellW*4;x<W;x++,o++,s+=q*4){const j=st.fine&&d[s+3]>250?DITHER[(y&3)<<2|x&3]:0,v=colour?colour(clamp(d[s]+j,0,255),clamp(d[s+1]+j,0,255),clamp(d[s+2]+j,0,255),d[s+3]):d[s];if(v<floor)continue;all[o]=v;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}} // a full-size cell takes 20 to 40 ms on a phone: shared out so the battle's first frames stay smooth
      if(x1<0){e.cells.push({x:0,y:0,w:0,h:0,d:all.slice(0,0)});continue;}
      const w=x1-x0+1,h=y1-y0+1,o=new Uint8Array(w*h);for(let y=0;y<h;y++)o.set(all.subarray((y+y0)*W+x0,(y+y0)*W+x0+w),y*w);
      e.cells.push({x:x0,y:y0,w,h,d:o});
@@ -262,7 +264,9 @@ var ultActing=(()=>{
  function byteCell(p,def,key,frame,slot){
   const e=heat.get(heatId(def,key));if(!e?.done||!e.cells[frame]?.w)return null;
   const all=p.bytes||(p.bytes=new Map()),id=key+'#'+slot,c=e.cells[frame],fade=p.stage.wide&&def.clips[key].cellH>800;let s=all.get(id);
-  if(!s){const w=Math.max(...e.cells.map(q=>q.w)),h=Math.max(...e.cells.map(q=>q.h)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');let m=all.get(key);if(!m){const im=g.createImageData(w,h);all.set(key,m={im,px:new Uint32Array(im.data.buffer)});}all.set(id,s={...m,cv,g,w,f:-1});}
+  if(!s&&p.st.fine)for(const [k,o] of all)if(o.cv&&stamp-o.at>500){o.cv.width=o.cv.height=0;all.delete(k);if(![...all.keys()].some(n=>n.startsWith(o.key+'#')))all.delete(o.key);} // layers that already left the stage give their canvas back
+  if(!s){const w=Math.max(...e.cells.map(q=>q.w)),h=Math.max(...e.cells.map(q=>q.h)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');let m=all.get(key);if(!m){const im=g.createImageData(w,h);all.set(key,m={im,px:new Uint32Array(im.data.buffer)});}all.set(id,s={...m,cv,g,w,key,f:-1});}
+  s.at=stamp;
   if(s.f!==frame){
    const L=shades(p.st,p.st.bytes[key]).px,{px,w}=s;px.fill(0);for(let y=0,a=0;y<c.h;y++)for(let x=0,o=y*w;x<c.w;x++,o++,a++)px[o]=L[c.d[a]];s.g.putImageData(s.im,0,0);s.f=frame;
    // on a screen wider than the painting its side edges fade out instead of ending in a straight cut, slowly towards the middle of the field
