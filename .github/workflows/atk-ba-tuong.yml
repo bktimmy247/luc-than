@@ -1,0 +1,38 @@
+name: ATK ba tuong (tam)
+# Tạm: quay trước/sau cho đòn đánh thường của ba tướng mới. Gỡ trước khi mở duyệt.
+on:
+  push:
+    branches: [claude/atk-luc-ba-tuong-moi-05gsee]
+permissions:
+  contents: read
+concurrency:
+  group: atk-ba-tuong
+  cancel-in-progress: true
+jobs:
+  quay:
+    if: contains(github.event.head_commit.message, '[quay')
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [truoc, sau]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: pr, persist-credentials: false}
+      - uses: actions/checkout@v4
+        if: matrix.side == 'truoc'
+        with: {ref: 8499f93, path: main, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Quay
+        shell: bash
+        run: |
+          PLAN=$(cat pr/.quay-${{ matrix.side }} 2>/dev/null || true); [ -n "$PLAN" ] || { echo "không quay"; exit 0; }
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) >/dev/null 2>&1 &
+          D=pr; [ ${{ matrix.side }} = truoc ] && D=main; cp -n pr/scripts/qa-atk-ba-tuong.mjs $D/scripts/ || true
+          cd $D && npm install --no-audit --no-fund >/dev/null 2>&1 && npm run build >/tmp/b.log 2>&1 || { tail -30 /tmp/b.log; exit 1; }
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-atk-ba-tuong.mjs ${{ matrix.side }} "$PLAN"; wait
+          for d in evidence/atk3/${{ matrix.side }}/*/; do n=$(basename $d); ffmpeg -v error -y -framerate 60 -i $d/f%04d.jpg -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p /tmp/$n.mp4; ls -la /tmp/$n.mp4
+            echo "HVM:$n:$(base64 -w0 $d/meta.json)"; base64 -w 20000 /tmp/$n.mp4 | sed "s/^/HVV:$n:/"; done

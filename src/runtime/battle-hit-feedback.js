@@ -27,6 +27,7 @@ function battleFeedbackBody(unit,time=performance.now()){
     const k=authoredFeelKnock(unit,time);if(k)dx+=k.dx; // a hop (lift) leaves the shadow on the floor
   }
   if(unit.hp>0&&typeof authoredBasicPush!=='undefined'&&authoredBasicPush.has(unit.id)&&typeof authoredBasicPushOffset==='function')dx+=authoredBasicPushOffset(unit,time);
+  if(unit.hp>0&&typeof authoredActShift==='function')dx+=authoredActShift(unit,time);
   return {...body,centerX:body.centerX+dx,topY:body.topY+dy,footY:body.footY+dy,visible};
 }
 function addBattleHitFloater(unit,text,color,large=false,part=false){

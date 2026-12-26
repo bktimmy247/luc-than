@@ -415,16 +415,19 @@
     },
     "huyen-cam-basic-hit": {
       "file": "huyen-cam/basic-hit.wav",
-      "source": "assets/audio/sfx/huyet-anh/basic-cut-1.wav",
-      "trim": [
-        0,
-        0.36
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "own:basic-hit",
+        "pluck",
+        "ring"
       ],
-      "sha256": "0887f87c2c10b3f7027fda917b184a6c09dde52635a5e2c3f034bcf950bd255b",
-      "durationMs": 360,
+      "sha256": "cc9c6a45d1a14309cced5fc28eb3d61d28784c8a587ed2bcd77e07028194a158",
+      "durationMs": 1050,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "huyen-cam-ultimate": {
       "file": "huyen-cam/ultimate.wav",
@@ -516,6 +519,36 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-atk": {
+      "file": "huyen-cam/atk.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "own:string",
+        "pluck",
+        "sweep"
+      ],
+      "sha256": "ec8396a5d51ad71945a76913894017a296cb3463e74f2f3682421fd554e3b724",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "huyen-cam-basic-echo": {
+      "file": "huyen-cam/basic-echo.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "own:string",
+        "pluck",
+        "ring"
+      ],
+      "sha256": "3e64f452800c39eeae04b90ecd984ee451d9af7ea4cd14619982d50ce5eabeb6",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     }
   }
 }

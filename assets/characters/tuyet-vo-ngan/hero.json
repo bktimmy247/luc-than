@@ -54,7 +54,7 @@
   "vfxMeta": "assets/vfx/tuyet-vo-ngan/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.2,
+      "basic": 1,
       "ultimate": 1
     },
     "drawOnTop": true,
@@ -82,52 +82,48 @@
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 300,
+        "release": 330,
         "hits": [
           470
         ],
-        "vfxEnd": 1440,
-        "recovery": 1500,
+        "vfxEnd": 1300,
+        "recovery": 1340,
         "sfx": [
           {
             "cue": "tuyet-vo-ngan-basic",
             "at": "release",
-            "lead": 300
+            "lead": 60
           },
           {
-            "cue": "tuyet-vo-ngan-basic-hit",
+            "cue": "tuyet-vo-ngan-atk-hit",
             "at": "hit"
           }
         ],
         "lunge": {
-          "dashMs": 210,
+          "dashMs": 150,
+          "coil": 250,
           "clipLeads": true,
           "returnEarly": true,
-          "returnMs": 200,
-          "returnDelayMs": 220,
-          "distanceBodies": 0.62
+          "returnMs": 190,
+          "returnDelayMs": 400,
+          "distanceBodies": 0.66,
+          "trail": "vfx-ult-streak"
         },
         "impact": {
           "vfx": "vfx-basic",
           "anchor": "body",
           "scale": 1.55,
-          "shake": 4
+          "shake": 5,
+          "startFrame": 2
         },
-        "cinematic": {
-          "feel": {
-            "source": "hiệu ứng băng cắt từ clip gốc của chủ dự án 26/12/2026; không có lớp chớp trắng nào",
-            "hit": 0,
-            "victim": {
-              "flash": 0.3,
-              "flashMs": 140,
-              "knock": 0.1,
-              "lift": 0.02,
-              "delay": 20,
-              "knockMs": 110,
-              "recoverMs": 360,
-              "color": "#2f6fc0"
-            }
-          }
+        "feel": {
+          "hold": 86,
+          "push": 0
+        },
+        "act": {
+          "frames": [[0,0],[90,1],[180,2],[330,3],[395,6],[430,7],[462,8],[575,9],[620,10],[665,11],[715,12],[880,13],[960,14],[1030,15],[1110,16],[1190,17]],
+          "body": [[0,0,0,1,1,0],[150,-0.07,0,1.06,0.92,0.08,"out"],[245,-0.09,0,1.08,0.89,0.13],[330,0,0,1.1,0.93,0.2,"in"],[470,0.05,0,1.06,0.95,0.2],[590,0.05,0,1.06,0.95,0.2],[700,0.26,0,1.02,0.97,0.12,"out"],[880,0.27,0,1,1,0.06],[1060,0,0,1,1,0]],
+          "foe": [[[0,0.02,0,1.1,0.9,-0.06],[70,0.12,0,1.1,0.86,-0.24,"out"],[230,0.24,0,1.13,0.79,-0.3,"out"],[380,0.26,0,1.1,0.82,-0.24],[620,0.12,0,1,0.98,-0.06],[780,0,0,1,1,0]]]
         }
       },
       "ultimate": {
@@ -1527,7 +1523,8 @@
     "tuyet-vo-ngan-ultimate-ice": "tuyet-vo-ngan/ultimate-ice.wav",
     "tuyet-vo-ngan-ultimate-hit": "tuyet-vo-ngan/ultimate-hit.wav",
     "tuyet-vo-ngan-open": "tuyet-vo-ngan/open.wav",
-    "tuyet-vo-ngan-hit": "tuyet-vo-ngan/hit.wav"
+    "tuyet-vo-ngan-hit": "tuyet-vo-ngan/hit.wav",
+    "tuyet-vo-ngan-atk-hit": "tuyet-vo-ngan/atk-hit.wav"
   },
   "surfaces": [
     "roster",
