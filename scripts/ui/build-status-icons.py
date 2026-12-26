@@ -51,6 +51,7 @@ ICONS = [
     ('joyMask', 15, 1, 'mark', None), ('rageMask', 15, 2, 'mark', None),
     ('huyetAn', 20, 0, 'mark', None),
     ('quanCo', 24, 0, 'mark', None), ('lechThe', 24, 1, 'mark', None),
+    ('amPhach', 25, 0, 'mark', None), ('dayCang', 25, 1, 'mark', None),
     ('statusGeneric', 11, 3, 'mark', None),
 ]
 FAMILY = {  # rim light, rim dark, plate centre, plate edge
