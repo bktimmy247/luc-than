@@ -220,7 +220,11 @@
       toast?.(result.message);
       return;
     }
-    if (commitTower(result, 'tower.trial:' + (nextId || 'none') + ':' + result.tower.floor, 'tower.trial').ok) {
+    // A trial is a toggle, not a one-time floor reward. Replaying the same
+    // accepted command stays idempotent; another click after a saved selection
+    // gets the new durable save revision, even at the same floor.
+    const commandId = 'tower.trial:' + (nextId || 'none') + ':' + result.tower.floor + ':r' + Math.max(0, Math.floor(Number(P.revision) || 0));
+    if (commitTower(result, commandId, 'tower.trial').ok) {
       renderTower();
     }
   };

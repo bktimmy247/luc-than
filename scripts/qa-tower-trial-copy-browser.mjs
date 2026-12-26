@@ -9,12 +9,12 @@ const out=resolve('evidence/tower-trial-copy');
 mkdirSync(out,{recursive:true});
 const browser=await startBrowser();
 const report={revision:process.env.GITHUB_SHA||'local',
-  scope:'Real built local guest Tower UI, chapter unlock and squad-size fixtures only; test selection/copy, not battles or physical iPhone.',runs:[]};
+  scope:'Real built local guest Tower UI, chapter unlock and squad-size fixtures only; select/deselect/reselect and copy, not battles or physical iPhone.',runs:[]};
 const copy='#hvTowerRoot.is-open:not([hidden]) .hv-tower-copy';
 const intact='#hvTowerRoot.is-open:not([hidden]) [data-tower-trial="intact"]';
 const expected='Thắng với ít nhất 5 tướng sống; nếu đội dưới 5 tướng, tất cả phải sống.';
 const expect=(ok,message)=>{if(!ok)throw new Error(message);};
-const snap=`(()=>{const p=document.querySelector('${copy}'),b=document.querySelector('${intact}');const r=p.getBoundingClientRect(),s=getComputedStyle(p);const range=document.createRange();range.selectNodeContents(p);const text=range.getBoundingClientRect(),root=p.closest('#hvTowerRoot');return {screen:ST.screen,copy:p.textContent.trim(),aria:b.getAttribute('aria-label'),pressed:b.getAttribute('aria-pressed'),selected:P.tower.selectedTrial,squad:normalizeSquad(P.squad,P,true).length,stamina:P.stamina,gold:P.gold,sigils:P.tower.sigils,rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},textRect:{left:text.left,top:text.top,right:text.right,bottom:text.bottom},clipped:p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1||text.left<r.left-1||text.right>r.right+1||text.top<r.top-1||text.bottom>r.bottom+1,visible:s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,broken:[...root.querySelectorAll('img')].filter(el=>el.complete&&!el.naturalWidth).map(el=>el.getAttribute('src'))};})()`;
+const snap=`(()=>{const p=document.querySelector('${copy}'),b=document.querySelector('${intact}');const r=p.getBoundingClientRect(),s=getComputedStyle(p);const range=document.createRange();range.selectNodeContents(p);const text=range.getBoundingClientRect(),root=p.closest('#hvTowerRoot');return {screen:ST.screen,copy:p.textContent.trim(),aria:b.getAttribute('aria-label'),pressed:b.getAttribute('aria-pressed'),selected:P.tower.selectedTrial,squad:normalizeSquad(P.squad,P,true).length,stamina:P.stamina,gold:P.gold,sigils:P.tower.sigils,receipts:Object.keys(P.receipts||{}).filter(id=>id.startsWith('tower.trial:')),rect:{left:r.left,top:r.top,right:r.right,bottom:r.bottom},textRect:{left:text.left,top:text.top,right:text.right,bottom:text.bottom},clipped:p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1||text.left<r.left-1||text.right>r.right+1||text.top<r.top-1||text.bottom>r.bottom+1,visible:s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,broken:[...root.querySelectorAll('img')].filter(el=>el.complete&&!el.naturalWidth).map(el=>el.getAttribute('src'))};})()`;
 writeFileSync(resolve('dist/qa-tower-copy-reset.html'),'<!doctype html><meta charset="utf-8"><script>localStorage.clear();sessionStorage.clear();document.documentElement.dataset.reset="1";</script>');
 try{
   for(const [name,width,height,total] of [['mobile-small',390,844,1],['mobile-narrow-full',320,740,6],['desktop-full',1280,800,6]]){
@@ -40,15 +40,25 @@ try{
       expect(run.before.screen==='tower'&&run.before.squad===total&&run.before.selected===null&&run.before.copy.includes('Lực chiến chỉ để tham khảo'),'default hall text incorrect');
       expect(run.before.visible&&!run.before.clipped,'default copy clipped/offscreen');
       await page.screenshot(join(out,name+'-before.png'));
-      await page.evaluate('document.querySelector('+JSON.stringify(intact)+').scrollIntoView({block:"center"})');
-      await page.click(intact);
-      await page.wait('document.querySelector('+JSON.stringify(intact)+')?.getAttribute("aria-pressed")==="true"',40000);
-      await page.evaluate('document.querySelector('+JSON.stringify(copy)+').scrollIntoView({block:"center"})');
-      await page.wait('Array.from(document.querySelectorAll("#hvTowerRoot img")).every(i=>i.complete)',30000);
-      run.after=await page.evaluate(snap);
-      expect(run.after.selected==='intact'&&run.after.copy===expected&&run.after.aria.includes(expected)&&run.after.squad===total,'actual visible and accessible copy must match');
-      expect(run.after.visible&&!run.after.clipped&&!run.after.broken.length,'condition clipped/offscreen or broken image');
-      expect(run.after.gold===run.before.gold&&run.after.sigils===run.before.sigils&&run.after.stamina===run.before.stamina,'selecting trial must not change resources');
+      async function tapTrial(pressed){
+        await page.evaluate('document.querySelector('+JSON.stringify(intact)+').scrollIntoView({block:"center"})');
+        await page.click(intact);
+        await page.wait('document.querySelector('+JSON.stringify(intact)+')?.getAttribute("aria-pressed")==="'+pressed+'"',40000);
+        await page.evaluate('document.querySelector('+JSON.stringify(copy)+').scrollIntoView({block:"center"})');
+        await page.wait('Array.from(document.querySelectorAll("#hvTowerRoot img")).every(i=>i.complete)',30000);
+        return page.evaluate(snap);
+      }
+      run.firstSelection=await tapTrial('true');
+      run.deselected=await tapTrial('false');
+      run.after=await tapTrial('true');
+      expect(run.deselected.selected===null&&run.deselected.copy===run.before.copy&&run.deselected.receipts.length===run.before.receipts.length+2,'intentional deselection did not restore default copy');
+      for(const [step,state] of [run.firstSelection,run.after].entries()){
+        expect(state.selected==='intact'&&state.copy===expected&&state.aria.includes(expected)&&state.squad===total,'actual selected copy must match at select and reselect');
+        expect(state.visible&&!state.clipped&&!state.broken.length,'condition clipped/offscreen or broken image');
+        expect(state.receipts.length===run.before.receipts.length+1+step*2,'selection and reselection need distinct durable receipts');
+      }
+      for(const state of [run.firstSelection,run.deselected,run.after])
+        expect(state.gold===run.before.gold&&state.sigils===run.before.sigils&&state.stamina===run.before.stamina,'toggling trial must not change resources');
       const screenshot=join(out,name+'-selected.png');await page.screenshot(screenshot);
       const thumb=await sharp(screenshot).resize({width:440,height:560,fit:'inside'}).jpeg({quality:75}).toBuffer();
       console.log('TOWER_TRIAL_COPY_IMAGE '+name+' '+thumb.toString('base64'));

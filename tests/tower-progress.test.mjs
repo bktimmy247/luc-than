@@ -172,6 +172,52 @@ test('Ấn Vẹn Đội copy and predicate stay aligned in the source and folded
   assert.match(runtime, /aria-label="\${trial.name}\. \${trial.desc}"/);
 });
 
+test('Tower trial selection replays one accepted receipt but permits intentional reselection after save/reload', () => {
+  const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  const receipt = new Function(src('src/domain/transaction/receipt-contract.mjs').replace(/^export /gm, '') + '\nreturn executeLocalTransaction;')();
+  const save = new Function(src('src/domain/save/save-contract.mjs').replace(/^export /gm, '') + '\nreturn prepareSaveState;')();
+  const index = src('index.html');
+  const host = index.slice(index.indexOf('function hvRunCommittedTransaction('), index.indexOf('function hvApplyClanXp('));
+  for (const path of ['src/ui/tower-runtime.js', 'src/ui/folded/tower-runtime-v1-body.html']) {
+    const runtime = src(path);
+    const commit = runtime.slice(runtime.indexOf('  function commitTower('), runtime.indexOf('  function ssrPool()'));
+    const selection = runtime.slice(runtime.indexOf('  const baseSelect'), runtime.indexOf('  const baseClaim'));
+    const harness = new Function('prepareTowerSelectTrial','executeLocalTransaction','prepareSaveState','initial',
+      'let P=initial, towerSelectTrial; const toast=()=>{},renderTower=()=>{}; function persist(){ P=prepareSaveState(P,{previousRevision:P.revision,now:1});return true; }\n'
+      + host + commit + selection
+      + '\nreturn { select:id=>towerSelectTrial(id), current:()=>P, reload:()=>{P=JSON.parse(JSON.stringify(P));}, replay:commandId=>hvRunCommittedTransaction({commandId,source:"tower.trial",reason:"tower",mutate:()=>{throw Error("duplicate must never mutate");}}) };')
+      (prepareTowerSelectTrial, receipt, save, player({ revision: 0 }));
+    const IDs = () => Object.keys(harness.current().receipts || {}).filter(id => id.startsWith('tower.trial:'));
+    harness.select('intact');
+    assert.equal(harness.current().tower.selectedTrial, 'intact');
+    const first = IDs()[0];
+    harness.select('intact'); // deselect
+    assert.equal(harness.current().tower.selectedTrial, null);
+    const deselect = IDs()[1];
+    harness.reload();
+    harness.select('intact'); // a new legitimate command on the same floor
+    assert.equal(harness.current().tower.selectedTrial, 'intact');
+    harness.select('swift');
+    assert.equal(harness.current().tower.selectedTrial, 'swift');
+    harness.select('intact');
+    assert.equal(harness.current().tower.selectedTrial, 'intact');
+    assert.equal(IDs().length, 5);
+    assert.equal(harness.current().revision, 5);
+    const snapshot = JSON.stringify(harness.current());
+    for (const id of [first, deselect]) {
+      const replay = harness.replay(id);
+      assert.equal(replay.ok, true);
+      assert.equal(replay.duplicate, true);
+      assert.equal(JSON.stringify(harness.current()), snapshot);
+    }
+    assert.equal(harness.current().gold, 200);
+    assert.equal(harness.current().gems, 10);
+    assert.equal(harness.current().stamina, 20);
+    assert.equal(harness.current().tower.sigils, 0);
+    assert.equal(harness.current().tower.floor, 1);
+  }
+});
+
 test('L22-P1: required power rises with the floor and floor 1 sits under a 6-hero start', () => {
   assert.equal(towerRequiredPower(1), TOWER_POWER_BASE);
   assert.equal(towerRequiredPower(2), TOWER_POWER_BASE + TOWER_POWER_PER_FLOOR);
