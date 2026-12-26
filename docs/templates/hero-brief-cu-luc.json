@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026, tạo hình mẫu 2 duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở CU_LUC trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "cu_luc",
+  "slug": "cu-luc",
+  "name": "Cự Lực Đô Vật",
+  "fullName": "Cự Lực Đô Vật - Ngàn Cân Giữa Sới",
+  "he": "tho",
+  "faction": "an_ba_dao",
+  "archetype": "striker",
+  "rarity": "ssr",
+  "color": "#c8812c",
+  "role": "Đô vật dùng địch làm vũ khí",
+  "weapon": "Găng đầu hổ",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Vô địch hội vật làng, đeo đôi găng đầu hổ to hơn cả đầu mình. Cậu chưa từng cầm vũ khí nào, vì vũ khí của cậu là kẻ đang đứng gần nhất.",
+  "voice": {
+    "lobby": "Vào sới đi! Đá ngàn cân ta còn nhấc được, huống chi là ngươi.",
+    "ultimate": "Cả sới, cùng bay."
+  },
+  "stats": {
+    "hp": 1530,
+    "mp": 60,
+    "atk": 170,
+    "def": 78,
+    "spd": 98
+  },
+  "kit": {
+    "passive": {
+      "name": "Trụ Đất Ngàn Cân",
+      "desc": "Kháng 30% khống chế và không bị dời khỏi ô. Kẻ vừa bị ném hoặc bị túm chân thì trúng [Lệch Thế]: chịu thêm 15% sát thương trong 1 hiệp."
+    },
+    "basic": {
+      "name": "Quăng Người Như Quăng Bị",
+      "power": 0.65,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Túm địch hàng trước đối diện, nhấc qua đầu rồi ném vào địch hàng sau đứng gần nhất. Mỗi kẻ nhận 65% Công. Kẻ bị đập nhận thêm 3% máu tối đa của kẻ bị ném, nhiều nhất 60% Công. Chỉ còn một địch thì quật tại chỗ, gây 130% Công."
+    },
+    "ultimate": {
+      "name": "Cả Sới Cùng Bay",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 4,
+      "desc": "Túm chân kẻ nhiều máu nhất, quay ba vòng như chong chóng, mỗi vòng quét cả đội địch 30% Công. Rồi tung tất cả lên trời cho rơi chồng thành một đống, kẻ nặng nhất rơi sau cùng, gây 110% Công. Tổng 200% Công lên mỗi địch, sau đó giảm 20% Giáp của mọi địch trong 2 hiệp."
+    }
+  }
+}
