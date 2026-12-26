@@ -1,7 +1,7 @@
 // Thiên Cục Kỳ Nương (Thủy SSR, pháp sư): Lạc Tử Định Vị, Thiên Cục Chiếu Tướng, Quân Đã Đặt ([Quân Cờ] / [Lệch Thế]).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e7,maxHp:1e7,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
 const make=(units,rng=()=>.5)=>{const e=createSplusCombat({units,rng});e.start();return e;};
@@ -89,4 +89,10 @@ test('staging: the pair glides to each other’s square and the later hits singl
  assert.deepEqual([at(P,0,0,40).x,at(P,0,1,40).x,at(P,1,0,40).x,at(P,1,1,40).x],[100,300,300,100]);assert.ok(Math.abs(at(P,0,1,40).y-80)<1e-6);
  assert.ok(at(P,0,.5,40).y<at(P,0,.5,40).ground-39);assert.ok(at(P,1,.5,40).y>at(P,1,.5,40).ground-6,'the front foe stays on the floor');
  const u=JSON.parse(readFileSync('assets/characters/ky-nuong/hero.json','utf8')).battle.actions.ultimate;assert.equal(u.hitTargets,'prey');assert.equal(u.hits.length,4);assert.ok(u.swap.from<u.hits[0]);
+});
+test('Kỳ Nương speaks on the hero screen only, and the line stops when it closes',()=>{
+ const at=p=>new URL('../'+p,import.meta.url),index=readFileSync(at('index.html'),'utf8'),hero=JSON.parse(readFileSync(at('assets/characters/ky-nuong/hero.json'),'utf8'));
+ assert.ok(index.includes("ky_nuong:{hero:'assets/audio/voice-ky-nuong-hero.mp3'}"));assert.ok(existsSync(at('assets/audio/voice-ky-nuong-hero.mp3')));
+ assert.match(index,/ST\.screen==='heroDetail'&&_lucAnhVoice\)_lucAnhVoice\.pause\(\)/);
+ assert.ok(!JSON.stringify(hero.sfx||hero).includes('voice-'),'no shout during the ultimate');
 });
