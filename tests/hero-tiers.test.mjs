@@ -42,7 +42,7 @@ test('owner 18/12/2026: each of the 5 elements has exactly 2 S and 4 SR, the res
   }
   const total = { ssr: 0, ss: 0, s: 0 };
   for (const id of active) total[HERO_TIERS[id]] += 1;
-  assert.deepEqual(total, { ssr: 47, ss: 20, s: 10 });
+  assert.deepEqual(total, { ssr: 48, ss: 20, s: 10 });
   assert.deepEqual(HERO_TIER_SPECIAL_IDS, ['be_an']);
   assert.equal(HERO_TIERS.be_an, 'ssr');
 });
