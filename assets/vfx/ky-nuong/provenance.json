@@ -381,16 +381,20 @@
     },
     "ky-nuong-basic-hit": {
       "file": "ky-nuong/basic-hit.wav",
-      "source": "assets/audio/sfx/dang-lung-ngu-nu/basic-hit.wav",
-      "trim": [
-        0.08,
-        0.92
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "own:basic-hit",
+        "px:water-splash-02-352021",
+        "splash",
+        "sweep"
       ],
-      "sha256": "fb82d9df709e435cb303ec02f8eacfbaa8850a1f9e2f7cc81eb90311f38058ea",
-      "durationMs": 920,
+      "sha256": "2389fc099957cc989b9bdc0e004f3cd1f1a4de9a167bc7b3792a4cd04bc5e3cf",
+      "durationMs": 1350,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "ky-nuong-ultimate": {
       "file": "ky-nuong/ultimate.wav",

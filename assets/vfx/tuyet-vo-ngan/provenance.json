@@ -182,16 +182,18 @@
   "sfx": {
     "tuyet-vo-ngan-basic": {
       "file": "tuyet-vo-ngan/basic.wav",
-      "source": "assets/audio/sfx/huyet-anh/basic.wav",
-      "trim": [
-        0,
-        0.55
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "own:ultimate-ice",
+        "ring",
+        "sweep"
       ],
-      "sha256": "410649bc586bf6df2aa4ddd2420af3812102c951514f0aa83b8b4f49404f26a9",
-      "durationMs": 550,
+      "sha256": "692a376219b52be512083539e344f2b23361045160816ddd4eb9e49da3ad88ee",
+      "durationMs": 420,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "tuyet-vo-ngan-basic-hit": {
       "file": "tuyet-vo-ngan/basic-hit.wav",
@@ -283,6 +285,23 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "tuyet-vo-ngan-atk-hit": {
+      "file": "tuyet-vo-ngan/atk-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "own:basic-hit",
+        "own:open",
+        "px:armor-impact-393843",
+        "px:sword-slash-476148"
+      ],
+      "sha256": "c4793b4a2c702227ce6ff0c8caaec3a450c7a5cd734ad206491430f5d974c22f",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     }
   }
 }
