@@ -1,15 +1,13 @@
 # Cự Lực Đô Vật (Thổ, SSR, đột kích)
 - Trạng thái: ĐANG LÀM
-- Ai đang làm: Bên B
-- Cập nhật: 2026-12-26 21:14
-- Nhánh, PR: PR 676 (Bên B dựng tiếp trên feat/cu-luc, tạo hình mới)
-- Bước kế: Bên B làm tiếp ở PR 676; Bên A đã dừng, không đẩy gì thêm lên feat/cu-luc
+- Ai đang làm: Bên A
+- Cập nhật: 2026-12-26 21:15
+- Nhánh, PR: claude/tuong-moi-chat-tieu-linh-qv5xjs, PR 676 (nháp)
+- Bước kế: đưa PR 676 lên main mới, soi hình và hiệu ứng, chạy giả lập, rồi gửi ảnh hỏi chủ dự án có gộp không
 
 ## Đã xong
-- Luật chiêu trong splus-mechanics.mjs, khối CU_LUC (t/eng.py).
-- 4 hiệu ứng ulti (vfx.py), sạch vệt trắng. Phần vẽ địch bị nhấc, quay, tung và rơi chồng trong ult-acting.js (acting.grapple).
-- 2 bản thoại màn tướng, chưa ai nghe.
+- Bên B đã dựng đủ tướng với tạo hình mới trên PR 676: hình, động tác, hiệu ứng, icon, thoại, tiếng, bài kiểm.
 ## Đang dở
-- Hình tướng TẠM DỪNG: chủ dự án muốn chất 2.5D như Tiểu Linh, ảnh mới phải được anh ấy duyệt rồi mới quay clip. Khung hình đã cắt là hình cũ, đừng dùng để dựng ảnh đứng, icon, màn tướng.
+- Bên A soi lại và sửa chỗ sai trên chính nhánh đó, commit nhỏ. Chưa gộp: chờ chủ dự án xem ảnh.
 ## Cần nhớ
-- Công cụ ở cong-cu/tuong/cu-luc. t/ chép từ tuyet-vo-ngan rồi đổi tên, tệp nào chưa viết lại thì chữ bên trong vẫn là của Tuyết Vô Ngân.
+- feat/cu-luc là bản cũ, không đẩy gì thêm.
