@@ -57,6 +57,7 @@
       return;
     }
     if (typeof refreshResbar === 'function') refreshResbar();
+    closeHall();
     ST.mode = 'train';
     runBattle('luyen_tap', () => {
       ST.mode = null;
