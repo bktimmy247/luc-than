@@ -21482,7 +21482,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   }
   // Red-hot (never white) while it lands.
   const hot=crit&&!still&&age<DAMAGE_FLOATER_HOT_S;
-  context.translate(safe.x+(Number(floater.lean)||0)*(pop-1)*width/2,floater.y);if(floater.pushY)context.translate(0,Number(floater.pushY)||0);
+  context.translate(safe.x,floater.y);if(floater.lean)context.translate(floater.lean*(pop-1)*width/2,0);if(floater.pushY)context.translate(0,Number(floater.pushY)||0);
   if(kick)context.translate(0,kick);context.scale(pop,pop);
   context.textAlign='left';context.lineJoin='round';context.miterLimit=2;
   context.shadowColor='rgba(30,12,18,.5)';context.shadowBlur=2;
