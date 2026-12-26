@@ -5,7 +5,7 @@
 - Nhánh, PR: chưa có
 - Bước kế: chờ anh duyệt chất Tiểu Linh và nạp thêm tín dụng Flow (mua là việc của anh ấy); trước đó chỉ làm được luật chiêu, cân bằng
 
-Dạ Hỏa Phu Trạm, Dế Vương Thiết Cước, Hồng Tuyến Tú Nương, Nê Pháo Đại Nương, Phong Diên Lãng Tử, Thủy Luân Sơn Nữ.
+Dạ Hỏa Phu Trạm, Dế Vương Thiết Cước (đang làm, xem de-vuong.md), Hồng Tuyến Tú Nương, Nê Pháo Đại Nương, Phong Diên Lãng Tử, Thủy Luân Sơn Nữ.
 ## Đã xong
 - Bộ chiêu: thiet-ke/bo-chieu-13-tuong.md. Câu lệnh ảnh và clip chép dán được: thiet-ke/cau-lenh/<tướng>/, đọc DOC-TRUOC.md trong đó trước.
 ## Đang dở
