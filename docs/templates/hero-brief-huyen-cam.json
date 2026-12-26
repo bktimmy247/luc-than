@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở HUYEN_CAM trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "huyen_cam",
+  "slug": "huyen-cam",
+  "name": "Huyền Cầm Vô Mục",
+  "fullName": "Huyền Cầm Vô Mục - Một Dây Bảy Tiếng",
+  "he": "kim",
+  "faction": "an_ba_dao",
+  "archetype": "support",
+  "rarity": "ssr",
+  "color": "#c9783a",
+  "role": "Nhạc sư giữ nhịp cả đội",
+  "weapon": "Đàn bầu",
+  "gender": "Nam",
+  "age": "Trung niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Nhạc sư nhắm mắt đi giữa chiến trường với cây đàn bầu một dây. Anh không nhìn trận đấu, anh nghe nó: mỗi lần đồng đội ra tay là một nhịp, đủ nhịp thì dây tự ngân.",
+  "voice": {
+    "lobby": "Ta không nhìn trận này… ta nghe nó. Và ngươi… vừa lỡ một nhịp.",
+    "ultimate": "Lắng."
+  },
+  "stats": {
+    "hp": 1350,
+    "mp": 60,
+    "atk": 165,
+    "def": 80,
+    "spd": 108
+  },
+  "kit": {
+    "passive": {
+      "name": "Nghe Phách Đếm Âm",
+      "desc": "Đánh theo tiếng động nên không đòn nào bị trượt. Mỗi lần một người trong đội ra tay, kể cả chính mình, nhạc sư ghi 1 [Âm]. Đủ 7 [Âm], dây đàn tự ngân: gây 25% Công lên toàn bộ địch, người góp [Âm] thứ bảy hồi 15 nộ, rồi đếm lại từ đầu."
+    },
+    "basic": {
+      "name": "Nhất Huyền Điểm Phách",
+      "power": 1,
+      "target": "enemy",
+      "hits": 2,
+      "desc": "Gảy một tiếng, làn âm rạch qua địch đối diện, gây 80% Công. Tiếng vọng bật sang 1 địch đứng gần nhất, gây 30% Công."
+    },
+    "ultimate": {
+      "name": "Thất Âm Tỏa Trận",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Kéo sợi dây duy nhất thành bảy dây giăng kín sân địch rồi chém ba nhịp trầm, bổng, dứt, gây tổng 100% Công lên toàn bộ địch. Sau chiêu để lại [Dây Căng] tới lượt kế của nhạc sư: mỗi lần một đồng đội ra tay, dây rung và chém toàn bộ địch thêm 20% Công, tối đa 5 lần."
+    }
+  }
+}

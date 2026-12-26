@@ -1,0 +1,361 @@
+{
+  "source": {
+    "vfx": "khung hình chụp từ 3 clip hiệu ứng dây đàn của chủ dự án trên Flow 26/12/2026 (luc-than-vfx/huyen-cam/khung-hinh/vfx-*): độ sáng trên nền đen làm độ đục, che dấu sao, khói đặc hoá sương",
+    "sfx": "TẠM THỜI: cắt từ tiếng đã có trong game, chờ tiếng của clip gốc"
+  },
+  "clips": {
+    "vfx-ult-fan": {
+      "file": "vfx-ult-fan-9031814d.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 720,
+      "cellH": 405,
+      "atlasWidth": 2880,
+      "atlasHeight": 810,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 202,
+      "role": "một dây đồng vắt ngang sân, tách thành bảy dây xòe về phía địch",
+      "sha256": "9031814d3709bd4963f59beb92723eb83626b05d73817f88db7f1690904029fb",
+      "bytes": 690728,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-ult-high": {
+      "file": "vfx-ult-high-f1909123.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 720,
+      "cellH": 405,
+      "atlasWidth": 2880,
+      "atlasHeight": 810,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 202,
+      "role": "bốn dây bổng cắt chéo từ trên xuống",
+      "sha256": "f1909123f1233e55e7d29ec0081c99cdba0e61b7e2c24204c87f0db9274f36d0",
+      "bytes": 1044078,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-shot": {
+      "file": "vfx-shot-61730b9c.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 420,
+      "cellH": 267,
+      "atlasWidth": 840,
+      "atlasHeight": 534,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 336,
+      "foot": 134,
+      "role": "lưỡi âm trăng khuyết bay, khói chàm và vòng âm theo sau",
+      "sha256": "61730b9cc0d684eeeb0312d19c7887447e4c20360555d2f068e2938d3d709fcb",
+      "bytes": 201372,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-7ccaa3be.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 330,
+      "cellH": 326,
+      "atlasWidth": 1320,
+      "atlasHeight": 978,
+      "frameMs": 56,
+      "blend": "source-over",
+      "pivot": 165,
+      "foot": 163,
+      "role": "hai nhát chéo khắc chữ X, khói chàm bung ở bốn đầu rồi vỡ thành mảnh đồng",
+      "sha256": "7ccaa3be049a8b5ea0177cbd2a969264ddde026c3cc2e7bbb03a290cda52ce3e",
+      "bytes": 705252,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-note": {
+      "file": "vfx-note-ba33b19d.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 96,
+      "cellH": 96,
+      "atlasWidth": 384,
+      "atlasHeight": 96,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 48,
+      "foot": 48,
+      "role": "một tiếng đàn đã đếm: mảnh trăng đồng nhỏ",
+      "sha256": "ba33b19d4ef166a8f83359d19618d3413f62096aee73233815f18bc17f78cec6",
+      "bytes": 15052,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-pluck": {
+      "file": "vfx-pluck-4ad236b2.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 156,
+      "cellH": 190,
+      "atlasWidth": 468,
+      "atlasHeight": 380,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 78,
+      "foot": 95,
+      "role": "vòng âm lan ra khi dây rung theo đồng đội",
+      "sha256": "4ad236b2f342bcab4e0af95c279857cb42439b0f0a5ca7cc6b65609314a31865",
+      "bytes": 64806,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-ring": {
+      "file": "vfx-ring-cf382195.webp",
+      "frames": 10,
+      "cols": 5,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 300,
+      "atlasWidth": 1500,
+      "atlasHeight": 600,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 150,
+      "role": "dây tự ngân: vòng sáng đồng nở ra, tàn lửa và khói chàm",
+      "sha256": "cf382195c60899e06f77f4d947485fe6762f49c9ba1a616d8d09e103290e5e2d",
+      "bytes": 578814,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-ult-cut": {
+      "file": "vfx-ult-cut-5a07455f.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 720,
+      "cellH": 405,
+      "atlasWidth": 2880,
+      "atlasHeight": 810,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 202,
+      "role": "mọi nhát cắt trên bảy dây bật mở cùng lúc, lửa đồng chạy dọc dây",
+      "sha256": "5a07455fea85e6a050b1c32c55852a1744869f6563b125d399e41db7100c2296",
+      "bytes": 1142630,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-ult-snap": {
+      "file": "vfx-ult-snap-6f0e7938.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 640,
+      "cellH": 360,
+      "atlasWidth": 2560,
+      "atlasHeight": 1080,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 320,
+      "foot": 180,
+      "role": "bảy dây thắt lại một điểm rồi bung vòng sáng, tàn lửa đồng và khói chàm",
+      "sha256": "6f0e7938a224bc32a86d514e4c794b34e8db509251c21e9a6a9c752618d4c90c",
+      "bytes": 1083774,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-nick": {
+      "file": "vfx-nick-c5d293bb.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 288,
+      "cellH": 176,
+      "atlasWidth": 864,
+      "atlasHeight": 352,
+      "frameMs": 56,
+      "blend": "source-over",
+      "pivot": 144,
+      "foot": 88,
+      "role": "một lưỡi âm chém chéo qua một địch",
+      "sha256": "c5d293bbda8c0726253cf767a64bd43f7df15e402e1a2ea0144d2b1b5c23da03",
+      "bytes": 74658,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-strings": {
+      "file": "vfx-strings-2a2a18e4.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 640,
+      "cellH": 360,
+      "atlasWidth": 1920,
+      "atlasHeight": 720,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 320,
+      "foot": 180,
+      "role": "bảy dây căng qua sân địch, ở lại sau chiêu",
+      "sha256": "2a2a18e4c2e957a8ef515a785bb50c9ce4401d755bda2b3747a4c3cc0e2f9952",
+      "bytes": 127308,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-string-cut": {
+      "file": "vfx-string-cut-02f5c1da.webp",
+      "frames": 8,
+      "cols": 3,
+      "rows": 3,
+      "cellW": 640,
+      "cellH": 360,
+      "atlasWidth": 1920,
+      "atlasHeight": 1080,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 320,
+      "foot": 180,
+      "role": "một gợn sóng chạy dọc bảy dây, lưỡi âm bật lên theo gợn",
+      "sha256": "02f5c1dac75e3acc5c90a9f7389fc3be19171030a1400b9af9c7832d26085727",
+      "bytes": 460334,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    },
+    "vfx-ult-low": {
+      "file": "vfx-ult-low-28b6d686.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 720,
+      "cellH": 240,
+      "atlasWidth": 2880,
+      "atlasHeight": 480,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 130,
+      "role": "ba dây trầm bật sóng quét dưới chân, sương chàm dâng theo",
+      "sha256": "28b6d686d8e42a305f14b174237a2b2fccc97a95a5d09d5836cad6fafe1b88f8",
+      "bytes": 592532,
+      "keying": "độ sáng trên nền đen làm độ đục, bỏ dấu sao"
+    }
+  },
+  "sfx": {
+    "huyen-cam-basic": {
+      "file": "huyen-cam/basic.wav",
+      "source": "assets/audio/sfx/nguyet-diep/atk-taiji-faa2a309.wav",
+      "trim": [
+        0,
+        0.9
+      ],
+      "sha256": "262cb4235c2c61272be82ec2bc48bad4e1708d6a1880f36feccb6c686ff1d744",
+      "durationMs": 900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-basic-hit": {
+      "file": "huyen-cam/basic-hit.wav",
+      "source": "assets/audio/sfx/huyet-anh/basic-cut-1.wav",
+      "trim": [
+        0,
+        0.36
+      ],
+      "sha256": "0887f87c2c10b3f7027fda917b184a6c09dde52635a5e2c3f034bcf950bd255b",
+      "durationMs": 360,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-ultimate": {
+      "file": "huyen-cam/ultimate.wav",
+      "source": "assets/audio/sfx/tu-diep-tien/ultimate.wav",
+      "trim": [
+        0.2,
+        0.9
+      ],
+      "sha256": "25fdd226bd445d4e25403094a82e9aee253cb6da3d93e59b338b84ee9c9aff6a",
+      "durationMs": 900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-ultimate-low": {
+      "file": "huyen-cam/ultimate-low.wav",
+      "source": "assets/audio/sfx/tinh-mac/ult-fall.wav",
+      "trim": [
+        0.42,
+        1.2
+      ],
+      "sha256": "de901a4ef01a4a6fcfe341211725762a9814578f3aa07a64be6d533ce5faf669",
+      "durationMs": 1200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-ultimate-high": {
+      "file": "huyen-cam/ultimate-high.wav",
+      "source": "assets/audio/sfx/cot-luan-thiet-nu/basic.wav",
+      "trim": [
+        0.3,
+        0.64
+      ],
+      "sha256": "7135838dd20f930826296cfc5ae43bf93f9bc5945db0897a3d09b3c3eb6f17eb",
+      "durationMs": 640,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-ultimate-hit": {
+      "file": "huyen-cam/ultimate-hit.wav",
+      "source": "assets/audio/sfx/huyet-anh/ultimate-cross.wav",
+      "trim": [
+        0,
+        0.55
+      ],
+      "sha256": "b938f5ce4e8f7ea7b5efb84fd5cf70412e80e0b4d33cb365b1314fd70af857b5",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-string": {
+      "file": "huyen-cam/string.wav",
+      "source": "assets/audio/sfx/mo-bia-kiem-khach/basic.wav",
+      "trim": [
+        0.06,
+        0.45
+      ],
+      "sha256": "050749ce7f177a44bd44e10b685025d41574ebe06e522e7cd348590d82bab9e8",
+      "durationMs": 450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-ring": {
+      "file": "huyen-cam/ring.wav",
+      "source": "assets/audio/sfx/nyx/ultimate-vfx.wav",
+      "trim": [
+        0.35,
+        0.95
+      ],
+      "sha256": "bad31805872fd0c1274b0ae57cdcf98c4319ac5685313bbe37f9b7a034240ae9",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "huyen-cam-hit": {
+      "file": "huyen-cam/hit.wav",
+      "source": "assets/audio/sfx/toa-lien-tu-nu/hit.wav",
+      "trim": [
+        0,
+        0.6
+      ],
+      "sha256": "79c347bd44070cd243ed9e10506eae3bcb2e768b5b328a58983e2184ca0e7b68",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    }
+  }
+}
