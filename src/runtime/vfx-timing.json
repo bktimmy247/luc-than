@@ -20,6 +20,7 @@
     "huyet-anh": { "ultimate": "original" },
     "hoa-co": { "basic": "original", "ultimate": "original" },
     "mi-ma": { "basic": "original", "lead": { "frameMs": 56, "holdFrameMs": 76 }, "ultimate": "original" },
+    "thanh-nguu": { "basic": "original", "lead": { "frameMs": 56, "holdFrameMs": 76 }, "ultimate": "original" },
     "ky-nuong": { "basic": "original", "lead": "original", "ultimate": "original" },
     "tuyet-vo-ngan": { "basic": "original", "lead": "original", "ultimate": "original" },
     "cu-luc": { "basic": "original", "lead": "original", "ultimate": "original" },

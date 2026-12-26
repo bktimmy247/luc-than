@@ -1,0 +1,617 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "thanh_nguu",
+  "sourceId": "hero_splus_thanh_nguu",
+  "slug": "thanh-nguu",
+  "identityVersion": "kiemthe-sixstate-20261226-174403-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "an_ba_dao",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Thanh Ngưu Mục Đồng",
+    "role": "Hồi máu",
+    "col": "#c98a2e",
+    "stats": {
+      "hp": 1420,
+      "mp": 70,
+      "atk": 184,
+      "def": 88,
+      "spd": 106
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Gặt Non",
+      "desc": "[Mạ] lớn qua 3 hiệp, đầu mỗi hiệp hồi máu bằng 15%, 30% rồi 60% Công cho người mang. Người mang tụt dưới 30% máu thì lúa được gặt sớm: hồi ngay 50% phần còn lại. Mỗi người mang nhiều nhất 1 khóm."
+    },
+    "basic": {
+      "name": "Sáo Gọi Mạ Non",
+      "cost": 0,
+      "desc": "Vung sáo một vòng, làn âm đẩy lùi địch đối diện, gây 60% Công. Đồng thời gieo 1 khóm [Mạ] cho đồng đội ít % máu nhất chưa có.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 0.6
+      }
+    },
+    "ultimate": {
+      "name": "Mùa Vàng Trĩu Hạt",
+      "cost": 60,
+      "desc": "Tiếng sáo vang tới đâu lúa mọc tới đó: cả đội hồi máu bằng 60% Công. Khóm [Mạ] đang có chín ngay, hồi trọn phần còn lại cho người mang. Sau đó gieo lại [Mạ] cho 2 đồng đội ít % máu nhất.",
+      "fx": {
+        "kind": "heal",
+        "target": "aoe_ally",
+        "power": 0.6
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/thanh-nguu/portrait-f19d4c29.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/thanh-nguu/",
+  "vfxMeta": "assets/vfx/thanh-nguu/provenance.json",
+  "battle": {
+    "range": "ranged",
+    "tempo": {
+      "basic": 1,
+      "ultimate": 1
+    },
+    "healRite": "harvest",
+    "healGrain": "vfx-ult-grain",
+    "perch": {
+      "status": "ma",
+      "vfx": "vfx-rice",
+      "byStacks": 6,
+      "scale": 0.68,
+      "at": [
+        -0.24,
+        -0.09
+      ],
+      "slow": 1
+    },
+    "events": {
+      "maGieo": {
+        "vfx": "vfx-sow",
+        "sfx": "thanh-nguu-sow",
+        "scale": 0.62,
+        "at": [
+          -0.24,
+          -0.09
+        ]
+      },
+      "maLon": {
+        "sfx": "thanh-nguu-grow"
+      },
+      "maGat": {
+        "vfx": "vfx-reap",
+        "sfx": "thanh-nguu-reap",
+        "scale": 0.95,
+        "at": [
+          -0.24,
+          -0.09
+        ]
+      },
+      "gatNon": {
+        "vfx": "vfx-reap",
+        "sfx": "thanh-nguu-reap",
+        "scale": 1.05,
+        "at": [
+          -0.24,
+          -0.09
+        ]
+      }
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 500,
+        "hits": [
+          720
+        ],
+        "vfxEnd": 1400,
+        "recovery": 1480,
+        "sfx": [
+          {
+            "cue": "thanh-nguu-basic",
+            "at": "release",
+            "lead": 60
+          },
+          {
+            "cue": "thanh-nguu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-shot",
+          "from": [
+            0.56,
+            0.55
+          ],
+          "scale": 1.0,
+          "arc": 0,
+          "flight": 220,
+          "animate": true,
+          "ease": 1.6
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1.5,
+          "shake": 5,
+          "rate": 1.25,
+          "startFrame": 1
+        },
+        "feel": {
+          "holdRanged": 88,
+          "recoil": 0,
+          "flash": 0.2
+        },
+        "act": {
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              40,
+              1
+            ],
+            [
+              80,
+              2
+            ],
+            [
+              120,
+              3
+            ],
+            [
+              165,
+              4
+            ],
+            [
+              210,
+              5
+            ],
+            [
+              260,
+              6
+            ],
+            [
+              350,
+              7
+            ],
+            [
+              452,
+              8
+            ],
+            [
+              484,
+              9
+            ],
+            [
+              506,
+              10
+            ],
+            [
+              560,
+              11
+            ],
+            [
+              620,
+              12
+            ],
+            [
+              690,
+              13
+            ],
+            [
+              770,
+              14
+            ],
+            [
+              920,
+              15
+            ],
+            [
+              1110,
+              16
+            ],
+            [
+              1240,
+              17
+            ],
+            [
+              1360,
+              0
+            ]
+          ],
+          "body": [
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              230,
+              -0.13,
+              0,
+              1.03,
+              0.97,
+              -0.05,
+              "out"
+            ],
+            [
+              430,
+              -0.17,
+              0,
+              1.05,
+              0.94,
+              -0.07
+            ],
+            [
+              505,
+              0.2,
+              0.03,
+              1.05,
+              0.98,
+              0.06,
+              "in"
+            ],
+            [
+              575,
+              0.27,
+              0,
+              1.05,
+              0.93,
+              0.05,
+              "out"
+            ],
+            [
+              760,
+              0.24,
+              0,
+              1,
+              1,
+              0.02
+            ],
+            [
+              1000,
+              0.1,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1180,
+              0,
+              0,
+              1,
+              1,
+              0
+            ]
+          ],
+          "foe": [
+            [
+              [
+                0,
+                0.03,
+                0,
+                0.92,
+                1.03,
+                0.12
+              ],
+              [
+                90,
+                0.27,
+                0.04,
+                0.96,
+                1.02,
+                0.28,
+                "out",
+                4
+              ],
+              [
+                260,
+                0.35,
+                0,
+                1.02,
+                0.97,
+                0.14,
+                "out"
+              ],
+              [
+                430,
+                0.32,
+                0,
+                1,
+                1,
+                0.04
+              ],
+              [
+                720,
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
+            ]
+          ]
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 300,
+        "hits": [
+          2700,
+          3220,
+          3500
+        ],
+        "vfxEnd": 4640,
+        "recovery": 4700,
+        "holdLastMs": 2900,
+        "sfx": [
+          {
+            "cue": "thanh-nguu-ultimate",
+            "at": "release",
+            "lead": 160
+          },
+          {
+            "cue": "thanh-nguu-ultimate-field",
+            "at": "hit",
+            "hit": 0,
+            "lead": 1450
+          },
+          {
+            "cue": "thanh-nguu-ultimate-harvest",
+            "at": "hit",
+            "hit": 0,
+            "lead": 330
+          },
+          {
+            "cue": "thanh-nguu-ultimate-bell",
+            "at": "hit",
+            "hit": 2,
+            "lead": 20
+          }
+        ],
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "painter": "mua-vang",
+          "bytes": {
+            "vfx-ult-rice": "rice",
+            "vfx-ult-wave": "wave"
+          },
+          "sprites": [
+            "vfx-ult-grain"
+          ],
+          "palettes": {
+            "rice": "000000000a0b04090c0d040d0c0c0411131507150f1004191213051e3d43222311110324171a082a16140431212811361919053c637033401d1e094220260f491b11015020250c55232b116122120166747d3c68242a0e6f22250b7b272e1287291b028e464b2491222a0c997b81389e303111a22c1501a9232d0eab383610b4212d11b7321b01bf999d4ac13f411cc2242e0fc3263214cd3b2804ce606e30d03a3712d6222f12da321700dc46461ddc2c3615e279843fe2412905e6525024e8182b0ee9383e16ed24341bee303410ef4f3812ef1c2b14f6391a00fb3e2905fb33392efd143008fe262c09fe1e311afe353402fe2d3312fe29391cfe4b340afe474b0ffe543c15fe514520fe5c512cfe9fa860fe173214ff1b390aff1c3817ff2e3a07ff243b12ff4b2701ff1d3c1aff20361eff214312ff203b1fff3a3e06ff2b3f16ff233f1fff353c11ff31460bff204221ff333818ff263924ff263e24ff27461cff294c16ff454404ff274324ff394215ff2f451dff383e1cff303f24ff3f4510ff5c3404ff264727ff2d4426ff2b4a26ff315417ff2e4e22ff3e441cff344823ff404918ff5a4207ff424820ff3b4c23ff3d4429ff344c2bff335326ff454d1aff50510bff3c5120ff4b5216ff454c24ff6e4305ff48501fff40591fff3a601fff38592aff3f4c31ff445326ff3e542bff4e551bff4b5024ff565a10ff4c5421ff484e2cff5f491cff445a2aff4e5a21ff535622ff4d542bff575b1bff3f5e30ff4f5728ff406629ff6c4b19ff4c6125ff545c25ff705810ff596719ff4c5d32ff5a6021ff545a2eff835109ff456634ff4a7223ff595f2dff48702eff52672eff68641bff5d6427ff69562aff555941ff4b6d39ff626926ff775824ff5d6434ff4f7832ff5a7030ff686f24ff8a5e15ff546e3cff636a32ff557f2eff706234ff6b712eff627b2dff825e2aff727822ff577f3bff5a7740ff68713aff9a6416ff846d24ff7a6b32ff5d8437ff666d49ff727833ff608a34ff6a7e3bff976925ff797e2fff637f46ff866b3aff6d8936ffa66f1cff798a31ff858728ff93772aff777647ff79803bff69913cff6b8945ff936f37ff828736ff8b783fffa5722cff808743ff76874eff849038ff9e773dff91932fff9b8237ff799747ffb47b29ffad7c35ff8f834dff8f973cff878f4cff9c7d49ffa28b40ffaa8146ffb58439ff9b9e3affc18530ff94994cff889d5bff90a949ffbf873dffab8951ffb78b48ffa69556ffb29a45ffa4a847ffc78f3dffb99356ffc4944bffd0983cffa5bc53ffbc9f5cffc1ab4effcda04effdca241ffa9ba6dffbfac66ffdda852ffcfa95fffe7ae49ffd9b454ffcdb966ffb6cb71ffddb466ffebb45afff1b850ffebbe58ffc0da6effddbf75fff4c05effeac068fff6c86bfff0cb78ffd7e08eff",
+            "wave": "00000000582407087540150878491b086d49270872652e085423060a77481b0a7662300a743c0f0b78491c0be7cd790b5a2a080c77481b0c78632f0c7747190d77491b0e5121010f6f380b0f77471a0f78662f0f73380a1178451911784a1c115126071278471a1273592f126a360b1378481b13753f101478491b147355301478491b15632b0316743c0f1678481a16755c2d16b09a5b1678481a18602a051977481c1972390c1a78481b1a7742151b784b1d1b723b0f1d78481b1d5f28031e77481b1e75582c1e733e111fe0c66d1f78481b20753d102178481b21642c042278471a22765a2b22733d11237745192378491c2377471a256c34082777491c276d35082a7746192a77471b2bf0d3772b78471a2c75592e2c70390c2d7745182d78481b2e78481b30753f103165421f3177471a316930043278471a327a5829327745193377461a3478471b356d360837774619377855273878471a3977461a3a743f113b78471b3b692f033c78471b3c77582b3c77471a3e6e37094078481b40775528417541144278481b427745194478491c456e34054678542846f0d271467641154778481b4778471a4a6f390b4b77461a4c7852264c8165394c733c0e4e78471b4f78471a526f37075478491c55764113567a542956774619596f35045a78491c5a753f105df2d2725d78471a5e7a54285f6e3604617540116278491c62774415677c582b6879491b6bf1d16e6b793f0d6f7c4d1e717e5222777c441178f0cf6e7b8157277e80481380a076358084501d8586582789f2d06f8c864b148d895622908a603093be8c42948c5722988c4f159b8e5f2c9bd6a3529f915a24a1906937a193612ca5f2d271a792561ba8965f27ab966833ab95561ab0985e24b1996c39b198632cb39a662db69c6e38b6cf9a4fba9b5a1cbb9d6429bb9e6e37bba0672dbfa1723ac0f2cf70c0a1692ec4a06022c5a2743dc6a46b30c9a5763dcca66323cea76d2fcfdfa656cfaa7336d2ab7a40d4f3d170d6aa6927d7ae702fdbae7a3fdbb07436dfb28147e1b47836e3b46f2be4b67d3ce6e2ad5ae7b87430ebb88045ebf1d070ebba7f3aecbd7833f1bd8342f1bc884df4c27c36f5c3833ff6c87f39fac58845face843cfdcb8a45fdd4893efec79150feda8d40ffd39048ffdf9143ffda954bffe59343ffe39645ffd09956ffe1984dffe89846ffdb9d54ffe59c4effea9d49ffef9b46ffe2a352ffefa149ffeca04efff0a04dffefa44cffe9a256ffefa351ffeca850ffdfa75ffff1a64ffff1a657fff1aa53ffefae53ffeba85fffe6b05ffff2aa59fff0ad59fff0b259fff2af5efff0b65cffefba5dfff3b361ffedb26afff0b862fff1bc61fff0c063fff6b767fff2bb6afff0c465fff3c069fff1c569fff6be70fff1ca6cfff6c670fff4bf7bfff3cf6ffff9cc81ff"
+          },
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 2250
+            },
+            {
+              "at": 2430,
+              "sy": 0.95,
+              "sx": 1.025,
+              "ease": "out"
+            },
+            {
+              "at": 2570,
+              "sy": 1.05,
+              "sx": 0.98,
+              "ease": "out"
+            },
+            {
+              "at": 2720,
+              "sy": 0.985,
+              "sx": 1.01
+            },
+            {
+              "at": 2900,
+              "sy": 1,
+              "sx": 1
+            },
+            {
+              "at": 4700
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              120,
+              1
+            ],
+            [
+              220,
+              2
+            ],
+            [
+              310,
+              3
+            ],
+            [
+              400,
+              4
+            ],
+            [
+              620,
+              5
+            ],
+            [
+              900,
+              6
+            ],
+            [
+              1200,
+              7
+            ],
+            [
+              1500,
+              6
+            ],
+            [
+              1800,
+              7
+            ],
+            [
+              2100,
+              8
+            ],
+            [
+              2330,
+              9
+            ],
+            [
+              2420,
+              10
+            ],
+            [
+              2500,
+              11
+            ],
+            [
+              2580,
+              12
+            ],
+            [
+              2660,
+              13
+            ],
+            [
+              2850,
+              14
+            ],
+            [
+              3200,
+              15
+            ],
+            [
+              3500,
+              14
+            ],
+            [
+              3800,
+              15
+            ],
+            [
+              4100,
+              16
+            ],
+            [
+              4330,
+              17
+            ],
+            [
+              4560,
+              0
+            ]
+          ],
+          "cam": [
+            {
+              "at": 0
+            },
+            {
+              "at": 900,
+              "z": 1.03,
+              "ref": "foes",
+              "dx": 0.4,
+              "dy": -0.4
+            },
+            {
+              "at": 1820,
+              "z": 1.05
+            },
+            {
+              "at": 2700,
+              "z": 1.07,
+              "dx": 0.35
+            },
+            {
+              "at": 3500,
+              "z": 1.05
+            },
+            {
+              "at": 4550,
+              "z": 1,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "grades": [
+            {
+              "color": "#0a0703",
+              "alpha": 0.8,
+              "from": 0,
+              "full": 320,
+              "to": 3750,
+              "out": 760
+            },
+            {
+              "color": "#6a3c08",
+              "alpha": 0.16,
+              "from": 1820,
+              "full": 2520,
+              "to": 3220,
+              "out": 900
+            }
+          ]
+        },
+        "cinematic": {
+          "source": "khóm lúa cắt từ clip gốc của chủ dự án 26/12/2026; không có lớp chớp trắng nào",
+          "impact": {
+            "hit": 0,
+            "flash": 0,
+            "shake": 0
+          }
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "thanh-nguu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 1260
+    }
+  },
+  "sfx": {
+    "thanh-nguu-basic": "thanh-nguu/basic.wav",
+    "thanh-nguu-basic-hit": "thanh-nguu/basic-hit.wav",
+    "thanh-nguu-sow": "thanh-nguu/sow.wav",
+    "thanh-nguu-grow": "thanh-nguu/grow.wav",
+    "thanh-nguu-reap": "thanh-nguu/reap.wav",
+    "thanh-nguu-ultimate": "thanh-nguu/ultimate.wav",
+    "thanh-nguu-ultimate-field": "thanh-nguu/ultimate-field.wav",
+    "thanh-nguu-ultimate-harvest": "thanh-nguu/ultimate-harvest.wav",
+    "thanh-nguu-ultimate-bell": "thanh-nguu/ultimate-bell.wav",
+    "thanh-nguu-hit": "thanh-nguu/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "kiemthe-sixstate-20261226-174403-uniform: 6 clip quay trên Flow 26/12/2026 theo mẫu 1 màu vàng lúa chủ dự án duyệt; chờ duyệt trong trận",
+    "vfx": "khóm lúa, vầng sáo, hạt vàng cắt từ clip khóm lúa của chủ dự án; chờ duyệt",
+    "sfx": "TẠM THỜI: tiếng sáo, chuông và tiếng lúa tổng hợp bằng mã, chờ tiếng của clip gốc; chờ nghe duyệt",
+    "timing": "chờ duyệt"
+  }
+}

@@ -82,7 +82,7 @@ test('owner 24/12/2026 "Trả lại ulti cũ": three heroes are back on their ea
     assert.deepEqual(Object.keys(table).filter(k => k.startsWith(s + '-ultimate')).sort(), u.sfx.map(c => c.cue).sort(), s);
     for (const c of u.sfx) assert.equal(table[c.cue], h.sfx[c.cue], c.cue);
   }
-  assert.deepEqual(Object.keys(painters).sort(), ['hoa-tinh-lan', 'trung-co', 'van-tuong']);
+  assert.deepEqual(Object.keys(painters).sort(), ['hoa-tinh-lan', 'mua-vang', 'trung-co', 'van-tuong']);
 });
 
 test('owner 24/12/2026 "cú nhảy vút lên ulti cũ e nên ghép vào ulti mới": Hoả Tinh Lân soars after the uppercut and comes down on the second blow', () => {

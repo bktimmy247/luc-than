@@ -1,0 +1,290 @@
+{
+  "source": {
+    "vfx": "khung hình chụp từ clip khóm lúa của chủ dự án trên Flow 26/12/2026 (luc-than-vfx/thanh-nguu/khung-hinh, cỡ gốc 1280x720): lúa trên nền đen tách theo độ sáng, vầng lửa nâu ở gốc tách riêng theo sắc",
+    "sfx": "TẠM THỜI: tổng hợp bằng mã, chờ tiếng của clip gốc"
+  },
+  "clips": {
+    "vfx-ult-rice": {
+      "file": "vfx-ult-rice-41fe33fb.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 549,
+      "cellH": 420,
+      "atlasWidth": 2196,
+      "atlasHeight": 1260,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 249.2,
+      "foot": 389.2,
+      "role": "khóm lúa từ mầm tới vàng, khung cuối là gốc rạ đã gặt",
+      "sha256": "41fe33fb7f4e04b5bee74114426ff698804b78e7abf4499a2157f5630334a5d6",
+      "bytes": 429982,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    },
+    "vfx-rice": {
+      "file": "vfx-rice-1b26f388.webp",
+      "frames": 18,
+      "cols": 6,
+      "rows": 3,
+      "cellW": 300,
+      "cellH": 264,
+      "atlasWidth": 1800,
+      "atlasHeight": 792,
+      "frameMs": 150,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 250,
+      "role": "khóm mạ bên chân người mang [Mạ]: 3 lứa, mỗi lứa 6 khung đung đưa",
+      "sha256": "1b26f38805f85704d8c050d19fa5c8f62629ae2e52882199a22515cd4fbedd27",
+      "bytes": 321806,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    },
+    "vfx-sow": {
+      "file": "vfx-sow-7281a0fd.webp",
+      "frames": 10,
+      "cols": 5,
+      "rows": 2,
+      "cellW": 459,
+      "cellH": 260,
+      "atlasWidth": 2295,
+      "atlasHeight": 520,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 220.7,
+      "foot": 220.7,
+      "role": "vầng lửa nâu mở ra dưới chân, mầm lúa nhú lên",
+      "sha256": "7281a0fd0f797457aa09744768cd386be588108d5236e876098484295585b45e",
+      "bytes": 179578,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    },
+    "vfx-reap": {
+      "file": "vfx-reap-a541ae61.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 431,
+      "cellH": 352,
+      "atlasWidth": 1724,
+      "atlasHeight": 1056,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 195.8,
+      "foot": 305.8,
+      "role": "gặt: hạt vàng tung thành vòng cung, khóm lúa ngả",
+      "sha256": "a541ae6178e5a48eccf4a235134f616c9d0b5941c77e187ee13f4c27e416c026",
+      "bytes": 680508,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    },
+    "vfx-ult-grain": {
+      "file": "vfx-ult-grain-6fb5f06c.webp",
+      "frames": 8,
+      "cols": 8,
+      "rows": 1,
+      "cellW": 72,
+      "cellH": 72,
+      "atlasWidth": 576,
+      "atlasHeight": 72,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 36,
+      "foot": 36,
+      "role": "hạt thóc vàng, đầu nhọn nằm ngang",
+      "sha256": "6fb5f06c42561bb7796dbfeb5963172d5fea436a7d38f2fb5bedbcad9b32d8a6",
+      "bytes": 17494,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    },
+    "vfx-shot": {
+      "file": "vfx-shot-003cd613.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 160,
+      "cellH": 330,
+      "atlasWidth": 960,
+      "atlasHeight": 330,
+      "frameMs": 52,
+      "blend": "source-over",
+      "pivot": 120,
+      "foot": 165,
+      "role": "lưỡi âm nâu hổ phách của tiếng sáo",
+      "sha256": "003cd613d01adfe44f1f11357e884bc954847dad2ef503327248fb1ce67e6381",
+      "bytes": 118866,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-2f706f22.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 360,
+      "cellH": 360,
+      "atlasWidth": 1440,
+      "atlasHeight": 720,
+      "frameMs": 52,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 180,
+      "role": "tiếng sáo dội vào địch: hai lưỡi âm loang rồi tan",
+      "sha256": "2f706f2262929c465551d1d4928e54b320bf63ef0969a1e9b3240db80a7ea20c",
+      "bytes": 192616,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    },
+    "vfx-ult-wave": {
+      "file": "vfx-ult-wave-cc99edb3.webp",
+      "frames": 7,
+      "cols": 2,
+      "rows": 4,
+      "cellW": 680,
+      "cellH": 220,
+      "atlasWidth": 1360,
+      "atlasHeight": 880,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 336,
+      "foot": 166,
+      "role": "vầng lửa nâu loang trên mặt ruộng theo tiếng sáo",
+      "sha256": "cc99edb3ebfb867e522bc32acac795eb7f9e8bccaead89d33ca97d7eaebb5154",
+      "bytes": 210888,
+      "keying": "độ sáng trên nền đen làm độ đục; vầng lửa nâu ở gốc tách riêng theo sắc"
+    }
+  },
+  "sfx": {
+    "thanh-nguu-basic": {
+      "file": "thanh-nguu/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "4d3669758d0908798323b61b8200009066a4ed086901e0b32f90efdc3588e7a1",
+      "durationMs": 700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-basic-hit": {
+      "file": "thanh-nguu/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "knock",
+        "ring"
+      ],
+      "sha256": "08d51907a7c857d252e42a6a411cd5c2157ed2e584841618751ca545efe06112",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-sow": {
+      "file": "thanh-nguu/sow.wav",
+      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
+      "trim": [
+        0,
+        0.42
+      ],
+      "sha256": "56b298c6f10c3f1e78bbe5f7ee93e25dd6e9c475cd6cd35c235ad5e3312ac198",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-grow": {
+      "file": "thanh-nguu/grow.wav",
+      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
+      "trim": [
+        0,
+        0.55
+      ],
+      "sha256": "8bd7c9651ac9bd30b6856701b9455fd189db250524e8429384bb50630ccb4299",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-reap": {
+      "file": "thanh-nguu/reap.wav",
+      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
+      "trim": [
+        0,
+        0.83
+      ],
+      "sha256": "c89d2ada683297430023ca03a2ea39a5664037a001de2966a23f14f5be441d1f",
+      "durationMs": 830,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-ultimate": {
+      "file": "thanh-nguu/ultimate.wav",
+      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
+      "trim": [
+        0,
+        3.17
+      ],
+      "sha256": "1e36893e1767f7a16e9309343e0ad21ed912c0443aa872267ee856b9772c91b1",
+      "durationMs": 3170,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-ultimate-field": {
+      "file": "thanh-nguu/ultimate-field.wav",
+      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
+      "trim": [
+        0,
+        1.9
+      ],
+      "sha256": "13320ad263754b11d44355d4a1df965fa67583def729d8fdcc230d3c2ad4f00a",
+      "durationMs": 1900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-ultimate-harvest": {
+      "file": "thanh-nguu/ultimate-harvest.wav",
+      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
+      "trim": [
+        0,
+        1.78
+      ],
+      "sha256": "39bed69bc0ea840b45f5873f856dbd1931f6fd713ebbbaf6da78ff1c6bbe6bb0",
+      "durationMs": 1780,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-ultimate-bell": {
+      "file": "thanh-nguu/ultimate-bell.wav",
+      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
+      "trim": [
+        0,
+        1.44
+      ],
+      "sha256": "d56f09a3962d7fcd9ddb9650b41784b3f9bf6bfaf90bc27f67cc91cdd3edb071",
+      "durationMs": 1440,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "thanh-nguu-hit": {
+      "file": "thanh-nguu/hit.wav",
+      "source": "assets/audio/sfx/hau-tho-dia-mau/hit.wav",
+      "trim": [
+        0,
+        0.27
+      ],
+      "sha256": "c817e33ed8b426093437c48d4603c473dd475d20f45d56f808a28b4fe6d4585e",
+      "durationMs": 270,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    }
+  }
+}

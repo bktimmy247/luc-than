@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở THANH_NGUU trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "thanh_nguu",
+  "slug": "thanh-nguu",
+  "name": "Thanh Ngưu Mục Đồng",
+  "fullName": "Thanh Ngưu Mục Đồng - Tiếng Sáo Mùa Vàng",
+  "he": "tho",
+  "faction": "an_ba_dao",
+  "archetype": "healer",
+  "rarity": "ssr",
+  "color": "#c98a2e",
+  "role": "Hồi máu",
+  "weapon": "Sáo trúc",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Chàng trai chăn trâu thổi sáo trên lưng con trâu sắt. Sáo cất lên ở đâu, lúa mọc ở đó.",
+  "voice": {
+    "lobby": "Trâu ơi, ta bảo trâu này! Nghe ta thổi sáo… là lúa chín vàng đồng!",
+    "ultimate": "Mùa vàng tới rồi!"
+  },
+  "stats": {
+    "hp": 1420,
+    "mp": 70,
+    "atk": 184,
+    "def": 88,
+    "spd": 106
+  },
+  "kit": {
+    "passive": {
+      "name": "Gặt Non",
+      "desc": "[Mạ] lớn qua 3 hiệp, đầu mỗi hiệp hồi máu bằng 15%, 30% rồi 60% Công cho người mang. Người mang tụt dưới 30% máu thì lúa được gặt sớm: hồi ngay 50% phần còn lại. Mỗi người mang nhiều nhất 1 khóm."
+    },
+    "basic": {
+      "name": "Sáo Gọi Mạ Non",
+      "power": 0.6,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Vung sáo một vòng, làn âm đẩy lùi địch đối diện, gây 60% Công. Đồng thời gieo 1 khóm [Mạ] cho đồng đội ít % máu nhất chưa có."
+    },
+    "ultimate": {
+      "name": "Mùa Vàng Trĩu Hạt",
+      "power": 0.6,
+      "target": "aoe_ally",
+      "hits": 3,
+      "desc": "Tiếng sáo vang tới đâu lúa mọc tới đó: cả đội hồi máu bằng 60% Công. Khóm [Mạ] đang có chín ngay, hồi trọn phần còn lại cho người mang. Sau đó gieo lại [Mạ] cho 2 đồng đội ít % máu nhất."
+    }
+  }
+}

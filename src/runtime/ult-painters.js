@@ -196,5 +196,72 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan};
+ // Thanh Ngưu Mục Đồng: he plays, and rice comes up wherever the tune gets to; it turns gold in one wave across the field,
+ // bows, and its grain flies into everyone who stands in it. A heal: nobody is thrown, nothing explodes, nothing flashes.
+ const muaVang=(()=>{
+  const GROW=640,GOLD=1820,H1=2700,H2=3220,SOW=3500,OUT=3650,END=4500;
+  const DIM=['#e8a83c','#c8822a','#f0c050'];
+  /** Every clump of the field, back to front: x, y, height in bodies, when it sprouts, ripens and is cut. */
+  const field=A=>{
+   const p=A.L[0]?.u&&A.L;if(!p)return [];if(A.L.field)return A.L.field;
+   const [x0,x1]=A.view,o=A.P('home',0,0),own=A.L.reduce((a,s)=>a+s.x,0)/A.L.length,L=[],dy=A.low?52:46,dx=A.low?70:62,reach=A.wide?560:400;let n=0;
+   for(let r=0,y=292;y<905;r++,y+=dy)for(let x=x0-20-(r%2)*dx/2;x<x1+30;x+=dx){
+    const j=n++,X=x+(A.r(j,1)-.5)*30,Y=y+(A.r(j,2)-.5)*18,off=Math.max(0,X-own-70)/reach;if(off>1.05)continue;
+    const d=Math.hypot(X-o.x,(Y-o.y)*1.3),near=Math.min(...A.L.map(s=>Math.hypot(X-s.x,(Y-s.y)*1.2)));
+    L.push({x:X,y:Y,h:.74+.24*A.r(j,3)+.12*(y-292)/610,a:1-.80*Math.min(1,off),flip:A.r(j,4)>.5,grow:GROW+d*1.15+130*A.r(j,5),gold:GOLD+(X-x0)*(A.wide?.62:.95)+90*A.r(j,6),cut:(near<78?H1-150:H2-210+Math.min(260,near-78))+170*A.r(j,7),gone:OUT+(1-Math.min(1,Math.abs(X-own)/420))*380+160*A.r(j,8),p:A.r(j,9)*6.3});
+   }
+   return A.L.field=L.sort((a,b)=>a.y-b.y);
+  };
+  /** Which picture a clump shows, how tall it stands and how far it leans. */
+  const state=(A,c)=>{
+   const t=A.age,u=(t-c.grow)/760;if(u<=0||t>=c.gone+420)return null;
+   const g=(t-c.gold)/430,cut=A.k(c.cut,c.cut+150),e=1-(1-Math.min(1,u))**3;
+   const fr=u<.2?0:u<.34?1:u<.46?2:g<=0?(u<.9?3:4):cut>.5?11:Math.min(10,4+Math.floor(Math.min(1,g)*6.99));
+   const gust=Math.exp(-(((t-c.gold-240)/190)**2)),bow=A.k(c.gold+260,c.gold+620)*(1-cut);
+   return {fr,s:fr<3?.72+.5*e:.45+.55*A.k(c.grow+330,c.grow+860,'out'),ang:.045*Math.sin(t/430+c.p+c.x*.012)+.20*gust+.05*bow+.16*A.k(c.cut,c.cut+260,'out')*(1-A.k(c.cut+260,c.cut+900)),sy:1-.05*bow-.10*cut,a:Math.min(1,u*5)*(1-A.k(c.gone,c.gone+420))};
+  };
+  const clump=(A,c,x,y,h,a)=>{const q=state(A,c);if(q)A.spr('rice',q.fr,x,y,h*q.s*1.62,{a:a*q.a,rot:q.ang*57.3,sy:q.sy,flip:c.flip,slot:q.fr});};
+  /** One grain on its way into the chest of s: up out of the rice, over, and in. */
+  const feed=(A,put,s,j,t0,ms,spread,size)=>{
+   const r=q=>A.r(j,q+s.n*13),v=(A.age-t0-r(1)*ms*.62)/(330+220*r(2));if(v<=0||v>=1)return;
+   const H=A.H,x0=s.x+(r(3)-.5)*spread*2*H,y0=s.y-(.25+.6*r(4))*H+(r(5)-.5)*.9*H,x2=s.x+(r(6)-.5)*.16*H,y2=s.y-(.44+.16*r(7))*s.h,x1=(x0+x2)/2+(x0-x2)*.55,y1=Math.min(y0,y2)-(.5+.8*r(8))*H,u=v*v*(1.6-.6*v),w=1-u;
+   const x=w*w*x0+2*w*u*x1+u*u*x2,y=w*w*y0+2*w*u*y1+u*u*y2,vx=2*w*(x1-x0)+2*u*(x2-x1),vy=2*w*(y1-y0)+2*u*(y2-y1),a=Math.min(1,v*7)*Math.min(1,(1-v)*6);
+   if(j%2)A.dot(x,y,.13*H,'#c87c1e',.5*a,'lighter');A.ctx.save();A.ctx.globalAlpha*=a;put(Math.floor(r(9)*8),x,y,size*(.8+.5*r(10))*(1-.35*u),Math.atan2(vy,vx));A.ctx.restore();
+  };
+  return {
+   floor(A){
+    const t=A.age,H=A.H,k=A.k,o=A.P('home',0,0),on=k(120,700)*(1-k(OUT+100,END));if(on<=0)return;
+    const own=A.L.reduce((a,s)=>[a[0]+s.x/A.L.length,a[1]+s.y/A.L.length],[0,0]);
+    A.dot(own[0],own[1],4.6*H,'#5a3210',.62*on,'lighter');A.dot(own[0]+.6*H,own[1]-.2*H,4.2*H,'#8a5410',.55*k(GOLD,GOLD+700)*(1-k(H2,OUT+300)),'lighter');
+    // the tune: three rings of brown-amber light run out over the ground
+    for(const [t0,ms] of [[260,900],[640,960],[1060,1040]]){const u=(t-t0)/ms;if(u>0&&u<1)A.spr('wave',u*6.9,o.x,o.y+.10*H,(.32+1.75*(1-(1-u)**2)),{a:.9*(1-u*u),slot:'w'+t0});}
+    // a soft dark pool under every clump and behind every hero keeps the rows apart and the heroes readable
+    let i=0;const men=A.friends().sort((a,b)=>a.y-b.y),shade=k(900,1700)*(1-k(OUT,END-200)),dark=s=>A.dot(s.x,s.y-.46*s.h,.98*s.h,'#0c0803',.80*shade);
+    for(const c of field(A)){while(i<men.length&&men[i].y<c.y)dark(men[i++]);const q=state(A,c);if(!q)continue;if(q.fr>2)A.dot(c.x,c.y-.10*H,.62*H,'#070804',.62*q.a*c.a);clump(A,c,c.x,c.y,c.h,c.a);}
+    while(i<men.length)dark(men[i++]);
+   },
+   over(A){
+    const t=A.age,H=A.H,k=A.k,put=A.sheet('grain'),o=A.P('home',.2,-.78);
+    if(t<H2)for(const s of A.L)s.ma=(s.ma||0)||(s.u.statuses||[]).some(q=>q.type==='ma');
+    // rice in front of everyone's feet, so they stand in the field and not on it (on a wide screen the rows overlap: only the front one)
+    A.L.forEach((s,i)=>{if(A.L.some(q=>q!==s&&q.y>s.y&&q.y-s.y<1.2*q.h&&Math.abs(q.x-s.x)<.8*q.h))return;const F=field(A);for(let j=0;j<3;j++){const c=F[(i*17+j*7)%F.length];if(c)clump(A,{...c,x:s.x,grow:GROW+140*j+Math.hypot(s.x-o.x,s.y-o.y)*1.1,gold:GOLD+180+110*j+40*i,cut:H2-120+50*j,gone:OUT+260},s.x+(j-1)*.34*s.h,s.y+(.12+.05*(j%2))*s.h,.36+.05*(j%2),1);}});
+    // the nearest row, cut by the lower edge of the screen
+    const [x0,x1]=A.view,own=A.L.reduce((a,s)=>a+s.x,0)/A.L.length;for(let j=0;j<8;j++){const x=x0+(x1-x0)*(j+.5)/8;if(Math.abs(x-own)>330)continue;clump(A,{x,flip:j%2>0,grow:GROW+420+60*j,gold:GOLD+90+75*j,cut:H1-60,gone:OUT+120,p:j*1.7},x,900+10*(j%3),1.25+.14*(j%3),.96);}
+    // notes of light leave the flute
+    A.part({at:180,ms:2000,n:46,ref:'home',dx:.2,dy:-.78,box:[.2,.14],kind:'dot',col:DIM,ang:-35,spread:80,v:[.5,1.5],drag:.8,sway:.5,size:[.014,.034],life:[600,1200]},1);
+    // the gold wave shakes a little chaff loose
+    A.part({at:GOLD+150,ms:1000,n:60,ref:'foes',dx:.4,dy:-.5,box:[4.6,5.6],kind:'dot',col:DIM,ang:-60,spread:70,v:[.2,.9],size:[.012,.030],life:[500,1000],sway:.3},2);
+    if(put)for(const s of A.L){
+     const n=A.low?22:32,g=k(H1-170,H1+30)*(1-k(H1+180,H1+620)),g2=k(H2-160,H2+30)*(1-k(H2+160,H2+560))*(s.ma?1:.35);
+     A.dot(s.x,s.y-.5*s.h,1.0*H,'#8a4a10',.46*g+.42*g2,'lighter');
+     for(let j=0;j<n;j++)feed(A,put,s,j,H1-560,560,1.35,.115);
+     for(let j=0;j<(s.ma?n+8:8);j++)feed(A,put,s,j+60,H2-460,470,s.ma?.8:1.1,s.ma?.13:.105);
+    }
+    // afterwards: loose grain and straw drift down over the stubble
+    A.part({at:H1-60,ms:900,n:A.low?36:54,ref:'foes',dx:.5,dy:-1.3,box:[4.8,5.4],kind:'sprite',vfx:'vfx-ult-grain',ang:70,spread:60,v:[.25,.8],g:.35,size:[.045,.075],life:[900,1700],sway:.5,spin:5},3);
+    A.part({at:H2,ms:900,n:26,ref:'foes',dx:.4,dy:-1.0,box:[4.6,5.2],kind:'streak',col:['#b8862e','#8a6420'],ang:30,spread:60,v:[.2,.6],g:.3,len:9,stretch:.5,size:[.014,.022],life:[700,1300],sway:.4},4);
+   }
+  };
+ })();
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang};
 })();
