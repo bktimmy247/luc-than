@@ -1,0 +1,307 @@
+{
+  "source": {
+    "vfx": "khung hình chụp từ 3 clip hiệu ứng nước của chủ dự án trên Flow 26/12/2026 (luc-than-vfx/ky-nuong/khung-hinh/vfx-*): khoá nền xanh, che dấu sao, tách sóng và quân cờ khỏi mặt bàn",
+    "sfx": "TẠM THỜI: cắt từ tiếng nước đã có trong game, chờ tiếng của clip gốc"
+  },
+  "clips": {
+    "vfx-ult-board": {
+      "file": "vfx-ult-board-c51ccfb9.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 720,
+      "cellH": 404,
+      "atlasWidth": 2880,
+      "atlasHeight": 808,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 232,
+      "role": "bàn cờ nước hiện ra: ba dải nước chạy tới, sông chảy qua giữa bàn",
+      "sha256": "c51ccfb95f21c1b9a982cabf46b352c4f87a313ec8b04609d7aeeb175788c388",
+      "bytes": 514648,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-disc": {
+      "file": "vfx-disc-729cd824.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 152,
+      "cellH": 147,
+      "atlasWidth": 152,
+      "atlasHeight": 147,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 76,
+      "foot": 74,
+      "role": "một quân cờ rồng, cắt từ clip đánh thường",
+      "sha256": "729cd824e8baf2001278e62f7023926155a1ece482643d8149d28b14c9a00dbf",
+      "bytes": 13184,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-shot": {
+      "file": "vfx-shot-b7b79eee.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 420,
+      "cellH": 161,
+      "atlasWidth": 1260,
+      "atlasHeight": 322,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 67,
+      "role": "quân cờ bay, vệt sóng cuộn theo sau (quân cờ ở tâm)",
+      "sha256": "b7b79eee182c48b203f754ff4bd53154ba4c14b26b5112174d8c259e170a97f8",
+      "bytes": 161098,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-5ccb1b4a.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 380,
+      "cellH": 289,
+      "atlasWidth": 1520,
+      "atlasHeight": 867,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 190,
+      "foot": 188,
+      "role": "quân cờ nổ tung, cột nước xoáy dựng lên rồi đổ xuống",
+      "sha256": "5ccb1b4a09f0e7765355d38cad58162777581c993fa37340435dfd9380b5e314",
+      "bytes": 475410,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-ult-wave": {
+      "file": "vfx-ult-wave-3fb09a8e.webp",
+      "frames": 10,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 640,
+      "cellH": 360,
+      "atlasWidth": 2560,
+      "atlasHeight": 1080,
+      "frameMs": 64,
+      "blend": "source-over",
+      "pivot": 400,
+      "foot": 320,
+      "role": "sóng lớn dựng lên cuộn về phía địch",
+      "sha256": "3fb09a8e6517a21134a94595e6bb7b4ce8ccc154dcb28d34bd38a90a0b1c10a0",
+      "bytes": 351812,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-ult-splash": {
+      "file": "vfx-ult-splash-22fc1e53.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 231,
+      "atlasWidth": 900,
+      "atlasHeight": 462,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 150,
+      "role": "quân cờ rơi xuống ô mới, nước tóe thành vương miện viền vàng",
+      "sha256": "22fc1e53912436b52028d5b10c37ec3d59e575719f1660f6ee1b52fba2f0e215",
+      "bytes": 193304,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-ult-cross": {
+      "file": "vfx-ult-cross-b26bcd52.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 720,
+      "cellH": 404,
+      "atlasWidth": 2880,
+      "atlasHeight": 808,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 202,
+      "role": "bốn dải nước khép lại khoá thành chữ X",
+      "sha256": "b26bcd52d6b066c501adbdf84977bac6ff8e26a31e1886dd9c70d28016aa422e",
+      "bytes": 371848,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-ult-fang": {
+      "file": "vfx-ult-fang-10d55db8.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 720,
+      "cellH": 404,
+      "atlasWidth": 2880,
+      "atlasHeight": 808,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 202,
+      "role": "hai lưỡi sóng khổng lồ khép vào quân bị chiếu",
+      "sha256": "10d55db89c2ad614487724284691298f8274935737f0eceb4116b76317a9c44b",
+      "bytes": 414082,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-ult-burst": {
+      "file": "vfx-ult-burst-770d0253.webp",
+      "frames": 12,
+      "cols": 3,
+      "rows": 4,
+      "cellW": 672,
+      "cellH": 377,
+      "atlasWidth": 2016,
+      "atlasHeight": 1508,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 336,
+      "foot": 340,
+      "role": "nước vỡ tung lên trời, sóng dội quanh, còn giọt nước và vòng gợn viền vàng",
+      "sha256": "770d0253b1243cd67160da5da6541c56950a8c62668394eda993c0e94cd6ea02",
+      "bytes": 1270788,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    },
+    "vfx-piece": {
+      "file": "vfx-piece-c82eb337.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 300,
+      "cellH": 150,
+      "atlasWidth": 1200,
+      "atlasHeight": 450,
+      "frameMs": 110,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 86,
+      "role": "quân cờ nằm trên ô địch, gợn nước lan quanh",
+      "sha256": "c82eb337c68ef459652852cf49c65fe2cd3c79d3198dfe8e8271f5f4ec2b564c",
+      "bytes": 127284,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao"
+    }
+  },
+  "sfx": {
+    "ky-nuong-basic": {
+      "file": "ky-nuong/basic.wav",
+      "source": "assets/audio/sfx/trieu-cot-ba-bong/atk-surge-06151571.wav",
+      "trim": [
+        0,
+        0.42
+      ],
+      "sha256": "21280033e035f09778aa533ddf6eb0cd3744d0a43275b33a37c6df252dcc2ce9",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-basic-hit": {
+      "file": "ky-nuong/basic-hit.wav",
+      "source": "assets/audio/sfx/dang-lung-ngu-nu/basic-hit.wav",
+      "trim": [
+        0.08,
+        0.92
+      ],
+      "sha256": "fb82d9df709e435cb303ec02f8eacfbaa8850a1f9e2f7cc81eb90311f38058ea",
+      "durationMs": 920,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate": {
+      "file": "ky-nuong/ultimate.wav",
+      "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ult-cast.wav",
+      "trim": [
+        0.55,
+        1.5
+      ],
+      "sha256": "0a12e762dc99559442b44bb945326fb6862c9d212654e08f52910a591da03ff4",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-swap": {
+      "file": "ky-nuong/ultimate-swap.wav",
+      "source": "assets/audio/sfx/bich-diep-thuyen-phu/basic.wav",
+      "trim": [
+        0.1,
+        0.8
+      ],
+      "sha256": "750d2e674364c8576954a88b5ec23586b50257c87eb04d82c03216d4eea614b5",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-land": {
+      "file": "ky-nuong/ultimate-land.wav",
+      "source": "assets/audio/sfx/_pixabay/water-splash-02-352021.mp3",
+      "trim": [
+        0.17,
+        1.1
+      ],
+      "sha256": "7910fee3ab2b20dc9d2110c0dc91ea7c8127cd499400c4d3d346a7f947c9dc4a",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Pixabay Content License, https://pixabay.com/sound-effects/ (xem _pixabay/index.json); tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-wave": {
+      "file": "ky-nuong/ultimate-wave.wav",
+      "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ultimate-vfx.wav",
+      "trim": [
+        0,
+        1.5
+      ],
+      "sha256": "752904b5c50d07e61bf1cf453700de843b10a22306eedfa2b0e2753f84d0e58e",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-lock": {
+      "file": "ky-nuong/ultimate-lock.wav",
+      "source": "assets/audio/sfx/trieu-cot-ba-bong/atk-jaws-cd97f26c.wav",
+      "trim": [
+        0,
+        0.8
+      ],
+      "sha256": "65d521dce1129f153d7238561114247f190e8058c3f151386ee31fc5643a3200",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-hit": {
+      "file": "ky-nuong/ultimate-hit.wav",
+      "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ult-burst.wav",
+      "trim": [
+        0.08,
+        2.0
+      ],
+      "sha256": "575a0d9636c7477442bbd10b0172ec652dae8dd1a9da9ec21cf00d40a585b8e2",
+      "durationMs": 2000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-hit": {
+      "file": "ky-nuong/hit.wav",
+      "source": "assets/audio/sfx/dang-lung-ngu-nu/hit.wav",
+      "trim": [
+        0,
+        0.43
+      ],
+      "sha256": "23769837725b0e7efd97f480d7b37cebcbe5e7bbf840c1a57b2f745c7e2d7989",
+      "durationMs": 430,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    }
+  }
+}

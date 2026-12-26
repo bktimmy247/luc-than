@@ -1777,11 +1777,13 @@ function authoredCinematicLevel(c,age){
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
 }
 function drawAuthoredCinematic(ctx,time){
+ if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time,true);
  if(typeof authoredActions==='undefined'||!authoredActions)return;
  if(typeof authoredFeel!=='undefined'&&authoredFeel.scorch.length)drawAuthoredFeelFloor(ctx,time);
  if(authoredLingers.length)drawAuthoredFlourishLingers(ctx,time);
  if(typeof drawAuthoredSurfUnder==='function')drawAuthoredSurfUnder(ctx,time);
  if(typeof drawAuthoredSceneUnder==='function')drawAuthoredSceneUnder(ctx,time);
+ for(const info of authoredActions)if(info.board&&info.start&&info.battleId===state.battleId)authoredBoardStep(info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed);
  for(const info of authoredActions){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
@@ -3947,7 +3949,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);if(spec.swap&&cast.board)authoredBoardSwap(info,cast.board);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
@@ -4043,7 +4045,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    }
   }
-  if(spec.acting&&info.targets[0]&&getUnit(info.targets[0])){info.acting=authoredActingPlan(spec.acting,actor,getUnit(info.targets[0]));info.lungeTargetId=info.acting.targetId;}
+  if(spec.acting&&info.targets[0]&&getUnit(info.targets[0])){info.acting=authoredActingPlan(spec.acting,actor,getUnit(info.targets[0]));info.lungeTargetId=info.acting.targetId;if(info.board?.us.length)info.acting.riderAt=(i,at)=>authoredBoardWhere(info,i,at);}
   if(spec.surf){info.surf=authoredSurfPlan(info);if(info.surf)abortHome=info.surf.home;}
   if(spec.scene){info.scenic=authoredScenePlan(info);if(info.scenic)abortHome=info.scenic.home;}
   if(!clipLeads)armMotion();
@@ -4168,7 +4170,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // cinematic.impact: flash + big shake, created after the small jolt so its animation is the one on top.
    authoredUltImpact(info,hit);
    // cinematic.feel (opt-in): victim flash/knock-back, ground wave, floor debris and scorch on this hit.
-   if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,hit);
+   if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,hit,spec.hitTargets==='prey'&&hit>1?info.plan[hit].targets[0]:undefined);
    if(lap)authoredLapImpact(info,lap);
    if(basicBeat)authoredBasicImpact(info,basicBeat);
    if(info.surf)authoredSurfImpact(info);
@@ -4180,6 +4182,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    const step=info.plan[hit],held=authoredDeathHold(),heldBefore=held?step.targets.filter(id=>held.isHeld(id)):[];
    for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
    if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,hit+1,false);
+   if(spec.hitTargets==='prey')authoredPreySync(info,e,actor,hit);
    // Death hold (owner 21/12/2026): a foe killed by an earlier strike is still standing here and takes this one too;
    // once no later strike of the plan reaches it, it falls.
    if(held){held.hit(heldBefore,actor.id);held.spent(info.plan.slice(hit+1).flatMap(s=>s.targets));}
@@ -4248,6 +4251,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   authoredPending.splice(authoredPending.indexOf(info)>>>0,1);
   info.abort.abort();authoredActions.delete(info);
   if(info.scene)try{legacyUltScene.end(actor);}catch(_){}
+  if(info.board)authoredBoardRest(info,true);
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
   if(cast?.ok&&!completed)e.finishAuthoredCast?.(actor.id,cast.castId);
   if(!completed&&state.battleId===battleId&&abortHome){actor.x=abortHome.x;actor.y=abortHome.y;}
@@ -4590,6 +4594,46 @@ function authoredSpreadSync(info,e,actor,from,initial){
   if(!id||!alive(id)){const l=ids.filter(alive);id=l.length?l.reduce((a,b)=>ratio(b)<ratio(a)?b:a):null;}
   info.plan[j]={targets:id?[id]:[],index:j};
  }
+}
+// hitTargets 'prey' + swap {from,lift} (Kỳ Nương, owner 26/12/2026): the engine names two foes that trade squares on hit 0 and,
+// once hit 1 has landed, the weakest foe that takes every later hit. The two glide to each other's square from `from` to
+// hits[0]; there the engine's own 'displacement' event puts them on their new squares for good. Writes unit.x/y only, so
+// every renderer (legacy heroes too) shows it.
+function authoredBoardSwap(info,board){
+ const us=board.swap?[getUnit(board.rear),getUnit(board.lead)]:[];
+ info.board={board,done:!board.swap||us.some(u=>!u),us:us.filter(Boolean),at:us.filter(Boolean).map(u=>({x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y}))};
+}
+/** Where rider `i` stands at `age` (pure, tests call it): the rear foe leaps over, the front foe is pulled along the floor. */
+function authoredBoardAt(at,i,k,lift){
+ const a=at[i],b=at[1-i],e=k*k*(3-2*k),arc=Math.sin(Math.PI*e);
+ return {x:a.x+(b.x-a.x)*e,ground:a.y+(b.y-a.y)*e,y:a.y+(b.y-a.y)*e-(i?.12:1)*lift*arc};
+}
+// spec.corner {from,to,back,end,dx,dy}: the singled-out foe is dragged to a spot of the enemy half, held there for the last
+// hits and let go. The spot is an 'acting' point of anchor 'foes'.
+function authoredBoardStep(info,age){
+ const B=info.board,S=info.spec.swap,C=info.spec.corner,h=info.spec.hits[0];if(!B||(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))return;
+ const still=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION,ease=v=>{const k=Math.max(0,Math.min(1,v));return k*k*(3-2*k);};
+ if(!B.done&&age>=S.from)B.us.forEach((u,i)=>{const q=authoredBoardWhere(info,i,age);u.x=q.x;u.y=q.y;u.baseY=q.ground;});
+ const u=C&&!still&&info.acting?.prey&&getUnit(info.acting.preyId);if(!u||age<C.from||B.freed)return;
+ const p=info.acting.prey,o=authoredActingPoint(info.acting,'foes',C.dx,C.dy,false),k=ease((age-C.from)/(C.to-C.from))*(1-ease((age-C.back)/(C.end-C.back)));
+ if(age>=C.end){B.freed=true;u.x=p.x;u.y=p.y;return;}
+ u.x=p.x+(o.x-p.x)*k;u.y=p.y+(o.y-p.y)*k;
+}
+function authoredBoardWhere(info,i,age){
+ const S=info.spec.swap,h=info.spec.hits[0],u=info.board.us[i],still=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+ return authoredBoardAt(info.board.at,i,Math.max(0,Math.min(1,(age-S.from)/Math.max(1,h-S.from))),still?0:(Number(S.lift)||0)*authoredBodyHeight(u));
+}
+function authoredBoardRest(info,all){
+ const B=info.board,v=all&&!B.freed&&info.acting?.prey&&getUnit(info.acting.preyId);if(v&&state.battleId===info.battleId){B.freed=true;v.x=v.homeAnchor?.x??v.x;v.y=v.homeAnchor?.y??v.y;}
+ if(B.done)return;B.done=true;
+ if(state.battleId===info.battleId)for(const u of B.us){const p=u.homeAnchor;if(p){u.x=p.x;u.y=p.y;u.baseX=p.x;u.baseY=p.y;}}
+}
+function authoredPreySync(info,e,actor,hit){
+ if(hit===0&&info.board)authoredBoardRest(info);
+ if(hit!==1)return;
+ const id=e.unit?.(actor.id)?.splus?.memory?.authoredCast?.kyNuong?.prey||null;
+ for(let j=2;j<info.plan.length;j++)info.plan[j]={targets:id?[id]:[],index:j};
+ const u=id&&getUnit(id);if(info.acting&&u){info.acting.preyId=id;info.acting.prey={x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y};}
 }
 // ---- hero.json battle.actions.ultimate.spearTube (Long Kỳ Lệnh Chủ, owner 21/12/2026) ---------------------------
 // Owner's reference video: "giáo nó xoay trong hình ống thế kìa rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình
@@ -5446,13 +5490,15 @@ function drawAuthoredButterflies(ctx,info,age){
   });
  }
 }
+// perch.floor (Kỳ Nương's chess pieces): the clip lies on the unit's square, under every hero, and does not follow a lunge.
 /** Butterflies sitting on shoulders. Resting wings open and close slowly; the body under it moves, the butterfly follows. */
-function drawAuthoredPerches(ctx,time){
+function drawAuthoredPerches(ctx,time,floor){
  for(const u of (typeof units==='undefined'?[]:units)){
   if(!(u.hp>0))continue;
   for(const s of u.statuses||[]){
-   const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type)continue;
+   const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type||!!P.floor!==!!floor)continue;
    if(typeof isCombatFocusUnitVisible==='function'&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))continue;
+   if(floor){const h=authoredBodyHeight(u),o=u.homeAnchor||u;authoredButterfly(ctx,def,P.vfx,time+u.slot*173,{x:o.x,y:o.y+(Number(P.dy)||0)*h},h*(Number(P.scale)||.5),false,null,Number(P.slow)||1);break;}
    const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);
    at.x+=k?.dx||0;at.y+=(k?.dy||0)+(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION?0:Math.sin(time/620+u.slot)*h*.012);
    authoredButterfly(ctx,def,P.vfx,time+u.slot*173,at,h*(Number(P.scale)||.3),authoredFacing(u)<0,null,Number(P.slow)||3.2);

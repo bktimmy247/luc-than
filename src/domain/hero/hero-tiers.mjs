@@ -34,9 +34,9 @@ const HERO_TIERS = Object.freeze({
   da_diep: 'ssr', tinh_mac: 'ssr', mi_ma: 'ssr',
   dang_phat_yeu_co: 'ss', hoa_nghiet_nu: 'ss', qua_nhan_khong_mat: 'ss', truc_nhan_vo_cot: 'ss',
   nam_doc_tieu_vu: 's', trung_co_dong_tu: 's',
-  // Thủy: 8 SSR (gồm bé An), 4 SR, 2 S
+  // Thủy: 9 SSR (gồm bé An), 4 SR, 2 S
   khaos: 'ssr', khiet_dan: 'ssr', lang_chan: 'ssr', lang_van: 'ssr', ngu_cot_kiem_co: 'ssr', nguyet_diep: 'ssr', be_an: 'ssr',
-  long_ky_lenh_chu: 'ssr',
+  long_ky_lenh_chu: 'ssr', ky_nuong: 'ssr',
   bich_diep_thuyen_phu: 'ss', dang_lung_ngu_nu: 'ss', hai_nhan_dong_tu: 'ss', kinh_ho_yeu: 'ss',
   dinh_ba_hai_tac_cam: 's', trieu_cot_ba_bong: 's',
   // Thổ: 9 SSR, 4 SR, 2 S
