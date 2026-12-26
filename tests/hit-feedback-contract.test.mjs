@@ -169,10 +169,12 @@ test('hits that land together pop 50ms apart, and the stack moves up only when e
   const head=c.floaters[0].y;
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.equal(c.floaters[0].y,head,'nothing moves before the next line shows');
-  tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
+  tick(100);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.equal(c.floaters[1].held,false);
   assert.ok(c.floaters[0].y<head,'the older line is pushed up');
   assert.equal(c.floaters[0].y+c.floaters[0].pushY,head,'and glides there from where it was');
+  assert.equal(c.floaters[0].labelHidden,true,'the newest crit of a chain keeps the label');
+  assert.equal(c.floaters[1].labelHidden,undefined);
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,.2));
   assert.ok(Math.abs(c.floaters[0].pushY)<1,'the glide settles quickly');
 });

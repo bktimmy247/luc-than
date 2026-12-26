@@ -135,7 +135,8 @@ function battleCritBurstParts(total,mass){
   for(let count=5;count>3;count--){const parts=split(count);if(Math.min(...parts)>=1000)return parts;}
   return split(3);
 }
-// Room a damage row needs above its middle, for a crit at rest (every crit rests at the same size).
+// Room a damage row needs above its middle, for a crit at rest (every crit rests at the same size). A crit's
+// BẠO KÍCH label hangs below its digits (see drawCompactDamageFloater), so only the digits count here.
 var BATTLE_CRIT_PX=31*.58;
 function battleHitRowClearance(row){return row.isCrit?BATTLE_CRIT_PX*.74:13;}
 // Full height of a crit's digits with their outline: Lilita One digits stand 0.74 of the font size,
@@ -158,6 +159,8 @@ function stackBattleHitRows(newest){
   const top=battleFeedbackViewTop(),inward=newest.inward||1;
   for(const row of rows){
     row.bumpAt=now;row.bumpAnim=typeof row.anim==='number'?row.anim:undefined;
+    // Only the newest line keeps its BẠO KÍCH label: it hangs below the digits, where the next line lands.
+    if(row.isCrit)row.labelHidden=true;
   }
   let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){
@@ -188,9 +191,9 @@ function battleFeedbackViewTop(){
 // two frames and a whole crit burst would land on one frame; on this clock every number is drawn
 // through its pop and each line of a burst lands on a later frame than the one before it.
 // The hit-stop does not hold this clock, so a crit's number pops while the frame holds.
-var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.05;
+var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.066;
 function tickBattleFloaterClock(floater,now=performance.now()){
-  if(typeof floater.anim!=='number'){floater.anim=0;floater.animAt=now;return;}
+  if(typeof floater.anim!=='number'){floater.anim=0;floater.animAt=floater.animFrom=now;return;}
   floater.anim+=Math.min(BATTLE_FLOATER_STEP_S,Math.max(0,(now-floater.animAt)/1000));
   floater.animAt=now;
 }
@@ -207,13 +210,14 @@ function updateBattleHitFloater(floater,delta){
     // not reached it yet; newer floaters update first). A line never waits more than 1.5s.
     const before=floater.after,now=performance.now();
     if(before&&!before.held&&before.life>0&&floaters.includes(before))tickBattleFloaterClock(before,now);
-    const waiting=before&&before.life>0&&floaters.includes(before)&&(before.held||before.anim<BATTLE_CRIT_LINE_GAP_S);
+    const waiting=before&&before.life>0&&floaters.includes(before)&&(before.held||(before.anim<BATTLE_CRIT_LINE_GAP_S&&now-before.animFrom<BATTLE_CRIT_LINE_GAP_S*1000-1));
     if(waiting&&now<floater.createdAt+1500)return;
     floater.held=false;floater.after=null;floater.createdAt=Math.min(floater.createdAt,now);stackBattleHitRows(floater);
   }
   tickBattleFloaterClock(floater);
   // On a portrait phone the two columns stand ~90px apart: while the back one is taking crits too, a
   // front-row crit does its swelling toward the middle of the field instead of under its neighbour.
+  if(floater.isCrit)floater.viewTop=battleFeedbackViewTop();
   if(floater.isCrit)floater.lean=floater.slot<3&&battleFeedbackCompact()&&floaters.some(f=>f.isCrit&&f.slot===floater.slot+3&&f.inward===floater.inward&&f.life>0)?floater.inward:0;
   if(floater.pushY){
     floater.pushY*=Math.exp(-delta*45);
