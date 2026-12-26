@@ -64,6 +64,7 @@ function asInt(value, fallback = 0) {
 export function emptyRogue() {
   return {
     active: false,
+    journeySeq: 0,
     floor: 0,
     maxFloor: ROGUE_MAX_FLOOR,
     blessings: [],
@@ -90,6 +91,7 @@ export function normalizeRogue(rogue) {
   const next = emptyRogue();
   if (!rogue || typeof rogue !== 'object') return next;
   next.active = !!rogue.active;
+  next.journeySeq = Math.max(0, asInt(rogue.journeySeq, 0));
   next.floor = Math.max(0, asInt(rogue.floor, 0));
   next.maxFloor = ROGUE_MAX_FLOOR;
   next.blessings = Array.isArray(rogue.blessings)
@@ -201,6 +203,7 @@ export function prepareRogueStart(player) {
   const prev = normalizeRogue(player?.rogue);
   const rogue = emptyRogue();
   rogue.active = true;
+  rogue.journeySeq = prev.journeySeq + 1;
   rogue.floor = 1;
   rogue.best = prev.best;
   return { ok: true, rogue };
@@ -209,6 +212,7 @@ export function prepareRogueStart(player) {
 export function prepareRogueAbandon(player) {
   const prev = normalizeRogue(player?.rogue);
   const rogue = emptyRogue();
+  rogue.journeySeq = prev.journeySeq;
   rogue.best = prev.best;
   return { ok: true, rogue };
 }
@@ -326,6 +330,7 @@ export function prepareRogueLose(player) {
   const prev = normalizeRogue(player?.rogue);
   if (!prev.active) return rogueFail('NO_RUN', 'Không có run đang mở.');
   const rogue = emptyRogue();
+  rogue.journeySeq = prev.journeySeq;
   rogue.best = prev.best;
   rogue.wins = prev.wins;
   rogue.earnedGold = prev.earnedGold;
