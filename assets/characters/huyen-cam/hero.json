@@ -55,7 +55,7 @@
   "battle": {
     "range": "ranged",
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1
     },
     "drawOnTop": true,
@@ -99,23 +99,28 @@
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 900,
+        "release": 520,
         "hits": [
-          1230,
-          1390
+          730,
+          900
         ],
-        "vfxEnd": 2000,
-        "recovery": 2060,
-        "holdLastMs": 440,
+        "vfxEnd": 1440,
+        "recovery": 1480,
         "sfx": [
           {
-            "cue": "huyen-cam-basic",
+            "cue": "huyen-cam-atk",
             "at": "release",
-            "lead": 20
+            "lead": 10
           },
           {
             "cue": "huyen-cam-basic-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 0
+          },
+          {
+            "cue": "huyen-cam-basic-echo",
+            "at": "hit",
+            "hit": 1
           }
         ],
         "projectile": {
@@ -124,32 +129,37 @@
             0.34,
             0.42
           ],
-          "scale": 0.95,
+          "scale": 1.05,
           "arc": 0,
-          "flight": 330,
-          "animate": true
+          "flight": 210,
+          "animate": true,
+          "ease": 1.5,
+          "echo": 0.6
         },
         "impact": {
           "vfx": "vfx-basic",
           "anchor": "body",
           "scale": 1.5,
-          "shake": 4
+          "shake": 5,
+          "rate": 1.35,
+          "startFrame": 1,
+          "scales": [
+            1.5,
+            0.95
+          ]
         },
-        "cinematic": {
-          "feel": {
-            "source": "hiệu ứng dây âm cắt từ clip gốc của chủ dự án 26/12/2026; không có lớp chớp trắng nào",
-            "hit": 0,
-            "victim": {
-              "flash": 0.32,
-              "flashMs": 150,
-              "knock": 0.1,
-              "lift": 0.03,
-              "delay": 20,
-              "knockMs": 110,
-              "recoverMs": 360,
-              "color": "#c9783a"
-            }
-          }
+        "hitTargets": "each",
+        "feel": {
+          "holdRanged": 84,
+          "recoil": 0,
+          "main": 0,
+          "flash": 0.2
+        },
+        "act": {
+          "frames": [[0,0],[50,1],[90,2],[130,3],[170,4],[210,5],[250,6],[330,7],[410,8],[470,9],[505,10],[540,11],[600,12],[800,13],[960,14],[1080,15],[1160,16],[1240,17],[1330,0]],
+          "body": [[0,0,0,1,1,0],[250,-0.12,0.01,0.98,1.03,-0.15,"out"],[455,-0.15,0.015,0.97,1.045,-0.19],[515,0.06,0,1.09,0.88,0.15,"in"],[600,0.17,0,1.03,0.96,0.17,"out"],[850,0.14,0,1,1,0.07],[1050,0,0,1,1,0]],
+          "foe": [[[0,0.03,0,0.9,1.04,0.12],[90,0.27,0.03,0.95,1.02,0.3,"out",4],[260,0.33,0,1.02,0.97,0.16,"out"],[430,0.3,0,1,1,0.04],[720,0,0,1,1,0]],[[0,0.02,0,0.94,1.02,0.08],[80,0.11,0,0.98,1.01,0.15,"out"],[240,0.12,0,1,1,0.05],[480,0,0,1,1,0]]],
+          "hum": [[0.035,46,420],[0.02,34,260]]
         }
       },
       "ultimate": {
@@ -1535,6 +1545,8 @@
   "sfx": {
     "huyen-cam-basic": "huyen-cam/basic.wav",
     "huyen-cam-basic-hit": "huyen-cam/basic-hit.wav",
+    "huyen-cam-atk": "huyen-cam/atk.wav",
+    "huyen-cam-basic-echo": "huyen-cam/basic-echo.wav",
     "huyen-cam-ultimate": "huyen-cam/ultimate.wav",
     "huyen-cam-ultimate-low": "huyen-cam/ultimate-low.wav",
     "huyen-cam-ultimate-high": "huyen-cam/ultimate-high.wav",
