@@ -222,14 +222,14 @@ test('host rejects stale session/mode/battle and retries generic save after hunt
   api.select('finisher');
   const attempt=api.start();
   const before=JSON.stringify(c.P);
-  let closes=0, callbacks=0, errors=0;
+  let closes=0, callbacks=0, errors=0, syncs=0;
   c.activeBattle={sessionId:'actual-session',battleId:'__hunt',huntAttemptId:attempt.attempt.id,
     onEnd:()=>{callbacks++;c.ST.mode=null;}};
   c.frame={contentWindow:{postMessage(message){if(message.type==='battle-settlement-error')errors++;}}};
   c.location={origin:'http://localhost',search:''};
   c.S={phase:'battle',replay:null};
   c.safeText=(x,fallback)=>typeof x==='string'&&x?x:fallback;
-  c.syncResultIntoMongGioi=()=>{};
+  c.syncResultIntoMongGioi=()=>{syncs++;};
   c.applyLegacyMetaWinHooks=payload=>c.hvRunCommittedTransaction({
     commandId:'battle.settlement:'+payload.sessionId+':'+payload.battleId,source:'battle.settlement',
     mutate:player=>{player.gold+=180;return {ok:true};}
@@ -244,7 +244,18 @@ test('host rejects stale session/mode/battle and retries generic save after hunt
   assert.equal(c.finishIntegratedBattle(result),false);
   c.ST.mode='hunt';
   assert.equal(JSON.stringify(c.P),before);
-  assert.equal(closes,0);assert.equal(callbacks,0);
+  assert.equal(closes,0);assert.equal(callbacks,0);assert.equal(syncs,0);
+  // Both failure paths keep the accepted attempt, without cosmetic rewards.
+  observed.fail='hunt.settle';
+  assert.equal(c.finishIntegratedBattle(result),false);
+  assert.match(observed.toasts.at(-1),/bấm lại nút kết quả/);
+  assert.equal(JSON.stringify(c.P),before);
+  assert.equal(observed.announced,0);
+  c.location.search='?hvBattleReturn=1';
+  assert.equal(c.finishIntegratedBattle(result),false);
+  assert.match(observed.toasts.at(-1),/tải lại trang/);
+  assert.equal(JSON.stringify(c.P),before);
+  c.location.search='';
   observed.fail='battle.settlement';
   assert.equal(c.finishIntegratedBattle(result),false);
   const saved=JSON.stringify(c.P);
@@ -255,8 +266,14 @@ test('host rejects stale session/mode/battle and retries generic save after hunt
   assert.equal(c.P.battleReports,undefined);
   assert.equal(c.P.hunt.pendingAttempt,null);
   assert.equal(observed.announced,1);
-  assert.equal(errors,1);assert.equal(closes,0);assert.equal(callbacks,0);
+  assert.equal(errors,3);assert.equal(closes,0);assert.equal(callbacks,0);
+  assert.match(observed.toasts.at(-1),/Chiến lợi phẩm đã lưu; anh bấm lại nút kết quả/);
   assert.ok(c.activeBattle);
+  c.location.search='?hvBattleReturn=1';
+  assert.equal(c.finishIntegratedBattle(result),false);
+  assert.match(observed.toasts.at(-1),/Chiến lợi phẩm đã lưu; anh tải lại trang/);
+  assert.equal(JSON.stringify(c.P),saved);
+  c.location.search='';
   observed.fail=null;
   assert.equal(c.finishIntegratedBattle(result),true);
   assert.equal(c.P.inventory.length,2);
@@ -273,4 +290,11 @@ test('host rejects stale session/mode/battle and retries generic save after hunt
   assert.notEqual(saved,final);
   assert.equal(c.finishIntegratedBattle(result),false);
   assert.equal(JSON.stringify(c.P),final);
+});
+
+test('Hunt failed settlement instructs iframe result retry and direct return reload only', () => {
+  const src=read('index.html');
+  const finish=src.slice(src.indexOf('  function finishIntegratedBattle(payload)'),src.indexOf('  function abortIntegratedBattle('));
+  assert.match(finish,/if \(isHuntResult\) \{[\s\S]*?if \(!huntSettlement\?\.ok\) \{[\s\S]*?directReturn \? "Chưa lưu được chiến lợi phẩm Săn Boss\. Anh tải lại trang để thử nhận\."[\s\S]*?: "Chưa lưu được chiến lợi phẩm Săn Boss\. Anh bấm lại nút kết quả để thử nhận\."/);
+  assert.match(finish,/if\(!settlement\?\.ok\)\{[\s\S]*?if \(isHuntResult\) \{[\s\S]*?directReturn \? 'Chiến lợi phẩm đã lưu; anh tải lại trang để chốt nốt báo cáo trận\.'[\s\S]*?: 'Chiến lợi phẩm đã lưu; anh bấm lại nút kết quả để chốt nốt báo cáo trận\.'/);
 });
