@@ -2,13 +2,18 @@
   if (typeof document === 'undefined' || !document.body) return;
   if (typeof prepareRogueStart !== 'function') return;
 
-  function commitRogue(next, commandId, source) {
+  function commitRogue(next, commandId, source, settlementContext = null) {
     const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
     const apply = player => {
       if (next.rogue) player.rogue = next.rogue;
       if (next.gold != null) player.gold = next.gold;
       if (next.gems != null) player.gems = next.gems;
-      return { ok: true };
+      // Weekly progress and the clear journal belong to the same saved win.
+      if (source === 'rogue.win') {
+        weeklyProgress?.('rogue', 1, false);
+        if (next.cleared) addJournal?.('Phá Hành Tẩu 5 tầng — một giấc mơ dài đã khép lại.');
+      }
+      return { ok: true, ...(settlementContext ? { battleContext: settlementContext } : {}) };
     };
     if (!run) {
       apply(P);
@@ -67,6 +72,10 @@
     const screen = document.getElementById('expeditionScreen');
     const body = document.getElementById('expeditionBody');
     if (!body) return;
+    // The 3D shell hoists this root to document.body. Remove the old
+    // instance before repainting to avoid duplicate ids/stale controls.
+    const priorRoot = document.getElementById('hvExpeditionRoot');
+    if (priorRoot && priorRoot.parentElement !== body) priorRoot.remove();
     screen?.classList.add('hv-exp-live');
     const rogue = current();
     P.rogue = rogue;
@@ -172,14 +181,14 @@
   };
 
   rogueChooseRoute = function honVietRogueRoute(id) {
-    // Owner 07/11: ma lenh phai khac nhau moi lan doi loi (A->B->A), neu khong lan chon lai bi coi la lenh trung va bi bo qua
+    // A -> B -> A is legitimate even within the same millisecond.
     const fromRoute = (P && P.rogue && P.rogue.route) || 'none';
     const result = prepareRogueChooseRoute(P, id);
     if (!result.ok) {
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.route:' + fromRoute + '>' + id + ':' + result.rogue.floor + ':' + Date.now().toString(36), 'rogue.route').ok) {
+    if (commitRogue(result, 'rogue.route:' + result.rogue.journeySeq + ':' + fromRoute + '>' + id + ':' + result.rogue.floor + ':' + (P.revision || 0), 'rogue.route').ok) {
       renderExpedition();
     }
   };
@@ -190,7 +199,7 @@
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.bless:' + id + ':' + result.rogue.floor, 'rogue.bless').ok) {
+    if (commitRogue(result, 'rogue.bless:' + result.rogue.journeySeq + ':' + id + ':' + result.rogue.floor, 'rogue.bless').ok) {
       toast?.('Nhận ' + (result.blessing?.name || 'Phúc Duyên') + '. Lên tầng ' + result.rogue.floor + '.');
       renderExpedition();
     }
@@ -202,12 +211,74 @@
       toast?.(result.message);
       return;
     }
-    if (commitRogue(result, 'rogue.reroll:' + result.rogue.floor + ':' + result.rogue.rerolls, 'rogue.reroll').ok) {
+    if (commitRogue(result, 'rogue.reroll:' + result.rogue.journeySeq + ':' + result.rogue.floor + ':' + result.rogue.rerolls, 'rogue.reroll').ok) {
       renderExpedition();
     }
   };
 
-  const baseBattle = typeof startRogueBattle === 'function' ? startRogueBattle : null;
+  function battleContext() {
+    const live = current();
+    if (!live.active || live.pending || (live.floor < live.maxFloor && !live.route)) return null;
+    return { journeySeq: live.journeySeq, floor: live.floor, routeId: live.floor >= live.maxFloor ? null : live.route };
+  }
+
+  function battleCommand(context, win) {
+    if (!context || !Number.isSafeInteger(context.journeySeq) || context.journeySeq < 0 ||
+        !Number.isInteger(context.floor) || context.floor < 1 || context.floor > ROGUE_MAX_FLOOR ||
+        (context.floor < ROGUE_MAX_FLOOR ? !findRogueRoute(context.routeId) : context.routeId !== null)) return null;
+    return (win ? 'rogue.win:' : 'rogue.lose:') + context.journeySeq + ':' + context.floor;
+  }
+
+  function battleReceipt(context, win) {
+    const command = battleCommand(context, win);
+    const receipt = command && typeof hvReceiptForCommand === 'function' ? hvReceiptForCommand(command) : null;
+    const saved = receipt?.result?.battleContext;
+    return saved && saved.journeySeq === context.journeySeq && saved.floor === context.floor && saved.routeId === context.routeId ? receipt : null;
+  }
+
+  function canSettleBattle(context, win) {
+    if (!battleCommand(context, win)) return false;
+    const live = battleContext();
+    return !!(battleReceipt(context, win)?.ok ||
+      (live && live.journeySeq === context.journeySeq && live.floor === context.floor && live.routeId === context.routeId));
+  }
+
+  function settleBattle(context, win, { restore = false } = {}) {
+    if (!canSettleBattle(context, win)) return false;
+    const { floor, routeId } = context;
+    // A duplicate accepted return after a save/reload should only clear host
+    // transport state; never replay an old reward or mutate a newer journey.
+    const prior = battleReceipt(context, win);
+    if (prior?.ok) {
+      if (restore) {
+        if (typeof ST === 'object') ST.mode = null;
+        navTo?.('expedition');
+      }
+      return true;
+    }
+    const result = win ? prepareRogueWin(P, { floor, routeId }) : prepareRogueLose(P);
+    if (!result.ok) {
+      toast?.(result.message);
+      return false;
+    }
+    const source = win ? 'rogue.win' : 'rogue.lose';
+    const tx = commitRogue(result, battleCommand(context, win), source, context);
+    if (!tx.ok) return false;
+    if (!tx.duplicate) {
+      refreshResbar?.();
+      if (win && result.cleared) {
+        toast?.('Phá Hành Tẩu! +💎' + result.gemsGain + ' · 🪙' + result.rogue.earnedGold);
+      } else if (win) {
+        toast?.('Vượt tầng ' + floor + ' · nhận ' + (result.sigilGain || 0) + ' Huyền Ấn · chọn một Phúc Duyên.');
+      } else {
+        toast?.('Hành Tẩu khép lại. Giữ kỷ lục, bắt đầu chuyến mới khi sẵn sàng.');
+      }
+    }
+    if (typeof ST === 'object') ST.mode = null;
+    navTo?.('expedition');
+    return true;
+  }
+
   startRogueBattle = function honVietRogueBattle() {
     const fight = prepareRogueFight({ ...P, heroList: heroList() });
     if (!fight.ok) {
@@ -219,45 +290,21 @@
       DATA.encounters.__rogue = fight.encounter;
     }
     if (typeof ST === 'object' && ST) ST.mode = 'rogue';
-    const floor = fight.floor;
-    const routeId = fight.route?.id || null;
+    const context = { floor: fight.floor, journeySeq: fight.rogue.journeySeq, routeId: fight.route?.id || null };
     const run = typeof runBattle === 'function' ? runBattle : null;
     if (!run) {
       toast?.('Chưa mở được trận Hành Tẩu.');
       return;
     }
-    run('__rogue', win => {
-      const result = win
-        ? prepareRogueWin(P, { floor, routeId })
-        : prepareRogueLose(P);
-      if (!result.ok) {
-        toast?.(result.message);
-        if (typeof ST === 'object') ST.mode = null;
-        navTo?.('expedition');
-        return;
-      }
-      if (commitRogue(result, win ? ('rogue.win:' + floor) : ('rogue.lose:' + floor), win ? 'rogue.win' : 'rogue.lose').ok) {
-        refreshResbar?.();
-        if (win && result.cleared) {
-          weeklyProgress?.('rogue', 1);
-          addJournal?.('Phá Hành Tẩu 5 tầng — một giấc mơ dài đã khép lại.');
-          toast?.('Phá Hành Tẩu! +💎' + result.gemsGain + ' · 🪙' + result.rogue.earnedGold);
-        } else if (win) {
-          weeklyProgress?.('rogue', 1);
-          toast?.('Vượt tầng ' + floor + ' · nhận ' + (result.sigilGain || 0) + ' Huyền Ấn · chọn một Phúc Duyên.');
-        } else {
-          toast?.('Hành Tẩu khép lại. Giữ kỷ lục, bắt đầu chuyến mới khi sẵn sàng.');
-        }
-      } else if (baseBattle) {
-        return;
-      }
-      if (typeof ST === 'object') ST.mode = null;
-      navTo?.('expedition');
-    });
+    run('__rogue', win => settleBattle(context, win));
   };
 
   window.HonVietExpedition = {
     render: renderExpedition,
-    start: startRogueRun
+    start: startRogueRun,
+    battleContext,
+    canSettleBattle,
+    hasSettledBattle: (context, win) => battleReceipt(context, win)?.ok === true,
+    settleBattle
   };
 })();
