@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { getClip } from '../src/assets/asset-catalog.mjs';
 import { drawCanvasSprite } from '../src/render/canvas-sprite-renderer.mjs';
 import { battleCharacterScaleForViewport, battleCharacterDepthScale } from '../scripts/battle-formation-scale-v1.mjs';
+
+// Ông Phở's sheet is baked at the painter's own scale; the painter then applies this roster correction.
+const CUSTOM_ALPHA = JSON.parse(readFileSync('src/runtime/custom-alpha-scale.json', 'utf8'));
 
 async function visibleHeight(src, cellW, cellH, frame = 0, cols = 8) {
   const { data } = await sharp(src).extract({ left: (frame % cols) * cellW, top: Math.floor(frame / cols) * cellH, width: cellW, height: cellH })
@@ -19,7 +23,7 @@ test('real Linh Đồng/Bạch Diện bodies match mixed-roster peers at the sam
   // Compare character height, not alpha-box diagonal: hats, bells and stray
   // particles can widen a clip without making its body taller.
   const peers = [
-    { id: 'ong_pho', height: await visibleHeight('dist/assets/battle-runtime/embedded-12.png', 240, 135) * (620 / 240) },
+    { id: 'ong_pho', height: await visibleHeight('assets/characters/ong-pho/scene-idle.webp', 272, 383, 0, 4) * CUSTOM_ALPHA['ong-pho'].idle },
     { id: 'dinh_loi', height: await visibleHeight('assets/characters/dinh-loi/idle-atlas.png', 480, 270) * (348 / 270) }
   ];
   for (const hero of ['linh_dong', 'bach_dien']) for (const action of ['idle', 'attack', 'ultimate']) {

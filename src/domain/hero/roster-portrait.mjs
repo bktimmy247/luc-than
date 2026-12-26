@@ -8,7 +8,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/bach-dien/portrait-*.webp':[54,28,13], // Live roster source (HV idle portrait); authored mask, do not paint eyes. Measured 2026-12-13.
   'assets/characters/linh-dong/card.webp':[60,29,22],
   'assets/characters/luc-anh/card.webp':[69,31,17],
-  'assets/characters/ong-pho/card.png':[71,35,23],
+  'assets/characters/ong-pho/card.png':[57,40,14],
   'assets/characters/ky-van/avatar.webp':[73,25,31],
   'assets/characters/tieu-phong/avatar.webp':[71,26,29],
   'assets/characters/hong-thuong/avatar.webp':[50,41,23],

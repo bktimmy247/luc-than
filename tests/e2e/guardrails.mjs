@@ -201,7 +201,14 @@ async function startBrowser() {
       m.error ? j(new Error(m.error.message)) : r(m.result);
     }
   };
+  // A tab that closes may never answer the call that closed it: settle every
+  // waiting call when the socket goes, or the run hangs until the job limit.
+  ws.onclose = () => {
+    for (const { j } of pending.values()) j(new Error('CDP socket closed'));
+    pending.clear();
+  };
   const send = (method, params = {}) => new Promise((r, j) => {
+    if (ws.readyState !== WebSocket.OPEN) { j(new Error('CDP socket not open: ' + method)); return; }
     const i = ++id; pending.set(i, { r, j });
     ws.send(JSON.stringify({ id: i, method, params }));
   });
@@ -539,7 +546,7 @@ async function main() {
   }
   check('hero-detail.figure-steady', jumps.length === 0, jumps.slice(0, 6).join(' | '));
 
-  await send('Page.close').catch(() => {});
+  await Promise.race([send('Page.close').catch(() => {}), sleep(5000)]);
 
   // ---- structure goldens -----------------------------------------------------
   const structPath = join(GOLDEN_ROOT, 'structure.json');

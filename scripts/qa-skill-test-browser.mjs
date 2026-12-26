@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { startBrowser } from './qa-battle-readiness-browser.mjs';
@@ -30,6 +30,10 @@ const EXPECTED_EVENT = {
   'dinh-loi': action => action === 'ultimate' ? 'dinh-loi-ultimate' : action === 'basic' ? 'dinh-loi-atk' : null,
   'thay-mo': action => action === 'ultimate' ? 'thay-mo-ultimate' : null
 };
+function ongPhoContactPose(pose) {
+  const atlas = JSON.parse(readFileSync(new URL('../src/runtime/ong-pho-poses.js', import.meta.url), 'utf8').match(/ATLAS=(\{.*\});/)[1]);
+  return { src: '/' + atlas.src, crop: atlas.poses[pose].slice(0, 4).join(',') };
+}
 const VISUAL_CUE_SPEC = {
   'luc-anh': {
     basic:{src:'/assets/characters/luc-anh/basic_projectile-atlas.webp'},
@@ -42,9 +46,10 @@ const VISUAL_CUE_SPEC = {
     ultimate:{src:'/assets/characters/dinh-loi/ultimate-vfx-atlas.png'}
   },
   'ong-pho': {
-    basic:{src:'/assets/battle-runtime/embedded-11.png',frameIndex:42},
-    skill:{src:'/assets/battle-runtime/embedded-15.png',frameIndex:36},
-    ultimate:{src:'/assets/characters/ong-pho/ultimate-sheet-64-alpha-clean-v310.png',frameIndex:45}
+    // sheet frames 42 / 36 / 45 of the old sheets: the poses that land the blow (src/runtime/ong-pho-poses.js)
+    basic:ongPhoContactPose('smash'),
+    skill:ongPhoContactPose('smash'),
+    ultimate:ongPhoContactPose('slam')
   },
   'thay-mo': {
     basic:{src:'/assets/characters/thay-mo/skill1-wave-v3205-atlas.png'},

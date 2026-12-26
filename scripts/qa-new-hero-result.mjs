@@ -1,5 +1,21 @@
 import assert from 'node:assert/strict';
 import {startBrowser} from './qa-battle-readiness-browser.mjs';
+const sleep=ms=>new Promise(done=>setTimeout(done,ms));
+// Waits until no request has been in flight for one second; gives up after 60 s and says so.
+async function bootQuiet(page){
+ const start=Date.now();let calm=0,open=0;
+ while(Date.now()-start<60000){
+  const live=new Set();
+  for(const {method,params} of page.events){
+   if(method==='Network.requestWillBeSent')live.add(params.requestId);
+   if(method==='Network.loadingFinished'||method==='Network.loadingFailed')live.delete(params.requestId);
+  }
+  open=live.size;
+  if(open)calm=0;else if(!calm)calm=Date.now();else if(Date.now()-calm>=1000)return {quiet:true,ms:Date.now()-start};
+  await sleep(100);
+ }
+ return {quiet:false,ms:Date.now()-start,open};
+}
 const browser=await startBrowser(),runs=[];
 try{
  for(const [width,height] of [[390,844],[1280,800]]){
@@ -16,6 +32,10 @@ try{
     };`});
    await page.send('Page.navigate',{url:browser.origin+'/battle.html?qaPhase01=1'});
    await page.wait('!!window.__HON_VIET__ && !!window.__HV_RESULT_MOTION_QA');
+   // A player reaches the result after the battle has loaded. Opened during boot, the hero's
+   // sheets queue behind the boot downloads and the 15 s limits below measure that queue.
+   const quiet=await bootQuiet(page);
+   console.log('NEW_HERO_RESULT_BOOT:'+width+':'+JSON.stringify(quiet));
    for(const [slug,name] of [['tieu-phong','Tiêu Phong'],['ky-van','Kỷ Vân']]){
     const id=slug.replaceAll('-','_');
     const snap={player:[{id:'actor-1',sourceId:'hero_splus_'+id,name,archetype:'mystic',damage:559,kills:0,hp:100,maxHp:100,alive:true,slot:0}],enemy:[],rewards:[]};

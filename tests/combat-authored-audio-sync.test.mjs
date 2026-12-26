@@ -262,9 +262,9 @@ test('browser timing gate compares scheduled audio with actual authored draw/con
   const evidence = readFileSync(new URL('../skill-test-evidence.js', import.meta.url), 'utf8');
   assert.match(evidence, /frameSequence/, 'draw evidence must preserve repeated frame transitions for multi-hit sheets');
   assert.match(matcher, /visualSignedOffsetMs/, 'timing gate must score audio against actual visual draw time');
-  assert.match(qa, /frameIndex:\s*42/, 'Ông Phở Basic must score against sheet contact frame 42');
-  assert.match(qa, /frameIndex:\s*36/, 'Ông Phở Skill must score against sheet contact frame 36');
-  assert.match(qa, /frameIndex:\s*45/, 'Ông Phở Ultimate must score against sheet contact frame 45');
+  assert.match(qa, /basic:ongPhoContactPose\('smash'\)/, 'Ông Phở Basic must score against the pose that lands the blow');
+  assert.match(qa, /skill:ongPhoContactPose\('smash'\)/, 'Ông Phở Skill must score against the pose that lands the blow');
+  assert.match(qa, /ultimate:ongPhoContactPose\('slam'\)/, 'Ông Phở Ultimate must score against the pose that lands the blow');
   assert.match(matcher, /expectedCuePerformanceMs[\s\S]*visualMs/, 'audio-to-visual comparison must use the scheduled audible sample cue, not play\(\) request time');
 });
 

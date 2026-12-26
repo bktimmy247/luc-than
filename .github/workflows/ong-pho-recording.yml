@@ -1,0 +1,58 @@
+name: Ong Pho recording
+# Before/after vertical battle film of the redrawn Ông Phở. "truoc" builds main, "sau" builds the PR head; both run the
+# PR's scripts/qa-ong-pho-recording.mjs.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ong-pho-recording-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'claude/project-thread-2iajik'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [truoc, sau]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'truoc' && 'main' || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Video encoder
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Record
+        working-directory: target
+        continue-on-error: true
+        env:
+          HV_EMIT_VIDEO: '1'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          cp ../pr/scripts/qa-ong-pho-recording.mjs scripts/
+          node scripts/qa-ong-pho-recording.mjs ${{ matrix.side }}
+      - name: Emit video
+        if: always()
+        run: cat target/evidence/ong-pho/*/*.b64 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ong-pho-recording-${{ matrix.side }}
+          path: target/evidence/ong-pho/*/*.mp4
+          retention-days: 7
+          compression-level: 0
