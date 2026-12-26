@@ -80,7 +80,7 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   }
   const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
   const floater={unitId:unit.id,createdAt:isDamage?showAt:now,x:x+side,y,side,text:normalized,color,large,isDamage,isCrit,chain,
-    life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true,inward,isShield:Boolean(shieldHit)};
+    life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true,inward,slot:unit.slot,isShield:Boolean(shieldHit)};
   if(!isDamage){
     let ceiling=y-22;
     for(let i=rows.length-1;i>=0;i--){rows[i].y=Math.min(rows[i].y,ceiling);ceiling=rows[i].y-22;}
@@ -212,6 +212,9 @@ function updateBattleHitFloater(floater,delta){
     floater.held=false;floater.after=null;floater.createdAt=Math.min(floater.createdAt,now);stackBattleHitRows(floater);
   }
   tickBattleFloaterClock(floater);
+  // On a portrait phone the two columns stand ~90px apart: while the back one is taking crits too, a
+  // front-row crit does its swelling toward the middle of the field instead of under its neighbour.
+  if(floater.isCrit)floater.lean=floater.slot<3&&battleFeedbackCompact()&&floaters.some(f=>f.isCrit&&f.slot===floater.slot+3&&f.inward===floater.inward&&f.life>0)?floater.inward:0;
   if(floater.pushY){
     floater.pushY*=Math.exp(-delta*45);
     if(Math.abs(floater.pushY)<.3)floater.pushY=0;

@@ -265,3 +265,16 @@ test('the lines of a crit pile keep a small sideways offset each and never slide
   assert.ok(new Set(seen.values()).size>=3,'the pile is not a tidy column');
   assert.ok([...seen.values()].every(x=>Math.abs(x-300)<=8),'and stays over the head');
 });
+
+test('portrait phone: a front-row crit swells away from the back column only while that column takes crits too',()=>{
+  const {c}=feedbackContext();c.TEAM_ENEMY='enemy';
+  c.battleViewportSize=()=>({width:390,height:844});let compact=true;c.battleUsesCompactFormation=()=>compact;
+  const front={id:'f',slot:1,team:'enemy',x:870,y:520,hp:100},back={id:'k',slot:4,team:'enemy',x:960,y:520,hp:100};
+  c.getUnit=id=>[front,back].find(u=>u.id===id)||null;
+  c.addBattleHitFloater(front,'BẠO KÍCH −20','red');const f=c.floaters[0];
+  c.updateBattleHitFloater(f,0);assert.equal(f.lean,0,'alone it lands right over the head');
+  c.addBattleHitFloater(back,'BẠO KÍCH −21','red');
+  c.updateBattleHitFloater(f,0);assert.equal(f.lean,-1);
+  c.updateBattleHitFloater(c.floaters[1],0);assert.equal(c.floaters[1].lean,0);
+  compact=false;c.updateBattleHitFloater(f,0);assert.equal(f.lean,0);
+});

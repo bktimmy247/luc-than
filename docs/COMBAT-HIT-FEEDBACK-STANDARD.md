@@ -40,3 +40,4 @@ Chủ dự án gửi video một game khác và chê số chí mạng của mìn
 - **Chồng số hơi lệch ngang** (tối đa 7 px, cố định theo dòng); dòng mới đè 1/3 dòng trước, các dòng cách nhau 50 ms.
 - Giữ nguyên các ý đã chốt 17/12: kéo ngang 1,4 lần, mỗi dòng 4 chữ số khi đủ lớn, nổ ngay trên đầu, không thêm số 0, tối đa 3 đến 5 dòng.
 - Giảm chuyển động: không đập to, không chạy chữ số, cột số không trượt.
+- Điện thoại dọc, khi hai cột địch cùng ăn chí mạng: số hàng trước phình về phía giữa sân thay vì chui dưới số hàng sau.
