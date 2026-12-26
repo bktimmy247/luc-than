@@ -18,6 +18,8 @@ Toàn bộ đường đi từ video owner gửi tới PR nằm trong `scripts/in
 | Clip VFX: `vfxatk`, `vfxulti` (tuỳ chọn `vfxnoitai`) | có | cùng chuẩn nền xanh, có tiếng |
 | **Brief luật chơi** (`docs/templates/hero-brief.json`) | có | nội tại + đánh thường + tuyệt kỹ: %, số hit, mục tiêu, hiệu ứng |
 
+Clip `atk` và các mốc của đòn đánh thường phải theo `docs/ATK-CO-LUC-GUIDE.md` (lấy đà, tăng tốc, chạm, địch chịu lực, về chỗ).
+
 Brief chỉ chứa **luật chơi**. Không điền thời gian, không điền đường dẫn ảnh/âm thanh, không điền marker — pipeline tự suy.
 
 ### Bước A — chép bộ video vào một chỗ
