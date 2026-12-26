@@ -3463,11 +3463,35 @@ function prepareFishCast(player, { rng } = {}) {
 
   // Cross-screen API: domain declarations stay private to the account-gear bundle.
   // Hero detail must use this facade rather than assuming its constants are globals.
+  // The preview uses the actual power formula on a detached copy. It must
+  // neither mutate the live player nor create a save/receipt.
+  function previewGearChange(slotId, uid) {
+    const change = prepareAccountGearChange(P, { slotId, uid, action: 'equip' });
+    if (!change.ok) return change;
+    const original = P;
+    try {
+      P = JSON.parse(JSON.stringify(original));
+      const snapshot = () => ({ power: teamPower(), bonus: bonus() });
+      const before = snapshot();
+      P.gear = change.gear;
+      return { ok: true, before, after: snapshot() };
+    } finally { P = original; }
+  }
+  function openGearEnhance(slotId, uid) {
+    if (P.gear?.[slotId] !== uid) return false;
+    state.slot = slotId;
+    state.tab = 'enhance';
+    navTo('gear');
+    return true;
+  }
   const heroDetailGear = {
     slots,
     previewBaseDelta: (id, delta) => previewBaseDelta?.(id, delta) || null,
     candidates: slotId => candidatesForGearSlot(P, slotId, { rarOrder }),
     art: (slotId, item) => slotArtFor(slotId, item) || artFor(item),
+    name: slotItemName,
+    preview: previewGearChange,
+    openEnhance: openGearEnhance,
     change: (slotId, uid, action) => {
       const change = prepareAccountGearChange(P, { slotId, uid, action });
       if (!change.ok) return change;

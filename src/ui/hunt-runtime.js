@@ -116,6 +116,178 @@
     }
   }
 
+  // Presentation only: never issue a reward or roll. Replay of the same result
+  // can recover its saved UID, but must not show a second automatic reveal.
+  const shownLoot = new Set();
+  function presentCommittedLoot(attemptId) {
+    if (!attemptId || shownLoot.has(attemptId) || typeof ST !== 'object' || ST.screen !== 'hunt') return false;
+    const tx = hvReceiptForCommand('hunt.settle:v2:' + attemptId);
+    const reward = tx?.receipt?.result;
+    const uid = tx?.receipt?.result?.gearUid;
+    const itemOf = id => (P.inventory || []).find(it => it.uid === id);
+    const item = itemOf(uid);
+    if (!tx?.ok || reward?.attemptId !== attemptId || !reward.killed || !item || item.from !== 'boss') return false;
+    const api = window.HonVietAccountGear?.heroDetailGear;
+    const slots = (api?.slots || []).filter(slot => slot.kind === item.slot);
+    const initialSlot = slots.find(slot => (P.gear?.[slot.id] ?? null) === null) || slots[0];
+    let slotId = initialSlot?.id;
+    let comparing = false;
+    const opener = document.activeElement;
+    const node = (tag, cls, value) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (value !== undefined) el.textContent = value;
+      return el;
+    };
+    const button = (label, action, cls = '') => {
+      const el = node('button', cls, label);
+      el.type = 'button';
+      el.addEventListener('click', action);
+      return el;
+    };
+    const dialog = node('dialog', 'hvh-loot');
+    if (typeof dialog.showModal !== 'function') return false;
+    dialog.dataset.rarity = item.rar;
+    dialog.dataset.lootUid = String(uid);
+    dialog.setAttribute('aria-labelledby', 'hvhLootTitle');
+    const title = node('h2', 'hvh-loot-title', 'Chiến Lợi Phẩm');
+    title.id = 'hvhLootTitle';
+    const close = button('×', () => dialog.close(), 'hvh-loot-close');
+    close.setAttribute('aria-label', 'Đóng chiến lợi phẩm');
+    const content = node('div', 'hvh-loot-body');
+    const cue = new AbortController();
+    dialog.append(title, close, content);
+    dialog.addEventListener('close', () => {
+      cue.abort();
+      dialog.remove();
+      if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+    }, { once: true });
+
+    const statName = DATA?.items?.statName?.[item.slot] || 'Chỉ số chính';
+    const displayStat = gear => typeof hvShownItemStat === 'function' ? hvShownItemStat(gear) : itemStat(gear);
+    const genericArt = gear => window.honVietEquipmentAssetFor?.(gear)
+      || api?.art?.(slotId, gear);
+    const gearName = gear => comparing ? (api?.name?.(slotId, gear) || itemName(gear)) : itemName(gear);
+    const gearCard = (gear, caption) => {
+      const card = node('section', 'hvh-loot-card');
+      card.append(node('small', 'hvh-loot-caption', caption));
+      if (!gear) {
+        card.append(node('p', 'hvh-loot-empty', 'Ô còn trống'));
+        return card;
+      }
+      const picture = comparing ? api?.art?.(slotId, gear) || genericArt(gear) : genericArt(gear);
+      if (picture) {
+        const frame = node('div', 'hvh-loot-art');
+        const image = node('img', 'hvh-loot-item');
+        image.src = picture;
+        image.alt = gearName(gear);
+        frame.append(image);
+        frame.style.setProperty('--loot-cutout', 'url(' + JSON.stringify(picture) + ')');
+        card.append(frame);
+      }
+      card.append(node('strong', '', gearName(gear)), node('b', 'hvh-loot-grade', String(gear.rar).toUpperCase() + ' · +' + gear.lvl),
+        node('span', 'hvh-loot-stat', statName + ' +' + fmt(displayStat(gear))));
+      if (typeof hvAffixLinesHtml === 'function') {
+        const affixes = node('div', 'hvh-loot-affixes');
+        affixes.innerHTML = hvAffixLinesHtml(gear);
+        if (affixes.textContent.trim()) card.append(affixes);
+      }
+      return card;
+    };
+    const left = button('Để sau', () => dialog.close(), 'hvh-loot-secondary');
+    left.dataset.lootLater = '';
+    const shownPower = n => typeof hvShownPower === 'function' ? hvShownPower(n) : n;
+    function draw(message) {
+      content.replaceChildren();
+      dialog.dataset.phase = comparing ? 'compare' : 'reveal';
+      const owned = itemOf(uid);
+      const currentUid = P.gear?.[slotId] ?? null;
+      const current = itemOf(currentUid);
+      const note = node('p', 'hvh-loot-note', message || 'Đã cất vào Túi đồ');
+      note.setAttribute('role', 'status');
+      if (comparing && slots.length) {
+        const label = node('label', 'hvh-loot-slot', 'Chọn ô trang bị toàn đội');
+        const select = node('select');
+        select.dataset.lootSlot = '';
+        for (const slot of slots) {
+          const occupied = itemOf(P.gear?.[slot.id]);
+          const opt = node('option', '', slot.id + ' · ' + slot.name + (occupied ? ' — ' + (api.name?.(slot.id, occupied) || itemName(occupied)) : ' — Ô trống'));
+          opt.value = slot.id;
+          select.append(opt);
+        }
+        select.value = slotId;
+        select.addEventListener('change', () => { slotId = select.value; draw(); content.querySelector('select')?.focus(); });
+        label.append(select);
+        content.append(label);
+      }
+      const cards = node('div', 'hvh-loot-cards');
+      if (comparing) cards.append(gearCard(current, 'Đang mặc'));
+      cards.append(gearCard(owned || item, 'Món vừa nhận'));
+      content.append(cards);
+      const actions = node('div', 'hvh-loot-actions');
+      if (!comparing && owned && slots.length) {
+        const compare = button('So sánh trang bị', () => { comparing = true; draw(); content.querySelector('select')?.focus(); }, 'hvh-loot-primary');
+        compare.dataset.lootCompare = '';
+        actions.append(compare);
+      } else if (comparing && owned && slots.length) {
+        const preview = api.preview(slotId, uid);
+        if (preview?.ok) {
+          const before = shownPower(preview.before.power), after = shownPower(preview.after.power);
+          const diff = after - before;
+          const power = node('section', 'hvh-loot-power');
+          power.dataset.lootBefore = String(before);
+          power.dataset.lootAfter = String(after);
+          power.append(node('small', '', 'Lực chiến đội dự kiến'), node('strong', '', fmt(before) + ' → ' + fmt(after)));
+          const change = node('b', diff < 0 ? 'is-down' : 'is-up', (diff > 0 ? '+' : '') + fmt(diff));
+          power.append(change);
+          const stats = node('div', 'hvh-loot-deltas');
+          for (const [key, text] of [['hp','HP'],['atk','Công'],['def','Thủ'],['spd','Tốc']]) {
+            const stat = v => key === 'spd' || typeof hvShownStat !== 'function' ? v : hvShownStat(v);
+            const old = stat(preview.before.bonus[key]), next = stat(preview.after.bonus[key]);
+            const delta = next-old;
+            stats.append(node('span', delta < 0 ? 'is-down' : '', text + ' ' + (delta > 0 ? '+' : '') + fmt(delta)));
+          }
+          power.append(stats);
+          content.append(power);
+          if (currentUid === uid) {
+            if (!message) note.textContent = 'Đang trang bị · chỉ số đã áp dụng toàn đội';
+            const enhance = button('Cường hóa món này', () => {
+              if (P.gear?.[slotId] !== uid) return draw('Ô đã thay đổi. Hãy so sánh lại.');
+              dialog.close();
+              api.openEnhance(slotId, uid);
+            }, 'hvh-loot-primary');
+            enhance.dataset.lootEnhance = '';
+            actions.append(enhance);
+          } else {
+            if (!message) note.textContent = current ? 'Món cũ vẫn được giữ trong Túi đồ.' : 'Trang bị sẽ buff cho toàn đội.';
+            const revision = P.revision;
+            const equip = button(current ? 'Thay ở ô ' + slotId : 'Trang bị ô ' + slotId, () => {
+              if (P.revision !== revision || (P.gear?.[slotId] ?? null) !== currentUid) return draw('Dữ liệu đã thay đổi. Anh xem lại chỉ số trước khi trang bị.');
+              const result = api.change(slotId, uid, 'equip');
+              if (!result?.ok || P.gear?.[slotId] !== uid) return draw(result?.message || 'Chưa lưu được. Món đồ vẫn ở Túi đồ.');
+              refreshResbar?.();
+              draw('Đã trang bị · lực chiến ' + fmt(before) + ' → ' + fmt(shownPower(teamPower())));
+            }, 'hvh-loot-primary');
+            equip.dataset.lootEquip = '';
+            actions.append(equip);
+          }
+        } else note.textContent = preview?.message || 'Món đồ hiện không thể gắn vào ô này.';
+      }
+      actions.append(left);
+      content.append(note, actions);
+    }
+    draw();
+    document.body.append(dialog);
+    try { dialog.showModal(); } catch (_) { dialog.remove(); return false; }
+    shownLoot.add(attemptId);
+    left.focus({ preventScroll: true });
+    if (item.rar === 'ssr' || item.rar === 'ss') {
+      void window.HonVietSfx?.play?.(item.rar === 'ssr' ? 'forge-reveal' : 'select',
+        { group: 'ui', signal: cue.signal, maxDelayMs: 500, gain: item.rar === 'ssr' ? .8 : .7 });
+    }
+    return true;
+  }
+
   function battleSnapshot(attemptId, payload) {
     const attempt = P.hunt?.pendingAttempt;
     if (!attempt || attempt.id !== attemptId || !Array.isArray(payload?.units)) return null;
@@ -364,6 +536,7 @@
     start: honVietStart,
     settle: honVietSettle,
     settleBattle,
+    presentCommittedLoot,
     applySettle(snap, attemptId) {
       return honVietSettle(snap, attemptId);
     }
