@@ -74,8 +74,11 @@ test('deferred cast (the battle on screen): same squares, same weakest foe, same
  for(let i=2;i<4;i++)b.resolveAuthoredImpact(ME,cast.castId,prey,i);b.finishAuthoredCast(ME,cast.castId);
  assert.equal(sum(hits(a,ME)),sum(hits(b,ME)));assert.deepEqual(a.units.map(u=>u.slot),b.units.map(u=>u.slot));
 });
-test('every hero can be moved by the swap without losing a turn or a square',()=>{
- const ids=[...readFileSync('src/domain/hero/hero-tiers.mjs','utf8').matchAll(/(\w+): 's+r?'/g)].map(m=>m[1]).filter(k=>k!=='ky_nuong');assert.ok(ids.length>70);
+test('Cự Lực keeps his square: the swap leaves him where he stands',()=>{
+ const e=make([H('ky_nuong'),H('x',2,1,{maxHp:2e7,hp:2e7}),H('cu_luc',2,4,{atk:5000}),H('z',2,5)]);e.act(ME,'ultimate');assert.equal(e.unit('2:cu_luc').slot,4);
+});
+test('every other hero can be moved by the swap without losing a turn or a square',()=>{
+ const ids=[...readFileSync('src/domain/hero/hero-tiers.mjs','utf8').matchAll(/(\w+): 's+r?'/g)].map(m=>m[1]).filter(k=>k!=='ky_nuong'&&k!=='cu_luc');assert.ok(ids.length>70);
  for(const k of ids){const e=make([H('ky_nuong'),H('x',2,1,{maxHp:2e7,hp:2e7}),H(k,2,4,{atk:5000}),H('z',2,5)]);e.act(ME,'ultimate');
   assert.deepEqual(e.units.filter(u=>u.team===2).map(u=>u.slot).sort(),[1,4,5],k);assert.equal(e.unit('2:'+k).slot,1,k);assert.ok(e.act('2:'+k,'basic').ok,k);}
 });

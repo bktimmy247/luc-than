@@ -153,6 +153,32 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+  training-return:
+    name: Training hall result settlement
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install
+        run: npm install
+      - name: Build
+        run: npm run build
+      - name: Training win/loss, frame/direct return and reload QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-training-return-browser.mjs
+      - name: Upload training result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: training-return-evidence
+          path: evidence/training-return/
+          retention-days: 7
+          compression-level: 0
+
   production:
     name: Live check
     needs: ci

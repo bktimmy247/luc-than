@@ -177,23 +177,19 @@ export async function run() {
           return true;
         `));
 
-        if (testCase.action === 'back') {
-          await page.wait(`window.__messages.some(m=>m.type==='battle-nav'&&m.payload?.target==='campaign')`, 10000);
-          result.message = await page.evaluate(`window.__messages.filter(m=>m.type==='battle-nav').slice(-1)[0]`);
-          result.actionOk = result.message?.payload?.target === 'campaign';
-        } else {
-          await page.wait(`window.__messages.some(m=>m.type==='battle-result')`, 10000);
-          result.message = await page.evaluate(`window.__messages.filter(m=>m.type==='battle-result').slice(-1)[0]`);
-          result.actionOk =
-            result.message?.payload?.resultAction === testCase.action &&
-            result.message?.payload?.round === 15 &&
-            result.message?.payload?.objective?.maxRounds === 15 &&
-            String(result.message?.payload?.objective?.reason || '').startsWith('round-limit') &&
-            Boolean(result.message?.payload?.win) === testCase.expectedWin;
-          if (testCase.expectedWin) {
-            result.actionOk = result.actionOk && Array.isArray(result.message?.payload?.rewards) && result.message.payload.rewards.length >= 1;
-          }
-        }
+        // Back after a resolved fight settles just like Confirm, never aborts it.
+        const expectedAction = testCase.action === 'back' ? 'confirm' : testCase.action;
+        await page.wait(`window.__messages.some(m=>m.type==='battle-result')`, 10000);
+        result.message = await page.evaluate(`window.__messages.filter(m=>m.type==='battle-result').slice(-1)[0]`);
+        result.actionOk =
+          result.message?.payload?.resultAction === expectedAction &&
+          result.message?.payload?.round === 15 &&
+          result.message?.payload?.objective?.maxRounds === 15 &&
+          String(result.message?.payload?.objective?.reason || '').startsWith('round-limit') &&
+          result.message?.payload?.win === testCase.expectedWin &&
+          Array.isArray(result.message?.payload?.rewards) &&
+          (testCase.expectedWin ? result.message.payload.rewards.length >= 1 : result.message.payload.rewards.length === 0) &&
+          await page.evaluate(`window.__messages.filter(m=>m.type==='battle-result').length===1 && !window.__messages.some(m=>m.type==='battle-nav')`);
 
         result.exceptions = page.events.filter(event => event.method === 'Runtime.exceptionThrown');
         result.httpErrors = page.events.filter(event => event.method === 'Network.responseReceived' && event.params.response.status >= 400).map(event => ({ url: event.params.response.url, status: event.params.response.status }));

@@ -22,6 +22,7 @@
     "mi-ma": { "basic": "original", "lead": { "frameMs": 56, "holdFrameMs": 76 }, "ultimate": "original" },
     "ky-nuong": { "basic": "original", "lead": "original", "ultimate": "original" },
     "tuyet-vo-ngan": { "basic": "original", "lead": "original", "ultimate": "original" },
+    "cu-luc": { "basic": "original", "lead": "original", "ultimate": "original" },
     "huyen-cam": { "basic": "original", "lead": "original", "ultimate": "original" },
     "ngu-cot-kiem-co": { "ultimate": "original", "basic": "original", "lead": "original" },
     "ho-lo-thon-thien-dong": { "ultimate": "original", "basic": "original", "lead": "original" },
