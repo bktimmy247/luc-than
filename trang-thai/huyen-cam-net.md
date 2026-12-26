@@ -1,7 +1,7 @@
 # Huyền Cầm: bản hiệu ứng nét cho iPhone
 - Trạng thái: ĐANG LÀM
 - Ai đang làm: Bên A
-- Cập nhật: 2026-12-26 17:10
+- Cập nhật: 2026-12-26 17:00
 - Nhánh, PR: feat/huyen-cam-net, PR 672
 - Bước kế: chờ kiểm tra của PR 672 xanh rồi gộp squash (chủ dự án đã nói gộp lúc 16:44 ngày 26/12)
 

@@ -1,7 +1,7 @@
 # Hồi Khắc Tiên Sinh (Kim, SSR, hồi máu)
 - Trạng thái: TRỐNG
 - Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 17:10
+- Cập nhật: 2026-12-26 17:00
 - Nhánh, PR: chưa có
 - Bước kế: chụp khung hình từ Flow theo cong-cu/chup-khung/CHUP-KHUNG.md (cần Chrome của chủ dự án)
 

@@ -1,7 +1,7 @@
 # Thanh Ngưu Mục Đồng (Thổ, SSR, hồi máu)
 - Trạng thái: ĐANG LÀM
 - Ai đang làm: Bên A
-- Cập nhật: 2026-12-26 17:10
+- Cập nhật: 2026-12-26 17:00
 - Nhánh, PR: feat/thanh-nguu, lúc viết chưa đẩy lên
 - Bước kế: chụp nốt ảnh trong trận cả hai phía, rồi mở PR và cho chủ dự án xem ảnh
 

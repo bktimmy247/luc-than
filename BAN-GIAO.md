@@ -36,7 +36,7 @@ Game thẻ tướng đánh theo lượt 6 đấu 6 trên điện thoại, phong 
 
 Anh chơi ở luc-than-three.vercel.app. Đọc `AGENTS.md` trên `main` và `docs/HERO-INTEGRATION-STANDARD.md` trước khi sửa mã.
 
-**Đang có trong game** (26/12, 17:10): 47 tướng SSR. Loạt tướng mới đã lên: Kỳ Nương (PR 668, 669, 671), Huyền Cầm (PR 670), Tuyết Vô Ngân (PR 673). Bản nét của Huyền Cầm (PR 672) đang chờ gộp.
+**Đang có trong game** (26/12, 17:00): 47 tướng SSR. Loạt tướng mới đã lên: Kỳ Nương (PR 668, 669, 671), Huyền Cầm (PR 670), Tuyết Vô Ngân (PR 673). Bản nét của Huyền Cầm (PR 672) đang chờ gộp.
 
 ## 4. Luật của anh, nguyên lời
 
@@ -80,7 +80,7 @@ Cách làm việc:
 
 Hai PR tướng mở cùng lúc sẽ đụng nhau ở các danh sách tướng và tệp dựng sẵn. Cái gộp sau phải kéo `main` vào và chạy lại các bước đồng bộ.
 
-## 6. Việc còn dở (lúc 17:10 ngày 26/12)
+## 6. Việc còn dở (lúc 17:00 ngày 26/12)
 
 Bảng này là ảnh chụp lúc viết. **Tệp trong `trang-thai/` luôn mới hơn.**
 

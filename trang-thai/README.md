@@ -6,7 +6,7 @@ Mỗi việc một tệp `<việc>.md`, để nhiều người ghi cùng lúc m�
 # <Tên việc>
 - Trạng thái: TRỐNG
 - Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 17:10
+- Cập nhật: 2026-12-26 17:00
 - Nhánh, PR: chưa có
 - Bước kế: <một câu, việc đầu tiên người sau phải làm>
 

@@ -1,7 +1,7 @@
 # Âm Dương Song Đồng (Hỏa, SSR, hỗ trợ)
 - Trạng thái: TRỐNG
 - Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 17:10
+- Cập nhật: 2026-12-26 17:00
 - Nhánh, PR: chưa có
 - Bước kế: chụp nốt 15 khung của vfx-ulti2 từ Flow (cần Chrome của chủ dự án), hoặc dựng trước 15 clip đã có
 

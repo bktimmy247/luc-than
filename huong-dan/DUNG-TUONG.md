@@ -10,6 +10,7 @@
   mkdir -p /tmp/chr && cd /tmp/chr && npm init -y && npm i @sparticuz/chromium
   node -e "import('@sparticuz/chromium').then(async m=>console.log(await m.default.executablePath()))"
   ```
+- Đặt `export CHROME_PATH=/tmp/chromium` trước khi chụp ảnh hay chạy kiểm tra có trình duyệt.
 - Không cần cài gói của repo: `node --import <goc>/w/hook.mjs scripts/build-static.mjs` thay `sharp` bằng một bản giả gọi Python. Dựng cả game khoảng 3 phút.
 
 ## 2. Tạo bộ kịch bản cho tướng
@@ -38,7 +39,7 @@ Lệnh này lấy bộ mẫu Tuyết Vô Ngân (mới nhất), điền đường
 | Đăng ký vào mọi màn | `t/reg.py`, `t/reg2.py`, `t/reg3.py`, `t/sway.py` | neo sau tướng vừa thêm gần nhất, số đếm trong các kiểm tra |
 | Đồng bộ | `t/sync1.sh` (sau mỗi lần đổi hero.json hoặc src/runtime), `t/quick.sh` | |
 | Cân bằng | `t/can.sh <tên> <máu> <công> <thủ> <tốc> <giây>`, sau khi chạy `sim/dung.sh` | |
-| Ảnh trong trận | `IOS=1 node t/shots.mjs <ra> doc:390:844:3 us ultimate:600,1340` ; `foe` là phía địch | mốc chụp |
+| Ảnh trong trận | `CHROME_PATH=/tmp/chromium IOS=1 node t/shots.mjs <ra> doc:390:844:3 us ultimate:600,1340` ; `foe` là phía địch | mốc chụp |
 | Kiểm tra | `t/shard.sh`, và một `tests/<tướng>.test.mjs` riêng | |
 | Câu thoại | `t/giong.sh <gốc> assets/audio/voice-<tướng>-hero.mp3` | |
 

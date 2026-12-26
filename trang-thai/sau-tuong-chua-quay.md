@@ -1,7 +1,7 @@
 # Sáu tướng chưa quay clip
 - Trạng thái: CHỜ ANH
 - Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 17:10
+- Cập nhật: 2026-12-26 17:00
 - Nhánh, PR: chưa có
 - Bước kế: chờ chủ dự án nạp thêm tín dụng Flow; mua hay không là việc của anh ấy
 
