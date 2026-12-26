@@ -12,13 +12,13 @@
   "role": "Hồi máu",
   "weapon": "Sáo trúc",
   "gender": "Nam",
-  "age": "Thiếu niên",
+  "age": "Thanh niên",
   "recommendedSlots": [
     3,
     4,
     5
   ],
-  "introduction": "Chú bé chăn trâu thổi sáo trên lưng con trâu già. Sáo cất lên ở đâu, lúa mọc ở đó.",
+  "introduction": "Chàng trai chăn trâu thổi sáo trên lưng con trâu sắt. Sáo cất lên ở đâu, lúa mọc ở đó.",
   "voice": {
     "lobby": "Trâu ơi, ta bảo trâu này! Nghe ta thổi sáo… là lúa chín vàng đồng!",
     "ultimate": "Mùa vàng tới rồi!"
@@ -40,7 +40,7 @@
       "power": 0.6,
       "target": "enemy",
       "hits": 1,
-      "desc": "Thổi một hồi sáo, làn âm đẩy lùi địch đối diện, gây 60% Công. Đồng thời gieo 1 khóm [Mạ] cho đồng đội ít % máu nhất chưa có."
+      "desc": "Vung sáo một vòng, làn âm đẩy lùi địch đối diện, gây 60% Công. Đồng thời gieo 1 khóm [Mạ] cho đồng đội ít % máu nhất chưa có."
     },
     "ultimate": {
       "name": "Mùa Vàng Trĩu Hạt",

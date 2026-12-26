@@ -6,39 +6,39 @@
     "hero_splus_thanh_nguu",
     "thanh_nguu"
   ],
-  "referenceBodyHeight": 199,
+  "referenceBodyHeight": 223,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
     "idle": {
-      "bodyHeight": 199,
+      "bodyHeight": 223,
       "footX": 125,
-      "footY": 205
+      "footY": 260
     },
     "run": {
-      "bodyHeight": 199,
+      "bodyHeight": 223,
       "footX": 125,
-      "footY": 205
+      "footY": 260
     },
     "basic": {
-      "bodyHeight": 199,
-      "footX": 130,
-      "footY": 205
+      "bodyHeight": 223,
+      "footX": 150,
+      "footY": 260
     },
     "ultimate": {
-      "bodyHeight": 199,
+      "bodyHeight": 223,
       "footX": 130,
-      "footY": 205
+      "footY": 260
     },
     "hit": {
-      "bodyHeight": 199,
-      "footX": 130,
-      "footY": 205
+      "bodyHeight": 223,
+      "footX": 135,
+      "footY": 260
     },
     "fall-die": {
-      "bodyHeight": 199,
-      "footX": 240,
-      "footY": 205
+      "bodyHeight": 223,
+      "footX": 170,
+      "footY": 260
     }
   },
   "vfxClips": [],
@@ -53,5 +53,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Uniform-framed six-state pack 20261226-092106: one shared scale for every state; body 397px / foot line 410px measured from idle alpha at full cell, x0.5."
+  "evidence": "Uniform-framed six-state pack 20261226-174403: one shared scale for every state; body 445px / foot line 520px measured from idle alpha at full cell, x0.5."
 }

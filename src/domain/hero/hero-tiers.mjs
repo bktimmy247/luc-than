@@ -39,9 +39,9 @@ const HERO_TIERS = Object.freeze({
   long_ky_lenh_chu: 'ssr', ky_nuong: 'ssr', tuyet_vo_ngan: 'ssr',
   bich_diep_thuyen_phu: 'ss', dang_lung_ngu_nu: 'ss', hai_nhan_dong_tu: 'ss', kinh_ho_yeu: 'ss',
   dinh_ba_hai_tac_cam: 's', trieu_cot_ba_bong: 's',
-  // Thổ: 10 SSR, 4 SR, 2 S
+  // Thổ: 11 SSR, 4 SR, 2 S
   thay_mo: 'ssr', luc_anh: 'ssr', linh_dong: 'ssr', tho_a: 'ssr', hau_tho_dia_mau: 'ssr', ho_lo_thon_thien_dong: 'ssr',
-  khac_an_lao_tuong: 'ssr', van_tuong_son_nhan: 'ssr', huyet_anh: 'ssr', thanh_nguu: 'ssr',
+  khac_an_lao_tuong: 'ssr', van_tuong_son_nhan: 'ssr', huyet_anh: 'ssr', cu_luc: 'ssr', thanh_nguu: 'ssr',
   dao_ngau_tuong_quan: 'ss', kho_lau_cham_nu: 'ss', mong_diep_lang: 'ss', thach_dien_phat_tu: 'ss',
   sa_lau_lao_quy: 's', thach_thai_mau: 's'
 });

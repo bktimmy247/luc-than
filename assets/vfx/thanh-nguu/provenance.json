@@ -152,29 +152,35 @@
   "sfx": {
     "thanh-nguu-basic": {
       "file": "thanh-nguu/basic.wav",
-      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
-      "trim": [
-        0,
-        1.29
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "ring",
+        "sweep"
       ],
-      "sha256": "850e720c602cc8b1b2d4d6fdfe7ea159d661777baff49cdca62d430f8d62e215",
-      "durationMs": 1290,
+      "sha256": "4d3669758d0908798323b61b8200009066a4ed086901e0b32f90efdc3588e7a1",
+      "durationMs": 700,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "thanh-nguu-basic-hit": {
       "file": "thanh-nguu/basic-hit.wav",
-      "source": "tổng hợp bằng mã (sáo trúc, chuông, lúa xào xạc)",
-      "trim": [
-        0,
-        0.4
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "knock",
+        "ring"
       ],
-      "sha256": "558d004ff55982b960b61f8b344590afa13228bd8bee8dd9b005653288ff4fd1",
-      "durationMs": 400,
+      "sha256": "08d51907a7c857d252e42a6a411cd5c2157ed2e584841618751ca545efe06112",
+      "durationMs": 1050,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "tổng hợp bằng mã cho tướng này; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "thanh-nguu-sow": {
       "file": "thanh-nguu/sow.wav",

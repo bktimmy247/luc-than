@@ -118,10 +118,22 @@ export function emptyHunt() {
     attempts: HUNT_ATTEMPTS_PER_DAY,
     contract: null,
     contractDone: false,
+    attemptSeq: 0,
+    pendingAttempt: null,
     best: {},
     marks: {},
     claimedMarks: {}
   };
+}
+
+// The consumed attempt, not the damage number or current day, owns the reward.
+function validHuntAttempt(value) {
+  if (!value || !Number.isSafeInteger(value.seq) || value.seq <= 0 ||
+      !Number.isSafeInteger(value.day) || value.id !== value.day + ':' + value.seq ||
+      !HUNT_BOSSES.some(b => b.id === value.bossId) || !HUNT_CONTRACTS[value.contract] ||
+      !Number.isSafeInteger(value.hpMax) || value.hpMax <= 0) return null;
+  return { id: value.id, seq: value.seq, day: value.day, bossId: value.bossId,
+    contract: value.contract, contractDone: !!value.contractDone, hpMax: value.hpMax };
 }
 
 export function normalizeHunt(src, day) {
@@ -131,10 +143,13 @@ export function normalizeHunt(src, day) {
     attempts: Math.max(0, asInt(h.attempts, HUNT_ATTEMPTS_PER_DAY)),
     contract: HUNT_CONTRACTS[h.contract] ? h.contract : null,
     contractDone: !!h.contractDone,
+    attemptSeq: Math.max(0, asInt(h.attemptSeq, 0)),
+    pendingAttempt: validHuntAttempt(h.pendingAttempt),
     best: cloneMap(h.best),
     marks: cloneMap(h.marks),
     claimedMarks: cloneClaimed(h.claimedMarks)
   };
+  if (next.pendingAttempt) next.attemptSeq = Math.max(next.attemptSeq, next.pendingAttempt.seq);
   const d = asInt(day, next.day);
   if (next.day !== d) {
     next.day = d;
@@ -300,10 +315,18 @@ export function prepareHuntStart(player, { day, stamina, chapters } = {}) {
   }
   const hunt = normalizeHunt(base.hunt, d);
   hunt.attempts -= 1;
+  const boss = todayBoss(d);
+  const seq = hunt.attemptSeq + 1;
+  if (!Number.isSafeInteger(seq)) return huntFail('ATTEMPT_ID_EXHAUSTED', 'Không thể tạo mã lần săn.');
+  hunt.attemptSeq = seq;
+  const attempt = { id: d + ':' + seq, seq, day: d, bossId: boss.id,
+    contract: hunt.contract, contractDone: hunt.contractDone, hpMax: huntBossHp(base.clearedChapters) };
+  hunt.pendingAttempt = attempt;
   return withHunt(base, hunt, {
     stamina: base.stamina - HUNT_COST,
     encounter: huntEncounter(d, base.clearedChapters),
-    boss: todayBoss(d)
+    boss,
+    attempt
   });
 }
 
@@ -338,26 +361,32 @@ function claimMilestones(result, bz) {
   return claimed;
 }
 
-export function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters } = {}) {
+export function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters, attemptId } = {}) {
   if (hpMax == null && dmg == null) return huntFail('MISSING_SNAPSHOT', 'Không có dữ liệu lần săn.');
   const d = asInt(day, 0);
   const base = snapshot(player, d);
   if (chapters) base.clearedChapters = Array.isArray(chapters) ? chapters.slice() : base.clearedChapters;
-  const bz = todayBoss(d);
   const hunt = normalizeHunt(base.hunt, d);
+  const attempt = attemptId == null ? null : hunt.pendingAttempt;
+  if (attemptId != null && (!attempt || attempt.id !== attemptId)) {
+    return huntFail('STALE_ATTEMPT', 'Kết quả không thuộc lượt săn đang chờ.');
+  }
+  const bz = attempt ? HUNT_BOSSES.find(b => b.id === attempt.bossId) : todayBoss(d);
+  if (attempt) hunt.pendingAttempt = null;
   const damage = Math.max(0, asInt(dmg, 0));
   const maxHp = Math.max(1, asInt(hpMax, huntBossHp(base.clearedChapters)));
   const didKill = !!killed;
   const fieldClear = !!addsDown;
   let goldGain = Math.floor(damage / HUNT_GOLD_PER_DMG);
   let shardGain = Math.floor(damage / HUNT_SHARD_PER_DMG);
-  const cid = hunt.contract;
+  const cid = attempt ? attempt.contract : hunt.contract;
+  const contractDone = attempt ? attempt.contractDone : hunt.contractDone;
   const contract = HUNT_CONTRACTS[cid];
   let contractOK = false;
   let contractBonus = '';
-  if (!hunt.contractDone && cid === 'break_core') contractOK = damage >= maxHp * HUNT_CORE_RATIO;
-  if (!hunt.contractDone && cid === 'clean_field') contractOK = fieldClear;
-  if (!hunt.contractDone && cid === 'finisher') contractOK = didKill;
+  if (!contractDone && cid === 'break_core') contractOK = damage >= maxHp * HUNT_CORE_RATIO;
+  if (!contractDone && cid === 'clean_field') contractOK = fieldClear;
+  if (!contractDone && cid === 'finisher') contractOK = didKill;
   const result = withHunt(base, hunt, {
     gold: base.gold,
     gems: base.gems,
@@ -366,11 +395,13 @@ export function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, c
     killed: didKill,
     addsDown: fieldClear,
     boss: bz,
+    attempt: attempt || null,
     contractId: cid || null,
     contractOK: false
   });
   if (contractOK && contract) {
-    hunt.contractDone = true;
+    // A completed hunt from yesterday must not mark today's new contract done.
+    if (!attempt || (attempt.day === hunt.day && cid === hunt.contract)) hunt.contractDone = true;
     hunt.marks[bz.id] = huntMarkCount(hunt, bz.id) + (contract.marks || 0);
     if (cid === 'break_core') {
       const bonus = Math.floor(goldGain * HUNT_CORE_GOLD_BONUS);

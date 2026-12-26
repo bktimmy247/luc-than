@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import sharp from 'sharp';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const json = p => JSON.parse(read(p));
-const HEROES = ['chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'dao-ngau-tuong-quan', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'huyen-cam', 'ky-nuong', 'lang-tieu', 'mi-ma', 'mo-bia-kiem-khach', 'ngu-cot-kiem-co', 'thanh-nguu', 'thiet-hac-dao-nhan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'xich-nhat-dao-dong'];
+const HEROES = ['chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'cu-luc', 'dao-ngau-tuong-quan', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'huyen-cam', 'ky-nuong', 'lang-tieu', 'mi-ma', 'mo-bia-kiem-khach', 'ngu-cot-kiem-co', 'thanh-nguu', 'thiet-hac-dao-nhan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'xich-nhat-dao-dong'];
 const hero = s => json(`assets/characters/${s}/hero.json`), ult = s => hero(s).battle.actions.ultimate;
 const clipsOf = s => ({...json(`assets/characters/${s}/runtime-meta.json`).clips, ...json(`assets/vfx/${s}/provenance.json`).clips});
 const pages = c => c.pages?.length ? c.pages.map(p => ({file: p.file || c.file, w: p.cols * c.cellW, h: p.rows * c.cellH})) : [{file: c.file, w: c.cols * c.cellW, h: c.rows * c.cellH}];
