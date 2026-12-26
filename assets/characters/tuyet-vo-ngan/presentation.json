@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_tuyet_vo_ngan",
+  "aliases": [
+    "tuyet-vo-ngan",
+    "hero_splus_tuyet_vo_ngan",
+    "tuyet_vo_ngan"
+  ],
+  "referenceBodyHeight": 194,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 194,
+      "footX": 120,
+      "footY": 205
+    },
+    "run": {
+      "bodyHeight": 194,
+      "footX": 120,
+      "footY": 205
+    },
+    "basic": {
+      "bodyHeight": 194,
+      "footX": 165,
+      "footY": 205
+    },
+    "ultimate": {
+      "bodyHeight": 194,
+      "footX": 165,
+      "footY": 205
+    },
+    "hit": {
+      "bodyHeight": 194,
+      "footX": 120,
+      "footY": 205
+    },
+    "fall-die": {
+      "bodyHeight": 194,
+      "footX": 165,
+      "footY": 205
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261226-041741: one shared scale for every state; body 388px / foot line 410px measured from idle alpha at full cell, x0.5."
+}
