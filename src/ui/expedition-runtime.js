@@ -304,6 +304,7 @@
     start: startRogueRun,
     battleContext,
     canSettleBattle,
+    hasSettledBattle: (context, win) => battleReceipt(context, win)?.ok === true,
     settleBattle
   };
 })();

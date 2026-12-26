@@ -206,9 +206,10 @@ test('integrated host captures the accepted expedition context and validates bef
   const finish=shell.indexOf('function finishIntegratedBattle(payload)');
   const guard=shell.indexOf('HonVietExpedition?.canSettleBattle?.(activeBattle.rogueContext',finish);
   const generic=shell.indexOf('applyLegacyMetaWinHooks(payload)',finish);
-  const callback=shell.indexOf('callback(Boolean(payload.win)) !== true',generic);
-  const close=shell.indexOf('activeBattle = null;',callback);
-  assert.ok(capture>0&&lease>capture&&guard>finish&&generic>guard&&callback>generic&&close>callback);
+  const callback=shell.indexOf('callback(win);',generic);
+  const receipt=shell.indexOf('HonVietExpedition?.hasSettledBattle?.(context, win)',callback);
+  const close=shell.indexOf('activeBattle = null;',receipt);
+  assert.ok(capture>0&&lease>capture&&guard>finish&&generic>guard&&callback>generic&&receipt>callback&&close>receipt);
 });
 
 test('failed expedition save after generic battle receipt/report keeps the live callback and direct lease for retry',async()=>{
@@ -308,4 +309,33 @@ test('real result button owner re-enables Confirm on the accepted host save erro
   windowEvents[0]({source:parent,origin:'https://game.test',data:{source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:'iframe'}}});
   assert.equal(button.disabled,false);assert.match(status.textContent,/Bấm lại/);
   rootEvents.click(click);assert.deepEqual(sent,['confirm','retry','confirm']);
+});
+
+test('shipping callback wrapper may discard its return; authoritative mode receipt still closes overlay once',()=>{
+  const target=fixture();target.startRogueRun();target.rogueChooseRoute('rift');target.startRogueBattle();
+  const context=target.window.HonVietExpedition.battleContext(),realCallback=target.callbacks.at(-1);
+  let closed=0,replies=0;
+  Object.assign(target,{
+    URLSearchParams,location:{search:'',origin:'https://game.test'},
+    // Same wrapper semantics as runBattleCompeteLoot: cb(win), without return.
+    activeBattle:{sessionId:'iframe',battleId:'__rogue',rogueContext:context,onEnd:win=>{realCallback(win);}},
+    S:{phase:'battle',replay:null},
+    syncResultIntoMongGioi(){},
+    applyLegacyMetaWinHooks:()=>({ok:true,duplicate:false,result:{}}),
+    frame:{contentWindow:{postMessage(){replies++;}}},
+    closeOverlay(){closed++;}
+  });
+  const begin=shell.indexOf('  function finishIntegratedBattle(payload) {'),end=shell.indexOf('  function abortIntegratedBattle(',begin);
+  vm.runInContext(shell.slice(begin,end),target);
+  const payload={sessionId:'iframe',battleId:'__rogue',win:true};
+  assert.equal(target.finishIntegratedBattle(payload),true);
+  assert.equal(target.P.gold,751);assert.equal(target.P.rogue.sigils,2);
+  assert.equal(target.window.HonVietExpedition.hasSettledBattle(context,true),true);
+  assert.equal(target.window.HonVietExpedition.hasSettledBattle({...context,routeId:'mist'},true),false);
+  assert.equal(target.window.HonVietExpedition.hasSettledBattle(context,false),false);
+  assert.equal(target.activeBattle,null);assert.equal(closed,1);assert.equal(replies,0);
+  // Simulate replay of the accepted host with the existing matching receipt.
+  target.activeBattle={sessionId:'iframe',battleId:'__rogue',rogueContext:context,onEnd:win=>{realCallback(win);}};
+  assert.equal(target.finishIntegratedBattle(payload),true);
+  assert.equal(target.P.gold,751);assert.equal(target.P.rogue.sigils,2);assert.equal(replies,0);assert.equal(closed,2);
 });

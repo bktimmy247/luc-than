@@ -7679,10 +7679,17 @@ function integratedConfig(sessionId, battleId) {
     // The expedition receipt is distinct from generic battle participation.
     // Keep the accepted callback/event if its save fails, so retry can settle
     // the missing journey result without duplicating the participation reward.
-    if (expeditionResult && (typeof callback !== "function" || callback(Boolean(payload.win)) !== true)) {
-      toast(expeditionRetryMessage());
-      frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
-      return false;
+    if (expeditionResult) {
+      const context = activeBattle.rogueContext, win = Boolean(payload.win);
+      // The shipping runBattleCompeteLoot wrapper calls cb(win) without
+      // returning its value. Only the saved, context-matched receipt can
+      // prove settlement, not a wrapper's return value.
+      if (typeof callback === "function") callback(win);
+      if (typeof callback !== "function" || !window.HonVietExpedition?.hasSettledBattle?.(context, win)) {
+        toast(expeditionRetryMessage());
+        frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
+        return false;
+      }
     }
     activeBattle = null;
     closeOverlay();
