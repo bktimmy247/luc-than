@@ -21,9 +21,9 @@ const retired=new Set(JSON.parse(index.match(/const RETIRED_HERO_IDS=Object\.fre
 const active=catalog.ids.filter(id=>!retired.has(id));
 const ROLE={assassin:'damage',duelist:'damage',striker:'damage',ranger:'damage',marksman:'damage',mystic:'damage',guardian:'tank',healer:'support',support:'support'};
 
-test('the 5 elements are even: 15 heroes each, and Kim has one more SSR hero (Huyền Cầm)',()=>{
+test('the 5 elements are even: 15 heroes each, Kim and Thổ have one more SSR hero (Huyền Cầm, Thanh Ngưu)',()=>{
   const count={};for(const id of active){const he=heroTierElement(catalog.data.heroes[id]);count[he]=(count[he]||0)+1;}
-  assert.deepEqual(count,{hoa:15,kim:16,moc:15,thuy:15,tho:15});
+  assert.deepEqual(count,{hoa:15,kim:16,moc:15,thuy:15,tho:16});
   const moved={tich_dao:'moc',da_diep:'moc',tinh_mac:'moc',nguyet_diep:'thuy',be_an:'thuy',long_ky_lenh_chu:'thuy'};
   for(const [id,he] of Object.entries(moved))assert.equal(heroTierElement(catalog.data.heroes[id]),he,id);
 });

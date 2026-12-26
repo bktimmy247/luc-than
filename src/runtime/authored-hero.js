@@ -107,7 +107,7 @@ function warmAuthoredBattle(){
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
- for(const d of defs)for(const key of [d.battle?.perch?.vfx,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
+ for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
  if(typeof ultActing!=='undefined')ultActing.warm(defs);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
@@ -5139,7 +5139,7 @@ function authoredActingPlan(st,actor,target){
  if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const z=battleViewportSize();crop=battleWorldCropForViewport(z.width,z.height);}
  // k: a body standing at the target's row is drawn at that row's size (the far row is smaller).
  const k=(Number(st.size)||1)*(typeof battleCharacterDepthScale==='function'?battleCharacterDepthScale(target)/battleCharacterDepthScale(actor):1);
- const p={st,h,k,f:authoredFacing(actor),home:{x:actor.x,y:actor.y},target:{x:target.x,y:target.y},targetId:target.id,crop};
+ const p={st,h,k,f:authoredFacing(actor),home:{x:actor.x,y:actor.y},target:{x:target.x,y:target.y},targetId:target.id,crop,ally:actor.team===target.team};
  return st.scene?ultActing.plan(p,target):p;
 }
 function authoredActingH(p,ref){return ref==='stage'&&p.stage?p.stage.h:ref&&ref!=='home'?p.h*p.k:p.h;}
@@ -5449,9 +5449,9 @@ function authoredFlutterPath(a,b,p,lift,bob){
  const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
  return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-lift*4*p*(1-p)+Math.sin(p*Math.PI*5)*bob*(1-p)};
 }
-function authoredButterfly(ctx,def,key,time,at,size,mirror,alpha,slow){
+function authoredButterfly(ctx,def,key,time,at,size,mirror,alpha,slow,cells){
  const c=def.clips[key];if(!c)return;
- const frame=Math.floor(time/((c.frameMs||42)*(slow||1)))%c.frames;
+ const step=Math.floor(time/((c.frameMs||42)*(slow||1))),frame=cells?cells[0]+((step%cells[1])+cells[1])%cells[1]:step%c.frames;
  authoredSprite(ctx,def,key,frame<0?0:frame,at.x,at.y,size/c.cellH,mirror,alpha==null?{}:{alpha});
 }
 /** Motes of pollen behind a flying butterfly: small blue-violet and gold dots that fade, on the same path. */
@@ -5542,6 +5542,8 @@ function drawAuthoredStrings(ctx,time,floor){
  }
 }
 // perch.floor (Kỳ Nương's chess pieces): the clip lies on the unit's square, under every hero, and does not follow a lunge.
+/** perch.byStacks: n (Tuyết Vô Ngân's cuts): the clip holds n frames per stack; [first frame, how many] for this many stacks, or null. */
+function authoredPerchCells(P,stacks,clip){const n=Number(P.byStacks)||0;if(!n||!clip)return null;const top=Math.max(1,Math.floor(clip.frames/n));return [(Math.min(top,Math.max(1,Number(stacks)||1))-1)*n,n];}
 /** Butterflies sitting on shoulders. Resting wings open and close slowly; the body under it moves, the butterfly follows. */
 function drawAuthoredPerches(ctx,time,floor){
  for(const u of (typeof units==='undefined'?[]:units)){
@@ -5552,7 +5554,7 @@ function drawAuthoredPerches(ctx,time,floor){
    if(floor){const h=authoredBodyHeight(u),o=u.homeAnchor||u;authoredButterfly(ctx,def,P.vfx,time+u.slot*173,{x:o.x,y:o.y+(Number(P.dy)||0)*h},h*(Number(P.scale)||.5),false,null,Number(P.slow)||1);break;}
    const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);
    at.x+=k?.dx||0;at.y+=(k?.dy||0)+(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION?0:Math.sin(time/620+u.slot)*h*.012);
-   authoredButterfly(ctx,def,P.vfx,time+u.slot*173,at,h*(Number(P.scale)||.3),authoredFacing(u)<0,null,Number(P.slow)||3.2);
+   authoredButterfly(ctx,def,P.vfx,time+u.slot*173,at,h*(Number(P.scale)||.3),authoredFacing(u)<0,null,Number(P.slow)||3.2,authoredPerchCells(P,s.stacks,def.clips[P.vfx]));
    if(typeof window!=='undefined')window.__HV_PERCH_PAINTS=(window.__HV_PERCH_PAINTS||0)+1; // QA counter, read-only
    break;
   }
