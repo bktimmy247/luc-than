@@ -1,0 +1,16 @@
+// painted pictures as material: a piece is blitted as a stamp, or its own curved spine is laid along a new curve so the body bends as it moves
+import {createCanvas,loadImage} from '@napi-rs/canvas';import * as L from './lib.mjs';import {strip} from './paint.mjs';import {curve} from './h.mjs';
+const {clamp,lerp,n3}=L,A=new URL('./art/',import.meta.url).pathname,C={};
+export const art=async n=>C[n]||(C[n]=await(async()=>{const im=await loadImage(A+n+'.webp'),cv=createCanvas(im.width,im.height),g=cv.getContext('2d');g.drawImage(im,0,0);return {im,w:im.width,h:im.height,D:g.getImageData(0,0,im.width,im.height).data}})());
+// bilinear, alpha-weighted
+export const tex=(T,x,y,q)=>{const X=Math.floor(x),Y=Math.floor(y),fx=x-X,fy=y-Y;let r=0,g=0,b=0,a=0;for(let j=0;j<2;j++)for(let i=0;i<2;i++){const u=X+i,v=Y+j;if(u<0||v<0||u>=T.w||v>=T.h)continue;const k=(v*T.w+u)*4,w=(i?fx:1-fx)*(j?fy:1-fy)*T.D[k+3]/255;r+=T.D[k]*w;g+=T.D[k+1]*w;b+=T.D[k+2]*w;a+=w}if(a>.002){q.r=r/a;q.g=g/a;q.b=b/a}q.a=a};
+// arc-length table of a smooth curve through points; at(s) -> [x,y,nx,ny]
+export const track=P=>{const f=curve(P),N=P.length*40,X=[],S=[0];for(let i=0;i<=N;i++){X.push(f(i/N));if(i)S.push(S[i-1]+Math.hypot(X[i][0]-X[i-1][0],X[i][1]-X[i-1][1]))}const len=S[N];let h=0;const at=s=>{s=clamp(s,0,len);while(h<N-1&&S[h+1]<s)h++;while(h>0&&S[h]>s)h--;const u=(s-S[h])/((S[h+1]-S[h])||1),a=X[h],b=X[h+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [lerp(a[0],b[0],u),lerp(a[1],b[1],u),-(b[1]-a[1])/l,(b[0]-a[0])/l]};return {len,at}};
+const lk=(W,u)=>{const f=clamp(u)*(W.length-1),i=Math.min(W.length-2,f|0);return lerp(W[i],W[i+1],f-i)};
+// limb: a piece of a picture that follows its spine. src points (picture px), wl/wr half widths along it
+export const limb=(T,src,wl,wr,o={})=>{const tr=track(src),nn=o.n||64;const M=[];for(let i=0;i<=400;i++)M.push(tr.at(tr.len*i/400));const sm=u=>{const f=clamp(u)*400,i=Math.min(399,f|0),q=f-i,a=M[i],b=M[i+1];return [lerp(a[0],b[0],q),lerp(a[1],b[1],q),lerp(a[2],b[2],q),lerp(a[3],b[3],q)]};
+ return {len:tr.len,draw(c,path,k,f,d={}){const sk=typeof k==='function'?k:()=>k,g=d.map||(u=>u);strip(c,path,u=>[lk(wl,g(u))*sk(u),lk(wr,g(u))*sk(u)],(u,v,q)=>{const s=g(u),a=lk(wl,s),b=lk(wr,s),p=sm(s),e=lerp(-a,b,(v+1)/2);tex(T,p[0]+p[2]*e,p[1]+p[3]*e,q);if(q.a<=.004)return;const E=Math.min((1+v)*a,(1-v)*b)/9;q.a*=clamp(E);f?.(u,v,q,e)},{n:d.n||nn})}}};
+// a piece as a stamp: box in picture px, k units per picture px, anchor in picture px
+export const pic=(T,box,k,at,res=.8)=>()=>{const [x0,y0,x1,y1]=box||[0,0,T.w,T.h],s=k*res,w=Math.ceil((x1-x0)*s),h=Math.ceil((y1-y0)*s),cv=createCanvas(w,h),g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(T.im,x0,y0,x1-x0,y1-y0,0,0,w,h);return {cv,res,at:[(at[0]-x0)*s,(at[1]-y0)*s]}};
+// a posed creature: its source spine rebuilt joint by joint. o: {x,y,k,rot,flex(u),st stretch,at u of the joint that sits on x,y}
+export const pose=(src,o)=>{const n=src.length-1,P=[[0,0]];for(let i=0;i<n;i++){const u=(i+.5)/n,dx=src[i+1][0]-src[i][0],dy=src[i+1][1]-src[i][1],a=(o.rot||0)+(o.flex?o.flex(u):0),C=Math.cos(a),S=Math.sin(a),l=o.k*(o.st||1),q=P[i];P.push([q[0]+(dx*C-dy*S)*l,q[1]+(dx*S+dy*C)*l])}const T=track(P),c=T.at(T.len*(o.at??.5)),X=o.x-c[0],Y=o.y-c[1];return {len:T.len,at:u=>{const p=T.at(T.len*clamp(u));return [p[0]+X,p[1]+Y]}}};

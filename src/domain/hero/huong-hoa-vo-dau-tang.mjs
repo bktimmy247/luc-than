@@ -21,7 +21,7 @@ export const HUONG_HOA_VO_DAU_TANG_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'huong_hoa_vo_dau_tang.basic', name: "Đòn Hương", description: "Tung đòn đánh đặc trưng; tạo khiên 6% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'huong_hoa_vo_dau_tang.basic', name: "Hóa Khói Vỗ Lưng", description: "Tan thành khói nhang, hiện ra sau lưng một địch rồi vỗ một chưởng vàng đẩy ngược lại; tạo khiên 6% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'huong_hoa_vo_dau_tang.skill', name: "Đòn Hương", description: "Alias hiển thị của đòn thường, Hương Hỏa Vô Đầu Tăng không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'huong_hoa_vo_dau_tang.ultimate', name: "Tuyệt Kỹ Hương", description: "Bộc phát tuyệt kỹ; tạo khiên 6% máu tối đa cho đồng đội trong 2 lượt, giảm công 10% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

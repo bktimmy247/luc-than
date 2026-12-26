@@ -21,7 +21,7 @@ export const NGHIEP_HOA_TU_LA_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'nghiep_hoa_tu_la.basic', name: "Đòn Nghiệp", description: "Tu la ba đầu sáu tay cùng vung sáu binh khí chém về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'nghiep_hoa_tu_la.basic', name: "Lục Đạo Khép Vòng", description: "Sáu ngọn lửa rời sáu tay, khóa địch vào vòng luân hồi rồi khép lại; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'nghiep_hoa_tu_la.skill', name: "Đòn Nghiệp", description: "Alias hiển thị của đòn thường, Nghiệp Hỏa Tu La không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'nghiep_hoa_tu_la.ultimate', name: "Tuyệt Kỹ Nghiệp", description: "Tu la gầm lên, ba khuôn mặt đổi sắc giận dữ, sáu tay kết ấn; giảm giáp 20% cho mục tiêu trong 2 lượt.", target: '1 địch',

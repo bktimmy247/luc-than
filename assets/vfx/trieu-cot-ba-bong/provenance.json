@@ -99,6 +99,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "1c8fddc86a1e9081ffb09f410c1642d0fd865653433661f0147f06422d4abd70",
       "bytes": 542620
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-b04c28b0.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 297,
+      "atlasWidth": 2048,
+      "atlasHeight": 297,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Cốt Long Cưỡi Sóng (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "b04c28b0293d5d043e89c700c2b192d1a95bb87c4bece0819991d5727f4e0976",
+      "bytes": 202202
     }
   },
   "sfx": {
@@ -188,6 +206,43 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK cy_fjcx_c (kho Kiếm Thế, phái emei); owner review pending"
+    },
+    "trieu-cot-ba-bong-atk-well": {
+      "file": "trieu-cot-ba-bong/atk-well-e7528c2a.wav",
+      "sha256": "e7528c2ade2e344289853640cdd68da5551006d0f049ef5b7f4787ad57c7afad",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "bubble",
+        "splash"
+      ]
+    },
+    "trieu-cot-ba-bong-atk-surge": {
+      "file": "trieu-cot-ba-bong/atk-surge-06151571.wav",
+      "sha256": "06151571a419b33f843b98f7bd757fad896f15939c0c7aabc2b41f191ac5440c",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "air",
+        "splash",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock",
+        "knock"
+      ]
+    },
+    "trieu-cot-ba-bong-atk-jaws": {
+      "file": "trieu-cot-ba-bong/atk-jaws-cd97f26c.wav",
+      "sha256": "cd97f26c1bae9d13a12f3fa4a584ea78baa0cd992a6a01e05263f2d0f2e979ea",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "own:basic-hit",
+        "splash",
+        "bubble"
+      ]
     }
   }
 }

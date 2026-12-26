@@ -21,7 +21,7 @@ export const THIET_HAC_DAO_NHAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'thiet_hac_dao_nhan.basic', name: "Đòn Thiết", description: "Đạo nhân ngồi trên hạc sắt, hạc sắt vỗ đôi cánh thép rồi lao mỏ nhọn mổ thẳng về bên phải; giảm giáp 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'thiet_hac_dao_nhan.basic', name: "Bát Quái Cơ Quan Luân", description: "Ráp bánh răng bát quái, đẩy tới nghiến vào giáp một địch; giảm giáp 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'thiet_hac_dao_nhan.skill', name: "Đòn Thiết", description: "Alias hiển thị của đòn thường, Thiết Hạc Đạo Nhân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'thiet_hac_dao_nhan.ultimate', name: "Thiên Hạc Xuyên Vân", description: "Hạc sắt bay vút lên mây, trút mưa lông thép vây địch rồi hóa hạc khổng lồ bổ nhào xuyên qua; giảm giáp 25% cho mục tiêu trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: '1 địch',

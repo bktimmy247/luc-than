@@ -26,9 +26,9 @@
       "desc": "Mỗi đích trúng đòn đánh thường cộng 1 tầng Băng Hồn (tối đa 5 tầng), mỗi tầng cộng 4% công cho bản thân."
     },
     "basic": {
-      "name": "Băng Phủ Trảm",
+      "name": "Múa Trượng Cắm Băng",
       "cost": 0,
-      "desc": "Khiết Đan xoay người, vung phủ băng tay phải chém ngang một đường; vệt băng xanh lạnh buốt xuyên qua mọi địch cùng hàng ngang (mục tiêu trước rồi tới địch đứng sau cùng hàng), gây 110% sát thương phép và giảm tốc 15% cho từng địch trúng đòn trong 2 lượt.",
+      "desc": "Múa trượng một vòng rồi cắm xuống đất, băng nhọn mọc chạy dọc cả hàng. Xuyên qua mọi địch cùng hàng ngang (mục tiêu trước rồi tới địch đứng sau cùng hàng), gây 110% sát thương phép và giảm tốc 15% cho từng địch trúng đòn trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,47 +54,51 @@
   "vfxMeta": "assets/vfx/khiet-dan/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "drawOnTop": true,
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1640,
+        "release": 230,
         "hits": [
-          2040
+          760
         ],
-        "vfxEnd": 2600,
-        "recovery": 4032,
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/khiet-dan/atk-scene-8e83d011.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "khiet-dan-basic",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "lead": 280
           },
           {
             "cue": "khiet-dan-basic-hit",
-            "at": "hit"
+            "at": "hit",
+            "lead": 30
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400,
-          "through": true
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",

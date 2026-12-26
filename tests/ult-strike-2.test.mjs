@@ -6,7 +6,7 @@ import vm from 'node:vm';
 // Owner 17/12/2026, round 2: "Làm cả 7" after "tiếp tục đề xuất làm tướng khác". Seven more ultis get the
 // flourish blocks (strike, sweep, wash, linger) of round 1 (tests/ult-strike.test.mjs), and AUTHORED_VFX_HOLD draws
 // their star/core bursts as a neighbouring frame (no white flash). Additive data only, the hero's own frames only.
-// Heroes whose ultimate the owner replaced on 23/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
+// Heroes whose ultimate the owner replaced with a staged one (23 and 24/12/2026) are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
 const SEVEN = ['nam-doc-tieu-vu', 'trieu-cot-ba-bong', 'toa-lien-tu-nu', 'kinh-ho-yeu', 'toan-ban-thuong-nhan'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
@@ -49,13 +49,22 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
 
 test('the change is additive: everything main had is unchanged except the stage variant tuning keys', () => {
   for (const slug of SEVEN) {
-    const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
+    const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
       assert.equal(u.area.stageVariant.kind, w.area.stageVariant.kind, slug + ': same variant kind');
+    }
+    // owner 23/12/2026: a new painted basic attack (tests/atk-scene.test.mjs) replaces the old one: its timing and sounds
+    // differ from main; the ulti and everything else must still be the same, with as many damage hits as before.
+    if (now.battle.actions.basic.scene && !was.battle.actions.basic.scene) {
+      assert.equal(now.battle.actions.basic.hits.length, was.battle.actions.basic.hits.length, slug + ': same number of basic hits');
+      for (const x of [now, was]) {
+        delete x.battle.actions.basic; delete x.battle.tempo.basic;
+        for (const cue of Object.keys(x.sfx)) if (/-(basic|atk)(-|$)/.test(cue)) delete x.sfx[cue];
+      }
     }
     // host and kit are balance data (22/12/2026 balance pass); this test guards the ulti presentation.
     delete now.host; delete was.host; delete now.kit; delete was.kit;

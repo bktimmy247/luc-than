@@ -21,7 +21,7 @@ export const BACH_NHAN_DONG_NHAN_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'bach_nhan_dong_nhan.basic', name: "Đòn Bách", description: "Đồng nhân dang rộng hai tay, các con mắt trên người cùng mở trừng nhìn về bên phải; tăng bạo kích 10% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'bach_nhan_dong_nhan.basic', name: "Dậm Chân Chấn Đất", description: "Nhảy lên dậm một cú, sóng đất chạy tới hất tung một địch lên; tăng bạo kích 10% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'bach_nhan_dong_nhan.skill', name: "Đòn Bách", description: "Alias hiển thị của đòn thường, Bách Nhãn Đồng Nhân không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'bach_nhan_dong_nhan.ultimate', name: "Tuyệt Kỹ Bách", description: "Đồng nhân ngửa mặt lên, cả trăm con mắt mở toang phát sáng rồi cúi gập người nhắm thẳng về bên phải; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: 'Toàn bộ địch',

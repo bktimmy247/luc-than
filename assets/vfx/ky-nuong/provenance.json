@@ -1,0 +1,491 @@
+{
+  "source": {
+    "vfx": "khung hình chụp từ 3 clip hiệu ứng nước của chủ dự án trên Flow 26/12/2026 (luc-than-vfx/ky-nuong/khung-hinh/vfx-*): khoá nền xanh, che dấu sao, tách sóng và quân cờ khỏi mặt bàn",
+    "sfx": "TẠM THỜI: cắt từ tiếng nước đã có trong game, chờ tiếng của clip gốc"
+  },
+  "clips": {
+    "vfx-ult-board": {
+      "frames": 8,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 413,
+      "role": "bàn cờ nước hiện ra: ba dải nước chạy tới, sông chảy qua giữa bàn",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-ult-board-0-d7408719.webp",
+      "cols": 1,
+      "rows": 3,
+      "atlasWidth": 1280,
+      "atlasHeight": 2160,
+      "sha256": "d7408719525d183365ec8cef7c247e07339a9227597d0f80d5aeb7cd5ce182c3",
+      "bytes": 921800,
+      "pages": [
+        {
+          "file": "vfx-ult-board-0-d7408719.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "d7408719525d183365ec8cef7c247e07339a9227597d0f80d5aeb7cd5ce182c3",
+          "bytes": 418354
+        },
+        {
+          "file": "vfx-ult-board-1-2e48d91d.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "2e48d91dd2aa4ea39d7e70d2756363ef787a762aece67f950a9dd785af8d7714",
+          "bytes": 321342
+        },
+        {
+          "file": "vfx-ult-board-2-92c728e1.webp",
+          "frames": 2,
+          "cols": 1,
+          "rows": 2,
+          "atlasWidth": 1280,
+          "atlasHeight": 1440,
+          "sha256": "92c728e1013abfe33b749c671eda272c0690d476c88ed44ec62c511fd0f3b3ed",
+          "bytes": 182104
+        }
+      ]
+    },
+    "vfx-disc": {
+      "frames": 1,
+      "cellW": 232,
+      "cellH": 225,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 116,
+      "foot": 113,
+      "role": "một quân cờ rồng, cắt từ clip đánh thường",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-disc-265a343c.webp",
+      "cols": 1,
+      "rows": 1,
+      "atlasWidth": 232,
+      "atlasHeight": 225,
+      "sha256": "265a343c16d40c252e72f76781e8aed3127d99cd139cb8ef026b6c9daebd31cc",
+      "bytes": 22408
+    },
+    "vfx-shot": {
+      "frames": 6,
+      "cellW": 840,
+      "cellH": 322,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 721,
+      "foot": 135,
+      "role": "quân cờ bay, vệt sóng cuộn theo sau (quân cờ ở tâm)",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-shot-15a10640.webp",
+      "cols": 2,
+      "rows": 3,
+      "atlasWidth": 1680,
+      "atlasHeight": 966,
+      "sha256": "15a1064022fd31345d3fdeda4be700129f20d42b9c333f77c52349cdf01d960c",
+      "bytes": 358840
+    },
+    "vfx-basic": {
+      "frames": 12,
+      "cellW": 580,
+      "cellH": 440,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 290,
+      "foot": 286,
+      "role": "quân cờ nổ tung, cột nước xoáy dựng lên rồi đổ xuống",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-basic-ae97c859.webp",
+      "cols": 4,
+      "rows": 3,
+      "atlasWidth": 2320,
+      "atlasHeight": 1320,
+      "sha256": "ae97c8592aace48dc511ddf31a978852bf99e03b7ee821de6e7ec0e71ab25434",
+      "bytes": 748426
+    },
+    "vfx-ult-wave": {
+      "frames": 10,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 64,
+      "blend": "source-over",
+      "pivot": 800,
+      "foot": 640,
+      "role": "sóng lớn dựng lên cuộn về phía địch",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-ult-wave-0-3cc407ce.webp",
+      "cols": 1,
+      "rows": 3,
+      "atlasWidth": 1280,
+      "atlasHeight": 2160,
+      "sha256": "3cc407ce5fc2084bcea93fbc8e9543ddbc05ce6ec0e763c49c1f3b202b287706",
+      "bytes": 729246,
+      "pages": [
+        {
+          "file": "vfx-ult-wave-0-3cc407ce.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "3cc407ce5fc2084bcea93fbc8e9543ddbc05ce6ec0e763c49c1f3b202b287706",
+          "bytes": 217396
+        },
+        {
+          "file": "vfx-ult-wave-1-c1b84511.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "c1b84511551773b349b2226ce22fdbee3d8100edd6e18db5246a94875bdc84a6",
+          "bytes": 207618
+        },
+        {
+          "file": "vfx-ult-wave-2-84889025.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "84889025d0681df95ecda136d4c3af75118669f7679ba87dc15cbd46b0b44c23",
+          "bytes": 223134
+        },
+        {
+          "file": "vfx-ult-wave-3-4e393f9f.webp",
+          "frames": 1,
+          "cols": 1,
+          "rows": 1,
+          "atlasWidth": 1280,
+          "atlasHeight": 720,
+          "sha256": "4e393f9f384d84179b75d0a427d6c67737eea99264694104d97252af677839f6",
+          "bytes": 81098
+        }
+      ]
+    },
+    "vfx-ult-splash": {
+      "frames": 6,
+      "cellW": 425,
+      "cellH": 327,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 212,
+      "foot": 212,
+      "role": "quân cờ rơi xuống ô mới, nước tóe thành vương miện viền vàng",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-ult-splash-4dcba10f.webp",
+      "cols": 3,
+      "rows": 2,
+      "atlasWidth": 1275,
+      "atlasHeight": 654,
+      "sha256": "4dcba10f3553593195f7f10e9cbb10a0cbdd28869a640f18bfedcd6296d12052",
+      "bytes": 302894
+    },
+    "vfx-ult-cross": {
+      "frames": 8,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 360,
+      "role": "bốn dải nước khép lại khoá thành chữ X",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-ult-cross-0-e8f025f5.webp",
+      "cols": 1,
+      "rows": 3,
+      "atlasWidth": 1280,
+      "atlasHeight": 2160,
+      "sha256": "e8f025f533cf17caaa55b8fddb3ec64a8a743c6233fcb64c7e2b94f329876217",
+      "bytes": 646238,
+      "pages": [
+        {
+          "file": "vfx-ult-cross-0-e8f025f5.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "e8f025f533cf17caaa55b8fddb3ec64a8a743c6233fcb64c7e2b94f329876217",
+          "bytes": 210750
+        },
+        {
+          "file": "vfx-ult-cross-1-3e0960e2.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "3e0960e274922cd0f36e924ffb77872e9bbd9f192576726e20599c1e766ad778",
+          "bytes": 295362
+        },
+        {
+          "file": "vfx-ult-cross-2-5f3c3e50.webp",
+          "frames": 2,
+          "cols": 1,
+          "rows": 2,
+          "atlasWidth": 1280,
+          "atlasHeight": 1440,
+          "sha256": "5f3c3e50c5af3f1d58d62335250d3a0f849a9882ca0f0d5056ec09899690614d",
+          "bytes": 140126
+        }
+      ]
+    },
+    "vfx-ult-fang": {
+      "frames": 8,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 360,
+      "role": "hai lưỡi sóng khổng lồ khép vào quân bị chiếu",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-ult-fang-0-3456eda0.webp",
+      "cols": 1,
+      "rows": 3,
+      "atlasWidth": 1280,
+      "atlasHeight": 2160,
+      "sha256": "3456eda0ec4ee31405df4d5715926bee5116c0be0c2a0ffc1deeb8123b3dc2bd",
+      "bytes": 717866,
+      "pages": [
+        {
+          "file": "vfx-ult-fang-0-3456eda0.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "3456eda0ec4ee31405df4d5715926bee5116c0be0c2a0ffc1deeb8123b3dc2bd",
+          "bytes": 228658
+        },
+        {
+          "file": "vfx-ult-fang-1-40bcb9ac.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "40bcb9acf9c4f37b34332af3494d84e74c0ad427ebd16ed77a0f7283c0ca8853",
+          "bytes": 251696
+        },
+        {
+          "file": "vfx-ult-fang-2-3741552a.webp",
+          "frames": 2,
+          "cols": 1,
+          "rows": 2,
+          "atlasWidth": 1280,
+          "atlasHeight": 1440,
+          "sha256": "3741552a8dc765787fc3615edad50bdd9139ab2d1f4d04b36a7b37afed877c95",
+          "bytes": 237512
+        }
+      ]
+    },
+    "vfx-ult-burst": {
+      "frames": 12,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 649,
+      "role": "nước vỡ tung lên trời, sóng dội quanh, còn giọt nước và vòng gợn viền vàng",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-ult-burst-0-11d96dfb.webp",
+      "cols": 1,
+      "rows": 3,
+      "atlasWidth": 1280,
+      "atlasHeight": 2160,
+      "sha256": "11d96dfba3b7c975e9406ed54778b15fd5dcd66b26ec13937fa3255db21b8675",
+      "bytes": 2402964,
+      "pages": [
+        {
+          "file": "vfx-ult-burst-0-11d96dfb.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "11d96dfba3b7c975e9406ed54778b15fd5dcd66b26ec13937fa3255db21b8675",
+          "bytes": 485072
+        },
+        {
+          "file": "vfx-ult-burst-1-8373eeba.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "8373eeba25cda162eaddb6fc7584c0fcc359a7032e7d86406465ba2eb8c31163",
+          "bytes": 560786
+        },
+        {
+          "file": "vfx-ult-burst-2-5e1bf319.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "5e1bf319a7a95cd96ef1bccdf523cc3daf1fc38ab8e8b54908cadbd732f5e8e2",
+          "bytes": 715272
+        },
+        {
+          "file": "vfx-ult-burst-3-f9e3fc22.webp",
+          "frames": 3,
+          "cols": 1,
+          "rows": 3,
+          "atlasWidth": 1280,
+          "atlasHeight": 2160,
+          "sha256": "f9e3fc2237ed3255ca9fdf769edd99ffee359a48a345dad9712b15597e00bca9",
+          "bytes": 641834
+        }
+      ]
+    },
+    "vfx-piece": {
+      "frames": 12,
+      "cellW": 450,
+      "cellH": 225,
+      "frameMs": 110,
+      "blend": "source-over",
+      "pivot": 225,
+      "foot": 129,
+      "role": "quân cờ nằm trên ô địch, gợn nước lan quanh",
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh lá, bỏ dấu sao",
+      "file": "vfx-piece-d85dab23.webp",
+      "cols": 4,
+      "rows": 3,
+      "atlasWidth": 1800,
+      "atlasHeight": 675,
+      "sha256": "d85dab234ee7c8aa367d384d17682173a7f82e84af16f989d591273ccef24f60",
+      "bytes": 243562
+    }
+  },
+  "sfx": {
+    "ky-nuong-basic": {
+      "file": "ky-nuong/basic.wav",
+      "source": "assets/audio/sfx/trieu-cot-ba-bong/atk-surge-06151571.wav",
+      "trim": [
+        0,
+        0.42
+      ],
+      "sha256": "21280033e035f09778aa533ddf6eb0cd3744d0a43275b33a37c6df252dcc2ce9",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-basic-hit": {
+      "file": "ky-nuong/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "own:basic-hit",
+        "px:water-splash-02-352021",
+        "splash",
+        "sweep"
+      ],
+      "sha256": "2389fc099957cc989b9bdc0e004f3cd1f1a4de9a167bc7b3792a4cd04bc5e3cf",
+      "durationMs": 1350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate": {
+      "file": "ky-nuong/ultimate.wav",
+      "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ult-cast.wav",
+      "trim": [
+        0.55,
+        1.5
+      ],
+      "sha256": "0a12e762dc99559442b44bb945326fb6862c9d212654e08f52910a591da03ff4",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-swap": {
+      "file": "ky-nuong/ultimate-swap.wav",
+      "source": "assets/audio/sfx/bich-diep-thuyen-phu/basic.wav",
+      "trim": [
+        0.1,
+        0.8
+      ],
+      "sha256": "750d2e674364c8576954a88b5ec23586b50257c87eb04d82c03216d4eea614b5",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-land": {
+      "file": "ky-nuong/ultimate-land.wav",
+      "source": "assets/audio/sfx/_pixabay/water-splash-02-352021.mp3",
+      "trim": [
+        0.17,
+        1.1
+      ],
+      "sha256": "7910fee3ab2b20dc9d2110c0dc91ea7c8127cd499400c4d3d346a7f947c9dc4a",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Pixabay Content License, https://pixabay.com/sound-effects/ (xem _pixabay/index.json); tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-wave": {
+      "file": "ky-nuong/ultimate-wave.wav",
+      "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ultimate-vfx.wav",
+      "trim": [
+        0,
+        1.5
+      ],
+      "sha256": "752904b5c50d07e61bf1cf453700de843b10a22306eedfa2b0e2753f84d0e58e",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-lock": {
+      "file": "ky-nuong/ultimate-lock.wav",
+      "source": "assets/audio/sfx/trieu-cot-ba-bong/atk-jaws-cd97f26c.wav",
+      "trim": [
+        0,
+        0.8
+      ],
+      "sha256": "65d521dce1129f153d7238561114247f190e8058c3f151386ee31fc5643a3200",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-ultimate-hit": {
+      "file": "ky-nuong/ultimate-hit.wav",
+      "source": "assets/audio/sfx/dinh-ba-hai-tac-cam/ult-burst.wav",
+      "trim": [
+        0.08,
+        2.0
+      ],
+      "sha256": "575a0d9636c7477442bbd10b0172ec652dae8dd1a9da9ec21cf00d40a585b8e2",
+      "durationMs": 2000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    },
+    "ky-nuong-hit": {
+      "file": "ky-nuong/hit.wav",
+      "source": "assets/audio/sfx/dang-lung-ngu-nu/hit.wav",
+      "trim": [
+        0,
+        0.43
+      ],
+      "sha256": "23769837725b0e7efd97f480d7b37cebcbe5e7bbf840c1a57b2f745c7e2d7989",
+      "durationMs": 430,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "cắt từ tiếng nước đã có trong game; tạm dùng, chờ tiếng của clip gốc và chủ dự án nghe duyệt"
+    }
+  }
+}

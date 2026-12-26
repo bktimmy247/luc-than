@@ -21,7 +21,7 @@ export const MO_BIA_KIEM_KHACH_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'mo_bia_kiem_khach.basic', name: "Đòn Mộ", description: "Kiếm khách rút kiếm khỏi bia mộ, lướt bước chém ngang một đường về bên phải; giảm giáp 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'mo_bia_kiem_khach.basic', name: "Vác Bia Húc Thẳng", description: "Vác bia mộ chạy lấy đà, húc cả tảng đá vào ngực một địch rồi ủi lùi một đoạn; giảm giáp 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'mo_bia_kiem_khach.skill', name: "Đòn Mộ", description: "Alias hiển thị của đòn thường, Mộ Bia Kiếm Khách không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'mo_bia_kiem_khach.ultimate', name: "Thiên Bia Trấn Mộ", description: "Kiếm khách ném bia lên trời, kiếm mộ khóa chân địch, bia khổng lồ giáng xuống rồi đóng kiếm phá bia; giảm giáp 25% cho mục tiêu trong 2 lượt, kết liễu kẻ dưới 15% máu.", target: '1 địch',

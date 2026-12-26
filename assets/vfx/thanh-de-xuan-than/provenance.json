@@ -171,6 +171,24 @@
       "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "6ad16a973a03fd2786d5c8e8688ab3eececb44d34ef0c59545a1c91e2eccf062",
       "bytes": 1658
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-b4029d36.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 213,
+      "atlasWidth": 2048,
+      "atlasHeight": 213,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Gõ Trượng Vũ Khúc Hoa (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "b4029d366075403c7941ea89a689fba98609f9c9c949efaada000b56ad1ac981",
+      "bytes": 76676
     }
   },
   "sfx": {

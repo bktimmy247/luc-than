@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở TUYET trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "tuyet_vo_ngan",
+  "slug": "tuyet-vo-ngan",
+  "name": "Tuyết Vô Ngân",
+  "fullName": "Tuyết Vô Ngân - Kiếm Khách Không Dấu Chân",
+  "he": "thuy",
+  "faction": "an_ba_dao",
+  "archetype": "assassin",
+  "rarity": "ssr",
+  "color": "#4f9fdc",
+  "role": "Sát thủ để vết chém mở sau",
+  "weapon": "Trường kiếm",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Kiếm khách đến từ vùng tuyết, đi qua không để lại dấu chân. Kẻ bị chém thường chưa biết mình đã trúng kiếm, cho tới khi bông tuyết đầu tiên chạm vai.",
+  "voice": {
+    "lobby": "Tuyết rơi không tiếng… kiếm của ta cũng vậy.",
+    "ultimate": "Lặng."
+  },
+  "stats": {
+    "hp": 1320,
+    "mp": 60,
+    "atk": 205,
+    "def": 72,
+    "spd": 116
+  },
+  "kit": {
+    "passive": {
+      "name": "Vết Tuyết Ngủ",
+      "desc": "Mỗi đòn đánh thường để lại 1 [Vết Tuyết] trong 2 hiệp, chồng tối đa 3 vết, có vết mới thì tính lại thời gian. Mọi vết mở ra cùng lúc khi địch dùng tuyệt kỹ, khi đủ 3 vết hoặc khi hết hiệp, mỗi vết gây 90% Công. Mở từ 2 vết trở lên thì mỗi vết mạnh thêm 15%."
+    },
+    "basic": {
+      "name": "Nhất Bộ Vô Ngân",
+      "power": 0.4,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Lướt qua 1 địch, ưu tiên kẻ đang mang [Vết Tuyết], rồi tới kẻ có Công cao nhất. Gây ngay 40% Công và để lại 1 [Vết Tuyết]."
+    },
+    "ultimate": {
+      "name": "Nhất Thiểm Khai Tuyết",
+      "power": 2.8,
+      "target": "enemy",
+      "hits": 4,
+      "desc": "Hạ thấp người rồi hóa ba vệt lam xuyên qua kẻ mang nhiều [Vết Tuyết] nhất, không có thì kẻ ít % máu nhất. Một nhịp lặng, bông tuyết chạm vai, mọi vết chém nở thành cành băng rồi vỡ vụn. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), hơn nửa dồn vào cú cuối. Mọi [Vết Tuyết] trên kẻ đó mở theo cùng lúc."
+    }
+  }
+}

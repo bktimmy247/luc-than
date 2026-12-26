@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "7c712ebe658634f7bcfae001d6b4bf53a21d88daf42c5fbf375ba5e6419ea370",
       "bytes": 549356
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-34bed1a5.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 254,
+      "atlasWidth": 2048,
+      "atlasHeight": 254,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Quỷ Thủ Bóp Nát (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "34bed1a567e0df53e818fa0ae9fdc6f0531608ea0147ef64f1aa21998d9a2f26",
+      "bytes": 147862
     }
   },
   "sfx": {

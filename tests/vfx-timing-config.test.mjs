@@ -12,9 +12,9 @@ test('default phase uses the configured duration for short and long sources', ()
 });
 test('approved overrides and original preservation', () => {
   const expected = {
-    'hoa-tinh-lan': { basic: 1500, ultimate: 2000 }, 'lang-chan': { basic: 1500 },
+    'hoa-tinh-lan': { basic: 1500, ultimate: 941 } /* painted ultimate keeps its own length */, 'lang-chan': { basic: 1500 },
     'tho-a': { basic: 1500 }, 'tinh-mac': { basic: 941 }, 'bach-dien': { basic: 900 },
-    'bach-ho-sat-than': { basic: 500, ultimate: 2500 }, 'lang-nguyet': { basic: 1500, ultimate: 2200 },
+    'bach-ho-sat-than': { basic: 941, ultimate: 2500 } /* painted basic keeps its own length */, 'lang-nguyet': { basic: 1500, ultimate: 2200 },
     'nguyet-diep': { ultimate: 3900 }, 'khiet-dan': { ultimate: 2800 },
   };
   for (const [hero, actions] of Object.entries(expected))
@@ -24,9 +24,9 @@ test('approved overrides and original preservation', () => {
 test('marker scales proportionally and remains in fixed VFX phase', () => {
   for (const speed of [1, 2, 3]) {
     const lead = 600 / speed;
-    const duration = vfxPhaseDuration(config, 'hoa-tinh-lan', 'ultimate', 3450);
+    const duration = vfxPhaseDuration(config, 'bach-ho-sat-than', 'ultimate', 3450);
     const hit = lead + scaleVfxMarker(2400, 3450, duration);
-    assert.equal(duration, 2000);
+    assert.equal(duration, 2500);
     assert.ok(hit >= lead && hit <= lead + duration);
   }
 });

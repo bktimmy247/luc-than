@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Thiết",
+      "name": "Kim Kê Đá Cựa",
       "cost": 0,
-      "desc": "Thiếu nữ xòe quạt sắt rồi phẩy mạnh một đường ngang về bên phải; tăng bạo kích 8% cho bản thân trong 2 lượt.",
+      "desc": "Phẩy quạt sắt gọi gà chiến lửa bay tới đá cựa một địch; tăng bạo kích 8% cho bản thân trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,45 +54,49 @@
   "vfxMeta": "assets/vfx/thiet-phien-ke-nu/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1770,
+        "release": 230,
         "hits": [
-          2170
+          760
         ],
-        "vfxEnd": 2730,
-        "recovery": 4032,
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/thiet-phien-ke-nu/atk-scene-e3309c7e.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "thiet-phien-ke-nu-basic",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "lead": 560
           },
           {
             "cue": "thiet-phien-ke-nu-basic-hit",
             "at": "hit"
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",

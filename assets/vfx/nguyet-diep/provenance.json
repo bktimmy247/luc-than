@@ -148,6 +148,24 @@
       "role": "passive VFX (owner clip vfxnoitai7)",
       "sha256": "f1a0b25b0d1ca570e6cd38d89835f9018c61f2a84aba28b865d4c278db968da7",
       "bytes": 383250
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-061edbe4.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 492,
+      "atlasWidth": 2048,
+      "atlasHeight": 492,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Âm Dương Song Ngư (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "061edbe4754f20374783307fe434eb1bc1269d75643c05c20b19652aaf2780ec",
+      "bytes": 271720
     }
   },
   "sfx": {
@@ -225,6 +243,38 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb016 (kho Kiếm Thế, phái public); owner review pending"
+    },
+    "nguyet-diep-atk-koi": {
+      "file": "nguyet-diep/atk-koi-9e18b0a7.wav",
+      "sha256": "9e18b0a7d131898c3d279cd98a11672b22a3916bafa5a559bcdd2717af9a0b94",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "bubble",
+        "ring"
+      ]
+    },
+    "nguyet-diep-atk-swim": {
+      "file": "nguyet-diep/atk-swim-e31bbd6b.wav",
+      "sha256": "e31bbd6b4e71cd50456f585cf7e257fd5d098d3bdb72eec8a872ded8f6f4a9b8",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "splash",
+        "splash",
+        "air",
+        "cc0:ambi_glass_rub"
+      ]
+    },
+    "nguyet-diep-atk-taiji": {
+      "file": "nguyet-diep/atk-taiji-faa2a309.wav",
+      "sha256": "faa2a309f4613b4b89967e1dc8c82bc48feb3f7f14897fc8f3a01f5e05b0e622",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "own:basic-hit",
+        "splash",
+        "ring",
+        "ring"
+      ]
     }
   }
 }

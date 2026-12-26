@@ -7,7 +7,7 @@ import vm from 'node:vm';
 // Khiết Đan, and the five first-round single-target ultis) get the flourish blocks of round 1 (tests/ult-strike.test.mjs);
 // AUTHORED_VFX_HOLD draws their star/core bursts as a neighbouring frame, and Khiết Đan's snow-white comet landings take
 // the wash colour (no white flash). Additive data only, the hero's own frames only.
-// Heroes whose ultimate the owner replaced on 23/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
+// Heroes whose ultimate the owner replaced on 23 and 24/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
 const NINE = ['tieu-linh', 'lang-nguyet', 'nguyet-diep', 'khiet-dan', 'thiet-thi-ma-quan', 'can-hon-phan-quan'];
 const HELD = ['tieu-linh', 'lang-nguyet'];
@@ -55,7 +55,7 @@ test('each of the nine heroes adds its new blocks, owner-sourced, with its own c
 
 test('the change is additive: everything main had is unchanged except the stage variant tuning keys', () => {
   for (const slug of NINE) {
-    const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
+    const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (w.area.stageVariant) {
@@ -68,6 +68,15 @@ test('the change is additive: everything main had is unchanged except the stage 
     if (slug === 'khiet-dan' && w.hits.length < u.hits.length) { // only while main is older than that change
       assert.equal(u.hits[0], w.hits[0], slug + ': first hit unchanged');
       u.hits = w.hits; for (const s of u.sfx) if (s.at === 'hit') { assert.equal(s.hit, 0); delete s.hit; }
+    }
+    // owner 23/12/2026: a new painted basic attack (tests/atk-scene.test.mjs) replaces the old one: its text, timing and sounds
+    // differ from main; the ulti and everything else must still be the same, and damage timing keeps the number of hits.
+    if (now.battle.actions.basic.scene && !was.battle.actions.basic.scene) {
+      assert.equal(now.battle.actions.basic.hits.length, was.battle.actions.basic.hits.length, slug + ': same number of basic hits');
+      for (const x of [now, was]) {
+        delete x.battle.actions.basic; delete x.battle.tempo.basic;
+        for (const cue of Object.keys(x.sfx)) if (/-(basic|atk)(-|$)/.test(cue)) delete x.sfx[cue];
+      }
     }
     // host and kit are balance data (owner 21/12/2026 moved Nguyệt Diệp to Thủy as a support); this test guards the ulti presentation.
     for (const k of ['host', 'kit']) { delete now[k]; delete was[k]; }

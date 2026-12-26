@@ -99,6 +99,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "f0567774a89533bbaaa947705e15981f4a53ed9836816d4ca93c07b7ba945ff4",
       "bytes": 611158
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-51c1ac14.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 217,
+      "atlasWidth": 2048,
+      "atlasHeight": 217,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Kéo Tơ Quay Vụ (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "51c1ac144c69e9daac83b58182418cc96c06df2732e3647dc7911a8ecf2001cb",
+      "bytes": 96988
     }
   },
   "sfx": {

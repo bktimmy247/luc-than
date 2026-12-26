@@ -101,6 +101,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "72edc3f3d1cd108e14cf30899f1eda372e1a13c76f8ed5e6557f9206462445bf",
       "bytes": 772478
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-4e675b2a.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 113,
+      "atlasWidth": 2048,
+      "atlasHeight": 113,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Hoa Yêu Đớp Mồi (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "4e675b2ab32dfc12a0d845ec952a8628fcb48e4fc1cbe9395c422429a00bcc63",
+      "bytes": 59296
     }
   },
   "sfx": {
@@ -190,6 +208,40 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    },
+    "tieu-linh-atk-roots": {
+      "file": "tieu-linh/atk-roots-f0820d9e.wav",
+      "sha256": "f0820d9ec0f67372949313fc61b0c40601940bf15ab7bad44d2b889bbfd839cd",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "crack",
+        "boom",
+        "own:passive"
+      ]
+    },
+    "tieu-linh-atk-bloom": {
+      "file": "tieu-linh/atk-bloom-53b39920.wav",
+      "sha256": "53b3992007d6e297a0e28692cbe04abde60262ab6956f9f1f24d817413c362f6",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "bubble",
+        "air",
+        "own:basic"
+      ]
+    },
+    "tieu-linh-atk-chomp": {
+      "file": "tieu-linh/atk-chomp-75033279.wav",
+      "sha256": "75033279464526058335e31a129a88d6e9cb95e9d284b7ba130b1e42770ff6b8",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "bsd:slop",
+        "knock",
+        "own:basic-hit",
+        "splash",
+        "bsd:slop",
+        "bubble"
+      ]
     }
   }
 }

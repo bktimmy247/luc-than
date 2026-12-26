@@ -21,7 +21,7 @@ export const KHO_LAU_CHAM_NU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'kho_lau_cham_nu.basic', name: "Đòn Khô", description: "Tung đòn đánh đặc trưng; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'kho_lau_cham_nu.basic', name: "Đánh Gối Tới Tấp", description: "Chạy tới vung gối đánh trái, đánh phải, đánh trái rồi một cú thật mạnh, bông bay tung; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'kho_lau_cham_nu.skill', name: "Đòn Khô", description: "Alias hiển thị của đòn thường, Khô Lâu Chẩm Nữ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'kho_lau_cham_nu.ultimate', name: "Tuyệt Kỹ Khô", description: "Bộc phát tuyệt kỹ; gây ngủ cho mục tiêu trong 1 lượt (50% xác suất).", target: 'Toàn bộ địch',

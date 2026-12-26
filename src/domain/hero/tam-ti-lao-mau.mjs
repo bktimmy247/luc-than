@@ -21,7 +21,7 @@ export const TAM_TI_LAO_MAU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'tam_ti_lao_mau.basic', name: "Đòn Tàm", description: "Bà lão sáu cánh tay đan múa như dệt cửi rồi cùng hất mạnh về bên phải; trói chân cho mục tiêu trong 1 lượt (30% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'tam_ti_lao_mau.basic', name: "Kéo Tơ Quay Vụ", description: "Phóng tơ quấn quanh một địch rồi giật mạnh cho địch quay tít như con vụ; trói chân cho mục tiêu trong 1 lượt (30% xác suất).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'tam_ti_lao_mau.skill', name: "Đòn Tàm", description: "Alias hiển thị của đòn thường, Tàm Ti Lão Mẫu không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'tam_ti_lao_mau.ultimate', name: "Tuyệt Kỹ Tàm", description: "Bà lão bay lơ lửng, sáu tay nâng kén tằm phát sáng lên cao rồi cùng đẩy mạnh về bên phải; trói chân cho mục tiêu trong 2 lượt (50% xác suất).", target: 'Toàn bộ địch',

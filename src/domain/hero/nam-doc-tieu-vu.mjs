@@ -21,7 +21,7 @@ export const NAM_DOC_TIEU_VU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'nam_doc_tieu_vu.basic', name: "Đòn Nấm", description: "Cô bé phù thủy nhún nhảy, ném cây nấm trên tay theo đường vòng về bên phải.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'nam_doc_tieu_vu.basic', name: "Chúi Mũ Phụt Bào Tử", description: "Đứng xa chúi mũ nấm như nòng pháo, phụt hai loạt bào tử nhỏ rồi một loạt lớn.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'nam_doc_tieu_vu.skill', name: "Đòn Nấm", description: "Alias hiển thị của đòn thường, Nấm Độc Tiểu Vu không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'nam_doc_tieu_vu.ultimate', name: "Tuyệt Kỹ Nấm", description: "Cô bé vung gậy phù thủy, xoay vòng nhảy múa gọi nấm; cộng 15 nộ của bản thân.", target: 'Toàn bộ địch',

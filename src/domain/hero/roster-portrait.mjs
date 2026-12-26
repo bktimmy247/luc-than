@@ -65,6 +65,10 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/trieu-cot-ba-bong/portrait-*.webp':[52,20,9], // Eye centre from portrait grid.
   'assets/characters/toan-ban-thuong-nhan/portrait-*.webp':[61,25,11], // Centre of authored smiling mask/eyes band.
   'assets/characters/tu-diep-tien/portrait-*.webp':[65,33,11], // Eye centre from the 5% portrait grid 2026-12-22; the wings are not the face.
+  'assets/characters/mi-ma/portrait-*.webp':[53,35,11], // Eye centre from the portrait 2026-12-25; horns and wings are not the face.
+  'assets/characters/ky-nuong/portrait-*.webp':[55,27,9], // Eye centre from the 5% portrait grid 2026-12-26; the dragon on her seat is not the face.
+  'assets/characters/tuyet-vo-ngan/portrait-*.webp':[58,26,10], // Eye centre from the 5% portrait grid 2026-12-26.
+  'assets/characters/huyen-cam/portrait-*.webp':[57,27,11], // Eye centre from the 5% portrait grid 2026-12-26 (his eyes are closed).
   'assets/characters/toa-lien-tu-nu/portrait-*.webp':[33,39,13], // Eye centre from portrait grid.
   'assets/characters/thiet-phien-ke-nu/portrait-*.webp':[66,41,15], // Eye centre from portrait grid.
   'assets/characters/thach-thai-mau/portrait-*.webp':[60,40,11], // Eye centre from portrait grid.
@@ -84,6 +88,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/lang-nguyet/portrait-*.webp':[58,31,13],
   'assets/characters/tieu-linh/portrait-*.webp':[60,31,10],
   'assets/characters/lang-chan/portrait-*.webp':[66,31,12],
+  'assets/characters/hoa-co/portrait-*.webp':[48,31,11], // Mắt sau vành mũ giáp, đo trên ảnh 25/12/2026.
   'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,28,15], // Eye centre from portrait grid.
   'assets/characters/tho-a/portrait-*.webp':[60,33,11], // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
   'assets/characters/huyet-anh/portrait-*.webp':[55,23,9], // Eye centre above the mask, from the 1% portrait grid 2026-12-22.

@@ -19,24 +19,24 @@ const HERO_TIERS = Object.freeze({
   // Owner 21/12/2026 ("e phân chia hệ cho đều"): 14 tướng mỗi hệ, 2 S + 4 SR mỗi hệ; Hồ Nương, Dạ Diệp, Tịnh Mặc
   // sang Mộc, Nguyệt Diệp và Bé An sang Thủy. SSR mỗi hệ có đủ damage, tank, hỗ trợ/hồi máu; 3 tướng SSR mới chủ dự án tự thêm
   // (Long Kỳ Lệnh Chủ, #619; #620 chủ dự án xếp vào Thủy).
-  // Hỏa: 8 SSR, 4 SR, 2 S
+  // Hỏa: 9 SSR, 4 SR, 2 S
   ong_hang_pho: 'ssr', bach_dien: 'ssr', co_nuong: 'ssr', chu_tuoc_hoa_than: 'ssr', hoa_tinh_lan: 'ssr', kim_o_chien_than: 'ssr',
-  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr',
+  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr', hoa_co: 'ssr',
   can_hon_phan_quan: 'ss', chi_dien_hon_su: 'ss', tam_lo_hong_nu: 'ss', xich_nhat_dao_dong: 'ss',
   chuc_long_hoa_dong: 's', huong_hoa_vo_dau_tang: 's',
-  // Kim: 9 SSR, 4 SR, 2 S
+  // Kim: 10 SSR, 4 SR, 2 S
   hong_thuong: 'ssr', ky_van: 'ssr', tieu_phong: 'ssr', lang_tieu: 'ssr', bach_ho_sat_than: 'ssr', thiet_thi_ma_quan: 'ssr',
-  cot_luan_thiet_nu: 'ssr', toa_lien_tu_nu: 'ssr', tu_diep_tien: 'ssr',
+  cot_luan_thiet_nu: 'ssr', toa_lien_tu_nu: 'ssr', tu_diep_tien: 'ssr', huyen_cam: 'ssr',
   bach_nhan_dong_nhan: 'ss', mo_bia_kiem_khach: 'ss', thiet_hac_dao_nhan: 'ss', toan_ban_thuong_nhan: 'ss',
   dinh_loi: 's', thiet_phien_ke_nu: 's',
-  // Mộc: 8 SSR, 4 SR, 2 S
+  // Mộc: 9 SSR, 4 SR, 2 S
   van_phong: 'ssr', lang_nguyet: 'ssr', thanh_de_xuan_than: 'ssr', tieu_linh: 'ssr', tam_ti_lao_mau: 'ssr', tich_dao: 'ssr',
-  da_diep: 'ssr', tinh_mac: 'ssr',
+  da_diep: 'ssr', tinh_mac: 'ssr', mi_ma: 'ssr',
   dang_phat_yeu_co: 'ss', hoa_nghiet_nu: 'ss', qua_nhan_khong_mat: 'ss', truc_nhan_vo_cot: 'ss',
   nam_doc_tieu_vu: 's', trung_co_dong_tu: 's',
-  // Thủy: 8 SSR (gồm bé An), 4 SR, 2 S
+  // Thủy: 11 SSR (gồm bé An), 4 SR, 2 S
   khaos: 'ssr', khiet_dan: 'ssr', lang_chan: 'ssr', lang_van: 'ssr', ngu_cot_kiem_co: 'ssr', nguyet_diep: 'ssr', be_an: 'ssr',
-  long_ky_lenh_chu: 'ssr',
+  long_ky_lenh_chu: 'ssr', ky_nuong: 'ssr', tuyet_vo_ngan: 'ssr',
   bich_diep_thuyen_phu: 'ss', dang_lung_ngu_nu: 'ss', hai_nhan_dong_tu: 'ss', kinh_ho_yeu: 'ss',
   dinh_ba_hai_tac_cam: 's', trieu_cot_ba_bong: 's',
   // Thổ: 9 SSR, 4 SR, 2 S

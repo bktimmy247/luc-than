@@ -30,6 +30,8 @@ ICONS = [
     ('bubble', 9, 2, 'buff', None), ('controlImmune', 9, 3, 'buff', None), ('stealth', 8, 3, 'buff', None),
     ('counter', 19, 1, 'buff', None), ('taunt', 18, 3, 'buff', None),
     ('diepLac', 21, 0, 'buff', None), ('diepKen', 21, 1, 'buff', None), ('phanDiep', 21, 2, 'buff', 'up'),
+    ('nhietAp', 22, 0, 'buff', None),
+    ('tinhMong', 23, 1, 'buff', None),
     ('atkDown', 1, 0, 'debuff', 'down'), ('defDown', 1, 1, 'debuff', 'down'), ('magicArmorDown', 1, 3, 'debuff', 'down'),
     ('speedDown', 2, 0, 'debuff', 'down'), ('accuracyDown', 7, 0, 'debuff', 'down'), ('critDown', 11, 0, 'debuff', 'down'),
     ('resistDown', 8, 1, 'debuff', 'down'), ('damageDown', 8, 2, 'debuff', 'down'), ('healDown', 3, 1, 'debuff', 'down'),
@@ -40,7 +42,7 @@ ICONS = [
     ('stun', 16, 3, 'control', None), ('sleep', 5, 0, 'control', None), ('fear', 19, 0, 'control', None),
     ('confusion', 5, 2, 'control', None), ('silence', 18, 0, 'control', None), ('root', 6, 0, 'control', None),
     ('disarm', 19, 2, 'control', None), ('taunted', 6, 2, 'control', None), ('timeFreeze', 6, 3, 'control', None),
-    ('paralysis', 11, 2, 'control', None),
+    ('paralysis', 11, 2, 'control', None), ('meHoac', 23, 0, 'control', None),
     ('nemVi', 17, 1, 'mark', None), ('anhDan', 12, 0, 'mark', None), ('anTran', 18, 1, 'mark', None),
     ('spiritMark', 12, 2, 'mark', None), ('hoaAn', 12, 3, 'mark', None), ('hoAn', 19, 3, 'mark', None),
     ('soHo', 13, 1, 'mark', None), ('loDiemYeu', 13, 2, 'mark', None), ('maNhan', 13, 3, 'mark', None),
@@ -48,6 +50,9 @@ ICONS = [
     ('sealSulks', 14, 3, 'mark', None), ('windSeal', 15, 0, 'mark', None), ('marked', 10, 1, 'mark', None),
     ('joyMask', 15, 1, 'mark', None), ('rageMask', 15, 2, 'mark', None),
     ('huyetAn', 20, 0, 'mark', None),
+    ('quanCo', 24, 0, 'mark', None), ('lechThe', 24, 1, 'mark', None),
+    ('vetTuyet', 26, 0, 'mark', None),
+    ('amPhach', 25, 0, 'mark', None), ('dayCang', 25, 1, 'mark', None),
     ('statusGeneric', 11, 3, 'mark', None),
 ]
 FAMILY = {  # rim light, rim dark, plate centre, plate edge

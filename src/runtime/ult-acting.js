@@ -7,11 +7,27 @@
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
 //   cam, shakes, grades: camera keys, canvas shake, colour washes (never white)
+//   preyTrack / words (Kỳ Nương): the throw of the one foe the later hits single out (hitTargets 'prey'), and brush words
+//            [{at,ms,text:[line,...],ref,dx,dy,s,col,edge}] stamped over the field, nobody says them
 // Anchors besides 'home' and 'target': 'foes' is the centre of the enemy formation (offsets follow the real column and
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
-// anchored to an empty slot is not drawn.
+// anchored to an empty slot is not drawn; 'prey' is that singled-out foe, 'rider0'/'rider1' the two foes trading squares (live). 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
+// effects painted over (almost) the whole phone screen.
+// Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
+// ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
+// byte per pixel, sprites its small ones; front {from,to,hud} as below, the scene paints the struck foes too.
+// Full-screen fire (built for Hỏa Tinh Lân 24/12/2026, now a painted scene of his own; used by Hoả Cơ since 25/12/2026):
+//   props[].heat   {t:[[ms,cell,steps?]],step,loop?,palette?,burn?} a clip of ONE byte per pixel (fire strength, or an index
+//                  into acting.palettes[palette]). It is decoded once at battle start, kept as cropped bytes and coloured
+//                  here frame by frame, so 4.5 s of full-screen fire does not need 450 MiB of decoded pictures. `steps`>1:
+//                  the skipped frames up to the next cell are blended in between. burn: the last picture is eaten away.
+//   props[].glow   a soft round light of that colour (key s = radius)
+//   props[].victims:true + front {from,to,hud:[from,to]}  the struck foes are painted at this point of the layer, between
+//                  the fire behind them and the fire in front, instead of in the roster; victims then has six tracks, one
+//                  per slot, and char:[{from,full,to,out,lag,alpha,map}] turns them to embers through a colour map
 var ultActing=(()=>{
- const TRACK={dx:0,dy:0,rot:0,sx:1,sy:1},glows=new Map();
+ const STAGE={unit:91,w:470,box:510,toFoes:115};
+ const TRACK={dx:0,dy:0,rot:0,sx:1,sy:1},glows=new Map(),heat=new Map();let stamp=0;
  const skipping=()=>typeof __hvIsSkipping==='function'&&__hvIsSkipping();
  const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  const lowMemory=()=>typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
@@ -26,6 +42,13 @@ var ultActing=(()=>{
   return null;
  }
  const ageOf=(info,time)=>info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+ /** Middle of the screen for full-screen effects; `wide` when the painted box ends inside the visible arena. */
+ function stage(p){
+  const c=p.crop||{left:0,right:WORLD.width},z=typeof battleViewportSize==='function'?battleViewportSize():null;
+  const compact=!!z&&typeof battleUsesCompactFormation==='function'&&battleUsesCompactFormation(z.width,z.height);
+  const k=compact?clamp((c.right-c.left)/STAGE.w,1,1.3):1,x=compact?(c.left+c.right)/2:p.foes.x-p.f*STAGE.toFoes*k,half=STAGE.box*k/2;
+  return {x,y:WORLD.height/2,h:STAGE.unit*k,half,wide:c.left<x-half-2||c.right>x+half+2};
+ }
  /** Enemy formation around the target: centre, how far its gaps are from the drawn ones, and the living foe per slot. */
  function anchors(target,h){
   const list=units.filter(u=>u.team===target.team),foe=[];
@@ -35,13 +58,16 @@ var ultActing=(()=>{
   if(!F||F.length<6){const n=list.length||1;return {foe,foes:{x:list.reduce((a,u)=>a+u.x,0)/n,y:list.reduce((a,u)=>a+u.y,0)/n},kx:1,ky:1};}
   return {foe,foes:{x:(F[1].x+F[4].x)/2,y:(F[1].y+F[4].y)/2},kx:Math.abs(F[4].x-F[1].x)/2/(.42*h),ky:Math.abs(F[2].y-F[0].y)/2/(1.6*h)};
  }
- function plan(p,target){return Object.assign(p,anchors(target,p.h*p.k));}
+ function plan(p,target){Object.assign(p,anchors(target,p.h*p.k));p.stage=stage(p);return p;}
  /** Base point of a stage anchor, with the offset factors that belong to it; undefined for 'home' and 'target'. */
  function base(p,ref){
   if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
+  if(ref==='stage')return {o:p.stage,kx:1,ky:1};
+  if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
+  if(ref==='rider0'||ref==='rider1')return {o:p.riderAt?.(Number(ref[5]),p.at??ageOf(current(),stamp))||p.foes,kx:1,ky:1};
   if(typeof ref==='string'&&ref.startsWith('foe'))return {o:p.foe[Number(ref.slice(3))]||p.foes,kx:1,ky:1};
  }
- const missing=(p,ref)=>typeof ref==='string'&&/^foe\d$/.test(ref)&&!p.foe[Number(ref.slice(3))];
+ const missing=(p,ref)=>ref==='prey'?!p.prey:ref==='rider0'||ref==='rider1'?!p.riderAt:typeof ref==='string'&&/^foe\d$/.test(ref)&&!p.foe[Number(ref.slice(3))];
  function track(keys,age,from){
   let a=null,b=null,l={...from};
   for(const k of keys){const n={...l,...k,ease:k.ease};if(k.at<=age){a=n;l=n;}else{b=n;break;}}
@@ -53,11 +79,13 @@ var ultActing=(()=>{
  /** Adds the stage's throw, pull and burn tint to a struck foe's draw offset (called by authoredFeelKnock's caller). */
  function victim(u,time,was){
   const i=current();if(!i||skipping()||reduced())return was;
-  const p=i.acting,st=p.st,n=i.targets.indexOf(u.id);if(n<0||(u.id!==p.targetId&&!st.victimAll))return was;
+  const p=i.acting,st=p.st,n=i.targets.indexOf(u.id);if(st.front||n<0||(u.id!==p.targetId&&!st.victimAll))return was;
   const age=ageOf(i,time)-(st.victimAll?(st.victimLag||0)*n:0),h=authoredBodyHeight(u),o=was?{...was}:{dx:0,dy:0,flash:0,color:null};
   const squash=(x,y)=>{o.sx=(o.sx||1)*x;o.sy=(o.sy||1)*y;o.sk=o.sk||0;},keys=st.victims?st.victims[(Number(u.slot)||0)%3]:st.victim;
   const v=keys&&track(keys,age,TRACK);
   if(v){o.dx+=v.dx*h*p.f;o.dy+=v.dy*h;o.rot=(o.rot||0)+v.rot*p.f;squash(v.sx,v.sy);}
+  const w=st.preyTrack&&u.id===p.preyId&&track(st.preyTrack,ageOf(i,time),TRACK);
+  if(w){o.dx+=w.dx*h*p.f;o.dy+=w.dy*h;o.rot=(o.rot||0)+w.rot*p.f;squash(w.sx,w.sy);}
   const burn=st.vtint&&track(st.vtint.keys,age,{a:0});
   if(burn&&burn.a>.01){
    const a=burn.a*(.78+.22*Math.sin(age*.021+n*2.1)*Math.sin(age*.0131+n)),t=st.vtint.tremble||0;
@@ -74,6 +102,7 @@ var ultActing=(()=>{
  }
  /** Camera of the staged ultimate: {z,x,y,sx,sy}, or null when nothing is staged. */
  function camera(time){
+  stamp=time;
   const i=current();if(!i||skipping()||reduced())return null;
   const p=i.acting,st=p.st,age=ageOf(i,time);let z=1,x=p.target.x,y=p.target.y,sx=0,sy=0;
   if(st.cam){
@@ -119,7 +148,7 @@ var ultActing=(()=>{
    const r=q=>rand(i+k*97,q),born=ms>1?(P.even?i/n:r(1))*ms:0,L=mix(life[0],life[1],r(2)),t=t0-born;if(t<0||t>=L)continue;
    const u=t/L,s=t/1000,ox=(P.dx||0)+(P.box?(r(3)-.5)*P.box[0]:0),oy=(P.dy||0)+(P.box?(r(4)-.5)*P.box[1]:0);let o;
    if(P.follow){const q=authoredActingPose(p,P.follow==='body'?p.st.keys:P.follow,P.at+born);if(!q)continue;o={x:q.x+p.f*ox*H,y:q.y+oy*H};}
-   else o=authoredActingPoint(p,P.ref||'target',ox,oy,false);
+   else{p.at=P.at+born;o=authoredActingPoint(p,P.ref||'target',ox,oy,false);p.at=null;}
    const a=((P.ang||0)+(r(5)-.5)*(P.spread??360))*Math.PI/180,sp=mix(v[0],v[1],r(6))*H,drag=P.drag||0,slow=drag?Math.exp(-drag*s):1,go=drag?(1-slow)/drag:s,g=(P.g||0)*H;
    const vx=Math.cos(a)*sp*p.f,vy=Math.sin(a)*sp*flat,rad=P.radial?P.radial*H*(.6+.8*r(7)):0;
    const x=o.x+Math.cos(a)*rad*p.f+vx*go+(P.sway?Math.sin(s*5+i)*P.sway*H*u:0),y=Math.min(floor,o.y+Math.sin(a)*rad*flat+vy*go+.5*g*s*s);
@@ -130,10 +159,10 @@ var ultActing=(()=>{
  }
  // a ribbon is a bundle of thin staggered strands along the path, not one flat band
  function drawRibbon(ctx,p,R,age){
-  const keys=R.keys||p.st.keys,ms=R.ms||200,t1=Math.min(age,R.to),t0=Math.max(R.from,age-ms),fade=age>R.to?1-(age-R.to)/ms:1;if(age<R.from||t1<=t0||fade<=0)return;
+  if(R.keys&&missing(p,R.keys[0].ref))return;const keys=R.keys||p.st.keys,ms=R.ms||200,t1=Math.min(age,R.to),t0=Math.max(R.from,age-ms),fade=age>R.to?1-(age-R.to)/ms:1;if(age<R.from||t1<=t0||fade<=0)return;
   const N=22,H=authoredActingH(p,'target'),W=(R.w||.3)*H,A=[];
   for(let i=0;i<=N;i++){
-   const q=authoredActingPose(p,keys,t0+(t1-t0)*i/N);if(!q)continue;
+   p.at=t0+(t1-t0)*i/N;const q=authoredActingPose(p,keys,p.at);p.at=null;if(!q)continue;
    const h=H*q.s/(p.k||1),r=q.rot*Math.PI/180*p.f,ox=p.f*(R.dx||0)*h,mid=-.42*h,oy=(R.dy??-.5)*h-mid;A.push([q.x+ox*Math.cos(r)-oy*Math.sin(r),q.y+mid+ox*Math.sin(r)+oy*Math.cos(r)]);
   }
   const last=A.length-1;if(last<2)return;
@@ -153,16 +182,234 @@ var ultActing=(()=>{
   if(P.frames)return authoredActingFrame(P,age);if(P.hold!=null)return P.hold;
   const n=(P.from||0),t=Math.floor((age-P.keys[0].at)/(P.frameMs||c.frameMs||60));return P.loop?n+t%(P.count||c.frames):Math.min(c.frames-1,n+t);
  }
- function drawProp(ctx,p,def,P,age){
+ // ---- one byte per pixel -------------------------------------------------------------------------------------------
+ const heatId=(def,key)=>def.slug+'|'+key,heatClips=st=>[...(st.props||[]).filter(P=>P.heat).map(P=>P.vfx),...Object.keys(st.bytes||{})];
+ async function picture(src){
+  const b=await(await fetch(src)).blob();
+  try{return await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch{}
+  const im=new Image(),url=URL.createObjectURL(b);im.src=url;try{await im.decode();return im;}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ }
+ const DITHER=[-3,1,-2,2,3,-1,2,-2,-2,2,-3,1,3,-1,2,-1]; // a fine clip hides the steps between its 255 colours in a tiny grain
+ /** Decodes a heat clip page by page and keeps only the painted box of every cell, one byte per pixel. Phones keep every
+  *  second pixel, which shows as blur on near full-screen water: acting.fine keeps them all. */
+ function loadHeat(def,key){
+  const id=heatId(def,key),c=def.clips[key];if(!c||heat.has(id)||typeof fetch!=='function')return heat.get(id)?.ready;
+  const st=def.battle.actions.ultimate.acting,colour=st.bytes?.[key]?shades(st,st.bytes[key]).near:null,floor=colour||st.props.some(P=>P.vfx===key&&P.heat.palette)?1:13,q=lowMemory()&&!st.fine?2:1,W=Math.floor(c.cellW/q),H=Math.floor(c.cellH/q),e={w:W,h:H,q,cells:[],done:false};
+  e.ready=(async()=>{
+   const cv=document.createElement('canvas');cv.width=c.cellW;cv.height=c.cellH;const g=cv.getContext('2d',{willReadFrequently:true});
+   for(const pg of c.pages){
+    const im=await picture(pg.src);if(heat.get(id)!==e)return;
+    for(let n=0;n<pg.frames;n++){
+     g.clearRect(0,0,c.cellW,c.cellH);g.drawImage(im,n%pg.cols*c.cellW,Math.floor(n/pg.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
+     const d=g.getImageData(0,0,c.cellW,c.cellH).data,all=new Uint8Array(W*H);let x0=W,x1=-1,y0=H,y1=-1,busy=performance.now();
+     for(let y=0,o=0;y<H;y++){if(st.fine&&!(y&31)&&performance.now()-busy>6){await new Promise(r=>setTimeout(r,0));busy=performance.now();}for(let x=0,s=y*q*c.cellW*4;x<W;x++,o++,s+=q*4){const j=st.fine&&d[s+3]>250?DITHER[(y&3)<<2|x&3]:0,v=colour?colour(clamp(d[s]+j,0,255),clamp(d[s+1]+j,0,255),clamp(d[s+2]+j,0,255),d[s+3]):d[s];if(v<floor)continue;all[o]=v;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;y1=y;}} // a full-size cell takes 20 to 40 ms on a phone: shared out so the battle's first frames stay smooth
+     if(x1<0){e.cells.push({x:0,y:0,w:0,h:0,d:all.slice(0,0)});continue;}
+     const w=x1-x0+1,h=y1-y0+1,o=new Uint8Array(w*h);for(let y=0;y<h;y++)o.set(all.subarray((y+y0)*W+x0,(y+y0)*W+x0+w),y*w);
+     e.cells.push({x:x0,y:y0,w,h,d:o});
+     if(n%3===2)await new Promise(r=>setTimeout(r,0)); // never hold the frame loop for a whole page
+    }
+    im.close?.();
+   }
+   e.done=true;
+  })().catch(()=>{if(heat.get(id)===e)heat.delete(id);});
+  heat.set(id,e);return e.ready;
+ }
+ // strength -> colour: dark ragged edge, red, orange, gold core (never white)
+ const FIRE=[[0,14,2,2],[.12,42,5,3],[.28,106,15,4],[.44,194,44,4],[.6,242,90,6],[.76,255,138,16],[.9,255,182,42],[1,255,216,80]];
+ const fire=v=>{let i=1;while(i<FIRE.length-1&&FIRE[i][0]<v)i++;const a=FIRE[i-1],b=FIRE[i],k=clamp((v-a[0])/(b[0]-a[0]),0,1);return [1,2,3].map(n=>mix(a[n],b[n],k));};
+ const pack=(r,g,b,a)=>((a<<24)|(b<<16)|(g<<8)|r)>>>0;let fireLut=null;
+ function lut(st,name){
+  if(!name)return fireLut||=Uint32Array.from({length:256},(_,i)=>{const v=i/255,k=clamp((v-.05)/.12,0,1);return pack(...fire(v).map(Math.round),Math.round(255*k*k*(3-2*k)));});
+  const all=st.__lut||(Object.defineProperty(st,'__lut',{value:{},enumerable:false}),st.__lut);
+  return all[name]||=Uint32Array.from({length:256},(_,i)=>pack(...[0,2,4,6].map(o=>parseInt(st.palettes[name].slice(i*8+o,i*8+o+2),16)||0)));
+ }
+ /** The picture of a heat prop at `age` on its own canvas, repainted only when the picture changes. */
+ function heatPicture(p,def,P,age){
+  const e=heat.get(heatId(def,P.vfx));if(!e?.done)return null;
+  const h=P.heat,T=h.t,t=h.loop?age%h.loop:age;let i=T.length-1;while(i>0&&T[i][0]>t)i--;if(t<T[0][0])return null;
+  const n=T[i][2]||1,next=T[i+1]||(h.loop?[h.loop,T[0][1]]:null),w=n>1&&next?Math.floor((t-T[i][0])/(next[0]-T[i][0])*n)/n:0;
+  let burn=0;if(h.burn)while(burn<h.burn.t.length&&h.burn.t[burn]<=age)burn++;
+  const all=p.heat||(p.heat=new Map());let s=all.get(P);
+  if(!s){const cv=document.createElement('canvas');cv.width=e.w;cv.height=e.h;const g=cv.getContext('2d'),im=g.createImageData(e.w,e.h);all.set(P,s={cv,g,im,px:new Uint32Array(im.data.buffer),v:new Uint8Array(e.w*e.h),tag:null});}
+  const tag=i+'|'+w+'|'+burn;if(s.tag===tag)return s.cv;s.tag=tag;
+  const A=e.cells[T[i][1]],B=w>0?e.cells[next[1]]:null,L=lut(p.st,h.palette),{px,v}=s;px.fill(0);
+  if(burn){
+   const N=e.cells[h.burn.noise],th=burn/h.burn.t.length*1.02,tab=Array.from({length:256},(_,q)=>{const k=((q-1)/250-th)/.1,u=clamp(k,0,1);return {hot:k>0?1-u:0,c:fire(.98-.5*u),a:clamp(k*5,0,1)};});
+   for(let y=0;y<A.h;y++)for(let x=0,o=(y+A.y)*e.w+A.x,a=y*A.w;x<A.w;x++,o++,a++){
+    const q=A.d[a];if(!q)continue;const X=x+A.x-N.x,Y=y+A.y-N.y,b=tab[X<0||Y<0||X>=N.w||Y>=N.h?0:N.d[Y*N.w+X]];if(b.a<=0)continue;
+    const c=L[q],k=b.hot,z=1-k;px[o]=pack((c&255)*z+b.c[0]*k|0,(c>>>8&255)*z+b.c[1]*k|0,(c>>>16&255)*z+b.c[2]*k|0,(c>>>24)*b.a|0);
+   }
+  }else if(!B)for(let y=0;y<A.h;y++)for(let x=0,o=(y+A.y)*e.w+A.x,a=y*A.w;x<A.w;x++,o++,a++)px[o]=L[A.d[a]];
+  else{
+   v.fill(0);const kb=Math.round(w*256),ka=256-kb;
+   for(let y=0;y<A.h;y++)for(let x=0,o=(y+A.y)*e.w+A.x,a=y*A.w;x<A.w;x++,o++,a++)v[o]=A.d[a]*ka>>8;
+   for(let y=0;y<B.h;y++)for(let x=0,o=(y+B.y)*e.w+B.x,a=y*B.w;x<B.w;x++,o++,a++)v[o]+=B.d[a]*kb>>8;
+   const y0=Math.min(A.y,B.y),y1=Math.max(A.y+A.h,B.y+B.h),x0=Math.min(A.x,B.x),x1=Math.max(A.x+A.w,B.x+B.w);
+   for(let y=y0;y<y1;y++)for(let o=y*e.w+x0,z=y*e.w+x1;o<z;o++)px[o]=L[v[o]];
+  }
+  s.g.putImageData(s.im,0,0);return s.cv;
+ }
+ // ---- painted scenes (Trùng Cổ, Vạn Tượng) --------------------------------------------------------------
+ /** Colours of a clip kept as one byte per pixel: entry 0 is empty, the rest are RRGGBBAA of acting.palettes[name]. */
+ function shades(st,name){
+  const all=st.__shades||(Object.defineProperty(st,'__shades',{value:{},enumerable:false}),st.__shades);if(all[name])return all[name];
+  const hex=st.palettes[name],n=hex.length/8,c=new Uint8Array(n*4),px=new Uint32Array(256),memo=new Int16Array(1<<19).fill(-1);
+  for(let i=0;i<n*4;i++)c[i]=parseInt(hex.slice(i*2,i*2+2),16);for(let i=0;i<n;i++)px[i]=pack(c[i*4],c[i*4+1],c[i*4+2],c[i*4+3]);
+  return all[name]={px,near(r,g,b,a){
+   if(a<8)return 0;const key=(r>>3)<<14|(g>>3)<<9|(b>>3)<<4|a>>4;let v=memo[key];if(v>=0)return v;
+   let best=1e9;v=1;for(let i=1,o=4;i<n;i++,o+=4){const w=a/255,A=(c[o+3]-a)*1.4,R=(c[o]-r)*w,G=(c[o+1]-g)*w,B=(c[o+2]-b)*w,d=R*R*.8+G*G*1.3+B*B*.6+A*A;if(d<best){best=d;v=i;}}
+   return memo[key]=v;}};
+ }
+ /** One frame of a byte clip on a canvas the size of its painted box; `slot` keeps copies that show different frames apart. */
+ function byteCell(p,def,key,frame,slot){
+  const e=heat.get(heatId(def,key));if(!e?.done||!e.cells[frame]?.w)return null;
+  const all=p.bytes||(p.bytes=new Map()),id=key+'#'+slot,c=e.cells[frame],fade=p.stage.wide&&def.clips[key].cellH>800;let s=all.get(id);
+  if(!s&&p.st.fine)for(const [k,o] of all)if(o.cv&&stamp-o.at>500){o.cv.width=o.cv.height=0;all.delete(k);if(![...all.keys()].some(n=>n.startsWith(o.key+'#')))all.delete(o.key);} // layers that already left the stage give their canvas back
+  if(!s){const w=Math.max(...e.cells.map(q=>q.w)),h=Math.max(...e.cells.map(q=>q.h)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');let m=all.get(key);if(!m){const im=g.createImageData(w,h);all.set(key,m={im,px:new Uint32Array(im.data.buffer)});}all.set(id,s={...m,cv,g,w,key,f:-1});}
+  s.at=stamp;
+  if(s.f!==frame){
+   const L=shades(p.st,p.st.bytes[key]).px,{px,w}=s;px.fill(0);for(let y=0,a=0;y<c.h;y++)for(let x=0,o=y*w;x<c.w;x++,o++,a++)px[o]=L[c.d[a]];s.g.putImageData(s.im,0,0);s.f=frame;
+   // on a screen wider than the painting its side edges fade out instead of ending in a straight cut, slowly towards the middle of the field
+   if(fade){const g=s.g,m=g.createLinearGradient(-c.x,0,e.w-c.x,0);for(const [o,a] of [[0,0],[.12,.06],[.27,.45],[.42,1],[.84,1],[1,0]])m.addColorStop(o,`rgba(0,0,0,${a})`);g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,w,s.cv.height);g.globalCompositeOperation='source-over';}
+  }
+  return {cv:s.cv,c,q:e.q};
+ }
+ const PAINT_EASE={in2:k=>k*k,out2:k=>1-(1-k)*(1-k),back:k=>1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2)};
+ const FIELD={x:800,y:435,css:1/.92414,cols:[262,343],rows:[318,486,656]};
+ /**
+  * What a painted scene (ULT_PAINTERS) draws with. The scene always works in the picture its art was painted for: a phone
+  * held upright, the caster on the left, foes on the right, (800,435) the middle, H=91 one body of the far row. The context
+  * already carries the way from there to the real screen (stage() above, mirrored when the caster stands on the right).
+  */
+ function painterApi(ctx,p,info,age){
+  const st=p.st,def=info.def,S=p.stage,k=S.h/STAGE.unit,f=p.f,H=STAGE.unit,inX=x=>FIELD.x+(x-S.x)*f/k,inY=y=>FIELD.y+(y-S.y)/k,time=stamp;
+  const at=(a,b,e)=>{const v=clamp((age-a)/Math.max(1,b-a),0,1);return (PAINT_EASE[e]||AUTHORED_ACTING_EASE[e]||AUTHORED_ACTING_EASE.io)(v);};
+  if(!p.cast){
+   p.cast=info.targets.map((id,n)=>{const u=getUnit(id),s=(Number(u?.slot)||0)%6;return u&&{u,n,id,slot:s,row:s%3,col:s>2?1:0};}).filter(Boolean);
+   const foes={x:FIELD.x+((FIELD.cols[0]+FIELD.cols[1])/2-195)*FIELD.css,y:FIELD.y+(FIELD.rows[1]-402)*FIELD.css},home={x:inX(p.home.x),y:inY(p.home.y)},h=p.h/k;
+   p.inner={...p,f:1,h,k:H/h,home,target:foes,foes,foe:[],kx:1.147,ky:1.256,crop:null};
+  }
+  // the art has a fixed place for every foe: where the formation differs from it, the foe drifts there while it is dark
+  const F=st.front,q=at(F.from,F.from+520)*(1-at(F.to-420,F.to-40));
+  for(const s of p.cast){const x=inX(s.u.homeAnchor?.x??s.u.x),y=inY(s.u.homeAnchor?.y??s.u.y);s.h=authoredBodyHeight(s.u)/k;s.x=mix(x,FIELD.x+(FIELD.cols[s.col]-195)*FIELD.css,q);s.y=mix(y,FIELD.y+(FIELD.rows[s.row]-402)*FIELD.css,q);}
+  const A={ctx,age,time,H,L:p.cast,k:at,r:rand,low:lowMemory(),wide:S.wide,
+   X:x=>FIELD.x+(x-195)*FIELD.css,Y:y=>FIELD.y+(y-402)*FIELD.css,
+   P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},
+   dot(x,y,r,col,a=1,blend){if(a<=.004||r<=0)return;ctx.save();ctx.globalAlpha*=Math.min(1,a);if(blend)ctx.globalCompositeOperation=blend;ctx.drawImage(glow(rgb(col)),x-r,y-r,2*r,2*r);ctx.restore();},
+   part:(P,i)=>drawParts(ctx,p.inner,def,P,age,i),
+   /** The caster's living team where it stands: feet (x,y) and body height h. */
+   friends:()=>{const me=info.actor;return units.filter(u=>u.team===me?.team&&u.hp>0).map(u=>({x:inX(u.x),y:inY(u.y),h:authoredBodyHeight(u)/k}));},
+   /** Frame `fr` of the scene's clip, `h` bodies tall, its pivot at (x,y). */
+   spr(key,fr,x,y,h,o={}){
+    const a=o.a==null?1:clamp(o.a,0,1);if(a<=.004)return;key='vfx-ult-'+key;const c=def.clips[key];if(!c)return;fr=clamp(Math.floor(fr),0,c.frames-1);
+    const b=st.bytes?.[key]?byteCell(p,def,key,fr,o.slot||0):null;if(st.bytes?.[key]&&!b)return;const s=h*H/c.cellH;
+    ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);if(o.rot)ctx.rotate(o.rot*Math.PI/180);if(o.sx!=null||o.sy!=null)ctx.scale(o.sx??1,o.sy??1);if(o.clip)o.clip(ctx,h*H);
+    if(b){ctx.scale(o.flip?-s:s,s);ctx.drawImage(b.cv,0,0,b.c.w,b.c.h,b.c.x*b.q-c.pivot,b.c.y*b.q-c.foot,b.c.w*b.q,b.c.h*b.q);}
+    else authoredSprite(ctx,def,key,fr,0,0,s,!!o.flip,{alpha:1});
+    ctx.restore();},
+   /** A picture as large as the whole painting (884 css px tall); dx/dy in bodies. */
+   full(key,fr,a,o={}){if(a>.004)A.spr(key,fr,FIELD.x+(o.dx||0)*H,FIELD.y+(o.dy||0)*H,884*FIELD.css/H*(o.s||1),{...o,a});},
+   /** Quick painter for hundreds of copies of a small sprite clip: put(frame,x,y,height in bodies,angle). */
+   sheet(key){
+    key='vfx-ult-'+key;const c=def.clips[key],pg=c?.pages[0],im=c&&authoredPage(def,key,0,pg,c);if(!im||!authoredReady(im))return null;
+    // box: [x0,y0,x1,y1] of the cell (0 to 1) paints that part only
+    return (fr,x,y,h,ang,[x0,y0,x1,y1]=[0,0,1,1])=>{const s=h*H/c.cellH,w=c.cellW,e=c.cellH;ctx.translate(x,y);ctx.rotate(ang);ctx.drawImage(im,(fr%pg.cols+x0)*w,(Math.floor(fr/pg.cols)+y0)*e,(x1-x0)*w,(y1-y0)*e,(x0*w-c.pivot)*s,(y0*e-c.foot)*s,(x1-x0)*w*s,(y1-y0)*e*s);ctx.rotate(-ang);ctx.translate(-x,-y);};},
+   /** Struck foe i with its feet at (x,y); map: a colour map (dark to light) painted instead of its own colours. */
+   unit(i,x,y,o={}){
+    const s=A.L[i],u=s.u,a=o.a==null?1:clamp(o.a,0,1),z=o.s||1;if(a<=.01)return;
+    ctx.save();ctx.translate(x,y);if(o.rot){ctx.translate(0,-.45*s.h*z);ctx.rotate(o.rot*Math.PI/180);ctx.translate(0,.45*s.h*z);}
+    ctx.scale(z*(o.sx??1)*f/k,z*(o.sy??1)/k);ctx.translate(-u.x,-u.y);
+    if(!o.map&&a>=.995)bodyOnly(ctx,u,time);else{const c=charred(p,u,o.map||null,o.key||'',time,o);ctx.globalAlpha*=a;ctx.drawImage(c.cv,c.x,c.y,c.w,c.h);}
+    ctx.restore();}
+  };
+  return A;
+ }
+ function drawScene(ctx,p,info,age,z){
+  const X=ULT_PAINTERS[p.st.painter],S=p.stage,k=S.h/STAGE.unit;if(!X?.[z])return;
+  ctx.save();ctx.translate(S.x,S.y);ctx.scale(k*p.f,k);ctx.translate(-FIELD.x,-FIELD.y);X[z](painterApi(ctx,p,info,age));ctx.restore();
+ }
+ /** Numbers go above a scene that paints the struck foes itself (`painter` or `front`): it fills the screen between them. */
+ const numbersOnTop=()=>{const st=current()?.acting.st;return !!(st&&(st.painter||st.front));};
+ // ---- struck foes inside the effect --------------------------------------------------------------------------------
+ /** The staged ultimate that paints `u` itself right now, or null (the roster paints it). */
+ function taken(u,time){
+  const i=current(),F=i?.acting.st.front;if(!F||skipping()||reduced()||!i.targets.includes(u.id))return null;
+  if(!(Math.abs(time-i.acting.midAt)<400))return null; // the caster's own layer must be alive to paint them
+  const age=ageOf(i,time);return age>=F.from&&age<F.to?{i,age}:null;
+ }
+ /** Roster pass: true when the stage paints this foe; only the HP bar stays where it is, outside `front.hud`. */
+ function hold(ctx,u,time){
+  const q=taken(u,time);if(!q)return false;const h=q.i.acting.st.front.hud;
+  if(u.hp>0&&!(h&&q.age>=h[0]&&q.age<h[1])&&typeof drawUnitHud==='function')drawUnitHud(ctx,u,time,1);
+  return true;
+ }
+ const bodyOnly=(ctx,u,time)=>{const was=authoredBodyOnlyPass;authoredBodyOnlyPass=true;try{drawUnit(ctx,u,time);}finally{authoredBodyOnlyPass=was;}};
+ /** The foe's body run through a dark-to-gold colour map, refreshed about 12 times a second. */
+ function charred(p,u,m,k,time,o={}){
+  const id=o.map!==undefined||o.key?u.id+'|'+k:u.id,all=p.char||(p.char=new Map()),h=authoredBodyHeight(u),q=lowMemory()?.9:1.5,W=Math.ceil(3.2*h*q),H=Math.ceil(2.4*h*q);let s=all.get(id);
+  if(!s){const cv=document.createElement('canvas');cv.width=W;cv.height=H;all.set(id,s={cv,g:cv.getContext('2d',{willReadFrequently:true}),at:-1e9,map:null,q});s.g.imageSmoothingQuality='low';} // a CPU canvas: smooth scaling of a whole page costs 13 ms
+  if(s.map!==k||!o.still&&time-s.at>=80){
+   const g=s.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,s.cv.width,s.cv.height);g.setTransform(s.q,0,0,s.q,-(u.x-1.6*h)*s.q,-(u.y-2.05*h)*s.q);bodyOnly(g,u,time);
+   if(!m){s.map=k;s.at=time;return {cv:s.cv,x:u.x-1.6*h,y:u.y-2.05*h,w:s.cv.width/s.q,h:s.cv.height/s.q};}
+   const im=g.getImageData(0,0,s.cv.width,s.cv.height),d=im.data,lum=i=>d[i]*.35+d[i+1]*.5+d[i+2]*.15;
+   if(s.map!==k){
+    const hist=new Uint32Array(256);let n=0,c=0,lo=255,hi=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>128){hist[Math.round(lum(i))]++;n++;}
+    for(let v=0;v<256;v++){c+=hist[v];if(c>n*.03&&lo===255)lo=v;if(c<n*.97)hi=v;}
+    s.lo=lo;s.lut=Array.from({length:256},(_,v)=>{const t=clamp((v-lo)/Math.max(20,hi-lo),0,1);let j=1;while(j<m.length-1&&m[j][0]<t)j++;const a=m[j-1],b=m[j],w=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1);return [1,3,5].map(o=>mix(parseInt(a[1].slice(o,o+2),16),parseInt(b[1].slice(o,o+2),16),w));});
+    s.map=k;s.lag=(Number(u.slot)||0)%6*13; // the six foes take turns instead of all being recoloured in the same frame
+   }else s.lag=0;
+   const w=o.keep||0,z=1-w;for(let i=0;i<d.length;i+=4)if(d[i+3]){const c=s.lut[Math.round(lum(i))];d[i]=d[i]*w+c[0]*z;d[i+1]=d[i+1]*w+c[1]*z;d[i+2]=d[i+2]*w+c[2]*z;}
+   g.putImageData(im,0,0);s.at=time-s.lag;
+  }
+  return {cv:s.cv,x:u.x-1.6*h,y:u.y-2.05*h,w:s.cv.width/s.q,h:s.cv.height/s.q};
+ }
+ function drawVictims(ctx,p,info,age){
+  if(typeof drawUnit!=='function'||typeof authoredBodyOnlyPass==='undefined')return;const time=stamp,st=p.st;
+  for(const u of units.filter(u=>taken(u,time)).sort((a,b)=>a.y-b.y)){
+   const slot=(Number(u.slot)||0)%6,v=track(st.victims[slot],age,TRACK)||TRACK,h=authoredBodyHeight(u);
+   ctx.save();ctx.translate(u.x+v.dx*h*p.f,u.y+v.dy*h);if(v.rot){ctx.translate(0,-h*.45);ctx.rotate(v.rot*Math.PI/180*p.f);ctx.translate(0,h*.45);}ctx.scale(v.sx,v.sy);ctx.translate(-u.x,-u.y);
+   let k=-1,a=0;(st.char||[]).forEach((c,j)=>{const l=authoredCinematicLevel(c,age-(c.lag||0)*(slot%3))*(c.alpha??1);if(l>.01){k=j;a=l;}});
+   if(a<.995)bodyOnly(ctx,u,time);
+   if(a>0){const c=charred(p,u,st.char[k].map,k,time);ctx.globalAlpha*=a;ctx.drawImage(c.cv,c.x,c.y,c.w,c.h);}
+   ctx.restore();
+  }
+ }
+ /** On a screen wider than the painted box, its side edges fade out instead of ending in a straight cut, slowly towards the middle of the field. */
+ function soft(ctx,p,paint){
+  const s=p.stage,q=1.2,W=Math.ceil(s.half*2*q),H=Math.ceil(WORLD.height*q);let c=p.soft;
+  if(!c){const cv=document.createElement('canvas');cv.width=W;cv.height=H;c=p.soft={cv,g:cv.getContext('2d')};}
+  const g=c.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
+  g.setTransform(q,0,0,q,-(s.x-s.half)*q,0);g.save();paint(g);g.restore();
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-in';const m=g.createLinearGradient(0,0,W,0);for(const [o,a] of [[0,0],[.2,1],[.8,1],[1,0]])m.addColorStop(o,`rgba(0,0,0,${a})`);g.fillStyle=m;g.fillRect(0,0,W,H);
+  ctx.drawImage(c.cv,s.x-s.half,0,W/q,H/q);
+ }
+ function drawProp(ctx,p,def,P,age,info){
+  if(P.victims)return drawVictims(ctx,p,info,age);
+  if(P.until!=null&&age>P.until)return;
+  if(P.keys[0].ref==='stage'&&p.stage.wide&&!P.whole){
+   if(age<P.keys[0].at)return;ctx.save();if(P.blend)ctx.globalCompositeOperation=P.blend;soft(ctx,p,g=>paintProp(g,p,def,{...P,blend:null,heat:P.heat,src:P},age));ctx.restore();return;
+  }
+  paintProp(ctx,p,def,P,age);
+ }
+ function paintProp(ctx,p,def,P,age){
+  if(P.glow||P.heat){
+   const q=authoredActingPose(p,P.keys,age);if(!q||q.a<=.01)return;const H=authoredActingH(p,q.ref)*(q.s/(q.ref==='home'?1:p.k));
+   const cv=P.heat?heatPicture(p,def,P.src||P,age):glow(rgb(P.glow));if(!cv)return;
+   const h=P.heat?H:H*2,w=h*cv.width/cv.height;ctx.save();ctx.globalAlpha*=clamp(q.a,0,1);if(P.blend)ctx.globalCompositeOperation=P.blend;
+   ctx.translate(q.x,q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx*(p.f<0?-1:1),q.sy);ctx.drawImage(cv,-w/2,-h/2,w,h);ctx.restore();return;
+  }
   const c=def.clips[P.vfx];if(!c||missing(p,P.keys[0].ref))return;
   const paint=(t,am,tint)=>{
-   if(P.until!=null&&t>P.until)return;const q=authoredActingPose(p,P.keys,t);if(!q||q.a*am<=.01)return;
+   if(P.until!=null&&t>P.until)return;p.at=t;const q=authoredActingPose(p,P.keys,t);p.at=null;if(!q||q.a*am<=.01)return;
    const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
    ctx.save();
    if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
    ctx.globalAlpha*=clamp(q.a*am,0,1);ctx.translate(q.x+(q.shake?q.shake*H*Math.sin(age*.19):0),q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx,q.sy);
    if(tint){const g=authoredGhostSprite(def,P.vfx,frame,tint);if(g){ctx.scale(mirror?-s:s,s);ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);}}
-   else authoredSprite(ctx,def,P.vfx,frame,0,0,s,mirror,P.blend?{alpha:1,blend:P.blend}:{alpha:1});
+   else if(p.st.bytes?.[P.vfx]){
+    const n=p.slots||(p.slots=new Map()),o=P.src||P;if(!n.has(o))n.set(o,n.size);const b=byteCell(p,def,P.vfx,frame,n.get(o)+(am===1?'':'t'));
+    if(b){if(P.blend)ctx.globalCompositeOperation=P.blend;ctx.scale(mirror?-s:s,s);ctx.drawImage(b.cv,0,0,b.c.w,b.c.h,b.c.x*b.q-c.pivot,b.c.y*b.q-c.foot,b.c.w*b.q,b.c.h*b.q);}
+   }else authoredSprite(ctx,def,P.vfx,frame,0,0,s,mirror,P.blend?{alpha:1,blend:P.blend}:{alpha:1});
    ctx.restore();
   };
   for(const g of P.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o<1&&o>.02)paint(t,(g.alpha||.4)*(1-o),g.tint);}
@@ -180,14 +427,30 @@ var ultActing=(()=>{
    ctx.restore();
   }
  }
+ /** Brush words stamped over the field: each line drops in a little larger than it lands, holds, then thins out. */
+ function drawWords(ctx,p,W,age){
+  const t=age-W.at;if(t<0||t>=W.ms||missing(p,W.ref))return;const o=authoredActingPoint(p,W.ref,W.dx,W.dy,false),H=authoredActingH(p,W.ref),S=(W.s||.8)*H,out=clamp((W.ms-t)/(W.out||260),0,1);
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.font=`400 ${S}px "HV Brush", "Times New Roman", Georgia, serif`;
+  let x=o.x;if(p.crop){const half=Math.max(...W.text.map(q=>ctx.measureText(q).width))/2+S*.12;const m=(p.crop.right-p.crop.left)*.07;x=clamp(x,p.crop.left+half+m,p.crop.right-half-m);}
+  const y=p.stage?.wide?Math.max(o.y,(p.stage.y??0)-(p.stage.h??0)/2+S*.6):o.y;
+  W.text.forEach((line,n)=>{const k=clamp((t-n*(W.gap??130))/150,0,1);if(k<=0)return;const z=1+(1-k)*(1-k)*.9+(1-out)*.06;
+   ctx.save();ctx.translate(x,y+(n-(W.text.length-1)/2)*S*1.02);ctx.scale(z,z);ctx.globalAlpha*=k*out;
+   ctx.lineWidth=S*.17;ctx.strokeStyle=W.edge||'rgba(6,20,40,.9)';ctx.strokeText(line,0,0);
+   const g=ctx.createLinearGradient(0,-S*.45,0,S*.45);(W.col||['#ffe39a','#f0b23c','#b8701a']).forEach((c,i,a)=>g.addColorStop(i/Math.max(1,a.length-1),c));
+   ctx.lineWidth=S*.035;ctx.strokeStyle=g;ctx.strokeText(line,0,0);ctx.fillStyle=g;ctx.fillText(line,0,0);ctx.restore();});
+  ctx.restore();
+ }
  /** One layer of the stage: 'floor' under every hero, 'mid' behind the caster, 'over' above everyone. */
  function draw(ctx,info,age,z){
   const p=info.acting,st=p.st,def=info.def;if(!st.scene||skipping())return;const on=(o,d)=>(o.z||d)===z;
   for(const g of st.grades||[])if(on(g,'floor')){const l=authoredCinematicLevel(g,age);if(l<=0)continue;ctx.save();ctx.globalAlpha=l*(g.alpha??1);if(g.blend)ctx.globalCompositeOperation=g.blend;ctx.fillStyle=g.color;ctx.fillRect(-300,-300,WORLD.width+600,WORLD.height+600);ctx.restore();}
-  for(const P of st.props||[])if(on(P,'over'))drawProp(ctx,p,def,P,age);
+  if(z==='mid')p.midAt=stamp;
+  for(const P of st.props||[])if(on(P,'over'))drawProp(ctx,p,def,P,age,info);
+  if(st.painter)drawScene(ctx,p,info,age,z);
   for(const C of st.chains||[])if(on(C,'mid'))drawChain(ctx,p,C,age);
   for(const R of st.ribbons||[])if(on(R,'mid'))drawRibbon(ctx,p,R,age);
   (st.parts||[]).forEach((P,k)=>{if(on(P,'over'))drawParts(ctx,p,def,P,age,k);});
+  if(z==='over')for(const W of st.words||[])drawWords(ctx,p,W,age);
  }
  /**
   * Hit plan of a wheel that rolls through the formation (Cốt Luân): spec.lanes[i]=[formation row, or null for everyone,
@@ -196,12 +459,15 @@ var ultActing=(()=>{
   */
  const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
  /** Clips the stage draws, for the decode before the cast. */
- const clips=st=>st.scene?[...(st.props||[]),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx):[];
+ const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>!st.bytes?.[k]):[];
+ /** Heat clips of a staged ultimate, decoded; the cast waits for them (they normally finish at battle start). */
+ const prepare=(def,st,ms=4000)=>{const L=st?.scene?heatClips(st):[];return L.length?Promise.race([Promise.all(L.map(k=>loadHeat(def,k))),new Promise(r=>setTimeout(r,ms))]):null;};
  /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */
  function warm(defs){
   if(typeof fetch!=='function')return;
-  for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;
+  const need=new Set(defs.flatMap(d=>{const a=d.battle?.actions?.ultimate?.acting;return a?.scene?heatClips(a).map(k=>heatId(d,k)):[];}));for(const id of heat.keys())if(!need.has(id))heat.delete(id);
+  for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;void prepare(d,u.acting);
    for(const key of new Set([u.clip,...clips(u.acting)]))for(const pg of d.clips[key]?.pages||[])fetch(pg.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});}
  }
- return {current,plan,base,victim,camera,draw,lanes,clips,warm};
+ return {current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop};
 })();

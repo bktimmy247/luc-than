@@ -7,8 +7,9 @@ import vm from 'node:vm';
 // copies of a run of the hero's own painted frames on every victim (or one big copy over the enemy side, or on empty
 // ground between them), each landing on its victim's own hit; AUTHORED_VFX_HOLD draws the near-white frames of a
 // painted clip as a neighbouring frame. Additive data only, the hero's own frames only.
+// Heroes whose ultimate the owner replaced with a staged one (23 and 24/12/2026) are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const SEVEN = ['van-tuong-son-nhan', 'khac-an-lao-tuong', 'hau-tho-dia-mau', 'dang-phat-yeu-co', 'trung-co-dong-tu', 'mong-diep-lang', 'thach-dien-phat-tu'];
+const SEVEN = ['khac-an-lao-tuong', 'hau-tho-dia-mau', 'dang-phat-yeu-co', 'mong-diep-lang', 'thach-dien-phat-tu'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
@@ -57,6 +58,15 @@ test('the change is additive: everything main had is unchanged except the stage 
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
       assert.equal(u.area.stageVariant.kind, w.area.stageVariant.kind, slug + ': same variant kind');
     }
+    // owner 23/12/2026: a new painted basic attack (tests/atk-scene.test.mjs) replaces the old one: its timing and sounds
+    // differ from main; the ulti and everything else must still be the same, with as many damage hits as before.
+    if (now.battle.actions.basic.scene && !was.battle.actions.basic.scene) {
+      assert.equal(now.battle.actions.basic.hits.length, was.battle.actions.basic.hits.length, slug + ': same number of basic hits');
+      for (const x of [now, was]) {
+        delete x.battle.actions.basic; delete x.battle.tempo.basic;
+        for (const cue of Object.keys(x.sfx)) if (/-(basic|atk)(-|$)/.test(cue)) delete x.sfx[cue];
+      }
+    }
     // host and kit are balance data (22/12/2026 balance pass); this test guards the ulti presentation.
     delete now.host; delete was.host; delete now.kit; delete was.kit;
     assert.deepEqual(now, was, slug);
@@ -66,7 +76,7 @@ test('the change is additive: everything main had is unchanged except the stage 
 test('no near-white frame is ever drawn: held frames map to a frame of the same clip that is not held', () => {
   const g = sandbox();
   const hold = vm.runInContext('AUTHORED_VFX_HOLD', g);
-  for (const k of ['hau-tho-dia-mau|vfx-ultimate', 'mong-diep-lang|vfx-ultimate', 'thach-dien-phat-tu|vfx-ultimate', 'van-tuong-son-nhan|vfx-ultimate']) assert.ok(k in hold, k); // later rounds add more (tests/ult-strike-2)
+  for (const k of ['hau-tho-dia-mau|vfx-ultimate', 'mong-diep-lang|vfx-ultimate', 'thach-dien-phat-tu|vfx-ultimate']) assert.ok(k in hold, k); // later rounds add more (tests/ult-strike-2)
   for (const [k, t] of Object.entries(hold)) {
     const [slug, key] = k.split('|'), n = pack(slug).clips[key].frames;
     for (const [from, to] of Object.entries(t)) assert.ok(Number(from) < n && to >= 0 && to < n && !(String(to) in t), `${k} ${from}->${to}`);

@@ -19,6 +19,7 @@ const load=slug=>{
  return {spec,clip,windup:ctx.AUTHORED_BASIC_WINDUP[slug],def:{slug,battle:hero.battle,clips:{basic:clip,idle:clip}},clock};
 };
 for(const [slug,[cocked,blow,by]] of Object.entries(HEROES)){
+ if(load(slug).spec.scene)continue; // owner 23/12/2026: new painted basic with its own wind-up (tests/atk-scene.test.mjs)
  test(`${slug}: the cocked pose is held, then the blow is out in time`,()=>{
   const {spec,clip,clock,windup}=load(slug),bf=windup.frames,at=n=>bf.find(x=>x[1]===n)[0];
   assert.equal(bf[0][0],0);

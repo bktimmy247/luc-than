@@ -122,13 +122,91 @@ test('legacy saved in-progress journey resumes; failed save rolls back rewards a
   ctx.startRogueBattle();
   const cb = ctx.callbacks.at(-1);
   ctx.failSave = true;
-  cb(true);
+  assert.equal(cb(true), false);
   assert.equal(ctx.P.gold, 400);
   assert.equal(ctx.P.rogue.pending, undefined);
   assert.equal(ctx.P.weekly.quests[0].progress, 0);
   ctx.failSave = false;
-  cb(true);
+  assert.equal(cb(true), true);
   assert.equal(ctx.P.rogue.pending, true);
   assert.equal(ctx.P.rogue.best, 3);
   assert.equal(ctx.P.weekly.quests[0].progress, 1);
+});
+
+function directReturn(ctx, context, { win = true, sessionId = 'accepted-rogue', battleId = '__rogue' } = {}) {
+  const lease = {sessionId, battleId:'__rogue', mode:'rogue', chapterIdx:null, campaignBattleIndex:0, rogueContext:context};
+  const event = {source:'hon-viet-battle',type:'battle-result',payload:{sessionId,battleId,win,resultAction:'confirm'}};
+  const storage = new Map([['hvBattleHostLease',JSON.stringify(lease)],['hvBattleHostEvent',JSON.stringify(event)]]);
+  let boot, settlements = 0;
+  Object.assign(ctx, {
+    activeBattle:null, URL, URLSearchParams, console,
+    location:{search:'?hvBattleReturn=1',href:'https://game.test/index.html?hvBattleReturn=1'},
+    history:{replaceState(){}},
+    sessionStorage:{getItem:key=>storage.get(key),removeItem:key=>storage.delete(key)},
+    document:{...ctx.document,readyState:'loading',addEventListener:(event,fn)=>{if(event==='DOMContentLoaded')boot=fn;}},
+    finishIntegratedBattle(payload) {
+      settlements++;
+      assert.equal(ctx.ST.mode,'rogue');
+      assert.equal(ctx.activeBattle.sessionId,sessionId);
+      const ok = ctx.activeBattle.onEnd(payload.win);
+      if(ok)ctx.activeBattle=null;
+      return ok;
+    }
+  });
+  const start=shell.indexOf('  async function consumeBattleReturn() {'),end=shell.indexOf('\n})();',start);
+  assert.ok(start>=0&&end>start);
+  vm.runInContext(shell.slice(start,end),ctx);
+  return {boot:()=>boot(),storage,settlements:()=>settlements};
+}
+
+test('accepted direct expedition win restores real saved journey via the same settlement owner; replay cannot pay twice', async()=>{
+  const source=fixture();source.startRogueRun();source.rogueChooseRoute('rift');
+  const context=JSON.parse(JSON.stringify(source.window.HonVietExpedition.battleContext()));
+  const target=fixture(JSON.parse(source.saved));
+  const h=directReturn(target,context);assert.equal(await h.boot(),true);
+  assert.equal(h.storage.size,0);assert.equal(h.settlements(),1);
+  assert.equal(target.P.gold,400+351);assert.equal(target.P.rogue.sigils,2);
+  assert.equal(target.P.rogue.pending,true);assert.equal(target.P.rogue.offer.length,3);
+  assert.equal(target.ST.mode,null);assert.equal(target.routes.at(-1),'expedition');
+  const saved=target.saved;
+  const replay=fixture(JSON.parse(saved)),again=directReturn(replay,context);
+  assert.equal(await again.boot(),true);assert.equal(again.storage.size,0);
+  assert.equal(replay.P.gold,751);assert.equal(replay.P.rogue.sigils,2);
+  assert.equal(replay.P.weekly.quests[0].progress,1);
+});
+
+test('accepted direct expedition loss ends the right journey without credit, and a save failure keeps event/lease', async()=>{
+  const source=fixture();source.startRogueRun();source.rogueChooseRoute('rift');
+  const context=JSON.parse(JSON.stringify(source.window.HonVietExpedition.battleContext()));
+  const target=fixture(JSON.parse(source.saved));target.failSave=true;
+  const h=directReturn(target,context,{win:false});
+  assert.equal(await h.boot(),undefined);assert.equal(h.storage.size,2);
+  assert.equal(target.P.rogue.active,true);assert.equal(target.P.gold,400);
+  target.failSave=false;assert.equal(await h.boot(),true);
+  assert.equal(h.storage.size,0);assert.equal(target.P.rogue.active,false);
+  assert.equal(target.P.gold,400);assert.equal(target.P.rogue.sigils,0);
+});
+
+test('direct expedition missing/stale context cannot set generic battle settlement or clear accepted event', async()=>{
+  for(const missing of [true,false]){
+    const source=fixture();source.startRogueRun();source.rogueChooseRoute('rift');
+    const context=JSON.parse(JSON.stringify(source.window.HonVietExpedition.battleContext()));
+    source.abandonRogue();source.startRogueRun();source.rogueChooseRoute('mist');
+    const target=fixture(JSON.parse(source.saved));
+    const h=directReturn(target,missing?null:context);
+    assert.equal(await h.boot(),false);assert.equal(h.storage.size,2);assert.equal(h.settlements(),0);
+    assert.equal(target.P.gold,400);assert.equal(target.P.rogue.sigils,0);
+    assert.equal(target.P.rogue.journeySeq,2);
+  }
+});
+
+test('integrated host captures the accepted expedition context and validates before generic settlement',()=>{
+  const capture=shell.indexOf('activeBattle.rogueContext = window.HonVietExpedition?.battleContext?.()');
+  const lease=shell.indexOf('rogueContext: activeBattle.rogueContext');
+  const finish=shell.indexOf('function finishIntegratedBattle(payload)');
+  const guard=shell.indexOf('HonVietExpedition?.canSettleBattle?.(activeBattle.rogueContext',finish);
+  const generic=shell.indexOf('applyLegacyMetaWinHooks(payload)',finish);
+  const callback=shell.indexOf('callback(Boolean(payload.win)) !== true',generic);
+  const close=shell.indexOf('activeBattle = null;',callback);
+  assert.ok(capture>0&&lease>capture&&guard>finish&&generic>guard&&callback>generic&&close>callback);
 });

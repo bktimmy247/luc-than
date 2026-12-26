@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Bạch",
+      "name": "Ngũ Trảo Xuyên Giáp",
       "cost": 0,
-      "desc": "Sát thần khom người như hổ rình mồi rồi chồm tới vồ móng về bên phải.",
+      "desc": "Giương năm móng vuốt vàng kéo dài thành mũi, lao tới đâm xuyên giáp một địch.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,49 +54,54 @@
   "vfxMeta": "assets/vfx/bach-ho-sat-than/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2230,
+        "release": 340,
         "hits": [
-          2630
+          760
         ],
-        "vfxEnd": 3190,
-        "recovery": 6037,
+        "vfxEnd": 1300,
+        "recovery": 1300,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/bach-ho-sat-than/atk-scene-46d32a0b.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
-            "cue": "bach-ho-sat-than-basic",
+            "cue": "bach-ho-sat-than-atk-claws",
             "at": "release",
-            "lead": 0
+            "lead": 300
           },
           {
-            "cue": "bach-ho-sat-than-basic-hit",
+            "cue": "bach-ho-sat-than-atk-thrust",
+            "at": "hit",
+            "lead": 150
+          },
+          {
+            "cue": "bach-ho-sat-than-atk-pierce",
             "at": "hit"
           }
-        ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.55,
-          "arc": 0,
-          "flight": 400,
-          "animate": true
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1.55,
-          "shake": 7
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -240,13 +245,14 @@
     }
   },
   "sfx": {
-    "bach-ho-sat-than-basic": "bach-ho-sat-than/basic.wav",
-    "bach-ho-sat-than-basic-hit": "bach-ho-sat-than/claw-kiemthe.wav",
     "bach-ho-sat-than-ultimate": "bach-ho-sat-than/ultimate.wav",
     "bach-ho-sat-than-ultimate-vfx": "bach-ho-sat-than/ultimate-vfx.wav",
     "bach-ho-sat-than-ultimate-hit": "bach-ho-sat-than/ultimate-hit.wav",
     "bach-ho-sat-than-hit": "bach-ho-sat-than/hit.wav",
-    "bach-ho-sat-than-sutu-hong": "bach-ho-sat-than/sutu-hong.wav"
+    "bach-ho-sat-than-sutu-hong": "bach-ho-sat-than/sutu-hong.wav",
+    "bach-ho-sat-than-atk-claws": "bach-ho-sat-than/atk-claws-8404ba46.wav",
+    "bach-ho-sat-than-atk-thrust": "bach-ho-sat-than/atk-thrust-879f60a1.wav",
+    "bach-ho-sat-than-atk-pierce": "bach-ho-sat-than/atk-pierce-c6590119.wav"
   },
   "surfaces": [
     "roster",

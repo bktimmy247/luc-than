@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "0273bd0159f2d6d590af25adfde436051e9469d6586ae966c52cd9a288eabe8e",
       "bytes": 964014
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-cde49a59.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 252,
+      "atlasWidth": 2048,
+      "atlasHeight": 252,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Xích Xà Táp (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "cde49a59c2b25adca23e2a760d846ee520616285bfb059887716a8e82bd8cf81",
+      "bytes": 148424
     }
   },
   "sfx": {

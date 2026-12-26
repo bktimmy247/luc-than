@@ -21,7 +21,7 @@ export const BICH_DIEP_THUYEN_PHU_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'bich_diep_thuyen_phu.basic', name: "Đòn Bích", description: "Thuyền phu xoay mái chèo, hất mạnh mái chèo về bên phải; hồi máu đồng đội ít máu nhất bằng 40% công.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'bich_diep_thuyen_phu.basic', name: "Chèo Hất Tung", description: "Chèo tới gần, xoay mái chèo lấy đà rồi hất từ dưới lên, một địch lộn nhào trên không; hồi máu đồng đội ít máu nhất bằng 40% công.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'bich_diep_thuyen_phu.skill', name: "Đòn Bích", description: "Alias hiển thị của đòn thường, Bích Diệp Thuyền Phu không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'bich_diep_thuyen_phu.ultimate', name: "Tuyệt Kỹ Bích", description: "Thuyền phu đứng trên mũi thuyền, cắm sào xuống rồi đẩy mạnh; hồi máu đồng đội bằng 60% công, giải 1 hiệu ứng xấu cho đồng đội.", target: 'Toàn bộ địch',

@@ -1,7 +1,8 @@
 {
   "source": {
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+    "ultimate": "Ulti mới 24/12/2026 (chủ dự án duyệt): sông bọ cánh cứng, địch bị quấn kén tơ rồi kén nổ tung. Hình dựng bằng Blender và numpy, thân tướng từ khung clip ulti cũ"
   },
   "clips": {
     "vfx-basic": {
@@ -48,57 +49,189 @@
       "sha256": "fa51058ba372cc8a854a47b67a06afd8ea11d74b525118816381b99ccd008fda",
       "bytes": 294612
     },
-    "vfx-ultimate": {
-      "file": "vfx-ultimate-d024e800.webp",
-      "frames": 24,
-      "cols": 8,
-      "rows": 3,
-      "cellW": 360,
-      "cellH": 201,
-      "atlasWidth": 2880,
-      "atlasHeight": 603,
-      "frameMs": 90,
+    "vfx-atk-scene": {
+      "file": "atk-scene-9d8bfa9e.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 206,
+      "atlasWidth": 2048,
+      "atlasHeight": 206,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Bầy Cổ Tụ Vương (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "9d8bfa9e16820c4be8abcfd62e82061010d45d36a0154ff6551491d4d90e811a",
+      "bytes": 152428
+    },
+    "vfx-ult-cage": {
+      "file": "vfx-ult-cage-d91c6f1e.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 470,
+      "cellH": 884,
+      "atlasWidth": 470,
+      "atlasHeight": 884,
+      "frameMs": 50,
       "blend": "source-over",
-      "pivot": 180,
-      "foot": 100,
-      "sourceClip": "vfxulti.mp4",
-      "sourceFrames": [
-        0,
-        4,
-        8,
-        12,
-        17,
-        21,
-        25,
-        29,
-        33,
-        37,
-        41,
-        45,
-        50,
-        54,
-        58,
-        62,
-        66,
-        70,
-        74,
-        78,
-        83,
-        87,
-        91,
-        95
-      ],
-      "sourceFrameCount": 96,
-      "sourceRect": [
-        0,
-        4,
-        1280,
-        720
-      ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
-      "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "d024e80037ee6f5ff56f53ca1ee8bf52f2ff1665869bc62ca2d15a6c5377de27",
-      "bytes": 624188
+      "pivot": 235.0,
+      "foot": 442.0,
+      "role": "bóng nan lồng tre hắt sáng xuống sàn",
+      "sha256": "d91c6f1ef7be57a3392bfb441c01d1c0f242965f183d681e8ccb7b76297ecb09",
+      "bytes": 141674
+    },
+    "vfx-ult-near": {
+      "file": "vfx-ult-near-b6a118b7.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 705,
+      "cellH": 1326,
+      "atlasWidth": 705,
+      "atlasHeight": 1326,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 352.5,
+      "foot": 663.0,
+      "role": "bọ bay sát ống kính",
+      "sha256": "b6a118b7e885371632baac73782e376c8e34c22f162450235730baed9c6fa3ae",
+      "bytes": 40788
+    },
+    "vfx-ult-cocoon": {
+      "file": "vfx-ult-cocoon-12576ffe.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 705,
+      "cellH": 1326,
+      "atlasWidth": 2115,
+      "atlasHeight": 1326,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 352.5,
+      "foot": 663.0,
+      "role": "kén tơ của từng địch",
+      "sha256": "12576ffed913621eb5a888a7b7182eeaa621e299ebc7da60f0b6690bbd1ed2b5",
+      "bytes": 130298,
+      "pageFrames": 3,
+      "pages": [
+        {
+          "file": "vfx-ult-cocoon-12576ffe.webp",
+          "cols": 3,
+          "rows": 1,
+          "atlasWidth": 2115,
+          "atlasHeight": 1326,
+          "frames": 3,
+          "sha256": "12576ffed913621eb5a888a7b7182eeaa621e299ebc7da60f0b6690bbd1ed2b5",
+          "bytes": 47200
+        },
+        {
+          "file": "vfx-ult-cocoon-34a34939.webp",
+          "cols": 3,
+          "rows": 1,
+          "atlasWidth": 2115,
+          "atlasHeight": 1326,
+          "frames": 3,
+          "sha256": "34a34939f9094bcd2e12b644682ac722ef7d0b633ced38cc39444c95c2062305",
+          "bytes": 83098
+        }
+      ]
+    },
+    "vfx-ult-open": {
+      "file": "vfx-ult-open-d1aa0c8b.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 705,
+      "cellH": 1326,
+      "atlasWidth": 2115,
+      "atlasHeight": 1326,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 352.5,
+      "foot": 663.0,
+      "role": "kén nứt, bên trong đầy bọ",
+      "sha256": "d1aa0c8b17c5a79ba2c0ed928cb16479fd64a7877892ad57725fec9e3f9228f0",
+      "bytes": 123690,
+      "pageFrames": 3,
+      "pages": [
+        {
+          "file": "vfx-ult-open-d1aa0c8b.webp",
+          "cols": 3,
+          "rows": 1,
+          "atlasWidth": 2115,
+          "atlasHeight": 1326,
+          "frames": 3,
+          "sha256": "d1aa0c8b17c5a79ba2c0ed928cb16479fd64a7877892ad57725fec9e3f9228f0",
+          "bytes": 44938
+        },
+        {
+          "file": "vfx-ult-open-0a4fea76.webp",
+          "cols": 3,
+          "rows": 1,
+          "atlasWidth": 2115,
+          "atlasHeight": 1326,
+          "frames": 3,
+          "sha256": "0a4fea764f8e202a089b61549c7018175656394226000b4c7adadd26fefe1325",
+          "bytes": 78752
+        }
+      ]
+    },
+    "vfx-ult-bug": {
+      "file": "vfx-ult-bug-89e26a79.webp",
+      "frames": 48,
+      "cols": 8,
+      "rows": 6,
+      "cellW": 122,
+      "cellH": 122,
+      "atlasWidth": 976,
+      "atlasHeight": 732,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 61.0,
+      "foot": 61.0,
+      "role": "bọ cánh cứng bò: 3 màu x 2 nhịp chân x 8 hướng",
+      "sha256": "89e26a7928a095affbf741a8492003659f5ae6c2a9cf9fa8e65e65f118916aa7",
+      "bytes": 224036
+    },
+    "vfx-ult-fly": {
+      "file": "vfx-ult-fly-bbdc5e3b.webp",
+      "frames": 48,
+      "cols": 8,
+      "rows": 6,
+      "cellW": 122,
+      "cellH": 122,
+      "atlasWidth": 976,
+      "atlasHeight": 732,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 61.0,
+      "foot": 61.0,
+      "role": "bọ xòe cánh bay: 3 màu x 2 nhịp cánh x 8 hướng",
+      "sha256": "bbdc5e3bd83e3b8f30adc19c3a8c1d38e2fd3487b3c84e141d3bd38525d49714",
+      "bytes": 270346
+    },
+    "vfx-ult-body": {
+      "file": "vfx-ult-body-ff788e5e.webp",
+      "frames": 14,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 264,
+      "cellH": 302,
+      "atlasWidth": 2112,
+      "atlasHeight": 604,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 145.4,
+      "foot": 273.16,
+      "role": "thân tướng: khung của chính clip ulti cũ, bản nét",
+      "sha256": "ff788e5ee5887bf5666c21a9ddaa3e7103aab2692d9e3106aad62e02a6e98c9c",
+      "bytes": 406004,
+      "scaleFix": 0.73081
     }
   },
   "sfx": {
@@ -128,45 +261,6 @@
       "channels": 1,
       "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
     },
-    "trung-co-dong-tu-ultimate": {
-      "file": "trung-co-dong-tu/ultimate.wav",
-      "source": "ulti.mp4",
-      "trim": [
-        2.62,
-        1.41
-      ],
-      "sha256": "4ad33e789fb5c23ba19c0c9fd6a24b11d912b46bc59e2ebd710b71ad0c105610",
-      "durationMs": 1410,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "trung-co-dong-tu-ultimate-vfx": {
-      "file": "trung-co-dong-tu/ultimate-vfx.wav",
-      "source": "vfxulti.mp4",
-      "trim": [
-        1.37,
-        1.6
-      ],
-      "sha256": "a613ac089a2020a683935219a8a8b602768bb13d0654687335d7cb5923882ed3",
-      "durationMs": 1600,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
-    },
-    "trung-co-dong-tu-ultimate-hit": {
-      "file": "trung-co-dong-tu/ultimate-hit.wav",
-      "source": "vfxulti.mp4",
-      "trim": [
-        3.2,
-        0.83
-      ],
-      "sha256": "35aebd5a67939cabdec9f2b88be1d67489f7fbf5c1c4753cc16573e80ee3114b",
-      "durationMs": 830,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
-    },
     "trung-co-dong-tu-hit": {
       "file": "trung-co-dong-tu/hit.wav",
       "source": "hit.mp4",
@@ -188,6 +282,55 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    },
+    "trung-co-dong-tu-atk-swarm": {
+      "file": "trung-co-dong-tu/atk-swarm-82aa976c.wav",
+      "sha256": "82aa976cee6557db326f54debc39b5b4113465b952f36d0458e8bb3b391e5fe3",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "zap",
+        "zap",
+        "gust"
+      ]
+    },
+    "trung-co-dong-tu-atk-charge": {
+      "file": "trung-co-dong-tu/atk-charge-6a9a62d6.wav",
+      "sha256": "6a9a62d6b28646b07c532d9d629f2ed2eb88ce141e0c42a2950a2773b9c00801",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "zap",
+        "air"
+      ]
+    },
+    "trung-co-dong-tu-atk-horn": {
+      "file": "trung-co-dong-tu/atk-horn-49c724c0.wav",
+      "sha256": "49c724c02683b9931ccc87eb23bd3b9df389edcf74e618fd0e00839bf9e96606",
+      "generator": "scripts/hero/atk-scene/sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "own:basic-hit",
+        "sweep",
+        "zap"
+      ]
+    },
+    "trung-co-dong-tu-ultimate": {
+      "file": "trung-co-dong-tu/ult-cast.wav",
+      "source": "tổng hợp bằng numpy",
+      "sha256": "5649a0fb8622db84dbcb21961cdf59e4441c8494ad4f64a37d0b402795b9188f",
+      "durationMs": 4215,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tự tổng hợp 24/12/2026 (cộng hưởng và nhiễu lọc, không lấy mẫu của ai), theo yêu cầu của chủ dự án: tiếng phải hợp hình"
+    },
+    "trung-co-dong-tu-ultimate-hit": {
+      "file": "trung-co-dong-tu/ult-burst.wav",
+      "source": "tổng hợp bằng numpy",
+      "sha256": "ed131989e22fdd6d6ce69df0a95bed0a648cc1f6d3a70ff4ce8169cc068e8707",
+      "durationMs": 3044,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tự tổng hợp 24/12/2026 (cộng hưởng và nhiễu lọc, không lấy mẫu của ai), theo yêu cầu của chủ dự án: tiếng phải hợp hình"
     }
   }
 }

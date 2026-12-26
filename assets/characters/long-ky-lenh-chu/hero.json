@@ -26,9 +26,9 @@
       "desc": "Mỗi lần đồng đội đánh trúng địch đang có [Tiêu Điểm], tướng được +5% Tốc độ, cộng dồn tối đa 4 tầng (+20%)."
     },
     "basic": {
-      "name": "Thương Lệnh Điểm Tướng",
+      "name": "Cờ Cuốn Thương Xuyên",
       "cost": 0,
-      "desc": "Đâm 1 mục tiêu, 100% Công. Gắn [Tiêu Điểm] 2 lượt: mục tiêu giảm nhẹ Phòng thủ.",
+      "desc": "Lệnh kỳ quất ra cuốn chặt một địch, nàng lướt tới xuyên thương qua cả lớp cờ: 100% Công, gắn [Tiêu Điểm] 2 lượt, giảm nhẹ Phòng thủ.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,49 +54,59 @@
   "vfxMeta": "assets/vfx/long-ky-lenh-chu/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2050,
+        "release": 560,
         "hits": [
-          2450
+          1140
         ],
-        "vfxEnd": 3150,
-        "recovery": 4032,
+        "vfxEnd": 1900,
+        "recovery": 1900,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/long-ky-lenh-chu/atk-scene-b2889e2c.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0.62,
+          "shake": 14,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
-            "cue": "long-ky-lenh-chu-basic",
+            "cue": "long-ky-lenh-chu-atk-banner",
             "at": "release",
-            "lead": 0
+            "lead": 480
           },
           {
-            "cue": "long-ky-lenh-chu-basic-hit",
+            "cue": "long-ky-lenh-chu-atk-wrap",
+            "at": "hit",
+            "lead": 560
+          },
+          {
+            "cue": "long-ky-lenh-chu-atk-lunge",
+            "at": "hit",
+            "lead": 130
+          },
+          {
+            "cue": "long-ky-lenh-chu-atk-pierce",
             "at": "hit"
           }
-        ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "projectile": {
-          "vfx": "vfx-ult-spear",
-          "from": [
-            0.5,
-            0.55
-          ],
-          "scale": 0.22,
-          "arc": 0,
-          "animate": true
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 2.2,
-          "startFrame": 5,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
@@ -312,12 +322,14 @@
     "drawOnTop": true
   },
   "sfx": {
-    "long-ky-lenh-chu-basic": "long-ky-lenh-chu/basic.wav",
     "long-ky-lenh-chu-ultimate": "long-ky-lenh-chu/ultimate.wav",
     "long-ky-lenh-chu-hit": "long-ky-lenh-chu/hit.wav",
-    "long-ky-lenh-chu-basic-hit": "long-ky-lenh-chu/basic-hit.wav",
     "long-ky-lenh-chu-ultimate-vfx": "long-ky-lenh-chu/ultimate-vfx.wav",
-    "long-ky-lenh-chu-ultimate-hit": "long-ky-lenh-chu/ultimate-hit.wav"
+    "long-ky-lenh-chu-ultimate-hit": "long-ky-lenh-chu/ultimate-hit.wav",
+    "long-ky-lenh-chu-atk-banner": "long-ky-lenh-chu/atk-banner-b3654d6a.wav",
+    "long-ky-lenh-chu-atk-wrap": "long-ky-lenh-chu/atk-wrap-b8ad2f8f.wav",
+    "long-ky-lenh-chu-atk-lunge": "long-ky-lenh-chu/atk-lunge-1aedccf4.wav",
+    "long-ky-lenh-chu-atk-pierce": "long-ky-lenh-chu/atk-pierce-b84b7f8b.wav"
   },
   "surfaces": [
     "roster",

@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Bách",
+      "name": "Dậm Chân Chấn Đất",
       "cost": 0,
-      "desc": "Đồng nhân dang rộng hai tay, các con mắt trên người cùng mở trừng nhìn về bên phải; tăng bạo kích 10% cho bản thân trong 2 lượt.",
+      "desc": "Nhảy lên dậm một cú, sóng đất chạy tới hất tung một địch lên; tăng bạo kích 10% cho bản thân trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,45 +54,51 @@
   "vfxMeta": "assets/vfx/bach-nhan-dong-nhan/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1210,
+        "release": 230,
         "hits": [
-          1610
+          760
         ],
-        "vfxEnd": 2170,
-        "recovery": 4032,
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/bach-nhan-dong-nhan/atk-scene-a063542c.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate",
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "bach-nhan-dong-nhan-basic",
-            "at": "release",
-            "lead": 150
+            "at": "hit",
+            "lead": 181
           },
           {
             "cue": "bach-nhan-dong-nhan-basic-hit",
-            "at": "hit"
+            "at": "hit",
+            "lead": 130
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
