@@ -66,6 +66,13 @@ test('she hurts nobody on screen: no flash, no shake, no throw on her own team',
 test('her heals have a look of their own: a bucket tips over the head',()=>{
  assert.equal(hero.battle.healRite,'pour');for(const s of ['Back','Front'])assert.match(html,new RegExp(`style==='pour'\\)return drawBattleHealPour${s}`));
 });
+test('a water lotus opens under whoever she heals: back half behind the hero, near petals over the feet, and the "+" stays',()=>{
+ const B=hero.battle.healBloom,b=vfx[B.vfx],f=vfx[B.front];assert.ok(b&&f);assert.equal(b.frames,f.frames);assert.equal(b.frameMs,f.frameMs);assert.equal(b.cellW,f.cellW);assert.equal(b.pivot,f.pivot);
+ assert.equal(b.cellH-b.foot,f.cellH-f.foot,'both halves end on the same line below the sole');assert.ok(B.open<b.frames*b.frameMs&&B.ms>=b.frames*b.frameMs);
+ for(const k of ['basic','ultimate','other'])assert.equal(typeof B.at[k],'number',k);
+ const back=/function drawBattleHealPourBack[\s\S]*?\n  }/.exec(html)[0],front=/function drawBattleHealPourFront[\s\S]*?\n  }/.exec(html)[0];
+ assert.match(back,/drawBattleHealBloom\(context,f,false\)/);assert.match(front,/drawBattleHealBloom\(context,f,true\)/);assert.match(front,/drawBattleHealCross/);
+});
 test('she speaks on her own hero screen only',()=>{
  assert.ok(read('index.html').includes("thuy_luan:{hero:'assets/audio/voice-thuy-luan-hero.mp3'}"));assert.ok(existsSync(new URL('../assets/audio/voice-thuy-luan-hero.mp3',import.meta.url)));
  for(const a of Object.values(acts))for(const s of a.sfx)assert.doesNotMatch(hero.sfx[s.cue],/voice/);

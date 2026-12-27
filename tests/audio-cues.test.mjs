@@ -55,7 +55,8 @@ test('audio: every authored hero cue is triggered by something', () => {
     const hero = JSON.parse(readFileSync(p, 'utf8'));
     const b = hero.battle || {};
     const used = new Set();
-    for (const a of Object.values(b.actions || {})) for (const e of a.sfx || []) used.add(e.cue);
+    // battle.forms: another staging of a skill while the engine names a form (Âm Dương Song Đồng)
+    for (const a of [...Object.values(b.actions || {}), ...Object.values(b.forms || {})]) for (const e of a.sfx || []) used.add(e.cue);
     for (const v of Object.values(b.events || {})) if (v && v.sfx) used.add(v.sfx);
     for (const c of [b.shell?.fallCue, b.shell?.landCue]) if (c) used.add(c); // a shot that lands next round plays its own cues
     if (b.reactions && b.reactions.hitCue) used.add(b.reactions.hitCue);
