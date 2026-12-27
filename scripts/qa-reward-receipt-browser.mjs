@@ -63,7 +63,7 @@ for(const [w,h] of [[390,844],[320,740],[320,568],[1280,800]]){
  assert.deepEqual(await page.evaluate(counts),questAfter);
  // Existing separate star-up presentation, using actual owned hero; no upgrade or reward mutation.
  const starBefore=await page.evaluate(counts);
- await page.evaluate(`(()=>{const id=P.squad.find(x=>P.heroes[x.id]?.owned)?.id;if(!id)throw Error('Missing owned hero');showHeroStarUpResult(id,Math.max(0,heroStars(id)-1));return true})()`);
+ await page.evaluate(`(()=>{const id=P.squad.find(x=>P.heroes[x.id]?.owned)?.id;if(!id)throw Error('Missing owned hero');const h=P.heroes[id],previous=h.stars;try{if(heroStars(id)<2)h.stars=2;showHeroStarUpResult(id,heroStars(id)-1);}finally{if(previous===undefined)delete h.stars;else h.stars=previous;}return true})()`);
  await page.wait('!!document.querySelector("#rewardVeil.show[data-reward-kind=star-up] .star-up-result")',10000);
  assert.equal(await page.evaluate('document.getElementById("rewardClose").textContent'),'Xác nhận');
  assert.equal(await page.evaluate('getComputedStyle(document.querySelector(".receipt-confirmation")).display'),'none');
