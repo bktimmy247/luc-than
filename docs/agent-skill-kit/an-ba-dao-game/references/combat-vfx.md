@@ -1,5 +1,11 @@
 # Tướng, combat, VFX và SFX
 
+> Cập nhật 27/12/2026. Hai chỗ dưới đây đã đổi theo luật mới của chủ game, xem [owner-rules.md](owner-rules.md):
+> - "Chibi 2D cùng thế giới" → tướng mới theo chất 2.5D, khối dày, chất liệu lì, so với tướng mới đang có trong game.
+> - "Video before/after", "xem video trận thật" → mặc định dùng ảnh tĩnh chụp trong trận; chỉ quay video khi chủ game bảo.
+>
+> Cách làm từng bước: [ulti-vfx.md](ulti-vfx.md), [new-hero.md](new-hero.md), [capture-review.md](capture-review.md).
+
 ## Đọc tài liệu repo hiện hành
 - docs/HERO-INTEGRATION-STANDARD.md
 - docs/GLM-HERO-VFX-SFX-GUIDE.md
