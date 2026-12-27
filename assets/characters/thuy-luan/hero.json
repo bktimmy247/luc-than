@@ -67,6 +67,18 @@
         "ms": 1080
       }
     },
+    "healBloom": {
+      "vfx": "vfx-sen",
+      "front": "vfx-sen-truoc",
+      "scale": 1.36,
+      "ms": 1360,
+      "open": 600,
+      "at": {
+        "basic": 180,
+        "ultimate": 0,
+        "other": 0
+      }
+    },
     "events": {
       "mucNuoc": {
         "vfx": "vfx-muc",
