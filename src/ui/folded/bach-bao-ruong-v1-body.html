@@ -44,10 +44,10 @@
   };
   const LAB = {
     gold: 'Vàng', gems: 'Ngọc', so: 'Sò', tinh: 'Tinh', hoat: 'Hoạt',
-    sh_ss: 'Mảnh SR', sh_ssr: 'Mảnh SSR', chest: 'Rương Báu', supreme: 'Chí Bảo'
+    sh_ss: 'Mảnh SR', sh_ssr: 'Mảnh SSR', chest: 'Rương Báu', supreme: 'Rương Chí Bảo'
   };
   const SHOP = [
-    { id: 'ss8', pts: 100, sh_ss: 8, name: '8 mảnh S' },
+    { id: 'ss8', pts: 100, sh_ss: 8, name: '8 mảnh SR' },
     { id: 'ssr12', pts: 250, sh_ssr: 12, name: '12 mảnh SSR' },
     { id: 'chest', pts: 400, chest: 1, name: 'Rương Báu' },
     { id: 'gems40', pts: 800, gems: 40, name: '40 Ngọc' },
@@ -370,7 +370,7 @@
     const target = owned && typeof starCost === 'function' ? Number(starCost(reward.heroId)) : 0;
     const atMax = owned && typeof heroStars === 'function' && heroStars(reward.heroId) >= 6;
     return {
-      type: 'shards', title: '+' + reward.quantity + ' mảnh SSR',
+      type: 'shards', title: '+' + reward.quantity + ' mảnh ' + (typeof heroTierLabel === 'function' ? heroTierLabel(hero.rarity) : (hero.rarity === 'ss' ? 'SR' : String(hero.rarity || 'ssr').toUpperCase())),
       detail: hero.name + (reward.gems ? ' · +' + reward.gems + ' Ngọc' : '') + ((!target || atMax) ? ' · Đang có ' + current + ' mảnh' : ''),
       src: typeof characterAsset === 'function' ? characterAsset(reward.heroId, 'icon') : null,
       artLabel: hero.name, progress: target > 0 && !atMax ? { current, target, label: 'Lên sao' } : null
@@ -460,7 +460,7 @@
   const pointsFmt = n => Number(n || 0).toLocaleString('vi-VN');
   const CABINET_LOTUS = '<svg viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M12 13C7 10 8 5 12 1c4 4 5 9 0 12ZM10 13C5 12 2 8 2 5c4 0 8 2 8 8Zm4 0c0-6 4-8 8-8 0 3-3 7-8 8ZM1 11c4 0 7 1 9 4-5 1-8-1-9-4Zm22 0c-1 3-4 5-9 4 2-3 5-4 9-4Z"/></svg>';
   function cabinetName(it) {
-    if (it.sh_ss) return pointsFmt(it.sh_ss) + ' Mảnh S';
+    if (it.sh_ss) return pointsFmt(it.sh_ss) + ' Mảnh SR';
     if (it.sh_ssr) return pointsFmt(it.sh_ssr) + ' Mảnh SSR';
     if (it.gems) return pointsFmt(it.gems) + ' Ngọc';
     return it.supreme ? 'Rương Chí Bảo' : 'Rương Báu';

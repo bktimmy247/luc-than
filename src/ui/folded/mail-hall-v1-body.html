@@ -29,6 +29,16 @@
   const heroName = id => {
     try { const h = DATA.heroes[id]; return (h && (h.name || h.n)) || id; } catch (_) { return id; }
   };
+  function shardTier(id) {
+    const raw = String(DATA?.heroes?.[id]?.rarity || '').toLowerCase();
+    const tier = raw === 'sr' ? 'ss' : raw;
+    if (!['ssr', 'ss', 's', 'a', 'b'].includes(tier)) return { cls: 't-mat', label: '', art: null };
+    const label = typeof heroTierLabel === 'function' ? heroTierLabel(tier) : (tier === 'ss' ? 'SR' : tier.toUpperCase());
+    const portrait = typeof characterAsset === 'function' ? characterAsset(id, 'icon') : null;
+    const category = tier === 'ssr' ? 'assets/ui/festival/bbr/sh_ssr.png' : tier === 'ss' ? 'assets/ui/festival/bbr/sh_ss.png' : null;
+    return { cls: 't-' + tier, label, art: portrait || category };
+  }
+
   const items = rw => {
     if (!rw) return [];
     const out = [];
@@ -36,7 +46,11 @@
     if (rw.gems) out.push({ img: 'assets/ui/festival/bbr/gems.png', n: rw.gems, label: 'Ngọc', r: 'r-blue' });
     if (rw.tinh) out.push({ img: 'assets/items/materials/tinh-luc.png', n: rw.tinh, label: 'Tinh Lực', r: 'r-blue' });
     if (rw.hoat) out.push({ img: 'assets/items/materials/hoat-luc.png', n: rw.hoat, label: 'Hoạt Lực', r: 'r-green' });
-    if (rw.shards && rw.shardHero) out.push({ img: 'assets/result-v7/icons/icon-manh-806cb26a.webp', n: rw.shards, label: 'Mảnh ' + heroName(rw.shardHero), r: 'r-purple' });
+    if (rw.shards && rw.shardHero) {
+      const shown = shardTier(rw.shardHero);
+      const frame = { 't-ssr': 'r-gold', 't-ss': 'r-purple', 't-s': 'r-blue', 't-a': 'r-green' }[shown.cls] || '';
+      out.push({ img: shown.art, n: rw.shards, label: 'Mảnh ' + heroName(rw.shardHero) + (shown.label ? ' · ' + shown.label : ''), r: frame });
+    }
     return out;
   };
   // Legacy saves keep their original letter and receipt. Only the built-in
@@ -77,7 +91,7 @@
       const its = items(sel.reward);
       const copy = mailStoryCopy(sel);
       const slots = its.map(it => `<span class="mx-slot ${it.r}">
-        <img src="${it.img}" width="54" height="54" alt="" decoding="async">
+        ${it.img ? `<img src="${esc(it.img)}" width="54" height="54" alt="" decoding="async">` : '<span aria-hidden="true">◆</span>'}
         <strong>×${Number(it.n).toLocaleString('vi-VN')}</strong><span>${esc(it.label)}</span>
       </span>`).join('');
       reader = `<article id="hvMailReader" class="mx-read" aria-labelledby="hvMailLetterTitle">

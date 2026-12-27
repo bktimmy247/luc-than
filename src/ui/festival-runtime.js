@@ -275,13 +275,13 @@
               </div>
             </div>
             <div class="hv-fest-center">
-              <div class="hv-fest-status" data-fest-status>Mục tiêu lớn: <strong>mảnh tướng SS/SSR</strong> · trang bị SSR · hai loại rương.</div>
+              <div class="hv-fest-status" data-fest-status>Mục tiêu lớn: <strong>mảnh tướng SR/SSR</strong> · trang bị SSR · hai loại rương.</div>
               <button type="button" class="hv-fest-spin" data-fest-spin ${canSpin ? '' : 'disabled'}>QUAY · 1🐚</button>
             </div>
             <div class="hv-fest-chests">
               <div class="hv-fest-chest">
                 <img src="assets/festival/chest-bau.jpg" alt="">
-                <div><b>Rương Báu ×${bb.chests}</b><p>35% 30 SS · 33% 20 SSR · 22% SSR+5 · 10% 💎120</p></div>
+                <div><b>Rương Báu ×${bb.chests}</b><p>35% 30 SR · 33% 20 SSR · 22% SSR+5 · 10% 💎120</p></div>
                 <button type="button" class="hv-fest-open" data-fest-open ${bb.chests < 1 ? 'disabled' : ''}>Mở rương</button>
               </div>
               <div class="hv-fest-chest">
