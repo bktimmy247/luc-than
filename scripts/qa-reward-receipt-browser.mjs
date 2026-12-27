@@ -9,6 +9,10 @@ const run={revision:process.env.GITHUB_SHA||'local',checks:[],scope:'Chromium lo
 writeFileSync(resolve('dist/qa-receipt-reset.html'),'<!doctype html><script>localStorage.clear();sessionStorage.clear();document.documentElement.dataset.reset="1"</script>');
 async function boot(page){await page.wait('!!document.getElementById("hvLoginContinue")',60000);if(!await page.evaluate('document.getElementById("hvLoginRoot")?.hidden===true')){await page.click('#hvLoginContinue');await page.wait('document.getElementById("hvLoginRoot").hidden',60000);}await waitBootReady(page);}
 const counts='({gold:P.gold,gems:P.gems,so:P.so,act:P.daily.actClaimed.slice(),week:P.weekly.claimed.slice(),sign:P.daily.signInDay})';
+async function waitSettled(page,kind){
+ await page.wait(`(()=>{const v=document.querySelector('#rewardVeil.show[data-reward-kind="${kind}"]');if(!v)return false;for(let e=v.querySelector('.rewardcard');e;e=e.parentElement){const s=getComputedStyle(e);if(Number(s.opacity)!==1||s.visibility==='hidden'||s.display==='none')return false;}return !v.getAnimations({subtree:true}).some(a=>a.playState==='running'&&Number.isFinite(a.effect?.getComputedTiming().endTime));})()`,30000);
+ await page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+}
 async function openReceipt(page,selector,title,name,delta){
  const before=await page.evaluate(counts);
  if(typeof selector==='function')await selector();
@@ -17,8 +21,15 @@ async function openReceipt(page,selector,title,name,delta){
    await page.click(selector);
  }
  await page.wait('document.querySelector("#rewardVeil.show[data-reward-kind=receipt]")!==null',30000);
- const view=await page.evaluate(`(()=>{const v=document.getElementById('rewardVeil'),r=v.querySelector('.rewardcard').getBoundingClientRect(),b=document.getElementById('rewardClose').getBoundingClientRect();return {title:v.querySelector('#rewardTitle').textContent,text:v.querySelector('#rewardItems').innerText,images:[...v.querySelectorAll('#rewardItems img')].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),bounded:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1,btn:b.height>=44,focus:v.contains(document.activeElement)}})()`);
  await page.wait('[...document.querySelectorAll("#rewardItems img")].every(i=>i.complete&&i.naturalWidth>0)',20000);
+ await waitSettled(page,'receipt');
+ const view=await page.evaluate(`(()=>{const v=document.getElementById('rewardVeil'),r=v.querySelector('.rewardcard').getBoundingClientRect(),b=document.getElementById('rewardClose').getBoundingClientRect();return {title:v.querySelector('#rewardTitle').textContent,text:v.querySelector('#rewardItems').innerText,images:[...v.querySelectorAll('#rewardItems img')].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),bounded:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1,btn:b.height>=44,focus:v.contains(document.activeElement),visual:{opacity:getComputedStyle(v).opacity,cardColor:getComputedStyle(v.querySelector('.rewardcard')).backgroundColor,cardImage:getComputedStyle(v.querySelector('.rewardcard')).backgroundImage,btnImage:getComputedStyle(document.getElementById('rewardClose')).backgroundImage,titleColor:getComputedStyle(v.querySelector('.rewardtitle')).color,backdrop:getComputedStyle(v).backgroundColor}}})()`);
+ await page.wait('[...document.querySelectorAll("#rewardItems img")].every(i=>i.complete&&i.naturalWidth>0)',20000);
+ assert.equal(view.visual.opacity,'1',name+' veil settled');
+ assert.equal(view.visual.cardColor,'rgb(65, 22, 14)',name+' opaque lacquer base');
+ assert.ok(view.visual.cardImage.includes('wood.webp'),name+' real wood texture');
+ assert.ok(view.visual.btnImage.includes('rgb(165, 58, 40)')&&view.visual.btnImage.includes('rgb(107, 23, 14)'),name+' dark red CTA');
+ assert.equal(view.visual.titleColor,'rgb(255, 230, 173)',name+' gold text contrast');
  assert.ok(view.title.includes(title),name+' title: '+JSON.stringify(view));assert.ok(view.bounded&&view.btn&&view.focus,name+' bounds/focus '+JSON.stringify(view));
  const after=await page.evaluate(counts);for(const [key,n] of Object.entries(delta))assert.equal(after[key]-before[key],n,name+' '+key);
  await page.screenshot(join(out,name+'.png'));
@@ -65,6 +76,7 @@ for(const [w,h] of [[390,844],[320,740],[320,568],[1280,800]]){
  const starBefore=await page.evaluate(counts);
  await page.evaluate(`(()=>{const id=P.squad.find(x=>P.heroes[x.id]?.owned)?.id;if(!id)throw Error('Missing owned hero');const h=P.heroes[id],previous=h.stars;try{if(heroStars(id)<2)h.stars=2;showHeroStarUpResult(id,heroStars(id)-1);}finally{if(previous===undefined)delete h.stars;else h.stars=previous;}return true})()`);
  await page.wait('!!document.querySelector("#rewardVeil.show[data-reward-kind=star-up] .star-up-result")',10000);
+ await waitSettled(page,'star-up');
  assert.equal(await page.evaluate('document.getElementById("rewardClose").textContent'),'Xác nhận');
  assert.equal(await page.evaluate('getComputedStyle(document.querySelector(".receipt-confirmation")).display'),'none');
  await page.screenshot(join(out,prefix+'-star-up-regression.png'));
