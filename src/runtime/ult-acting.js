@@ -34,6 +34,7 @@
 //   the track (0 feet, .45 waist), g its shadow on the ground, fall the streak behind a dropping body. Key times of the
 //   others are shifted by lag ms per foe, counted back from the last one, between lagFrom and lagTo. Anchors for them:
 //   'own' their square, 'mate' the second foe's square, 'seat' their place in the pile, 'ring' the middle without gaps.
+//   wideStage scales the 'stage' box on the landscape field, where bodies are drawn larger.
 //   front.clear hides the bystanders whose square lies inside a ring (Dế Vương Thiết Cước 27/12/2026).
 //   Props {victims:'back'|'front'} paint the ones behind and in front of the caster. A boss is never lifted, it only shakes.
 var ultActing=(()=>{
@@ -57,7 +58,7 @@ var ultActing=(()=>{
  function stage(p){
   const c=p.crop||{left:0,right:WORLD.width},z=typeof battleViewportSize==='function'?battleViewportSize():null;
   const compact=!!z&&typeof battleUsesCompactFormation==='function'&&battleUsesCompactFormation(z.width,z.height);
-  const k=compact?clamp((c.right-c.left)/STAGE.w,1,1.3):1,x=compact?(c.left+c.right)/2:p.foes.x-p.f*STAGE.toFoes*k*(p.ally?-1:1),half=STAGE.box*k/2;
+  const k=compact?clamp((c.right-c.left)/STAGE.w,1,1.3):Number(p.st?.wideStage)||1,x=compact?(c.left+c.right)/2:p.foes.x-p.f*STAGE.toFoes*k*(p.ally?-1:1),half=STAGE.box*k/2;
   return {x,y:WORLD.height/2,h:STAGE.unit*k,half,wide:c.left<x-half-2||c.right>x+half+2};
  }
  /** Enemy formation around the target: centre, how far its gaps are from the drawn ones, and the living foe per slot. */

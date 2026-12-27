@@ -392,6 +392,7 @@
         "acting": {
           "scene": true,
           "fine": true,
+          "wideStage": 1.45,
           "bytes": {
             "vfx-ult-sau": "co",
             "vfx-ult-truoc": "co",
