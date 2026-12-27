@@ -1,0 +1,53 @@
+{
+  "_help": "Mẫu nhân vật chủ dự án chọn 27/12/2026 (mẫu 2). Bộ chiêu, tên và chỉ số là đề xuất; số của chiêu chỉnh ở BACH_TUC trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "bach_tuc",
+  "slug": "bach-tuc",
+  "name": "Bách Túc Miêu Nương",
+  "fullName": "Bách Túc Miêu Nương - Roi Rết Phệ Huyết",
+  "he": "moc",
+  "faction": "an_ba_dao",
+  "archetype": "striker",
+  "rarity": "ssr",
+  "color": "#2fae7e",
+  "role": "Dụng độc, khắc hồi máu",
+  "weapon": "Roi kiếm con rết",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Thánh nữ dùng cổ trong bản người Miêu, đội mũ sừng bạc, nuôi một con rết trăm chân làm roi. Ai trúng cổ của nàng thì thuốc hay cũng thành thuốc độc.",
+  "voice": {
+    "lobby": "Con cổ của ta kén ăn lắm! Nhưng ngươi càng hồi máu, nó lại càng no bụng!",
+    "ultimate": "Trăm chân, siết!"
+  },
+  "stats": {
+    "hp": 1250,
+    "mp": 60,
+    "atk": 169,
+    "def": 73,
+    "spd": 106
+  },
+  "kit": {
+    "passive": {
+      "name": "Phệ Huyết Cổ",
+      "desc": "Địch đang mang Phệ Huyết Cổ mà được hồi máu thì không hồi được, còn mất máu bằng 50% lượng hồi. Mỗi lần mất không quá 6% máu tối đa và không tự làm địch gục."
+    },
+    "basic": {
+      "name": "Thiết Tiên Phệ Cốt",
+      "power": 1.1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Bước tới, vung roi kiếm con rết một vòng rồi quất thẳng, gây 110% Công lên địch đối diện và cấy 1 tầng Phệ Huyết Cổ. Mỗi tầng mất 25% Công mỗi hiệp, kéo dài 2 hiệp, tối đa 3 tầng."
+    },
+    "ultimate": {
+      "name": "Bách Túc Tỏa Hồn",
+      "power": 1.5,
+      "target": "aoe_enemy",
+      "hits": 2,
+      "desc": "Roi hóa rết khổng lồ quấn siết cả đội địch, gây 40% Công và cấy 1 tầng Phệ Huyết Cổ, rồi giật mạnh gây 110% Công, mọi tầng cổ trên người địch nổ hết phần độc còn lại."
+    }
+  }
+}
