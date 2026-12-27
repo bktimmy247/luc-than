@@ -1100,7 +1100,7 @@ html,body,body *{font-family:'HV UI','Asap Condensed','Arial Narrow',system-ui,s
 
 </div>
 <div class="toast" id="toast"></div>
-<div id="rewardVeil" class="rewardveil" aria-hidden="true"><div class="rewardcard" role="dialog" aria-modal="true" aria-labelledby="rewardTitle"><div class="rewardburst" id="rewardBurst">✦</div><div class="rewardkicker" id="rewardKicker">Phần thưởng</div><div class="rewardtitle" id="rewardTitle">Đã nhận</div><div class="rewarddesc" id="rewardDesc"></div><div class="rewarditems" id="rewardItems"></div><button class="btn gold rewardbtn" id="rewardClose">Thu nhận</button></div></div>
+<div id="rewardVeil" class="rewardveil" aria-hidden="true"><div class="rewardcard" role="dialog" aria-modal="true" aria-labelledby="rewardTitle"><div class="rewardburst" id="rewardBurst">✦</div><div class="rewardkicker" id="rewardKicker">Phần thưởng</div><div class="rewardtitle" id="rewardTitle">Đã nhận</div><div class="rewarddesc" id="rewardDesc"></div><div class="rewarditems" id="rewardItems"></div><div class="receipt-confirmation" role="status"><span aria-hidden="true">✓</span> Đã cộng vào tài khoản</div><button class="btn gold rewardbtn" id="rewardClose">Thu nhận</button></div></div>
 <div id="progToast" class="progtoast"><b id="progToastTitle">Tiến triển</b><small id="progToastDesc"></small></div>
 
 <script>
@@ -4578,9 +4578,57 @@ function showScreen(name){ if(name!=='heroDetail')window.__HV_LINH_DONG_CACHE?.c
   window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); syncVnStars(name); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }
-function showRewardCeremony(title,desc,items,icon='🎁',kicker='Phần thưởng'){ const v=document.getElementById('rewardVeil'); if(!v)return toast(title); v.removeAttribute('data-reward-kind'); const card=v.querySelector('.rewardcard'); if(card){card.classList.remove('star-up-ceremony');card.querySelector('.star-up-close')?.remove();} const burst=document.getElementById('rewardBurst'); burst.replaceChildren(); burst.hidden=false; burst.removeAttribute('aria-label'); burst.textContent=icon; const close=document.getElementById('rewardClose'); if(close)close.textContent='Thu nhận'; document.getElementById('rewardKicker').textContent=kicker; document.getElementById('rewardTitle').textContent=title; document.getElementById('rewardDesc').innerHTML=desc||''; const box=document.getElementById('rewardItems'); box.innerHTML=(items||[]).map(it=>`<div class="rewarditem"><span>${it.icon||rewardIcon(it.label)}</span>${it.value?`<b>${it.value}</b>`:''}<small>${it.label||''}</small></div>`).join(''); v.classList.add('show'); v.setAttribute('aria-hidden','false'); document.getElementById('rewardClose').focus(); }
-function closeRewardCeremony(){ const v=document.getElementById('rewardVeil'); if(!v)return; v.classList.remove('show'); v.setAttribute('aria-hidden','true'); }
-document.getElementById('rewardClose')?.addEventListener('click',closeRewardCeremony); document.getElementById('rewardVeil')?.addEventListener('click',e=>{if(e.target.id==='rewardVeil')closeRewardCeremony();}); document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRewardCeremony();});
+const RECEIPT_REWARD_ART = Object.freeze({
+  'vàng':'assets/items/materials/gold.png','ngọc':'assets/ui/festival/bbr/gems.png',
+  'tinh':'assets/items/materials/tinh-luc.png','tinh lực':'assets/items/materials/tinh-luc.png',
+  'hoạt':'assets/items/materials/hoat-luc.png','hoạt lực':'assets/items/materials/hoat-luc.png',
+  'sò':'assets/ui/festival/bbr/so.png','thể lực':'assets/ui/menu-v3233/icons/resource-energy-imagen.png',
+  'exp tài khoản':'assets/result-v7/icons/icon-sach-exp-eae50b19.webp'
+});
+function receiptArt(label){
+  const key=String(label||'').trim().toLocaleLowerCase('vi');
+  return RECEIPT_REWARD_ART[key] || (key.startsWith('mảnh')?'assets/result-v7/icons/icon-manh-806cb26a.webp':'assets/result-art/reward-empty-slot-imagen-v154.png');
+}
+let rewardReturnFocus=null;
+function showRewardCeremony(title,desc,items,icon='🎁',kicker='Phần thưởng'){
+  const v=document.getElementById('rewardVeil'); if(!v)return toast(title);
+  if(!v.classList.contains('show'))rewardReturnFocus=document.activeElement;
+  v.removeAttribute('data-reward-kind');
+  const receipt=icon!=='';
+  if(receipt)v.dataset.rewardKind='receipt';
+  const card=v.querySelector('.rewardcard');
+  if(card){card.classList.remove('star-up-ceremony');card.querySelector('.star-up-close')?.remove();card.querySelector('.receipt-close')?.remove();}
+  const burst=document.getElementById('rewardBurst'); burst.replaceChildren(); burst.hidden=false; burst.removeAttribute('aria-label'); burst.textContent=icon;
+  const close=document.getElementById('rewardClose'); if(close)close.textContent=receipt?'Tiếp tục':'Thu nhận';
+  document.getElementById('rewardKicker').textContent=receipt?'Phần thưởng':kicker;
+  document.getElementById('rewardTitle').textContent=title;
+  const description=document.getElementById('rewardDesc');
+  if(receipt){
+    description.textContent=desc&&desc!=='Đã cộng vào tài khoản.'?desc:'';
+    const x=document.createElement('button');x.type='button';x.className='receipt-close';x.textContent='×';x.setAttribute('aria-label','Đóng phần thưởng');x.addEventListener('click',closeRewardCeremony);card?.appendChild(x);
+  }else description.innerHTML=desc||'';
+  const box=document.getElementById('rewardItems');box.replaceChildren();
+  for(const it of items||[]){
+    const row=document.createElement('div');row.className='rewarditem';
+    const img=document.createElement('img');img.alt='';img.src=receiptArt(it.label);img.width=96;img.height=96;row.appendChild(img);
+    if(it.value!==undefined&&it.value!==null){const value=document.createElement('b');value.textContent=Number.isFinite(Number(it.value))?'+'+Number(it.value).toLocaleString('vi-VN'):String(it.value);row.appendChild(value);}
+    const label=document.createElement('small');label.textContent=it.label||'';row.appendChild(label);box.appendChild(row);
+  }
+  v.classList.add('show');v.setAttribute('aria-hidden','false');close?.focus();
+}
+function closeRewardCeremony(){
+  const v=document.getElementById('rewardVeil');if(!v||!v.classList.contains('show'))return;
+  v.classList.remove('show');v.setAttribute('aria-hidden','true');
+  const prev=rewardReturnFocus;rewardReturnFocus=null;
+  const usable=e=>e?.isConnected&&!e.disabled&&e.getClientRects().length>0&&!e.closest('[hidden], [aria-hidden="true"]');
+  if(usable(prev))prev.focus({preventScroll:true});
+  else{
+    const fallback=[...document.querySelectorAll('#hvDailyRoot .hv-dream-tabs button[aria-pressed="true"], #hvDailyRoot .hv-dream-button:not([disabled]), .hv-main-quest-cta, #hubScreen button')].find(usable);
+    if(fallback)fallback.focus({preventScroll:true});
+    else if(v.contains(document.activeElement))document.activeElement.blur();
+  }
+}
+document.getElementById('rewardClose')?.addEventListener('click',closeRewardCeremony); document.getElementById('rewardVeil')?.addEventListener('click',e=>{if(e.target.id==='rewardVeil')closeRewardCeremony();}); document.addEventListener('keydown',e=>{const v=document.getElementById('rewardVeil');if(!v?.classList.contains('show'))return;if(e.key==='Escape'){e.preventDefault();closeRewardCeremony();}else if(e.key==='Tab'&&v.dataset.rewardKind==='receipt'){const controls=[...v.querySelectorAll('button:not([disabled])')].filter(b=>b.getClientRects().length);if(!controls.length)return;const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&(document.activeElement===first||!v.contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!v.contains(document.activeElement))){e.preventDefault();first.focus();}}});
 function showProgressBurst(title,desc){ const p=document.getElementById('progToast'); if(!p)return toast(title); document.getElementById('progToastTitle').textContent=title; document.getElementById('progToastDesc').textContent=desc||''; p.classList.add('show'); clearTimeout(showProgressBurst._t); showProgressBurst._t=setTimeout(()=>p.classList.remove('show'),1700); }
 function fmtEta(ms){ return Math.ceil(ms/60000)+'p'; }
 function refreshResbar(){ refreshStamina();
