@@ -532,15 +532,19 @@ function drawScene(time) {
     .forEach(pick => {
       let x, y, bodyH;
       if (preparing) {
-        x = w * (pick.enemy ? (pick.row === 'front' ? .65 : .88) : (pick.row === 'front' ? .35 : .12));
-        y = h * (.38 + .27 * pick.rowIndex);
-        bodyH = Math.min(w * .23, h * .28);
+        x = w * (pick.enemy ? (pick.row === 'front' ? .625 : .875) : (pick.row === 'front' ? .375 : .125));
+        y = h * (.27 + .30 * pick.rowIndex);
+        bodyH = Math.min(w * .18, h * .16);
       } else {
         const plaza = campaignFarmActorPose(pick, w, h, farm);
         x = plaza.x; y = plaza.y; bodyH = plaza.bodyH;
       }
       if (preparing && !pick.enemy && preparationDrag?.heroId === pick.id && preparationDrag.moved) {
         x += preparationDrag.dx || 0; y += preparationDrag.dy || 0;
+      }
+      if (preparing) {
+        ctx.save(); ctx.strokeStyle = !pick.enemy && sceneState.slot === Number(pick.slot) ? '#ffd884' : 'rgba(215,190,125,.68)';
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y, bodyH * .48, bodyH * .12, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       }
       ctx.fillStyle = 'rgba(15,30,23,.24)'; ctx.beginPath(); ctx.ellipse(x, y, bodyH * .31, bodyH * .075, 0, 0, Math.PI * 2); ctx.fill();
       const actor = farm?.actors.find(a=>a.id===pick.id),pose=preparing?null:campaignFarmActorPose(pick,w,h,farm);
@@ -753,10 +757,10 @@ function observeSceneCanvas() {
 }
 function mountPreparationView() {
   const panel = sceneState.root.querySelector('.cs-prepare');
-  panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2></div><span aria-label="Lực chiến hai đội">Ta <b data-prep-power></b><br>Địch <b data-prep-enemy-power></b></span><b class="cs-team-count"></b></header>
-    <div class="cs-battlefield"><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
-    <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tướng trên sân để gỡ. Chọn ô trống rồi chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
-    <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Ra trận nhanh</button><button class="cs-primary" data-scene-action="launch">Xuất chiến</button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
+  panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div class="cs-prep-title"><h2 id="csPrepareTitle">Bày trận</h2><small data-prep-stage></small></div><b class="cs-team-count"></b><div class="cs-prep-powers" aria-label="Lực chiến hai đội"><span>TA <b data-prep-power></b></span><span>ĐỊCH <b data-prep-enemy-power></b></span></div></header>
+    <div class="cs-battlefield"><div class="cs-field-columns" aria-hidden="true"><span>Hậu</span><span>Tiền</span><span>Tiền</span><span>Hậu</span></div><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
+    <section class="cs-prep-roster"><div class="cs-prep-roster-heading"><b>Tướng sở hữu</b><small data-prep-owned-count></small></div><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-prep-scroll"><p class="cs-instruction">Bấm để gỡ tướng · Chọn ô trống rồi thêm · Kéo để đổi chỗ.</p><div class="cs-bench" data-prep-bench></div></div></section>
+    <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Đội gợi ý</button><button class="cs-primary" data-scene-action="launch"><span data-prep-launch-label>Xuất chiến</span><span class="cs-prep-cost"><img src="assets/items/materials/hoat-luc.png" alt="Hoạt Lực"><b data-prep-cost></b></span></button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
   const filter = panel.querySelector('.cs-element-filter');
   const elements = [...new Set(ownedSceneHeroIds().map(id => DATA.heroes[id].he))];
   for (const he of ['all', ...elements]) {
@@ -819,7 +823,7 @@ function renderPreparationBench(owned, draft) {
   for (const button of bench.querySelectorAll('[data-scene-hero]')) {
     const id = button.dataset.sceneHero, hero = DATA.heroes[id], deployed = deployedIds.has(id);
     const stamp = deployed ? '✓' : '';
-    const level = deployed ? 'Đang ra trận' : 'Cấp ' + heroLevel(id);
+    const level = '★'.repeat(heroStars(id)) + ' · Cấp ' + heroLevel(id);
     const label = (deployed ? 'Gỡ ' : 'Ra trận ') + hero.name;
     const tick = button.querySelector('.cs-deployed-tick'), caption = button.querySelector('small');
     button.classList.toggle('is-deployed', deployed);
@@ -859,16 +863,19 @@ function renderPreparationField() {
   const draft = sceneState.draft, board = expandCampaignBoard(draft);
   setSceneText('.cs-team-count', draft.length + ' / 6');
   sceneState.root.querySelector('[data-prep-slots]').innerHTML = board.map((pick, index) => {
-    const left = index < 3 ? 35 : 12, top = 38 + (index % 3) * 27;
+    const left = index < 3 ? 37.5 : 12.5, top = 27 + (index % 3) * 30;
     const selected = sceneState.slot === index ? ' is-selected' : '';
     if (!pick) {
       return `<button class="cs-field-unit is-empty${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Ô trống ${index < 3 ? 'hàng trước' : 'hàng sau'} ${(index % 3) + 1}"></button>`;
     }
-    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Gỡ ${escapeScene(DATA.heroes[pick.id].name)} khỏi đội hình"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
+    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Gỡ ${escapeScene(DATA.heroes[pick.id].name)} khỏi đội hình"><div class="cs-field-caption"><small>${escapeScene(DATA.heroes[pick.id].name)}</small><span>${'★'.repeat(heroStars(pick.id))} · Cấp ${heroLevel(pick.id)}</span></div></button>`;
   }).join('');
-  sceneState.root.querySelector('[data-prep-enemy-labels]').innerHTML = preparationEnemies().map(enemy => {
+  const enemies = preparationEnemies();
+  const enemyPlaceholders = Array.from({length:6}, (_, index) => enemies.some(enemy => (enemy.row === 'front' ? 0 : 3) + Number(enemy.slot) % 3 === index) ? '' :
+    `<i class="cs-field-empty-enemy" aria-hidden="true" style="left:${index < 3 ? 62.5 : 87.5}%;top:${27 + index % 3 * 30}%"></i>`).join('');
+  sceneState.root.querySelector('[data-prep-enemy-labels]').innerHTML = enemyPlaceholders + enemies.map(enemy => {
     const rowIndex = Number.isInteger(Number(enemy.slot)) ? Number(enemy.slot) % 3 : 0;
-    return `<span class="cs-field-enemy" style="left:${enemy.row === 'front' ? 65 : 88}%;top:${38 + rowIndex * 27}%">${escapeScene(enemy.name)}</span>`;
+    return `<span class="cs-field-enemy" style="left:${enemy.row === 'front' ? 62.5 : 87.5}%;top:${27 + rowIndex * 30}%">${escapeScene(enemy.name)}</span>`;
   }).join('');
   resizeScene();
 }
@@ -970,7 +977,9 @@ function updateLaunchState() {
   const validation = prepareFormationChange(P, DATA.heroes, sceneState.draft, { allowPartial: true });
   const enough = P.stamina >= cost;
   button.disabled = sceneState.launching || !validation.ok || !enough;
-  button.textContent = sceneState.launching ? 'Đang xuất chiến…' : 'Xuất chiến · ' + cost + ' thể lực';
+  setSceneText('[data-prep-launch-label]', sceneState.launching ? 'Đang xuất chiến…' : 'Xuất chiến');
+  setSceneText('[data-prep-cost]', String(cost));
+  button.setAttribute('aria-label', sceneState.launching ? 'Đang xuất chiến' : 'Xuất chiến · ' + cost + ' thể lực');
   setSceneText('[data-prep-status]', !validation.ok ? validation.message : !enough ? 'Cần thêm ' + (cost - P.stamina) + ' thể lực để xuất chiến.' : 'Sẵn sàng · thể lực hiện có ' + P.stamina + '/' + DATA.daily.stamCap);
 }
 function cancelPreparation() {

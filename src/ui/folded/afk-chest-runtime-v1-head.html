@@ -232,6 +232,62 @@ body.hv-campaign-active #toast{z-index:100001}
 @keyframes cs-seal-flare{0%{opacity:0;transform:scale(.4) rotate(0)}14%{opacity:1;transform:scale(1.15) rotate(6deg)}100%{opacity:0;transform:scale(1.55) rotate(24deg)}}
 @media(prefers-reduced-motion:reduce){#hvCampaignScene .cs-challenge *{animation:none!important}#hvCampaignScene .cs-sword-flash,#hvCampaignScene .cs-challenge-flare,#hvCampaignScene .cs-challenge-shock{display:none}#hvCampaignScene .cs-challenge-badge,#hvCampaignScene .cs-challenge-label{transition:none!important}}
 
+/* Campaign Bày trận only — the combat preview and its original canvas shadows
+   stay on the actual encounter court. Separate pinned controls and roster scroll. */
+#hvCampaignScene .cs-prepare{grid-template-rows:auto minmax(220px,1.4fr) minmax(116px,1fr) auto;background:#321912 url('assets/ui/kit/ghd/wood.webp') center/100% 100% no-repeat;color:#ffedc7;overflow:hidden}
+#hvCampaignScene .cs-prepare .cs-prep-header{position:relative;display:grid;grid-template-columns:44px 1fr 64px;gap:4px 8px;padding:6px 10px 5px;padding-top:max(6px,env(safe-area-inset-top));background:#401f17 url('assets/ui/kit/ghd/wood.webp') center/100% 100% no-repeat;border-bottom:2px solid #b88842;align-items:center;color:#ffe9ad}
+#hvCampaignScene .cs-prepare .cs-back{width:44px;height:44px;min-height:44px;border:0;background:transparent url('assets/ui/kit/ghd/back.webp') center/contain no-repeat;color:transparent;text-shadow:none;box-shadow:none}
+#hvCampaignScene .cs-prep-title{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:48px;background:url('assets/ui/kit/ghd/plaque.webp') center/100% 100% no-repeat}
+#hvCampaignScene .cs-prep-title h2{font:800 19px/1.15 system-ui,sans-serif;color:#ffebba;margin:0;text-shadow:0 1px 3px #361710}
+#hvCampaignScene .cs-prep-title small{font-size:10px;line-height:1.2;font-weight:700;color:#ffd68d}
+#hvCampaignScene .cs-prepare .cs-team-count{justify-self:end;font-size:12px;color:#ffe5a4;background:#263d31;border:1px solid #b28d50;padding:5px 7px;border-radius:6px;white-space:nowrap}
+#hvCampaignScene .cs-prep-powers{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;font-size:11px;line-height:1.3}
+#hvCampaignScene .cs-prep-powers span{border:1px solid #ba934f;border-radius:5px;background:#1e4439;color:#dcf4cb;padding:4px}
+#hvCampaignScene .cs-prep-powers span+span{background:#5b241d;color:#ffd9b7}
+#hvCampaignScene .cs-prep-powers b{font-size:14px;margin-left:5px;color:#ffedba;font-variant-numeric:tabular-nums}
+#hvCampaignScene .cs-prepare .cs-battlefield{border-bottom:2px solid #b88842;background-position:center;background-size:cover}
+#hvCampaignScene .cs-field-columns{position:absolute;z-index:1;left:0;right:0;top:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;pointer-events:none;font-size:10px;font-weight:700;color:#f9e7b9}
+#hvCampaignScene .cs-field-columns span{background:#16382ee8;border-bottom:1px solid #b58e54;padding:3px 0}
+#hvCampaignScene .cs-field-columns span:nth-child(n+3){background:#54271ce8}
+#hvCampaignScene .cs-prepare .cs-field-unit{z-index:2;width:24%;height:30%;min-height:44px;transform:translate(-50%,-69%);display:block;padding:0;overflow:visible}
+#hvCampaignScene .cs-prepare .cs-field-unit small,#hvCampaignScene .cs-prepare .cs-field-unit span{position:absolute;left:0;right:0;top:69%;max-width:100%;margin:0;padding:1px 2px;font:700 11px/1.15 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;background:#172f28ee;border:1px solid #ab884e;border-radius:4px;color:#ffedc2;text-shadow:none}
+#hvCampaignScene .cs-prepare .cs-field-unit span{top:auto;bottom:0;transform:translateY(50%);font-size:9px;line-height:1.1;color:#ffd880;background:#28372be8;border:0;padding:1px 0}
+#hvCampaignScene .cs-prepare .cs-field-unit.is-empty::after{position:absolute;top:69%;left:50%;transform:translate(-50%,-50%);width:28px;height:18px;margin:0}
+#hvCampaignScene .cs-prepare .cs-field-enemy{z-index:2;width:24%;padding:2px 2px;font:700 11px/1.15 system-ui,sans-serif;color:#ffebc7;background:#4c251bea;border:1px solid #b58b55;border-radius:4px;overflow-wrap:anywhere;text-shadow:none}
+#hvCampaignScene .cs-prep-roster{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;padding:4px 8px 0;background:#351c16 url('assets/ui/kit/ghd/panel-wood.webp') center/100% 100% no-repeat}
+#hvCampaignScene .cs-prep-roster-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 8px;color:#ffe5a8}
+#hvCampaignScene .cs-prep-roster-heading b{font-size:13px}
+#hvCampaignScene .cs-prep-roster-heading small{font-size:11px;color:#f0d4a0}
+#hvCampaignScene .cs-prepare .cs-element-filter{margin:0;padding:2px 0;gap:4px;scrollbar-width:thin}
+#hvCampaignScene .cs-prepare .cs-element-filter button{min-width:44px;min-height:44px;padding:2px 8px;border:1px solid #a87e42;border-radius:7px;background:#4d2b1b;color:#ffe2ae;font-size:11px;font-weight:700;white-space:nowrap}
+#hvCampaignScene .cs-prepare .cs-element-filter [aria-pressed=true]{background:#214a38 url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat;color:#fff0b2}
+#hvCampaignScene .cs-prepare .cs-prep-scroll{padding:2px 0 8px;scrollbar-width:thin;min-height:0}
+#hvCampaignScene .cs-prepare .cs-instruction{font-size:10px;line-height:1.35;color:#f4d5a6;padding:0 3px;margin:0 0 4px}
+#hvCampaignScene .cs-prepare .cs-bench{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#hvCampaignScene .cs-prepare .cs-bench-hero{display:flex;flex-direction:column;align-items:center;min-width:0;border:1px solid #ad8647;border-radius:7px;background:#38261c;color:#ffebbd;box-shadow:0 2px 3px #120a07;padding:2px}
+#hvCampaignScene .cs-prepare .cs-bench-hero.is-deployed{border-color:#afd58a;background:#25392c}
+#hvCampaignScene .cs-prepare .cs-bench-hero img{width:100%;height:auto;aspect-ratio:1.18;object-fit:cover;border-radius:4px;filter:none}
+#hvCampaignScene .cs-prepare .cs-bench-hero b{font-size:11px;line-height:1.15;max-width:100%;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;padding:2px 0}
+#hvCampaignScene .cs-prepare .cs-bench-hero small{font-size:9px;line-height:1.25;color:#f7ce78;white-space:normal}
+#hvCampaignScene .cs-prepare .cs-deployed-tick{inset:4px 4px auto auto;width:20px;height:20px;border-radius:50%;font-size:14px;line-height:1;text-shadow:none;background:#24533b;border:1px solid #e2d79f;color:#e7f6c8}
+#hvCampaignScene .cs-prepare .cs-deployed-tick:empty{display:none}
+#hvCampaignScene .cs-prepare .cs-prep-footer{background:#412019 url('assets/ui/kit/ghd/wood.webp') center/100% 100% no-repeat;border-top:1px solid #b88842;padding:4px 9px max(5px,env(safe-area-inset-bottom));color:#ffedbd;box-shadow:none}
+#hvCampaignScene .cs-prepare .cs-prep-footer p{color:#ffe1a6;font-size:11px;line-height:1.2;margin:0 0 4px}
+#hvCampaignScene .cs-prepare .cs-prep-footer small{color:#eacb99;font-size:10px;line-height:1.15;margin:3px 0 0}
+#hvCampaignScene .cs-prepare .cs-prep-actions{grid-template-columns:1fr 1.3fr;gap:7px}
+#hvCampaignScene .cs-prepare .cs-prep-actions .cs-primary{display:flex;justify-content:center;align-items:center;gap:5px;min-height:48px;padding:4px 7px;background:transparent url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;color:#fff0c9;font-size:14px;font-weight:800;text-shadow:0 1px 2px #35150e;border:0;box-shadow:none;border-radius:0}
+#hvCampaignScene .cs-prepare .cs-prep-actions [data-scene-action=quick]{background-image:url('assets/ui/kit/ghd/btn-jade.webp')}
+#hvCampaignScene .cs-prep-cost{display:flex;align-items:center;gap:2px;font-size:12px}
+#hvCampaignScene .cs-prep-cost img{width:19px;height:19px;object-fit:contain}
+@media(max-width:350px){#hvCampaignScene .cs-prepare .cs-bench{grid-template-columns:repeat(3,minmax(0,1fr))}#hvCampaignScene .cs-prepare .cs-field-unit small,#hvCampaignScene .cs-prepare .cs-field-enemy{font-size:10px}#hvCampaignScene .cs-prepare .cs-field-unit span{font-size:8px}}
+@media(max-height:620px){#hvCampaignScene .cs-prepare{grid-template-rows:auto minmax(220px,1fr) minmax(110px,.45fr) auto}#hvCampaignScene .cs-prep-title{height:44px}#hvCampaignScene .cs-prep-powers span{padding:2px}#hvCampaignScene .cs-prepare .cs-bench-hero img{aspect-ratio:1.55}#hvCampaignScene .cs-prep-roster-heading{padding-block:1px}#hvCampaignScene .cs-prepare .cs-instruction{font-size:10px}}
+
+#hvCampaignScene .cs-prepare .cs-field-caption{position:absolute;left:0;right:0;top:69%;display:flex;flex-direction:column;align-items:center;gap:0;border-radius:4px;background:#172f28ee;border:1px solid #ab884e;padding:1px 0;pointer-events:none}
+#hvCampaignScene .cs-prepare .cs-field-caption small,#hvCampaignScene .cs-prepare .cs-field-caption span{position:static;transform:none;display:block;width:100%;background:none;border:0;padding:0;line-height:1.1;max-width:100%;text-align:center}
+#hvCampaignScene .cs-prepare .cs-field-unit.is-empty::after{width:62%;max-width:48px;height:15px;border:1px solid #dbc28baa;color:#ffe8b3;background:#1d312924;box-shadow:none}
+#hvCampaignScene .cs-prepare .cs-field-unit.is-empty.is-selected::after{border-color:#ffd884;box-shadow:0 0 4px #ffd88466;background:#40351c55}
+#hvCampaignScene .cs-field-empty-enemy{position:absolute;z-index:1;transform:translate(-50%,-50%);width:15%;max-width:48px;height:15px;border:1px solid #dbc28b88;border-radius:50%;pointer-events:none}
+
 /* Approved Giang Hồ Đồ popup kit. Only these four native dialogs; no home,
    minimap camera, preparation, story or reward-settlement changes. */
 #hvCampaignScene dialog.cs-popup{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(388px,calc(100% - 20px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b78239 #36150e;padding:0 6px 8px;border:12px solid #b8863f;border-image:url('assets/ui/kit/ghd/panel-wood.webp') 66 72 / 12px stretch;border-radius:0;background:linear-gradient(145deg,#691811e0,#32150ee8 55%,#541610e6),url('assets/ui/kit/ghd/wood.webp') center/220px auto repeat;color:#ffe6b2;box-shadow:0 20px 70px #100704e0;text-align:center}
