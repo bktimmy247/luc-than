@@ -23,12 +23,15 @@ async function openReceipt(page,selector,title,name,delta){
  await page.wait('document.querySelector("#rewardVeil.show[data-reward-kind=receipt]")!==null',30000);
  await page.wait('[...document.querySelectorAll("#rewardItems img")].every(i=>i.complete&&i.naturalWidth>0)',20000);
  await waitSettled(page,'receipt');
- const view=await page.evaluate(`(()=>{const v=document.getElementById('rewardVeil'),r=v.querySelector('.rewardcard').getBoundingClientRect(),b=document.getElementById('rewardClose').getBoundingClientRect();return {title:v.querySelector('#rewardTitle').textContent,text:v.querySelector('#rewardItems').innerText,images:[...v.querySelectorAll('#rewardItems img')].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),bounded:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1,btn:b.height>=44,focus:v.contains(document.activeElement),visual:{opacity:getComputedStyle(v).opacity,cardColor:getComputedStyle(v.querySelector('.rewardcard')).backgroundColor,cardImage:getComputedStyle(v.querySelector('.rewardcard')).backgroundImage,btnImage:getComputedStyle(document.getElementById('rewardClose')).backgroundImage,titleColor:getComputedStyle(v.querySelector('.rewardtitle')).color,backdrop:getComputedStyle(v).backgroundColor}}})()`);
+ const view=await page.evaluate(`(()=>{const v=document.getElementById('rewardVeil'),r=v.querySelector('.rewardcard').getBoundingClientRect(),b=document.getElementById('rewardClose').getBoundingClientRect();return {title:v.querySelector('#rewardTitle').textContent,text:v.querySelector('#rewardItems').innerText,images:[...v.querySelectorAll('#rewardItems img')].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),bounded:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1,btn:b.height>=44,focus:v.contains(document.activeElement),visual:{opacity:getComputedStyle(v).opacity,cardColor:getComputedStyle(v.querySelector('.rewardcard')).backgroundColor,cardImage:getComputedStyle(v.querySelector('.rewardcard')).backgroundImage,btnImage:getComputedStyle(document.getElementById('rewardClose')).backgroundImage,frame:getComputedStyle(v.querySelector('.rewardcard')).borderImageSource,plaque:getComputedStyle(v.querySelector('.rewardkicker')).backgroundImage,closeArt:getComputedStyle(v.querySelector('.receipt-close')).backgroundImage,titleFont:getComputedStyle(v.querySelector('.rewardtitle')).fontFamily,titleColor:getComputedStyle(v.querySelector('.rewardtitle')).color,backdrop:getComputedStyle(v).backgroundColor}}})()`);
  await page.wait('[...document.querySelectorAll("#rewardItems img")].every(i=>i.complete&&i.naturalWidth>0)',20000);
  assert.equal(view.visual.opacity,'1',name+' veil settled');
  assert.equal(view.visual.cardColor,'rgb(65, 22, 14)',name+' opaque lacquer base');
  assert.ok(view.visual.cardImage.includes('wood.webp'),name+' real wood texture');
- assert.ok(view.visual.btnImage.includes('rgb(165, 58, 40)')&&view.visual.btnImage.includes('rgb(107, 23, 14)'),name+' dark red CTA');
+ assert.ok(view.visual.btnImage.includes('btn-red.webp'),name+' carved red CTA');
+ assert.ok(view.visual.frame.includes('panel-wood.webp')&&view.visual.plaque.includes('plaque.webp')&&view.visual.closeArt.includes('back.webp'),name+' game-native carved art');
+ assert.ok(!view.visual.titleFont.includes('Georgia'),name+' upright shared game font');
+ assert.equal(await page.evaluate(`Promise.all(['panel-wood.webp','wood.webp','plaque.webp','btn-red.webp','back.webp'].map(p=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i.naturalWidth>0);i.onerror=()=>resolve(false);i.src='assets/ui/kit/ghd/'+p;}))).then(a=>a.every(Boolean))`),true,name+' all game-native art loaded');
  assert.equal(view.visual.titleColor,'rgb(255, 230, 173)',name+' gold text contrast');
  assert.ok(view.title.includes(title),name+' title: '+JSON.stringify(view));assert.ok(view.bounded&&view.btn&&view.focus,name+' bounds/focus '+JSON.stringify(view));
  const after=await page.evaluate(counts);for(const [key,n] of Object.entries(delta))assert.equal(after[key]-before[key],n,name+' '+key);
@@ -69,6 +72,7 @@ for(const [w,h] of [[390,844],[320,740],[320,568],[1280,800]]){
  run.checks.push({name:prefix+'-chinh-tuyen-entry',kind:hasCta?'visible daily CTA':'actual CTA handler; not physical click'});
  await openReceipt(page,claimQuest,'CHÍNH TUYẾN',prefix+'-chinh-tuyen',{gold:150,gems:5});
  assert.equal(await page.evaluate('P.hvMainQuest.claimed.includes("main:0:2")'),true);
+ assert.ok(!await page.evaluate('document.getElementById("rewardDesc").textContent.includes("Đã vượt Vượt")'));
  const questAfter=await page.evaluate(counts);
  assert.equal(await page.evaluate('window.__HV_MAIN_QUEST_RUNTIME_V1.claimReady()'),false);
  assert.deepEqual(await page.evaluate(counts),questAfter);
