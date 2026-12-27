@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,statSync} from 'node:fs';
+import vm from 'node:vm';
+const body=readFileSync('src/ui/folded/afk-chest-runtime-v1-body.html','utf8');
+const css=readFileSync('src/ui/folded/afk-chest-runtime-v1-head.html','utf8');
+test('four native approved popup owners use live titles, labels and actions; no stage launch button',()=>{
+ new vm.Script(body.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]);
+ const dialogs=[...body.matchAll(/<dialog class="([^"]*cs-popup)" aria-labelledby="([^"]+)">([\s\S]*?)<\/dialog>/g)];
+ assert.equal(dialogs.length,4);
+ assert.deepEqual(dialogs.map(d=>d[2]),['csChestTitle','csMapTitle','csStagesTitle','csReceiptTitle']);
+ for(const d of dialogs)assert.match(d[3],/class="cs-sheet-close" data-scene-action="close-/);
+ assert.match(dialogs[0][3],/afk-chest-v1\.webp/);
+ assert.match(dialogs[0][3],/data-afk-progress value="0" max="54000"/);
+ assert.match(dialogs[0][3],/data-afk-player-xp/);
+ assert.match(dialogs[0][3],/data-hv-afk-claim disabled/);
+ assert.match(dialogs[1][3],/campaign-map-v3\.webp/);
+ assert.match(dialogs[1][3],/data-map-viewport[\s\S]*data-map-party/);
+ assert.match(dialogs[2][3],/data-scene-stage-chapter[\s\S]*data-scene-stages/);
+ assert.match(dialogs[3][3],/afk-chest-open\.webp[\s\S]*data-claim-receipt[\s\S]*close-receipt/);
+ assert.match(body,/length: checkpoint\.stageCount/);assert.match(body,/hvStageLevel\(checkpoint\.chapterIndex,i\)/);
+ assert.match(body,/const state = current \? 'is-current' : complete \? 'is-complete' : 'is-locked'/);
+ assert.match(body,/current \? 'aria-current="step"'/);
+});
+test('canonical resource art is exactly Bách Bảo Rương and receipt shows actual granted EXP',()=>{
+ for(const [material,bbr] of [['gold','gold'],['tinh-luc','tinh'],['hoat-luc','hoat']])assert.deepEqual(readFileSync('assets/items/materials/'+material+'.png'),readFileSync('assets/ui/festival/bbr/'+bbr+'.png'));
+ assert.match(body,/outcome\.reward\[key\] > 0/);
+ assert.match(body,/sceneNumber\(playerXp\)/);
+ assert.match(body,/playerXp = hvGrantAfkXp\(draft, view\.storedSeconds\)/);
+ assert.match(body,/commandId: 'afk\.chest\.claim:'/);
+ assert.match(body,/if \(!result\.duplicate && outcome\?\.changed\)/);
+ assert.match(body,/const AFK_CAP_SECONDS = 15 \* 60 \* 60/);
+});
+test('clean compressed artwork and scoped GHD popup CSS only',()=>{
+ assert.ok(statSync('assets/ui/campaign-v1/afk-alcove.webp').size<100000);
+ assert.ok(statSync('assets/ui/campaign-v1/afk-chest-open.webp').size<100000);
+ const popup=css.slice(css.indexOf('/* Approved Giang Hồ Đồ popup kit.'));
+ assert.match(popup,/dialog\.cs-popup\{/);assert.match(popup,/assets\/ui\/kit\/ghd\/btn-red\.webp/);
+ assert.match(popup,/assets\/ui\/kit\/ghd\/back\.webp/);
+ assert.match(popup,/min-width:44px;min-height:44px/);
+ assert.match(popup,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(popup,/afk-alcove\.webp/);
+ assert.doesNotMatch(popup,/\.cs-landscape\{|\.cs-minimap\{|\.cs-hud\{|\.cs-prepare\{/);
+});
