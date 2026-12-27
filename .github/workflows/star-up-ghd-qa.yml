@@ -1,0 +1,38 @@
+name: Star-up GHD actual browser QA
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'scripts/hero-rarity-stars-v1.mjs'
+      - 'src/ui/styles/screen-reward-progression.css'
+      - 'src/ui/folded/star-success-fx-body.html'
+      - 'tests/hero-rarity-stars.test.mjs'
+      - 'scripts/qa-star-up-ghd-browser.mjs'
+      - '.github/workflows/star-up-ghd-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  star-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - name: Focused unit regression
+        run: node --test tests/hero-rarity-stars.test.mjs
+      - name: Actual local guest star-up UI and screenshot QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-star-up-ghd-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: star-up-ghd-evidence
+          path: evidence/star-up-ghd/
+          retention-days: 7
+          compression-level: 0
