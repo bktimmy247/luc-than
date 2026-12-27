@@ -174,6 +174,24 @@
       "generator": "scripts/hero/build-kimo-solar-vfx.py (same seeds as render_kimo_v3b.py; lossless)",
       "sha256": "902efc3d23bf1e6eedfcc162332357d8b7a1414b5e10713e52b213353a486839",
       "bytes": 239688
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-74d3dbf8.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 140,
+      "atlasWidth": 2048,
+      "atlasHeight": 140,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Dấu Chân Mặt Trời (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "74d3dbf873bd14fedd4788486151de4963b52b6960b3142c06188df0eac7844f",
+      "bytes": 71340
     }
   },
   "sfx": {

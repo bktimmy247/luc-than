@@ -101,6 +101,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "030cb2ec728074670fc95160faf5d026c33eb3bd1567c1e1b00f19fcb76c933b",
       "bytes": 725966
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-663acdc7.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 209,
+      "atlasWidth": 2048,
+      "atlasHeight": 209,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Chúc Đầu Khoan Đá (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "663acdc7636c91ec8202331ee8be12b1950325ce23b48fef0ffdc0412b2215f5",
+      "bytes": 90394
     }
   },
   "sfx": {

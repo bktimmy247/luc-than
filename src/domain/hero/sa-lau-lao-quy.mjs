@@ -21,7 +21,7 @@ export const SA_LAU_LAO_QUY_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'sa_lau_lao_quy.basic', name: "Đòn Sa", description: "Tung đòn đánh đặc trưng; giảm tốc 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'sa_lau_lao_quy.basic', name: "Tua Ngược Đánh Lại", description: "Quật dải cát hất địch lên, quay ngược thời gian kéo địch về chỗ cũ rồi quật lần nữa. Giảm tốc 15% cho mục tiêu trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'sa_lau_lao_quy.skill', name: "Đòn Sa", description: "Alias hiển thị của đòn thường, Sa Lậu Lão Quỷ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
     ultimate: Object.freeze({ id: 'sa_lau_lao_quy.ultimate', name: "Tuyệt Kỹ Sa", description: "Bộc phát tuyệt kỹ; giảm tốc 25% cho mục tiêu trong 2 lượt, chậm nộ 30% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',

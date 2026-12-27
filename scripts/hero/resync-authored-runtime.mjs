@@ -3,7 +3,7 @@
 // Usage: node scripts/hero/resync-authored-runtime.mjs [--check]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadAuthoredHeroes, battleDescriptor, patchAuthoredBattle } from '../authored-hero-install.mjs';
+import { loadAuthoredHeroes, battleDescriptor, patchAuthoredBattle, legacySceneTable } from '../authored-hero-install.mjs';
 const root = process.cwd(), MARK = '/* AUTHORED_HERO_RUNTIME_V1 */', END = 'async function performSplusAction(actor, action, target) {';
 const file = join(root, 'battle.html'), src = readFileSync(file, 'utf8');
 const a = src.indexOf(MARK), b = src.indexOf(END, a);
@@ -11,7 +11,7 @@ if (a < 0 || b < 0) throw new Error('fold markers not found');
 const heroes = loadAuthoredHeroes(root), descriptors = heroes.map(battleDescriptor);
 const timing = JSON.parse(readFileSync(join(root, 'src/runtime/vfx-timing.json'), 'utf8'));
 const clock = readFileSync(join(root, 'src/runtime/vfx-clock.js'), 'utf8');
-const runtime = `var VFX_TIMING=${JSON.stringify(timing)};\n${clock}\n` + readFileSync(join(root, 'src/runtime/numpy-rng.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/authored-fire.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/authored-hero.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/ult-acting.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/ult-painters.js'), 'utf8');
+const runtime = `var VFX_TIMING=${JSON.stringify(timing)};\n${clock}\n` + readFileSync(join(root, 'src/runtime/numpy-rng.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/authored-fire.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/authored-hero.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/ult-acting.js'), 'utf8') + '\n' + readFileSync(join(root, 'src/runtime/ult-painters.js'), 'utf8') + '\n' + legacySceneTable(root) + readFileSync(join(root, 'src/runtime/legacy-basic-scene.js'), 'utf8');
 const bd = descriptors.filter((_, i) => heroes[i].hero.battle?.owner !== 'legacy');
 const scalePath = join(root, 'src/runtime/authored-alpha-scale.json');
 if (existsSync(scalePath)) { const sc = JSON.parse(readFileSync(scalePath, 'utf8')); for (const d of bd) for (const k of Object.keys(heroes.find(h => h.hero.slug === d.slug).meta.clips)) d.clips[k].scaleFix = sc[d.slug][k]; }

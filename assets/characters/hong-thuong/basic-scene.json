@@ -1,0 +1,204 @@
+{
+ "schema": "an-ba-dao-legacy-basic-scene/v1",
+ "slug": "hong-thuong",
+ "sourceId": "hero_splus_hong_thuong",
+ "cast": "deferHongThuong",
+ "name": "Hai Thương Rồi Hất Ngược",
+ "source": "owner 24/12/2026: đòn đánh thường mới, vẽ sẵn bằng scripts/hero/atk-scene",
+ "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+ "sha256": {
+  "atlas": "ff7cd2cd7029f28a7372eabb2134b88a75bd529290cec0166943daa02583e8f5",
+  "scene": "2a376abca3e8a5e6b6ef3c8b8dffe6fe5a43e37198f7ce4732dcdf0d1b1a62bb"
+ },
+ "battle": {
+  "actions": {
+   "basic": {
+    "clip": "basic",
+    "release": 230,
+    "hits": [
+     507,
+     630,
+     760
+    ],
+    "vfxEnd": 1300,
+    "recovery": 1300,
+    "scene": {
+     "src": "assets/vfx/hong-thuong/atk-scene-2a376abc.json",
+     "vfx": "vfx-atk-scene",
+     "dim": 0,
+     "shake": 4,
+     "clips": [
+      "idle",
+      "run",
+      "basic",
+      "ultimate",
+      "special"
+     ]
+    },
+    "sfx": [
+     {
+      "cue": "hong-thuong-atk-dam",
+      "at": "hit",
+      "lead": 20,
+      "hit": 0
+     },
+     {
+      "cue": "hong-thuong-atk-dam",
+      "at": "hit",
+      "lead": 20,
+      "hit": 1
+     },
+     {
+      "cue": "hong-thuong-impact",
+      "at": "hit",
+      "lead": 25,
+      "hit": 2
+     }
+    ]
+   }
+  }
+ },
+ "clips": {
+  "idle": {
+   "frames": 1,
+   "cellW": 468,
+   "cellH": 474,
+   "pivot": 191.79,
+   "foot": 454.25,
+   "scaleFix": 0.99866,
+   "pageFrames": 1,
+   "pages": [
+    {
+     "src": "assets/vfx/hong-thuong/atk-pose-idle-6b505f80.webp",
+     "frames": 1,
+     "cols": 1,
+     "rows": 1,
+     "atlasWidth": 468,
+     "atlasHeight": 474
+    }
+   ],
+   "poses": [
+    0
+   ]
+  },
+  "run": {
+   "frames": 9,
+   "cellW": 686,
+   "cellH": 474,
+   "pivot": 228.66,
+   "foot": 454.25,
+   "scaleFix": 1.04598,
+   "pageFrames": 9,
+   "pages": [
+    {
+     "src": "assets/vfx/hong-thuong/atk-pose-run-73a0fcb7.webp",
+     "frames": 9,
+     "cols": 2,
+     "rows": 5,
+     "atlasWidth": 1372,
+     "atlasHeight": 2370
+    }
+   ],
+   "poses": [
+    0,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "basic": {
+   "frames": 3,
+   "cellW": 546,
+   "cellH": 474,
+   "pivot": 195.31,
+   "foot": 454.25,
+   "scaleFix": 1.04344,
+   "pageFrames": 3,
+   "pages": [
+    {
+     "src": "assets/vfx/hong-thuong/atk-pose-basic-3ba24d0f.webp",
+     "frames": 3,
+     "cols": 3,
+     "rows": 1,
+     "atlasWidth": 1638,
+     "atlasHeight": 474
+    }
+   ],
+   "poses": [
+    0,
+    1,
+    5
+   ]
+  },
+  "ultimate": {
+   "frames": 2,
+   "cellW": 618,
+   "cellH": 474,
+   "pivot": 247.97,
+   "foot": 454.25,
+   "scaleFix": 1.03467,
+   "pageFrames": 2,
+   "pages": [
+    {
+     "src": "assets/vfx/hong-thuong/atk-pose-ultimate-baf976d5.webp",
+     "frames": 2,
+     "cols": 2,
+     "rows": 1,
+     "atlasWidth": 1236,
+     "atlasHeight": 474
+    }
+   ],
+   "poses": [
+    2,
+    3
+   ]
+  },
+  "special": {
+   "frames": 2,
+   "cellW": 618,
+   "cellH": 474,
+   "pivot": 247.97,
+   "foot": 454.25,
+   "scaleFix": 1.00098,
+   "pageFrames": 2,
+   "pages": [
+    {
+     "src": "assets/vfx/hong-thuong/atk-pose-special-a0b5fe30.webp",
+     "frames": 2,
+     "cols": 2,
+     "rows": 1,
+     "atlasWidth": 1236,
+     "atlasHeight": 474
+    }
+   ],
+   "poses": [
+    1,
+    2
+   ]
+  },
+  "vfx-atk-scene": {
+   "frames": 1,
+   "cellW": 2048,
+   "cellH": 211,
+   "pivot": 0,
+   "foot": 0,
+   "pageFrames": 1,
+   "frameMs": 1000,
+   "pages": [
+    {
+     "src": "assets/vfx/hong-thuong/atk-scene-ff7cd2cd.webp",
+     "frames": 1,
+     "cols": 1,
+     "rows": 1,
+     "atlasWidth": 2048,
+     "atlasHeight": 211
+    }
+   ]
+  }
+ }
+}

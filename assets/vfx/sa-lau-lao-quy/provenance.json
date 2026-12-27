@@ -100,6 +100,24 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "976a5a27da2aeff7492faa7fc30cf168ba61d92af26a48f5b4408d9113224220",
       "bytes": 624076
+    },
+    "vfx-atk-scene": {
+      "file": "atk-scene-ee0c6954.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 2048,
+      "cellH": 236,
+      "atlasWidth": 2048,
+      "atlasHeight": 236,
+      "frameMs": 1000,
+      "blend": null,
+      "pivot": 0,
+      "foot": 0,
+      "role": "basic attack Tua Ngược Đánh Lại (hero.json battle.actions.basic.scene)",
+      "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
+      "sha256": "ee0c6954879838d0815fccf466115139a10469a862ae66979f006fd02e1e37df",
+      "bytes": 110314
     }
   },
   "sfx": {

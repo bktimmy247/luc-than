@@ -79,6 +79,20 @@ export function battleDescriptor({ hero, meta, vfx, bodyBounds, base }) {
     battle: hero.battle, ...(bodyBounds ? { bodyBounds } : {}), sfxCues: Object.keys(hero.sfx || {}), clips };
 }
 
+// Heroes that keep their own battle code but fight with a painted basic scene (assets/characters/<slug>/basic-scene.json,
+// written by scripts/hero/atk-scene/install.mjs, played by src/runtime/legacy-basic-scene.js).
+export function legacySceneTable(root) {
+  const dir = join(root, 'assets/characters'), table = {};
+  if (existsSync(dir)) for (const slug of readdirSync(dir).sort()) {
+    const file = join(dir, slug, 'basic-scene.json');
+    if (!existsSync(file)) continue;
+    const d = JSON.parse(readFileSync(file, 'utf8'));
+    if (d.slug !== slug) throw new Error(`${slug}/basic-scene.json: slug must equal folder name`);
+    table[d.sourceId] = d;
+  }
+  return `var LEGACY_BASIC_SCENES=${JSON.stringify(table)};\n`;
+}
+
 export function authoredSfxMap(heroes) {
   const map = {};
   for (const { hero } of heroes) for (const [cue, file] of Object.entries(hero.sfx || {})) {

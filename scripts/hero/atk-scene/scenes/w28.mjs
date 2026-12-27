@@ -1,0 +1,29 @@
+// comment (owner 24/12/2026): the hero strikes with his own body, or from where he stands
+import {H,art,B,shade,runs,arcs,boom,fx,steps,flip} from '../body.mjs';
+const {clamp,lerp,sm,seg,outC,inC,key,rnd,GY,HX,PX,AN,PAL,stamp,light,flecks,chunks,base2,star,dust}=H;
+
+const [BUI,DA,GOLDB]=await Promise.all(['fx-bui','fx-da','fx-gold'].map(art));
+const SAND=PAL('#2c1804 #94601c #e8b04c #ffe8a8 #ffffff'),STON=PAL('#201810 #6c5434 #c8a468 #f4e0b0 #ffffff'),BLUE=PAL('#04142c #0c48a0 #2c9cf8 #a8e4ff #ffffff'),W=[4,5,6,7,8,9,10,11,12,13,14,15];
+const puff=(c,x,h,o={})=>fx(c,'bu',BUI,x,GY+12,h,{k:.62,ay:.92,life:420,hold:.2,from:.4,a:.85,...o});
+const rock=(c,x,h,o={})=>fx(c,'da',DA,x,GY+8,h,{k:.5,ay:.7,life:400,hold:.25,from:.35,...o});
+const glow=(c,t,rgb,x=PX)=>{if(t>1000)light(c,x,GY,150,rgb,.42*seg(t,1000,1050)*(1-seg(t,1250,1600)),.3)};
+const heat=(t,a=880)=>.36*sm(seg(t,a-300,a))*(1-seg(t,1300,1520));
+const dial=(c,x,y,q,a,k=1)=>{if(a<=0)return;c.save();c.translate(x,y);c.scale(k,k*.34);c.globalAlpha*=a;c.lineCap='round';for(const [w,col] of[[15,'rgba(110,62,10,.75)'],[8,'#e8b04c'],[3,'#fff0c0']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(0,0,122,0,7);c.stroke();c.lineWidth=w*.55;c.beginPath();c.arc(0,0,96,0,7);c.stroke();for(let i=0;i<12;i++){const A=i*.5236;c.lineWidth=w*(i%3?.6:1);c.beginPath();c.moveTo(Math.cos(A)*(i%3?106:98),Math.sin(A)*(i%3?106:98));c.lineTo(Math.cos(A)*118,Math.sin(A)*118);c.stroke()}c.lineWidth=w*.9;c.beginPath();c.moveTo(-Math.cos(q)*18,-Math.sin(q)*18);c.lineTo(Math.cos(q)*86,Math.sin(q)*86);c.stroke();c.lineWidth=w*1.1;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(q*.0833-1.57)*54,Math.sin(q*.0833-1.57)*54);c.stroke()}c.restore()};
+const quake=(c,x,y,w,h,P,sd,k=1)=>{if(h<0||h>360)return;const u=outC(h/170),e=seg(h,120,360);for(const f of[0,1])H.cut(c,v=>{const a=f*3.14+v*3.05;return [x+(w*.35+w*.65*u)*Math.cos(a),y+(w*.10+w*.18*u)*Math.sin(a)]},v=>10*k*Math.sin(Math.PI*clamp(v))+.3,P,{seed:f+sd,er:e,tear:.3,n:44})};
+
+export default {
+'sa-lau-lao-quy':base2('sa-lau-lao-quy',{...B,ret:1420,title:'Tua Ngược Đánh Lại',
+ frames:[[0,'r0'],[80,'r2'],...runs(140,430,W,58),[430,'b2'],[520,'b8',{cut:{x1:206}}],[660,'u4'],[760,'u6'],[930,'b2'],[985,'b4'],[1036,'b8',{cut:{x1:206}}],[1340,'b14',{cut:{x1:206}}],[1480,'r3'],...runs(1540,1960,W,62),[1985,'r0']],
+ pos:t=>({x:key(t,90,0,430,302,'s',520,334,'I',640,328,900,318,'s',985,302,'o',1050,362,'I',1340,340,1540,330,1965,0,'s'),y:key(t,680,0,800,-16,'o',930,-16,1000,0,'I'),rot:key(t,90,0,220,.12,410,-.06,520,.14,'I',660,0,900,-.04,985,-.16,'o',1050,.18,'I',1340,0),sx:t>1540&&t<1980?-1:1,sy:key(t,985,1.04,1050,.93,'I',1230,1)}),
+ vic:t=>{const F=T=>({x:key(T,0,0,170,116,'o',240,124),y:-46*Math.sin(Math.PI*clamp(T/300)*.9),r:key(T,0,0,170,.72,'o',240,.76)});if(t<516)return {dx:0,dy:0,rot:0,sx:1,sy:1};let T;if(t<740)T=(t-516)*1.02;else if(t<985)T=229*(1-sm(seg(t,740,985)));else T=0;if(t<1046){const f=F(T);return {dx:f.x,dy:f.y,rot:f.r,sx:1,sy:t<560?key(t,516,1,534,.86,560,1):1}}return {dx:key(t,1046,0,1250,176,'o',1520,158,1880,0,'s'),dy:-70*Math.sin(Math.PI*seg(t,1050,1290)),rot:key(t,1046,0,1290,1.25,'o',1330,1.2,1480,0),sx:key(t,1040,1,1062,.70,'I',1200,1),sy:key(t,1040,1,1062,1.10,1200,1)}},
+ under({c,t}){AN('T');shade(c,PX+20,GY-90,heat(t,820));const a=sm(seg(t,640,740))*(1-sm(seg(t,1080,1260)));dial(c,PX+10,GY+8,-1.57+(t<740?0:-12.57*sm(seg(t,740,985))),a,1.05);glow(c,t,'255,214,120')},
+ over({c,t}){AN('X');steps(c,HX+24,58,4,140,72,{t});AN('T');boom(c,PX-20,GY-88,t-520,SAND,{k:.7,rgb:'255,226,150',a0:-.8,a1:.4});const r=seg(t,740,985);if(r>0&&r<1)for(let i=0;i<20;i++){const f=clamp((r-i*.012)*1.15),q=rnd(i,3)*6.283,R=(1-sm(f))*(70+90*rnd(i,5));light(c,PX+124*(1-sm(r))+R*Math.cos(q+r*3),GY-86+R*.7*Math.sin(q+r*3),7,'255,214,120',.9*Math.sin(Math.PI*clamp(f)))}
+  arcs(c,PX-66,GY-90,110,74,-2.2,.7,t-1022,SAND,{w:19,life:320,grow:60});boom(c,PX-6,GY-90,t-1050,SAND,{k:1.1,rgb:'255,230,160',a0:-1.0,a1:.3,v:1050});fx(c,'go',GOLDB,PX-4,GY-90,t-1050,{k:.56,life:330,id:1});puff(c,PX+170,t-1290,{k:.42,id:3})}}),
+'thach-dien-phat-tu':base2('thach-dien-phat-tu',{...B,ret:1470,title:'Chúc Đầu Khoan Đá',
+ frames:[[0,'r0'],[90,'r2'],...runs(160,520,W,60),[520,'b8'],[640,'b4'],[1260,'b8'],[1400,'b12'],[1520,'r4'],...runs(1580,1960,W,62),[1985,'r0']],
+ pos:t=>({x:key(t,100,0,520,316,'s',760,470,'o',1230,480,1400,340,'o',1580,330,1965,0,'s'),y:key(t,520,0,760,-330,'o',850,-334,1050,-186,'I',1210,-176,1300,-232,'o',1410,0,'I'),rot:t<520?key(t,100,0,230,.14,500,.04):key(t,520,0,780,3.14,'s',1210,3.14,1400,6.283,'s',1401,0),sx:t<800||t>1220?(t>1580&&t<1980?-1:1):flip(Math.cos((t-800)*.034),.5),sy:key(t,1046,1,1066,.9,1210,1,1406,1,1424,.86,'o',1520,1)}),
+ vic:t=>({dx:t>1050&&t<1220?3*Math.sin(t*.4):0,dy:key(t,1046,0,1080,6,1230,10,1340,0,'I'),rot:key(t,1230,0,1330,.18,1430,-.08,1540,0),sx:key(t,1040,1,1066,1.24,'o',1215,1.30,1330,.94,'o',1450,1),sy:key(t,1040,1,1066,.58,'I',1215,.50,1330,1.1,'o',1450,1)}),
+ under({c,t}){AN('T');shade(c,PX,GY-90,heat(t));const u=seg(t,680,820)*(1-seg(t,1040,1070));if(u>0)stamp(c,'sh',H.shadowP,PX,GY+10,{k:.8,a:.6*u,id:1});glow(c,t,'255,226,170')},
+ over({c,t}){AN('X');steps(c,HX+24,58,5,160,72,{t});AN('T');const a=sm(seg(t,820,920))*(1-seg(t,1210,1270));if(a>0){const y=GY+key(t,850,-334,1050,-186,'I',1210,-176)+16;for(let i=0;i<5;i++)for(const d of[0,3.14]){const q=t*.034+i*1.1+d,r=30+16*i;H.cut(c,v=>[PX+r*Math.cos(q+v*1.9),y+100-i*30+r*.28*Math.sin(q+v*1.9)],v=>(4+1.7*i)*a*Math.sin(Math.PI*clamp(v))+.2,STON,{seed:i+d+3,er:0,tear:.3,n:30})}}
+  for(let i=0;i<4;i++)boom(c,PX,GY-104,t-1050-i*42,STON,{k:i?.42:1.0,seed:i+4,rgb:'255,232,180',a0:-3.1,a1:-.05,v:900,g:1500});chunks(c,'rk',PX,GY-104,t-1052,STON,{n:12,v:640,big:.2,life:640,seed:5,wx:20,g:1700,a0:-2.9,a1:-.2});rock(c,PX,t-1056,{k:.5,id:2});quake(c,PX,GY+6,150,t-1056,STON,4)}})
+};

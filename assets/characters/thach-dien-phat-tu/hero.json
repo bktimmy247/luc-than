@@ -26,9 +26,9 @@
       "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
     },
     "basic": {
-      "name": "Đòn Thạch",
+      "name": "Chúc Đầu Khoan Đá",
       "cost": 0,
-      "desc": "Tung đòn đánh đặc trưng; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.",
+      "desc": "Nhảy lên cao, chúc đầu đá xuống xoay như mũi khoan vào một địch; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,48 +54,50 @@
   "vfxMeta": "assets/vfx/thach-dien-phat-tu/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.3,
+      "basic": 1,
       "ultimate": 1.2
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1210,
+        "release": 230,
         "hits": [
-          1610
+          760
         ],
-        "vfxEnd": 2170,
-        "recovery": 3029,
+        "vfxEnd": 1300,
+        "recovery": 1300,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/thach-dien-phat-tu/atk-scene-a8bc3907.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "thach-dien-phat-tu-basic",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "lead": 170
           },
           {
             "cue": "thach-dien-phat-tu-basic-hit",
-            "at": "hit"
+            "at": "hit",
+            "lead": 96
           }
-        ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",

@@ -26,9 +26,9 @@
       "desc": "Mỗi đòn gây sát thương gắn 1 tầng Phong Khắc (2 hiệp, tối đa 3), mỗi tầng giảm 12% giáp. Khi đồng đội đánh mục tiêu đang đủ 3 tầng, Lăng Nguyệt bắn truy kích 80% Công và hồi 10 Nộ (tối đa 1 lần mỗi vòng)."
     },
     "basic": {
-      "name": "Thanh Phong Tiễn",
+      "name": "Đạp Ngực Lộn Bắn",
       "cost": 0,
-      "desc": "Mũi tên gió xuyên thấu: 110% Công, bỏ qua 20% phòng ngự, gắn 1 tầng Phong Khắc, hồi 20 Nộ. Nếu bạo kích: đẩy lùi 15% thanh hành động của mục tiêu.",
+      "desc": "Đạp lên ngực địch lộn ngược ra sau, bắn trả một tên từ trên không: 110% Công, bỏ qua 20% phòng ngự, gắn 1 tầng Phong Khắc, hồi 20 Nộ. Nếu bạo kích: đẩy lùi 15% thanh hành động của mục tiêu.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -54,45 +54,56 @@
   "vfxMeta": "assets/vfx/lang-nguyet/provenance.json",
   "battle": {
     "tempo": {
-      "basic": 1.15,
+      "basic": 1,
       "ultimate": 1
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1200,
+        "release": 230,
         "hits": [
-          1600
+          760
         ],
-        "vfxEnd": 4000,
-        "recovery": 4000,
+        "vfxEnd": 1300,
+        "recovery": 1300,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/lang-nguyet/atk-scene-f5d0923a.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate",
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
         "sfx": [
           {
             "cue": "lang-nguyet-basic",
-            "at": "release",
-            "lead": 270
+            "at": "hit",
+            "lead": 7
           },
           {
             "cue": "lang-nguyet-basic-hit",
-            "at": "hit"
+            "at": "hit",
+            "lead": 96
+          },
+          {
+            "cue": "lang-nguyet-basic",
+            "at": "hit",
+            "lead": 314
           }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
+        ]
       },
       "ultimate": {
         "clip": "ultimate",
