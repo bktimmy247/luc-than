@@ -1,0 +1,226 @@
+{
+  "source": {
+    "vfx": "độc nổ: tranh vẽ trên Google Flow 27/12/2026, nền đen, độ sáng làm độ đục, bỏ nền đá; vòng roi: uốn từ khung 80 của clip tuyệt kỹ quay trên Flow 27/12/2026",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-ult-no": {
+      "file": "vfx-ult-no-1574159a.webp",
+      "frames": 7,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 382,
+      "cellH": 420,
+      "atlasWidth": 1528,
+      "atlasHeight": 840,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 191,
+      "foot": 378,
+      "role": "độc phụt lên từ đất: vũng sôi, vương miện độc, cột độc, tán vỡ, khói lục tan",
+      "keying": "tranh vẽ trên Flow, độ sáng trên nền đen làm độ đục",
+      "sha256": "1574159a85edb40e9a99db74410734e30118ca3156904edadec898e7fa333821",
+      "bytes": 278362
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-e2a4c6e9.webp",
+      "frames": 5,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 460,
+      "cellH": 360,
+      "atlasWidth": 1380,
+      "atlasHeight": 720,
+      "frameMs": 46,
+      "blend": "source-over",
+      "pivot": 170,
+      "foot": 190,
+      "role": "độc bắn ra ở chỗ đầu rết cắn vào",
+      "keying": "tranh vẽ trên Flow, độ sáng trên nền đen làm độ đục",
+      "sha256": "e2a4c6e9f78e4520bfad186f8a275c03a5fef94de038882c6ead6c95dff9e0f1",
+      "bytes": 145584
+    },
+    "vfx-ult-vong-sau": {
+      "file": "vfx-ult-vong-sau-41297947.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 336,
+      "cellH": 528,
+      "atlasWidth": 2016,
+      "atlasHeight": 528,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 168,
+      "foot": 264,
+      "role": "roi quấn quanh đội địch, phần sau lưng",
+      "keying": "uốn từ cây roi trong clip tuyệt kỹ quay trên Flow (khung 80)",
+      "sha256": "41297947b2a68e84071cb5af65937209718a03c556de27d9da592cb3f86138d0",
+      "bytes": 135662
+    },
+    "vfx-ult-vong-truoc": {
+      "file": "vfx-ult-vong-truoc-72c65e69.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 336,
+      "cellH": 528,
+      "atlasWidth": 2016,
+      "atlasHeight": 528,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 168,
+      "foot": 264,
+      "role": "roi quấn quanh đội địch, phần trước mặt",
+      "keying": "uốn từ cây roi trong clip tuyệt kỹ quay trên Flow (khung 80)",
+      "sha256": "72c65e69e767c6d5e233d3359e8e83dd735db227bbfb9f0b5edeea471f9e39ef",
+      "bytes": 201884
+    },
+    "vfx-ult-siet-sau": {
+      "file": "vfx-ult-siet-sau-f9e0ce5b.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 384,
+      "cellH": 416,
+      "atlasWidth": 1920,
+      "atlasHeight": 416,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 192,
+      "foot": 208,
+      "role": "vòng siết chặt rồi tuột ra khi giật, phần sau lưng",
+      "keying": "uốn từ cây roi trong clip tuyệt kỹ quay trên Flow (khung 80)",
+      "sha256": "f9e0ce5bb1d78c1f947ef5ff3d4c529215092d3a99ab19f270aba083a47056dd",
+      "bytes": 113724
+    },
+    "vfx-ult-siet-truoc": {
+      "file": "vfx-ult-siet-truoc-06b5c8c3.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 384,
+      "cellH": 416,
+      "atlasWidth": 1920,
+      "atlasHeight": 416,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 192,
+      "foot": 208,
+      "role": "vòng siết chặt rồi tuột ra khi giật, phần trước mặt",
+      "keying": "uốn từ cây roi trong clip tuyệt kỹ quay trên Flow (khung 80)",
+      "sha256": "06b5c8c3624c7ddafcf4466370e25c0b406d1a34ba2c405179ab5d6a34c4ceb8",
+      "bytes": 107682
+    }
+  },
+  "sfx": {
+    "bach-tuc-basic": {
+      "file": "bach-tuc/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "crack",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "af4e95dd8e39d7e20e31ed45df76b434eb0d27650e90d625a08651cd04ccb63b",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "bach-tuc-basic-hit": {
+      "file": "bach-tuc/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "px:armor-impact-393843",
+        "px:water-splash-02-352021"
+      ],
+      "sha256": "d34d0f9668ed9748b59b18e8e5b4241a9ec99285818b7054a0d7c664c0a59750",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "bach-tuc-ultimate": {
+      "file": "bach-tuc/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "gust",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "6ac1c93a515ab6704faa80b85a83192cd6b2c5cb96a9227bc250dc1eac20b37b",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "bach-tuc-ultimate-wrap": {
+      "file": "bach-tuc/ultimate-wrap.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "px:armor-impact-393843",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "1b3a2247bc9e4ec87f79f7bc47387714f537aa28bf5e69aa3326a716452057ae",
+      "durationMs": 1150,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "bach-tuc-ultimate-squeeze": {
+      "file": "bach-tuc/ultimate-squeeze.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "gust",
+        "px:water-splash-02-352021",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "6a9078007fd052f0b37e4c40192e7d5c20de20c4014cde22b83796f1e1b6cd35",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "bach-tuc-ultimate-hit": {
+      "file": "bach-tuc/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:supernatural-explosion-104295",
+        "px:water-splash-02-352021"
+      ],
+      "sha256": "4310517f6b7528aedf2b5b6c6af87657e6bbccba68b302610f394c975c7a268f",
+      "durationMs": 2100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "bach-tuc-hit": {
+      "file": "bach-tuc/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "ring"
+      ],
+      "sha256": "3fcd2ccbdcbbecf994143ddc34c2636e3764d301b62986bdb1cfa1bfd6a0c981",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

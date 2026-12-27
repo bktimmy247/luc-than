@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Bách Túc Miêu Nương và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -75,6 +75,22 @@ J={
  # lưỡi trăng cắm xuống, vầng trăng nứt: nổ sâu, đá vỡ, chuông trầm vỡ đôi
  'ultimate-hit':(2.2,-10.5,.95,1.2,[(0,1.4,'boom',dict(f0=160,f1=30,d=1.3,r=.36)),(0,.5,'px:supernatural-explosion-104295',dict(d=1.1,out=.7,hi2=2600)),(0,.6,'px:armor-impact-393843',dict(d=.4,out=.2)),(0,.9,'crack',dict(d=.7,n=70,lo=300,hi=5200,r=.18)),(.02,.45,'ring',dict(f=131,d=1.8,r=.6)),(.02,.3,'ring',dict(f=139,d=1.8,r=.6)),(.35,.4,'crack',dict(d=1.,n=30,lo=2600,hi=9000,r=.4)),(.3,.35,'gust',dict(d=1.4,lo=80,hi=800,f=5))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=74,d=.22,r=.06)),(0,.4,'crack',dict(d=.12,n=9,lo=900,hi=5200,r=.03)),(0,.2,'ring',dict(f=784,d=.3,r=.08))]),
+},
+# Bách Túc Miêu Nương: roi kim loại nhiều đốt lách cách, độc sền sệt. Cả bộ là tệp mới.
+'bach-tuc':{
+ # roi văng một vòng: các đốt thép lách cách đuổi nhau, gió rít cao dần tới lúc duỗi thẳng
+ 'basic':(.62,-16.5,.75,.6,[(0,.6,'crack',dict(d=.34,n=26,lo=1800,hi=7800,r=.2)),(.04,1.,'sweep',dict(d=.26,lo=320,hi=6200,pk=.78)),(.02,.5,'air',dict(d=.3,lo=120,hi=1500,pk=.7)),(.03,.16,'ring',dict(f=932,d=.4,r=.1))]),
+ # đầu rết cắn: roi nổ đanh, dội trầm, độc bắn ra ướt
+ 'basic-hit':(1.,-13,.9,.7,[(0,1.,'crack',dict(d=.09,n=14,lo=1500,hi=9500,r=.02)),(0,.9,'boom',dict(f0=205,f1=52,d=.42,r=.1)),(0,.4,'px:armor-impact-393843',dict(d=.3,out=.15)),(.03,.75,'px:water-splash-02-352021',dict(a=.22,d=.6,out=.3,hi2=2300)),(.05,.3,'crack',dict(d=.4,n=16,lo=2200,hi=8200,r=.16))]),
+ # xoay người gom roi: hai vòng gió chồng nhau, đốt roi chạy rào rào, nền trầm dâng
+ 'ultimate':(1.05,-15.5,.8,1.,[(0,.7,'gust',dict(d=.95,lo=70,hi=620,f=5)),(.1,.8,'sweep',dict(d=.3,lo=260,hi=3600,pk=.6)),(.42,1.,'sweep',dict(d=.32,lo=320,hi=5200,pk=.65)),(.05,.5,'crack',dict(d=.9,n=60,lo=1700,hi=7200,r=.6)),(0,.3,'ring',dict(f=110,d=1.,r=.4)),(0,.18,'ring',dict(f=164.8,d=.9,r=.35))]),
+ # quăng roi rồi trăm chân bò quấn quanh cả đội: rít dài, chân thép gõ dồn, tới lúc khóa thì thịch
+ 'ultimate-wrap':(1.15,-14,.86,.9,[(0,.9,'sweep',dict(d=.24,lo=380,hi=7600,pk=.75)),(.17,1.,'crack',dict(d=.62,n=95,lo=1300,hi=6800,r=.5)),(.17,.6,'air',dict(d=.5,lo=160,hi=2400,pk=.5)),(.42,1.,'boom',dict(f0=150,f1=58,d=.35,r=.1)),(.42,.4,'px:armor-impact-393843',dict(d=.35,out=.2)),(.45,.2,'ring',dict(f=622,d=.6,r=.18))]),
+ # siết: thép nghiến, nền trầm căng lên, độc sôi lục bục
+ 'ultimate-squeeze':(.8,-15.5,.8,1.1,[(0,.8,'gust',dict(d=.7,lo=50,hi=420,f=9)),(0,.7,'crack',dict(d=.7,n=48,lo=500,hi=3200,r=.55)),(.05,.35,'ring',dict(f=138.6,d=.75,r=.5)),(.05,.3,'ring',dict(f=146.8,d=.75,r=.5)),(.1,.55,'px:water-splash-02-352021',dict(a=.5,d=.6,out=.3,hi2=900)),(.5,.8,'sweep',dict(d=.22,lo=300,hi=5200,pk=.9))]),
+ # giật: roi nổ như pháo, rồi cả đống độc phụt lên: nổ sâu, nước độc đổ, giọt rơi
+ 'ultimate-hit':(2.1,-10.5,.95,1.1,[(0,1.1,'crack',dict(d=.1,n=20,lo=1300,hi=9500,r=.02)),(.05,1.4,'boom',dict(f0=165,f1=31,d=1.2,r=.34)),(.05,.5,'px:supernatural-explosion-104295',dict(d=1.,out=.6,hi2=2200)),(.06,1.1,'px:water-splash-02-352021',dict(a=.12,d=1.5,out=.7,hi2=3400)),(.12,.5,'gust',dict(d=1.2,lo=70,hi=700,f=3)),(.35,.35,'crack',dict(d=1.1,n=34,lo=900,hi=4200,r=.6))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=178,f1=80,d=.2,r=.055)),(0,.5,'crack',dict(d=.16,n=13,lo=1500,hi=6800,r=.05)),(.02,.18,'ring',dict(f=1046,d=.25,r=.07))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue
