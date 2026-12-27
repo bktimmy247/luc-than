@@ -53,6 +53,7 @@
     luc_anh: { job: 'Huyền thuật sư', skillIcons: { basic: 'assets/ui/skills/luc-anh-basic.webp', ultimate: 'assets/ui/skills/luc-anh-ultimate.webp', passive: 'assets/ui/skills/luc-anh-passive.webp' } },
     huyen_cam: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/huyen-cam-basic.webp', ultimate: 'assets/ui/skills/huyen-cam-ultimate.webp', passive: 'assets/ui/skills/huyen-cam-passive.webp' } },
     cu_luc: { job: 'Đột kích', skillIcons: { basic: 'assets/ui/skills/cu-luc-basic.webp', ultimate: 'assets/ui/skills/cu-luc-ultimate.webp', passive: 'assets/ui/skills/cu-luc-passive.webp' } },
+    de_vuong: { job: 'Đột kích', skillIcons: { basic: 'assets/ui/skills/de-vuong-basic.webp', ultimate: 'assets/ui/skills/de-vuong-ultimate.webp', passive: 'assets/ui/skills/de-vuong-passive.webp' } },
     tan_nguyet: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/tan-nguyet-basic.webp', ultimate: 'assets/ui/skills/tan-nguyet-ultimate.webp', passive: 'assets/ui/skills/tan-nguyet-passive.webp' } },
     tuyet_vo_ngan: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/tuyet-vo-ngan-basic.webp', ultimate: 'assets/ui/skills/tuyet-vo-ngan-ultimate.webp', passive: 'assets/ui/skills/tuyet-vo-ngan-passive.webp' } },
     thanh_nguu: { job: 'Hồi máu', skillIcons: { basic: 'assets/ui/skills/thanh-nguu-basic.webp', ultimate: 'assets/ui/skills/thanh-nguu-ultimate.webp', passive: 'assets/ui/skills/thanh-nguu-passive.webp' } },
