@@ -87,18 +87,44 @@
 }
 @media (max-width:360px){#hvCampMap .hvcm-plaque{font-size:15px}#hvCampMap .hvcm-go{font-size:16px}#hvCampMap .hvcm-info b{font-size:13px}}
 
+/* Approved Giang Hồ Đồ reading dialog. Native dialog preserves the map, the
+   real opening story, keyboard dismissal and focus. The reading region is the
+   only scrollable part, so both close controls remain reachable. */
 #hvCampMap .hvcm-story-dialog{
-  position:relative;box-sizing:border-box;width:min(90vw,420px);max-height:72vh;overflow:auto;
-  padding:22px 24px 18px;color:#4a2408;background:#f7e7c8;border:2px solid #a57442;
-  border-radius:14px;box-shadow:0 12px 44px #20130bb0;
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(388px,calc(100vw - 20px));max-width:none;
+  max-height:min(730px,calc(100dvh - 24px));overflow:hidden;padding:4px 8px 8px;color:#ffe7b4;
+  border:12px solid #a87537;border-image:url('assets/ui/kit/ghd/panel-wood.webp') 66 72 / 12px stretch;
+  background:linear-gradient(145deg,#671711e8,#32140de8 65%,#5a1810e9),url('assets/ui/kit/ghd/wood.webp') center/220px auto repeat;
+  box-shadow:0 18px 48px #160802c9;border-radius:0;
 }
-#hvCampMap .hvcm-story-dialog::backdrop{background:#21150ec7}
-#hvCampMap .hvcm-story-dialog h2{font-size:1.25rem;line-height:1.2;margin:.4rem 2rem .8rem 0}
-#hvCampMap .hvcm-story-dialog p{font-size:.93rem;line-height:1.55}
-#hvCampMap .hvcm-story-dialog small{font-weight:900;letter-spacing:.08em}
-#hvCampMap .hvcm-story-dialog .hvcm-story-close{
-  position:absolute;top:6px;right:8px;width:44px;height:44px;font-size:24px;border-radius:50%;
+#hvCampMap .hvcm-story-dialog[open]{display:flex;flex-direction:column;gap:8px}
+#hvCampMap .hvcm-story-dialog:not([open]){display:none}
+#hvCampMap .hvcm-story-dialog::backdrop{background:rgba(24,9,5,.64);backdrop-filter:blur(2px)}
+#hvCampMap .hvcm-story-top{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:3px;align-items:center;flex:none}
+#hvCampMap .hvcm-story-top strong{min-width:0;min-height:50px;display:grid;place-items:center;text-align:center;padding:8px 13px;
+  background:url('assets/ui/kit/ghd/plaque.webp') center/100% 100% no-repeat;color:#fff1c9;
+  font:800 clamp(18px,5.5vw,23px)/1.25 var(--hvk-font,system-ui),sans-serif;text-shadow:0 1px 3px #2c0e03;overflow-wrap:anywhere}
+#hvCampMap .hvcm-story-dialog .hvcm-story-close{position:static;display:grid;place-items:center;width:46px;height:46px;min-width:46px;min-height:46px;
+  padding:0 0 2px;border:0;border-radius:50%;background:url('assets/ui/kit/ghd/back.webp') center/100% 100% no-repeat;
+  color:#ffe8ad;font:800 31px/1 system-ui,sans-serif;text-shadow:0 1px 2px #46110b}
+#hvCampMap .hvcm-story-chapter{flex:none;text-align:center;padding:2px 3px 0}
+#hvCampMap .hvcm-story-chapter h2{font:800 clamp(20px,6vw,24px)/1.25 var(--hvk-font,system-ui),sans-serif;color:#ffe8b6;margin:0 0 4px;text-shadow:0 1px 2px #4b1508;overflow-wrap:anywhere}
+#hvCampMap .hvcm-story-chapter small{font:700 14px/1.2 var(--hvk-font,system-ui),sans-serif;color:#ecc98a}
+#hvCampMap .hvcm-story-reading{box-sizing:border-box;min-height:60px;max-height:100%;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#a47536 #ead4a7;padding:12px 12px 10px;
+  border:10px solid #b88c4e;border-image:url('assets/ui/kit/ghd/card.webp') 56 fill/10px stretch;
+  background:#f1ddb0 url('assets/ui/kit/ghd/parchment.webp') center/240px auto repeat;
+  font:500 16px/1.6 var(--hvk-font,system-ui),sans-serif;color:#3b2210;
 }
+#hvCampMap .hvcm-story-reading p{font:inherit;color:inherit;margin:0 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}
+#hvCampMap .hvcm-story-reading p:last-child{margin-bottom:0}
+#hvCampMap .hvcm-story-footer{flex:none;display:flex;justify-content:center;padding:2px 0}
+#hvCampMap .hvcm-story-dialog .hvcm-story-done{width:min(100%,230px);min-height:48px;padding:7px 20px;text-align:center;
+  background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;color:#fff0c4;
+  font:800 18px/1.25 var(--hvk-font,system-ui),sans-serif;text-shadow:0 1px 2px #4b0d04}
+#hvCampMap .hvcm-story-dialog :is(button,.hvcm-story-reading):focus-visible{outline:2px solid #f5bc58;outline-offset:2px}
+@media(max-width:360px){#hvCampMap .hvcm-story-dialog{width:calc(100vw - 16px);border-width:10px;padding-inline:4px;gap:6px}#hvCampMap .hvcm-story-top strong{font-size:18px}#hvCampMap .hvcm-story-reading{padding:8px 7px;font-size:15px;line-height:1.55}}
+@media(max-height:620px){#hvCampMap .hvcm-story-dialog{gap:5px}#hvCampMap .hvcm-story-chapter h2{font-size:20px}#hvCampMap .hvcm-story-reading p{margin-bottom:9px}}
 /* Chuyển động trên tranh: ba lớp nhỏ, không thay ảnh không gian UI. */
 #hvCampMap .hvcm-atmosphere{
   inset:0;overflow:hidden;pointer-events:none;z-index:1;
