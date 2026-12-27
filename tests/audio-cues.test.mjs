@@ -57,8 +57,8 @@ test('audio: every authored hero cue is triggered by something', () => {
     const used = new Set();
     for (const a of Object.values(b.actions || {})) for (const e of a.sfx || []) used.add(e.cue);
     for (const v of Object.values(b.events || {})) if (v && v.sfx) used.add(v.sfx);
+    for (const c of [b.shell?.fallCue, b.shell?.landCue]) if (c) used.add(c); // a shot that lands next round plays its own cues
     if (b.reactions && b.reactions.hitCue) used.add(b.reactions.hitCue);
-    for (const k of ['fallCue', 'hitCue']) if (b.shells && b.shells[k]) used.add(b.shells[k]); // a shell that lands a round later (authored-hero.js)
     const dead = Object.keys(hero.sfx || {}).filter(c => !used.has(c));
     if (dead.length) problems.push(`${d.name}: ${dead.join(', ')}`);
     for (const [cue, file] of Object.entries(hero.sfx || {})) {

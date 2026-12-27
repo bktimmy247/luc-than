@@ -1,4 +1,4 @@
-// Nê Pháo Đại Nương - Lò Gốm Nổ Trời (ý tưởng chủ dự án duyệt 26/12/2026). Presentation lives in
+// Nê Pháo Đại Nương (ý tưởng chủ dự án duyệt 27/12/2026). Presentation lives in
 // assets/characters/ne-phao/hero.json; rules live in splus-mechanics AUTHORED_HIT.ne_phao.
 export const NE_PHAO_KIT = Object.freeze({
   id: 'hero_splus_ne_phao',
@@ -10,21 +10,21 @@ export const NE_PHAO_KIT = Object.freeze({
 
 export const NE_PHAO_HERO = Object.freeze({
   id: 'hero_splus_ne_phao', key: 'ne_phao', number: null, catalogKind: 'authored-extra',
-  name: "Nê Pháo Đại Nương", fullName: "Nê Pháo Đại Nương - Lò Gốm Nổ Trời", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'marksman',
-  recommendedSlots: [3,4,5], weapon: "Chum nghê",
+  name: "Nê Pháo", fullName: "Nê Pháo Đại Nương", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'marksman',
+  recommendedSlots: [3,4,5], weapon: "Khẩu pháo đất nung mặt sư",
   profileVersion: 'ne-phao/2026-12-27', gender: "Nữ", age: "Thanh niên",
-  introduction: "Bà chủ lò gốm vác cả chiếc chum nghê làm nòng pháo. Đất nàng nhào, lửa nàng nung, còn rơi trúng đầu ai thì phải đợi một lát mới biết.",
-  voice: Object.freeze({ lobby: "Pháo ta bắn rồi mới rơi! Cứ đứng yên đó… mà đợi!", ultimate: "Úp cả lò cho ta!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ne-phao/portrait-784031b3.webp' }),
+  introduction: "Thợ gốm có tiếng pháo đất to nhất vùng. Pháo của cô rơi chậm, nhưng ai còn đứng đó khi pháo rơi thì nhớ cả đời.",
+  voice: Object.freeze({ lobby: "Cứ đứng yên đó đi. Pháo của ta rơi chậm lắm, nhưng rơi trúng rồi... thì nhớ cả đời!", ultimate: "Đất trời, úp xuống!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ne-phao/portrait-3e62f1f2.webp' }),
   iconId: 'splus.ne_phao.ultimate', passiveName: "Đất Dẻo Bám Chân",
   passive: Object.freeze({ id: 'ne_phao.passive', name: "Đất Dẻo Bám Chân", target: 'Bản thân',
-    description: "Kẻ trúng pháo bị [Dính Đất] 1 hiệp: giảm 15% Tốc và không thể bị dời khỏi ô. Pháo rơi vào ô trống thì Nê Pháo nhận lại 20 nộ.",
+    description: "Ai trúng pháo bị [Dính Đất]: giảm 15% Tốc và không bị dời khỏi ô trong 1 hiệp. Pháo rơi vào ô trống thì Nê Pháo nhận lại 20 nộ.",
     effects: ["Đất Dẻo Bám Chân"], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'ne_phao.basic', name: "Pháo Tung Trời", description: "Nã một quả pháo đất nung lên trời, nhắm vào ô của địch còn nhiều máu nhất. Đầu hiệp sau pháo mới rơi, không né được: kẻ đứng trên ô đó chịu 200% Công, kẻ ở ô kề bên chịu 55% Công. Pháo đã bay thì nàng gục vẫn rơi.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'ne_phao.basic', name: "Pháo Tung Trời", description: "Tung quả pháo lên trời, nhắm ô của địch nhiều máu nhất. Đầu hiệp sau pháo rơi: gây 200% Công lên kẻ đứng ở ô đó và 55% Công lên các ô kề bên. Nê Pháo có gục thì pháo đang bay vẫn rơi.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
-    skill: Object.freeze({ id: 'ne_phao.skill', name: "Pháo Tung Trời", description: "Alias hiển thị của đòn thường, Nê Pháo Đại Nương không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'ne_phao.ultimate', name: "Đại Địa Nhất Pháo", description: "Chiếc chum nghê khổng lồ úp xuống cả đội địch, hơi nén xé toạc đáy chum, rồi thân chum bung thành dải đất quất ngang và vỡ vụn. Mỗi địch chịu tổng 200% Công qua ba nhịp và dính [Dính Đất].", target: 'Toàn bộ địch',
+    skill: Object.freeze({ id: 'ne_phao.skill', name: "Pháo Tung Trời", description: "Alias hiển thị của đòn thường, Nê Pháo không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
+    ultimate: Object.freeze({ id: 'ne_phao.ultimate', name: "Đại Địa Nhất Pháo", description: "Nặn đất thành quả pháo khổng lồ úp trọn đội địch, dồn hơi cho nổ tung rồi quất dải đất qua hết đội hình. Tổng 200% Công lên mỗi địch, chia ba nhịp 40%, 100%, 60%. Trúng ngay trong lượt.", target: 'Toàn bộ địch',
       effects: ["200% sát thương"], cost: 60, cooldown: 0 })
   })
 });

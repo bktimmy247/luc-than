@@ -5,7 +5,6 @@
 //            object with its own flight path (whale, tombstone, wheel, phoenix flame)
 //            tall:n stretches it upward from its foot where the enemy rows stand further apart (portrait phones), n = 1 / the
 //            row gap it was painted for
-//            wide:n scales it on the landscape field, where bodies are drawn larger and the rows stand closer (Nê Pháo's jar)
 //   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
@@ -481,7 +480,7 @@ var ultActing=(()=>{
   const c=def.clips[P.vfx];if(!c||missing(p,P.keys[0].ref))return;
   const paint=(t,am,tint)=>{
    if(P.until!=null&&t>P.until)return;p.at=t;const q=authoredActingPose(p,P.keys,t);p.at=null;if(!q||q.a*am<=.01)return;
-   const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(P.wide&&p.stage.wide?P.wide:1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
+   const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
    ctx.save();
    if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
    if(P.below){const o=authoredActingPoint(p,P.below[0],0,P.below[1],false);ctx.beginPath();ctx.rect(-2000,o.y,6000,3000);ctx.clip();}
