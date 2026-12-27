@@ -77,7 +77,7 @@ test('the ultimate has two beats and keeps something on the field after the seco
 });
 test('his heals have a look of their own: shadows walk back into the body, no harvest, no butterfly, no leaf',()=>{
  assert.equal(hero.battle.healRite,'rewind');assert.match(html,/if\(f\.g\.style==='rewind'\)return drawBattleHealRewindBack/);assert.match(html,/if\(f\.g\.style==='rewind'\)return drawBattleHealRewindFront/);
- const own=html.slice(html.indexOf('function drawBattleHealRewindBack('),html.indexOf('function drawBattleHealBack('));assert.ok(own.length>500);assert.match(own,/ultActing\.tinted/);assert.match(read('src/runtime/ult-acting.js'),/return \{current,plan,tinted,/);
+ const own=html.slice(html.indexOf('function drawBattleHealRewindBack('),html.indexOf('function drawBattleHealBack('));assert.ok(own.length>500);assert.match(own,/ultActing\.tinted/);assert.match(read('src/runtime/ult-acting.js'),/return \{[^}]*\bplan,tinted,/);
  for(const m of own.matchAll(/rgba?\((\d+),\s*(\d+),\s*(\d+)/g))assert.ok(Math.min(+m[1],+m[2],+m[3])<=170,m[0]);assert.doesNotMatch(own,/lighter|drawBattleHealLeaf|drawBattleHealRibbons/);
 });
 test('he speaks on his own hero screen only',()=>{

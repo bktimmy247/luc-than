@@ -5604,6 +5604,7 @@ function drawAuthoredPerches(ctx,time,floor){
   for(const s of u.statuses||[]){
    const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type||!!P.floor!==!!floor)continue;
    if(typeof isCombatFocusUnitVisible==='function'&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))continue;
+   if(floor&&typeof ultActing!=='undefined'&&ultActing.away(u,time))break; // the ring scene has taken this foe off its square
    if(floor){const h=authoredBodyHeight(u),o=u.homeAnchor||u;authoredButterfly(ctx,def,P.vfx,time+u.slot*173,{x:o.x,y:o.y+(Number(P.dy)||0)*h},h*(Number(P.scale)||.5),false,null,Number(P.slow)||1);break;}
    const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);
    at.x+=k?.dx||0;at.y+=(k?.dy||0)+(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION?0:Math.sin(time/620+u.slot)*h*.012);

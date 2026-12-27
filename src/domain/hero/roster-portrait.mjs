@@ -69,6 +69,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/ky-nuong/portrait-*.webp':[55,27,9], // Eye centre from the 5% portrait grid 2026-12-26; the dragon on her seat is not the face.
   'assets/characters/tan-nguyet/portrait-*.webp':[61,41,10], // Eye centre from the 5% portrait grid 2026-12-26; the moon blade is not the face.
   'assets/characters/hoi-khac/portrait-*.webp':[63.5,33.5,10], // Eye centre from the 5% portrait grid 2026-12-27; the clock on the winding key is not the face.
+  'assets/characters/de-vuong/portrait-*.webp':[60,38,11], // Eye centre from the 5% portrait grid 2026-12-27; the claws reach far past the face.
   'assets/characters/cu-luc/portrait-*.webp':[57,34,10], // Eye centre from the 5% portrait grid 2026-12-26; the tiger gauntlets are not the face.
   'assets/characters/thanh-nguu/portrait-*.webp':[51,20,8], // Eye centre from the 5% portrait grid 2026-12-26; the boy, not the buffalo.
   'assets/characters/tuyet-vo-ngan/portrait-*.webp':[58,26,10], // Eye centre from the 5% portrait grid 2026-12-26.
