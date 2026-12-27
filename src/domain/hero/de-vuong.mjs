@@ -15,7 +15,7 @@ export const DE_VUONG_HERO = Object.freeze({
   profileVersion: 'de-vuong/2026-12-26', gender: "Nam", age: "Thiếu niên",
   introduction: "Vô địch mọi sới chọi dế, chưa từng thua ai trong vòng cỏ của mình. Đã bị cậu thách thì trong sới chỉ còn hai người, và chỉ một người bước ra.",
   voice: Object.freeze({ lobby: "Sới này của ta! Ai dám bước vào… thì đừng hòng bước ra!", ultimate: "Vào sới!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/de-vuong/portrait-4ed5015c.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/de-vuong/portrait-e436e0c1.webp' }),
   iconId: 'splus.de_vuong.ultimate', passiveName: "Gáy Thắng",
   passive: Object.freeze({ id: 'de_vuong.passive', name: "Gáy Thắng", target: 'Bản thân',
     description: "[Thách Đấu]: hai bên chỉ đánh được nhau, tuyệt kỹ đánh lan của kẻ đó cũng chỉ trúng Dế Vương, còn sát thương của những kẻ khác lên Dế Vương giảm 25%. Kẻ đang bị [Thách Đấu] gục thì Dế Vương hồi 25 nộ và tăng 10% Công tới hết trận, nhiều nhất 3 lần.",

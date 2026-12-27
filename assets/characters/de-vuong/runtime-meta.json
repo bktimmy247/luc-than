@@ -1,23 +1,23 @@
 {
   "schema": "authored-hero-assets/v1",
-  "assetRevision": "kiemthe-sixstate-20261227-051940-uniform",
-  "source": "kiemthe-animation-packager 20261227-051940 (--framing uniform, validate_package PASS)",
+  "assetRevision": "kiemthe-sixstate-20261227-063540-uniform",
+  "source": "kiemthe-animation-packager 20261227-063540 (--framing uniform, validate_package PASS)",
   "clips": {
     "idle": {
       "frames": 30,
       "cols": 6,
-      "cellW": 292,
-      "cellH": 228,
+      "cellW": 276,
+      "cellH": 249,
       "durationMs": 3400,
       "pageFrames": 30,
       "pages": [
         {
-          "file": "idle-0-6b282c1e.webp",
+          "file": "idle-0-8178365f.webp",
           "frames": 30,
           "cols": 6,
           "rows": 5,
-          "atlasWidth": 1752,
-          "atlasHeight": 1140
+          "atlasWidth": 1656,
+          "atlasHeight": 1245
         }
       ],
       "budgetScale": 0.5,
@@ -54,68 +54,68 @@
         113.33333333333333,
         113.33333333333333
       ],
-      "pivot": 146,
-      "foot": 214,
-      "body": 206
+      "pivot": 138,
+      "foot": 234,
+      "body": 192
     },
     "run": {
       "frames": 18,
       "cols": 6,
-      "cellW": 320,
-      "cellH": 228,
-      "durationMs": 800,
+      "cellW": 344,
+      "cellH": 249,
+      "durationMs": 860,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "run-0-8a9e0983.webp",
+          "file": "run-0-5a79b4f1.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 1920,
-          "atlasHeight": 684
+          "atlasWidth": 2064,
+          "atlasHeight": 747
         }
       ],
       "budgetScale": 0.5,
       "sourceState": "run",
       "frameDurationsMs": [
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444,
-        44.44444444444444
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778,
+        47.77777777777778
       ],
-      "pivot": 160,
-      "foot": 214,
-      "body": 206
+      "pivot": 172,
+      "foot": 234,
+      "body": 192
     },
     "basic": {
       "frames": 18,
       "cols": 6,
       "cellW": 320,
-      "cellH": 228,
+      "cellH": 249,
       "durationMs": 1500,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "basic-0-8a9e0983.webp",
+          "file": "basic-0-46b78e0f.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
           "atlasWidth": 1920,
-          "atlasHeight": 684
+          "atlasHeight": 747
         }
       ],
       "budgetScale": 0.5,
@@ -141,24 +141,24 @@
         83.33333333333333
       ],
       "pivot": 160,
-      "foot": 214,
-      "body": 206
+      "foot": 234,
+      "body": 192
     },
     "ultimate": {
       "frames": 18,
       "cols": 6,
-      "cellW": 320,
-      "cellH": 228,
+      "cellW": 354,
+      "cellH": 249,
       "durationMs": 1800,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "ultimate-0-8a9e0983.webp",
+          "file": "ultimate-0-89062006.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 1920,
-          "atlasHeight": 684
+          "atlasWidth": 2124,
+          "atlasHeight": 747
         }
       ],
       "budgetScale": 0.5,
@@ -183,95 +183,95 @@
         100,
         100
       ],
-      "pivot": 160,
-      "foot": 214,
-      "body": 206
+      "pivot": 177,
+      "foot": 234,
+      "body": 192
     },
     "hit": {
       "frames": 18,
       "cols": 6,
-      "cellW": 320,
-      "cellH": 228,
-      "durationMs": 1100,
+      "cellW": 344,
+      "cellH": 249,
+      "durationMs": 900,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "hit-0-8a9e0983.webp",
+          "file": "hit-0-89e5c710.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 1920,
-          "atlasHeight": 684
+          "atlasWidth": 2064,
+          "atlasHeight": 747
         }
       ],
       "budgetScale": 0.5,
       "sourceState": "hit",
       "frameDurationsMs": [
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114,
-        61.111111111111114
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
       ],
-      "pivot": 160,
-      "foot": 214,
-      "body": 206
+      "pivot": 172,
+      "foot": 234,
+      "body": 192
     },
     "fall-die": {
       "frames": 18,
       "cols": 6,
-      "cellW": 320,
-      "cellH": 228,
-      "durationMs": 1700,
+      "cellW": 478,
+      "cellH": 249,
+      "durationMs": 1500,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "fall-die-0-8a9e0983.webp",
+          "file": "fall-die-0-baa9e05d.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 1920,
-          "atlasHeight": 684
+          "atlasWidth": 2868,
+          "atlasHeight": 747
         }
       ],
       "budgetScale": 0.5,
       "sourceState": "fall-die",
       "frameDurationsMs": [
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444,
-        94.44444444444444
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333,
+        83.33333333333333
       ],
-      "pivot": 160,
-      "foot": 214,
-      "body": 206
+      "pivot": 239,
+      "foot": 234,
+      "body": 192
     }
   },
   "budget": {
@@ -279,14 +279,14 @@
     "date": "2026-12-27"
   },
   "detail": {
-    "file": "detail-4abadddd.webp",
+    "file": "detail-f9e1dd41.webp",
     "frames": 30,
     "cols": 6,
-    "cellW": 579,
-    "cellH": 452,
+    "cellW": 539,
+    "cellH": 486,
     "durationMs": 3400,
-    "atlasWidth": 3474,
-    "atlasHeight": 2260,
+    "atlasWidth": 3234,
+    "atlasHeight": 2430,
     "note": "hero-detail screen only (full resolution); battle uses clips.idle"
   }
 }

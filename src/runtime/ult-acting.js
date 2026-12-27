@@ -352,11 +352,13 @@ var ultActing=(()=>{
   if(!(Math.abs(time-i.acting.midAt)<400))return null; // the caster's own layer must be alive to paint them
   const age=ageOf(i,time);return age>=F.from&&age<F.to?{i,age}:null;
  }
+ /** true while a ring scene (front.clear) has this foe in it: marks lying on the foe's own square wait until it is back */
+ const away=(u,time)=>{const q=taken(u,time);return !!q?.i.acting.st.front.clear;};
  /** front.clear {from,to,ms,dx,dy,rx,ry}: whoever else stands inside the ring steps out of the picture while it is there. */
  function aside(ctx,u,time){
   const i=current(),C=i?.acting.st.front?.clear;if(!C||skipping()||reduced()||u===i.actor||u.id===i.actor?.id||i.targets.includes(u.id))return false;
   const p=i.acting,S=p.stage,age=ageOf(i,time);if(!S||!(Math.abs(time-p.midAt)<400)||age<=C.from||age>=C.to)return false;
-  if(Math.hypot(((u.homeAnchor?.x??u.x)-S.x)/(C.rx*S.h),((u.homeAnchor?.y??u.y)-S.y-(C.dy||0)*S.h)/(C.ry*S.h))>=1)return false;
+  if(Math.hypot(((u.homeAnchor?.x??u.x)-S.x)/(C.rx*S.h),((u.homeAnchor?.y??u.y)-S.y-(C.dy||0)*S.h)/(C.ry*(S.wide?C.wide||1:1)*S.h))>=1)return false;
   const ms=C.ms||240,k=1-Math.min(1,(age-C.from)/ms,(C.to-age)/ms);
   if(k>.02){ctx.save();ctx.globalAlpha*=k;drawUnit(ctx,u,time);ctx.restore();}
   return true;
@@ -542,5 +544,5 @@ var ultActing=(()=>{
   for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;void prepare(d,u.acting);
    for(const key of new Set([u.clip,...clips(u.acting)]))for(const pg of d.clips[key]?.pages||[])fetch(pg.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});}
  }
- return {current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop};
+ return {away,current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop};
 })();
