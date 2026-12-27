@@ -877,7 +877,11 @@ function authoredHeroEvent(event){
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
  for(const def of new Set([authoredDef(source),authoredDef(target)].filter(Boolean))){
   const spec=def.battle.events?.[event.type];
-  if(spec&&target){authoredBursts.push({def,spec,type:event.type,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
+  if(spec&&target){
+   // One event landing on a whole team in the same beat is one sound, not one copy per body.
+   const now=performance.now(),heard=authoredBursts.some(b=>b.spec===spec&&b.type===event.type&&now-b.start<60);
+   authoredBursts.push({def,spec,type:event.type,target,start:now,speed:authoredSpeed(),battleId:state.battleId});if(!heard)authoredPlay(spec.sfx,null,authoredSpeed());
+  }
  }
  if((event.type==='damage'||event.type==='shieldAbsorb')&&typeof authoredLegacyBasicHit==='function')authoredLegacyBasicHit(event,source,target);
  if(!isAuthoredHero(target))return;
