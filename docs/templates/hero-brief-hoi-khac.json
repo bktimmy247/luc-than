@@ -10,7 +10,7 @@
   "rarity": "ssr",
   "color": "#c4783a",
   "role": "Hồi máu",
-  "weapon": "Đồng hồ quả quýt",
+  "weapon": "Chìa lên dây cót",
   "gender": "Nam",
   "age": "Lão niên",
   "recommendedSlots": [
@@ -18,7 +18,7 @@
     4,
     5
   ],
-  "introduction": "Ông thợ đồng hồ già đeo chìa lên dây cót sau lưng. Vết thương nào ông cũng nhớ rõ giờ, nên vặn ngược lại được.",
+  "introduction": "Ông thợ đồng hồ già vác chiếc chìa lên dây cót dài hơn cả người. Vết thương nào ông cũng nhớ rõ giờ, nên vặn ngược lại được.",
   "voice": {
     "lobby": "Vết thương nào mà chẳng có giờ của nó? Đưa đây… để lão vặn ngược lại cho!",
     "ultimate": "Kim về mười hai giờ!"

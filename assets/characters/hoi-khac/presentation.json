@@ -6,37 +6,37 @@
     "hero_splus_hoi_khac",
     "hoi_khac"
   ],
-  "referenceBodyHeight": 197,
+  "referenceBodyHeight": 198,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
     "idle": {
-      "bodyHeight": 197,
+      "bodyHeight": 198,
       "footX": 125,
       "footY": 205
     },
     "run": {
-      "bodyHeight": 197,
+      "bodyHeight": 198,
       "footX": 125,
       "footY": 205
     },
     "basic": {
-      "bodyHeight": 197,
-      "footX": 140,
-      "footY": 205
+      "bodyHeight": 198,
+      "footX": 160,
+      "footY": 234
     },
     "ultimate": {
-      "bodyHeight": 197,
-      "footX": 140,
-      "footY": 205
+      "bodyHeight": 198,
+      "footX": 155,
+      "footY": 285
     },
     "hit": {
-      "bodyHeight": 197,
-      "footX": 130,
+      "bodyHeight": 198,
+      "footX": 125,
       "footY": 205
     },
     "fall-die": {
-      "bodyHeight": 197,
+      "bodyHeight": 198,
       "footX": 160,
       "footY": 205
     }
@@ -53,5 +53,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Uniform-framed six-state pack 20261227-052027: one shared scale for every state; body 393px / foot line 410px measured from idle alpha at full cell, x0.5."
+  "evidence": "Uniform-framed six-state pack 20261227-071103: one shared scale for every state; body 395px / foot line 410px measured from idle alpha at full cell, x0.5."
 }
