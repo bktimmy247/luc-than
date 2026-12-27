@@ -5702,6 +5702,11 @@ function drawAuthoredStrings(ctx,time,floor){
 // perch.floor (Kỳ Nương's chess pieces): the clip lies on the unit's square, under every hero, and does not follow a lunge.
 /** perch.byStacks: n (Tuyết Vô Ngân's cuts): the clip holds n frames per stack; [first frame, how many] for this many stacks, or null. */
 function authoredPerchCells(P,stacks,clip){const n=Number(P.byStacks)||0;if(!n||!clip)return null;const top=Math.max(1,Math.floor(clip.frames/n));return [(Math.min(top,Math.max(1,Number(stacks)||1))-1)*n,n];}
+/** Phong Diên's kite is never drawn twice. perch.leavesAt: from this ms of its hero's own staged ultimate the scene draws it; perch.leavesOn: while the clip of that event plays on a foe, the kite is down there. */
+function authoredPerchAway(u,P,time){
+ for(const i of authoredActions||[])if(P.leavesAt&&i.actor?.id===u.id&&i.acting?.st?.scene&&i.start&&(time-i.start)*(i.speed||1)>=P.leavesAt)return true;
+ return !!P.leavesOn&&authoredBursts.some(b=>b.type===P.leavesOn&&b.battleId===state.battleId&&b.target?.team!==u.team);
+}
 /** Butterflies sitting on shoulders. Resting wings open and close slowly; the body under it moves, the butterfly follows. */
 function drawAuthoredPerches(ctx,time,floor){
  for(const u of (typeof units==='undefined'?[]:units)){
@@ -5709,6 +5714,7 @@ function drawAuthoredPerches(ctx,time,floor){
   for(const s of u.statuses||[]){
    const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type||!!P.floor!==!!floor)continue;
    if(typeof isCombatFocusUnitVisible==='function'&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))continue;
+   if((P.leavesAt||P.leavesOn)&&authoredPerchAway(u,P,time))break;
    if(floor&&typeof ultActing!=='undefined'&&ultActing.away(u,time))break; // the ring scene has taken this foe off its square
    if(floor){const h=authoredBodyHeight(u),o=u.homeAnchor||u;authoredButterfly(ctx,def,P.vfx,time+u.slot*173,{x:o.x,y:o.y+(Number(P.dy)||0)*h},h*(Number(P.scale)||.5),false,null,Number(P.slow)||1);break;}
    const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);
