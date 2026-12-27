@@ -700,6 +700,24 @@ function drawAuthoredDashLayer(ctx){
   ctx.restore();
  }
 }
+// One idle cell per hero on the field (a small canvas of its own, renewed about twice a second).
+var authoredSpares=new Map();
+function authoredSpareKeep(def,frame,u,time){
+ if(typeof document==='undefined'||!document.createElement)return;
+ const old=authoredSpares.get(u.id);if(old&&old.def===def&&time>=old.at&&time-old.at<450)return;
+ const c=def.clips.idle,i=Math.floor(frame/c.pageFrames),page=c.pages[i],local=frame-i*c.pageFrames,im=authoredPage(def,'idle',i,page,c);if(!authoredReady(im))return;
+ try{
+  const cv=old&&old.def===def?old.cv:document.createElement('canvas');if(cv.width!==c.cellW||cv.height!==c.cellH){cv.width=c.cellW;cv.height=c.cellH;}
+  const g=cv.getContext('2d');if(!g)return;
+  g.clearRect(0,0,c.cellW,c.cellH);g.drawImage(im,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
+  authoredSpares.set(u.id,{def,cv,at:time});
+ }catch(_){}
+}
+function authoredSpareDraw(ctx,def,u,scale,mirror){
+ const k=authoredSpares.get(u.id);if(!k||k.def!==def||u.hp<=0)return false;
+ const c=def.clips.idle;window.__HV_AUTHORED_SPARED=(window.__HV_AUTHORED_SPARED||0)+1;
+ ctx.save();ctx.translate(u.x,u.y);ctx.scale(mirror?-scale:scale,scale);ctx.drawImage(k.cv,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();return true;
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
@@ -783,6 +801,10 @@ function drawAuthoredHero(ctx,u,time){
  if(bp)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
+ // The page cache may evict a page that is on screen when an action needs room, and it takes a few frames to come
+ // back: hold the last idle cell meanwhile, so nobody blinks out of the field.
+ if(painted){if(kind==='idle')authoredSpareKeep(def,frame,u,time);}
+ else painted=authoredSpareDraw(ctx,def,u,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
  // is still decoding the slot shows only its HUD; pages are small enough to arrive in <1 s.
  if(!painted)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;
