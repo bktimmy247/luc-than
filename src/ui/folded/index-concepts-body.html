@@ -5,9 +5,9 @@
   const BOSS_EVERY = 5;
   const TRIAL_ART = { intact: 'assets/ui/tower/trial-intact.webp', swift: 'assets/ui/tower/trial-swift.webp', self: 'assets/ui/tower/trial-self.webp' };
   const ICONS = [
-    { re: /\u{1F4B0}|\u{1FA99}/gu, src: 'assets/ui/menu-v3233/icons/resource-gold-imagen.png', alt: 'vàng' },
+    { re: /\u{1F4B0}|\u{1FA99}/gu, src: 'assets/items/materials/gold.png', alt: 'vàng' },
     { re: /\u26A1|\u{1F50B}/gu, src: 'assets/ui/menu-v3233/icons/resource-energy-imagen.png', alt: 'nộ' },
-    { re: /\u{1F48E}/gu, src: 'assets/ui/menu-v3233/icons/resource-gem-imagen.png', alt: 'ngọc' }
+    { re: /\u{1F48E}/gu, src: 'assets/ui/festival/bbr/gems.png', alt: 'ngọc' }
   ];
 
   /** Replace emoji glyphs with the game's own resource icons, so rendering is identical on every device. */
@@ -257,8 +257,8 @@
 
   const SHOP = [
     { id: 'shard', name: '10 mảnh tướng ngẫu nhiên', cost: 120, limit: 3, icon: ICON + 'summon.png' },
-    { id: 'gold', name: '2.000 vàng', cost: 60, limit: 5, icon: ICON + 'resource-gold-imagen.png' },
-    { id: 'gems', name: '20 ngọc', cost: 150, limit: 2, icon: ICON + 'resource-gem-imagen.png' },
+    { id: 'gold', name: '2.000 vàng', cost: 60, limit: 5, icon: 'assets/items/materials/gold.png' },
+    { id: 'gems', name: '20 ngọc', cost: 150, limit: 2, icon: 'assets/ui/festival/bbr/gems.png' },
     { id: 'stam', name: '30 năng lượng', cost: 80, limit: 3, icon: ICON + 'resource-energy-imagen.png' }
   ];
 
