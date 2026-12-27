@@ -1,9 +1,9 @@
 # Âm Dương Song Đồng (Hỏa, SSR, hỗ trợ)
-- Trạng thái: TRỐNG
-- Ai đang làm: chưa ai
-- Cập nhật: 2026-12-27 18:15
-- Nhánh, PR: chưa có
-- Bước kế: Bên B làm (chủ dự án giao 18:12 ngày 27/12). Cho anh chọn hình trước, rồi mới dựng hoặc quay thêm
+- Trạng thái: ĐANG LÀM
+- Ai đang làm: Bên A
+- Cập nhật: 2026-12-27 18:16
+- Nhánh, PR: feat/song-dong (sắp mở)
+- Bước kế: chủ dự án đổi ý lúc 18:13, giao lại Bên A. Vẽ mẫu ít anime hơn, anh chọn hình, rồi dựng
 
 ## Đã xong
 - Quay đủ 16 clip. Khung hình 15 trên 16 clip ở khung-hinh/song-dong, lỗi từng clip ở CLIP.md và KHUNG.md cùng thư mục.
