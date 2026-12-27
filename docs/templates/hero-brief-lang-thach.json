@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng, bộ chiêu và tạo hình chủ dự án duyệt 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở LANG_THACH trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "lang_thach",
+  "slug": "lang-thach",
+  "name": "Lãng Thạch",
+  "fullName": "Lãng Thạch Tiểu Tử",
+  "he": "thuy",
+  "faction": "an_ba_dao",
+  "archetype": "marksman",
+  "rarity": "ssr",
+  "color": "#35b8cc",
+  "role": "Xạ thủ ném đá nảy qua đội hình",
+  "weapon": "Đĩa đá thia lia",
+  "gender": "Nam",
+  "age": "Thiếu niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Thiếu niên làng chài ném thia lia chưa từng thua ai. Với cậu, chỗ nào cũng là mặt nước.",
+  "voice": {
+    "lobby": "Thia lia hả? Cả làng chài này chưa ai thắng nổi ta đâu. Đứng yên đó mà đếm nhé!",
+    "ultimate": "Đếm sóng đi!"
+  },
+  "stats": {
+    "hp": 1400,
+    "mp": 60,
+    "atk": 205,
+    "def": 74,
+    "spd": 112
+  },
+  "kit": {
+    "passive": {
+      "name": "Ba Nhịp Lên Tay",
+      "desc": "Mỗi lần đánh thường tích một nhịp Lên Tay. Đủ 3 nhịp thì đòn đánh thường kế tiếp nảy thêm 2 cú. Kẻ trúng từ 2 cú trong cùng một lượt bị giảm 15% Tốc trong 1 hiệp."
+    },
+    "basic": {
+      "name": "Thia Lia Ba Nhịp",
+      "power": 1.25,
+      "target": "aoe_enemy",
+      "hits": 5,
+      "desc": "Vung đĩa đá vào địch đối diện gây 30% Công, viên đá văng ra nảy tiếp sang hai địch gần nhất, 40% rồi 55% Công. Ít địch thì đá nảy lại người cũ. Khi đã đủ ba nhịp Lên Tay, đá nảy thêm 2 cú, mỗi cú 55% Công."
+    },
+    "ultimate": {
+      "name": "Nhất Thạch Thiên Ba",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Đánh toàn bộ địch, tổng 200% Công mỗi người. Xoay đĩa đá lướt qua đội hình địch hai lượt, mỗi lượt 55% Công và để lại vòng sóng quanh từng kẻ, rồi bổ xuống cho mọi vòng sóng khép lại, gây 90% Công."
+    }
+  }
+}
