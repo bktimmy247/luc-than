@@ -1,0 +1,37 @@
+name: Tower trial copy browser QA
+on:
+  pull_request:
+    paths:
+      - 'src/domain/tower/**'
+      - 'src/ui/tower*'
+      - 'src/ui/folded/tower*'
+      - 'src/ui/folded/index-concepts-head.html'
+      - 'tests/tower-progress.test.mjs'
+      - 'scripts/qa-tower-trial-copy-browser.mjs'
+      - '.github/workflows/tower-trial-copy-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  trial-copy:
+    name: Tower trial copy and selection
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - name: Real guest Tower copy desktop and mobile
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-tower-trial-copy-browser.mjs
+      - name: Upload Tower trial evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tower-trial-copy-evidence
+          path: evidence/tower-trial-copy/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn

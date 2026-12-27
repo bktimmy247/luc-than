@@ -16,6 +16,8 @@
 // Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
 // byte per pixel, sprites its small ones; front {from,to,hud} as below, the scene paints the struck foes too.
+// When the hero heals their own team (Thanh Ngưu), 'foes' and 'foe0'..'foe5' are that team, the painting moves to its side and,
+// with no `front`, nobody is taken out of the roster.
 // Full-screen fire (built for Hỏa Tinh Lân 24/12/2026, now a painted scene of his own; used by Hoả Cơ since 25/12/2026):
 //   props[].heat   {t:[[ms,cell,steps?]],step,loop?,palette?,burn?} a clip of ONE byte per pixel (fire strength, or an index
 //                  into acting.palettes[palette]). It is decoded once at battle start, kept as cropped bytes and coloured
@@ -25,6 +27,14 @@
 //   props[].victims:true + front {from,to,hud:[from,to]}  the struck foes are painted at this point of the layer, between
 //                  the fire behind them and the fire in front, instead of in the roster; victims then has six tracks, one
 //                  per slot, and char:[{from,full,to,out,lag,alpha,map}] turns them to embers through a colour map
+// Foes used as weapons (Cự Lực Đô Vật 26/12/2026): grapple {weapon:track, others:track, streak, over:[a,b]} paints the
+//   struck foes itself between front.from and front.to, by their order in the hit list and not by slot. targets[0] is the
+//   weapon. A track is a key track with four more numbers: r/th an orbit round the anchor (th in degrees, 0 = the caster's
+//   front, seen from above at .38), out 1 = the body points away from the middle, piv the point of the body that sits on
+//   the track (0 feet, .45 waist), g its shadow on the ground, fall the streak behind a dropping body. Key times of the
+//   others are shifted by lag ms per foe, counted back from the last one, between lagFrom and lagTo. Anchors for them:
+//   'own' their square, 'mate' the second foe's square, 'seat' their place in the pile, 'ring' the middle without gaps.
+//   Props {victims:'back'|'front'} paint the ones behind and in front of the caster. A boss is never lifted, it only shakes.
 var ultActing=(()=>{
  const STAGE={unit:91,w:470,box:510,toFoes:115};
  const TRACK={dx:0,dy:0,rot:0,sx:1,sy:1},glows=new Map(),heat=new Map();let stamp=0;
@@ -46,7 +56,7 @@ var ultActing=(()=>{
  function stage(p){
   const c=p.crop||{left:0,right:WORLD.width},z=typeof battleViewportSize==='function'?battleViewportSize():null;
   const compact=!!z&&typeof battleUsesCompactFormation==='function'&&battleUsesCompactFormation(z.width,z.height);
-  const k=compact?clamp((c.right-c.left)/STAGE.w,1,1.3):1,x=compact?(c.left+c.right)/2:p.foes.x-p.f*STAGE.toFoes*k,half=STAGE.box*k/2;
+  const k=compact?clamp((c.right-c.left)/STAGE.w,1,1.3):1,x=compact?(c.left+c.right)/2:p.foes.x-p.f*STAGE.toFoes*k*(p.ally?-1:1),half=STAGE.box*k/2;
   return {x,y:WORLD.height/2,h:STAGE.unit*k,half,wide:c.left<x-half-2||c.right>x+half+2};
  }
  /** Enemy formation around the target: centre, how far its gaps are from the drawn ones, and the living foe per slot. */
@@ -64,6 +74,8 @@ var ultActing=(()=>{
   if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
   if(ref==='stage')return {o:p.stage,kx:1,ky:1};
   if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
+  if(ref==='ring')return {o:p.foes,kx:1,ky:1};
+  if(ref==='own'||ref==='mate'||ref==='seat')return {o:p[ref]||p.foes,kx:1,ky:1};
   if(ref==='rider0'||ref==='rider1')return {o:p.riderAt?.(Number(ref[5]),p.at??ageOf(current(),stamp))||p.foes,kx:1,ky:1};
   if(typeof ref==='string'&&ref.startsWith('foe'))return {o:p.foe[Number(ref.slice(3))]||p.foes,kx:1,ky:1};
  }
@@ -286,13 +298,14 @@ var ultActing=(()=>{
   const at=(a,b,e)=>{const v=clamp((age-a)/Math.max(1,b-a),0,1);return (PAINT_EASE[e]||AUTHORED_ACTING_EASE[e]||AUTHORED_ACTING_EASE.io)(v);};
   if(!p.cast){
    p.cast=info.targets.map((id,n)=>{const u=getUnit(id),s=(Number(u?.slot)||0)%6;return u&&{u,n,id,slot:s,row:s%3,col:s>2?1:0};}).filter(Boolean);
-   const foes={x:FIELD.x+((FIELD.cols[0]+FIELD.cols[1])/2-195)*FIELD.css,y:FIELD.y+(FIELD.rows[1]-402)*FIELD.css},home={x:inX(p.home.x),y:inY(p.home.y)},h=p.h/k;
+   const foes={x:FIELD.x+((FIELD.cols[0]+FIELD.cols[1])/2-195)*FIELD.css*(p.ally?-1:1),y:FIELD.y+(FIELD.rows[1]-402)*FIELD.css},home={x:inX(p.home.x),y:inY(p.home.y)},h=p.h/k;
    p.inner={...p,f:1,h,k:H/h,home,target:foes,foes,foe:[],kx:1.147,ky:1.256,crop:null};
   }
   // the art has a fixed place for every foe: where the formation differs from it, the foe drifts there while it is dark
-  const F=st.front,q=at(F.from,F.from+520)*(1-at(F.to-420,F.to-40));
+  const F=st.front,q=F?at(F.from,F.from+520)*(1-at(F.to-420,F.to-40)):0;
   for(const s of p.cast){const x=inX(s.u.homeAnchor?.x??s.u.x),y=inY(s.u.homeAnchor?.y??s.u.y);s.h=authoredBodyHeight(s.u)/k;s.x=mix(x,FIELD.x+(FIELD.cols[s.col]-195)*FIELD.css,q);s.y=mix(y,FIELD.y+(FIELD.rows[s.row]-402)*FIELD.css,q);}
-  const A={ctx,age,time,H,L:p.cast,k:at,r:rand,low:lowMemory(),wide:S.wide,
+  const vx=p.crop?[inX(p.crop.left),inX(p.crop.right)]:[FIELD.x-211,FIELD.x+211];
+  const A={ctx,age,time,H,L:p.cast,k:at,r:rand,low:lowMemory(),wide:S.wide,view:[Math.min(...vx),Math.max(...vx)],
    X:x=>FIELD.x+(x-195)*FIELD.css,Y:y=>FIELD.y+(y-402)*FIELD.css,
    P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},
    dot(x,y,r,col,a=1,blend){if(a<=.004||r<=0)return;ctx.save();ctx.globalAlpha*=Math.min(1,a);if(blend)ctx.globalCompositeOperation=blend;ctx.drawImage(glow(rgb(col)),x-r,y-r,2*r,2*r);ctx.restore();},
@@ -374,6 +387,54 @@ var ultActing=(()=>{
    ctx.restore();
   }
  }
+ /** Pile of n bodies, bottom row first; the weapon always lands last, on top. In bodies of the far row, from the middle. */
+ const PILE=[[[0,0]],[[0,0],[.04,-.3]],[[-.42,0],[.4,.03],[0,-.34]],[[-.5,0],[.46,.04],[.02,-.27],[-.04,-.58]],[[-.62,0],[.6,.02],[0,.06],[-.22,-.32],[.06,-.62]],[[-.66,0],[.64,.02],[0,.07],[-.36,-.31],[.34,-.3],[0,-.64]]];
+ const GRIP={r:0,th:0,out:0,piv:.45,g:0,fall:0};
+ const grips=(p,info)=>p.grips||(p.grips=info.targets.map(getUnit).filter(Boolean).map((u,n,L)=>{
+  const last=L.length-1,k=n?n-1:last,h=p.h*p.k,s=PILE[Math.min(6,L.length)-1][Math.min(5,k)],own=u.homeAnchor||u;
+  return {u,n,back:n?last-n:0,own:{x:own.x,y:own.y},seat:{x:p.foes.x+s[0]*h*p.f,y:p.foes.y+s[1]*h},lie:n?(n%2?1:-1):1,big:authoredBodyHeight(u)>h*1.7};
+ }));
+ /** Where foe q of the grapple is at `age`: feet or waist point, tilt, shadow, and whether it is behind the caster. Pure. */
+ function grip(p,q,age){
+  const G=p.st.grapple,L=p.grips,t=q.n?G.others:G.weapon;p.own=q.own;p.seat=q.seat;p.mate=(L[1]||L[0]).own;
+  if(q.n)age+=(G.lag||0)*q.back*clamp((age-(G.lagFrom||0)+(G.lag||0)*q.back)/200,0,1)*clamp(((G.lagTo??1e9)-age)/200,0,1);
+  const o=authoredActingPose(p,t,age);if(!o)return null;const e=track(t,age,GRIP),h=p.h*p.k,shift=q.n?q.n*137.5:0;
+  o.ground=o.y;o.piv=e.piv;o.g=e.g;o.fall=e.fall;o.rot*=e.r||!q.n?1:q.lie;o.depth=0;
+  if(e.r>.001){
+   const a=(e.th+shift)*Math.PI/180,c=Math.cos(a),d=Math.sin(a)*.38;o.x+=p.f*c*e.r*h;o.y+=d*e.r*h;o.ground=o.y;o.depth=d;
+   if(e.out){o.rot+=Math.atan2(c,-d)*180/Math.PI*e.out;o.sy*=mix(1,Math.max(.62,Math.hypot(c,d)),e.out);}
+  }
+  return o;
+ }
+ /** A struck foe's body: its own `hit` pose where the hero has one, so nobody flies while calmly breathing. */
+ function limp(ctx,u,x,y,time,calm){
+  const d=typeof authoredDef==='function'?authoredDef(u):null,c=d?.clips.hit;
+  if(c&&!calm&&u._bodyless!==true&&authoredSprite(ctx,d,'hit',Math.floor(c.frames*.35),x,y,authoredScale(u)*authoredClipFix(d,'hit'),u.team===TEAM_ENEMY,{alpha:1}))return;
+  ctx.save();ctx.translate(x-u.x,y-u.y);bodyOnly(ctx,u,time);ctx.restore();
+ }
+ function drawGrapple(ctx,p,info,age,side){
+  if(typeof drawUnit!=='function'||typeof authoredBodyOnlyPass==='undefined')return;const G=p.st.grapple,time=stamp,L=grips(p,info),h=p.h*p.k,list=[];
+  if(!taken(L[0]?.u||{},time))return;
+  const me=authoredActingPose(p,p.st.keys,age);
+  for(const q of L){
+   if(q.big){const j=age>G.shake[0]&&age<G.shake[1]?Math.sin(age*.07+q.n)*.03*authoredBodyHeight(q.u):0;list.push({q,x:q.own.x+j,y:q.own.y,ground:q.own.y,rot:0,sx:1,sy:1,a:1,s:p.k,piv:0,g:0,fall:0,calm:true,depth:q.own.y-(me?.y??0)});continue;}
+   const o=grip(p,q,age);if(o)list.push({...o,q,calm:!o.rot&&!o.fall,depth:o.depth||o.ground-(me?.y??0)+1});
+  }
+  // the pile is stacked in the order they land; everywhere else the nearer foe covers the farther one
+  const stacked=age>=(G.stack?.[0]??1e9)&&age<(G.stack?.[1]??0);
+  // `over`: while the weapon hits somebody it stays in front of everyone
+  const over=G.over&&age>=G.over[0]&&age<G.over[1];if(over)for(const o of list)if(!o.q.n&&!o.q.big)o.depth=1;
+  list.sort((a,b)=>stacked?(a.q.n||99)-(b.q.n||99):over?(a.q.n?0:1)-(b.q.n?0:1)||a.ground-b.ground:a.ground-b.ground);
+  const mine=list.filter(o=>(o.depth<0)===(side==='back')&&o.a>.01),gone=u=>u.hp<=0&&G.dead?1-clamp((age-G.dead[0])/(G.dead[1]-G.dead[0]),0,1):1;
+  // every shadow lies on the ground, so it goes under all the bodies: the last one to drop never darkens the pile below it
+  for(const o of mine)if(o.g>.01){ctx.save();ctx.globalAlpha*=clamp(o.g,0,1)*.62*gone(o.q.u);ctx.fillStyle='#070402';ctx.beginPath();ctx.ellipse(o.x,o.fall?p.foes.y+.05*h:o.ground,h*.62*o.g,h*.2*o.g,0,0,7);ctx.fill();ctx.restore();}
+  for(const o of mine){
+   const u=o.q.u,H=authoredBodyHeight(u),z=o.s/p.k;
+   if(o.fall>.01&&G.streak){const c=info.def.clips[G.streak.vfx];if(c)authoredSprite(ctx,info.def,G.streak.vfx,0,o.x,o.y+.1*h,h*G.streak.s/c.cellH,false,{alpha:clamp(o.fall,0,1)});}
+   ctx.save();ctx.globalAlpha*=clamp(o.a,0,1)*gone(u);ctx.translate(o.x,o.y);if(o.rot)ctx.rotate(o.rot*Math.PI/180*p.f);ctx.scale(o.sx*z,o.sy*z);
+   limp(ctx,u,0,o.piv*H,time,o.calm);ctx.restore();
+  }
+ }
  /** On a screen wider than the painted box, its side edges fade out instead of ending in a straight cut, slowly towards the middle of the field. */
  function soft(ctx,p,paint){
   const s=p.stage,q=1.2,W=Math.ceil(s.half*2*q),H=Math.ceil(WORLD.height*q);let c=p.soft;
@@ -384,7 +445,7 @@ var ultActing=(()=>{
   ctx.drawImage(c.cv,s.x-s.half,0,W/q,H/q);
  }
  function drawProp(ctx,p,def,P,age,info){
-  if(P.victims)return drawVictims(ctx,p,info,age);
+  if(P.victims)return p.st.grapple?drawGrapple(ctx,p,info,age,P.victims):drawVictims(ctx,p,info,age);
   if(P.until!=null&&age>P.until)return;
   if(P.keys[0].ref==='stage'&&p.stage.wide&&!P.whole){
    if(age<P.keys[0].at)return;ctx.save();if(P.blend)ctx.globalCompositeOperation=P.blend;soft(ctx,p,g=>paintProp(g,p,def,{...P,blend:null,heat:P.heat,src:P},age));ctx.restore();return;
@@ -404,6 +465,7 @@ var ultActing=(()=>{
    const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
    ctx.save();
    if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
+   if(P.below){const o=authoredActingPoint(p,P.below[0],0,P.below[1],false);ctx.beginPath();ctx.rect(-2000,o.y,6000,3000);ctx.clip();}
    ctx.globalAlpha*=clamp(q.a*am,0,1);ctx.translate(q.x+(q.shake?q.shake*H*Math.sin(age*.19):0),q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx,q.sy);
    if(tint){const g=authoredGhostSprite(def,P.vfx,frame,tint);if(g){ctx.scale(mirror?-s:s,s);ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);}}
    else if(p.st.bytes?.[P.vfx]){
@@ -459,7 +521,7 @@ var ultActing=(()=>{
   */
  const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
  /** Clips the stage draws, for the decode before the cast. */
- const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>!st.bytes?.[k]):[];
+ const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),{vfx:st.grapple?.streak?.vfx},...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>k&&!st.bytes?.[k]):[];
  /** Heat clips of a staged ultimate, decoded; the cast waits for them (they normally finish at battle start). */
  const prepare=(def,st,ms=4000)=>{const L=st?.scene?heatClips(st):[];return L.length?Promise.race([Promise.all(L.map(k=>loadHeat(def,k))),new Promise(r=>setTimeout(r,ms))]):null;};
  /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */

@@ -55,6 +55,12 @@
   margin:auto 0 0!important;padding:0 14px calc(14px + env(safe-area-inset-bottom))!important;
 }
 #hvTowerRoot .hv-tower-copy{display:none!important}
+/* Chỉ hiện điều kiện đã chọn. Giữ nền tháp lộ ra khi chưa chọn huy hiệu. */
+#hvTowerRoot .hv-tower-copy[data-trial-selected]{
+  display:block!important;margin:0!important;text-align:center!important;
+  color:#ffeecb!important;font-size:12px!important;font-weight:700!important;line-height:1.35!important;
+  text-shadow:0 0 3px #000,0 1px 2px #000,0 2px 8px rgba(0,0,0,.9)!important;
+}
 
 /* Thu thach: 3 huy hieu tron */
 #hvTowerRoot .hv-tower-trials{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:0 0 10px!important}

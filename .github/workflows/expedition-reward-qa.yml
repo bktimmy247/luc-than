@@ -3,6 +3,7 @@ name: Expedition reward QA
 on:
   pull_request:
     paths:
+      - 'index.html'
       - 'src/domain/expedition/**'
       - 'src/ui/expedition-runtime.js'
       - 'src/ui/folded/expedition-runtime-v1-body.html'

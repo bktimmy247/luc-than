@@ -18,7 +18,7 @@ const TOWER_TRIALS = Object.freeze({
   intact: Object.freeze({
     id: 'intact',
     name: 'Ấn Vẹn Đội',
-    desc: 'Thắng khi còn ít nhất 5 chiến binh sống.',
+    desc: 'Thắng với ít nhất 5 tướng sống; nếu đội dưới 5 tướng, tất cả phải sống.',
     sigils: 1,
     goldBonus: 0.2
   }),
@@ -72,7 +72,9 @@ function emptyTower() {
     mastery: {},
     claimedSigils: [],
     stuckFloor: 0,
-    stuckSince: 0
+    stuckSince: 0,
+    attemptSeq: 0,
+    pendingBattle: null
   };
 }
 
@@ -95,7 +97,68 @@ function normalizeTower(tower) {
     : [];
   next.stuckFloor = Math.max(0, asInt(tower.stuckFloor, 0));
   next.stuckSince = Math.max(0, asInt(tower.stuckSince, 0));
+  next.attemptSeq = Number.isSafeInteger(tower.attemptSeq) && tower.attemptSeq >= 0 ? tower.attemptSeq : 0;
+  const pending = normalizeTowerBattleContext(tower.pendingBattle);
+  if (pending && pending.attemptSeq === next.attemptSeq && pending.floor === next.floor) next.pendingBattle = pending;
   return next;
+}
+
+// A new committed charge creates one attempt. The context is persisted in the
+// save and later copied into the accepted battle lease; never infer it from a
+// newly selected trial or current floor on a full-page return.
+function normalizeTowerBattleContext(context) {
+  if (!context || typeof context !== 'object') return null;
+  const { attemptSeq, floor, trialId, entryId } = context;
+  if (!Number.isSafeInteger(attemptSeq) || attemptSeq < 1 ||
+      !Number.isSafeInteger(floor) || floor < 1 ||
+      typeof entryId !== 'string' || !entryId.startsWith('tower.enter:' + attemptSeq + ':r') ||
+      !/^tower\.enter:\d+:r\d+$/.test(entryId)) return null;
+  if (trialId !== null && (!findTowerTrial(trialId) || !towerTrialOffer(floor).includes(trialId))) return null;
+  return { attemptSeq, floor, trialId, entryId };
+}
+
+function sameTowerBattleContext(left, right) {
+  const a = normalizeTowerBattleContext(left), b = normalizeTowerBattleContext(right);
+  return Boolean(a && b && a.attemptSeq === b.attemptSeq && a.floor === b.floor &&
+    a.trialId === b.trialId && a.entryId === b.entryId);
+}
+
+function towerBattleContextMatches(player, context) {
+  const tower = normalizeTower(player?.tower);
+  return sameTowerBattleContext(tower.pendingBattle, context);
+}
+
+function prepareTowerBattleEntry(player) {
+  const climb = prepareTowerClimb(player);
+  if (!climb.ok) return climb;
+  const trialId = climb.trial?.id ?? null;
+  if (trialId !== null && !towerTrialOffer(climb.floor).includes(trialId)) {
+    return towerFail('TRIAL_NOT_OFFERED', 'Ấn đang chọn không mở ở tầng này. Anh chọn lại Ấn.');
+  }
+  const attemptSeq = climb.tower.attemptSeq + 1;
+  if (!Number.isSafeInteger(attemptSeq)) return towerFail('ATTEMPT_LIMIT', 'Chưa thể xác nhận lượt leo mới.');
+  const revision = Number.isSafeInteger(player?.revision) && player.revision >= 0 ? player.revision : 0;
+  const context = { attemptSeq, floor: climb.floor, trialId, entryId: 'tower.enter:' + attemptSeq + ':r' + revision };
+  climb.tower.attemptSeq = attemptSeq;
+  climb.tower.pendingBattle = { ...context };
+  return { ...climb, context };
+}
+
+function prepareTowerBattleSettlement(player, { context, report, rng, ssrPool, now } = {}) {
+  if (!towerBattleContextMatches(player, context)) {
+    return towerFail('STALE_TOWER_ATTEMPT', 'Kết quả không khớp lượt leo Tháp đang chờ.');
+  }
+  if (!report || typeof report.win !== 'boolean' ||
+      !Number.isInteger(report.playerTotal) || report.playerTotal < 1 ||
+      !Number.isInteger(report.playerAlive) || report.playerAlive < 0 || report.playerAlive > report.playerTotal) {
+    return towerFail('INVALID_TOWER_REPORT', 'Kết quả Tháp thiếu báo cáo đội hình thật.');
+  }
+  const outcome = report.win
+    ? prepareTowerClear(player, { floor: context.floor, trialId: context.trialId, report, rng, ssrPool, now })
+    : prepareTowerFail(player, { now });
+  if (!outcome.ok) return outcome;
+  outcome.tower.pendingBattle = null;
+  return { ...outcome, context: normalizeTowerBattleContext(context), win: report.win };
 }
 
 function towerArt(kind) {
@@ -519,7 +582,7 @@ function prepareTowerClaimMilestone(player, n) {
           </div>
         </div>
         <div class="hv-tower-panel">
-          <p class="hv-tower-copy">Đủ lực chiến thì qua tầng. Thiếu thì phải tăng lực — kẹt vài ngày sẽ được bù. Thua không tụt tầng.</p>
+          <p class="hv-tower-copy"${trials[tower.selectedTrial] ? ' data-trial-selected' : ''} aria-live="polite">${trials[tower.selectedTrial]?.desc || 'Lực chiến chỉ để tham khảo. Thắng trận mới qua tầng; thua không tụt tầng.'}</p>
           <div class="hv-tower-trials">
             ${offer.map(id => {
               const trial = trials[id] || { id, name: id, desc: '', goldBonus: 0, sigils: 0 };
@@ -604,7 +667,11 @@ function prepareTowerClaimMilestone(player, n) {
       toast?.(result.message);
       return;
     }
-    if (commitTower(result, 'tower.trial:' + (nextId || 'none') + ':' + result.tower.floor, 'tower.trial').ok) {
+    // A trial is a toggle, not a one-time floor reward. Replaying the same
+    // accepted command stays idempotent; another click after a saved selection
+    // gets the new durable save revision, even at the same floor.
+    const commandId = 'tower.trial:' + (nextId || 'none') + ':' + result.tower.floor + ':r' + Math.max(0, Math.floor(Number(P.revision) || 0));
+    if (commitTower(result, commandId, 'tower.trial').ok) {
       renderTower();
     }
   };

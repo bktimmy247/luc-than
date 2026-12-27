@@ -156,7 +156,7 @@ export function createSplusMechanics(options={}) {
   // (scripts/authored-hero-install.mjs + src/runtime/authored-hero.js). A new authored
   // hero adds one AUTHORED_KITS entry and one AUTHORED_HIT rule; the runtime resolves each
   // hit on its animation marker through resolveAuthoredImpact, exactly once per target/hit.
-  const AUTHORED_KITS={hoa_co:{basic:{hits:2,area:true},ultimate:{hits:4,area:true}},tu_diep_tien:{basic:{hits:3,area:true},ultimate:{hits:1,area:true}},khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:6,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:6,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:3,area:false}},long_ky_lenh_chu:{basic:{hits:1,area:false},ultimate:{hits:14,area:true}},huyet_anh:{basic:{hits:2,area:false},ultimate:{hits:5,area:false}},mi_ma:{basic:{hits:2,area:false},ultimate:{hits:2,area:true}},ky_nuong:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},huyen_cam:{basic:{hits:2,area:true},ultimate:{hits:3,area:true}},tuyet_vo_ngan:{basic:{hits:1,area:false},ultimate:{hits:4,area:false}},de_vuong:{basic:{hits:2,area:false},ultimate:{hits:7,area:false}}};
+  const AUTHORED_KITS={hoa_co:{basic:{hits:2,area:true},ultimate:{hits:4,area:true}},tu_diep_tien:{basic:{hits:3,area:true},ultimate:{hits:1,area:true}},khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:6,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:6,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:3,area:false}},long_ky_lenh_chu:{basic:{hits:1,area:false},ultimate:{hits:14,area:true}},huyet_anh:{basic:{hits:2,area:false},ultimate:{hits:5,area:false}},mi_ma:{basic:{hits:2,area:false},ultimate:{hits:2,area:true}},ky_nuong:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},huyen_cam:{basic:{hits:2,area:true},ultimate:{hits:3,area:true}},tuyet_vo_ngan:{basic:{hits:1,area:false},ultimate:{hits:4,area:false}},cu_luc:{basic:{hits:1,area:true},ultimate:{hits:4,area:true}},thanh_nguu:{basic:{hits:1,area:false},ultimate:{hits:3,area:true}},tan_nguyet:{basic:{hits:1,area:false},ultimate:{hits:5,area:false}},de_vuong:{basic:{hits:2,area:false},ultimate:{hits:7,area:false}}};
   // Da Diep (Ma Nhan): detonation = 12% max HP capped at 1.5x own Cong; then 40% Me Hoac (confusion, 1 turn).
   function daDiepDetonate(actor,target){
     const cap=Math.round(stat(actor,'atk')*1.5);
@@ -405,6 +405,54 @@ export function createSplusMechanics(options={}) {
     if(!alive(target)||!passive(actor))return;
     buff(actor,target,'vetTuyet',0,TUYET.markTurns,{stack:true,maxStacks:TUYET.markMax,polarity:'debuff',iconId:'vetTuyet'});
     if(tuyetCount(actor,target)>=TUYET.markMax)tuyetOpen(target,actor);
+  }
+  // Cự Lực Đô Vật (Thổ SSR, đột kích, ý tưởng chủ dự án duyệt 26/12/2026). Mọi con số của tướng nằm ở đây, đang là đề xuất để chỉnh:
+  //   basic / solo      % Công lên mỗi kẻ khi quăng người vào người; chỉ còn một địch thì quật tại chỗ.
+  //   heft / heftCap    kẻ bị đập nhận thêm chừng này máu tối đa của kẻ bị quăng, trần tính theo % Công.
+  //   offBalance(Turns) kẻ bị ông dùng làm vũ khí mang [Lệch Thế] (trạng thái dùng chung với Kỳ Nương).
+  //   resist            kháng khống chế; ông cũng không bị dời khỏi ô (canMove).
+  //   ult               ba vòng quét rồi cú rơi chồng, tổng 200% Công mỗi địch; armor(Turns) giảm Giáp sau cú cuối.
+  const CU_LUC={basic:.65,solo:1.30,heft:.03,heftCap:.60,offBalance:.15,offBalanceTurns:1,resist:.30,ult:[.30,.30,.30,1.10],armor:.20,armorTurns:2};
+  const cuLucTrip=(actor,target)=>{if(alive(target)&&passive(actor))buff(actor,target,'lechThe',CU_LUC.offBalance,CU_LUC.offBalanceTurns,{polarity:'debuff',iconId:'lechThe'});};
+  // Thanh Ngưu Mục Đồng (Thổ SSR, hồi máu, ý tưởng chủ dự án duyệt 26/12/2026). Mọi con số của tướng nằm ở đây, đang là đề xuất để chỉnh:
+  //   basic      % Công lên địch đối diện; gieo [Mạ] cho đồng đội ít % máu nhất chưa có.
+  //   grow       [Mạ] lớn qua các hiệp: đầu mỗi hiệp hồi ngần này % Công (tính theo Công lúc gieo), hết danh sách thì lúa tàn.
+  //   low / reap nội tại Gặt Non: người mang lúa tụt dưới low máu thì gặt sớm, hồi ngay phần reap của những gì còn lại.
+  //   ult / sow  tuyệt kỹ: % Công hồi cho cả đội; lúa của ai còn thì chín ngay (hồi nốt phần còn lại), rồi gieo lại cho sow người ít % máu nhất.
+  // Mỗi người mang nhiều nhất 1 [Mạ]. `stacks` là lứa lúa: 1 mầm, 2 xanh, 3 vàng.
+  const THANH_NGUU={basic:.60,grow:[.15,.30,.60],low:.30,reap:.50,ult:.60,sow:2};
+  const maOf=u=>statuses(u).find(s=>s.type==='ma');
+  const maLeft=s=>n(s.seed)*THANH_NGUU.grow.slice(n(s.stacks,1)-1).reduce((a,b)=>a+b,0);
+  function maSow(actor,target){
+    if(!alive(target)||maOf(target))return;
+    const s=addStatus(actor,target,{type:'ma',turns:null,polarity:'buff',stacks:1,maxStacks:THANH_NGUU.grow.length,seed:stat(actor,'atk'),iconId:'ma'});
+    if(s)emit('maGieo',actor,target,{});
+  }
+  /** The rice is cut: `share` of everything it still held goes to whoever carries it. */
+  function maCut(target,share,type){
+    const s=alive(target)&&maOf(target);if(!s)return;
+    const source=unit(s.sourceId),amount=maLeft(s)*share;remove(target,x=>x===s,'reaped');
+    emit(type,source,target,{});heal(source,target,amount);
+  }
+  function maGrow(target){
+    const s=maOf(target);if(!s)return;
+    const source=unit(s.sourceId),stage=n(s.stacks,1);
+    if(stage>=THANH_NGUU.grow.length)remove(target,x=>x===s,'ticks-complete');else s.stacks=stage+1;
+    emit(stage>=THANH_NGUU.grow.length?'maGat':'maLon',source,target,{stage});heal(source,target,n(s.seed)*THANH_NGUU.grow[stage-1]);
+  }
+  /** Gặt Non: the carrier has just dropped below the line. */
+  function maEarly(target){const s=maOf(target),source=unit(s?.sourceId);if(s&&passive(source)&&target.hp<target.maxHp*THANH_NGUU.low)maCut(target,THANH_NGUU.reap,'gatNon');}
+  // Tàn Nguyệt (Kim SSR, sát thủ theo trăng, ý tưởng chủ dự án duyệt 26/12/2026). Mọi con số của tướng nằm ở đây, đang là đề xuất để chỉnh:
+  //   phases                 Tuần Trăng: mỗi hiệp một pha, ba hiệp một vòng, tính theo số hiệp nên không ai xóa được; trạng thái trên người chỉ để hai bên nhìn thấy.
+  //   dodge                  Trăng Khuyết: né thêm chừng này. Bán Nguyệt: đánh thường nhắm hàng sau. Trăng Tròn: đánh thường chắc chắn chí mạng.
+  //   basic                  % Công của đòn thường.
+  //   ultShares / ultFloor   bốn nhát rồi cú bổ, chia theo tỉ lệ; tổng 200% Công × số địch còn sống, sàn ultFloor (soloUltPower).
+  //   fullArmor(Turns)       tuyệt kỹ ra đúng Trăng Tròn: mục tiêu giảm Giáp sau cú bổ.
+  const TAN_NGUYET={phases:['trangKhuyet','banNguyet','trangTron'],dodge:.25,basic:1.25,ultShares:[12,12,12,12,52],ultFloor:2.8,fullArmor:.25,fullArmorTurns:2};
+  const moonPhase=()=>Math.max(0,round-1)%TAN_NGUYET.phases.length;
+  function moonShow(actor){
+    const type=TAN_NGUYET.phases[moonPhase()];remove(actor,s=>TAN_NGUYET.phases.includes(s.type),'moon-turn');
+    if(alive(actor))addStatus(actor,actor,{type,turns:null,polarity:'mark',iconId:type});
   }
   // Dế Vương Thiết Cước (Mộc SSR, đột kích, ý tưởng chủ dự án duyệt 26/12/2026). Mọi con số của tướng nằm ở đây, đang là đề xuất để chỉnh:
   //   basic      % Công mỗi cú đá của Tung Càng Thách Đấu (2 cú), cú sau đặt [Thách Đấu].
@@ -998,6 +1046,41 @@ export function createSplusMechanics(options={}) {
       damage(actor,target,{multiplier:cast.tuyetPower*TUYET.ultShares[index]/TUYET.ultShares.reduce((a,b)=>a+b,0),action:'ultimate',type:'elemental'});
       if(index===cast.hits-1)tuyetOpen(target,actor);
     },
+    // Cự Lực Đô Vật: Quăng Người Như Quăng Bị + Cả Sới Cùng Bay (số liệu ở CU_LUC phía trên). Test: tests/cu-luc.test.mjs.
+    // cast.targets[0] luôn là kẻ bị ông túm làm vũ khí.
+    cu_luc(actor,target,cast,index){
+      const weapon=cast.targets[0]===target.id;
+      if(cast.kind==='ultimate'){
+        damage(actor,target,{multiplier:CU_LUC.ult[index],action:'ultimate',type:'physical'});
+        if(index===cast.hits-1&&alive(target)){buff(actor,target,'armorDown',CU_LUC.armor,CU_LUC.armorTurns);if(weapon)cuLucTrip(actor,target);}
+        return;
+      }
+      if(cast.targets.length<2){damage(actor,target,{multiplier:CU_LUC.solo,action:'basic',type:'physical'});cuLucTrip(actor,target);return;}
+      if(weapon){damage(actor,target,{multiplier:CU_LUC.basic,action:'basic',type:'physical'});cuLucTrip(actor,target);return;}
+      const heft=Math.min(CU_LUC.heftCap,n(unit(cast.targets[0])?.maxHp)*CU_LUC.heft/Math.max(1,stat(actor,'atk')));
+      damage(actor,target,{multiplier:CU_LUC.basic+heft,action:'basic',type:'physical'});
+    },
+    // Thanh Ngưu Mục Đồng: Sáo Gọi Mạ Non + Mùa Vàng Trĩu Hạt (số liệu ở THANH_NGUU phía trên). Test: tests/thanh-nguu.test.mjs.
+    thanh_nguu(actor,target,cast,index){
+      if(cast.kind==='basic'){
+        const charmed=has(actor,'meHoac');damage(actor,target,{multiplier:THANH_NGUU.basic,action:'basic',type:'elemental'});
+        if(!charmed)maSow(actor,weakest(friends(actor).filter(t=>!maOf(t)))[0]);
+        return;
+      }
+      if(index===0)heal(actor,target,stat(actor,'atk')*THANH_NGUU.ult);
+      else if(index===1)maCut(target,1,'maChin');
+      // Hai người được gieo lại chốt một lần, sau khi cả đội đã hồi.
+      else if((cast.maSow??=weakest(friends(actor)).slice(0,THANH_NGUU.sow).map(t=>t.id)).includes(target.id))maSow(actor,target);
+    },
+    // Tàn Nguyệt: Nguyệt Nha Trảm + Tàn Nguyệt Đoạn Thiên (số liệu ở TAN_NGUYET phía trên). Test: tests/tan-nguyet.test.mjs.
+    tan_nguyet(actor,target,cast,index){
+      const full=passive(actor)&&moonPhase()===2;
+      if(cast.kind==='basic'){damage(actor,target,{multiplier:TAN_NGUYET.basic,action:'basic',type:'physical',forceCrit:full});return;}
+      // Tổng chốt lúc mở tuyệt kỹ: đếm địch một lần để năm nhát luôn cộng đúng bằng tổng.
+      if(cast.tanNguyetPower==null)cast.tanNguyetPower=soloUltPower(actor,TAN_NGUYET.ultFloor);
+      damage(actor,target,{multiplier:cast.tanNguyetPower*TAN_NGUYET.ultShares[index]/100,action:'ultimate',type:'physical'});
+      if(full&&index===cast.hits-1&&alive(target))buff(actor,target,'armorDown',TAN_NGUYET.fullArmor,TAN_NGUYET.fullArmorTurns);
+    },
     // Dế Vương Thiết Cước: Tung Càng Thách Đấu + Nhất Sới Định Vương (số liệu ở DE_VUONG phía trên). Test: tests/de-vuong.test.mjs.
     de_vuong(actor,target,cast,index){
       const last=index===cast.hits-1;
@@ -1219,6 +1302,7 @@ export function createSplusMechanics(options={}) {
     if(passive(u)){
       if(key(u)==='van_phong')m.resist+=0.15;
       if(key(u)==='nguyet_diep')m.resist+=0.3;
+      if(key(u)==='cu_luc')m.resist+=CU_LUC.resist;
       fx.modifiers(u,m);
       if(key(u)==='hoa_co')m.attack+=hoaCoHeat(u)*HOA_CO.heatAtk;
       if(key(u)==='de_vuong')m.attack+=power(u,'gayThang');
@@ -1226,7 +1310,7 @@ export function createSplusMechanics(options={}) {
     }
     return m;
   }
-  function stat(targetId,name) {const u=unit(targetId),m=modifiers(u);if(name==='accuracy')return Math.max(0,legacyStat(u,name,n(u?.accuracy,100))-power(u,'blind')*100);if(name==='evasion')return Math.max(0,legacyStat(u,name,n(u?.evasion))+power(u,'evasionUp')*100+(key(u)==='van_phong'&&passive(u)?20:0)); return Math.max(0,n(u?.[name])*(1+(name==='atk'?m.attack:name==='def'?m.defense:name==='speed'?m.speed:0)));}
+  function stat(targetId,name) {const u=unit(targetId),m=modifiers(u);if(name==='accuracy')return Math.max(0,legacyStat(u,name,n(u?.accuracy,100))-power(u,'blind')*100);if(name==='evasion')return Math.max(0,legacyStat(u,name,n(u?.evasion))+power(u,'evasionUp')*100+(key(u)==='van_phong'&&passive(u)?20:0)+(key(u)==='tan_nguyet'&&passive(u)&&moonPhase()===0?TAN_NGUYET.dodge*100:0)); return Math.max(0,n(u?.[name])*(1+(name==='atk'?m.attack:name==='def'?m.defense:name==='speed'?m.speed:0)));}
   function energy(sourceId,targetId,amount,reason='gain') {
     const source=unit(sourceId),target=unit(targetId);if(!alive(target))return 0;
     if(amount>0&&(has(target,'rageBan')||has(target,'timeFreeze'))){emit('energyBlocked',source,target,{reason});return 0;}
@@ -1361,6 +1445,7 @@ export function createSplusMechanics(options={}) {
         if(key(source)==='huyet_anh'&&source.team!==target.team&&passive(source)&&has(target,'huyetAn'))energy(source,source,HUYET_ANH.killRage,'huyet-an');
       }
       if(dealt>0)tinhMacSoul(target,before);
+      if(dealt>0&&alive(target))maEarly(target); // Thanh Ngưu: the rice is cut early, whatever dealt the blow
       if(dealt>0&&source!==target&&source.team===target.team&&!options.dot&&!options.reflection&&has(source,'meHoac'))miMaFeast(source,dealt);
       // Hoa Ấn: every landed Tịch Dao basic carve stamps one mark (max 3) on
       // the victim; the ultimate consumes them for bonus damage per strike.
@@ -1467,7 +1552,7 @@ export function createSplusMechanics(options={}) {
     emit('immune',source,target,{effect:'critical'});
     return true;
   }
-  function canMove(targetId) {const u=unit(targetId);return alive(u)&&!legacyControl(u)&&!statuses(u).some(s=>hardCC.has(s.type)||s.type==='root'||s.type==='entangle');}
+  function canMove(targetId) {const u=unit(targetId);return alive(u)&&!(key(u)==='cu_luc'&&passive(u))&&!legacyControl(u)&&!statuses(u).some(s=>hardCC.has(s.type)||s.type==='root'||s.type==='entangle');}
   function canUse(targetId,action) {
     const u=unit(targetId);if(!alive(u)||!['basic','skill','ultimate'].includes(action))return false;
     if(legacyControl(u)||statuses(u).some(s=>hardCC.has(s.type)))return false;
@@ -2017,6 +2102,7 @@ export function createSplusMechanics(options={}) {
     if(started)return;started=true;
     for(const actor of units.filter(passive)){
       if(key(actor)==='bach_dien'){actor.splus.memory.masks=n(rules(actor).masks,3);actor.splus.memory.maskFace=null;}
+      if(key(actor)==='tan_nguyet')moonShow(actor);
     }
     emit('battleStart',null,null);
   }
@@ -2062,10 +2148,12 @@ export function createSplusMechanics(options={}) {
       // Begin-round HoT receives both authored ticks before its expiry boundary.
       for(const t of units.filter(alive))for(const s of t.statuses.filter(s=>s.splus&&s.type==='regen'&&s.beginRound&&s.ticksLeft>0&&s.expiresRound>=round)){heal(unit(s.sourceId),t,t.maxHp*s.power);s.ticksLeft--;}
       for(const u of units)remove(u,s=>s.expiresRound!=null&&s.expiresRound<=round,'expired');
+      for(const u of units.filter(alive))maGrow(u); // Thanh Ngưu: the rice grows and feeds its carrier
       for(let i=zones.length-1;i>=0;i--)if(zones[i].expiresRound<=round)zones.splice(i,1);for(let i=pieces.length-1;i>=0;i--)if(pieces[i].expiresRound<=round)pieces.splice(i,1);syncZones();
       for(const actor of units.filter(passive)){
         fx.onRoundStart(actor);
         if(key(actor)==='nguyet_diep')nguyetDiepMirror(actor);
+        if(key(actor)==='tan_nguyet')moonShow(actor);
       }
       emit('roundStart',null,null);
     }
@@ -2085,11 +2173,15 @@ export function createSplusMechanics(options={}) {
       if(k==='nyx')return one(weakestBack(enemies));
       // Huyết Ảnh: địch hàng sau còn % máu thấp nhất.
       if(k==='huyet_anh')return one(weakestBack(enemies));
-      // Tuyết Vô Ngân: kẻ đang mang nhiều [Vết Tuyết] nhất, rồi tới kẻ có Công cao nhất.
       // Dế Vương: kẻ đang trong sới với chàng, không có thì địch hàng trước có Công cao nhất.
       if(k==='de_vuong')return one(duelFoe(actor)||strongest(enemyFront)[0]);
+      // Tuyết Vô Ngân: kẻ đang mang nhiều [Vết Tuyết] nhất, rồi tới kẻ có Công cao nhất.
       if(k==='tuyet_vo_ngan')return one(strongest(enemies).sort((a,b)=>tuyetCount(actor,b)-tuyetCount(actor,a))[0]);
       if(k==='co_nuong')return one(tankiest(enemyFront)[0]);
+      // Tàn Nguyệt: địch đối diện; đêm Bán Nguyệt thì kẻ % máu thấp nhất hàng sau.
+      if(k==='tan_nguyet')return one(passive(actor)&&moonPhase()===1?weakestBack(enemies):oppositeTarget);
+      // Cự Lực: túm địch hàng trước đối diện, ném vào địch hàng sau đứng gần kẻ đó nhất (không còn hàng sau thì kẻ gần nhất).
+      if(k==='cu_luc'){const grab=opposite(actor,enemyFront),rest=enemies.filter(t=>t!==grab),behind=back(rest);return [grab,(behind.length?behind:rest).sort((a,b)=>near(grab,a)-near(grab,b)||bySlot(a,b))[0]].filter(Boolean);}
       // Kỳ Nương: địch hàng trước chưa đứng trên [Quân Cờ], ưu tiên ô đối diện.
       if(k==='ky_nuong'){const open=enemyFront.filter(t=>!pieceOn(t));return one(opposite(actor,open.length?open:enemyFront));}
       // Two astral souls pierce the whole lane: the front foe, then the one behind it.
@@ -2119,11 +2211,14 @@ export function createSplusMechanics(options={}) {
     // vẫn dựng trong AUTHORED_HIT.tho_a bằng front(friends(actor)).
     // NYX (Tu Anh Xuyen Tam): blink to the lowest-HP foe (weakest() = HP ratio, then slot).
     if(k==='nyx')return one(weakest(enemies)[0]);
-    // Huyết Ảnh: địch mang Huyết Ấn trước (nhiều địch mang ấn thì chọn % máu thấp nhất), không có ai thì % máu thấp nhất.
-    // Tuyết Vô Ngân: kẻ mang nhiều [Vết Tuyết] nhất, không ai mang thì % máu thấp nhất.
     // Dế Vương: kẻ đang trong sới với chàng, không có thì địch có Công cao nhất cả đội.
     if(k==='de_vuong')return one(duelFoe(actor)||strongestEnemy);
+    // Huyết Ảnh: địch mang Huyết Ấn trước (nhiều địch mang ấn thì chọn % máu thấp nhất), không có ai thì % máu thấp nhất.
+    // Tuyết Vô Ngân: kẻ mang nhiều [Vết Tuyết] nhất, không ai mang thì % máu thấp nhất.
     if(k==='tuyet_vo_ngan')return one(weakest(enemies).sort((a,b)=>tuyetCount(actor,b)-tuyetCount(actor,a))[0]);
+    // Cự Lực: kẻ nhiều máu nhất đứng đầu danh sách, đó là kẻ bị túm chân quay chong chóng và rơi xuống sau cùng.
+    if(k==='cu_luc')return enemies.slice().sort((a,b)=>b.hp-a.hp||bySlot(a,b));
+    if(k==='tan_nguyet')return one(weakest(enemies)[0]);
     if(k==='huyet_anh'){const marked=enemies.filter(t=>has(t,'huyetAn'));return one(weakest(marked.length?marked:enemies)[0]);}
     if(AUTHORED_KITS[k])return enemies;
     switch(k){
@@ -2141,6 +2236,8 @@ export function createSplusMechanics(options={}) {
     // [Mê Hoặc] thắng cả khiêu khích: đánh thường vào đồng đội gần nhất. Không còn đồng đội thì đánh địch như thường (nửa sát thương).
     if(has(actor,'meHoac')){const mate=charmVictim(actor);if(mate)return [mate];if(action!=='basic')return [];}
     // Tử Điệp Tiên hồi máu chứ không đánh, nên khiêu khích không kéo bướm sang địch (trừ khi chỉ còn một mình).
+    // Thanh Ngưu: tuyệt kỹ hồi máu cho cả đội, khiêu khích không đổi được đích.
+    if(key(actor)==='thanh_nguu'&&action==='ultimate')return allies;
     if(key(actor)==='tu_diep_tien'){
       if(action==='ultimate')return allies;
       if(action==='skill')return [];
@@ -2158,7 +2255,7 @@ export function createSplusMechanics(options={}) {
   function chooseAction(actorId) {return ['ultimate','skill','basic'].find(a=>canUse(actorId,a))||null;}
   function hud(targetId) {
     const target=unit(targetId);if(!alive(target))return [];
-    const entries=statuses(target).map(s=>({id:`${s.type}:${s.sourceId}`,type:s.type,iconId:s.iconId,sourceId:s.sourceId,sourceHeroId:s.sourceHeroId,polarity:s.polarity,stacks:s.stacks,maxStacks:s.maxStacks,charges:s.charges??null,remainingRounds:s.expiresRound==null?null:Math.max(0,s.expiresRound-round),name:s.type==='sealPaw'?'Dấu Chân Hải Cẩu':({nhietAp:'Áp Nhiệt',huyetAn:'Huyết Ấn',diepLac:'Bướm Đậu Vai',diepKen:'Điệp Kén',phanDiep:'Phấn Điệp',meHoac:'Mê Hoặc',tinhMong:'Tỉnh Mộng',quanCo:'Quân Cờ',lechThe:'Lệch Thế',vetTuyet:'Vết Tuyết',thachDau:'Thách Đấu',gayThang:'Gáy Thắng'})[s.type]||def(unit(s.sourceId))?.passiveName||s.type}));
+    const entries=statuses(target).map(s=>({id:`${s.type}:${s.sourceId}`,type:s.type,iconId:s.iconId,sourceId:s.sourceId,sourceHeroId:s.sourceHeroId,polarity:s.polarity,stacks:s.stacks,maxStacks:s.maxStacks,charges:s.charges??null,remainingRounds:s.expiresRound==null?null:Math.max(0,s.expiresRound-round),name:s.type==='sealPaw'?'Dấu Chân Hải Cẩu':({nhietAp:'Áp Nhiệt',huyetAn:'Huyết Ấn',diepLac:'Bướm Đậu Vai',diepKen:'Điệp Kén',phanDiep:'Phấn Điệp',meHoac:'Mê Hoặc',tinhMong:'Tỉnh Mộng',quanCo:'Quân Cờ',lechThe:'Lệch Thế',vetTuyet:'Vết Tuyết',thachDau:'Thách Đấu',gayThang:'Gáy Thắng',ma:'Mạ',trangKhuyet:'Trăng Khuyết',banNguyet:'Bán Nguyệt',trangTron:'Trăng Tròn'})[s.type]||def(unit(s.sourceId))?.passiveName||s.type}));
     if(key(target)==='be_an'&&target.splus.memory.sealSulks)entries.unshift({id:'sealSulks',type:'sealSulks',iconId:'sealPaw',name:'Dỗi',stacks:target.splus.memory.sealSulks,maxStacks:3,polarity:'buff'});
     const cam=target.splus.memory.huyenCam;
     if(cam?.am>0)entries.unshift({id:'amPhach',type:'amPhach',iconId:'amPhach',name:'Âm',sourceId:target.id,sourceHeroId:target.sourceId,polarity:'buff',stacks:cam.am,maxStacks:HUYEN_CAM.notes,charges:null,remainingRounds:null});

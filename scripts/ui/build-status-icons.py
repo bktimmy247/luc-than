@@ -30,7 +30,7 @@ ICONS = [
     ('bubble', 9, 2, 'buff', None), ('controlImmune', 9, 3, 'buff', None), ('stealth', 8, 3, 'buff', None),
     ('counter', 19, 1, 'buff', None), ('taunt', 18, 3, 'buff', None),
     ('diepLac', 21, 0, 'buff', None), ('diepKen', 21, 1, 'buff', None), ('phanDiep', 21, 2, 'buff', 'up'),
-    ('nhietAp', 22, 0, 'buff', None),
+    ('nhietAp', 22, 0, 'buff', None), ('ma', 27, 0, 'buff', None),
     ('tinhMong', 23, 1, 'buff', None),
     ('atkDown', 1, 0, 'debuff', 'down'), ('defDown', 1, 1, 'debuff', 'down'), ('magicArmorDown', 1, 3, 'debuff', 'down'),
     ('speedDown', 2, 0, 'debuff', 'down'), ('accuracyDown', 7, 0, 'debuff', 'down'), ('critDown', 11, 0, 'debuff', 'down'),
@@ -53,6 +53,7 @@ ICONS = [
     ('quanCo', 24, 0, 'mark', None), ('lechThe', 24, 1, 'mark', None),
     ('vetTuyet', 26, 0, 'mark', None),
     ('amPhach', 25, 0, 'mark', None), ('dayCang', 25, 1, 'mark', None),
+    ('trangKhuyet', 28, 0, 'mark', None), ('banNguyet', 28, 1, 'mark', None), ('trangTron', 28, 2, 'mark', None),
     ('statusGeneric', 11, 3, 'mark', None),
 ]
 FAMILY = {  # rim light, rim dark, plate centre, plate edge

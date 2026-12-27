@@ -1,0 +1,256 @@
+{
+  "source": {
+    "vfx": "khung hình chụp từ clip hiệu ứng đất của chủ dự án trên Flow 26/12/2026 (chụp cỡ gốc 1280x720): độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, đỉnh sáng dừng ở vàng ấm, trừ dấu sao",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-ult-loc": {
+      "frames": 12,
+      "cellW": 1088,
+      "cellH": 704,
+      "frameMs": 45,
+      "blend": "source-over",
+      "pivot": 532,
+      "foot": 400,
+      "role": "lốc đất quay quanh người rồi vọt lên thành vòi",
+      "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+      "pageFrames": 4,
+      "pages": [
+        {
+          "file": "vfx-ult-loc-0-240654f6.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "240654f63ce7bb0198f4b7111edd39e21b9591d4bf58c46b057ffdbfbd498880",
+          "bytes": 267914
+        },
+        {
+          "file": "vfx-ult-loc-1-bddde36d.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "bddde36d8e57f10a817bcc8460714eac52a8274008b1af826c584f4e76cc04f3",
+          "bytes": 497350
+        },
+        {
+          "file": "vfx-ult-loc-2-baa9b51f.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1408,
+          "sha256": "baa9b51f5287f8675d72cc91c5a4c3f788e07080266b516922d02f6739d53598",
+          "bytes": 558940
+        }
+      ]
+    },
+    "vfx-ult-roi": {
+      "frames": 10,
+      "cellW": 760,
+      "cellH": 624,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 420,
+      "foot": 508,
+      "role": "đất bung rồi vành bụi cuộn quanh đống người",
+      "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-roi-0-20a5688f.webp",
+          "cols": 2,
+          "rows": 3,
+          "frames": 6,
+          "atlasWidth": 1520,
+          "atlasHeight": 1872,
+          "sha256": "20a5688fa60664066df6d4df1fd90ec21fb786f2d6d2448bfab769fee7b35d45",
+          "bytes": 821474
+        },
+        {
+          "file": "vfx-ult-roi-1-ee911dc1.webp",
+          "cols": 2,
+          "rows": 3,
+          "frames": 4,
+          "atlasWidth": 1520,
+          "atlasHeight": 1872,
+          "sha256": "ee911dc12fe92097ec1d323eeae9e0708462da0f1c43fc0e5a36d26e708a484e",
+          "bytes": 419776
+        }
+      ]
+    },
+    "vfx-vet": {
+      "frames": 1,
+      "cellW": 272,
+      "cellH": 506,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 136,
+      "foot": 494,
+      "role": "vệt đất cháy kéo sau người đang bay",
+      "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+      "file": "vfx-vet-46817f76.webp",
+      "cols": 1,
+      "rows": 1,
+      "atlasWidth": 272,
+      "atlasHeight": 506,
+      "sha256": "46817f768c8c9de970e84fb2a540cd9b74f1e0ff927dacbb005dd9b1bc76063f",
+      "bytes": 27960
+    },
+    "vfx-boc": {
+      "frames": 8,
+      "cellW": 496,
+      "cellH": 416,
+      "frameMs": 54,
+      "blend": "source-over",
+      "pivot": 248,
+      "foot": 330,
+      "role": "đất bật và bụi ở chỗ hai người đập vào nhau",
+      "keying": "độ sáng trên nền đen làm độ đục, giữ màu nét vẽ, trừ dấu sao",
+      "file": "vfx-boc-1092a09c.webp",
+      "cols": 4,
+      "rows": 2,
+      "atlasWidth": 1984,
+      "atlasHeight": 832,
+      "sha256": "1092a09c34a884c32218b00f514fd9406cba2bc69f769c2aaa817b4ac85b0d39",
+      "bytes": 403850
+    }
+  },
+  "sfx": {
+    "cu-luc-basic": {
+      "file": "cu-luc/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack"
+      ],
+      "sha256": "b5c2f9f8e9ed92f14595be9319a0495a02c28404340da4b2de37c5126f3b266f",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-basic-hit": {
+      "file": "cu-luc/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:armor-impact-393843"
+      ],
+      "sha256": "1363eb6a3622a4f83f6aa4163bd648e1fca2fab1319ce98c8657c21c64edbfb7",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-ultimate": {
+      "file": "cu-luc/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "b58910984dc9f46d0b0e3d08d535ffb03411af4ff56c83d29e2363b87af4cba1",
+      "durationMs": 700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-ultimate-spin": {
+      "file": "cu-luc/ultimate-spin.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "gust"
+      ],
+      "sha256": "c3684f0fb4d7a6423987ea8b33ec6e0f39e81a78bf51fdee28655cb888cb41df",
+      "durationMs": 750,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-ultimate-spin-2": {
+      "file": "cu-luc/ultimate-spin-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "gust"
+      ],
+      "sha256": "a9e70c225f6d5589a568c063cc4e334baec7495b4e00930331c3cb873db58813",
+      "durationMs": 700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-ultimate-toss": {
+      "file": "cu-luc/ultimate-toss.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "gust",
+        "sweep"
+      ],
+      "sha256": "2362f3af6cad9c0635a57036e5d30cf83fe196e228beb7a7b0ad3ca63fad60d7",
+      "durationMs": 1150,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-ultimate-fall": {
+      "file": "cu-luc/ultimate-fall.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "1ece8bdc8c45418ee6343518ef7aa7de6adb00733c6936b204bdeb01f8265af9",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-ultimate-hit": {
+      "file": "cu-luc/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:supernatural-explosion-104295"
+      ],
+      "sha256": "8ca1021b8136deb4b3a41919612928e99edd9406252a826b9022547fec971bb9",
+      "durationMs": 2100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "cu-luc-hit": {
+      "file": "cu-luc/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack"
+      ],
+      "sha256": "556707c95b63711ebd948271600e2c18a57de481075a738758958a6f123ee498",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}
