@@ -1,27 +1,26 @@
-// Single source of truth for result-screen reward icons.
-//
-// One logical reward id -> one canonical asset, everywhere it is drawn:
-//   * the battle result loot tiles (renderResultRewards, injected into battle.html)
-//   * the in-battle reward cards (RESULT_REWARD_ART_ICONS in battle.html)
-//   * the campaign reward chips (src/ui/campaign-scene.js sceneRewards)
-//
-// Owner 15/12/2026 ("Đồng bộ luôn"): every id resolves to the gold-framed
-// item-icon family in assets/result-v7/icons/ (the frame of the bag's Tinh Thông
-// and Sách EXP icons), baked by scripts/result-v7/bake_icons.py. Gems keep the
-// game's resource gem art inside the frame, never the shop glyph with baked text.
-//
-// tests/result-reward-icons.test.mjs fails if any surface drifts from this map.
+// Shared resource icon contract. The bag and Bách Bảo Rương define the
+// resource artwork; live standalone/folded UI literals are checked against this
+// map. Currencies, crafting resources, stamina and hero mastery are distinct.
+
+export const RESOURCE_ICONS = Object.freeze({
+  gold: 'assets/items/materials/gold.png',
+  gems: 'assets/ui/festival/bbr/gems.png',
+  tinh: 'assets/items/materials/tinh-luc.png',
+  hoat: 'assets/items/materials/hoat-luc.png',
+  so: 'assets/ui/festival/bbr/so.png',
+  stamina: 'assets/ui/menu-v3233/icons/resource-energy-imagen.png',
+});
 
 export const REWARD_ICON_BASE = 'assets/result-v7/icons/';
 
 export const REWARD_ICONS = Object.freeze({
-  gold: REWARD_ICON_BASE + 'icon-vang-e67534a1.webp',
+  gold: RESOURCE_ICONS.gold,
   mastery: REWARD_ICON_BASE + 'icon-tinh-thong-d0d9461b.webp',
   playerXp: REWARD_ICON_BASE + 'icon-sach-exp-eae50b19.webp',
   exp: REWARD_ICON_BASE + 'icon-sach-exp-eae50b19.webp',
   shards: REWARD_ICON_BASE + 'icon-manh-806cb26a.webp',
-  gems: REWARD_ICON_BASE + 'icon-ngoc-514e7ec5.webp',
-  stamina: REWARD_ICON_BASE + 'icon-hoat-luc-91290edb.webp',
+  gems: RESOURCE_ICONS.gems,
+  stamina: RESOURCE_ICONS.stamina,
 });
 
 // Unknown ids must not borrow another reward's art (the old fallback showed a

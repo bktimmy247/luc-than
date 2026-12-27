@@ -19648,15 +19648,15 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   const RESULT_REWARD_ART_ICONS = Object.freeze({
     // Mirrors scripts/result-reward-icons.mjs; tests/result-reward-icons.test.mjs
     // fails the build if the two drift apart.
-    gold: "assets/result-v7/icons/icon-vang-e67534a1.webp",
+    gold: "assets/items/materials/gold.png",
     mastery: "assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp",
     scroll: "assets/result-v7/icons/icon-sach-exp-eae50b19.webp",
     playerXp: "assets/result-v7/icons/icon-sach-exp-eae50b19.webp",
     exp: "assets/result-v7/icons/icon-sach-exp-eae50b19.webp",
     shard: "assets/result-v7/icons/icon-manh-806cb26a.webp",
     shards: "assets/result-v7/icons/icon-manh-806cb26a.webp",
-    gems: "assets/result-v7/icons/icon-ngoc-514e7ec5.webp",
-    stamina: "assets/result-v7/icons/icon-hoat-luc-91290edb.webp"
+    gems: "assets/ui/festival/bbr/gems.png",
+    stamina: "assets/ui/menu-v3233/icons/resource-energy-imagen.png"
   });
   const RESULT_REWARD_ART_FALLBACK = "assets/result-art/reward-empty-slot-imagen-v154.png";
   function rewardArtIcon(item={}){
@@ -22429,7 +22429,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
    const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
    const progress=snap?.progression||{},details=Array.isArray(progress.rewardDetails)?progress.rewardDetails:(snap?.rewards||[]);
    const rows=details.filter(r=>Number.isFinite(Number(r.value))&&Number(r.value)>0);
-   const icons={"gold":"assets/result-icons-art/gold-imagen.png","mastery":"assets/result-icons-art/mastery-imagen.png","playerXp":"assets/result-icons-art/scroll-imagen.png","exp":"assets/result-icons-art/scroll-imagen.png","shards":"assets/result-icons-art/hero-shard-imagen.png","gems":"assets/ui/menu-v3233/icons/resource-gem-imagen.png"};const fallback="assets/result-art/reward-empty-slot-imagen-v154.png";
+   const icons={"gold":"assets/items/materials/gold.png","mastery":"assets/result-icons-art/mastery-imagen.png","playerXp":"assets/result-icons-art/scroll-imagen.png","exp":"assets/result-icons-art/scroll-imagen.png","shards":"assets/result-icons-art/hero-shard-imagen.png","gems":"assets/ui/festival/bbr/gems.png","stamina":"assets/ui/menu-v3233/icons/resource-energy-imagen.png"};const fallback="assets/result-art/reward-empty-slot-imagen-v154.png";
    return '<section class="irv-rewards"><h2>Chiến lợi phẩm</h2><div class="irv-grid">'+rows.map(r=>'<div class="irv-loot" data-reward-id="'+esc(r.id)+'"><img src="'+esc(icons[r.id]||fallback)+'" alt=""><strong>+'+Number(r.value).toLocaleString('vi-VN')+'</strong><span>'+esc(r.name)+'</span><small>'+esc(r.detail||'')+'</small></div>').join('')+'</div><p class="irv-reward-note">'+esc(progress.rewardNote||'Nhận khi xác nhận kết quả trận.')+'</p></section>';
  }
  function integratedResultStats(row) {

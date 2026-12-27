@@ -33,9 +33,9 @@
     if (!rw) return [];
     const out = [];
     if (rw.gold) out.push({ img: 'assets/items/materials/gold.png', n: rw.gold, label: 'Vàng', r: 'r-gold' });
-    if (rw.gems) out.push({ img: 'assets/ui/menu-v3233/icons/resource-gem-imagen.png', n: rw.gems, label: 'Ngọc', r: 'r-blue' });
-    if (rw.tinh) out.push({ img: 'assets/items/materials/tinh-luc.png', n: rw.tinh, label: 'Tinh lực', r: 'r-blue' });
-    if (rw.hoat) out.push({ img: 'assets/items/materials/hoat-luc.png', n: rw.hoat, label: 'Hoạt lực', r: 'r-green' });
+    if (rw.gems) out.push({ img: 'assets/ui/festival/bbr/gems.png', n: rw.gems, label: 'Ngọc', r: 'r-blue' });
+    if (rw.tinh) out.push({ img: 'assets/items/materials/tinh-luc.png', n: rw.tinh, label: 'Tinh Lực', r: 'r-blue' });
+    if (rw.hoat) out.push({ img: 'assets/items/materials/hoat-luc.png', n: rw.hoat, label: 'Hoạt Lực', r: 'r-green' });
     if (rw.shards && rw.shardHero) out.push({ img: 'assets/result-v7/icons/icon-manh-806cb26a.webp', n: rw.shards, label: 'Mảnh ' + heroName(rw.shardHero), r: 'r-purple' });
     return out;
   };
