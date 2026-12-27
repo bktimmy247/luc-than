@@ -11,7 +11,7 @@ const functionText=name=>{const i=canonical.indexOf('function '+name+'(');assert
 test('campaign preparation presentation canonical and folded agree',()=>{
  for(const name of ['mountPreparationView','renderPreparationFilters','renderPreparationBench','renderPreparationField','updateLaunchState'])assert.ok(folded.includes(functionText(name)),name);
  assert.ok(foldedCss.includes(css));
- const geometry=canonical.match(/x = w \* \(pick.enemy[\s\S]*?bodyH = Math.min\(w \* .18, h \* .16\);/)[0];assert.ok(folded.includes(geometry));
+ const geometry=canonical.match(/x = w \* \(pick.enemy[\s\S]*?bodyH = Math.min\(w \* .245, h \* .205, Math.max\(24, h \* .27 - 24\)\);/)[0];assert.ok(folded.includes(geometry));
  assert.ok(canonical.includes("ctx.fillStyle = 'rgba(15,30,23,.24)'; ctx.beginPath(); ctx.ellipse(x, y, bodyH * .31, bodyH * .075, 0, 0, Math.PI * 2); ctx.fill();"));
 });
 test('actual field renderer reserves all 6 ally slots and only real foes, with symmetric columns',()=>{
@@ -26,16 +26,16 @@ test('actual field renderer reserves all 6 ally slots and only real foes, with s
  vm.runInContext(functionText('renderPreparationField')+'\nrenderPreparationField();',context);
  const allies=nodes['[data-prep-slots]'].innerHTML,foes=nodes['[data-prep-enemy-labels]'].innerHTML;
  assert.equal((allies.match(/data-scene-slot=/g)||[]).length,6);
- assert.match(allies,/left:37.5%;top:25%/);assert.match(allies,/left:12.5%;top:25%/);
+ assert.match(allies,/left:37.5%;top:30%/);assert.match(allies,/left:12.5%;top:30%/);
  assert.match(allies,/is-empty is-selected/);assert.match(allies,/Bé An/);assert.match(allies,/★★★★ · Cấp 30/);
  assert.equal((foes.match(/cs-field-empty-enemy/g)||[]).length,5);
- assert.match(foes,/left:62.5%;top:25%/);assert.match(foes,/Địch thật/);assert.doesNotMatch(foes,/<button/);
+ assert.match(foes,/left:62.5%;top:30%/);assert.match(foes,/Địch thật/);assert.doesNotMatch(foes,/<button/);
 });
 test('launch display uses real cost, is disabled for invalid picks or insufficient stamina',()=>{
- const label={},cost={},status={},button={attrs:{},setAttribute(k,v){this.attrs[k]=v}};
- const context=vm.createContext({sceneState:{root:{querySelector:()=>button},draft:[{id:'be_an'}],launching:false},DATA:{daily:{costCampaign:6,stamCap:120},heroes:{}},P:{stamina:5},prepareFormationChange:()=>({ok:true}),setSceneText:(q,v)=>{({'[data-prep-launch-label]':label,'[data-prep-cost]':cost,'[data-prep-status]':status}[q]).textContent=v;}});
+ const label={},cost={},status={},stamina={},button={attrs:{},setAttribute(k,v){this.attrs[k]=v}};
+ const context=vm.createContext({sceneState:{root:{querySelector:()=>button},draft:[{id:'be_an'}],launching:false},DATA:{daily:{costCampaign:6,stamCap:120},heroes:{}},P:{stamina:5},prepareFormationChange:()=>({ok:true}),setSceneText:(q,v)=>{({'[data-prep-launch-label]':label,'[data-prep-cost]':cost,'[data-prep-stamina]':stamina,'[data-prep-status]':status}[q]).textContent=v;}});
  vm.runInContext(functionText('updateLaunchState')+'\nupdateLaunchState()',context);assert.equal(button.disabled,true);assert.equal(cost.textContent,'6');assert.match(status.textContent,/Cần thêm 1/);
- vm.runInContext('P.stamina=6;updateLaunchState()',context);assert.equal(button.disabled,false);assert.equal(label.textContent,'Xuất chiến');assert.match(status.textContent,/Hoạt Lực 6\/120/);assert.match(button.attrs['aria-label'],/6 thể lực/);
+ vm.runInContext('P.stamina=6;updateLaunchState()',context);assert.equal(button.disabled,false);assert.equal(label.textContent,'Xuất chiến');assert.match(status.textContent,/Hoạt Lực 6\/120/);assert.equal(stamina.textContent,'6/120');assert.match(button.attrs['aria-label'],/6 thể lực/);
 });
 
 test('Bày trận filter follows acquired roster without losing valid selection',()=>{

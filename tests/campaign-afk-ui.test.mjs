@@ -72,9 +72,9 @@ test('AC03: đường giữa màn, chân theo slot, prepare giữ tọa độ m�
   assert.match(style, /campaign-map-v3\.webp/);
   assert.match(ui, /HOME_SLOT/);
   assert.match(ui, /homePartyPose/);
-  assert.match(ui, /h \* \(\.25 \+ \.29 \* pick\.rowIndex\)/);
-  assert.match(ui, /25 \+ \(index % 3\) \* 29/);
-  assert.match(ui, /25 \+ rowIndex \* 29/);
+  assert.match(ui, /h \* \(\.30 \+ \.27 \* pick\.rowIndex\)/);
+  assert.match(ui, /30 \+ \(index % 3\) \* 27/);
+  assert.match(ui, /30 \+ rowIndex \* 27/);
   assert.match(ui, /ctx\.ellipse\(x, y, bodyH \* \.31, bodyH \* \.075/);
 });
 
