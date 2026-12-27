@@ -28,6 +28,14 @@ for(const win of [true,false])test('direct Giáo Trường '+(win?'win':'loss')+
  const h=directReturn(win);assert.equal(await h.boot(),true);
  assert.deepEqual(h.calls,['settle:train:'+win,'hall','url']);assert.equal(h.ST.mode,null);assert.equal(h.storage.size,0);
 });
+test('replaying the already consumed training result with the same accepted session cannot settle again',async()=>{
+ const h=directReturn(true);await h.boot();
+ assert.equal(h.storage.size,0);
+ await h.boot();
+ assert.equal(h.calls.filter(c=>c.startsWith('settle:')).length,1);
+ assert.equal(h.calls.filter(c=>c==='hall').length,1);
+ assert.equal(h.storage.size,0);
+});
 test('failed direct result settlement keeps the event and lease for retry rather than reopening the hall',async()=>{
  const h=directReturn(true,{saveOK:false});await h.boot();assert.deepEqual(h.calls,['settle:train:true']);assert.equal(h.storage.size,2);
 });
