@@ -26,10 +26,10 @@ test('actual field renderer reserves all 6 ally slots and only real foes, with s
  vm.runInContext(functionText('renderPreparationField')+'\nrenderPreparationField();',context);
  const allies=nodes['[data-prep-slots]'].innerHTML,foes=nodes['[data-prep-enemy-labels]'].innerHTML;
  assert.equal((allies.match(/data-scene-slot=/g)||[]).length,6);
- assert.match(allies,/left:37.5%;top:27%/);assert.match(allies,/left:12.5%;top:27%/);
+ assert.match(allies,/left:37.5%;top:25%/);assert.match(allies,/left:12.5%;top:25%/);
  assert.match(allies,/is-empty is-selected/);assert.match(allies,/Bé An/);assert.match(allies,/★★★★ · Cấp 30/);
  assert.equal((foes.match(/cs-field-empty-enemy/g)||[]).length,5);
- assert.match(foes,/left:62.5%;top:27%/);assert.match(foes,/Địch thật/);assert.doesNotMatch(foes,/<button/);
+ assert.match(foes,/left:62.5%;top:25%/);assert.match(foes,/Địch thật/);assert.doesNotMatch(foes,/<button/);
 });
 test('launch display uses real cost, is disabled for invalid picks or insufficient stamina',()=>{
  const label={},cost={},status={},button={attrs:{},setAttribute(k,v){this.attrs[k]=v}};

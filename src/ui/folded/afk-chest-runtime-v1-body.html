@@ -1565,7 +1565,7 @@ function drawSceneContents(time) {
       let x, y, bodyH;
       if (preparing) {
         x = w * (pick.enemy ? (pick.row === 'front' ? .625 : .875) : (pick.row === 'front' ? .375 : .125));
-        y = h * (.27 + .30 * pick.rowIndex);
+        y = h * (.25 + .29 * pick.rowIndex);
         bodyH = Math.min(w * .18, h * .16);
       } else {
         const plaza = campaignFarmActorPose(pick, w, h, farm);
@@ -1817,7 +1817,7 @@ function mountPreparationView() {
   const panel = sceneState.root.querySelector('.cs-prepare');
   panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div class="cs-prep-title"><h2 id="csPrepareTitle">Bày trận</h2><small data-prep-stage></small></div><b class="cs-team-count"></b><div class="cs-prep-powers" aria-label="Lực chiến hai đội"><span>TA <b data-prep-power></b></span><span>ĐỊCH <b data-prep-enemy-power></b></span></div></header>
     <div class="cs-battlefield"><div class="cs-field-columns" aria-hidden="true"><span>Hậu</span><span>Tiền</span><span>Tiền</span><span>Hậu</span></div><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
-    <section class="cs-prep-roster"><div class="cs-prep-roster-heading"><b>Tướng sở hữu</b><small data-prep-owned-count></small></div><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-prep-scroll"><p class="cs-instruction">Bấm để gỡ tướng · Chọn ô trống rồi thêm · Kéo để đổi chỗ.</p><div class="cs-bench" data-prep-bench></div></div></section>
+    <section class="cs-prep-roster"><div class="cs-prep-roster-heading"><b>Tướng sở hữu</b><small data-prep-owned-count></small></div><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-prep-scroll"><p class="cs-instruction">Bấm tướng trên sân để gỡ · Chọn ô trống rồi thêm · Kéo để đổi chỗ.</p><div class="cs-bench" data-prep-bench></div></div></section>
     <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Đội gợi ý</button><button class="cs-primary" data-scene-action="launch"><span data-prep-launch-label>Xuất chiến</span><span class="cs-prep-cost"><img src="assets/items/materials/hoat-luc.png" alt="Hoạt Lực"><b data-prep-cost></b></span></button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
   panel.addEventListener('pointerdown', event => {
     const button = event.target.closest('[data-scene-slot]');
@@ -1930,7 +1930,7 @@ function renderPreparationField() {
   const draft = sceneState.draft, board = expandCampaignBoard(draft);
   setSceneText('.cs-team-count', draft.length + ' / 6');
   sceneState.root.querySelector('[data-prep-slots]').innerHTML = board.map((pick, index) => {
-    const left = index < 3 ? 37.5 : 12.5, top = 27 + (index % 3) * 30;
+    const left = index < 3 ? 37.5 : 12.5, top = 25 + (index % 3) * 29;
     const selected = sceneState.slot === index ? ' is-selected' : '';
     if (!pick) {
       return `<button class="cs-field-unit is-empty${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Ô trống ${index < 3 ? 'hàng trước' : 'hàng sau'} ${(index % 3) + 1}"></button>`;
@@ -1939,10 +1939,10 @@ function renderPreparationField() {
   }).join('');
   const enemies = preparationEnemies();
   const enemyPlaceholders = Array.from({length:6}, (_, index) => enemies.some(enemy => (enemy.row === 'front' ? 0 : 3) + Number(enemy.slot) % 3 === index) ? '' :
-    `<i class="cs-field-empty-enemy" aria-hidden="true" style="left:${index < 3 ? 62.5 : 87.5}%;top:${27 + index % 3 * 30}%"></i>`).join('');
+    `<i class="cs-field-empty-enemy" aria-hidden="true" style="left:${index < 3 ? 62.5 : 87.5}%;top:${25 + index % 3 * 29}%"></i>`).join('');
   sceneState.root.querySelector('[data-prep-enemy-labels]').innerHTML = enemyPlaceholders + enemies.map(enemy => {
     const rowIndex = Number.isInteger(Number(enemy.slot)) ? Number(enemy.slot) % 3 : 0;
-    return `<span class="cs-field-enemy" data-prep-enemy="${escapeScene(enemy.id)}" data-prep-enemy-slot="${enemy.slot}" style="left:${enemy.row === 'front' ? 62.5 : 87.5}%;top:${27 + rowIndex * 30}%">${escapeScene(enemy.name)}</span>`;
+    return `<span class="cs-field-enemy" data-prep-enemy="${escapeScene(enemy.id)}" data-prep-enemy-slot="${enemy.slot}" style="left:${enemy.row === 'front' ? 62.5 : 87.5}%;top:${25 + rowIndex * 29}%">${escapeScene(enemy.name)}</span>`;
   }).join('');
   resizeScene();
 }

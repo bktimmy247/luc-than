@@ -287,3 +287,15 @@ body.hv-campaign-active #toast{z-index:100001}
 #hvCampaignScene .cs-prepare .cs-field-unit.is-empty::after{width:62%;max-width:48px;height:15px;border:1px solid #dbc28baa;color:#ffe8b3;background:#1d312924;box-shadow:none}
 #hvCampaignScene .cs-prepare .cs-field-unit.is-empty.is-selected::after{border-color:#ffd884;box-shadow:0 0 4px #ffd88466;background:#40351c55}
 #hvCampaignScene .cs-field-empty-enemy{position:absolute;z-index:1;transform:translate(-50%,-50%);width:15%;max-width:48px;height:15px;border:1px solid #dbc28b88;border-radius:50%;pointer-events:none}
+
+/* Override the older campaign-3d gold CTA only in the optional preparation view. */
+#hvCampaignScene.hv-campaign-3d .cs-prepare .cs-prep-actions [data-scene-action=launch]{background:transparent url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat!important;border:0!important}
+#hvCampaignScene.hv-campaign-3d .cs-prepare .cs-prep-actions [data-scene-action=quick]{background:transparent url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat!important;border:0!important}
+#hvCampaignScene .cs-prepare .cs-field-caption{display:block!important;bottom:auto!important;min-height:27px;height:auto!important;padding:2px 1px}
+#hvCampaignScene .cs-prepare .cs-field-caption small,#hvCampaignScene .cs-prepare .cs-field-caption span{position:static!important;display:block!important;transform:none!important;line-height:1.15!important;white-space:normal!important;overflow:visible!important}
+#hvCampaignScene .cs-prepare .cs-field-caption small{font-size:11px!important}
+#hvCampaignScene .cs-prepare .cs-field-caption span{font-size:9px!important}
+#hvCampaignScene .cs-prep-roster{background:#351c16 url('assets/ui/kit/ghd/wood.webp') center/100% 100% no-repeat;border:1px solid #c79855;padding-inline:8px}
+#hvCampaignScene .cs-prep-roster-heading{border-bottom:1px solid #ad884c;margin-bottom:2px;padding-block:4px}
+@media(max-width:350px){#hvCampaignScene .cs-prepare .cs-field-caption small{font-size:10px!important}}
+@media(max-height:620px){#hvCampaignScene .cs-prepare{grid-template-rows:auto minmax(220px,1fr) minmax(150px,.8fr) auto}#hvCampaignScene .cs-prep-roster-heading{padding-block:1px;margin-bottom:0}#hvCampaignScene .cs-prepare .cs-bench-hero img{height:48px;aspect-ratio:auto;object-fit:contain}#hvCampaignScene .cs-prepare .cs-bench-hero b{font-size:10px}#hvCampaignScene .cs-prepare .cs-bench-hero small{font-size:9px}}
