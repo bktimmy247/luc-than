@@ -1,0 +1,217 @@
+{
+  "source": {
+    "vfx": "bốn tranh vẽ trên Google Flow 27/12/2026 (trăng tròn, trăng chẻ đôi, nét chém, cú bổ), nền đen; độ sáng làm độ đục, đỉnh sáng hạ về oải hương",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-ult-trang": {
+      "file": "vfx-ult-trang-588ad232.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 520,
+      "cellH": 520,
+      "atlasWidth": 1560,
+      "atlasHeight": 520,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 260,
+      "foot": 260,
+      "role": "trăng tròn; nửa trái và nửa phải sau nhát chẻ",
+      "keying": "tranh vẽ trên Flow, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về oải hương",
+      "sha256": "588ad23256e6b7be312fa0b15371daf18d801b0d462417a12ca5adb7df5bb020",
+      "bytes": 148414
+    },
+    "vfx-ult-nhat": {
+      "file": "vfx-ult-nhat-63d5c76d.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 480,
+      "cellH": 299,
+      "atlasWidth": 1920,
+      "atlasHeight": 897,
+      "frameMs": 45,
+      "blend": "source-over",
+      "pivot": 240,
+      "foot": 150,
+      "role": "ba nét chém trăng, mỗi nét bốn khung: quét ra, đủ, tan",
+      "keying": "tranh vẽ trên Flow, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về oải hương",
+      "sha256": "63d5c76d0462d857230289081ba02291d3190206ee53c7f0cb014f847906b7e1",
+      "bytes": 233440
+    },
+    "vfx-ult-bo": {
+      "file": "vfx-ult-bo-7cf2f8e3.webp",
+      "frames": 7,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 354,
+      "cellH": 400,
+      "atlasWidth": 1416,
+      "atlasHeight": 800,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 177,
+      "foot": 331,
+      "role": "lưỡi trăng bổ xuống: nứt sáng, tung đá trăng, khói tím tan",
+      "keying": "tranh vẽ trên Flow, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về oải hương",
+      "sha256": "7cf2f8e30bd0be4833b57a03189a638611b909358a7d3b4efac3c730c4ce1c9a",
+      "bytes": 156132
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-a8e1ad76.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 480,
+      "cellH": 299,
+      "atlasWidth": 1440,
+      "atlasHeight": 598,
+      "frameMs": 46,
+      "blend": "source-over",
+      "pivot": 240,
+      "foot": 150,
+      "role": "nét chém trăng và mảnh trăng bật ra ở chỗ lưỡi cắt vào",
+      "keying": "tranh vẽ trên Flow, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về oải hương",
+      "sha256": "a8e1ad763596e5d3f6b95ee62700d34b90fa45d56692162e049b8208296bff6a",
+      "bytes": 173140
+    }
+  },
+  "sfx": {
+    "tan-nguyet-basic": {
+      "file": "tan-nguyet/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "78612b509f6a2eb79e19b7f1289d145a61846fd2184340207875fad97ca04ea2",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-basic-hit": {
+      "file": "tan-nguyet/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "px:sword-slash-476148",
+        "ring"
+      ],
+      "sha256": "374c051ec18736a7575f71bb5ba5cf79d364f022ba162552c89c2d594e002b75",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-ultimate": {
+      "file": "tan-nguyet/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "d661b376774adabc58bd563cf77e62c72863d80dd668fec17e7a3095c8766561",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-ultimate-cut-1": {
+      "file": "tan-nguyet/ultimate-cut-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "fe7b4a6e84c6beed8eb1ec0d4d12fabdee453eb65a8c8bcf987e1c2772df921c",
+      "durationMs": 500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-ultimate-cut-2": {
+      "file": "tan-nguyet/ultimate-cut-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "ef857f7faec7722c636178ab25c96d442e88ddbdcb32c04dea75ee2e38c23fcf",
+      "durationMs": 500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-ultimate-cut-3": {
+      "file": "tan-nguyet/ultimate-cut-3.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "px:sword-slash-476148",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "6098a496374681db6f7f2b2f30ca696eb0f543306108c08d1f879a6af33c2ffa",
+      "durationMs": 650,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-ultimate-raise": {
+      "file": "tan-nguyet/ultimate-raise.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "fd2d57555d01c468333952f1a17325bc827ab2fd0f223a6f4043765f617d2129",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-ultimate-hit": {
+      "file": "tan-nguyet/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:armor-impact-393843",
+        "px:supernatural-explosion-104295",
+        "ring"
+      ],
+      "sha256": "e887da4e716c1ad71a65f302693ecfee067a4b8a42c412515822ef74b937befe",
+      "durationMs": 2200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "tan-nguyet-hit": {
+      "file": "tan-nguyet/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "ring"
+      ],
+      "sha256": "d29771f0e1e6abe42e533816d773d5a4b886158868a24ca79da1566db656185e",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

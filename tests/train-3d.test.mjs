@@ -68,6 +68,9 @@ test('L67-T5: does not unlock the five locked lich spokes', () => {
 test('L67-T6: approved GHD hall uses live cost, art-only background, shared kit and mirrored production source', () => {
   const ui = read('src/ui/train-3d-runtime.js');
   const css = read('src/ui/train-3d.css');
+  assert.match(ui, /assets\/ui\/menu-v3233\/icons\/resource-energy-imagen\.png/);
+  assert.doesNotMatch(ui, /aria-hidden="true">⚡/);
+  assert.match(css, /\.hv-train-cost-icon/);
   assert.match(ui, /Tiêu hao <span data-train-cost><\/span> Độ Tỉnh Táo/);
   assert.match(ui, /costLabel\.textContent = String\(trainCost\(\)\)/);
   assert.match(ui, /spendStamina\(trainCost\(\)\)/);
@@ -76,4 +79,11 @@ test('L67-T6: approved GHD hall uses live cost, art-only background, shared kit 
   assert.match(css, /min-height:64px/);
   assert.equal(read('src/ui/folded/train-3d-v1-head.html'), '<style id="hv-train-3d-css">' + css + '</style>\n');
   assert.equal(read('src/ui/folded/train-3d-v1-body.html'), '<script id="hv-train-3d-js">' + ui + '</script>\n');
+});
+
+test('L67-T7: shared result action buttons retain the authored GHD ratio while meeting the 44px touch minimum', () => {
+  const css = read('src/ui/folded/result-v7-head.html');
+  assert.match(css, /\.irv-btn\{height:auto!important;min-height:44px!important;aspect-ratio:431\/118/);
+  assert.match(css, /assets\/ui\/kit\/ghd\/btn-red\.webp/);
+  assert.match(css, /assets\/ui\/kit\/ghd\/btn-jade\.webp/);
 });

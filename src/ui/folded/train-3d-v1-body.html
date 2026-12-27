@@ -14,7 +14,7 @@
   <div class="hv-train-stage">
     <div class="hv-train-info">
       <p class="hv-train-copy">Sân đình luyện tâm.</p>
-      <p class="hv-train-cost"><span aria-hidden="true">⚡</span> Tiêu hao <span data-train-cost></span> Độ Tỉnh Táo</p>
+      <p class="hv-train-cost"><img class="hv-train-cost-icon" src="assets/ui/menu-v3233/icons/resource-energy-imagen.png" alt="" aria-hidden="true"> Tiêu hao <span data-train-cost></span> Độ Tỉnh Táo</p>
       <p class="hv-train-opponent">Đấu với Bóng Hắc Liên</p>
     </div>
     <button type="button" class="hv-train-fight" data-train-fight>Luyện</button>
