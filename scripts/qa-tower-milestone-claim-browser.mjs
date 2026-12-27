@@ -43,7 +43,7 @@ function checkNotice(s,mark,g,gem,width,height,reduced){
  expect(n&&n.mark===String(mark)&&n.title==='Đã nhận mốc '+mark+' Ấn','success notice missing or wrong mark');
  expect(JSON.stringify(n.values)===JSON.stringify(['+'+g.toLocaleString('vi-VN')+' Vàng',...(gem?['+'+gem+' Ngọc']:[])]),'incorrect reward tile');
  expect(n.imgs.length===(gem?3:2)&&n.imgs.every(x=>x.good)&&n.imgs[0].src.endsWith('/chest-open.webp'),'missing/broken real art');
- expect(n.pointer==='none'&&n.hit&&n.count===1&&n.role==='status'&&!s.modal&&!s.generic,'notice blocks input or duplicates generic/modal');
+ expect(n.pointer==='none'&&n.hit&&n.count===1&&n.role==='status'&&!s.modal&&!s.generic,'notice blocks input or duplicates generic/modal: '+JSON.stringify({notice:n,generic:s.generic,modal:s.modal}));
  expect(n.box.left>=-1&&n.box.right<=width+1&&n.box.top>=-1&&n.box.bottom<=height+1&&n.box.width<=344.5&&!n.clipped,'notice clipped/offscreen');
  expect(s.buttons.every(x=>x.hit),'notice obscures a milestone');
  if(reduced)expect(n.animation==='none','reduced motion not honored');
@@ -84,6 +84,7 @@ try{
     await page.wait('document.querySelector('+JSON.stringify(status)+')?.getAnimations().every(a=>a.playState==="finished")',1200);
     gold+=g;gems+=gem;
     const s=await page.evaluate(snap);
+    run.lastSeen=s;
     checkNotice(s,mark,g,gem,width,height,reduced);
     expect(stable(s)&&s.state.gold===gold&&s.state.gems===gems&&s.state.stamina===120&&s.state.sigils===25&&s.state.claimed.length===run.claims.length+1&&s.state.claimed.includes(mark),'actual reward amount / save mismatch');
     expect(Object.keys(s.state.receipts).length===run.claims.length+1&&JSON.stringify(s.state.receipts['tower.sigil:'+mark])===JSON.stringify({status:'success',result:{ok:true,mark,goldGain:g,gemsGain:gem}}),'receipt not exactly once');
@@ -103,7 +104,7 @@ try{
    run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);
    run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>({url:e.params.response.url,status:e.params.response.status}));
    expect(!run.exceptions.length&&!run.assetErrors.length,'runtime/asset error');run.ok=true;
-  }catch(error){run.errors.push(String(error.stack||error));run.ok=false;try{await shot('failure')}catch{}}
+  }catch(error){run.errors.push(String(error.stack||error));run.ok=false;try{const file=await shot('failure');const thumb=await sharp(join(out,file)).resize({width:500,height:630,fit:'inside'}).jpeg({quality:85}).toBuffer();console.log('TOWER_MILESTONE_FAILURE_IMAGE '+name+' '+thumb.toString('base64'));}catch{}}
   finally{await page.close()}
  }
 }finally{
