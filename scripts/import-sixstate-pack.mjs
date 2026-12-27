@@ -99,14 +99,15 @@ for (const [state, clip] of Object.entries(STATE_TO_CLIP)) {
   // No downscaled variant: a phone draws a hero at ~290 device pixels, so a half-size idle page is visibly soft.
   clips[clip] = { frames, cols: page.columns, cellW: cw, cellH: ch, durationMs, pageFrames: frames,
     pages: [{ file, frames, cols: page.columns, rows: page.rows, atlasWidth: cw * page.columns, atlasHeight: ch * page.rows }],
-    budgetScale, ...(clipScale !== budgetScale ? { drawScale: budgetScale / clipScale } : {}), sourceState: state, frameDurationsMs: meta.frames.map(f => f.durationMs) };
+    footFull: meta.crop.footLineCellY, budgetScale, ...(clipScale !== budgetScale ? { drawScale: budgetScale / clipScale } : {}), sourceState: state, frameDurationsMs: meta.frames.map(f => f.durationMs) };
 }
 const pivot = Math.round(clips.idle.cellW / 2);
 const foot = Math.round(footFull * budgetScale * 10) / 10;
 const body = Math.round(bodyFull * budgetScale);
 // Wide states (clones, long slashes) get a wider cell from the packager with the body centred,
 // so the pivot is per clip; scale, foot line and body height are shared by every state.
-for (const [key, c] of Object.entries(clips)) Object.assign(c, { pivot: Math.round(c.cellW / 2), foot, body });
+// A state whose weapon goes far over the head may use a taller cell: same scale, its own foot line in the cell.
+for (const c of Object.values(clips)) { const own = c.footFull ?? footFull; delete c.footFull; Object.assign(c, { pivot: Math.round(c.cellW / 2), foot: Math.round(own * budgetScale * 10) / 10, body }); }
 // idle is on its own scale: its foot line lives in its own pixels
 if (clips.idle && idleScale !== budgetScale) clips.idle.foot = Math.round(footFull * idleScale * 10) / 10;
 
@@ -120,7 +121,7 @@ writeFileSync(join(outDir, 'runtime-meta.json'), JSON.stringify(runtime, null, 2
 const presentation = {
   schema: 'battle-hero-presentation/v1', heroId, aliases: [slug, heroId, heroId.replace(/^hero_splus_/, '')],
   referenceBodyHeight: body, footOffsetY: 0, registration: 'source-body',
-  clips: Object.fromEntries(Object.entries(clips).map(([k, c]) => [k, { bodyHeight: body, footX: c.pivot, footY: foot }])),
+  clips: Object.fromEntries(Object.entries(clips).map(([k, c]) => [k, { bodyHeight: body, footX: c.pivot, footY: c.foot }])),
   vfxClips: [], states: { idle: ['idle'], attack: ['basic'], ultimate: ['ultimate'] },
   evidence: `Uniform-framed six-state pack ${pm.version}: one shared scale for every state; body ${bodyFull}px / foot line ${footFull}px measured from idle alpha at full cell, x${budgetScale}.`
 };
