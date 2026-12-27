@@ -61,8 +61,8 @@ const ONG_HANG_PHO_KIT = Object.freeze({
       status: 'generated-and-integrated',
       source: 'imagen'
     }),
-    animation: Object.freeze({ path: 'assets/battle-runtime/embedded-15.png', status: 'existing-authored' }),
-    vfx: Object.freeze({ path: 'assets/characters/ong-pho/ultimate-sheet-64-alpha-clean-v310.png', status: 'existing-authored' }),
+    animation: Object.freeze({ path: 'assets/characters/ong-pho/scene-basic.webp', status: 'existing-authored' }),
+    vfx: Object.freeze({ path: 'assets/vfx/legacy-ult/ong-pho', status: 'existing-authored' }),
     sfx: Object.freeze({
       id: 'ong-pho.hammer-keng',
       status: 'needs-user-created',

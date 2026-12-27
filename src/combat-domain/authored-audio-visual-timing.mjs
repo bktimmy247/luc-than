@@ -1,6 +1,13 @@
 export function authoredVisualCueTimes(evidence, spec) {
   const draw = evidence?.draws?.[spec?.src];
   if (!draw) return [];
+  // A packed pose atlas has no frame grid: its contact pose is known by its own rectangle.
+  if (spec?.crop) {
+    return (draw.frameSequence || [])
+      .filter(entry => entry.crop === spec.crop)
+      .map(entry => Number(entry.firstMs))
+      .filter(Number.isFinite);
+  }
   if (Number.isFinite(Number(spec?.frameIndex))) {
     return (draw.frameSequence || [])
       .filter(entry => Number(entry.frameIndex) === Number(spec.frameIndex))

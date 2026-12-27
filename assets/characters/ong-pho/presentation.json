@@ -29,5 +29,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Body-only landmarks measured on embedded-12.png frame0: source y23..125 inclusive (103px), excluding the ladle/staff above the head with body-only x86..159. Native drawH348.75 / sourceH135 yields body266.0833333333333 and footOffset -348.75+42+126*348.75/135=18.75. Retain the existing common actor cell density for all authored clips. The former310 alpha measurement included the tall staff."
+  "evidence": "Redrawn 2026-12-25 (design 4, noodle whip): the pose atlas is painted in the same local space (body about 234 with hat, ground line y=42, measured on scene-idle.webp), so the numbers below stay the registration. The loop of noodle rope rises above the hair, so custom-alpha-specs.json counts only .907 of the visible height as the figure. Before that: Body-only landmarks measured on embedded-12.png frame0: source y23..125 inclusive (103px), excluding the ladle/staff above the head with body-only x86..159. Native drawH348.75 / sourceH135 yields body266.0833333333333 and footOffset -348.75+42+126*348.75/135=18.75. Retain the existing common actor cell density for all authored clips. The former310 alpha measurement included the tall staff."
 }

@@ -10,7 +10,7 @@ export const CAMPAIGN_MOBILE_SOURCES = Object.freeze([
   'assets/characters/luc-anh/campaign-lite/idle-atlas.webp',
   'assets/characters/dinh-loi/campaign-lite/idle-atlas.webp',
   'assets/characters/thay-mo/idle-v3193-atlas.png',
-  'assets/battle-runtime/embedded-12.png'
+  'assets/characters/ong-pho/scene-idle.webp'
 ]);
 
 export function mobileVariantPath(src) {

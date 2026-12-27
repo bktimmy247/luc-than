@@ -38,7 +38,7 @@
           const frameIndex=cols&&sh>0?Math.max(0,Math.floor(sy/sh))*cols+Math.max(0,Math.floor(sx/sw)):null;
           if(item.frameTimes.length<256&&!item.frameTimes.some(entry=>entry.crop===crop))item.frameTimes.push({crop,frameIndex,firstMs:drawMs});
           const previous=item.frameSequence.at(-1);
-          if(item.frameSequence.length<512&&previous?.frameIndex!==frameIndex)item.frameSequence.push({crop,frameIndex,firstMs:drawMs});
+          if(item.frameSequence.length<512&&(previous?.frameIndex!==frameIndex||previous?.crop!==crop))item.frameSequence.push({crop,frameIndex,firstMs:drawMs});
         }
       }
       return result;

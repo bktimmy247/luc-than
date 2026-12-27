@@ -235,76 +235,16 @@
   },
   "ong-pho": {
     "idle": [
-      "../../battle-runtime/embedded-12.png",
-      240,
-      135,
-      8,
-      48,
-      240,
-      135,
+      "scene-idle.webp",
+      272,
+      383,
+      4,
+      16,
+      272,
+      383,
       0,
-      348.75,
-      1
-    ],
-    "attack": [
-      "../../battle-runtime/embedded-11.png",
-      240,
-      135,
-      10,
-      61,
-      240,
-      135,
-      0,
-      348.75,
-      1
-    ],
-    "hit": [
-      "../../battle-runtime/embedded-13.png",
-      240,
-      135,
-      5,
-      10,
-      240,
-      135,
-      0,
-      348.75,
-      1
-    ],
-    "fall": [
-      "../../battle-runtime/embedded-14.png",
-      240,
-      135,
-      8,
-      32,
-      240,
-      135,
-      0,
-      348.75,
-      1
-    ],
-    "skill1": [
-      "../../battle-runtime/embedded-15.png",
-      240,
-      135,
-      8,
-      74,
-      240,
-      135,
-      0,
-      348.75,
-      1
-    ],
-    "ultimate": [
-      "ultimate-sheet-64-alpha-clean-v310.png",
-      240,
-      135,
-      8,
-      64,
-      240,
-      135,
-      0,
-      348.75,
-      1
+      383,
+      0.907
     ]
   },
   "thay-mo": {

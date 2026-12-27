@@ -36,7 +36,7 @@ test('result manifest references real authored motion assets and readiness varia
     'assets/characters/linh-dong/fall-atlas.webp',
     'assets/characters/dinh-loi/run-atlas.png',
     'assets/characters/dinh-loi/fall-atlas.png',
-    'assets/battle-runtime/embedded-14.png'
+    'assets/characters/ong-pho/scene-fall.webp'
   ];
   for (const source of sources) assert.ok(patch.includes(source), source);
   assert.ok(patch.includes('battle-readiness-assets.json'));

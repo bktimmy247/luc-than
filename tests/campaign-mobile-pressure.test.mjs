@@ -15,7 +15,7 @@ const sourceBytes={
   'assets/characters/luc-anh/campaign-lite/idle-atlas.webp':1920*2880*4,
   'assets/characters/dinh-loi/campaign-lite/idle-atlas.webp':1920*1080*4,
   'assets/characters/thay-mo/idle-v3193-atlas.png':12*241*8*270*4,
-  'assets/battle-runtime/embedded-12.png':8*240*6*135*4
+  'assets/characters/ong-pho/scene-idle.webp':4*272*4*383*4
 };
 
 test('mobile campaign profile preserves authored atlas scale',()=>{

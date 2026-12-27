@@ -19,7 +19,7 @@ test('battle.html carries the module verbatim, and every body painter goes throu
  assert.ok(battle.includes('/* IDLE_SWAY_V1 */\n'+src+'/* IDLE_SWAY_END */'));
  assert.equal((battle.match(/idleSway\.enter\(/g)||[]).length,1);
  assert.ok((battle.match(/idleSway\.paint\(/g)||[]).length>=9);
- assert.ok((battle.match(/idleSway\.elapsed\(/g)||[]).length>=12);
+ assert.ok((battle.match(/idleSway\.elapsed\(/g)||[]).length>=11); // Ông Phở now stands on one painted figure: the bob is his whole idle
 });
 test('bé An is the reference: she never enters and keeps her clock',()=>{
  const L=load(),u=unit('hero_splus_be_an');assert.equal(L.S.enter(L.ctx,u,1000),false);assert.equal(L.S.elapsed(u,1234,2833),1234);
