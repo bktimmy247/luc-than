@@ -36,7 +36,7 @@ const resultReady=`(()=>{const r=${resultTarget};return !!r&&r.visible&&r.hit&&r
 async function resultTap(page,run,shot){
   try{await page.wait(resultReady,60000);}catch(error){run.resultWaitFailure=await page.evaluate(resultTarget).catch(()=>null);throw error;}
   run.tips=await page.evaluate(`(()=>{const root=document.querySelector('#integratedResultV6'),p=root.querySelector('.irv-tips'),a=root.querySelector('.irv-actions'),s=root.querySelector('.irv-result p'),r=p.getBoundingClientRect(),ar=a.getBoundingClientRect(),sr=s.getBoundingClientRect(),labels=[...p.querySelectorAll('.irv-tip')];const contentBottom=()=>p.getBoundingClientRect().top+p.clientTop+p.clientHeight;const measure=()=>labels.map(b=>({text:b.textContent.trim(),bottom:b.getBoundingClientRect().bottom,visible:b.getBoundingClientRect().bottom<=contentBottom()+1}));const initial=measure();p.scrollTop=p.scrollHeight;const final=measure(),scrollTop=p.scrollTop;p.scrollTop=0;return {initial,final,scrollTop,client:p.clientHeight,scroll:p.scrollHeight,actionGap:ar.top-r.bottom,statGap:r.top-sr.bottom};})()`);
-  expect(run.tips.initial.length===4&&run.tips.actionGap>=6&&run.tips.statGap>=6&&run.tips.final.every(l=>l.visible),'defeat hints clipped or overlap');
+  expect(run.tips.initial.length===4&&run.tips.actionGap>=6&&run.tips.statGap>=6&&run.tips.final.every(l=>l.visible)&&(run.viewport[0]>360||run.tips.initial.every(l=>l.visible)),'defeat hints clipped or overlap');
   await shot('result');
   // Re-evaluate after the screenshot, so the coordinate belongs to the same
   // actual visible action rather than a previous frame or animation phase.
@@ -82,7 +82,7 @@ async function walletCase(viewport){
 try{
   for(const v of [[390,844],[320,740]])await walletCase(v);
   for(const viewport of [[390,844],[320,740],[320,568]])for(const direct of [true])for(const win of [false]){
-    const name=(direct?'direct':'iframe')+'-'+(win?'win':'loss')+'-'+viewport[0];
+    const name=(direct?'direct':'iframe')+'-'+(win?'win':'loss')+'-'+viewport.join('x');
     const run={name,direct,win,errors:[],screenshots:[]};report.runs.push(run);
     run.viewport=viewport;
     const page=await browser.page(...viewport,2);
