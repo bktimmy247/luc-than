@@ -51,5 +51,15 @@
 #integratedResultV6.irv-v7 .irv-btn{height:auto!important;min-height:44px!important;width:100%!important;min-width:0!important;aspect-ratio:431/118;border:0!important;border-radius:0!important;box-shadow:none!important;background:url("assets/ui/kit/ghd/btn-red.webp") center/100% auto no-repeat!important;color:#fff0c8!important;font:800 16px/1 "Noto Serif","Times New Roman",Georgia,serif!important;letter-spacing:.04em;text-shadow:0 1px 1px #3d0704,0 0 3px #5a0c07;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 #integratedResultV6.irv-v7 .irv-btn[data-result-action="confirm"]{background-image:url("assets/ui/kit/ghd/btn-jade.webp")!important;color:#16362c!important;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 #integratedResultV6.irv-v7 .irv-btn:active{filter:brightness(1.15)}
+/* Compact defeat hints retain the original card artwork and accessible scrolling. */
+@media (max-width:360px){
+  #integratedResultV6.irv-v7.irv-defeat .irv-tips{bottom:max(13.5%,calc(max(5%,env(safe-area-inset-bottom)) + 54px))!important}
+}
+@media (max-width:360px) and (max-height:620px){
+  #integratedResultV6.irv-v7.irv-defeat .irv-hero-wrap{top:calc(min(20.5%,calc(50% - min(100vw,56.25vh)*.5625 - 16px)) - 10px)!important}
+  #integratedResultV6.irv-v7.irv-defeat .irv-result{top:calc(50% - 20px)!important}
+  #integratedResultV6.irv-v7.irv-defeat .irv-tips{top:calc(65.5% - 20px)!important;border-width:12px 14px;border-image-width:12px 14px}
+  #integratedResultV6.irv-v7.irv-defeat .irv-tip img{width:60%;margin-bottom:3px}
+}
 @media (prefers-reduced-motion:reduce){#integratedResultV6.irv-v7 .rv7-title,#integratedResultV6.irv-v7 .irv-result,#integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips,#integratedResultV6.irv-v7 .irv-rewards h2,#integratedResultV6.irv-v7 .irv-reward-note,#integratedResultV6.irv-v7 .irv-loot,#integratedResultV6.irv-v7 .irv-tip,#integratedResultV6.irv-v7 .irv-actions{opacity:1}#integratedResultV6.irv-v7 .rv7-rays{opacity:.75}#integratedResultV6.irv-v7 .rv7-sheen{display:none}}
 </style>

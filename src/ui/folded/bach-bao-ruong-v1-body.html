@@ -586,7 +586,9 @@
     const kicker = document.querySelector('.hv-fest-kicker');
     if (kicker) kicker.textContent = 'Hoa đăng · Bách Bảo Rương';
     document.querySelectorAll('[data-fest-so]').forEach(el => {
-      el.innerHTML = SO_IC + ' ' + (P.so || 0);
+      const count = (Number(P.so)||0).toLocaleString('vi-VN');
+      el.innerHTML = '<img class="hv-fest-chip-icon" src="assets/ui/festival/bbr/so.png" alt=""> ' + count;
+      el.setAttribute('aria-label', count + ' Sò');
     });
     const spin = document.querySelector('[data-fest-spin], #bbwSpin');
     if (spin) spin.style.display = 'none';
