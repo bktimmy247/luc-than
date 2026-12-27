@@ -231,4 +231,74 @@ body.hv-campaign-active #toast{z-index:100001}
 @keyframes cs-seal-shock{0%{opacity:.95;transform:scale(.72)}60%{opacity:.4}100%{opacity:0;transform:scale(1.7)}}
 @keyframes cs-seal-flare{0%{opacity:0;transform:scale(.4) rotate(0)}14%{opacity:1;transform:scale(1.15) rotate(6deg)}100%{opacity:0;transform:scale(1.55) rotate(24deg)}}
 @media(prefers-reduced-motion:reduce){#hvCampaignScene .cs-challenge *{animation:none!important}#hvCampaignScene .cs-sword-flash,#hvCampaignScene .cs-challenge-flare,#hvCampaignScene .cs-challenge-shock{display:none}#hvCampaignScene .cs-challenge-badge,#hvCampaignScene .cs-challenge-label{transition:none!important}}
+
+/* Approved Giang Hồ Đồ popup kit. Only these four native dialogs; no home,
+   minimap camera, preparation, story or reward-settlement changes. */
+#hvCampaignScene dialog.cs-popup{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(388px,calc(100% - 20px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b78239 #36150e;padding:0 6px 8px;border:12px solid #b8863f;border-image:url('assets/ui/kit/ghd/panel-wood.webp') 66 72 / 12px stretch;border-radius:0;background:linear-gradient(145deg,#691811e0,#32150ee8 55%,#541610e6),url('assets/ui/kit/ghd/wood.webp') center/220px auto repeat;color:#ffe6b2;box-shadow:0 20px 70px #100704e0;text-align:center}
+#hvCampaignScene dialog.cs-popup::backdrop{background:#120804bd;backdrop-filter:blur(2px)}
+#hvCampaignScene .cs-popup-head{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:2px;padding:2px 0 8px;background:linear-gradient(#581911,#45140ff7);min-height:56px}
+#hvCampaignScene .cs-popup .cs-popup-head h2{min-width:0;margin:0;min-height:50px;padding:8px 12px;display:grid;place-items:center;background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;font:800 clamp(17px,5.5vw,24px)/1.18 "Noto Serif",Georgia,"Times New Roman",serif;color:#ffe7ac;text-shadow:0 2px 2px #510e09;white-space:normal}
+#hvCampaignScene .cs-popup .cs-sheet-close{position:static;width:46px;height:46px;min-width:44px;min-height:44px;margin:0;padding:0 0 3px;border:0;border-radius:50%;background:url('assets/ui/kit/ghd/back.webp') center/100% 100% no-repeat;color:#ffe8b3;font:800 32px/1 "Noto Serif",Georgia,serif;text-shadow:0 2px 2px #3b0803}
+#hvCampaignScene .cs-popup button:focus-visible{outline:3px solid #ffd88a;outline-offset:2px}
+#hvCampaignScene .cs-popup-body{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:0 3px 3px}
+#hvCampaignScene .cs-popup .cs-treasure-alcove{position:relative;flex:none;isolation:isolate;overflow:hidden;aspect-ratio:3/2;max-height:clamp(112px,32dvh,232px);margin:0;background:url('assets/ui/campaign-v1/afk-alcove.webp') center/100% 100% no-repeat;border:1px solid #a66e37;border-radius:4px}
+#hvCampaignScene .cs-treasure-alcove img{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);width:49%;height:70%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 4px #16080388);pointer-events:none}
+#hvCampaignScene .cs-receipt .cs-treasure-alcove img{width:48%;height:72%}
+#hvCampaignScene .cs-popup .cs-status-plaque,#hvCampaignScene .cs-popup .cs-chapter-plaque{margin:0 auto;width:100%;padding:8px 14px;background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat;font:700 14px/1.28 "Noto Serif",Georgia,serif;color:#ffe2a0;text-shadow:0 1px 2px #300a05}
+#hvCampaignScene .cs-popup .cs-status-plaque{max-width:285px}
+#hvCampaignScene[data-chest-state="full"] .cs-popup .cs-status-plaque{background-image:url('assets/ui/kit/ghd/btn-red.webp')}
+#hvCampaignScene .cs-popup .cs-timebar{position:relative;min-height:25px;border:1px solid #bf893f;border-radius:14px;overflow:hidden;background:#2c100d;box-shadow:inset 0 0 0 2px #663d16}
+#hvCampaignScene .cs-popup .cs-timebar progress{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);margin:0;border-radius:10px;background:#56240f;color:#f6bd50;accent-color:#f6bd50}
+#hvCampaignScene .cs-popup .cs-timebar progress::-webkit-progress-bar{background:#56240f}
+#hvCampaignScene .cs-popup .cs-timebar progress::-webkit-progress-value{background:linear-gradient(0deg,#bd7220,#ffd86a 50%,#f8ac26);border-radius:10px}
+#hvCampaignScene .cs-popup .cs-timebar progress::-moz-progress-bar{background:linear-gradient(0deg,#bd7220,#ffd86a 50%,#f8ac26);border-radius:10px}
+#hvCampaignScene .cs-popup .cs-time{position:relative;z-index:1;display:flex;justify-content:center;gap:5px;align-items:center;min-height:25px;margin:0;font:800 12px/1.2 system-ui,sans-serif;color:#fff2cb;text-shadow:0 1px 2px #3b1d07,0 0 4px #301307;pointer-events:none;font-variant-numeric:tabular-nums}
+#hvCampaignScene .cs-popup .cs-time time{font:inherit;color:inherit;letter-spacing:0}
+#hvCampaignScene .cs-popup .cs-exp-offer{display:flex;flex-direction:column;gap:3px;align-items:center;color:#f2cd94;font:600 11px/1.3 system-ui,sans-serif;margin:0}
+#hvCampaignScene .cs-popup .cs-exp-offer b{font:800 clamp(24px,8vw,33px)/1.1 "Noto Serif",Georgia,serif;color:#ffd270;text-shadow:0 2px 2px #4a1007;font-variant-numeric:tabular-nums}
+#hvCampaignScene .cs-popup .cs-exp-offer small{font:500 10px/1.3 system-ui,sans-serif;color:#e3c29e}
+#hvCampaignScene .cs-popup .cs-popup-rewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:2px 0}
+#hvCampaignScene .cs-popup .cs-popup-rewards>div{min-width:0;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;background:radial-gradient(ellipse at 50% 28%,#744322,#3b1a11 65%);border:1px solid #bd8a46;border-radius:7px;box-shadow:inset 0 0 0 1px #552a18}
+#hvCampaignScene .cs-popup .cs-popup-rewards img{display:block;width:clamp(30px,11vw,46px);height:clamp(30px,11vw,46px);object-fit:contain;filter:drop-shadow(0 2px 2px #120702)}
+#hvCampaignScene .cs-popup .cs-popup-rewards b{color:#ffd074;font:800 clamp(12px,4vw,19px)/1.16 "Noto Serif",Georgia,serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#hvCampaignScene .cs-popup .cs-popup-rewards small{font:600 10px/1.15 system-ui,sans-serif;color:#ffe5b3;white-space:normal}
+#hvCampaignScene .cs-popup .cs-cap-badge,#hvCampaignScene .cs-popup .cs-exp-badge{width:clamp(29px,11vw,45px);height:clamp(29px,11vw,45px);display:grid;place-items:center;border:1px solid #e2b45c;border-radius:50%;background:radial-gradient(#7b4019,#352012);color:#ffe3a1;font:800 12px/1 "Noto Serif",Georgia,serif;text-shadow:0 1px 2px #371408}
+#hvCampaignScene .cs-popup .cs-popup-cta,#hvCampaignScene[data-chest-state="full"] .cs-popup .cs-popup-cta{display:block;min-height:48px;width:min(100%,290px);margin:2px auto 0;padding:8px 18px;border:0;border-radius:0;background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;color:#ffe8b5;font:800 clamp(15px,4.8vw,21px)/1.2 "Noto Serif",Georgia,serif;text-shadow:0 1px 2px #4d0d08;box-shadow:none}
+#hvCampaignScene.hv-campaign-3d .cs-popup .cs-popup-cta{border:0!important;background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat!important}
+#hvCampaignScene .cs-popup .cs-popup-cta:disabled{opacity:.65;filter:grayscale(.55);cursor:default}
+#hvCampaignScene .cs-popup .cs-receipt-note{font:600 13px/1.45 "Noto Serif",Georgia,serif;color:#ffe4bf;margin:5px 0}
+#hvCampaignScene .cs-map-sheet.cs-popup .cs-map-art{display:block;width:min(100%,calc((100dvh - 180px)*.5625),305px);height:auto;aspect-ratio:9/16;margin:0 auto;border:2px solid #976633;border-radius:5px;box-shadow:0 0 0 1px #3b1a10,0 4px 8px #140803aa}
+#hvCampaignScene .cs-map-sheet.cs-popup [data-map-viewport]{border:1.5px solid #fff0a6;box-shadow:0 0 0 100vmax #071d1730,0 0 6px #ffce6b}
+#hvCampaignScene .cs-map-sheet.cs-popup [data-map-party]{width:9px;height:9px;background:#ffd164;border:1px solid #fff0b0;box-shadow:0 0 4px #ffc04c}
+#hvCampaignScene .cs-map-sheet.cs-popup .cs-map-legend{display:grid;gap:5px;align-self:center;margin:4px 0 0;text-align:left;font:600 12px/1.25 system-ui,sans-serif;color:#ffe6b3}
+#hvCampaignScene .cs-map-legend span{display:flex;align-items:center;gap:8px}
+#hvCampaignScene .cs-legend-party{width:9px;height:9px;margin:0 6px;border-radius:50%;background:#ffd164;box-shadow:0 0 3px #ffdf8c}
+#hvCampaignScene .cs-legend-viewport{width:21px;height:12px;border:1px solid #ffde84;box-shadow:0 0 3px #ffc04c}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones{width:100%;max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px 6px;margin:0;background:linear-gradient(#68170be5,#440f0ae9),url('assets/ui/kit/ghd/wood.webp') center/220px auto repeat;border:1px solid #bd8940;border-radius:3px}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones li{display:flex;flex-direction:column;align-items:center;min-width:0;gap:2px;color:#ffe1a0;font-size:12px;opacity:1}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones .cs-stage-node{position:relative;width:min(100%,78px);height:47px;min-width:0;border:0;border-radius:0;display:grid;place-items:center;background:url('assets/ui/kit/ghd/panel-wood.webp') center/100% 100% no-repeat;color:#e2c496;box-shadow:none;text-shadow:0 1px 2px #361009;font:800 23px/1 "Noto Serif",Georgia,serif;filter:brightness(.7) saturate(.8)}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones .is-current .cs-stage-node{background-image:url('assets/ui/kit/ghd/btn-red.webp');filter:drop-shadow(0 0 4px #ffc65d);color:#fff0c3}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones .is-complete .cs-stage-node{background-image:url('assets/ui/kit/ghd/btn-jade.webp');color:#173828;text-shadow:0 1px 0 #ffe1a4;filter:none}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-stage-check{position:absolute;z-index:2;bottom:4px;right:4px;width:17px;height:17px;display:grid!important;place-items:center;border:1px solid #e4c983;border-radius:50%;background:#174b32;color:#fff0ba;font:800 12px/1 system-ui,sans-serif;text-shadow:0 1px 2px #264231;font-style:normal}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones small{min-height:14px;font:600 10px/1.25 system-ui,sans-serif;color:#eace9d;text-align:center;overflow-wrap:anywhere}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones .is-locked small{color:#ad987b}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones .is-level-locked small{color:#ffb88c}
+#hvCampaignScene .cs-stages-sheet.cs-popup .cs-stage-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;color:#efd2a1;font:600 10px/1.4 system-ui,sans-serif}
+#hvCampaignScene .cs-stage-legend .is-complete{color:#b5dfb4}
+#hvCampaignScene .cs-stage-legend .is-current{color:#ffc370}
+#hvCampaignScene .cs-stage-legend .is-locked{color:#b6a18a}
+@media(max-width:360px){
+ #hvCampaignScene dialog.cs-popup{width:calc(100% - 16px);padding-inline:3px;border-width:10px}
+ #hvCampaignScene .cs-popup .cs-popup-head h2{padding:7px 10px;font-size:18px}
+ #hvCampaignScene .cs-popup .cs-popup-rewards{gap:3px}
+ #hvCampaignScene .cs-popup .cs-popup-rewards>div{min-height:83px}
+}
+@media(max-height:620px){
+ #hvCampaignScene .cs-popup-body{gap:5px}
+ #hvCampaignScene .cs-popup .cs-treasure-alcove{max-height:29dvh}
+ #hvCampaignScene .cs-popup .cs-popup-rewards>div{min-height:76px}
+ #hvCampaignScene .cs-popup .cs-popup-rewards img,#hvCampaignScene .cs-popup .cs-exp-badge,#hvCampaignScene .cs-popup .cs-cap-badge{width:32px;height:32px}
+ #hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones{gap:4px;padding:5px}
+ #hvCampaignScene .cs-stages-sheet.cs-popup .cs-milestones .cs-stage-node{height:40px}
+}
 </style>
