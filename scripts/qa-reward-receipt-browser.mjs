@@ -11,8 +11,11 @@ async function boot(page){await page.wait('!!document.getElementById("hvLoginCon
 const counts='({gold:P.gold,gems:P.gems,so:P.so,act:P.daily.actClaimed.slice(),week:P.weekly.claimed.slice(),sign:P.daily.signInDay})';
 async function openReceipt(page,selector,title,name,delta){
  const before=await page.evaluate(counts);
- await page.evaluate('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');
- await page.click(selector);
+ if(typeof selector==='function')await selector();
+ else{
+   await page.evaluate('document.querySelector('+JSON.stringify(selector)+')?.scrollIntoView({block:"center"})');
+   await page.click(selector);
+ }
  await page.wait('document.querySelector("#rewardVeil.show[data-reward-kind=receipt]")!==null',30000);
  const view=await page.evaluate(`(()=>{const v=document.getElementById('rewardVeil'),r=v.querySelector('.rewardcard').getBoundingClientRect(),b=document.getElementById('rewardClose').getBoundingClientRect();return {title:v.querySelector('#rewardTitle').textContent,text:v.querySelector('#rewardItems').innerText,images:[...v.querySelectorAll('#rewardItems img')].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0})),bounded:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1,btn:b.height>=44,focus:v.contains(document.activeElement)}})()`);
  await page.wait('[...document.querySelectorAll("#rewardItems img")].every(i=>i.complete&&i.naturalWidth>0)',20000);
@@ -44,8 +47,20 @@ for(const [w,h] of [[390,844],[320,740],[320,568],[1280,800]]){
  await page.evaluate("navTo('daily')");await page.wait('!!document.querySelector("#hvDailyRoot [data-daily-act=\\\"80\\\"]")');
  assert.equal(await page.evaluate('document.querySelector("#hvDailyRoot [data-daily-act=\\\"80\\\"]").disabled'),true);
  // A persisted, already-ready quest follows the actual manual claim path.
- await page.evaluate(`(()=>{P.hvMainQuest={schema:'hon-viet-main-quest/v1',chapterIndex:0,stageIndex:2,progress:1,allComplete:false,campaignCycle:1,claimed:[],history:[]};persist();navTo('hub');return true})()`);
- await openReceipt(page,'#hubScreen [data-hv-main-quest-cta]','CHÍNH TUYẾN',prefix+'-chinh-tuyen',{gold:150,gems:5});
+ await page.evaluate(`(()=>{P.hvMainQuest={schema:'hon-viet-main-quest/v1',chapterIndex:0,stageIndex:2,progress:1,allComplete:false,campaignCycle:Math.max(1,Number(P.world?.cycle||1)),claimed:[],history:[]};persist();navTo('daily');return true})()`);
+ const questSelector='#hv-main-quest-daily [data-hv-main-quest-cta]';
+ const hasCta=await page.evaluate(`(()=>{const el=document.querySelector('${questSelector}');return !!el&&!!el.getClientRects().length&&el.textContent.includes('NHẬN THƯỞNG')})()`);
+ assert.equal(await page.evaluate('window.__HV_MAIN_QUEST_RUNTIME_V1.current().ready'),true);
+ // Hub quest was deliberately removed by hub-responsive-visibility-v1. The
+ // modern Daily may not mount the legacy panel either. Prefer user's actual
+ // reachable CTA, otherwise verify its same handler (not a physical UI click).
+ const claimQuest=hasCta?questSelector:()=>page.evaluate('window.__HV_MAIN_QUEST_RUNTIME_V1.go()');
+ run.checks.push({name:prefix+'-chinh-tuyen-entry',kind:hasCta?'visible daily CTA':'actual CTA handler; not physical click'});
+ await openReceipt(page,claimQuest,'CHÍNH TUYẾN',prefix+'-chinh-tuyen',{gold:150,gems:5});
+ assert.equal(await page.evaluate('P.hvMainQuest.claimed.includes("main:0:2")'),true);
+ const questAfter=await page.evaluate(counts);
+ assert.equal(await page.evaluate('window.__HV_MAIN_QUEST_RUNTIME_V1.claimReady()'),false);
+ assert.deepEqual(await page.evaluate(counts),questAfter);
  // Existing separate star-up presentation, using actual owned hero; no upgrade or reward mutation.
  const starBefore=await page.evaluate(counts);
  await page.evaluate(`(()=>{const id=P.squad.find(x=>P.heroes[x.id]?.owned)?.id;if(!id)throw Error('Missing owned hero');showHeroStarUpResult(id,Math.max(0,heroStars(id)-1));return true})()`);
