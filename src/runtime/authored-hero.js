@@ -700,6 +700,24 @@ function drawAuthoredDashLayer(ctx){
   ctx.restore();
  }
 }
+// One idle cell per hero on the field (a small canvas of its own, renewed about twice a second).
+var authoredSpares=new Map();
+function authoredSpareKeep(def,frame,u,time){
+ if(typeof document==='undefined'||!document.createElement)return;
+ const old=authoredSpares.get(u.id);if(old&&old.def===def&&time>=old.at&&time-old.at<450)return;
+ const c=def.clips.idle,i=Math.floor(frame/c.pageFrames),page=c.pages[i],local=frame-i*c.pageFrames,im=authoredPage(def,'idle',i,page,c);if(!authoredReady(im))return;
+ try{
+  const cv=old&&old.def===def?old.cv:document.createElement('canvas');if(cv.width!==c.cellW||cv.height!==c.cellH){cv.width=c.cellW;cv.height=c.cellH;}
+  const g=cv.getContext('2d');if(!g)return;
+  g.clearRect(0,0,c.cellW,c.cellH);g.drawImage(im,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
+  authoredSpares.set(u.id,{def,cv,at:time});
+ }catch(_){}
+}
+function authoredSpareDraw(ctx,def,u,scale,mirror){
+ const k=authoredSpares.get(u.id);if(!k||k.def!==def||u.hp<=0)return false;
+ const c=def.clips.idle;window.__HV_AUTHORED_SPARED=(window.__HV_AUTHORED_SPARED||0)+1;
+ ctx.save();ctx.translate(u.x,u.y);ctx.scale(mirror?-scale:scale,scale);ctx.drawImage(k.cv,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();return true;
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
@@ -783,6 +801,10 @@ function drawAuthoredHero(ctx,u,time){
  if(bp)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
+ // The page cache may evict a page that is on screen when an action needs room, and it takes a few frames to come
+ // back: hold the last idle cell meanwhile, so nobody blinks out of the field.
+ if(painted){if(kind==='idle')authoredSpareKeep(def,frame,u,time);}
+ else painted=authoredSpareDraw(ctx,def,u,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
  // is still decoding the slot shows only its HUD; pages are small enough to arrive in <1 s.
  if(!painted)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;
@@ -5702,6 +5724,11 @@ function drawAuthoredStrings(ctx,time,floor){
 // perch.floor (Kỳ Nương's chess pieces): the clip lies on the unit's square, under every hero, and does not follow a lunge.
 /** perch.byStacks: n (Tuyết Vô Ngân's cuts): the clip holds n frames per stack; [first frame, how many] for this many stacks, or null. */
 function authoredPerchCells(P,stacks,clip){const n=Number(P.byStacks)||0;if(!n||!clip)return null;const top=Math.max(1,Math.floor(clip.frames/n));return [(Math.min(top,Math.max(1,Number(stacks)||1))-1)*n,n];}
+/** Phong Diên's kite is never drawn twice. perch.leavesAt: from this ms of its hero's own staged ultimate the scene draws it; perch.leavesOn: while the clip of that event plays on a foe, the kite is down there. */
+function authoredPerchAway(u,P,time){
+ for(const i of authoredActions||[])if(P.leavesAt&&i.actor?.id===u.id&&i.acting?.st?.scene&&i.start&&(time-i.start)*(i.speed||1)>=P.leavesAt)return true;
+ return !!P.leavesOn&&authoredBursts.some(b=>b.type===P.leavesOn&&b.battleId===state.battleId&&b.target?.team!==u.team);
+}
 /** Butterflies sitting on shoulders. Resting wings open and close slowly; the body under it moves, the butterfly follows. */
 function drawAuthoredPerches(ctx,time,floor){
  for(const u of (typeof units==='undefined'?[]:units)){
@@ -5709,6 +5736,7 @@ function drawAuthoredPerches(ctx,time,floor){
   for(const s of u.statuses||[]){
    const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type||!!P.floor!==!!floor)continue;
    if(typeof isCombatFocusUnitVisible==='function'&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))continue;
+   if((P.leavesAt||P.leavesOn)&&authoredPerchAway(u,P,time))break;
    if(floor&&typeof ultActing!=='undefined'&&ultActing.away(u,time))break; // the ring scene has taken this foe off its square
    if(floor){const h=authoredBodyHeight(u),o=u.homeAnchor||u;authoredButterfly(ctx,def,P.vfx,time+u.slot*173,{x:o.x,y:o.y+(Number(P.dy)||0)*h},h*(Number(P.scale)||.5),false,null,Number(P.slow)||1);break;}
    const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);
