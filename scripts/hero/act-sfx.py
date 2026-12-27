@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Nê Pháo Đại Nương, Hồng Tuyến và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Nê Pháo Đại Nương, Hồng Tuyến, Biến Sắc Quái Khách và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -196,6 +196,29 @@ J={
  # nút thắt nổ thành hoa lửa: nổ sâu, lửa phụt, vải cháy lép bép
  'ultimate-hit':(2.3,-10.5,.95,1.1,[(0,1.5,'boom',dict(f0=165,f1=29,d=1.3,r=.36)),(0,.65,'px:supernatural-explosion-104295',dict(d=1.2,out=.7,hi2=3200)),(0,.9,'gust',dict(d=1.1,lo=70,hi=1500,f=7)),(0,.7,'crack',dict(d=.5,n=46,lo=260,hi=4200,r=.12)),(.3,.4,'crack',dict(d=1.5,n=60,lo=1800,hi=8800,r=.6))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=175,f1=78,d=.2,r=.06)),(0,.45,'knock',dict(f=430,r=.025)),(0,.3,'ring',dict(f=1046,d=.2,r=.05))]),
+},
+# Biến Sắc Quái Khách: dao mảnh lướt nhanh, sơn ướt văng, vảy lách tách như hạt cườm. Cả bộ là tệp mới.
+'bien-sac':{
+ # áp sát: gió lướt nhẹ, vảy rung lách tách
+ 'basic':(.45,-17.5,.7,.5,[(0,.9,'sweep',dict(d=.24,lo=320,hi=4200,pk=.7)),(.02,.4,'air',dict(d=.28,lo=130,hi=1300,pk=.7)),(.03,.3,'crack',dict(d=.2,n=22,lo=3200,hi=9000,r=.07))]),
+ 'basic-hit-1':(.55,-14.5,.85,.5,[(0,.7,'px:sword-slash-476148',dict(d=.32,out=.16)),(0,.8,'boom',dict(f0=190,f1=66,d=.24,r=.06)),(0,.5,'splash',dict(d=.28,r=.06,lo=600,hi=5200))]),
+ # xoay người bổ xuống: nặng hơn, sơn văng rộng, cườm rơi
+ 'basic-hit-2':(1.05,-12.8,.92,.8,[(0,.85,'px:sword-slash-476148',dict(d=.45,out=.25)),(0,1.1,'boom',dict(f0=170,f1=46,d=.5,r=.13)),(0,.8,'splash',dict(d=.55,r=.13,lo=380,hi=4800)),(.06,.4,'crack',dict(d=.5,n=46,lo=2800,hi=9500,r=.16))]),
+ # một màu bị lột đi: hơi hút ngược, ngân lên hai nấc
+ 'steal':(.75,-17,.7,1.,[(0,.8,'sweep',dict(d=.4,lo=260,hi=3400,pk=.85)),(.16,.45,'ring',dict(f=659,d=.35,r=.09)),(.28,.45,'ring',dict(f=988,d=.4,r=.11)),(.1,.3,'bubble',dict(d=.35,n=9,f0=420,f1=1400))]),
+ # tan vào nền: âm trầm lặn xuống, vảy khép lách tách từ thưa tới tắt
+ 'ultimate':(1.1,-15.5,.8,1.1,[(0,.9,'boom',dict(f0=150,f1=44,d=.5,r=.15)),(0,.7,'sweep',dict(d=.6,lo=4200,hi=180,pk=.25)),(.02,.55,'crack',dict(d=.6,n=80,lo=2600,hi=9500,r=.2)),(.25,.4,'ring',dict(f=196,d=.8,r=.3)),(.25,.25,'ring',dict(f=277,d=.8,r=.28))]),
+ 'ultimate-cut-1':(.42,-14.5,.86,.6,[(0,.7,'sweep',dict(d=.08,lo=700,hi=7200,pk=.5)),(.016,.75,'px:sword-slash-476148',dict(d=.26,out=.13)),(.016,.8,'boom',dict(f0=210,f1=70,d=.18,r=.05)),(.02,.5,'splash',dict(d=.24,r=.055,lo=700,hi=6200))]),
+ 'ultimate-cut-2':(.42,-14.3,.86,.6,[(0,.7,'sweep',dict(d=.08,lo=7200,hi=700,pk=.5)),(.016,.7,'px:sword-slash-476148',dict(a=.02,d=.24,out=.12)),(.016,.85,'boom',dict(f0=180,f1=62,d=.2,r=.055)),(.02,.5,'splash',dict(d=.24,r=.06,lo=500,hi=5200))]),
+ # con tắc kè gầm: hơi trầm rung trong cổ họng, vảy dựng lách tách
+ 'ultimate-roar':(.8,-13,.9,1.1,[(0,1.2,'gust',dict(d=.55,lo=60,hi=620,f=27)),(0,.9,'boom',dict(f0=96,f1=58,d=.55,r=.2)),(.02,.7,'air',dict(d=.6,lo=140,hi=1500,pk=.35)),(0,.35,'ring',dict(f=82,d=.6,r=.25)),(.05,.35,'crack',dict(d=.45,n=60,lo=1800,hi=7000,r=.15))]),
+ # đuôi quất: roi dài vút một vòng, đỉnh gió ngay trước lúc chạm (145 ms)
+ 'ultimate-whip':(.5,-13.5,.88,.6,[(0,1.1,'sweep',dict(d=.17,lo=220,hi=6800,pk=.82)),(0,.7,'air',dict(d=.2,lo=90,hi=1500,pk=.8)),(.12,.6,'crack',dict(d=.08,n=9,lo=1500,hi=8000,r=.02))]),
+ # mọi màu nổ tung: roi đanh, dội sâu, sơn đổ ào, cườm vãi khắp sàn
+ 'ultimate-hit':(2.1,-10.5,.95,1.,[(0,1.4,'boom',dict(f0=175,f1=33,d=1.1,r=.3)),(0,.7,'px:sword-slash-476148',dict(d=.5,out=.3)),(0,.5,'px:supernatural-explosion-104295',dict(d=1.,out=.65,hi2=2600)),(0,1.1,'splash',dict(d=1.1,r=.26,lo=260,hi=5200)),(.02,.7,'crack',dict(d=.5,n=50,lo=600,hi=6800,r=.12)),(.12,.45,'crack',dict(d=1.3,n=110,lo=2600,hi=9500,r=.42)),(.04,.3,'ring',dict(f=294,d=1.2,r=.35)),(.04,.22,'ring',dict(f=440,d=1.1,r=.32))]),
+ # sơn chảy xuống sàn: giọt nặng, giọt nhẹ, thưa dần
+ 'ultimate-drip':(1.3,-19,.6,1.2,[(0,.8,'bubble',dict(d=1.1,n=15,f0=260,f1=620)),(0,.5,'splash',dict(d=.9,r=.3,lo=300,hi=2400)),(.1,.25,'ring',dict(f=523,d=.6,r=.16)),(.42,.2,'ring',dict(f=392,d=.6,r=.16))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=74,d=.22,r=.06)),(0,.45,'knock',dict(f=260,r=.03)),(0,.4,'crack',dict(d=.14,n=16,lo=2400,hi=8500,r=.04))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue
