@@ -1,0 +1,1545 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "thuy_luan",
+  "sourceId": "hero_splus_thuy_luan",
+  "slug": "thuy-luan",
+  "identityVersion": "kiemthe-sixstate-20261227-132857-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "an_ba_dao",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Thủy Luân",
+    "role": "Hồi máu",
+    "col": "#4aa3e8",
+    "stats": {
+      "hp": 1350,
+      "mp": 60,
+      "atk": 160,
+      "def": 78,
+      "spd": 105
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Nước Chảy Chỗ Trũng",
+      "desc": "Đầu mỗi hiệp, nếu người khỏe nhất và người yếu nhất trong đội chênh nhau hơn 30% máu thì người yếu nhất được hồi 50% Công."
+    },
+    "basic": {
+      "name": "Múc Đầy Đổ Vơi",
+      "cost": 0,
+      "desc": "Múc 8% máu tối đa của đồng đội khỏe nhất (còn trên 50% máu) rồi đổ gấp đôi lượng đó cho đồng đội ít % máu nhất, nhiều nhất 170% Công. Không múc được ai thì guồng tự hồi 100% Công. Máu bị múc không phải sát thương. Không đánh địch.",
+      "fx": {
+        "kind": "heal",
+        "target": "ally",
+        "power": 1.3
+      }
+    },
+    "ultimate": {
+      "name": "Bình Thủy Tương Phùng",
+      "cost": 60,
+      "desc": "Dựng guồng nước, đưa % máu của cả đội về mức trung bình, không ai mất quá 20% máu tối đa. Sau đó cả đội được hồi thêm 100% Công. Không gây sát thương.",
+      "fx": {
+        "kind": "heal",
+        "target": "aoe_ally",
+        "power": 0.7
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/thuy-luan/portrait-5bced4b5.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/thuy-luan/",
+  "vfxMeta": "assets/vfx/thuy-luan/provenance.json",
+  "battle": {
+    "range": "ranged",
+    "tempo": {
+      "basic": 1,
+      "ultimate": 1
+    },
+    "healRite": "pour",
+    "healArt": {
+      "basic": {
+        "vfx": "vfx-rot",
+        "scale": 1.95,
+        "front": 0.9,
+        "ms": 1080
+      }
+    },
+    "events": {
+      "mucNuoc": {
+        "vfx": "vfx-muc",
+        "sfx": "thuy-luan-scoop",
+        "scale": 0.95,
+        "at": [
+          0,
+          0.42
+        ]
+      },
+      "nuocTrung": {
+        "vfx": "vfx-giot",
+        "sfx": "thuy-luan-drip",
+        "scale": 1.05,
+        "at": [
+          0,
+          0.42
+        ]
+      }
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 300,
+        "hits": [
+          620
+        ],
+        "vfxEnd": 1700,
+        "recovery": 1500,
+        "feel": false,
+        "sfx": [
+          {
+            "cue": "thuy-luan-basic",
+            "at": "release",
+            "lead": 60
+          },
+          {
+            "cue": "thuy-luan-basic-hit",
+            "at": "hit",
+            "hit": 0,
+            "lead": 10
+          }
+        ],
+        "act": {
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              60,
+              1
+            ],
+            [
+              110,
+              2
+            ],
+            [
+              170,
+              3
+            ],
+            [
+              250,
+              4
+            ],
+            [
+              340,
+              5
+            ],
+            [
+              410,
+              6
+            ],
+            [
+              455,
+              7
+            ],
+            [
+              505,
+              8
+            ],
+            [
+              560,
+              9
+            ],
+            [
+              630,
+              10
+            ],
+            [
+              720,
+              11
+            ],
+            [
+              800,
+              12
+            ],
+            [
+              880,
+              13
+            ],
+            [
+              960,
+              14
+            ],
+            [
+              1050,
+              15
+            ],
+            [
+              1290,
+              16
+            ],
+            [
+              1410,
+              17
+            ]
+          ],
+          "body": [
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              230,
+              -0.05,
+              0,
+              1.04,
+              0.95,
+              -0.02,
+              "out"
+            ],
+            [
+              360,
+              -0.07,
+              0,
+              1.05,
+              0.93,
+              -0.03
+            ],
+            [
+              450,
+              0.05,
+              0,
+              0.98,
+              1.04,
+              0.02,
+              "in"
+            ],
+            [
+              560,
+              0.06,
+              0,
+              1.02,
+              0.98,
+              0.02,
+              "out"
+            ],
+            [
+              760,
+              0.03,
+              0,
+              1,
+              1,
+              0.01
+            ],
+            [
+              1260,
+              0.01,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1500,
+              0,
+              0,
+              1,
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 300,
+        "hits": [
+          1640,
+          2700
+        ],
+        "vfxEnd": 3820,
+        "recovery": 3880,
+        "holdLastMs": 2080,
+        "sfx": [
+          {
+            "cue": "thuy-luan-ultimate",
+            "at": "release",
+            "lead": 160
+          },
+          {
+            "cue": "thuy-luan-ultimate-rise",
+            "at": "hit",
+            "hit": 0,
+            "lead": 1080
+          },
+          {
+            "cue": "thuy-luan-ultimate-level",
+            "at": "hit",
+            "hit": 0,
+            "lead": 10
+          },
+          {
+            "cue": "thuy-luan-ultimate-pour",
+            "at": "hit",
+            "hit": 1,
+            "lead": 60
+          },
+          {
+            "cue": "thuy-luan-ultimate-creak",
+            "at": "hit",
+            "hit": 1,
+            "lead": -520
+          }
+        ],
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 200,
+              "sy": 0.95,
+              "sx": 1.04,
+              "ease": "out"
+            },
+            {
+              "at": 420,
+              "sy": 1.03,
+              "sx": 0.98
+            },
+            {
+              "at": 1000,
+              "sy": 1,
+              "sx": 1
+            },
+            {
+              "at": 1550,
+              "sy": 1.05,
+              "sx": 0.97,
+              "ease": "out"
+            },
+            {
+              "at": 1640,
+              "sy": 0.93,
+              "sx": 1.05,
+              "ease": "in"
+            },
+            {
+              "at": 1820,
+              "sy": 1,
+              "sx": 1,
+              "ease": "out"
+            },
+            {
+              "at": 3880
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              110,
+              1
+            ],
+            [
+              240,
+              2
+            ],
+            [
+              360,
+              3
+            ],
+            [
+              450,
+              4
+            ],
+            [
+              540,
+              5
+            ],
+            [
+              640,
+              6
+            ],
+            [
+              750,
+              7
+            ],
+            [
+              860,
+              8
+            ],
+            [
+              980,
+              9
+            ],
+            [
+              1120,
+              10
+            ],
+            [
+              1280,
+              11
+            ],
+            [
+              1510,
+              12
+            ],
+            [
+              1600,
+              13
+            ],
+            [
+              1670,
+              14
+            ],
+            [
+              1870,
+              15
+            ],
+            [
+              2230,
+              16
+            ],
+            [
+              3540,
+              17
+            ]
+          ],
+          "props": [
+            {
+              "vfx": "vfx-ult-guong",
+              "z": "floor",
+              "keys": [
+                {
+                  "at": 160,
+                  "ref": "foes",
+                  "dy": -0.62,
+                  "s": 0.55,
+                  "rot": -40,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 420,
+                  "s": 1.02,
+                  "rot": 10,
+                  "a": 1,
+                  "ease": "out"
+                },
+                {
+                  "at": 860,
+                  "s": 1,
+                  "rot": 120,
+                  "ease": "in"
+                },
+                {
+                  "at": 1330,
+                  "rot": 330
+                },
+                {
+                  "at": 1640,
+                  "rot": 420
+                },
+                {
+                  "at": 1940,
+                  "rot": 448,
+                  "ease": "out"
+                },
+                {
+                  "at": 2560,
+                  "rot": 462
+                },
+                {
+                  "at": 3100,
+                  "rot": 530
+                },
+                {
+                  "at": 3480,
+                  "rot": 566,
+                  "a": 1,
+                  "ease": "out"
+                },
+                {
+                  "at": 3760,
+                  "rot": 572,
+                  "s": 0.97,
+                  "a": 0
+                }
+              ],
+              "s": 5.3,
+              "tall": 1,
+              "hold": 0,
+              "until": 3760
+            },
+            {
+              "vfx": "vfx-ult-vanh",
+              "z": "floor",
+              "keys": [
+                {
+                  "at": 160,
+                  "ref": "foes",
+                  "dy": -0.62,
+                  "s": 0.55,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 420,
+                  "s": 1.02,
+                  "a": 1,
+                  "ease": "out"
+                },
+                {
+                  "at": 860,
+                  "s": 1,
+                  "ease": "in"
+                },
+                {
+                  "at": 1330
+                },
+                {
+                  "at": 1640
+                },
+                {
+                  "at": 1940,
+                  "ease": "out"
+                },
+                {
+                  "at": 2560
+                },
+                {
+                  "at": 3100
+                },
+                {
+                  "at": 3480,
+                  "a": 1,
+                  "ease": "out"
+                },
+                {
+                  "at": 3760,
+                  "s": 0.97,
+                  "a": 0
+                }
+              ],
+              "s": 5.3,
+              "tall": 1,
+              "loop": true,
+              "frameMs": 130,
+              "until": 3760
+            },
+            {
+              "vfx": "vfx-ult-song",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 560,
+                  "ref": "foes",
+                  "dx": -0.25,
+                  "dy": -0.9800000000000001,
+                  "s": 0.78,
+                  "rot": -4,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 800,
+                  "dy": -1.26,
+                  "a": 0.9,
+                  "rot": 3,
+                  "ease": "out"
+                },
+                {
+                  "at": 1080,
+                  "dx": 0.2,
+                  "dy": -1.38,
+                  "s": 0.94,
+                  "rot": -4
+                },
+                {
+                  "at": 1370,
+                  "dx": -0.18,
+                  "dy": -1.48,
+                  "s": 1.02,
+                  "rot": 3
+                },
+                {
+                  "at": 1620,
+                  "dx": 0,
+                  "dy": -1.5,
+                  "s": 1,
+                  "rot": 0,
+                  "ease": "in"
+                },
+                {
+                  "at": 1710,
+                  "dy": -1.48,
+                  "s": 0.7,
+                  "a": 0,
+                  "ease": "out"
+                }
+              ],
+              "s": 1.12,
+              "loop": true,
+              "frameMs": 150,
+              "until": 1710
+            },
+            {
+              "vfx": "vfx-ult-mat",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 1610,
+                  "ref": "foes",
+                  "dy": -1.48,
+                  "s": 1.16,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 1680,
+                  "a": 0.86,
+                  "s": 0.9,
+                  "ease": "out"
+                },
+                {
+                  "at": 1770,
+                  "s": 1.05
+                },
+                {
+                  "at": 1870,
+                  "s": 0.98
+                },
+                {
+                  "at": 1970,
+                  "s": 1
+                },
+                {
+                  "at": 2230,
+                  "s": 1,
+                  "a": 0.8
+                },
+                {
+                  "at": 2560,
+                  "dy": -1.2400000000000002,
+                  "s": 0.82,
+                  "a": 0,
+                  "ease": "in"
+                }
+              ],
+              "s": 0.88,
+              "loop": true,
+              "frameMs": 210,
+              "until": 2560
+            },
+            {
+              "vfx": "vfx-ult-song",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 610,
+                  "ref": "foes",
+                  "dx": 0.25,
+                  "dy": 0.62,
+                  "s": 0.78,
+                  "rot": 4,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 850,
+                  "dy": 0.34,
+                  "a": 0.9,
+                  "rot": -3,
+                  "ease": "out"
+                },
+                {
+                  "at": 1130,
+                  "dx": -0.2,
+                  "dy": 0.01999999999999999,
+                  "s": 0.94,
+                  "rot": 4
+                },
+                {
+                  "at": 1370,
+                  "dx": 0.18,
+                  "dy": -0.08,
+                  "s": 1.02,
+                  "rot": -3
+                },
+                {
+                  "at": 1620,
+                  "dx": 0,
+                  "dy": 0.1,
+                  "s": 1,
+                  "rot": 0,
+                  "ease": "in"
+                },
+                {
+                  "at": 1710,
+                  "dy": 0.12,
+                  "s": 0.7,
+                  "a": 0,
+                  "ease": "out"
+                }
+              ],
+              "s": 1.12,
+              "loop": true,
+              "frameMs": 150,
+              "until": 1710
+            },
+            {
+              "vfx": "vfx-ult-mat",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 1610,
+                  "ref": "foes",
+                  "dy": 0.12,
+                  "s": 1.16,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 1680,
+                  "a": 0.86,
+                  "s": 0.9,
+                  "ease": "out"
+                },
+                {
+                  "at": 1770,
+                  "s": 1.05
+                },
+                {
+                  "at": 1870,
+                  "s": 0.98
+                },
+                {
+                  "at": 1970,
+                  "s": 1
+                },
+                {
+                  "at": 2230,
+                  "s": 1,
+                  "a": 0.8
+                },
+                {
+                  "at": 2560,
+                  "dy": 0.36,
+                  "s": 0.82,
+                  "a": 0,
+                  "ease": "in"
+                }
+              ],
+              "s": 0.88,
+              "loop": true,
+              "frameMs": 210,
+              "until": 2560
+            },
+            {
+              "vfx": "vfx-ult-song",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 660,
+                  "ref": "foes",
+                  "dx": -0.25,
+                  "dy": 2.22,
+                  "s": 0.78,
+                  "rot": -4,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 900,
+                  "dy": 1.9400000000000002,
+                  "a": 0.9,
+                  "rot": 3,
+                  "ease": "out"
+                },
+                {
+                  "at": 1180,
+                  "dx": 0.2,
+                  "dy": 1.7600000000000002,
+                  "s": 0.94,
+                  "rot": -4
+                },
+                {
+                  "at": 1370,
+                  "dx": -0.18,
+                  "dy": 1.6600000000000001,
+                  "s": 1.02,
+                  "rot": 3
+                },
+                {
+                  "at": 1620,
+                  "dx": 0,
+                  "dy": 1.7000000000000002,
+                  "s": 1,
+                  "rot": 0,
+                  "ease": "in"
+                },
+                {
+                  "at": 1710,
+                  "dy": 1.7200000000000002,
+                  "s": 0.7,
+                  "a": 0,
+                  "ease": "out"
+                }
+              ],
+              "s": 1.12,
+              "loop": true,
+              "frameMs": 150,
+              "until": 1710
+            },
+            {
+              "vfx": "vfx-ult-mat",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 1610,
+                  "ref": "foes",
+                  "dy": 1.7200000000000002,
+                  "s": 1.16,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 1680,
+                  "a": 0.86,
+                  "s": 0.9,
+                  "ease": "out"
+                },
+                {
+                  "at": 1770,
+                  "s": 1.05
+                },
+                {
+                  "at": 1870,
+                  "s": 0.98
+                },
+                {
+                  "at": 1970,
+                  "s": 1
+                },
+                {
+                  "at": 2230,
+                  "s": 1,
+                  "a": 0.8
+                },
+                {
+                  "at": 2560,
+                  "dy": 1.96,
+                  "s": 0.82,
+                  "a": 0,
+                  "ease": "in"
+                }
+              ],
+              "s": 0.88,
+              "loop": true,
+              "frameMs": 210,
+              "until": 2560
+            },
+            {
+              "vfx": "vfx-ult-toe",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 1630,
+                  "ref": "home",
+                  "dx": -0.42,
+                  "dy": 0.04,
+                  "s": 0.8,
+                  "clamp": false
+                },
+                {
+                  "at": 1960,
+                  "s": 1.05
+                }
+              ],
+              "s": 0.95,
+              "until": 1960
+            },
+            {
+              "vfx": "vfx-rot",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 2470,
+                  "ref": "foe0",
+                  "dy": 0.03,
+                  "s": 1,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 2550,
+                  "a": 1
+                },
+                {
+                  "at": 3420,
+                  "a": 1
+                },
+                {
+                  "at": 3540,
+                  "a": 0
+                }
+              ],
+              "s": 1.72,
+              "frames": [
+                [
+                  2470,
+                  0
+                ],
+                [
+                  2610,
+                  1
+                ],
+                [
+                  2690,
+                  2
+                ],
+                [
+                  2770,
+                  3
+                ],
+                [
+                  2890,
+                  4
+                ],
+                [
+                  3000,
+                  3
+                ],
+                [
+                  3100,
+                  4
+                ],
+                [
+                  3210,
+                  5
+                ],
+                [
+                  3320,
+                  6
+                ],
+                [
+                  3420,
+                  7
+                ]
+              ],
+              "until": 3540
+            },
+            {
+              "vfx": "vfx-rot",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 2515,
+                  "ref": "foe1",
+                  "dy": 0.03,
+                  "s": 1,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 2595,
+                  "a": 1
+                },
+                {
+                  "at": 3465,
+                  "a": 1
+                },
+                {
+                  "at": 3585,
+                  "a": 0
+                }
+              ],
+              "s": 1.72,
+              "frames": [
+                [
+                  2515,
+                  0
+                ],
+                [
+                  2655,
+                  1
+                ],
+                [
+                  2735,
+                  2
+                ],
+                [
+                  2815,
+                  3
+                ],
+                [
+                  2935,
+                  4
+                ],
+                [
+                  3045,
+                  3
+                ],
+                [
+                  3145,
+                  4
+                ],
+                [
+                  3255,
+                  5
+                ],
+                [
+                  3365,
+                  6
+                ],
+                [
+                  3465,
+                  7
+                ]
+              ],
+              "until": 3585
+            },
+            {
+              "vfx": "vfx-rot",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 2560,
+                  "ref": "foe2",
+                  "dy": 0.03,
+                  "s": 1,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 2640,
+                  "a": 1
+                },
+                {
+                  "at": 3510,
+                  "a": 1
+                },
+                {
+                  "at": 3630,
+                  "a": 0
+                }
+              ],
+              "s": 1.72,
+              "frames": [
+                [
+                  2560,
+                  0
+                ],
+                [
+                  2700,
+                  1
+                ],
+                [
+                  2780,
+                  2
+                ],
+                [
+                  2860,
+                  3
+                ],
+                [
+                  2980,
+                  4
+                ],
+                [
+                  3090,
+                  3
+                ],
+                [
+                  3190,
+                  4
+                ],
+                [
+                  3300,
+                  5
+                ],
+                [
+                  3410,
+                  6
+                ],
+                [
+                  3510,
+                  7
+                ]
+              ],
+              "until": 3630
+            },
+            {
+              "vfx": "vfx-rot",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 2495,
+                  "ref": "foe3",
+                  "dy": 0.03,
+                  "s": 1,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 2575,
+                  "a": 1
+                },
+                {
+                  "at": 3445,
+                  "a": 1
+                },
+                {
+                  "at": 3565,
+                  "a": 0
+                }
+              ],
+              "s": 1.72,
+              "frames": [
+                [
+                  2495,
+                  0
+                ],
+                [
+                  2635,
+                  1
+                ],
+                [
+                  2715,
+                  2
+                ],
+                [
+                  2795,
+                  3
+                ],
+                [
+                  2915,
+                  4
+                ],
+                [
+                  3025,
+                  3
+                ],
+                [
+                  3125,
+                  4
+                ],
+                [
+                  3235,
+                  5
+                ],
+                [
+                  3345,
+                  6
+                ],
+                [
+                  3445,
+                  7
+                ]
+              ],
+              "until": 3565
+            },
+            {
+              "vfx": "vfx-rot",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 2540,
+                  "ref": "foe4",
+                  "dy": 0.03,
+                  "s": 1,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 2620,
+                  "a": 1
+                },
+                {
+                  "at": 3490,
+                  "a": 1
+                },
+                {
+                  "at": 3610,
+                  "a": 0
+                }
+              ],
+              "s": 1.72,
+              "frames": [
+                [
+                  2540,
+                  0
+                ],
+                [
+                  2680,
+                  1
+                ],
+                [
+                  2760,
+                  2
+                ],
+                [
+                  2840,
+                  3
+                ],
+                [
+                  2960,
+                  4
+                ],
+                [
+                  3070,
+                  3
+                ],
+                [
+                  3170,
+                  4
+                ],
+                [
+                  3280,
+                  5
+                ],
+                [
+                  3390,
+                  6
+                ],
+                [
+                  3490,
+                  7
+                ]
+              ],
+              "until": 3610
+            },
+            {
+              "vfx": "vfx-rot",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 2585,
+                  "ref": "foe5",
+                  "dy": 0.03,
+                  "s": 1,
+                  "a": 0,
+                  "clamp": false
+                },
+                {
+                  "at": 2665,
+                  "a": 1
+                },
+                {
+                  "at": 3535,
+                  "a": 1
+                },
+                {
+                  "at": 3655,
+                  "a": 0
+                }
+              ],
+              "s": 1.72,
+              "frames": [
+                [
+                  2585,
+                  0
+                ],
+                [
+                  2725,
+                  1
+                ],
+                [
+                  2805,
+                  2
+                ],
+                [
+                  2885,
+                  3
+                ],
+                [
+                  3005,
+                  4
+                ],
+                [
+                  3115,
+                  3
+                ],
+                [
+                  3215,
+                  4
+                ],
+                [
+                  3325,
+                  5
+                ],
+                [
+                  3435,
+                  6
+                ],
+                [
+                  3535,
+                  7
+                ]
+              ],
+              "until": 3655
+            }
+          ],
+          "parts": [
+            {
+              "at": 360,
+              "ms": 1180,
+              "n": 46,
+              "ref": "foes",
+              "dy": -0.6,
+              "radial": 2.1,
+              "kind": "drop",
+              "col": [
+                "#2f8fe8",
+                "#4fc0f2",
+                "#1c5fd0"
+              ],
+              "v": [
+                0.8,
+                2.4
+              ],
+              "ang": -90,
+              "spread": 320,
+              "drag": 0.8,
+              "g": 5,
+              "size": [
+                0.03,
+                0.07
+              ],
+              "life": [
+                380,
+                720
+              ]
+            },
+            {
+              "at": 1640,
+              "n": 20,
+              "ref": "foes",
+              "dy": -2.02,
+              "box": [
+                2.4,
+                0.1
+              ],
+              "kind": "drop",
+              "col": [
+                "#2f8fe8",
+                "#4fc0f2",
+                "#1c5fd0"
+              ],
+              "v": [
+                1.6,
+                3.8
+              ],
+              "ang": -90,
+              "spread": 70,
+              "drag": 0.6,
+              "g": 9,
+              "size": [
+                0.03,
+                0.075
+              ],
+              "life": [
+                360,
+                640
+              ]
+            },
+            {
+              "at": 1640,
+              "n": 20,
+              "ref": "foes",
+              "dy": -0.42,
+              "box": [
+                2.4,
+                0.1
+              ],
+              "kind": "drop",
+              "col": [
+                "#2f8fe8",
+                "#4fc0f2",
+                "#1c5fd0"
+              ],
+              "v": [
+                1.6,
+                3.8
+              ],
+              "ang": -90,
+              "spread": 70,
+              "drag": 0.6,
+              "g": 9,
+              "size": [
+                0.03,
+                0.075
+              ],
+              "life": [
+                360,
+                640
+              ]
+            },
+            {
+              "at": 1640,
+              "n": 20,
+              "ref": "foes",
+              "dy": 1.1800000000000002,
+              "box": [
+                2.4,
+                0.1
+              ],
+              "kind": "drop",
+              "col": [
+                "#2f8fe8",
+                "#4fc0f2",
+                "#1c5fd0"
+              ],
+              "v": [
+                1.6,
+                3.8
+              ],
+              "ang": -90,
+              "spread": 70,
+              "drag": 0.6,
+              "g": 9,
+              "size": [
+                0.03,
+                0.075
+              ],
+              "life": [
+                360,
+                640
+              ]
+            },
+            {
+              "at": 3360,
+              "ms": 260,
+              "n": 26,
+              "ref": "foes",
+              "dy": -0.7,
+              "box": [
+                2.4,
+                4
+              ],
+              "kind": "drop",
+              "col": [
+                "#2f8fe8",
+                "#4fc0f2",
+                "#1c5fd0"
+              ],
+              "v": [
+                0.1,
+                0.4
+              ],
+              "ang": 90,
+              "spread": 30,
+              "g": 4.5,
+              "size": [
+                0.02,
+                0.045
+              ],
+              "life": [
+                340,
+                600
+              ]
+            }
+          ],
+          "cam": [
+            {
+              "at": 0
+            },
+            {
+              "at": 700,
+              "z": 1.03,
+              "ref": "foes",
+              "dx": 0.3,
+              "dy": -0.4,
+              "ease": "out"
+            },
+            {
+              "at": 1640,
+              "z": 1.06
+            },
+            {
+              "at": 2700,
+              "z": 1.07
+            },
+            {
+              "at": 3480,
+              "z": 1.04
+            },
+            {
+              "at": 3780,
+              "z": 1,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "grades": [
+            {
+              "color": "#050a18",
+              "alpha": 0.74,
+              "from": 40,
+              "full": 340,
+              "to": 3280,
+              "out": 460
+            },
+            {
+              "color": "#0f3c8c",
+              "alpha": 0.14,
+              "from": 560,
+              "full": 1640,
+              "to": 2560,
+              "out": 700
+            }
+          ]
+        },
+        "cinematic": {
+          "source": "guồng nước, sóng, mặt nước, xô rót, nước tóe vẽ bằng công cụ tạo ảnh Canva 27/12/2026 theo màu chàm, lam và gỗ già chủ dự án duyệt; không có lớp chớp trắng nào",
+          "impact": {
+            "hit": 0,
+            "flash": 0,
+            "shake": 0
+          }
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "thuy-luan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 1100
+    }
+  },
+  "sfx": {
+    "thuy-luan-basic": "thuy-luan/basic.wav",
+    "thuy-luan-basic-hit": "thuy-luan/basic-hit.wav",
+    "thuy-luan-scoop": "thuy-luan/scoop.wav",
+    "thuy-luan-drip": "thuy-luan/drip.wav",
+    "thuy-luan-ultimate": "thuy-luan/ultimate.wav",
+    "thuy-luan-ultimate-rise": "thuy-luan/ultimate-rise.wav",
+    "thuy-luan-ultimate-level": "thuy-luan/ultimate-level.wav",
+    "thuy-luan-ultimate-pour": "thuy-luan/ultimate-pour.wav",
+    "thuy-luan-ultimate-creak": "thuy-luan/ultimate-creak.wav",
+    "thuy-luan-hit": "thuy-luan/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "kiemthe-sixstate-20261227-132857-uniform: 6 clip quay trên Flow 27/12/2026 theo mẫu 2 chủ dự án duyệt; chờ duyệt trong trận",
+    "vfx": "guồng nước, sóng, mặt nước, xô rót, nước tóe vẽ bằng công cụ tạo ảnh Canva; chờ duyệt",
+    "sfx": "trộn từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp; chờ nghe duyệt",
+    "timing": "chờ duyệt"
+  }
+}
