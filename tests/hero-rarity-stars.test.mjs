@@ -58,7 +58,7 @@ test('owner 18/12/2026: a hero moved from SSR to SR/S keeps the stars an owner a
 test('star-up result uses the registered hero portrait and canonical before/after stars',()=>{
  const hero={name:'Lăng Tiêu',stars:3};
  const view=buildStarUpResultView({hero,beforeStars:2,afterStars:3,portrait:'assets/characters/lang-tieu/portrait-card.webp'});
- assert.equal(view.title,'THĂNG SAO');assert.equal(view.kicker,'TƯỚNG TINH');
+ assert.equal(view.title,'Thăng sao thành công');assert.equal(view.kicker,'TƯỚNG TINH');
  assert.equal(view.heroName,'Lăng Tiêu');assert.equal(view.portrait,'assets/characters/lang-tieu/portrait-card.webp');
  assert.equal(view.starLine,'★★ → ★★★');assert.equal(view.description,'Lăng Tiêu tăng từ 2★ lên 3★.');
  assert.deepEqual(hero,{name:'Lăng Tiêu',stars:3});
@@ -104,7 +104,7 @@ test('star-up patch keeps confirmation close-only and resets shared reward UI fo
  assert.doesNotMatch(close,/starUpHero|runStarUpOnce/);
  assert.match(patched,/v\.removeAttribute\('data-reward-kind'\)/);
  assert.match(patched,/close\.textContent='Thu nhận'/);
- assert.match(patched,/close\.textContent='Xác nhận'/);
+ assert.match(patched,/close\.textContent='Tiếp tục'/);
  assert.match(patched,/an_ba_dao_qa_star_up_v1/);
  assert.match(patched,/function netOnline\(\)\{ return !__HV_QA_STARUP__/);
  assert.match(patched,/if\(__HV_QA_STARUP__\)\{toast\('QA chỉ dùng hồ sơ khách cục bộ\.'/);
@@ -166,3 +166,29 @@ test('star-up QA seed is preview-only, resettable, and leaves production profile
 });
 
 
+
+test('star-up result renders only finite actual captured display stats and preserves exact gain',()=>{
+ const hero={name:'Bé An',rarity:'ssr'};
+ const view=buildStarUpResultView({hero,beforeStars:5,afterStars:6,portrait:'assets/characters/be-an/avatar.webp',tier:'SSR',
+   beforeProgress:{power:16170,hp:27380,atk:1630,def:1410,spd:100},afterProgress:{power:17300,hp:29600,atk:1760,def:1520,spd:100}});
+ assert.deepEqual(view.stats.map(x=>[x.key,x.before,x.after,x.gain]),[['power',16170,17300,1130],['hp',27380,29600,2220],['atk',1630,1760,130],['def',1410,1520,110]]);
+ assert.equal(view.tier,'SSR');assert.equal(view.afterStars,6);
+ assert.equal(buildStarUpResultView({hero,beforeStars:5,afterStars:6,beforeProgress:{hp:NaN},afterProgress:{hp:1}}).stats.length,0);
+});
+test('snapshots bracket exactly one successful original command; failure never presents',()=>{
+ const order=[],button={disabled:false};let stars=5,shards=100;
+ const args={id:'be_an',button,readStars:()=>stars,readProgress:()=>{order.push('read:'+stars);return {power:stars*100};},
+   performStarUp:()=>{order.push('perform');shards-=100;stars++;return {ok:true};},
+   showResult:(id,before,result,p)=>{order.push('present');assert.deepEqual(p,{beforeProgress:{power:500},afterProgress:{power:600}});}};
+ assert.equal(runStarUpOnce(args).ok,true);assert.deepEqual(order,['read:5','perform','read:6','present']);assert.equal(shards,0);
+ assert.equal(runStarUpOnce(args).duplicate,true);
+ let opened=false;const fail=runStarUpOnce({id:'be_an',button:{disabled:false},readStars:()=>5,readProgress:()=>({power:500}),performStarUp:()=>({ok:false}),showResult:()=>{opened=true;}});
+ assert.equal(fail.ok,false);assert.equal(opened,false);
+});
+test('legacy competing full-screen star FX no longer hides the unified result',()=>{
+ const html=readFileSync(new URL('../src/ui/folded/star-success-fx-body.html',import.meta.url),'utf8');
+ assert.doesNotMatch(html,/hvStarSuccess|MutationObserver|addEventListener\s*\(/);
+ const css=readFileSync(new URL('../src/ui/styles/screen-reward-progression.css',import.meta.url),'utf8');
+ assert.match(css,/\[data-reward-kind="star-up"\]/);
+ assert.match(css,/item-niche\.webp/);assert.match(css,/prefers-reduced-motion:reduce/);
+});
