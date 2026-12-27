@@ -44,6 +44,8 @@
   background:rgba(20,12,8,.72);box-shadow:0 0 0 1px rgba(215,179,106,.35);
   font-size:11px;font-weight:800;
 }
+#hvFestivalRoot .hv-fest-chip{display:inline-flex;align-items:center;gap:3px}
+#hvFestivalRoot .hv-fest-chip-icon{width:20px;height:20px;object-fit:contain;flex:none}
 .hv-fest-hero{
   min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   padding:0 16px 4px;text-align:center;

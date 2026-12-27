@@ -9,7 +9,7 @@ const out=resolve('evidence/training-return');
 mkdirSync(out,{recursive:true});
 const browser=await startBrowser();
 const report={revision:process.env.GITHUB_SHA||'local',
-  scope:'Real built local guest game; deterministic QA stat fixtures; Chromium mobile viewport, normal iframe and explicit full-page handoff using a real accepted lease; not physical iPhone or a timed-out watchdog test.',runs:[]};
+  scope:'Real built local guest game; deterministic QA stat fixtures; Chromium 390×844 and 320×740, both win/loss, normal iframe and explicit full-page handoff using a real accepted lease; not physical iPhone or a timed-out watchdog test.',runs:[]};
 const hall='#hvTrainRoot';
 const hallVisible="!!document.querySelector('#hvTrainRoot.is-open:not([hidden])')";
 const battleWindow="(location.pathname.endsWith('/battle.html')?window:document.getElementById('hvBattleFrame')?.contentWindow)";
@@ -25,23 +25,37 @@ async function boot(page){
   }
   await waitBootReady(page);
 }
-async function resultTap(page){
-  // Real CDP click, using the inner document's actual button coordinates.
-  const r=await page.evaluate(`(()=>{const w=${battleWindow},b=w.document.querySelector('#integratedResultV6 [data-result-action="back"]');if(!b)return null;const r=b.getBoundingClientRect(),f=w===window?{x:0,y:0}:document.getElementById('hvBattleFrame').getBoundingClientRect();return {x:r.x+f.x+r.width/2,y:r.y+f.y+r.height/2,w:r.width,h:r.height};})()`);
-  expect(r?.w>=44&&r?.h>=44,'Quay lại missing or too small');
-  for(const clickCount of [1,2]){
-    await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount});
-    await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount});
-    // After navigation the second click might be on the restored hall rather
-    // than the original button. Only double-tap while result remains visible.
-    if(!await page.evaluate(`!!${battleWindow}?.document?.querySelector('#integratedResultV6.show')`).catch(()=>false))break;
-  }
+// Return only when the actual result action is visible, enabled, fully revealed
+// and its center is an actionable hit target inside the original battle frame.
+// The result root's "show" class is set before the staged loss/win animation
+// reveals controls. A second *screen coordinate* click can hit the restored
+// Giáo Trường Luyện CTA and legitimately start a different battle; duplicate
+// dispatch of the same accepted action belongs in the unit regression instead.
+const resultTarget = `(()=>{const w=${battleWindow};if(!w)return null;const d=w.document,b=d.querySelector('#integratedResultV6 [data-result-action="back"]');if(!b)return null;const r=b.getBoundingClientRect(),f=w===window?null:document.getElementById('hvBattleFrame'),fr=f?.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2,outerX=x+(fr?.x||0),outerY=y+(fr?.y||0);let visible=!b.disabled;for(let e=b;e&&visible;e=e.parentElement){const css=w.getComputedStyle(e);visible=css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>.95;}const cs=w.getComputedStyle(b),a=b.parentElement,as=w.getComputedStyle(a),ar=a.getBoundingClientRect();return {x:outerX,y:outerY,w:r.width,h:r.height,metrics:{innerWidth:w.innerWidth,innerHeight:w.innerHeight,computedWidth:cs.width,computedHeight:cs.height,minWidth:cs.minWidth,minHeight:cs.minHeight,transform:cs.transform,zoom:cs.zoom,backgroundSize:cs.backgroundSize,row:{x:ar.x,y:ar.y,w:ar.width,h:ar.height,clientWidth:a.clientWidth,scrollWidth:a.scrollWidth,gridTemplateColumns:as.gridTemplateColumns,transform:as.transform}},visible,hit:b.contains(d.elementFromPoint(x,y))&&(!f||document.elementFromPoint(outerX,outerY)===f),inBounds:r.left>=-1&&r.top>=-1&&r.right<=w.innerWidth+1&&r.bottom<=w.innerHeight+1};})()`;
+const resultReady=`(()=>{const r=${resultTarget};return !!r&&r.visible&&r.hit&&r.inBounds&&r.w>=44&&r.h>=44;})()`;
+async function resultTap(page,run,shot){
+  try{await page.wait(resultReady,60000);}catch(error){run.resultWaitFailure=await page.evaluate(resultTarget).catch(()=>null);throw error;}
+  await shot('result');
+  // Re-evaluate after the screenshot, so the coordinate belongs to the same
+  // actual visible action rather than a previous frame or animation phase.
+  const r=await page.evaluate(resultTarget);
+  expect(r?.w>=44&&r?.h>=44&&r.visible&&r.hit&&r.inBounds,'Quay lại missing, obscured or too small');
+  run.resultButton=r;
+  const confirmTarget=resultTarget.replace('[data-result-action="back"]','[data-result-action="confirm"]');
+  const confirm=await page.evaluate(confirmTarget);
+  expect(confirm?.w>=44&&confirm?.h>=44&&confirm.visible&&confirm.hit&&confirm.inBounds,'Xác nhận missing, obscured or too small');
+  run.confirmButton=confirm;
+  expect(r.metrics.row.scrollWidth<=r.metrics.row.clientWidth+1&&confirm.metrics.row.scrollWidth<=confirm.metrics.row.clientWidth+1,'result actions row overflows');
+  await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});
+  await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount:1});
 }
+
 try{
-  for(const direct of [false,true])for(const win of [true,false]){
-    const name=(direct?'direct':'iframe')+'-'+(win?'win':'loss');
+  for(const viewport of [[390,844],[320,740]])for(const direct of [false,true])for(const win of [true,false]){
+    const name=(direct?'direct':'iframe')+'-'+(win?'win':'loss')+'-'+viewport[0];
     const run={name,direct,win,errors:[],screenshots:[]};report.runs.push(run);
-    const page=await browser.page(390,844,2);
+    run.viewport=viewport;
+    const page=await browser.page(...viewport,2);
     async function shot(suffix){const filename=name+'-'+suffix+'.png';await page.screenshot(join(out,filename));run.screenshots.push(filename);}
     try{
       await page.send('Page.navigate',{url:browser.origin+'/qa-training-reset.html'});
@@ -55,8 +69,15 @@ try{
       await page.wait('!!document.querySelector("#hvLichRoot.is-open:not([hidden])")');
       await page.click('#hvLichRoot [data-lich-spoke="train"]');
       await page.wait(hallVisible);
+      await page.wait("(()=>{const icon=document.querySelector('#hvTrainRoot .hv-train-cost-icon');return !!icon?.complete&&icon.naturalWidth>0;})()",20000);
       run.before=await page.evaluate(snapshot);
       expect(run.before.stamina===120&&run.before.reports===0,'fresh guest baseline not clean');
+      run.visual=await page.evaluate(`(()=>{const root=document.getElementById('hvTrainRoot'), info=root.querySelector('.hv-train-info'),icon=root.querySelector('.hv-train-cost-icon'),back=root.querySelector('[data-train-back]'),fight=root.querySelector('[data-train-fight]'),cost=root.querySelector('[data-train-cost]'),title=root.querySelector('.hv-train-top>b');const bounds=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,visible:r.width>0&&r.height>0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&r.top>=0&&r.left>=0,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};};return {width:innerWidth,height:innerHeight,rootWidth:root.scrollWidth,rootHeight:root.scrollHeight,back:bounds(back),fight:bounds(fight),info:bounds(info),title:bounds(title),icon:{src:icon?.getAttribute('src'),ready:!!icon?.complete&&icon.naturalWidth>0,rect:icon?bounds(icon):null},cost:cost.textContent,titleText:title.textContent,infoText:info.innerText,background:getComputedStyle(root).backgroundImage,ctaBackground:getComputedStyle(fight).backgroundImage,infoBackground:getComputedStyle(info).backgroundImage};})()`);
+      expect(run.visual.cost==='4'&&run.visual.infoText.includes('Độ Tỉnh Táo')&&run.visual.titleText==='Giáo Trường','hall labels are not live/correct');
+      expect(run.visual.icon?.ready&&run.visual.icon.src==='assets/ui/menu-v3233/icons/lossless-v1/resource-energy-imagen.webp'&&run.visual.icon.rect?.visible,'canonical stamina icon not loaded or visible');
+      expect(run.visual.rootWidth<=run.visual.width+1&&run.visual.rootHeight<=run.visual.height+1,'hall unexpectedly scrolls or clips');
+      for(const b of [run.visual.back,run.visual.fight]) expect(b.visible&&b.hit&&b.w>=44&&b.h>=44,'hall controls must be visible, hit-testable, 44px or larger');
+      expect(run.visual.info.visible&&run.visual.title.visible&&run.visual.background.includes('train-hall-clean.webp')&&run.visual.ctaBackground.includes('btn-red.webp')&&run.visual.infoBackground.includes('panel-wood.webp'),'approved hall art or content not visible');
       await shot('hall');
       await page.click(hall+' [data-train-fight]');
       await page.wait('!!sessionStorage.getItem("hvBattleHostLease") && !!document.getElementById("hvBattleFrame")?.dataset?.config',30000);
@@ -73,8 +94,7 @@ try{
       await page.wait(`${battleWindow}?.__HON_VIET__?.getState().mode==='result'&&!!${battleWindow}.document.querySelector('#integratedResultV6.show')`,180000);
       run.result=await page.evaluate(`(()=>{const w=${battleWindow},s=w.__HON_VIET__.getState();return {winner:s.result,round:s.round,actions:s.actionCount,rewards:s.resultSnapshot?.rewards||[],next:!!w.document.querySelector('#integratedResultV6 [data-result-action="next"]')};})()`);
       expect(run.result.winner===(win?'player':'enemy')&&run.result.actions>0&&!run.result.next,'real fixture outcome or result actions wrong');
-      await shot('result');
-      await resultTap(page);
+      await resultTap(page,run,shot);
       if(direct){
         await page.wait("!location.pathname.endsWith('/battle.html')",60000);
         // The accepted same-tab return automatically resumes the already
@@ -104,7 +124,7 @@ try{
     finally{await page.close();}
   }
 }finally{
-  report.ok=report.runs.length===4&&report.runs.every(run=>run.ok);
+  report.ok=report.runs.length===8&&report.runs.every(run=>run.ok);
   writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
   console.log('TRAINING_RETURN_REPORT '+JSON.stringify(report));
   await browser.close();

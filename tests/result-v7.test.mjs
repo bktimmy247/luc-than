@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { RESOURCE_ICONS } from '../scripts/result-reward-icons.mjs';
 
 const head = readFileSync('src/ui/folded/result-v7-head.html', 'utf8');
 const body = readFileSync('src/ui/folded/result-v7-body.html', 'utf8');
@@ -25,7 +26,7 @@ test('every v7 style rule is scoped to the v7 result screen', () => {
 });
 
 test('art the screen loads exists', () => {
-  const paths = [...body.matchAll(/"(assets\/[^"]+\.webp)"/g), ...head.matchAll(/url\(["']?(assets\/[^"')]+)["']?\)/g)].map((m) => m[1]);
+  const paths = [...body.matchAll(/"(assets\/[^"]+\.(?:webp|png))"/g), ...head.matchAll(/url\(["']?(assets\/[^"')]+)["']?\)/g)].map((m) => m[1]);
   assert.ok(paths.length >= 4);
   for (const p of paths) assert.ok(existsSync(p), p);
 });
@@ -42,11 +43,25 @@ test('timeline paces victory and defeat entrances', () => {
   }
 });
 
-test('backdrop is the battle arena and every reward and tip gets a framed icon', () => {
+test('backdrop is the battle arena and reward artwork follows its resource', () => {
   assert.match(body, /__HV_BATTLE_MAPS\?\.source\?\.\(\)/);
   assert.match(body, /sceneFallback:"assets\/battle\/backgrounds-v1\/[^"]+\.png"/);
-  for (const id of ['gold', 'goldStage', 'mastery', 'playerXp', 'exp', 'gems', 'shards']) assert.match(body, new RegExp(`\\b${id}:"assets/result-v7/icons/`), id);
-  for (const nav of ['campaign', 'heroes', 'summon', 'forge']) assert.match(body, new RegExp(`\\b${nav}:"assets/result-v7/icons/tip-`), nav);
+  for (const id of ['mastery', 'playerXp', 'exp', 'shards']) assert.match(body, new RegExp(`\\b${id}:"assets/result-v7/icons/`), id);
+  assert.ok(body.includes(`gold:"${RESOURCE_ICONS.gold}"`));
+  assert.ok(body.includes(`gems:"${RESOURCE_ICONS.gems}"`));
+  assert.doesNotMatch(body, /goldStage/);
+  const expectedTips = {
+    "campaign": "assets/result-v7/icons/tip-treo-may-d387c489.webp",
+    "heroes": "assets/result-v7/icons/tip-tang-cap-c94eade3.webp",
+    "summon": "assets/result-v7/icons/tip-chieu-mo-ac405e7e.webp",
+    "forge": "assets/result-v7/icons/tip-trang-bi-3a695359.webp"
+  };
+  const initialTemplate = readFileSync('battle.html', 'utf8');
+  for (const [nav, src] of Object.entries(expectedTips)) {
+    assert.ok(body.includes(`${nav}:"${src}"`), nav);
+    assert.ok(initialTemplate.includes(`data-nav="${nav}"><img src="${src}">`), nav);
+    assert.ok(existsSync(src), src);
+  }
   for (const kit of ['plaque', 'card', 'btn-red', 'btn-jade']) assert.match(head, new RegExp(`assets/ui/kit/ghd/${kit}\\.webp`), kit);
 });
 

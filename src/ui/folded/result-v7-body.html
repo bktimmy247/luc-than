@@ -12,26 +12,24 @@ const ART={
  titleDefeat:"assets/result-v7/title-that-bai-71b11759.webp",
  rays:"assets/vfx/bach-nhan-dong-nhan/vfx-bd-light-372dfa82.webp",
  icons:{
-  gold:"assets/result-v7/icons/icon-vang-e67534a1.webp",
-  goldStage:"assets/result-v7/icons/icon-vang-ai-973c1250.webp",
+  gold:"assets/items/materials/gold.png",
   mastery:"assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp",
   playerXp:"assets/result-v7/icons/icon-sach-exp-eae50b19.webp",
   exp:"assets/result-v7/icons/icon-sach-exp-eae50b19.webp",
-  gems:"assets/result-v7/icons/icon-ngoc-514e7ec5.webp",
+  gems:"assets/ui/festival/bbr/gems.png",
   shards:"assets/result-v7/icons/icon-manh-806cb26a.webp"
  },
  tips:{
-  campaign:"assets/result-v7/icons/tip-treo-may-64baca80.webp",
-  heroes:"assets/result-v7/icons/tip-tang-cap-500a7348.webp",
-  summon:"assets/result-v7/icons/tip-chieu-mo-64d09c42.webp",
-  forge:"assets/result-v7/icons/tip-trang-bi-19f3fb9d.webp"
+  campaign:"assets/result-v7/icons/tip-treo-may-d387c489.webp",
+  heroes:"assets/result-v7/icons/tip-tang-cap-c94eade3.webp",
+  summon:"assets/result-v7/icons/tip-chieu-mo-ac405e7e.webp",
+  forge:"assets/result-v7/icons/tip-trang-bi-3a695359.webp"
  }
 };
 /* The arena this battle was fought in (battle.html exposes it as __HV_BATTLE_MAPS). */
 function arenaSource(){try{const src=window.__HV_BATTLE_MAPS?.source?.();if(typeof src==="string"&&src)return src;}catch(_e){}return ART.sceneFallback;}
 function rewardIcon(node){
- const id=String(node.getAttribute("data-reward-id")||""),name=String(node.querySelector("span")?.textContent||"").toLowerCase();
- if(id==="gold"&&name.includes("vượt ải"))return ART.icons.goldStage;
+ const id=String(node.getAttribute("data-reward-id")||"");
  return ART.icons[id]||null;
 }
 /* TIMELINE_V7_BEGIN (read by tests and the before/after video renderer) */

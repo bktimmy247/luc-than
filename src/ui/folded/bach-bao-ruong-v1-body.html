@@ -495,7 +495,7 @@
       <div class="hv-cabinet-points" aria-live="polite"><b data-pts-balance>${pointsFmt(pts)}</b> điểm</div>
       <div class="hv-cabinet-wallet">
         <span><img src="${ART.gold}" alt="Vàng">${pointsFmt(P.gold)}</span>
-        <span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc">${pointsFmt(P.gems)}</span>
+        <span><img src="${ART.gems}" alt="Ngọc">${pointsFmt(P.gems)}</span>
         <span>${SO_IC}${pointsFmt(P.so)}</span>
       </div>
       <div class="hv-cabinet-shelves" role="group" aria-label="Sáu phần thưởng có thể đổi">
@@ -586,7 +586,9 @@
     const kicker = document.querySelector('.hv-fest-kicker');
     if (kicker) kicker.textContent = 'Hoa đăng · Bách Bảo Rương';
     document.querySelectorAll('[data-fest-so]').forEach(el => {
-      el.innerHTML = SO_IC + ' ' + (P.so || 0);
+      const count = (Number(P.so)||0).toLocaleString('vi-VN');
+      el.innerHTML = '<img class="hv-fest-chip-icon" src="assets/ui/festival/bbr/so.png" alt=""> ' + count;
+      el.setAttribute('aria-label', count + ' Sò');
     });
     const spin = document.querySelector('[data-fest-spin], #bbwSpin');
     if (spin) spin.style.display = 'none';

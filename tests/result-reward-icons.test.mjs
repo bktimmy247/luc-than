@@ -1,23 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { REWARD_ICONS, REWARD_ICON_FALLBACK } from '../scripts/result-reward-icons.mjs';
+import { RESOURCE_ICONS, REWARD_ICONS, REWARD_ICON_FALLBACK } from '../scripts/result-reward-icons.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
 
 test('reward icons: one canonical asset per logical reward, no shop glyph with baked text', () => {
-  // Owner 15/12/2026: one gold-framed item-icon family everywhere rewards are drawn.
-  assert.equal(REWARD_ICONS.gold, 'assets/result-v7/icons/icon-vang-e67534a1.webp');
+  // Resource icons follow the current bag/BBR artwork; mastery and XP retain their own art.
+  assert.equal(REWARD_ICONS.gold, RESOURCE_ICONS.gold);
   assert.equal(REWARD_ICONS.mastery, 'assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp');
   assert.equal(REWARD_ICONS.playerXp, 'assets/result-v7/icons/icon-sach-exp-eae50b19.webp');
   assert.equal(REWARD_ICONS.shards, 'assets/result-v7/icons/icon-manh-806cb26a.webp');
-  assert.equal(REWARD_ICONS.stamina, 'assets/result-v7/icons/icon-hoat-luc-91290edb.webp');
+  assert.equal(REWARD_ICONS.stamina, RESOURCE_ICONS.stamina);
+  assert.notEqual(RESOURCE_ICONS.stamina, RESOURCE_ICONS.hoat);
+  assert.notEqual(RESOURCE_ICONS.tinh, REWARD_ICONS.mastery);
   for (const src of Object.values(REWARD_ICONS)) assert.ok(existsSync(new URL(src, root)), `missing ${src}`);
   // The economy glyph carries baked "300" / "Hạn mua 1/1" text and must not be
   // used as a reward tile icon.
   assert.ok(!Object.values(REWARD_ICONS).some(src => src.includes('meta/economy/icon-gems')));
-  assert.ok(REWARD_ICONS.gems.includes('icon-ngoc'));
+  assert.equal(REWARD_ICONS.gems, RESOURCE_ICONS.gems);
   // playerXp and exp are the same logical reward and must share one asset.
   assert.equal(REWARD_ICONS.playerXp, REWARD_ICONS.exp);
   // every entry is a local asset under assets/
@@ -60,14 +62,49 @@ test('result word mark is vector, sized to the crest, and no longer the 480px ra
   assert.ok(!/<text/.test(svg), 'word mark must be outlines, not live text');
 });
 
-test('campaign AFK chest chips and flying loot use the same framed reward icons', () => {
+test('AFK chest chips and receipt represent the real grant keys, not mastery or stamina', () => {
   for (const file of ['src/ui/campaign-scene.js', 'src/ui/folded/afk-chest-runtime-v1-body.html']) {
     const src = read(file);
-    assert.ok(src.includes(`['gold', 'Vàng', '${REWARD_ICONS.gold}']`), `${file} gold chip`);
-    assert.ok(src.includes(`['tinh', 'Tinh thông', '${REWARD_ICONS.mastery}']`), `${file} mastery chip`);
-    assert.ok(src.includes(`['hoat', 'Hoạt lực', '${REWARD_ICONS.stamina}']`), `${file} stamina chip`);
-    assert.ok(!src.includes('result-icons-art/'), `${file} still draws old reward art`);
+    const rows = src.slice(src.indexOf('const sceneRewards = ['), src.indexOf('const sceneDock = ['));
+    assert.ok(rows.includes(`['gold', 'Vàng', '${RESOURCE_ICONS.gold}']`), `${file} gold chip`);
+    assert.ok(rows.includes(`['tinh', 'Tinh Lực', '${RESOURCE_ICONS.tinh}']`), `${file} tinh chip`);
+    assert.ok(rows.includes(`['hoat', 'Hoạt Lực', '${RESOURCE_ICONS.hoat}']`), `${file} hoat chip`);
+    assert.doesNotMatch(rows, /Tinh thông|icon-tinh-thong|resource-energy/);
+    assert.ok(src.includes(`src="${RESOURCE_ICONS.gems}" alt="Ngọc"`), `${file} gems wallet`);
+    assert.match(src, /sceneRewards\.filter\(\(\[key\]\) => outcome\.reward\[key\] > 0\)/);
   }
   for (const file of ['src/ui/campaign-scene.css', 'src/ui/folded/afk-chest-runtime-v1-head.html'])
     assert.match(read(file), /\.cs-rewards img\{width:30px;height:30px;object-fit:contain/);
+});
+
+test('Túi and Bách Bảo Rương agree on base assets; result gold cannot swap artwork by label', () => {
+  for (const file of ['src/ui/folded/bag-hall-v1-body.html', 'src/ui/folded/bach-bao-ruong-v1-body.html']) {
+    const src = read(file);
+    for (const key of ['gold', 'gems', 'tinh', 'hoat', 'so']) {
+      assert.ok(existsSync(new URL(RESOURCE_ICONS[key], root)), `missing ${RESOURCE_ICONS[key]}`);
+      assert.ok(src.includes(`${key}: '${RESOURCE_ICONS[key]}'`), `${file} ${key}`);
+    }
+  }
+  assert.ok(read('src/ui/folded/bach-bao-ruong-v1-body.html').includes('src="${ART.gems}" alt="Ngọc"'));
+  for (const file of ['src/ui/folded/shop-3d-v1-body.html', 'src/ui/folded/index-concepts-body.html'])
+    assert.ok(read(file).includes(RESOURCE_ICONS.gems), `${file} gems`);
+  const result = read('src/ui/folded/result-v7-body.html');
+  assert.ok(result.includes(`gold:"${RESOURCE_ICONS.gold}"`));
+  assert.ok(result.includes(`gems:"${RESOURCE_ICONS.gems}"`));
+  assert.doesNotMatch(result, /goldStage/);
+  assert.ok(result.includes(REWARD_ICONS.mastery));
+});
+
+test('Hub, both shops, Jobs and Mail load the canonical Ngọc art at its own cache path', () => {
+  for (const name of [
+    'src/ui/folded/hub-responsive-visibility-v1-head.html', 'src/ui/folded/shop-runtime-v1-body.html',
+    'src/ui/folded/shop-3d-v1-body.html', 'src/ui/folded/jobs-hall-v1-body.html', 'src/ui/folded/mail-hall-v1-body.html'
+  ]) {
+    const src = read(name);
+    assert.ok(src.includes(RESOURCE_ICONS.gems), name);
+    assert.doesNotMatch(src, /resource-gem-imagen\.(?:png|webp)/, name);
+  }
+  const mail = read('src/ui/folded/mail-hall-v1-body.html');
+  assert.match(mail, /rw\.tinh\b[^\n]+label: 'Tinh Lực'/);
+  assert.match(mail, /rw\.hoat\b[^\n]+label: 'Hoạt Lực'/);
 });
