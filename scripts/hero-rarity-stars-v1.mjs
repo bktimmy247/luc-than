@@ -4,7 +4,7 @@ const MARK = '/* HERO_RARITY_STARS_V1 */';
 export function buildStarUpResultView({hero,beforeStars,afterStars,portrait,tier='',beforeProgress,afterProgress}={}){
   const before=Number(beforeStars),after=Number(afterStars),name=String(hero?.name||'').trim(),image=String(portrait||'');
   if(!name||!Number.isInteger(before)||!Number.isInteger(after)||before<1||after<=before||after>6)return null;
-  const labels={power:'Lực chiến',hp:'HP',atk:'Công',def:'Thủ'};
+  const labels={power:'Lực chiến',hp:'Sinh lực',atk:'Công',def:'Thủ'};
   const stats=Object.entries(labels).flatMap(([key,label])=>{
     const a=beforeProgress?.[key],b=afterProgress?.[key];
     return Number.isFinite(a)&&Number.isFinite(b)?[{key,label,before:a,after:b,gain:b-a}]:[];
@@ -27,6 +27,35 @@ export function runStarUpOnce({id,button,readStars,readProgress,performStarUp,sh
   const afterProgress=snapshot();
   showResult(id,beforeStars,result,{beforeProgress,afterProgress});refresh?.();render?.(id);return result;
 }
+function fitStarUpPortrait(image,stage){
+  // Fit the original alpha silhouette, not the transparent source canvas.
+  // Sampling only for layout: the visible image remains the original asset.
+  const setup=()=>{
+    if(!image.isConnected||!image.naturalWidth||!image.naturalHeight)return;
+    const nw=image.naturalWidth,nh=image.naturalHeight;
+    const factor=Math.min(1,384/Math.max(nw,nh)),w=Math.max(1,Math.round(nw*factor)),h=Math.max(1,Math.round(nh*factor));
+    let box={x:0,y:0,r:1,b:1},sampled=false;
+    try{
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,w,h);
+      const data=ctx.getImageData(0,0,w,h).data;let l=w,t=h,r=-1,b=-1;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=16){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+      if(r>=l&&b>=t){box={x:Math.max(0,l-1)/w,y:Math.max(0,t-1)/h,r:Math.min(w,r+2)/w,b:Math.min(h,b+2)/h};sampled=true;}
+    }catch(_){}
+    const fit=()=>{
+      if(!image.isConnected){image._starFitObserver?.disconnect();return;}
+      const sw=stage.clientWidth,sh=stage.clientHeight;if(!sw||!sh)return;
+      const scale=Math.min(sw*.88/(nw*(box.r-box.x)),sh*.80/(nh*(box.b-box.y)));
+      const iw=nw*scale,ih=nh*scale,left=sw*.52-iw*(box.x+box.r)/2,top=sh*.85-ih*box.b;
+      Object.assign(image.style,{position:'absolute',width:iw+'px',height:ih+'px',maxWidth:'none',maxHeight:'none',left:left+'px',top:top+'px',objectFit:'fill'});
+      stage.dataset.starPortraitFit=sampled?'alpha':'full';
+      stage.dataset.starPortraitBounds=JSON.stringify({left:left+iw*box.x,top:top+ih*box.y,right:left+iw*box.r,bottom:top+ih*box.b,width:sw,height:sh,source:box});
+    };
+    fit();
+    if(typeof ResizeObserver==='function'){image._starFitObserver?.disconnect();image._starFitObserver=new ResizeObserver(fit);image._starFitObserver.observe(stage);}
+  };
+  if(image.complete&&image.naturalWidth)setup();else image.addEventListener('load',setup,{once:true});
+}
 function showHeroStarUpResult(id,beforeStars,result,progress={}){
   const hero=DATA.heroes[id]||{};
   const registered=typeof characterAsset==='function'?(characterAsset(id,'card')||characterAsset(id,'master')||characterAsset(id,'avatar')):'';
@@ -45,7 +74,7 @@ function showHeroStarUpResult(id,beforeStars,result,progress={}){
   const burst=document.getElementById('rewardBurst');
   if(burst){
     burst.replaceChildren();burst.hidden=!view.portrait;burst.setAttribute('aria-label',view.heroName);
-    if(view.portrait){const image=node('img','reward-star-portrait');image.src=view.portrait;image.alt=view.heroName;burst.appendChild(image);}
+    if(view.portrait){const image=node('img','reward-star-portrait');image.src=view.portrait;image.alt=view.heroName;burst.appendChild(image);fitStarUpPortrait(image,burst);}
   }
   const box=document.getElementById('rewardItems');
   if(box){
@@ -78,7 +107,7 @@ export function patchHeroRarityStars(html, domain) {
     // patching the first occurrence is what the runtime needs.
     html = parts.join('\u0000').replace('\u0000', () => replacement).split('\u0000').join(anchor);
   };
-  const runtimeHelpers=[buildStarUpResultView.toString(),readHeroStarUpDisplay.toString(),runStarUpOnce.toString(),showHeroStarUpResult.toString()].join('\n');
+  const runtimeHelpers=[buildStarUpResultView.toString(),readHeroStarUpDisplay.toString(),runStarUpOnce.toString(),fitStarUpPortrait.toString(),showHeroStarUpResult.toString()].join('\n');
   once('const SAVE_KEY="an_ba_dao_save_v1";', MARK + '\n' + domain.replace(/^export\s+/gm, '') + '\n' + runtimeHelpers + "\nconst __HV_QA_STARUP__=(()=>{try{return new URLSearchParams(location.search).get('qa')==='star-up'&&location.hostname.endsWith('.vercel.app')&&location.hostname.includes('-git-');}catch(_){return false;}})();\nconst SAVE_KEY=__HV_QA_STARUP__?'an_ba_dao_qa_star_up_v1':'an_ba_dao_save_v1';");
   once('function netOnline(){ return !!(NET.server&&NET.token); }', 'function netOnline(){ return !__HV_QA_STARUP__&&!!(NET.server&&NET.token); }');
   once('async function netAuth(kind){', `async function netAuth(kind){\n  if(__HV_QA_STARUP__){toast('QA chỉ dùng hồ sơ khách cục bộ.');return;}`);
