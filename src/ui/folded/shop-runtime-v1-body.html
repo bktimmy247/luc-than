@@ -394,101 +394,114 @@ function prepareShopBuy(player, key, opts = {}) {
   };
 
   let tipInfo = null;
+  let tipOpener = null;
 
-  function hideTip() {
+  function hideTip({ restoreFocus = true } = {}) {
     const tip = document.getElementById('hvItemTip');
     if (!tip) return;
     tip.hidden = true;
     tip.classList.remove('is-open');
+    if (restoreFocus && tipOpener?.isConnected && tipOpener.getClientRects().length) tipOpener.focus({ preventScroll: true });
+    tipOpener = null;
   }
 
   function goScreen(name) {
-    hideTip();
+    hideTip({ restoreFocus: false });
     if (typeof navTo === 'function') navTo(name);
     else if (typeof showScreen === 'function') showScreen(name);
   }
 
+  const tipText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]);
   function paintTip() {
     const tip = document.getElementById('hvItemTip');
     if (!tip || !tipInfo) return;
-    const info = tipInfo;
-    const how = (info.how || []).map(id => SRC[id]).filter(Boolean);
+    const info = tipInfo, t = tipText;
+    const how = [...new Set(info.how || [])].map(id => SRC[id]).filter(Boolean);
     const icon = info.icon
-      ? `<img src="${info.icon}" alt="">`
-      : `<span class="hv-tip-ic">${info.ic || '◆'}</span>`;
+      ? `<img src="${t(info.icon)}" alt="">`
+      : `<span class="hv-tip-ic">${t(info.ic || '◆')}</span>`;
     const stars = Math.max(0, Math.min(5, Number(info.stars) || 0));
-    const starHtml = stars ? `<span class="hv-tip-stars">${'★'.repeat(stars)}</span>` : '';
-    const rcls = String(info.cls || '').replace(/^.*?(t-[a-z]+).*$/, '$1') || 't-mat';
+    const starHtml = stars ? `<span class="hv-tip-stars" aria-label="${stars} sao">${'★'.repeat(stars)}</span>` : '';
+    const rcls = String(info.cls || '').match(/t-(?:ssr|ss|s|a|b|mat)\b/)?.[0] || 't-mat';
     const RL = { 't-ssr': 'Huyền thoại · SSR', 't-ss': 'Sử thi · SS', 't-s': 'Hiếm · S', 't-a': 'Tinh xảo · A', 't-b': 'Thường · B' };
     const rarTxt = RL[rcls] || 'Vật phẩm';
     const lvl = info.lvl != null ? Number(info.lvl) : null;
     const kind = info.kind || (info.tone === 'shard' ? 'Mảnh tướng' : 'Vật phẩm');
-    const qty = info.qty != null ? (typeof fmtN === 'function' ? fmtN(info.qty) : info.qty) : '—';
-    // Chỉ số lấy đúng hệ thống trang bị (giống bảng thông tin ô đồ): chỉ số chính, khuôn, dòng phụ.
+    const qty = info.qty != null ? (typeof fmtN === 'function' ? fmtN(info.qty) : Number(info.qty).toLocaleString('vi-VN')) : null;
+    const ownership = Array.isArray(info.ownership) ? info.ownership.filter(row => row?.name && row.qty != null) : [];
     const it = info.item || null;
     const maxLvl = it && typeof gearMaxLvl === 'function' ? gearMaxLvl(it) : 15;
-    let rows = [];
+    const rows = [];
     let moldTxt = '';
     if (it) {
       const sn = (typeof DATA !== 'undefined' && DATA.items && DATA.items.statName && DATA.items.statName[it.slot]) || '';
       const sv = typeof itemStat === 'function' ? (globalThis.hvShownItemStat?.(it) ?? itemStat(it)) : 0;
       if (sn) rows.push({ k: sn.charAt(0) + sn.slice(1).toLowerCase(), v: '+' + Number(sv).toLocaleString('vi-VN') });
       const mold = (typeof FORGE_MOLDS !== 'undefined' && it.mold && FORGE_MOLDS[it.mold]) ? FORGE_MOLDS[it.mold] : null;
-      if (mold) moldTxt = `<b class="tf-mold">${mold.name}</b> ${mold.desc || ''}`;
+      if (mold) moldTxt = `<p class="tf-mold"><b>${t(mold.name)}</b> ${t(mold.desc || '')}</p>`;
       const aff = typeof affixLines === 'function' ? affixLines(it) : [];
       for (const a of aff) { if (rows.length >= 4) break; const m = String(a.text || '').match(/^([+\-]?\d[\d.,]*%?)\s+(.+)$/); rows.push({ k: m ? m[2] : a.text, v: m ? m[1] : '', sp: !!a.special }); }
     }
-    if (!rows.length) rows = [{ k: 'Loại', v: kind }, { k: 'Phẩm cấp', v: rarTxt }, { k: 'Sở hữu', v: qty }, { k: 'Cách dùng', v: info.action || '—' }];
-    const srcs = how.slice(0, 2).map((s, k) => `<button type="button" class="hv-tip-src tf-c${k}" data-tip-go="${s.go}">${s.name}</button>`).join('');
-    tip.innerHTML = `<div class="hv-tip-card hv-tipf">
-      <button type="button" class="hv-tip-x" data-tip-close aria-label="Đóng">×</button>
-      <div class="hv-tip-head">
-        <div class="tf-art ${rcls}">${icon}${starHtml}</div>
-        <b class="tf-name">${info.title || ''}</b>
-        <span class="tf-strip ${rcls}">${rarTxt}</span>
-        <div class="tf-meta"><span>${kind}</span><span>Sở hữu: ${qty}</span></div>
+    const progress = it && Number.isFinite(lvl) && maxLvl > 0
+      ? `<div class="tf-upgrade"><span>Cường hoá</span><b>+${lvl}/${maxLvl}</b><progress value="${Math.max(0,Math.min(lvl,maxLvl))}" max="${maxLvl}" aria-label="Cấp cường hoá"></progress></div>` : '';
+    const srcs = how.map(s => `<button type="button" class="hv-tip-src" data-tip-go="${t(s.go)}">${t(s.name)}</button>`).join('');
+    const action = info.action || info.act;
+    const canAct = !!(action && (info.buyKey || info.go));
+    // A shard's existing explanation includes its actual unlock requirement; preserve it.
+    const description = info.use || info.what || '';
+    const shardDescription = info.tone === 'shard' && info.what && info.use && info.what !== info.use ? `<p>${t(info.what)}</p>` : '';
+    const owned = ownership.length ? ownership.map(row => `<span>${t(row.name)}: <b>${t(typeof fmtN === 'function' ? fmtN(row.qty) : Number(row.qty).toLocaleString('vi-VN'))}</b></span>`).join('') : (qty !== null ? `<span>Sở hữu: <b>${t(qty)}</b></span>` : '');
+    tip.innerHTML = `<div class="hv-tip-card hv-tip-ghd">
+      <header class="hv-tip-top"><h2 id="hvItemTipTitle">${t(info.title || 'Vật phẩm')}</h2><button type="button" class="hv-tip-x" data-tip-close aria-label="Đóng thông tin vật phẩm">×</button></header>
+      <div class="hv-tip-scroll" tabindex="0" role="region" aria-label="Nội dung vật phẩm">
+        <div class="hv-tip-head"><div class="tf-art ${rcls}">${icon}</div>${owned || starHtml ? `<div class="tf-meta">${owned}${starHtml}</div>` : ''}</div>
+        ${it || info.tone === 'shard' ? `<div class="tf-identity"><span>${t(kind)}</span><span class="${rcls}">${t(rarTxt)}</span></div>` : ''}
+        ${rows.length || progress ? `<section class="hv-tip-panel"><h3>Chỉ số</h3><div class="tf-rows">${rows.map(r => `<div class="tf-row${r.sp ? ' sp' : ''}"><span>${t(r.k)}</span><b>${t(r.v)}</b></div>`).join('')}</div>${progress}</section>` : ''}
+        <section class="hv-tip-panel tf-desc"><h3>Công dụng</h3>${moldTxt}${shardDescription}${description ? `<p>${t(description)}</p>` : ''}</section>
+        ${srcs ? `<section class="hv-tip-panel"><h3 class="hv-tip-how-title" data-tip-how>Cách nhận</h3><div class="hv-tip-sources">${srcs}</div></section>` : ''}
       </div>
-      <div class="hv-tip-body">
-        <div class="tf-rows">${rows.map(r => `<div class="tf-row${r.sp ? ' sp' : ''}"><span>${r.k}</span><b>${r.v}</b></div>`).join('')}</div>
-        <div class="tf-bar"><em style="width:${lvl != null ? Math.max(0, Math.min(100, lvl / maxLvl * 100)) : 0}%"></em></div>
-        <div class="tf-barv">${lvl != null ? `+${lvl}/${maxLvl}` : '—'}</div>
-        <div class="tf-desc">${moldTxt ? moldTxt + '<br>' : ''}${info.use || info.what || ''}</div>
-        <h4 class="hv-tip-how-title" data-tip-how>Cách nhận</h4>
-        ${srcs}
-      </div>
-      ${info.action ? `<button type="button" class="hv-tip-act" data-tip-act>${info.action}</button>` : ''}
-      <button type="button" class="tf-close" data-tip-close>Đóng</button>
+      <footer class="hv-tip-footer">${canAct ? `<button type="button" class="hv-tip-act" data-tip-act>${t(action)}</button>` : ''}<button type="button" class="tf-close" data-tip-close>Đóng</button></footer>
     </div>`;
   }
 
-  window.hvShowItemTip = function hvShowItemTip(info) {
+  window.hvShowItemTip = function hvShowItemTip(info, opener = document.activeElement) {
     let tip = document.getElementById('hvItemTip');
     if (!tip) {
       tip = document.createElement('div');
       tip.id = 'hvItemTip';
+      tip.className = 'hv-item-tip-ghd';
       tip.setAttribute('role', 'dialog');
+      tip.setAttribute('aria-modal', 'true');
+      tip.setAttribute('aria-labelledby', 'hvItemTipTitle');
       document.body.append(tip);
       tip.addEventListener('click', ev => {
         if (ev.target.closest('[data-tip-how]')) return;
         const go = ev.target.closest('[data-tip-go]');
-        if (go) {
-          goScreen(go.getAttribute('data-tip-go'));
-          return;
-        }
+        if (go) { goScreen(go.getAttribute('data-tip-go')); return; }
         if (ev.target.closest('[data-tip-act]')) {
           const k = tipInfo && tipInfo.buyKey;
-          hideTip();
-          if (k && typeof buyShop === 'function') buyShop(k);
+          if (k && typeof buyShop === 'function') { hideTip(); buyShop(k); }
           else if (tipInfo && tipInfo.go) goScreen(tipInfo.go);
           return;
         }
         if (ev.target === tip || ev.target.closest('[data-tip-close]')) hideTip();
       });
+      tip.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); hideTip(); return; }
+        if (ev.key !== 'Tab') return;
+        const list = [...tip.querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter(e => e.getClientRects().length);
+        if (!list.length) return;
+        const first = list[0], last = list[list.length - 1];
+        if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      });
     }
+    if (tip.hidden || !tip.classList.contains('is-open')) tipOpener = opener;
     tipInfo = info || {};
     tip.hidden = false;
     tip.classList.add('is-open');
     paintTip();
+    tip.querySelector('[data-tip-close]')?.focus({ preventScroll: true });
   };
 
   function purchaseStatus(it, bought) {
@@ -505,7 +518,7 @@ function prepareShopBuy(player, key, opts = {}) {
     return { state, label, message: result.message };
   }
 
-  function showUse(k) {
+  function showUse(k, opener) {
     const it = (P.shop && P.shop.stock || []).find(x => x.k === k);
     const tip = TIPS[k] || { what: 'Vật phẩm ngày.', use: 'Xem mô tả trên thẻ.', tone: 'gold', how: ['shop'] };
     const status = purchaseStatus(it, (P.shop?.bought || []).includes(k));
@@ -513,16 +526,17 @@ function prepareShopBuy(player, key, opts = {}) {
     if (it?.type === 'shards') qty = (P.shards && it.hero && P.shards[it.hero]) || 0;
     else if (it?.type === 'stam') qty = P.stamina || 0;
     else if (it?.type === 'gold') qty = P.gold || 0;
-    else if (it?.type === 'craftpack') qty = (P.tinh || 0);
+    else if (it?.type === 'craftpack') qty = it.hoat && !it.tinh ? (P.hoat || 0) : (P.tinh || 0);
     window.hvShowItemTip({
-      icon: it ? displayArt(it) : '',
+      icon: it ? (it.type === 'gold' ? 'assets/items/materials/gold.png' : it.type === 'stam' ? 'assets/ui/menu-v3233/icons/lossless-v1/resource-energy-imagen.webp' : displayArt(it)) : '',
       title: it ? displayName(it) : k,
       what: tip.what,
       use: status.message ? tip.use + ' ' + status.message.replace('💎', 'Ngọc') : tip.use,
       tone: tip.tone,
       how: tip.how,
-      qty
-    });
+      qty,
+      ownership: it?.type === 'craftpack' && it.tinh && it.hoat ? [{ name: 'Tinh Lực', qty: P.tinh || 0 }, { name: 'Hoạt Lực', qty: P.hoat || 0 }] : []
+    }, opener);
   }
 
   function openArgs() {
@@ -657,7 +671,7 @@ function prepareShopBuy(player, key, opts = {}) {
       if (slot) select(stock.find(it => it.k === slot.dataset.shopSelect));
     });
     details.addEventListener('click', () => {
-      if (selected) showUse(selected.k);
+      if (selected) showUse(selected.k, details);
     });
     buy.addEventListener('click', ev => {
       ev.preventDefault();

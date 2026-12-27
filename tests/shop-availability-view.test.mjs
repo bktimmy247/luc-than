@@ -37,7 +37,7 @@ test('shipped stage shows purchase eligibility while item info stays read-only',
   assert.ok(body.includes(domain), 'folded purchase gate matches current domain');
   for (const text of ['Thiếu Vàng', 'Thiếu Ngọc', 'Thể lực đầy', 'Chưa đủ chỗ', 'Đã mua']) assert.ok(body.includes(text), text);
   assert.match(body, /buy\.disabled = status\.state !== 'ready'/);
-  const details = body.slice(body.indexOf('function showUse(k)'), body.indexOf('function openArgs()'));
+  const details = body.slice(body.indexOf('function showUse('), body.indexOf('function openArgs()'));
   assert.match(details, /purchaseStatus\(it,/);
   assert.doesNotMatch(details, /buyKey:|action:/);
 });
