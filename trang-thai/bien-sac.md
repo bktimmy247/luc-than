@@ -1,9 +1,9 @@
 # Biến Sắc Quái Khách (Mộc, SSR, sát thủ)
-- Trạng thái: CHỜ ANH
-- Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 21:18
-- Nhánh, PR: chưa có
-- Bước kế: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng ulti (khung chụp từ Flow). Hình người: Bên A đang lo ảnh đứng mới (việc tao-hinh-2-5d), chờ anh duyệt đúng tướng này rồi mới quay
+- Trạng thái: ĐANG LÀM
+- Ai đang làm: Bên A
+- Cập nhật: 2026-12-27 18:13
+- Nhánh, PR: feat/bien-sac (sắp đẩy)
+- Bước kế: vẽ ảnh đứng mới gần chất Tiểu Linh, chờ anh chọn hình; trong lúc chờ làm luật chiêu, cân bằng, hiệu ứng, thoại
 
 ## Đã xong
 - Quay đủ 7 clip trên Flow. Mã từng clip, mốc ra đòn và lỗi cần xóa: khung-hinh/bien-sac/CLIP.md.
