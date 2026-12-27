@@ -38,7 +38,7 @@ ICONS = [
     ('rageSlow', 7, 1, 'debuff', 'down'), ('antiHeal', 3, 2, 'debuff', None), ('shieldBan', 7, 2, 'debuff', None),
     ('buffBan', 7, 3, 'debuff', None), ('rageBan', 11, 1, 'debuff', None), ('cooldownDelay', 8, 0, 'debuff', None),
     ('burn', 4, 0, 'debuff', None), ('brimstone', 4, 1, 'debuff', None), ('poison', 16, 0, 'debuff', None),
-    ('viperPoison', 4, 2, 'debuff', None), ('parasite', 4, 3, 'debuff', None), ('bleed', 3, 3, 'debuff', None),
+    ('viperPoison', 4, 2, 'debuff', None), ('parasite', 4, 3, 'debuff', None), ('bleed', 3, 3, 'debuff', None), ('chiDo', 30, 0, 'debuff', None),
     ('pheHuyetCo', 40, 0, 'debuff', None), ('dinhDat', 32, 0, 'debuff', None),
     ('stun', 16, 3, 'control', None), ('sleep', 5, 0, 'control', None), ('fear', 19, 0, 'control', None),
     ('confusion', 5, 2, 'control', None), ('silence', 18, 0, 'control', None), ('root', 6, 0, 'control', None),
