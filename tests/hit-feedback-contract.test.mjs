@@ -154,18 +154,18 @@ test('mass crit: every target keeps its own chain of three crit lines',()=>{
   for(const u of units)assert.equal(c.floaters.filter(f=>f.unitId===u.id).length,3,u.id);
   tick(30);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));c.addBattleHitFloater(c.unit,'BẠO KÍCH 4','red');
   assert.equal(c.floaters.filter(f=>f.unitId===c.unit.id).length,3,'a mass crit chain stays at three lines');
-  // A lone target's chain keeps four.
+  // So does a lone target's.
   const solo=feedbackContext();
   for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3','BẠO KÍCH 4'])solo.c.addBattleHitFloater(solo.c.unit,t,'red');
-  assert.equal(solo.c.floaters.length,4);
+  assert.equal(solo.c.floaters.length,3);
 });
 
 test('hits that land together pop 50ms apart, and the stack moves up only when each shows',()=>{
   const {c,tick}=feedbackContext();
-  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3','BẠO KÍCH 4'])c.addBattleHitFloater(c.unit,t,'red');
-  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,50,100,150]);
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3'])c.addBattleHitFloater(c.unit,t,'red');
+  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,50,100]);
   // Each held line waits, then shows in turn.
-  assert.deepEqual(Array.from(c.floaters,f=>f.held||false),[false,true,true,true]);
+  assert.deepEqual(Array.from(c.floaters,f=>f.held||false),[false,true,true]);
   const head=c.floaters[0].y;
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.equal(c.floaters[0].y,head,'nothing moves before the next line shows');
@@ -214,22 +214,22 @@ test('rows pushed to the top of the screen fade there instead of being cut off',
   assert.equal(newest.life,1.05);
 });
 
-test('a crit bursts into 3 to 5 rising crit lines that add up to exactly the damage dealt',()=>{
+test('a crit bursts into 3 rising crit lines that add up to exactly the damage dealt',()=>{
   const {c,tick}=feedbackContext();
   c.addBattleHitFloater(c.unit,'BẠO KÍCH −12345','red');
   const parts=Array.from(c.floaters,f=>Number(f.text.match(/\d+$/)[0]));
-  assert.equal(parts.length,5,'a five-digit crit keeps all five lines');
+  assert.equal(parts.length,3,'a five-digit crit bursts into three lines');
   assert.equal(parts.reduce((a,b)=>a+b,0),12345);
   assert.ok(c.floaters.every(f=>f.isCrit&&/^BẠO KÍCH −\d+$/.test(f.text)));
-  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,50,100,150,200]);
-  assert.deepEqual(Array.from(c.battleCritBurstParts(12345,false)),parts,'the same hit always bursts the same way');
-  // As many lines as keep each one at 1000 or more (owner 17/12/2026: "đưa lên 4 số"), 3 to 5.
-  for(const [n,lines] of [[5000,3],[6000,4],[9300,5]]){
-    const split=c.battleCritBurstParts(n,false);
-    assert.equal(split.length,lines,String(n));assert.ok(Math.min(...split)>=1000,String(n));
+  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,50,100]);
+  assert.deepEqual(Array.from(c.battleCritBurstParts(12345)),parts,'the same hit always bursts the same way');
+  // Always 3, however big the hit (owner 27/12/2026: "chí mạng thì nảy 3 dòng như mẫu đi").
+  for(const n of [30,3725,5000,6000,9300,98765,1234567]){
+    const split=c.battleCritBurstParts(n);
+    assert.equal(split.length,3,String(n));assert.equal(split.reduce((a,b)=>a+b,0),n);
+    if(n>=5000)assert.ok(Math.min(...split)>=1000,String(n));
   }
-  assert.equal(c.battleCritBurstParts(3725,false).length,3,'a crit too small for 4-digit lines keeps 3');
-  assert.deepEqual(Array.from(c.battleCritBurstParts(29,false)),[29],'tiny crits stay one line');
+  assert.deepEqual(Array.from(c.battleCritBurstParts(29)),[29],'tiny crits stay one line');
   tick(1000);
 });
 test('in a mass crit each burst is 3 lines, so stacks stay clear of the row above',()=>{
@@ -247,9 +247,9 @@ test('battle.html embeds the current hit-feedback and damage-floater runtimes ve
 
 test('each newer crit line covers the bottom third of the line before it',()=>{
   const {c,tick}=feedbackContext();
-  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3','BẠO KÍCH 4']){c.addBattleHitFloater(c.unit,t,'red');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3']){c.addBattleHitFloater(c.unit,t,'red');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   const rows=c.floaters.filter(f=>f.isCrit);
-  assert.equal(rows.length,4);
+  assert.equal(rows.length,3);
   for(let i=1;i<rows.length;i++){
     const older=rows[i-1],newer=rows[i];
     const overlap=c.battleCritDigitHeight(older)/2+c.battleCritDigitHeight(newer)/2-(newer.y-older.y);
@@ -263,7 +263,7 @@ test('the lines of a crit pile keep a small sideways offset each and never slide
   const lines=Array.from(c.floaters),seen=new Map();
   for(let i=0;i<30;i++){tick(17);for(let k=c.floaters.length-1;k>=0;k--)c.updateBattleHitFloater(c.floaters[k],.017);
     for(const f of lines)if(!f.held){if(!seen.has(f))seen.set(f,f.x);assert.equal(f.x,seen.get(f));}}
-  assert.equal(seen.size,5);
+  assert.equal(seen.size,3);
   assert.ok(new Set(seen.values()).size>=3,'the pile is not a tidy column');
   assert.ok([...seen.values()].every(x=>Math.abs(x-300)<=8),'and stays over the head');
 });
