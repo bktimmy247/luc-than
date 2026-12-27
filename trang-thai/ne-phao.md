@@ -1,13 +1,13 @@
 # Nê Pháo Đại Nương (Thổ, SSR, xạ thủ)
-- Trạng thái: ĐANG LÀM
+- Trạng thái: CHỜ DUYỆT
 - Ai đang làm: Bên A
-- Cập nhật: 2026-12-27 15:55
-- Nhánh, PR: feat/ne-phao (chưa có PR)
-- Bước kế: chụp khung từ sáu clip Bên B đã quay, viết luật pháo rơi trễ một hiệp, dựng tới PR nháp
+- Cập nhật: 2026-12-27 17:00
+- Nhánh, PR: feat/ne-phao (PR 699, nháp)
+- Bước kế: chủ dự án xem ảnh trong trận, chọn bản thoại và cho gộp
 
 ## Đã xong
-- Bộ chiêu: thiet-ke/bo-chieu-13-tuong.md, mục 11. Sáu clip thân đã có sẵn trong Flow (Bên B quay).
+- Luật pháo rơi trễ một hiệp, thân từ sáu clip Bên B quay, hiệu ứng, icon, tiếng, hai bản thoại, 12 bài kiểm riêng, cân bằng khoảng 52%.
 ## Đang dở
-- Khung hình, luật chiêu, hiệu ứng, icon, tiếng, thoại.
+- Chờ duyệt. Chưa thử trên iPhone thật, chưa nghe tiếng.
 ## Cần nhớ
-- Chủ dự án bảo Bên A dựng tướng này giúp Bên B (27/12 15:40). Bên B xin đừng làm trùng.
+- Nếu PR 696 (Hồng Tuyến) gộp trước thì PR 699 phải ghép main lại và nâng các số đếm tướng.
