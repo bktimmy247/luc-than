@@ -3,6 +3,8 @@
 // the `acting` block of authored-hero.js; damage, targets and effects stay in the combat domain.
 //   props    [{vfx,z:'floor'|'mid'|'over',keys,frames|frameMs|loop|hold|from|count,s,until,ghosts,blend,above}] a drawn
 //            object with its own flight path (whale, tombstone, wheel, phoenix flame)
+//            tall:n stretches it upward from its foot where the enemy rows stand further apart (portrait phones), n = 1 / the
+//            row gap it was painted for
 //   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
@@ -479,7 +481,7 @@ var ultActing=(()=>{
    ctx.save();
    if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
    if(P.below){const o=authoredActingPoint(p,P.below[0],0,P.below[1],false);ctx.beginPath();ctx.rect(-2000,o.y,6000,3000);ctx.clip();}
-   ctx.globalAlpha*=clamp(q.a*am,0,1);ctx.translate(q.x+(q.shake?q.shake*H*Math.sin(age*.19):0),q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx,q.sy);
+   ctx.globalAlpha*=clamp(q.a*am,0,1);ctx.translate(q.x+(q.shake?q.shake*H*Math.sin(age*.19):0),q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx,q.sy*(P.tall?clamp(p.ky*P.tall,1,1.8):1));
    if(tint){const g=authoredGhostSprite(def,P.vfx,frame,tint);if(g){ctx.scale(mirror?-s:s,s);ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);}}
    else if(p.st.bytes?.[P.vfx]){
     const n=p.slots||(p.slots=new Map()),o=P.src||P;if(!n.has(o))n.set(o,n.size);const b=byteCell(p,def,P.vfx,frame,n.get(o)+(am===1?'':'t'));

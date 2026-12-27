@@ -39,7 +39,7 @@ ICONS = [
     ('buffBan', 7, 3, 'debuff', None), ('rageBan', 11, 1, 'debuff', None), ('cooldownDelay', 8, 0, 'debuff', None),
     ('burn', 4, 0, 'debuff', None), ('brimstone', 4, 1, 'debuff', None), ('poison', 16, 0, 'debuff', None),
     ('viperPoison', 4, 2, 'debuff', None), ('parasite', 4, 3, 'debuff', None), ('bleed', 3, 3, 'debuff', None),
-    ('pheHuyetCo', 29, 0, 'debuff', None),
+    ('pheHuyetCo', 40, 0, 'debuff', None),
     ('stun', 16, 3, 'control', None), ('sleep', 5, 0, 'control', None), ('fear', 19, 0, 'control', None),
     ('confusion', 5, 2, 'control', None), ('silence', 18, 0, 'control', None), ('root', 6, 0, 'control', None),
     ('disarm', 19, 2, 'control', None), ('taunted', 6, 2, 'control', None), ('timeFreeze', 6, 3, 'control', None),
@@ -55,6 +55,7 @@ ICONS = [
     ('vetTuyet', 26, 0, 'mark', None),
     ('amPhach', 25, 0, 'mark', None), ('dayCang', 25, 1, 'mark', None),
     ('trangKhuyet', 28, 0, 'mark', None), ('banNguyet', 28, 1, 'mark', None), ('trangTron', 28, 2, 'mark', None),
+    ('baNhip', 29, 0, 'mark', None),
     ('statusGeneric', 11, 3, 'mark', None),
 ]
 FAMILY = {  # rim light, rim dark, plate centre, plate edge

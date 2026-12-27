@@ -551,6 +551,14 @@
     "hit": 1,
     "fall-die": 1
   },
+  "lang-thach": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
+  },
   "bach-tuc": {
     "idle": 1,
     "run": 1,

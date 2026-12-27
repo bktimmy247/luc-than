@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Bách Túc Miêu Nương và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -101,6 +101,26 @@ J={
  # gáy thắng: ba hồi, cỏ rạp soạt theo từng hồi
  'ultimate-crow':(1.7,-15.5,.72,1.3,[(0,1.,'gay',dict(d=1.3,f=3150,n=4,on=.2,off=.1)),(.02,.4,'gay',dict(d=1.3,f=2360,n=4,on=.2,off=.1,trill=29)),(.05,.4,'crack',dict(d=1.1,n=110,lo=2200,hi=8000,r=.5)),(.0,.35,'gust',dict(d=1.4,lo=160,hi=1500,f=3.3))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=72,d=.22,r=.06)),(0,.5,'knock',dict(f=300,r=.03)),(0,.35,'crack',dict(d=.12,n=9,lo=800,hi=5000,r=.03))]),
+},
+# Lãng Thạch: đá mài vào gió, đá gõ mặt nước. Bốn nhịp nảy lên cao dần để tai đếm được từng cú. Cả bộ là tệp mới.
+'lang-thach':{
+ # vung đĩa đá: khối nặng rẽ gió, đá nghiến
+ 'basic':(.6,-16,.75,.6,[(0,1.,'sweep',dict(d=.26,lo=160,hi=2600,pk=.62)),(.0,.8,'air',dict(d=.34,lo=70,hi=900,pk=.5)),(.02,.4,'crack',dict(d=.22,n=16,lo=180,hi=1500,r=.08,g=.03))]),
+ # đĩa đá nện vào người: đá đặc, dội trầm, nước bắn
+ 'basic-hit':(.9,-13,.9,.7,[(0,1.2,'boom',dict(f0=150,f1=42,d=.5,r=.13)),(0,.8,'knock',dict(f=190,r=.05)),(0,.7,'crack',dict(d=.25,n=24,lo=250,hi=3400,r=.05)),(.01,.7,'splash',dict(d=.6,r=.15,lo=500,hi=6000))]),
+ 'skip-1':(.55,-15,.82,.6,[(0,.8,'knock',dict(f=420,r=.035)),(0,1.,'splash',dict(d=.42,r=.1,lo=600,hi=6500)),(0,.7,'boom',dict(f0=210,f1=58,d=.24,r=.06)),(.05,.35,'bubble',dict(d=.25,n=8,f0=420,f1=1260))]),
+ 'skip-2':(.55,-14.6,.82,.6,[(0,.8,'knock',dict(f=520,r=.035)),(0,1.,'splash',dict(d=.42,r=.1,lo=600,hi=6500)),(0,.7,'boom',dict(f0=260,f1=58,d=.24,r=.06)),(.05,.35,'bubble',dict(d=.25,n=8,f0=520,f1=1560))]),
+ 'skip-3':(.55,-14.2,.82,.6,[(0,.8,'knock',dict(f=640,r=.035)),(0,1.,'splash',dict(d=.42,r=.1,lo=600,hi=6500)),(0,.7,'boom',dict(f0=320,f1=58,d=.24,r=.06)),(.05,.35,'bubble',dict(d=.25,n=8,f0=640,f1=1920))]),
+ 'skip-4':(.55,-13.6,.82,.6,[(0,.8,'knock',dict(f=780,r=.035)),(0,1.,'splash',dict(d=.42,r=.1,lo=600,hi=6500)),(0,.7,'boom',dict(f0=390,f1=58,d=.24,r=.06)),(.05,.35,'bubble',dict(d=.25,n=8,f0=780,f1=2340))]),
+ # lấy đà: nước rút, đĩa đá bắt đầu quay
+ 'ultimate':(1.1,-15,.8,1.,[(0,.9,'gust',dict(d=.9,lo=60,hi=600,f=5)),(0,.5,'bubble',dict(d=.6,n=16,f0=180,f1=520)),(.12,1.,'sweep',dict(d=.34,lo=170,hi=2800,pk=.7)),(.15,.6,'boom',dict(f0=120,f1=50,d=.35,r=.1))]),
+ 'ultimate-pass-1':(.75,-14.5,.85,.8,[(0,.9,'sweep',dict(d=.14,lo=240,hi=3600,pk=.5)),(.06,1.,'splash',dict(d=.6,r=.16,lo=420,hi=5600)),(.06,.9,'boom',dict(f0=170,f1=54,d=.3,r=.08)),(.06,.45,'crack',dict(d=.2,n=16,lo=300,hi=3600,r=.05))]),
+ 'ultimate-pass-2':(.8,-14,.86,.8,[(0,.9,'sweep',dict(d=.15,lo=3400,hi=260,pk=.5)),(.06,1.,'splash',dict(d=.65,r=.18,lo=520,hi=6800)),(.06,1.,'boom',dict(f0=155,f1=48,d=.34,r=.09)),(.1,.35,'bubble',dict(d=.4,n=12,f0=300,f1=1100))]),
+ # nín lặng: nước bị hút ngược lên cao, bong bóng thưa dần, rồi đĩa đá rít xuống
+ 'ultimate-raise':(.68,-17,.76,1.,[(0,.9,'air',dict(d=.46,lo=90,hi=1700,pk=.92,pw=2.6)),(.02,.35,'bubble',dict(d=.36,n=9,f0=420,f1=1500)),(.44,1.,'sweep',dict(d=.16,lo=300,hi=5200,pk=.8))]),
+ # mọi vòng sóng sập vào một lúc: đá nện sâu, nước nổ, rồi giọt rơi
+ 'ultimate-hit':(2.3,-10.5,.95,1.1,[(0,1.5,'boom',dict(f0=150,f1=28,d=1.3,r=.38)),(0,.8,'px:water-splash-02-352021',dict(d=1.3,out=.6)),(0,1.,'splash',dict(d=1.1,r=.32,lo=300,hi=6200)),(0,.8,'crack',dict(d=.5,n=50,lo=200,hi=3200,r=.12)),(0,.4,'px:supernatural-explosion-104295',dict(d=.9,out=.6,hi2=1800)),(.45,.5,'bubble',dict(d=1.2,n=26,f0=380,f1=1700)),(.35,.3,'splash',dict(d=1.3,r=.6,lo=1800,hi=8000))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=155,f1=70,d=.22,r=.06)),(0,.6,'knock',dict(f=260,r=.03)),(0,.3,'splash',dict(d=.2,r=.05))]),
 },
 # Bách Túc Miêu Nương: roi kim loại nhiều đốt lách cách, độc sền sệt. Cả bộ là tệp mới.
 'bach-tuc':{

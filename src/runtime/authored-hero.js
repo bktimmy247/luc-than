@@ -2882,6 +2882,10 @@ function authoredActFoe(k,t,out){
 }
 // hitTargets 'each': hit i belongs to target i alone, and the combat domain hears its own index (Huyền Cầm: the blow, then its echo).
 function authoredEachPlan(spec,ids){return spec.hits.map((_,i)=>({targets:ids[i]?[ids[i]]:[],index:i}));}
+// hitTargets 'skip' (Lãng Thạch): a stone skips along `ids` and starts over when it runs out of foes; the engine says how many skips this throw has.
+function authoredSkipPlan(spec,ids,skips){return spec.hits.map((_,i)=>({targets:i<skips&&ids.length?[ids[i%ids.length]]:[],index:i}));}
+/** The stone's hops: it leaves the foe of one hit on that hit and reaches the foe of the next one on the next. */
+function authoredSkipFlights(spec,plan){return plan.slice(1).flatMap((p,i)=>p.targets.length?[{t:getUnit(p.targets[0]),src:getUnit(plan[i].targets[0]),from:spec.hits[i],to:spec.hits[i+1]}]:[]);}
 // The attacker's pose, or null: {x (px, screen), y, sx, sy, sk}.
 function authoredActBody(u,def,m,elapsed){
  const rows=m&&m.kind==='basic'?def.battle.actions?.basic?.act?.body:null;if(!rows||authoredFeelReduced())return null;
@@ -3412,9 +3416,9 @@ function drawAuthoredHeroVfx(ctx,time){
    drawAuthoredVfxClip(ctx,def,pr.vfx,(f0+18*p)*fms,t.x-f*d0*(1-p),t.y-th*.5,th*(pr.scale||1),{mirror:f<0});
   }
  }
- const flights=spec.projectile&&!spec.projectile.passes&&!targetAnchor?(spec.projectile.perTarget&&info.plan?spec.hits.map((h,i)=>({t:getUnit(info.plan[i].targets[0]),from:h-(Number(spec.projectile.flight)||400),to:h})):[{t:(spec.projectile.through&&victims.length?victims.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x))[0]:victims[0]),from:spec.release,to:spec.hits[0]}]):[];
+ const flights=spec.projectile&&!spec.projectile.passes&&!targetAnchor?(spec.hitTargets==='skip'?(info.plan?authoredSkipFlights(spec,info.plan):[]):spec.projectile.perTarget&&info.plan?spec.hits.map((h,i)=>({t:getUnit(info.plan[i].targets[0]),from:h-(Number(spec.projectile.flight)||400),to:h})):[{t:(spec.projectile.through&&victims.length?victims.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x))[0]:victims[0]),from:spec.release,to:spec.hits[0]}]):[];
   // projectile.echo (its size): from the first foe the shot hops on to the second one and lands on the second hit.
-  if(spec.projectile?.echo&&victims[1]&&spec.hits.length>1)flights.push({t:victims[1],src:victims[0],from:spec.hits[0],to:spec.hits[1]});
+  if(spec.projectile?.echo&&victims[1]&&spec.hits.length>1&&spec.hitTargets!=='skip')flights.push({t:victims[1],src:victims[0],from:spec.hits[0],to:spec.hits[1]});
   for(const fl of flights)if(fl.t&&age>=fl.from&&age<=fl.to){
    const t=fl.t,p=Math.pow(Math.max(0,Math.min(1,(age-fl.from)/Math.max(1,fl.to-fl.from))),Number(spec.projectile.ease)||1); // ease > 1: it gathers speed
    const bh=authoredBodyHeight(u),th=authoredBodyHeight(t),f=authoredFacing(u);
@@ -3423,10 +3427,10 @@ function drawAuthoredHeroVfx(ctx,time){
    // hero.json projectile.arc: 0 = straight line (owner 2026-10-24, Lăng Tiêu "1 đường thẳng bay về phía địch").
    // The runtime used to ignore it and always hop .25 body heights. `animate` plays the VFX clip along the flight
    // instead of freezing frame 0.
-   const pr=spec.projectile,arcK=Number.isFinite(Number(pr.arc))?Number(pr.arc):.25;
+   const pr=spec.projectile,arcK=o===t?.55:Number.isFinite(Number(pr.arc))?Number(pr.arc):.25; // one foe left: the stone hops straight up and comes down on them again
    const x=sx+(ex-sx)*p,y=sy+(ey-sy)*p-bh*arcK*4*p*(1-p),dx=ex-sx,dy=ey-sy;
    const mirror=dx<0,angle=Math.atan2(dy-bh*arcK*4*(1-2*p),Math.abs(dx))*(mirror?-1:1);
-   drawAuthoredVfxClip(ctx,def,pr.vfx,pr.animate?Math.max(0,age-fl.from):0,x,y,bh*(o?Number(pr.echo)||1:pr.scale||1),{mirror,rotate:angle});
+   drawAuthoredVfxClip(ctx,def,pr.vfx,pr.animate?Math.max(0,age-fl.from):0,x,y,bh*(o?Number(pr.echo)||1:pr.scale||1),{mirror,rotate:spec.hitTargets==='skip'?angle*.22:angle}); // a skipping stone stays flat, it only tips along its hop
   }
   if(spec.area?.sweep&&info.sweep?.line){
    // area.sweep draw: summon beat (bird fades/scales in above the caster with a warm sigil, no full-screen flash),
@@ -4002,7 +4006,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):spec.hitTargets==='each'?authoredEachPlan(spec,info.targets):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);if(spec.swap&&cast.board)authoredBoardSwap(info,cast.board);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):spec.hitTargets==='each'?authoredEachPlan(spec,info.targets):spec.hitTargets==='skip'?authoredSkipPlan(spec,info.targets,cast.skips||spec.hits.length):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);if(spec.swap&&cast.board)authoredBoardSwap(info,cast.board);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
