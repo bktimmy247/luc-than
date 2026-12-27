@@ -36,7 +36,7 @@ try{
   await page.wait('document.documentElement.dataset.reset==="1"');
   await page.send('Page.navigate',{url:browser.origin+'/'});
   await boot(page);
-  run.fixture=await page.evaluate(`(()=>{P.stamina=120;P.staminaTickAt=Date.now();P.clearedChapters=[0,1,2];P.unlockedChapters=[0,1,2,3];P.gearPity={...(P.gearPity||{}),hunt:10};const own=P.squad.filter(x=>P.heroes[x.id]?.owned);if(!own.length)throw Error('no owned player');for(const item of own)Object.assign(DATA.heroes[item.id].stats,{hp:50000,atk:50000,def:5000,spd:400});if(!persist())throw Error('save fixture failed');navTo('hunt');return {team:own.map(x=>x.id)};})()`);
+  run.fixture=await page.evaluate(`(()=>{P.stamina=120;P.hoat=5000;P.staminaTickAt=Date.now();P.gear={...(P.gear||{})};for(const [slot,kind] of [['I','armor'],['II','charm'],['VII','boots'],['XII','weapon']]){const uid=(Number(P.itemSeq)||0)+1;const old=buildDropItem({uid,slot:kind,rar:'b',source:'stage'});if(!old)throw Error('invalid old gear fixture');P.itemSeq=uid;P.inventory.push(old);P.gear[slot]=uid;}P.clearedChapters=[0,1,2];P.unlockedChapters=[0,1,2,3];P.gearPity={...(P.gearPity||{}),hunt:10};const own=P.squad.filter(x=>P.heroes[x.id]?.owned);if(!own.length)throw Error('no owned player');for(const item of own)Object.assign(DATA.heroes[item.id].stats,{hp:50000,atk:50000,def:5000,spd:400});if(!persist())throw Error('save fixture failed');navTo('hunt');return {team:own.map(x=>x.id)};})()`);
   await page.wait(hallVisible);
   // Real hall buttons; choose A -> B -> A before entry (finisher chosen).
   for(const id of ['finisher','clean_field','finisher']){
@@ -85,6 +85,62 @@ try{
     expect(m.after.inventory.length===m.before.inventory.length+1&&m.after.itemSeq===m.before.itemSeq+1&&gear?.from==='boss'&&(i!==0||gear.rar==='ssr'),'gear/pity not committed once');
     expect(m.after.gearDay[boss+':'+m.entry.pending.day]===i+1,'daily loot counter wrong');
     if(direct)expect(!m.after.lease&&!m.after.event,'direct return did not release accepted lease/event');
+    await page.wait('!!document.querySelector(".hvh-loot[open]")',10000);
+    expect(await page.evaluate('document.querySelector(".hvh-loot[open]").dataset.lootUid')===String(gear.uid),'popup displayed wrong receipt item');
+    await page.wait('[...document.querySelectorAll(".hvh-loot img")].every(img=>img.complete&&img.naturalWidth>0)',10000);
+    expect(await page.evaluate('[...document.querySelectorAll(".hvh-loot-card .hvh-loot-item")].every(img=>img.getBoundingClientRect().bottom<=img.closest(".hvh-loot-card").querySelector("strong").getBoundingClientRect().top+1)'), 'item art overlapped name');
+    await shot('hunt-'+i+'-loot');
+    if(i===0){
+      const uiState='JSON.stringify({gear:P.gear,inventory:P.inventory,gold:P.gold,gems:P.gems,hoat:P.hoat,revision:P.revision})';
+      const before=await page.evaluate(uiState);
+      await page.evaluate("document.querySelector('[data-loot-compare]').scrollIntoView({block:'center'})");
+      await page.click('[data-loot-compare]');
+      await page.wait('!!document.querySelector("[data-loot-equip]")');
+      expect(await page.evaluate(uiState)===before,'preview mutated player or receipt');
+      await shot('hunt-0-compare-empty');
+      // Compare against a normal existing same-kind piece using the real select.
+      m.replaced=await page.evaluate('(()=>{const el=document.querySelector("[data-loot-slot]");const opt=[...el.options].find(o=>P.gear[o.value]!=null);if(!opt)throw Error("no existing matching gear");const uid=P.gear[opt.value];el.value=opt.value;el.dispatchEvent(new Event("change",{bubbles:true}));return {slot:opt.value,uid};})()');
+      expect(await page.evaluate(uiState)===before,'select mutated player or receipt');
+      m.preview=await page.evaluate('(()=>{const p=document.querySelector(".hvh-loot-power");return {before:Number(p.dataset.lootBefore),after:Number(p.dataset.lootAfter),slot:document.querySelector("[data-loot-slot]").value,actual:hvShownPower(teamPower())}})()');
+      expect(m.preview.before===m.preview.actual,'preview before incorrect');
+      await page.wait('[...document.querySelectorAll(".hvh-loot img")].every(img=>img.complete&&img.naturalWidth>0)',10000);
+      await shot('hunt-0-compare');
+      await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:2,mobile:true});
+      const mobileLayout=await page.evaluate('(()=>{const root=document.querySelector(".hvh-loot");const rt=root.getBoundingClientRect();const ctr=[...root.querySelectorAll("button,select")].map(b=>{const r=b.getBoundingClientRect();return {w:r.width,h:r.height,in:r.left>=rt.left-2&&r.right<=rt.right+2&&r.top>=rt.top-2&&r.bottom<=rt.bottom+2}});return {width:rt.width,height:rt.height,controls:ctr,overlap:[...root.querySelectorAll(".hvh-loot-card .hvh-loot-item")].some(img=>img.getBoundingClientRect().bottom>img.closest(".hvh-loot-card").querySelector("strong").getBoundingClientRect().top+1)}})()');
+      expect(mobileLayout.controls.every(r=>r.w>=44&&r.h>=44&&r.in)&&!mobileLayout.overlap,'small compare button/overlap');
+      m.mobileLayout=mobileLayout;
+      await shot('hunt-0-compare-small');
+      await page.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+      const actual=await page.evaluate('({gold:P.gold,gems:P.gems,hoat:P.hoat,inventory:P.inventory.length})');
+      await page.evaluate("document.querySelector('[data-loot-equip]').scrollIntoView({block:'center'})");
+      await page.click('[data-loot-equip]');
+      await page.wait('!!document.querySelector("[data-loot-enhance]")');
+      m.equipped=await page.evaluate('({gold:P.gold,gems:P.gems,hoat:P.hoat,inventory:P.inventory.length,gear:P.gear,power:hvShownPower(teamPower())})');
+      expect(m.equipped.gear[m.preview.slot]===gear.uid&&m.equipped.power===m.preview.after,'equipped item or predicted power mismatch');
+      expect(await page.evaluate('P.inventory.some(it=>it.uid==='+m.replaced.uid+')'),'old worn item lost');
+      for(const k of ['gold','gems','hoat','inventory'])expect(m.equipped[k]===actual[k],'equip changed '+k);
+      expect(await page.evaluate('document.querySelectorAll(".hvh-loot-card").length')===1,'equipped state duplicated item');
+      await shot('hunt-0-equipped');
+      await page.evaluate("document.querySelector('[data-loot-enhance]').scrollIntoView({block:'center'})");
+      await page.click('[data-loot-enhance]');
+      await page.wait('!document.querySelector(".hvh-loot[open]") && !!document.querySelector(".hv-gear-screen.is-active [data-gear-enhance]")',10000);
+      const costs=await page.evaluate('(()=>{const item=P.inventory.find(it=>it.uid==='+gear.uid+');return {lvl:item.lvl,cost:enhCost(item),gold:P.gold,hoat:P.hoat}})()');
+      await page.evaluate("document.querySelector('.hv-gear-screen.is-active [data-gear-enhance]').scrollIntoView({block:'center'})");
+      await page.click('.hv-gear-screen.is-active [data-gear-enhance]');
+      m.enhanced=await page.evaluate('(()=>{const item=P.inventory.find(it=>it.uid==='+gear.uid+');return {lvl:item.lvl,gold:P.gold,hoat:P.hoat,power:hvShownPower(teamPower())}})()');
+      expect(m.enhanced.lvl===costs.lvl+1&&m.enhanced.gold===costs.gold-costs.cost.gold&&m.enhanced.hoat===costs.hoat-costs.cost.hoat&&m.enhanced.power>=m.equipped.power,'enhance exact fee/uid mismatch');
+      await shot('hunt-0-enhanced');
+      await page.evaluate("navTo('hunt')");
+      await page.wait(hallVisible);
+    }else{
+      await page.send('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:2,mobile:true});
+      await page.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+      await shot('hunt-1-small-reduced');
+      await page.evaluate("document.querySelector('[data-loot-later]').scrollIntoView({block:'center'})");
+      await page.click('[data-loot-later]');
+      await page.wait('!document.querySelector(".hvh-loot[open]")');
+      expect(await page.evaluate('P.inventory.some(it=>it.uid==='+gear.uid+')'),'dismiss removed item');
+    }
     await shot('hunt-'+i+'-returned');
   }
   expect(run.matches[0].entry.pending.bossId===run.matches[1].entry.pending.bossId&&run.matches[0].entry.pending.id!==run.matches[1].entry.pending.id,'must be same boss, distinct attempts');

@@ -229,8 +229,8 @@
           <button type="button" class="hv-fest-back" data-fest-back aria-label="Về Thành Chính">‹</button>
           <b>Lễ Hội</b>
           <div class="hv-fest-chips">
-            <span class="hv-fest-chip" data-fest-so aria-label="${fmt(P.so)} Sò">🐚 ${fmt(P.so)}</span>
-            <span class="hv-fest-chip" data-fest-gold aria-label="${fmt(P.gold)} Vàng">🪙 ${fmt(P.gold)}</span>
+            <span class="hv-fest-chip" data-fest-so aria-label="${fmt(P.so)} Sò"><img class="hv-fest-chip-icon" src="assets/ui/festival/bbr/so.png" alt=""> ${fmt(P.so)}</span>
+            <span class="hv-fest-chip" data-fest-gold aria-label="${fmt(P.gold)} Vàng"><img class="hv-fest-chip-icon" src="assets/items/materials/gold.png" alt=""> ${fmt(P.gold)}</span>
           </div>
         </div>
         <div class="hv-fest-hero">

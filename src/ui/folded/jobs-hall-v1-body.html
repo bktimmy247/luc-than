@@ -112,7 +112,7 @@
 
   const RW_KINDS = {
     gold: ['Vàng', 'assets/items/materials/gold.png'],
-    gems: ['Ngọc', 'assets/ui/menu-v3233/icons/resource-gem-imagen.png'],
+    gems: ['Ngọc', 'assets/ui/festival/bbr/gems.png'],
     shards: ['Mảnh tướng', 'assets/result-icons-art/hero-shard-imagen.png'],
     tinh: ['Tinh Lực', 'assets/items/materials/tinh-luc.png'],
     hoat: ['Hoạt Lực', 'assets/items/materials/hoat-luc.png']

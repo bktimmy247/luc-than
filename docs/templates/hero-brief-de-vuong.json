@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng, bộ chiêu và ảnh đứng chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở DE_VUONG trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "de_vuong",
+  "slug": "de-vuong",
+  "name": "Dế Vương Thiết Cước",
+  "fullName": "Dế Vương Thiết Cước - Vô Địch Sới Cỏ",
+  "he": "moc",
+  "faction": "an_ba_dao",
+  "archetype": "striker",
+  "rarity": "ssr",
+  "color": "#8a4ad0",
+  "role": "Đột kích thách đấu tay đôi",
+  "weapon": "Đôi càng sắt",
+  "gender": "Nam",
+  "age": "Thiếu niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Vô địch mọi sới chọi dế, chưa từng thua ai trong vòng cỏ của mình. Đã bị cậu thách thì trong sới chỉ còn hai người, và chỉ một người bước ra.",
+  "voice": {
+    "lobby": "Sới này của ta! Ai dám bước vào… thì đừng hòng bước ra!",
+    "ultimate": "Vào sới!"
+  },
+  "stats": {
+    "hp": 1150,
+    "mp": 60,
+    "atk": 160,
+    "def": 70,
+    "spd": 106
+  },
+  "kit": {
+    "passive": {
+      "name": "Gáy Thắng",
+      "desc": "[Thách Đấu]: hai bên chỉ đánh được nhau, tuyệt kỹ đánh lan của kẻ đó cũng chỉ trúng Dế Vương, còn sát thương của những kẻ khác lên Dế Vương giảm 25%. Kẻ đang bị [Thách Đấu] gục thì Dế Vương hồi 25 nộ và tăng 10% Công tới hết trận, nhiều nhất 3 lần."
+    },
+    "basic": {
+      "name": "Tung Càng Thách Đấu",
+      "power": 1.1,
+      "target": "enemy",
+      "hits": 2,
+      "desc": "Hất cằm thách rồi bật vào đá hai cú bằng càng lên địch hàng trước có Công cao nhất, mỗi cú 55% Công. Kẻ trúng cú thứ hai bị [Thách Đấu] trong 1 hiệp."
+    },
+    "ultimate": {
+      "name": "Nhất Sới Định Vương",
+      "power": 2.8,
+      "target": "enemy",
+      "hits": 7,
+      "desc": "Dậm chân, cỏ mọc vút thành vòng sới, kéo địch có Công cao nhất vào giữa. Đá liên hoàn sáu cú rồi lộn ngược tung cú quyết định, hất kẻ đó văng khỏi sới. Tổng 200% Công nhân số địch còn sống, thấp nhất 280% Công, hơn nửa dồn vào cú cuối, và đặt [Thách Đấu] 1 hiệp."
+    }
+  }
+}
