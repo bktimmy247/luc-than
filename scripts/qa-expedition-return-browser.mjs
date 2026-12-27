@@ -81,7 +81,14 @@ try{
       if(!await page.evaluate('P.rogue?.active===true')){
         // First entry auto-starts; after a deliberate abandon this button is visible.
         await page.wait("P.rogue?.active===true || !!document.querySelector('#hvm3 [data-k=start]')");
-        if(!await page.evaluate('P.rogue?.active===true'))await click(page,'#hvm3 [data-k="start"]');
+        if(!await page.evaluate('P.rogue?.active===true')){
+          // Auto-start may finish after the branch check, replacing the Start
+          // button before scroll/click. Accept only that exact successful state.
+          try { await click(page,'#hvm3 [data-k="start"]'); }
+          catch (err) {
+            if(!await page.evaluate('P.rogue?.active===true && P.rogue.floor===1 && !P.rogue.pending'))throw err;
+          }
+        }
       }
       await page.wait('P.rogue?.active===true&&P.rogue?.floor===1&&!P.rogue.pending');
       await page.wait("!!document.querySelector('#hvm3 .hvm3-card[data-i=\"2\"]')?.textContent.includes('Lối Nứt')");

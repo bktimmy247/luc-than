@@ -263,5 +263,68 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang};
+ // Hồi Khắc Tiên Sinh (27/12/2026): the clock on his back winds up behind him, tips over and lies down under the whole team, its
+ // hands racing backwards; every teammate's bronze shadow of a round ago walks back into the body (first beat: the heal); the
+ // hands stop dead at XII, the scratches close (second beat: the newest debuff is gone) and the dial folds into a ring of bronze
+ // dust; a small second hand then runs one lap round every pair of feet. No cracked ground, no blast, nothing near white.
+ const vanKhac=(()=>{
+  const TILT=1080,LAID=1640,SPIN=1300,BACK=1750,H1=2900,H2=3500,FOLD=3640,DUST=3860,END=4950,SQ=.66;
+  const OLD=[[0,'#170604'],[.35,'#5e2110'],[.65,'#b8661f'],[1,'#eab464']];
+  /** Degrees the minute hand has turned (backwards on screen): three clicks of the key, then a race that stops at XII; the hour hand
+   *  goes back a quarter of the dial with it, from III, so both point at XII when the clock strikes. */
+  const hand=A=>{
+   const t=A.age,k=A.k,click=26*(k(380,460,'out')+k(640,720,'out')+k(900,980,'out')),u=k(SPIN,H2,'linear'),race=1002*(u<.55?.5*Math.pow(u/.55,2)*.9:.45+.55*(1-Math.pow(1-(u-.55)/.45,2)));
+   return -(click+race);
+  };
+  /** The dial lying (or standing: sq 1) at (x,y), radius r in canvas units. The enemy side is mirrored, a clock is not. */
+  const clock=(A,x,y,r,sq,a,o={})=>{
+   if(a<=.01||r<=2)return;const c=A.ctx,H=A.H,h=2*r*1.02/H,m=(c.getTransform?.()?.a??1)<0?-1:1,fr=Math.floor(A.age/115)%4,g=hand(A),still=A.age>H2-60;
+   c.save();c.translate(x,y);c.scale(m,sq);c.rotate((o.rot||0)*Math.PI/180);
+   A.spr('dial',fr,0,0,h,{a,slot:o.slot||'d'});
+   A.spr('hands',still?3:1,0,0,h,{a,rot:90+g/12,slot:'hh'});A.spr('hands',still?2:0,0,0,h,{a,rot:g,slot:'mm'});
+   c.restore();
+  };
+  const own=A=>A.L.reduce((a,s)=>[a[0]+s.x/A.L.length,a[1]+s.y/A.L.length],[0,0]);
+  const small=(A,x,y,r,a,rot,ring)=>{if(a<=.01)return;const c=A.ctx,h=2*r*1.03/A.H,m=(c.getTransform?.()?.a??1)<0?-1:1;c.save();c.translate(x,y);c.scale(m,.34);A.dot(0,0,1.15*r,'#2a0a04',.62*a,'source-over');if(ring>0)A.spr('mini',Math.floor(A.age/115)%2,0,0,h,{a:a*ring});for(let i=0;i<2;i++)A.spr('mini',2,0,0,h,{a,rot});c.restore();};
+  return {
+   floor(A){
+    const t=A.age,H=A.H,k=A.k,o=A.P('home',-.06,-.62),[ox,oy]=own(A),lay=k(TILT,LAID),on=k(300,620);
+    const fold=k(FOLD,DUST,'in'),r0=1.42*H,R=(A.wide?3.0:2.75)*H,x=o.x+(ox-o.x)*lay,y=o.y+(oy+.02*H-o.y)*lay-Math.sin(Math.PI*lay)*.9*H,r=(r0+(R-r0)*lay)*(1-.93*fold),sq=1+(SQ-1)*lay;
+    // warm dark ground, so the bronze lines are the brightest thing on the field
+    A.dot(x,y,1.5*r,'#3a0c06',.75*on*(1-fold),'source-over');A.dot(x,y,1.25*r,'#8a3410',.36*on*(1-fold),'lighter');
+    // the clicks of the key push the dial a little
+    const kick=[380,640,900].reduce((a,b)=>a+(t>b?Math.exp(-(t-b)/90):0),0);
+    clock(A,x,y,r*(1+.05*kick),sq,on*(1-.75*fold),{rot:-40*fold});
+    // bronze dust runs out where the dial folded
+    const u=(t-DUST+60)/640;if(u>0&&u<1)for(const [d,z] of [[0,1],[.18,.72]]){const v=u-d;if(v>0){const c=A.ctx;c.save();c.translate(ox,oy);c.scale(1,SQ);A.spr('wave',Math.min(5,v*6),0,0,2*R*z/A.H*(.8+.5*v),{a:(1-v)**.6});c.restore();}}
+    // shadows of a round ago: ahead of the body, facing the foes, they walk backwards into it, one tick of the clock per step
+    for(const s of A.L){
+     if(t<BACK||t>H1+120)continue;const e=BACK+70*s.n;
+     A.dot(s.x+.5*H,s.y-.5*s.h,1.2*s.h,'#120403',.45*k(BACK,BACK+260)*(1-k(H1-120,H1+100)));
+     for(let j=3;j>=0;j--){
+      const q=Math.max(0,Math.min(1,(t-e-j*70)/(H1-e-40))),n=6,step=(Math.floor(q*n)+(1-Math.pow(1-(q*n%1),4)))/n,d=1-Math.min(1,step),x=s.x+1.32*H*d,a=(.86-.2*j)*k(e+j*40,e+j*40+200)*(1-k(H1-10,H1+120));
+      if(a>.02&&(j===0||d>.03))A.unit(s.n,x,s.y+.05*H*Math.abs(Math.sin(q*n*Math.PI))*-1,{map:OLD,key:'khac',a});
+     }
+    }
+    // afterwards: a small second hand runs one lap forward round every pair of feet, then goes out
+    for(const s of A.L){const b=DUST+90*s.n,v=k(b,b+840,'linear');if(v<=0)continue;small(A,s.x,s.y+.02*H,.62*s.h,k(b,b+140)*(1-k(b+800,b+1060)),360*(v*v*(3-2*v)),1);}
+   },
+   mid(){},
+   over(A){
+    const t=A.age,H=A.H,k=A.k,put=A.sheet('mote'),[ox,oy]=own(A),R=2.75*H;
+    // dust and small wheels fall upwards and are drawn back into the rim while the hands race
+    if(put&&t>SPIN&&t<FOLD+200){const n=A.low?54:96,al=k(SPIN,SPIN+350)*(1-k(H2,FOLD+160));for(let j=0;j<n;j++){
+      const life=620+520*A.r(j,1),v=((t-SPIN)/life+A.r(j,2))%1,g=A.r(j,3)*6.283-(t-SPIN)*.0011,q=R*(1.02+(.62*A.r(j,4)-.2)*(1-v)),x=ox+Math.cos(g)*q,y=oy+Math.sin(g)*q*SQ+(1-v)*(.5+1.5*A.r(j,5))*H,a=al*Math.min(1,v*5)*Math.min(1,(1-v)*4);
+      A.ctx.save();A.ctx.globalAlpha*=a;const w=A.r(j,6)<.22;put(w?j%3:3+j%5,x,y,(w?.13:.085)*(.7+.7*A.r(j,7)),w?-t*.004+j:-1.57+.5*(A.r(j,8)-.5));A.ctx.restore();}}
+    // the scratches of the last rounds close, shorter and shorter, and are gone when the clock strikes
+    for(const s of A.L){const b=H1+40+30*s.n,v=(t-b)/(H2-b+40);if(v<=0||v>=1)continue;A.spr('cut',Math.min(5,v*6),s.x+.04*s.h,s.y-.52*s.h,.74*s.h/H,{a:Math.min(1,v*9)});A.dot(s.x,s.y-.52*s.h,.6*s.h,'#b8501a',.30*Math.sin(Math.PI*v),'lighter');}
+    // struck twelve: a warm ring of light climbs every body once
+    for(const s of A.L){const v=(t-H2)/420;if(v>0&&v<1)A.dot(s.x,s.y-(.1+.95*v)*s.h,.55*s.h,'#e09a3a',.55*Math.sin(Math.PI*v),'lighter');}
+    // what is left of the dial drifts up slowly
+    if(put&&t>DUST-80&&t<END){const n=A.low?40:70;for(let j=0;j<n;j++){const b=DUST-80+420*A.r(j,11),v=(t-b)/(640+520*A.r(j,12));if(v<=0||v>=1)continue;const g=A.r(j,13)*6.283,q=R*(.25+.85*Math.sqrt(A.r(j,14))),x=ox+Math.cos(g)*q+.12*H*Math.sin(v*5+j),y=oy+Math.sin(g)*q*SQ-(.15+1.1*A.r(j,15))*H*v;
+      A.ctx.save();A.ctx.globalAlpha*=Math.min(1,v*6)*(1-v)*.95;put(A.r(j,16)<.16?j%3:6,x,y,.05+.07*A.r(j,17),v*3+j);A.ctx.restore();}}
+   }
+  };
+ })();
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac};
 })();

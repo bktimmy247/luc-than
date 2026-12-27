@@ -125,7 +125,7 @@ ${moduleSource}
     if (typeof refreshResbar === 'function') refreshResbar();
   };
   const showQuestReward = (quest, reward) => {
-    const desc = 'Đã vượt ' + (quest.objective || ('ải ' + quest.stageNumber)) + ' · tuyến nhiệm vụ tự mở ải kế tiếp.';
+    const desc = 'Đã vượt ' + (quest.objective || ('ải ' + quest.stageNumber)).replace(/^Vượt\s+/i, '') + ' · tuyến nhiệm vụ tự mở ải kế tiếp.';
     if (typeof showRewardCeremony === 'function') showRewardCeremony('NHIỆM VỤ CHÍNH TUYẾN', desc, rewardItems(reward), '📜', 'Phần thưởng nhiệm vụ');
     else if (typeof toast === 'function') toast('📜 Hoàn thành ' + (quest.objective || 'nhiệm vụ chính tuyến'));
   };
