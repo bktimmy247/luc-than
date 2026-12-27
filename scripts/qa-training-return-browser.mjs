@@ -25,18 +25,26 @@ async function boot(page){
   }
   await waitBootReady(page);
 }
-async function resultTap(page){
-  // Real CDP click, using the inner document's actual button coordinates.
-  const r=await page.evaluate(`(()=>{const w=${battleWindow},b=w.document.querySelector('#integratedResultV6 [data-result-action="back"]');if(!b)return null;const r=b.getBoundingClientRect(),f=w===window?{x:0,y:0}:document.getElementById('hvBattleFrame').getBoundingClientRect();return {x:r.x+f.x+r.width/2,y:r.y+f.y+r.height/2,w:r.width,h:r.height};})()`);
-  expect(r?.w>=44&&r?.h>=44,'Quay lại missing or too small');
-  for(const clickCount of [1,2]){
-    await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount});
-    await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount});
-    // After navigation the second click might be on the restored hall rather
-    // than the original button. Only double-tap while result remains visible.
-    if(!await page.evaluate(`!!${battleWindow}?.document?.querySelector('#integratedResultV6.show')`).catch(()=>false))break;
-  }
+// Return only when the actual result action is visible, enabled, fully revealed
+// and its center is an actionable hit target inside the original battle frame.
+// The result root's "show" class is set before the staged loss/win animation
+// reveals controls. A second *screen coordinate* click can hit the restored
+// Giáo Trường Luyện CTA and legitimately start a different battle; duplicate
+// dispatch of the same accepted action belongs in the unit regression instead.
+const resultTarget = `(()=>{const w=${battleWindow};if(!w)return null;const d=w.document,b=d.querySelector('#integratedResultV6 [data-result-action="back"]');if(!b)return null;const r=b.getBoundingClientRect(),f=w===window?null:document.getElementById('hvBattleFrame'),fr=f?.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2,outerX=x+(fr?.x||0),outerY=y+(fr?.y||0);let visible=!b.disabled;for(let e=b;e&&visible;e=e.parentElement){const css=w.getComputedStyle(e);visible=css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>.95;}return {x:outerX,y:outerY,w:r.width,h:r.height,visible,hit:b.contains(d.elementFromPoint(x,y))&&(!f||document.elementFromPoint(outerX,outerY)===f),inBounds:x>=0&&y>=0&&x<w.innerWidth&&y<w.innerHeight};})()`;
+const resultReady=`(()=>{const r=${resultTarget};return !!r&&r.visible&&r.hit&&r.inBounds&&r.w>=44&&r.h>=44;})()`;
+async function resultTap(page,run,shot){
+  await page.wait(resultReady,60000);
+  await shot('result');
+  // Re-evaluate after the screenshot, so the coordinate belongs to the same
+  // actual visible action rather than a previous frame or animation phase.
+  const r=await page.evaluate(resultTarget);
+  expect(r?.w>=44&&r?.h>=44&&r.visible&&r.hit&&r.inBounds,'Quay lại missing, obscured or too small');
+  run.resultButton=r;
+  await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});
+  await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount:1});
 }
+
 try{
   for(const direct of [false,true])for(const win of [true,false]){
     const name=(direct?'direct':'iframe')+'-'+(win?'win':'loss');
@@ -80,8 +88,7 @@ try{
       await page.wait(`${battleWindow}?.__HON_VIET__?.getState().mode==='result'&&!!${battleWindow}.document.querySelector('#integratedResultV6.show')`,180000);
       run.result=await page.evaluate(`(()=>{const w=${battleWindow},s=w.__HON_VIET__.getState();return {winner:s.result,round:s.round,actions:s.actionCount,rewards:s.resultSnapshot?.rewards||[],next:!!w.document.querySelector('#integratedResultV6 [data-result-action="next"]')};})()`);
       expect(run.result.winner===(win?'player':'enemy')&&run.result.actions>0&&!run.result.next,'real fixture outcome or result actions wrong');
-      await shot('result');
-      await resultTap(page);
+      await resultTap(page,run,shot);
       if(direct){
         await page.wait("!location.pathname.endsWith('/battle.html')",60000);
         // The accepted same-tab return automatically resumes the already
