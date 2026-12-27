@@ -59,6 +59,11 @@ try{
    await page.send('Page.navigate',{url:browser.origin+'/'});await boot(page);
    await page.evaluate(`(()=>{P.clearedChapters=[0];P.gold=500;P.gems=800;P.stamina=120;P.staminaTickAt=Date.now();P.tower={floor:23,best:22,sigils:25,selectedTrial:null,mastery:{},claimedSigils:[],stuckFloor:0,stuckSince:0};if(!persist())throw Error('fixture persist failed');renderHub()})()`);
    await page.send('Page.reload',{ignoreCache:false});await boot(page);await openHall(page);
+   // journeyTutorial schedules its independent first-visit hint 120ms after navigation.
+   // Wait for that unrelated notice to arrive and finish before asserting our
+   // isolated claim adds no second generic success toast (keep tutorial intact).
+   await new Promise(resolve=>setTimeout(resolve,350));
+   run.initialHint=await page.evaluate('document.getElementById("toast")?.classList.contains("show")?document.getElementById("toast").textContent:null');
    await page.wait('!document.getElementById("toast")?.classList.contains("show")',10000);
    run.before=await page.evaluate(snap);
    expect(stable(run.before)&&run.before.state.gold===500&&run.before.state.gems===800&&run.before.state.stamina===120&&run.before.state.sigils===25&&run.before.buttons.length===4&&run.before.buttons.every(b=>!b.disabled),'old save fixture invalid');
