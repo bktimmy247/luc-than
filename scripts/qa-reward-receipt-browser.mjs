@@ -30,7 +30,7 @@ for(const [w,h] of [[390,844],[320,740],[320,568],[1280,800]]){
  const page=await browser.page(w,h,1);
  await page.send('Page.navigate',{url:browser.origin+'/qa-receipt-reset.html'});await page.wait('document.documentElement.dataset.reset==="1"');
  await page.send('Page.navigate',{url:browser.origin+'/'});await boot(page);
- await page.evaluate(`(()=>{navTo('daily');P.daily.activityPoints=80;P.daily.actClaimed=[];P.weekly.points=100;P.weekly.claimed=[];P.daily.signInDay=6;P.daily.signInClaimedDay=dayNow()-1;persist();renderDaily();return true})()`);
+ await page.evaluate(`(()=>{navTo('daily');P.daily.activityPoints=80;P.daily.actClaimed=[];P.weekly.points=100;P.weekly.claimed=[];P.daily.signInDay=6;P.daily.signInClaimedDay=P.daily.dayIndex-1;persist();renderDaily();return true})()`);
  const prefix=w+'x'+h;
  await openReceipt(page,'#hvDailyRoot [data-daily-act="80"]','80',prefix+'-soi-noi',{gems:50});
  assert.ok(await page.evaluate('P.daily.actClaimed.includes(80)'));
