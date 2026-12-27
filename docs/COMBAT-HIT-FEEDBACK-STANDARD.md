@@ -38,6 +38,7 @@ Chủ dự án gửi video một game khác và chê số chí mạng của mìn
 - **Cỡ nghỉ bằng số đánh thường (18 px).** Trước đó chỉ khoảng 14 px, nhỏ hơn cả đòn thường. Mọi dòng trong chuỗi nghỉ cùng cỡ. Ý "to quá" của chủ dự án ngày 17/12 vẫn giữ: cỡ nghỉ còn 0,58 bản đầu tiên (31 px).
 - **Viền dày gần đen**, chữ từ hồng xuống đỏ, vừa đập vào thì sáng hơn. Không chớp trắng, kể cả trên chữ. **Giữ nhãn BẠO KÍCH** (chủ dự án yêu cầu 26/12/2026, không được tự bỏ): nằm dưới dòng chí mạng mới nhất, font Paytone One, to rồi co cùng số, có ngôi sao vector đứng trước.
 - **Chồng số hơi lệch ngang** (tối đa 7 px, cố định theo dòng); dòng mới đè 1/3 dòng trước, các dòng cách nhau 90 ms để không dính vào nhau khi co chậm.
-- Giữ nguyên các ý đã chốt 17/12: kéo ngang 1,4 lần, mỗi dòng 4 chữ số khi đủ lớn, nổ ngay trên đầu, không thêm số 0, tối đa 3 đến 5 dòng.
+- Giữ nguyên các ý đã chốt 17/12: kéo ngang 1,4 lần, mỗi dòng 4 chữ số khi đủ lớn, nổ ngay trên đầu, không thêm số 0.
+- **Một chí mạng nảy đúng 3 dòng** (chủ dự án 27/12/2026: "chí mạng thì nảy 3 dòng như mẫu đi"; trước đó đòn lớn nảy 4 đến 5 dòng), cộng lại đúng bằng damage thật; chí mạng dưới 30 vẫn 1 dòng. Trên một mục tiêu không bao giờ quá 3 dòng damage, kể cả khi nhiều chí mạng nối nhau.
 - Giảm chuyển động: không đập to, không chạy chữ số, cột số không trượt.
 - Điện thoại dọc, khi hai cột địch cùng ăn chí mạng: số hàng trước phình về phía giữa sân thay vì chui dưới số hàng sau.

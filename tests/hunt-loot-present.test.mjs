@@ -46,3 +46,11 @@ test('gear preview calculates on separate state; failure and hero-worn items do 
     p.equip={be_an:{armor:2}};assert.equal(context.previewGearChange('I',2).code,'EQUIPMENT_ON_HERO');
   }
 });
+
+test('approved gold assets are separate blank backgrounds and all controls remain live', () => {
+  const css=read('src/ui/hunt-screen.css'),js=read('src/ui/hunt-runtime.js');
+  for (const name of ['reveal-f6b0712e.webp','compare-14906c09.webp','equipped-53a19cbb.webp']) assert.ok(css.includes(name));
+  assert.match(css,/aspect-ratio:645\/1174/);assert.match(css,/min-height:44px/);
+  assert.match(js,/hvh-loot-card-copy/);assert.match(js,/select.setAttribute\('aria-label', 'Chọn ô trang bị toàn đội'\)/);
+  assert.match(js,/equip\.setAttribute\('aria-label'/);
+});

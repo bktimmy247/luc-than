@@ -16,6 +16,8 @@
 // Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
 // byte per pixel, sprites its small ones; front {from,to,hud} as below, the scene paints the struck foes too.
+// When the hero heals their own team (Thanh Ngưu), 'foes' and 'foe0'..'foe5' are that team, the painting moves to its side and,
+// with no `front`, nobody is taken out of the roster.
 // Full-screen fire (built for Hỏa Tinh Lân 24/12/2026, now a painted scene of his own; used by Hoả Cơ since 25/12/2026):
 //   props[].heat   {t:[[ms,cell,steps?]],step,loop?,palette?,burn?} a clip of ONE byte per pixel (fire strength, or an index
 //                  into acting.palettes[palette]). It is decoded once at battle start, kept as cropped bytes and coloured
@@ -54,7 +56,7 @@ var ultActing=(()=>{
  function stage(p){
   const c=p.crop||{left:0,right:WORLD.width},z=typeof battleViewportSize==='function'?battleViewportSize():null;
   const compact=!!z&&typeof battleUsesCompactFormation==='function'&&battleUsesCompactFormation(z.width,z.height);
-  const k=compact?clamp((c.right-c.left)/STAGE.w,1,1.3):1,x=compact?(c.left+c.right)/2:p.foes.x-p.f*STAGE.toFoes*k,half=STAGE.box*k/2;
+  const k=compact?clamp((c.right-c.left)/STAGE.w,1,1.3):1,x=compact?(c.left+c.right)/2:p.foes.x-p.f*STAGE.toFoes*k*(p.ally?-1:1),half=STAGE.box*k/2;
   return {x,y:WORLD.height/2,h:STAGE.unit*k,half,wide:c.left<x-half-2||c.right>x+half+2};
  }
  /** Enemy formation around the target: centre, how far its gaps are from the drawn ones, and the living foe per slot. */
@@ -296,13 +298,14 @@ var ultActing=(()=>{
   const at=(a,b,e)=>{const v=clamp((age-a)/Math.max(1,b-a),0,1);return (PAINT_EASE[e]||AUTHORED_ACTING_EASE[e]||AUTHORED_ACTING_EASE.io)(v);};
   if(!p.cast){
    p.cast=info.targets.map((id,n)=>{const u=getUnit(id),s=(Number(u?.slot)||0)%6;return u&&{u,n,id,slot:s,row:s%3,col:s>2?1:0};}).filter(Boolean);
-   const foes={x:FIELD.x+((FIELD.cols[0]+FIELD.cols[1])/2-195)*FIELD.css,y:FIELD.y+(FIELD.rows[1]-402)*FIELD.css},home={x:inX(p.home.x),y:inY(p.home.y)},h=p.h/k;
+   const foes={x:FIELD.x+((FIELD.cols[0]+FIELD.cols[1])/2-195)*FIELD.css*(p.ally?-1:1),y:FIELD.y+(FIELD.rows[1]-402)*FIELD.css},home={x:inX(p.home.x),y:inY(p.home.y)},h=p.h/k;
    p.inner={...p,f:1,h,k:H/h,home,target:foes,foes,foe:[],kx:1.147,ky:1.256,crop:null};
   }
   // the art has a fixed place for every foe: where the formation differs from it, the foe drifts there while it is dark
-  const F=st.front,q=at(F.from,F.from+520)*(1-at(F.to-420,F.to-40));
+  const F=st.front,q=F?at(F.from,F.from+520)*(1-at(F.to-420,F.to-40)):0;
   for(const s of p.cast){const x=inX(s.u.homeAnchor?.x??s.u.x),y=inY(s.u.homeAnchor?.y??s.u.y);s.h=authoredBodyHeight(s.u)/k;s.x=mix(x,FIELD.x+(FIELD.cols[s.col]-195)*FIELD.css,q);s.y=mix(y,FIELD.y+(FIELD.rows[s.row]-402)*FIELD.css,q);}
-  const A={ctx,age,time,H,L:p.cast,k:at,r:rand,low:lowMemory(),wide:S.wide,
+  const vx=p.crop?[inX(p.crop.left),inX(p.crop.right)]:[FIELD.x-211,FIELD.x+211];
+  const A={ctx,age,time,H,L:p.cast,k:at,r:rand,low:lowMemory(),wide:S.wide,view:[Math.min(...vx),Math.max(...vx)],
    X:x=>FIELD.x+(x-195)*FIELD.css,Y:y=>FIELD.y+(y-402)*FIELD.css,
    P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},
    dot(x,y,r,col,a=1,blend){if(a<=.004||r<=0)return;ctx.save();ctx.globalAlpha*=Math.min(1,a);if(blend)ctx.globalCompositeOperation=blend;ctx.drawImage(glow(rgb(col)),x-r,y-r,2*r,2*r);ctx.restore();},
