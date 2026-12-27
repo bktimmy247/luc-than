@@ -1215,6 +1215,7 @@
             {
               "vfx": "vfx-ult-chum",
               "z": "over",
+              "wide": 0.72,
               "s": 5.5,
               "keys": [
                 {
@@ -1403,6 +1404,7 @@
             {
               "vfx": "vfx-ult-cot",
               "z": "over",
+              "wide": 0.8,
               "s": 7.4,
               "keys": [
                 {
@@ -1486,6 +1488,7 @@
             {
               "vfx": "vfx-ult-dai",
               "z": "over",
+              "wide": 0.74,
               "s": 4.7,
               "keys": [
                 {

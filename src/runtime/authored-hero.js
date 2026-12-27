@@ -5582,7 +5582,12 @@ function authoredShellList(time){
 async function authoredShellsFall(round,battleId){
  if(authoredShellQuiet())return battleId===state.battleId;
  const due=authoredShellList(performance.now()).filter(q=>q.p.lands<=round);if(!due.length)return true;
- const S=due[0].S,speed=Math.max(1,authoredSpeed()),now=performance.now();
+ const S=due[0].S,speed=Math.max(1,authoredSpeed());
+ // a phone may have dropped the pictures since the shot: load them again and hold them until the burst is over
+ const def=authoredDef(due[0].u),keys=[S.shot,S.land],free=authoredCache()?.retain?.(keys.flatMap(k=>(def.clips[k]?.pages||[]).map(p=>'authored:'+p.src)),0);
+ if(free)setTimeout(free,(Number(S.fall)||430)+2400);
+ if(!await awaitAuthoredClips(def,keys,battleId,900))return false;
+ const now=performance.now();
  for(const q of due){q.L.fall=now;q.L.fallMs=(Number(S.fall)||430)/speed;}
  authoredPlay(S.fallCue,null,speed);
  return sleepVisualMilliseconds((Number(S.fall)||430)/speed,battleId);
@@ -5605,6 +5610,7 @@ function authoredShellLand(event){
 function drawAuthoredShells(ctx,time,floor){
  if(authoredShellQuiet())return;const still=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
  const shot=(q,h,x,y,rot,k,a)=>{const c=q.S&&authoredDef(q.u).clips[q.S.shot];if(c&&a>.02)authoredSprite(ctx,authoredDef(q.u),q.S.shot,Math.floor(time/(c.frameMs||60))%c.frames,x,y,h*k/c.cellH,false,{rotate:rot,alpha:a});};
+ const near=!floor&&(state.queue?.length||0)<=2; // the round is almost over: keep the burst decoded
  for(const q of authoredShellList(time)){
   const {p,u,S,L}=q,def=authoredDef(u),at=authoredSquare(p.team,p.slot);if(!at)continue;
   const there=units.find(v=>v.team===p.team&&v.slot===p.slot&&v.hp>0),h=authoredBodyHeight(there||u),f=authoredFacing(u),age=(time-L.at)*L.speed,rise=Number(S.rise)||620,fall=L.fall?Math.min(1,(time-L.fall)/L.fallMs):0;
@@ -5615,6 +5621,7 @@ function drawAuthoredShells(ctx,time,floor){
    const pulse=still?0:Math.sin(time/210)*.5+.5,k=h*(Number(S.ringW)||1.5)/c.cellW*(1+.55*(1-inn)*(1-inn))*(1-.18*fall);
    authoredSprite(ctx,def,S.ring,still?2:Math.floor(time/((c.frameMs||90)*(fall?.4:1)))%c.frames,at.x,at.y+h*.03,k,false,{alpha:inn*(.80+.20*Math.max(pulse,fall))});
   }else{
+   if(near)for(const k of [S.shot,S.land])authoredPage(def,k,0);
    if(age<rise){ // up and out of the screen, leaning towards the foes
     const e=Math.max(0,age/rise),b=authoredBodyHeight(u),x0=u.x+f*b*(S.from?.[0]??.62),y0=u.y-b*(S.from?.[1]??1.05),x=x0+f*b*1.15*e,y=y0-b*(7.6*e-.9*e*e);
     shot(q,b,x,y,Math.atan2(-(7.6-1.8*e),f*1.15),(Number(S.size)||.62)*(1-.25*e),Math.min(1,(1-e)*5));
