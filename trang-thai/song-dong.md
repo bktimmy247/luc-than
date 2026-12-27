@@ -1,9 +1,9 @@
 # Âm Dương Song Đồng (Hỏa, SSR, hỗ trợ)
-- Trạng thái: CHỜ DUYỆT
+- Trạng thái: XONG
 - Ai đang làm: Bên A
-- Cập nhật: 2026-12-28 00:45
-- Nhánh, PR: feat/song-dong, PR 706 (nháp)
-- Bước kế: chủ dự án chọn bản thoại rồi gộp. Hình một người nửa đen nửa trắng đã được chọn 27/12, tuyệt kỹ hai người bước ra từ hai nửa thân đã được duyệt qua ảnh.
+- Cập nhật: 2026-12-28 05:40
+- Nhánh, PR: feat/song-dong, PR 706 (đã gộp, c951aefa)
+- Bước kế: không còn. Thoại màn tướng dùng bản 2.
 
 ## Đã xong
 - Quay đủ 16 clip. Khung hình 15 trên 16 clip ở khung-hinh/song-dong, lỗi từng clip ở CLIP.md và KHUNG.md cùng thư mục.
