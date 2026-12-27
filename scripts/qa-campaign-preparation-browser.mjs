@@ -10,7 +10,7 @@ const root='#hvCampaignScene .cs-prepare';
 const sel=s=>root+' '+s;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
-const state='(()=>({saved:JSON.stringify(P.squad),stamina:P.stamina,draft:sceneState.draft?.map(x=>({id:x.id,slot:x.slot,row:x.row})),owned:ownedSceneHeroIds(),enemies:preparationEnemies().map(e=>({id:e.id,name:e.name,slot:e.slot,row:e.row})),cost:DATA.daily.costCampaign||DATA.daily.chapterCost||6}))()';
+const state=`(()=>{const p=document.querySelector('#hvCampaignScene .cs-prepare'),live=p&&!p.hidden;return {saved:JSON.stringify(P.squad),stamina:P.stamina,draft:live?[...p.querySelectorAll('[data-prep-pick]')].map(e=>({id:e.dataset.prepPick,slot:Number(e.dataset.sceneSlot),row:Number(e.dataset.sceneSlot)<3?'front':'back'})):null,owned:[...p.querySelectorAll('[data-scene-hero]')].map(e=>e.dataset.sceneHero),enemies:live?[...p.querySelectorAll('[data-prep-enemy]')].map(e=>({id:e.dataset.prepEnemy,name:e.textContent,slot:Number(e.dataset.prepEnemySlot)})):[],cost:DATA.daily.costCampaign||DATA.daily.chapterCost||6}})()`;
 async function point(page,s,scroll=true){
  const q=JSON.stringify(s);
  await page.wait(`!!document.querySelector(${q})&&!document.querySelector(${q}).closest('[hidden]')`,30000);
@@ -74,6 +74,7 @@ try{
  await shot(page,name+'-sau-tuong');row.ui=await inspect(page);
  check(row.ui.fit&&row.ui.readOnly&&row.ui.slots.every(s=>s.rect.w>=44&&s.rect.h>=44)&&row.ui.labels.every(x=>x.fits)&&row.ui.overlaps.length===0&&row.ui.scroll.sw<=row.ui.scroll.w+1&&row.ui.quick==='Đội gợi ý'&&row.ui.icon==='assets/items/materials/hoat-luc.png','formation visual bounds: '+JSON.stringify(row.ui));
  check(row.ui.roster.length===6&&row.ui.roster.every(x=>x.selected==='true'&&!x.label.includes('Đang ra trận')),'incorrect roster labels');
+ check(await page.evaluate('([...document.querySelectorAll(".cs-prepare [data-scene-element]")].map(e=>e.dataset.sceneElement).sort().join()=== ["all",...new Set([...document.querySelectorAll(".cs-prepare [data-scene-hero]")].map(e=>DATA.heroes[e.dataset.sceneHero].he))].sort().join())'),'element filters do not match newly acquired roster');
  const filter=await page.evaluate('document.querySelector(".cs-prepare [data-scene-element]:not([data-scene-element=all])").dataset.sceneElement');
  await tap(page,sel('[data-scene-element="'+filter+'"]'));check(await page.evaluate('([...document.querySelectorAll(".cs-prepare [data-scene-hero]")].filter(e=>!e.hidden).every(e=>DATA.heroes[e.dataset.sceneHero].he==='+JSON.stringify(filter)+'))'),'filter wrong');
  await tap(page,sel('[data-scene-element=all]'));
@@ -86,7 +87,7 @@ try{
  await tap(page,sel('[data-scene-action=cancel]'));check((await page.evaluate(state)).saved===initial.saved&&(await page.evaluate(state)).stamina===initial.stamina,'cancel committed or spent');
  await page.evaluate('P.stamina=0;P.staminaTickAt=Date.now()');await open(page);check(await page.evaluate('document.querySelector(".cs-prepare [data-scene-action=launch]").disabled'),'insufficient stamina not disabled');
  await tap(page,sel('[data-scene-action=cancel]'));await page.evaluate('P.stamina=120;P.staminaTickAt=Date.now()');await open(page);await drag(page,0,3);await launch(page,row);
- }catch(e){row.error=String(e.stack||e);await page.screenshot(join(out,name+'-ERROR.png')).catch(()=>{});}
+ }catch(e){row.error=String(e.stack||e);await page.screenshot(join(out,name+'-ERROR.png')).catch(()=>{});try{const {data}=await page.send('Page.captureScreenshot',{format:'jpeg',quality:78});console.log('HV_PREP_SHOT:'+name+'-ERROR.jpg:'+data)}catch{}}
  finally{await page.close().catch(()=>{});}
  }
 }finally{writeFileSync(join(out,'report.json'),JSON.stringify({revision:process.env.GITHUB_SHA||'local',runs},null,2));await browser.close();}
