@@ -1,0 +1,6 @@
+# Giáo Trường – approved Giang Hồ Đồ concept
+- Owner approved the 27/12/2026 concept image: courtyard and Vietnamese tiled-roof pavilion, three wooden training dummies, rural mountains/flowers, deep lacquer wood plaque, red gold CTA.
+- Asset: `assets/ui/train/train-hall-clean.webp` (830 × 1896, WebP quality 82). ImageGen edit of the approved concept; no text, UI or dynamic state is baked into the backdrop. Original `train-hall.jpg` retained for historical reference.
+- Image edit prompt: remove all top/bottom UI, plaques, buttons, labels and text from the approved scene; extend only natural sky and sandy dappled courtyard floor; retain pavilion, three dummies, woven shields, drums, trees, mountain landscape, blossom, pots and lighting. No new characters, signs, borders or text.
+- Existing GHD kit reused: wood, back, plaque, panel-wood and btn-red. DOM labels and live cost stay sourced from the existing training runtime. No encounter, spend, reward, return, account or save logic changes.
+- Evidence required: normal built game in Chromium 390×844 and 320×740, full win/loss iframe and direct, unchanged receipt/stamina/gold/reload, images before and after interaction. Physical iPhone not run. Owner reviews actual screenshots before merge.

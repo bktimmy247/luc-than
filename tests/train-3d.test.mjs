@@ -22,12 +22,12 @@ test('L67-T1: #hvTrainRoot is a body overlay with overflow auto and wrap showScr
   assert.doesNotMatch(ui, /document\.addEventListener\(['"](?:click|pointerdown|pointerup)/);
 });
 
-test('L67-T2: hall jpg is dedicated and larger than 50KB', () => {
-  const hall = join(root, 'assets/ui/train/train-hall.jpg');
+test('L67-T2: clean hall WebP is dedicated and larger than 50KB', () => {
+  const hall = join(root, 'assets/ui/train/train-hall-clean.webp');
   assert.equal(existsSync(hall), true);
-  assert.ok(readFileSync(hall).length > 50000, 'hall jpg must be a real painted background');
+  assert.ok(readFileSync(hall).length > 50000, 'hall WebP must be a real painted background');
   const css = read('src/ui/train-3d.css');
-  assert.match(css, /assets\/ui\/train\/train-hall\.jpg/);
+  assert.match(css, /assets\/ui\/train\/train-hall-clean\.webp/);
   assert.doesNotMatch(css, /menu-v3233/);
 });
 
@@ -62,4 +62,18 @@ test('L67-T5: does not unlock the five locked lich spokes', () => {
     assert.doesNotMatch(ui, new RegExp(key));
     assert.doesNotMatch(css, new RegExp(key));
   }
+});
+
+
+test('L67-T6: approved GHD hall uses live cost, art-only background, shared kit and mirrored production source', () => {
+  const ui = read('src/ui/train-3d-runtime.js');
+  const css = read('src/ui/train-3d.css');
+  assert.match(ui, /Tiêu hao <span data-train-cost><\/span> Độ Tỉnh Táo/);
+  assert.match(ui, /costLabel\.textContent = String\(trainCost\(\)\)/);
+  assert.match(ui, /spendStamina\(trainCost\(\)\)/);
+  assert.match(css, /assets\/ui\/kit\/ghd\/panel-wood\.webp/);
+  assert.match(css, /assets\/ui\/kit\/ghd\/btn-red\.webp/);
+  assert.match(css, /min-height:64px/);
+  assert.equal(read('src/ui/folded/train-3d-v1-head.html'), '<style id="hv-train-3d-css">' + css + '</style>\n');
+  assert.equal(read('src/ui/folded/train-3d-v1-body.html'), '<script id="hv-train-3d-js">' + ui + '</script>\n');
 });

@@ -41,7 +41,9 @@ try{
   for(const direct of [false,true])for(const win of [true,false]){
     const name=(direct?'direct':'iframe')+'-'+(win?'win':'loss');
     const run={name,direct,win,errors:[],screenshots:[]};report.runs.push(run);
-    const page=await browser.page(390,844,2);
+    const viewport=win?[390,844]:[320,740];
+    run.viewport=viewport;
+    const page=await browser.page(...viewport,2);
     async function shot(suffix){const filename=name+'-'+suffix+'.png';await page.screenshot(join(out,filename));run.screenshots.push(filename);}
     try{
       await page.send('Page.navigate',{url:browser.origin+'/qa-training-reset.html'});
@@ -57,6 +59,11 @@ try{
       await page.wait(hallVisible);
       run.before=await page.evaluate(snapshot);
       expect(run.before.stamina===120&&run.before.reports===0,'fresh guest baseline not clean');
+      run.visual=await page.evaluate(`(()=>{const root=document.getElementById('hvTrainRoot'), info=root.querySelector('.hv-train-info'),back=root.querySelector('[data-train-back]'),fight=root.querySelector('[data-train-fight]'),cost=root.querySelector('[data-train-cost]'),title=root.querySelector('.hv-train-top>b');const bounds=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,visible:r.width>0&&r.height>0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&r.top>=0&&r.left>=0,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};};return {width:innerWidth,height:innerHeight,rootWidth:root.scrollWidth,rootHeight:root.scrollHeight,back:bounds(back),fight:bounds(fight),info:bounds(info),title:bounds(title),cost:cost.textContent,titleText:title.textContent,infoText:info.innerText,background:getComputedStyle(root).backgroundImage,ctaBackground:getComputedStyle(fight).backgroundImage,infoBackground:getComputedStyle(info).backgroundImage};})()`);
+      expect(run.visual.cost==='4'&&run.visual.infoText.includes('Độ Tỉnh Táo')&&run.visual.titleText==='Giáo Trường','hall labels are not live/correct');
+      expect(run.visual.rootWidth<=run.visual.width+1&&run.visual.rootHeight<=run.visual.height+1,'hall unexpectedly scrolls or clips');
+      for(const b of [run.visual.back,run.visual.fight]) expect(b.visible&&b.hit&&b.w>=44&&b.h>=44,'hall controls must be visible, hit-testable, 44px or larger');
+      expect(run.visual.info.visible&&run.visual.title.visible&&run.visual.background.includes('train-hall-clean.webp')&&run.visual.ctaBackground.includes('btn-red.webp')&&run.visual.infoBackground.includes('panel-wood.webp'),'approved hall art or content not visible');
       await shot('hall');
       await page.click(hall+' [data-train-fight]');
       await page.wait('!!sessionStorage.getItem("hvBattleHostLease") && !!document.getElementById("hvBattleFrame")?.dataset?.config',30000);

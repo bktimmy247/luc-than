@@ -12,8 +12,11 @@
     <span></span>
   </header>
   <div class="hv-train-stage">
-    <p class="hv-train-copy">Sân đình luyện tâm. Trừ Độ Tỉnh Táo rồi vào trận Bóng Hắc Liên.</p>
-    <p class="hv-train-cost" data-train-cost></p>
+    <div class="hv-train-info">
+      <p class="hv-train-copy">Sân đình luyện tâm.</p>
+      <p class="hv-train-cost"><span aria-hidden="true">⚡</span> Tiêu hao <span data-train-cost></span> Độ Tỉnh Táo</p>
+      <p class="hv-train-opponent">Đấu với Bóng Hắc Liên</p>
+    </div>
     <button type="button" class="hv-train-fight" data-train-fight>Luyện</button>
   </div>`;
   document.body.append(root);
@@ -25,7 +28,7 @@
     root.hidden = false;
     root.classList.add('is-open');
     document.body.classList.add('train-3d-active');
-    if (costLabel) costLabel.textContent = '⚡ ' + trainCost();
+    if (costLabel) costLabel.textContent = String(trainCost());
   };
   const closeHall = () => {
     root.hidden = true;
