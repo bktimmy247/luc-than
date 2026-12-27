@@ -107,7 +107,7 @@ function warmAuthoredBattle(){
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
- for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note,d.battle?.shells?.shot,d.battle?.shells?.ring,d.battle?.shells?.land])if(key&&d.clips[key])authoredPage(d,key,0);
+ for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
  if(typeof ultActing!=='undefined')ultActing.warm(defs);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
@@ -873,7 +873,6 @@ function authoredHeldHit(target,source){
 function authoredHeldRelease(ids){const h=authoredDeathHold();if(h)h.release(ids);}
 function authoredHeroEvent(event){
  if(!authoredBursts)return;
- if(event.type==='phaoRoi'&&typeof authoredShellLand==='function')authoredShellLand(event);
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
  for(const def of new Set([authoredDef(source),authoredDef(target)].filter(Boolean))){
   const spec=def.battle.events?.[event.type];
@@ -3358,8 +3357,8 @@ function drawAuthoredHeroVfx(ctx,time){
  }
  if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time);
  if(typeof drawAuthoredStrings==='function')drawAuthoredStrings(ctx,time);
- if(typeof drawAuthoredShells==='function')drawAuthoredShells(ctx,time);
  if(typeof drawAuthoredThreads==='function')drawAuthoredThreads(ctx,time);
+ if(typeof drawAuthoredShells==='function')drawAuthoredShells(ctx,time,false);
  for(let i=authoredBursts.length-1;i>=0;i--){
   // spec.then: a second clip follows the first (the reviving cocoon opens); spec.at: spot on the body [x,y] in body heights
   const b=authoredBursts[i],first=b.def.clips[b.spec.vfx],firstMs=first?first.frames*(first.frameMs||60):0,all=(time-b.start)*b.speed,next=!!b.spec.then&&all>=firstMs;
@@ -4292,7 +4291,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!await wait(duration))return;
   if(info.surf){authoredSurfHome(info);info.surf=null;}
   if(info.scenic){authoredSceneHome(info);info.scenic=null;}
-  if(typeof showActionTotal==='function'&&!(kind==='basic'&&def.battle.shells))showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before),def.battle.healRite?Math.max(0,(Number(intelUnit(actor)?.healing)||0)-healedBefore):0);
+  if(typeof showActionTotal==='function'&&!(kind==='basic'&&def.battle.shell))showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before),def.battle.healRite?Math.max(0,(Number(intelUnit(actor)?.healing)||0)-healedBefore):0);
   // Own action total above; keep the spaced form so action-damage-total-v1 only owns legacy/Co Nuong.
   if(info.blink){
    if(state.battleId===battleId){
@@ -5553,90 +5552,6 @@ function drawAuthoredButterflies(ctx,info,age){
   });
  }
 }
-// ---- hero.json battle.shells (Nê Pháo Đại Nương, 27/12/2026) --------------------------------------------------------
-// Her shot leaves the screen and comes down at the start of the NEXT round, on the square it was aimed at. The engine keeps the
-// shells (shells(): {team,slot,sourceId,lands}); everything below only draws them, so a skipped or fast battle can never
-// show a warning the engine does not have.
-//   shot  the shell itself, painted flying to the right   ring  the warning on the aimed square, looped, under every hero
-//   land  the burst when it comes down                     fall/hit cues, ms: rise, fall, hold (rest before the round goes on)
-var authoredShellLooks=new Map(),authoredShellHits=[];
-/** The square `slot` of `team`, also when nobody stands on it. */
-function authoredSquare(team,slot){
- const u=units.find(v=>v.team===team&&v.slot===slot);if(u?.homeAnchor)return u.homeAnchor;
- if(typeof battleFormationForViewport==='function'&&typeof battleViewportSize==='function'){const z=battleViewportSize(),p=battleFormationForViewport(z.width,z.height)[team]?.[slot];if(p)return p;}
- return u||null;
-}
-function authoredShellQuiet(){return typeof __hvIsSkipping==='function'&&__hvIsSkipping();}
-/** The engine's shells with their look; one that is gone from the engine loses its look too. */
-function authoredShellList(time){
- const e=typeof splusCombat==='function'?splusCombat():null,list=e&&typeof e.shells==='function'?e.shells():[],seen=new Set(),out=[];
- for(const p of list){
-  const u=getUnit(p.sourceId),S=authoredDef(u)?.battle?.shells;if(!S)continue;
-  let key=[p.sourceId,p.team,p.slot,p.lands].join('|'),n=0;while(seen.has(key+'|'+n))n++;key+='|'+n;seen.add(key);
-  let L=authoredShellLooks.get(key);if(!L||L.battleId!==state.battleId)authoredShellLooks.set(key,L={battleId:state.battleId,at:time,speed:Math.max(1,authoredSpeed()),fall:0});
-  out.push({p,u,S,L});
- }
- for(const k of authoredShellLooks.keys())if(!seen.has(k))authoredShellLooks.delete(k);
- return out;
-}
-/** Called before a new round begins: the shells of that round come down in sight, then the engine resolves them. */
-async function authoredShellsFall(round,battleId){
- if(authoredShellQuiet())return battleId===state.battleId;
- const due=authoredShellList(performance.now()).filter(q=>q.p.lands<=round);if(!due.length)return true;
- const S=due[0].S,speed=Math.max(1,authoredSpeed());
- // a phone may have dropped the pictures since the shot: load them again and hold them until the burst is over
- const def=authoredDef(due[0].u),keys=[S.shot,S.land],free=authoredCache()?.retain?.(keys.flatMap(k=>(def.clips[k]?.pages||[]).map(p=>'authored:'+p.src)),0);
- if(free)setTimeout(free,(Number(S.fall)||430)+2400);
- if(!await awaitAuthoredClips(def,keys,battleId,900))return false;
- const now=performance.now();
- for(const q of due){q.L.fall=now;q.L.fallMs=(Number(S.fall)||430)/speed;}
- authoredPlay(S.fallCue,null,speed);
- return sleepVisualMilliseconds((Number(S.fall)||430)/speed,battleId);
-}
-/** Called after the round has begun: a short rest so the burst and its numbers are read before anybody acts. */
-async function authoredShellsRest(battleId){
- if(authoredShellQuiet())return battleId===state.battleId;
- const now=performance.now(),hit=authoredShellHits.filter(h=>h.battleId===battleId&&now-h.at<60);if(!hit.length)return true;
- return sleepVisualMilliseconds((Number(hit[0].S.hold)||640)/Math.max(1,authoredSpeed()),battleId);
-}
-function authoredShellLand(event){
- const def=authoredDef(getUnit(event.sourceId)),S=def?.battle?.shells;if(!S||authoredShellQuiet())return;
- const at=authoredSquare(event.team,event.slot);if(!at)return;const first=!authoredShellHits.some(h=>performance.now()-h.at<60);
- authoredShellHits.push({def,S,at:performance.now(),speed:Math.max(1,authoredSpeed()),battleId:state.battleId,x:at.x,y:at.y,h:authoredBodyHeight(units.find(u=>u.team===event.team&&u.slot===event.slot)||getUnit(event.sourceId)),team:event.team});
- if(typeof window!=='undefined')window.__HV_SHELL_HIT=performance.now(); // QA counter, read-only
- if(!first)return;authoredPlay(S.hitCue,null,Math.max(1,authoredSpeed()));
- const cv=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION?null:document.querySelector('canvas'),j=Number(S.shake)||6;
- if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(0,${j}px)`},{transform:`translate(${-j*.4}px,${-j*.5}px)`},{transform:`translate(${j*.2}px,${j*.2}px)`},{transform:'translate(0,0)'}],{duration:240,easing:'ease-out'});
-}
-function drawAuthoredShells(ctx,time,floor){
- if(authoredShellQuiet())return;const still=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
- const shot=(q,h,x,y,rot,k,a)=>{const c=q.S&&authoredDef(q.u).clips[q.S.shot];if(c&&a>.02)authoredSprite(ctx,authoredDef(q.u),q.S.shot,Math.floor(time/(c.frameMs||60))%c.frames,x,y,h*k/c.cellH,false,{rotate:rot,alpha:a});};
- const near=!floor&&(state.queue?.length||0)<=2; // the round is almost over: keep the burst decoded
- for(const q of authoredShellList(time)){
-  const {p,u,S,L}=q,def=authoredDef(u),at=authoredSquare(p.team,p.slot);if(!at)continue;
-  const there=units.find(v=>v.team===p.team&&v.slot===p.slot&&v.hp>0),h=authoredBodyHeight(there||u),f=authoredFacing(u),age=(time-L.at)*L.speed,rise=Number(S.rise)||620,fall=L.fall?Math.min(1,(time-L.fall)/L.fallMs):0;
-  if(typeof window!=='undefined')window.__HV_SHELLS={n:authoredShellLooks.size,at:L.at,fall:L.fall}; // QA counter, read-only
-  if(floor){
-   if(state.ultimateFocus)continue; // an ultimate has the stage: the warning waits
-   const c=def.clips[S.ring],inn=Math.min(1,Math.max(0,(age-rise*.55)/360));if(!c||inn<=0)continue;
-   const pulse=still?0:Math.sin(time/210)*.5+.5,k=h*(Number(S.ringW)||1.5)/c.cellW*(1+.55*(1-inn)*(1-inn))*(1-.18*fall);
-   authoredSprite(ctx,def,S.ring,still?2:Math.floor(time/((c.frameMs||90)*(fall?.4:1)))%c.frames,at.x,at.y+h*.03,k,false,{alpha:inn*(.80+.20*Math.max(pulse,fall))});
-  }else{
-   if(near)for(const k of [S.shot,S.land])authoredPage(def,k,0);
-   if(age<rise){ // up and out of the screen, leaning towards the foes
-    const e=Math.max(0,age/rise),b=authoredBodyHeight(u),x0=u.x+f*b*(S.from?.[0]??.62),y0=u.y-b*(S.from?.[1]??1.05),x=x0+f*b*1.15*e,y=y0-b*(7.6*e-.9*e*e);
-    shot(q,b,x,y,Math.atan2(-(7.6-1.8*e),f*1.15),(Number(S.size)||.62)*(1-.25*e),Math.min(1,(1-e)*5));
-   }
-   if(fall>0&&fall<1){const e=fall*fall*.55+fall*.45,x=at.x-f*h*1.5*(1-e),y=at.y-h*.22-h*7.2*(1-e);shot({...q},h,x,y,Math.atan2(7.2,f*1.5),(Number(S.size)||.62)*1.25,1);}
-  }
- }
- if(floor)return;
- for(let i=authoredShellHits.length-1;i>=0;i--){
-  const H=authoredShellHits[i],c=H.def.clips[H.S.land],fr=c?Math.floor((time-H.at)*H.speed/(c.frameMs||60)):1e9;
-  if(H.battleId!==state.battleId||!c||fr>=c.frames){authoredShellHits.splice(i,1);continue;}
-  authoredSprite(ctx,H.def,H.S.land,Math.max(0,fr),H.x,H.y+H.h*.03,H.h*(Number(H.S.landH)||1.9)/c.cellH,false,{alpha:1});
- }
-}
 // ---- hero.json battle.strings (Huyền Cầm Vô Mục, 26/12/2026) -------------------------------------------------------
 // After his ultimate seven strings stay tight across the foes' half until his next turn; the engine counts them in
 // memory[strings.memory] {day: strikes left, am: notes heard}. Drawing only: the look follows the count, so a skipped or
@@ -5695,6 +5610,61 @@ function authoredThread(ctx,def,T,A,B,h,age,pull,burn,time){
  const K=T.knot&&def.clips[T.knot],tie=(t,s,fr)=>{if(!K||t>k||t<burn)return;const q=at(t),pop=burn?1:Math.min(1,(age-190*t)/150);if(pop<=0)return;authoredSprite(ctx,def,T.knot,fr,q.x,q.y,h*s*(1.35-.35*pop)*(1-tight*.16)/K.cellH,false,{alpha:pop});};
  tie(.02,.2,0);tie(.98,.2,0);tie(.5,.46,tight>.35?0:1);
  const E=def.clips[T.ember];if(burn&&E){const q=at(burn);authoredSprite(ctx,def,T.ember,burn>.5?1:0,q.x,q.y,h*.5/E.cellH,false,{alpha:1});}
+}
+// Nê Pháo: the shell of her basic leaves the cannon now and comes down when the next round opens, on the square it was aimed at.
+// The rules keep the shells in the air (splusCombat().shells()); this layer flies them, keeps the painted seal on the square,
+// and holds the opening of the round until the shell has reached the ground. Drawing and waiting only, no damage here.
+var authoredShellLooks=new Map(),authoredShellTally=new Map();
+function authoredShellPoint(team,slot,L){const u=(typeof units==='undefined'?[]:units).find(v=>v.team===team&&v.slot===slot);if(u){L.x=Number.isFinite(u.baseX)?u.baseX:u.x;L.y=Number.isFinite(u.baseY)?u.baseY:u.y;L.h=authoredBodyHeight(u);}return L;}
+function authoredShellCue(cue){if(cue&&state.sound&&typeof window!=='undefined')void window.HonVietSfx?.play(cue,{group:'combat',maxDelayMs:300,playbackRate:1});}
+function authoredShellsAloft(){const e=typeof splusCombat==='function'?splusCombat():null;return e?.shells?.()||[];}
+/** Called before a round opens: every shell in the air dives. Resolves true when at least one has landed. */
+async function authoredShellsFall(battleId){
+ const list=authoredShellsAloft();if(!list.length||typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
+ const now=performance.now(),sp=authoredSpeed();let wait=0;authoredShellTally.clear();
+ for(const s of list){const own=getUnit(s.sourceId),T=own&&authoredDef(own)?.battle?.shell;if(!T)continue;let L=authoredShellLooks.get(s.id);if(!L)authoredShellLooks.set(s.id,L={battleId,from:now-9999,x:0,y:0,h:0});L.fall=now;L.rate=sp;authoredShellTally.set(own.id,Number(intelUnit(own)?.damage)||0);wait=Math.max(wait,(T.fallMs||460)/sp);if(wait&&!L.cue){L.cue=true;authoredShellCue(T.fallCue);}}
+ if(!wait)return false;await sleepVisualMilliseconds(wait,battleId);return true;
+}
+/** Called right after the round has opened: let the blast be seen, and let a fallen foe leave, before anyone moves. */
+async function authoredShellsSettle(battleId){
+ let sum=0;for(const [id,was] of authoredShellTally){const u=getUnit(id);if(u)sum+=Math.max(0,(Number(intelUnit(u)?.damage)||0)-was);}authoredShellTally.clear();
+ if(sum>0&&typeof showActionTotal==='function')showActionTotal(sum,0); // the shot shows its total when it lands, not a zero when it is fired
+ if(!await sleepVisualMilliseconds(420/authoredSpeed(),battleId))return false;
+ return typeof battleHasWinner==='function'&&battleHasWinner()?waitForDefeatExit(battleId):battleId===state.battleId;
+}
+function drawAuthoredShells(ctx,time,floor){
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping()){authoredShellLooks.clear();return;}
+ const live=new Set();
+ for(const s of authoredShellsAloft()){
+  const own=getUnit(s.sourceId),def=own&&authoredDef(own),T=def?.battle?.shell;if(!T)continue;live.add(s.id);let L=authoredShellLooks.get(s.id);
+  if(!L||L.battleId!==state.battleId){const h=authoredBodyHeight(own),f=authoredFacing(own);authoredShellLooks.set(s.id,L={battleId:state.battleId,from:time,mx:own.x+f*h*(T.from?.[0]??.6),my:own.y-h*(T.from?.[1]??.7),mh:h,f,x:0,y:0,h});}
+  L.def=def;L.T=T;L.team=s.team;L.slot=s.slot;authoredShellPoint(s.team,s.slot,L);
+ }
+ const still=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+ for(const [id,L] of authoredShellLooks){
+  const {def,T}=L;if(L.battleId!==state.battleId||!def||!live.has(id)&&!L.fall){authoredShellLooks.delete(id);continue;}
+  if(!live.has(id)&&!L.boom){L.boom=time;L.near=(units||[]).filter(u=>u.team===L.team&&u.slot!==L.slot&&Math.abs(u.slot%3-L.slot%3)+Math.abs(Math.floor(u.slot/3)-Math.floor(L.slot/3))===1&&(u.hp>0||time-(u.defeatedAt||0)<400));authoredShellCue(T.landCue);if(!still){const cv=document.querySelector('canvas');if(cv&&cv.animate)cv.animate(authoredBasicJoltFrames(9,L.f||1),{duration:300,easing:'ease-out'});}}
+  const h=L.h||L.mh,mark=def.clips[T.mark],ball=def.clips[T.vfx],burst=def.clips[T.burst],sp=L.rate||1,age=time-L.from,q=L.fall?Math.min(1,(time-L.fall)*sp/(T.fallMs||460)):0;
+  if(L.boom){
+   if(floor||!burst)continue;const b=(time-L.boom)*sp,fr=Math.floor(b/(burst.frameMs||58));let on=fr<burst.frames;
+   if(on)authoredSprite(ctx,def,T.burst,fr,L.x,L.y+h*.06,h*1.9/burst.cellH,(L.f||1)<0,{alpha:1});
+   (L.near||[]).forEach((u,i)=>{const g=Math.floor((b-70-i*45)/(burst.frameMs||58));if(g>=0&&g<burst.frames){on=true;authoredSprite(ctx,def,T.burst,g,u.x,u.y+h*.04,h*1.05/burst.cellH,i%2===0,{alpha:.95});}});
+   if(!on&&b>200)authoredShellLooks.delete(id);continue;
+  }
+  if(floor){
+   if(!mark)continue;const show=Math.max(0,Math.min(1,(age-(T.riseMs||430)*.8)/220));if(show<=0)continue;
+   const s=h*1.3/330*(1.35-.35*show)*(1+q*.12),lit=still?.4:.34+.3*Math.sin(time/230);ctx.save();ctx.globalAlpha*=show;
+   authoredSprite(ctx,def,T.mark,0,L.x,L.y,s,false,{alpha:.9});authoredSprite(ctx,def,T.mark,1,L.x,L.y,s,false,{alpha:Math.min(1,lit+q*.7)});ctx.restore();continue;
+  }
+  if(!ball||still&&!L.fall)continue;let x,y,ang,k=h*.62/165;
+  if(L.fall){const e=q*q*(1.6-.6*q),x0=L.x-(L.f||1)*h*1.1,y0=Math.min(-h*1.2,L.y-h*4);x=x0+(L.x-x0)*e;y=y0+(L.y-h*.2-y0)*e;ang=Math.atan2(L.y-y0,L.x-x0);}
+  else{
+   const p=age*authoredSpeed()/(T.riseMs||430);if(p>1.05)continue;const x1=L.mx+(L.x-L.mx)*.45,y1=-h*1.6,e=p*(1.25-.25*p);x=L.mx+(x1-L.mx)*e;y=L.my+(y1-L.my)*e;ang=Math.atan2(y1-L.my,x1-L.mx);k*=.82;
+   const m=T.muzzle&&def.clips[T.muzzle],mf=m?Math.floor(age*authoredSpeed()/(m.frameMs||56)):99;
+   if(m&&mf<m.frames){ctx.save();ctx.translate(L.mx,L.my);ctx.rotate(ang);authoredSprite(ctx,def,T.muzzle,mf,-h*.12,0,h*.72/m.cellH,false,{alpha:1});ctx.restore();}
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(ang-Math.PI/2);authoredSprite(ctx,def,T.vfx,0,0,0,k,false,{alpha:1});ctx.restore();
+ }
 }
 function drawAuthoredStrings(ctx,time,floor){
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;

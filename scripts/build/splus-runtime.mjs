@@ -64,10 +64,10 @@ export function patchSplusBattleHtml(input) {
       if(state.locked||state.mode!=='battle'||actor.id!==state.currentId||!splusCombat().canUse(actor,action))return;
       return performSplusAction(actor,action,target);
     }`);
-  once('        state.round += 1;',`        if(splusCombat()&&typeof authoredShellsFall==='function'&&!await authoredShellsFall(state.round+1,battleId))return; // Nê Pháo: shells come down in sight first
-        state.round += 1;
+  once('        state.round += 1;',`        state.round += 1;
+        const shellsFell=typeof authoredShellsFall==='function'&&state.round<=15&&await authoredShellsFall(battleId);if(battleId!==state.battleId||state.mode!=="battle")return; // Nê Pháo: shells come down in sight first
         if(splusCombat()){if(state.round<=15)splusCombat().beginRound(state.round);else splusCombat().finishRound();splusStateView();}
-        if(splusCombat()&&typeof authoredShellsRest==='function'&&(updateRoundDisplay(state.round),!await authoredShellsRest(battleId)))return;`);
+        if(shellsFell&&!await authoredShellsSettle(battleId))return;`);
   once('  function updateActorHud(actor) {',`  function updateActorHud(actor) {
     if(splusCombat()){const button=document.querySelector('[data-action="skill"]');button.hidden=false;button.removeAttribute('aria-hidden');document.querySelector('[data-action="ultimate"] .action-key').textContent='3';splusStateView();}`);
   once('  function drawUnit(context, unit, time) {','  function drawUnit(context, unit, time) {\n    if(unit.kitVersion===\'splus42-v2\')return drawSplusToken(context,unit,time);');

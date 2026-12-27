@@ -5,7 +5,7 @@
 //            object with its own flight path (whale, tombstone, wheel, phoenix flame)
 //            tall:n stretches it upward from its foot where the enemy rows stand further apart (portrait phones), n = 1 / the
 //            row gap it was painted for
-//            wide:n scales it on the landscape field, where bodies are drawn larger and the rows stand closer (Nê Pháo's jar)
+//            wide:n scales it on the landscape field, where bodies are drawn larger (Biến Sắc's chameleon)
 //   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit

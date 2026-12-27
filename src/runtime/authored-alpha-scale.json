@@ -575,7 +575,7 @@
     "hit": 1,
     "fall-die": 1
   },
-  "ne-phao": {
+  "hong-tuyen": {
     "idle": 1,
     "run": 1,
     "basic": 1,
@@ -583,7 +583,7 @@
     "hit": 1,
     "fall-die": 1
   },
-  "hong-tuyen": {
+  "ne-phao": {
     "idle": 1,
     "run": 1,
     "basic": 1,
