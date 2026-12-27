@@ -7,7 +7,7 @@ mkdirSync(out,{recursive:true});
 writeFileSync(resolve('dist/qa-hero-shard-reset.html'),'<!doctype html><meta charset="utf-8"><script>localStorage.clear();sessionStorage.clear();document.documentElement.dataset.reset="1";</script>');
 const browser=await startBrowser(),report={revision:process.env.GITHUB_SHA||'local',scope:'Isolated localhost built guest: actual shard tier + portrait in shop, bag, cabinet, mail. No production mutations. Chromium, not physical iPhone.',runs:[]};
 const expect=(ok,message)=>{if(!ok)throw Error(message);},pause=ms=>new Promise(r=>setTimeout(r,ms));
-const state='JSON.stringify({gold:P.gold,gems:P.gems,tinh:P.tinh,hoat:P.hoat,so:P.so,stamina:P.stamina,inventory:P.inventory,shards:P.shards,gear:P.gear,cleared:P.clearedChapters,unlocked:P.unlockedChapters,stages:P.campaignStages,xp:P.hvPlayerProgress?.xp,shop:P.shop?.bought})';
+const state='JSON.stringify({gold:P.gold,gems:P.gems,tinh:P.tinh,hoat:P.hoat,so:P.so,stamina:P.stamina,inventory:P.inventory,shards:P.shards,gear:P.gear,cleared:P.clearedChapters,unlocked:P.unlockedChapters,stages:P.campaignStages,xp:P.hvPlayerProgress?.xp,shop:P.shop?.bought,stock:P.shop?.stock})';
 async function boot(page){await page.wait('!!document.getElementById("hvLoginContinue")',60000);if(!await page.evaluate('document.getElementById("hvLoginRoot")?.hidden===true')){await page.click('#hvLoginContinue');await page.wait('document.getElementById("hvLoginRoot").hidden',45000);}await waitBootReady(page);}
 async function tap(page,selector,minTouch=false,disabled=false){
  const q=JSON.stringify(selector);
@@ -50,7 +50,7 @@ try{
   const shot=async label=>{const name=run.name+'-'+label+'.png';await page.screenshot(join(out,name));run.screenshots.push(name)};
   try{
    await page.send('Page.navigate',{url:browser.origin+'/qa-hero-shard-reset.html'});await page.wait('document.documentElement.dataset.reset==="1"');await page.send('Page.navigate',{url:browser.origin+'/'});await boot(page);
-   const ids=await page.evaluate(`(()=>{const ids=activeRosterIds();const get=r=>ids.find(id=>DATA.heroes[id]?.rarity===r&&characterAsset(id,'icon'));const result={ssr:get('ssr'),sr:get('ss'),s:get('s')};if(Object.values(result).some(v=>!v))throw Error('missing tier fixture');P.clearedChapters=[0];P.unlockedChapters=[0,1];P.campaignStages={...P.campaignStages,0:18};P.hvPlayerProgress.clears=Array.from({length:18},(_,i)=>'0:'+i);P.hvPlayerProgress.xp=Math.max(P.hvPlayerProgress.xp,hvLevelXp(11));for(const id of Object.values(result)){P.shards[id]=11;P.heroes[id].owned=true;}const uid=(Number(P.itemSeq)||0)+1,it=buildDropItem({uid,slot:'weapon',rar:'ss',source:'stage'});P.itemSeq=uid;P.inventory.push(it);P.bachBao=P.bachBao||{};P.bachBao.pts=100;P.mail=[];sendMail('QA','Mảnh tướng','Mảnh thực tế.',{shards:2,shardHero:result.sr});if(!persist())throw Error('fixture write failed');return result})()`);
+   const ids=await page.evaluate(`(()=>{if(!hvEnsurePlayerProgress()||!P.hvPlayerProgress)throw Error('guest progress migration failed');const ids=activeRosterIds();const get=r=>ids.find(id=>DATA.heroes[id]?.rarity===r&&characterAsset(id,'icon'));const result={ssr:get('ssr'),sr:get('ss'),s:get('s')};if(Object.values(result).some(v=>!v))throw Error('missing tier fixture');P.clearedChapters=[0];P.unlockedChapters=[0,1];P.campaignStages={...P.campaignStages,0:18};P.hvPlayerProgress.clears=Array.from({length:18},(_,i)=>'0:'+i);P.hvPlayerProgress.xp=Math.max(P.hvPlayerProgress.xp,hvLevelXp(11));for(const id of Object.values(result)){P.shards[id]=11;P.heroes[id].owned=true;}const uid=(Number(P.itemSeq)||0)+1,it=buildDropItem({uid,slot:'weapon',rar:'ss',source:'stage'});P.itemSeq=uid;P.inventory.push(it);P.bachBao=P.bachBao||{};P.bachBao.pts=100;P.mail=[];sendMail('QA','Mảnh tướng','Mảnh thực tế.',{shards:2,shardHero:result.sr});if(!persist())throw Error('fixture write failed');return result})()`);
    await page.send('Page.reload',{ignoreCache:false});await boot(page);
    await openShop(page);
    const typeCases=[['sh5ssr',ids.ssr,'SSR'],['sh5ssr',ids.sr,'SR'],['sh10',ids.s,'S']];
@@ -84,7 +84,7 @@ try{
    const expected=await page.evaluate(`characterAsset(${JSON.stringify(ids.sr)},'icon')`);expect(mail.icon===expected&&mail.label.includes('SR'),'mail wrong hero portrait');await shot('mail-SR');
    const before=await page.evaluate(`P.shards[${JSON.stringify(ids.sr)}]`);await tap(page,'#hvMailRoot [data-claim]');await page.wait(`P.shards[${JSON.stringify(ids.sr)}]===${before+2}`);
    expect(await page.evaluate("!document.querySelector('#hvMailRoot [data-claim]')"),'mail claim repeated');run.pass=true;
-  }catch(e){run.errors.push(String(e));try{await shot('failure')}catch(_){} }finally{await page.close?.()}
+  }catch(e){run.errors.push(String(e));console.error(run.name,e?.stack||String(e));try{await shot('failure')}catch(_){} }finally{await page.close?.()}
  }
 }finally{await browser.close();writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2))}
 if(report.runs.some(r=>!r.pass))process.exitCode=1;
