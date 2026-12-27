@@ -6,39 +6,39 @@
     "hero_splus_ne_phao",
     "ne_phao"
   ],
-  "referenceBodyHeight": 190,
+  "referenceBodyHeight": 210,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
     "idle": {
-      "bodyHeight": 190,
-      "footX": 118,
-      "footY": 220
+      "bodyHeight": 210,
+      "footX": 143,
+      "footY": 223
     },
     "run": {
-      "bodyHeight": 190,
-      "footX": 118,
-      "footY": 220
+      "bodyHeight": 210,
+      "footX": 143,
+      "footY": 223
     },
     "basic": {
-      "bodyHeight": 190,
-      "footX": 175,
-      "footY": 220
+      "bodyHeight": 210,
+      "footX": 203,
+      "footY": 223
     },
     "ultimate": {
-      "bodyHeight": 190,
-      "footX": 180,
-      "footY": 220
+      "bodyHeight": 210,
+      "footX": 225,
+      "footY": 223
     },
     "hit": {
-      "bodyHeight": 190,
-      "footX": 118,
-      "footY": 220
+      "bodyHeight": 210,
+      "footX": 135,
+      "footY": 223
     },
     "fall-die": {
-      "bodyHeight": 190,
+      "bodyHeight": 210,
       "footX": 175,
-      "footY": 220
+      "footY": 223
     }
   },
   "vfxClips": [],
@@ -53,5 +53,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Uniform-framed six-state pack 20261227-090330: one shared scale for every state; body 379px / foot line 440px measured from idle alpha at full cell, x0.5."
+  "evidence": "Uniform-framed six-state pack 20261227-035927: one shared scale for every state; body 420px / foot line 446px measured from idle alpha at full cell, x0.5."
 }
