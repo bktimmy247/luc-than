@@ -3,7 +3,7 @@
   "id": "bach_tuc",
   "sourceId": "hero_splus_bach_tuc",
   "slug": "bach-tuc",
-  "identityVersion": "kiemthe-sixstate-20261227-022902-uniform",
+  "identityVersion": "kiemthe-sixstate-20261227-025631-uniform",
   "host": {
     "he": "moc",
     "faction": "an_ba_dao",
@@ -475,7 +475,10 @@
               "ref": "home",
               "dx": 0,
               "dy": 0,
-              "s": 1.0869565217391304,
+              "s": 1,
+              "sx": 1,
+              "sy": 1,
+              "rot": 0,
               "ease": "step"
             },
             {
@@ -567,6 +570,10 @@
             [
               2560,
               0
+            ],
+            [
+              2711,
+              17
             ]
           ],
           "ghosts": [
@@ -750,7 +757,7 @@
                   "a": 0
                 }
               ],
-              "s": 3.6,
+              "s": 3.4286,
               "frames": [
                 [
                   1150,
@@ -786,7 +793,7 @@
                   "ease": "in"
                 }
               ],
-              "s": 4.71,
+              "s": 4.1569,
               "frames": [
                 [
                   1070,
@@ -857,7 +864,7 @@
                   "ease": "in"
                 }
               ],
-              "s": 2.6,
+              "s": 2.2,
               "frames": [
                 [
                   1650,
@@ -909,7 +916,7 @@
                   "ease": "in"
                 }
               ],
-              "s": 4.71,
+              "s": 3.479,
               "frames": [
                 [
                   1070,
@@ -980,7 +987,7 @@
                   "ease": "in"
                 }
               ],
-              "s": 2.6,
+              "s": 1.65,
               "frames": [
                 [
                   1650,
@@ -1032,7 +1039,7 @@
                   "a": 0
                 }
               ],
-              "s": 4.5,
+              "s": 4.2857,
               "frames": [
                 [
                   2204,
@@ -1088,7 +1095,7 @@
                   "a": 0
                 }
               ],
-              "s": 1.95,
+              "s": 1.8571,
               "frames": [
                 [
                   2340,
@@ -1144,7 +1151,7 @@
                   "a": 0
                 }
               ],
-              "s": 1.95,
+              "s": 1.8571,
               "frames": [
                 [
                   2364,
@@ -1200,7 +1207,7 @@
                   "a": 0
                 }
               ],
-              "s": 1.95,
+              "s": 1.8571,
               "frames": [
                 [
                   2388,
@@ -1256,7 +1263,7 @@
                   "a": 0
                 }
               ],
-              "s": 1.95,
+              "s": 1.8571,
               "frames": [
                 [
                   2412,
@@ -1312,7 +1319,7 @@
                   "a": 0
                 }
               ],
-              "s": 1.95,
+              "s": 1.8571,
               "frames": [
                 [
                   2436,
@@ -1368,7 +1375,7 @@
                   "a": 0
                 }
               ],
-              "s": 1.95,
+              "s": 1.8571,
               "frames": [
                 [
                   2460,
@@ -1764,7 +1771,7 @@
     "battle"
   ],
   "approval": {
-    "animation": "kiemthe-sixstate-20261227-022902-uniform: 6 clip quay trên Flow 27/12/2026 theo mẫu 2 chủ dự án chọn; chờ duyệt trong trận",
+    "animation": "kiemthe-sixstate-20261227-025631-uniform: 6 clip quay trên Flow 27/12/2026 theo mẫu 2 chủ dự án chọn; chờ duyệt trong trận",
     "vfx": "độc vẽ trên Flow, vòng roi uốn từ cây roi trong clip; chờ duyệt",
     "sfx": "trộn từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp; chờ nghe duyệt",
     "timing": "chờ duyệt"

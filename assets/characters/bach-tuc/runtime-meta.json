@@ -1,7 +1,7 @@
 {
   "schema": "authored-hero-assets/v1",
-  "assetRevision": "kiemthe-sixstate-20261227-022902-uniform",
-  "source": "kiemthe-animation-packager 20261227-022902 (--framing uniform, validate_package PASS)",
+  "assetRevision": "kiemthe-sixstate-20261227-025631-uniform",
+  "source": "kiemthe-animation-packager 20261227-025631 (--framing uniform, validate_package PASS)",
   "clips": {
     "idle": {
       "frames": 30,
@@ -153,7 +153,7 @@
       "pageFrames": 18,
       "pages": [
         {
-          "file": "ultimate-0-41b14065.webp",
+          "file": "ultimate-0-6b0dc117.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
