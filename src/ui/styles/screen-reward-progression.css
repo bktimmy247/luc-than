@@ -48,3 +48,14 @@
 #rewardVeil[data-reward-kind="receipt"] button:focus-visible{outline:3px solid #fff0b6;outline-offset:2px}
 @media(max-height:620px){#rewardVeil[data-reward-kind="receipt"] .rewardcard{padding:12px 12px 12px}#rewardVeil[data-reward-kind="receipt"] .rewardkicker{padding:8px 7px;margin-bottom:7px}#rewardVeil[data-reward-kind="receipt"] .rewarditems{margin:9px 0}#rewardVeil[data-reward-kind="receipt"] .rewarditem img,#rewardVeil[data-reward-kind="receipt"] .rewarditem:only-child img{width:76px;height:76px}#rewardVeil[data-reward-kind="receipt"] .rewarditem{padding:7px 5px}#rewardVeil[data-reward-kind="receipt"] .receipt-confirmation{padding:8px 0}}
 @media(prefers-reduced-motion:reduce){#rewardVeil[data-reward-kind="receipt"]{animation:none!important}}
+
+/* The historical end-3d announcement skin uses global !important ivory rules.
+   Override only the explicitly typed shared receipt; star-up stays separate. */
+#rewardVeil[data-reward-kind="receipt"].show{background:rgba(15,8,5,.72)!important;backdrop-filter:blur(3px)!important}
+#rewardVeil[data-reward-kind="receipt"] .rewardcard{width:min(100%,430px)!important;max-width:430px!important;padding:22px 18px 18px!important;border:5px double #d3a861!important;border-radius:17px 17px 9px 9px!important;background:linear-gradient(90deg,#37100be8,#6f231ae6 50%,#37100be8),url('../assets/ui/kit/ghd/wood.webp') center/100% auto repeat-y,#41160e!important;box-shadow:inset 0 0 0 3px #482710,inset 0 0 0 5px #a76b35,0 0 0 2px #6b3d1e,0 8px 35px #050302aa!important;color:#ffe4a6!important}
+#rewardVeil[data-reward-kind="receipt"] .rewardkicker{color:#ffe0a0!important;font:800 clamp(21px,6vw,30px)/1.1 Georgia,serif!important;letter-spacing:0!important;text-transform:none!important}
+#rewardVeil[data-reward-kind="receipt"] .rewardtitle{margin:0 auto!important;color:#ffe6ad!important;font:800 clamp(16px,4.8vw,24px)/1.2 Georgia,serif!important;text-shadow:0 1px 3px #190602!important}
+#rewardVeil[data-reward-kind="receipt"] .rewarddesc{color:#f3d29c!important;font:400 14px/1.4 Georgia,serif!important}
+#rewardVeil[data-reward-kind="receipt"] .rewarditem{color:#ffe19c!important;border:3px double #cf9a56!important;border-radius:10px 4px 10px 4px!important;background:radial-gradient(ellipse at center,#8c4a2466 0,#2c110cc9 70%),url('../assets/ui/kit/ghd/wood.webp') center/100% auto repeat-y,#2c170e!important}
+#rewardVeil[data-reward-kind="receipt"] .rewardbtn{width:min(100%,280px)!important;min-height:48px!important;margin-top:4px!important;border:4px double #f0c06e!important;border-radius:14px 6px 14px 6px!important;background:linear-gradient(#a53a28,#6b170e)!important;color:#fff0b7!important;font:900 22px/1.1 Georgia,serif!important;box-shadow:0 3px 0 #291008!important;text-shadow:0 1px 2px #2d0b05!important}
+@media(max-height:620px){#rewardVeil[data-reward-kind="receipt"] .rewardcard{padding:12px!important}}
