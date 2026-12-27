@@ -1,0 +1,40 @@
+name: Profile festival and compact result browser QA
+on:
+  pull_request:
+    paths:
+      - 'src/ui/profile-*'
+      - 'src/ui/folded/profile-v1-*'
+      - 'src/ui/festival-*'
+      - 'src/ui/bach-bao-ruong-*'
+      - 'src/ui/folded/bach-bao-ruong-*'
+      - 'src/ui/folded/result-v7-*'
+      - 'tests/profile-festival-compact-icons.test.mjs'
+      - 'scripts/qa-profile-festival-compact-result-browser.mjs'
+      - '.github/workflows/profile-festival-compact-result-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: profile-festival-compact-result-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - name: Real guest mobile QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-profile-festival-compact-result-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: profile-festival-compact-result-evidence
+          path: evidence/profile-festival-compact-result/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn

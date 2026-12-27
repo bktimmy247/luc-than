@@ -50,7 +50,18 @@ test('backdrop is the battle arena and reward artwork follows its resource', () 
   assert.ok(body.includes(`gold:"${RESOURCE_ICONS.gold}"`));
   assert.ok(body.includes(`gems:"${RESOURCE_ICONS.gems}"`));
   assert.doesNotMatch(body, /goldStage/);
-  for (const nav of ['campaign', 'heroes', 'summon', 'forge']) assert.match(body, new RegExp(`\\b${nav}:"assets/result-v7/icons/tip-`), nav);
+  const expectedTips = {
+    "campaign": "assets/result-v7/icons/tip-treo-may-d387c489.webp",
+    "heroes": "assets/result-v7/icons/tip-tang-cap-c94eade3.webp",
+    "summon": "assets/result-v7/icons/tip-chieu-mo-ac405e7e.webp",
+    "forge": "assets/result-v7/icons/tip-trang-bi-3a695359.webp"
+  };
+  const initialTemplate = readFileSync('battle.html', 'utf8');
+  for (const [nav, src] of Object.entries(expectedTips)) {
+    assert.ok(body.includes(`${nav}:"${src}"`), nav);
+    assert.ok(initialTemplate.includes(`data-nav="${nav}"><img src="${src}">`), nav);
+    assert.ok(existsSync(src), src);
+  }
   for (const kit of ['plaque', 'card', 'btn-red', 'btn-jade']) assert.match(head, new RegExp(`assets/ui/kit/ghd/${kit}\\.webp`), kit);
 });
 
