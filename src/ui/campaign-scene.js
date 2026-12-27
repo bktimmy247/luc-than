@@ -536,7 +536,12 @@ function drawScene(time) {
         y = h * (.30 + .27 * pick.rowIndex);
         bodyH = Math.min(w * .245, h * .205, Math.max(24, h * .27 - 24));
         const bounds = preparationSpriteFor(pick, 0)?.poster || spriteSpecs[campaignActorArtId(pick.id)] || storyBossSpec(pick);
-        if (bounds?.body && bounds?.cellW) bodyH = Math.min(bodyH, w * .30 * bounds.body / bounds.cellW);
+        if (bounds?.body && bounds?.cellW) {
+          // Bé An's authored 264px idle cell includes ~130px of lateral transparent padding
+          // (all 30 frames); allow the real visible pose, not the empty cell, to fill her lane.
+          const visibleCellW = campaignActorArtId(pick.id) === 'be_an' ? Math.min(bounds.cellW, 148) : bounds.cellW;
+          bodyH = Math.min(bodyH, w * .30 * bounds.body / visibleCellW);
+        }
       } else {
         const plaza = campaignFarmActorPose(pick, w, h, farm);
         x = plaza.x; y = plaza.y; bodyH = plaza.bodyH;
@@ -837,7 +842,7 @@ function renderPreparationBench(owned, draft) {
   for (const button of bench.querySelectorAll('[data-scene-hero]')) {
     const id = button.dataset.sceneHero, hero = DATA.heroes[id], deployed = deployedIds.has(id);
     const stamp = deployed ? '✓' : '';
-    const level = '★'.repeat(heroStars(id)) + ' · Cấp ' + heroLevel(id);
+    const level = '★'.repeat(heroStars(id)) + ' · Lv' + heroLevel(id);
     const label = (deployed ? 'Gỡ ' : 'Ra trận ') + hero.name;
     const tick = button.querySelector('.cs-deployed-tick'), caption = button.querySelector('small');
     button.classList.toggle('is-deployed', deployed);
@@ -882,7 +887,7 @@ function renderPreparationField() {
     if (!pick) {
       return `<button class="cs-field-unit is-empty${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Ô trống ${index < 3 ? 'hàng trước' : 'hàng sau'} ${(index % 3) + 1}"></button>`;
     }
-    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" data-prep-pick="${escapeScene(pick.id)}" style="left:${left}%;top:${top}%" aria-label="Gỡ ${escapeScene(DATA.heroes[pick.id].name)} khỏi đội hình"><div class="cs-field-caption"><small>${escapeScene(DATA.heroes[pick.id].name)}</small><span>${'★'.repeat(heroStars(pick.id))} · Cấp ${heroLevel(pick.id)}</span></div></button>`;
+    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" data-prep-pick="${escapeScene(pick.id)}" style="left:${left}%;top:${top}%" aria-label="Gỡ ${escapeScene(DATA.heroes[pick.id].name)} khỏi đội hình"><div class="cs-field-caption"><small>${escapeScene(DATA.heroes[pick.id].name)}</small><span class="cs-field-meta"><i>${'★'.repeat(heroStars(pick.id))}</i><em>Lv${heroLevel(pick.id)}</em></span></div></button>`;
   }).join('');
   const enemies = preparationEnemies();
   const enemyPlaceholders = Array.from({length:6}, (_, index) => enemies.some(enemy => (enemy.row === 'front' ? 0 : 3) + Number(enemy.slot) % 3 === index) ? '' :

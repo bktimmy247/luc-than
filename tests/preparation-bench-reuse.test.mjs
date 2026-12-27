@@ -43,8 +43,8 @@ test('formation edits and element filters reuse the existing cards and update th
   const [an,lin] = bench.children;
   assert.equal(an.attrs.get('aria-label'),'Gỡ Bé An');
   assert.equal(an.tick.textContent,'✓');
-  assert.equal(lin.cap.textContent,'★★★★ · Cấp 3');
-  assert.equal(an.cap.textContent,'★★★★ · Cấp 3');
+  assert.equal(lin.cap.textContent,'★★★★ · Lv3');
+  assert.equal(an.cap.textContent,'★★★★ · Lv3');
   element = 'thuy';
   render(['an','lin'],[{id:'lin'}]);
   assert.equal(builds,1);
@@ -54,7 +54,7 @@ test('formation edits and element filters reuse the existing cards and update th
   assert.equal(lin.hidden,false);
   assert.equal(an.classes.has('is-deployed'),false);
   assert.equal(lin.attrs.get('aria-pressed'),'true');
-  assert.equal(lin.cap.textContent,'★★★★ · Cấp 3','selected card keeps the real progression caption');
+  assert.equal(lin.cap.textContent,'★★★★ · Lv3','selected card keeps the real progression caption');
   assert.equal(lin.tick.textContent,'✓','selection is still visible');
   element = 'all';
   render(['an'],[]);

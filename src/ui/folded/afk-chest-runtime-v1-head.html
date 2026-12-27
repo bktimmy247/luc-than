@@ -255,8 +255,8 @@ body.hv-campaign-active #toast{z-index:100001}
 #hvCampaignScene .cs-prepare .cs-field-unit{z-index:2;width:24%;height:27%;min-height:44px;transform:translate(-50%,-74%);display:block;padding:0;overflow:visible}
 #hvCampaignScene .cs-prepare .cs-field-caption{position:absolute;left:5%;right:5%;top:74%;bottom:auto;display:block!important;min-height:26px;height:auto!important;padding:1px 2px;background:#30291deF;border:1px solid #c6a15e;box-shadow:inset 0 1px #e0bb7666,0 1px 3px #1f140b99;border-radius:8px;pointer-events:none}
 #hvCampaignScene .cs-prepare .cs-field-caption small,#hvCampaignScene .cs-prepare .cs-field-caption span{position:static!important;display:block!important;width:100%;max-width:100%;transform:none!important;background:none!important;border:0;padding:0;text-align:center;line-height:1.1!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;color:#fff3d1;text-shadow:0 1px 2px #150c07}
-#hvCampaignScene .cs-prepare .cs-field-caption small{font:700 11px/1.1 system-ui,sans-serif!important}
-#hvCampaignScene .cs-prepare .cs-field-caption span{font:700 9px/1.1 system-ui,sans-serif!important;color:#ffd77c}
+#hvCampaignScene .cs-prepare .cs-field-caption small{font-size:11px;font-weight:700;line-height:1.1}
+#hvCampaignScene .cs-prepare .cs-field-caption span{font-size:9px;font-weight:700;line-height:1.1;color:#ffd77c}
 #hvCampaignScene .cs-prepare .cs-field-unit.is-empty::after{position:absolute;top:74%;left:50%;transform:translate(-50%,-50%);width:68%;max-width:65px;height:19px;margin:0;border:1px solid #e4cd90;border-radius:50%;outline:1px solid #c7a46c88;outline-offset:3px;background:#614c2529;color:#fff0b7;box-shadow:none}
 #hvCampaignScene .cs-prepare .cs-field-unit.is-empty.is-selected::after{border-color:#ffe08d;outline-color:#ffda78;box-shadow:0 0 6px #ffd884aa;background:#8f6a3a55}
 #hvCampaignScene .cs-prepare .cs-field-enemy{z-index:2;width:23%;padding:1px 2px;font:700 10px/1.12 system-ui,sans-serif;color:#fff2d8;background:#281a13b9;border:0;border-radius:3px;overflow-wrap:anywhere;text-shadow:0 1px 2px #0d0908;pointer-events:none}
@@ -325,6 +325,22 @@ body.hv-campaign-active #toast{z-index:100001}
  #hvCampaignScene .cs-prepare .cs-prep-footer{padding:3px 5px max(3px,env(safe-area-inset-bottom))}
 }
 @media(min-width:520px){#hvCampaignScene .cs-bench-art{max-height:115px}}
+
+/* Keep the compact name + stars/Lv plaque exactly two lines using the game's upright font. */
+#hvCampaignScene .cs-prepare .cs-field-caption{top:calc(74% + 5px);min-height:24px;padding:1px 2px;border-radius:7px}
+#hvCampaignScene .cs-prepare .cs-field-caption small{font-size:11px!important;font-weight:700!important;line-height:1.08!important}
+#hvCampaignScene .cs-prepare .cs-field-caption .cs-field-meta{display:flex!important;justify-content:center;align-items:center;gap:3px;font-size:9px!important;font-weight:700!important;line-height:1.05!important;white-space:nowrap!important}
+#hvCampaignScene .cs-prepare .cs-field-meta i,#hvCampaignScene .cs-prepare .cs-field-meta em{font-style:normal!important;white-space:nowrap!important;line-height:1.1!important}
+#hvCampaignScene .cs-prepare .cs-field-meta em{color:#ffefcb}
+#hvCampaignScene .cs-prepare .cs-bench-hero::before{filter:sepia(.25) brightness(.64) saturate(1.12)}
+#hvCampaignScene .cs-prepare .cs-bench-hero img{transform:scale(1.24)}
+#hvCampaignScene .cs-prep-powers{font-size:11px}
+#hvCampaignScene .cs-team-tag.cs-team-ally::before,#hvCampaignScene .cs-prepare [data-scene-action=quick]::before{background:#00482eba}
+@media(max-width:350px){
+ #hvCampaignScene .cs-prepare .cs-field-caption small{font-size:10px!important}
+ #hvCampaignScene .cs-prepare .cs-field-caption .cs-field-meta{font-size:8px!important;gap:2px}
+ #hvCampaignScene .cs-prepare .cs-field-caption{top:calc(74% + 3px);min-height:23px}
+}
 
 /* Approved Giang Hồ Đồ popup kit. Only these four native dialogs; no home,
    minimap camera, preparation, story or reward-settlement changes. */
