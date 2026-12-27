@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân) cả bộ tiếng của Cự Lực và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -58,6 +58,23 @@ J={
  'basic':(.7,-15.5,.8,.7,[(0,1.,'sweep',dict(d=.26,lo=240,hi=3800,pk=.42)),(.0,.6,'air',dict(d=.4,lo=110,hi=1200,pk=.3)),(.05,.3,'ring',dict(f=587,d=.4,r=.09)),(.06,.9,'boom',dict(f0=130,f1=52,d=.3,r=.08)),(.06,.4,'crack',dict(d=.14,n=10,lo=250,hi=2200,r=.03))]),
  # làn âm đập vào người: gõ gỗ rỗng, dội trầm, chuông trâu rung theo
  'basic-hit':(1.05,-13,.9,.9,[(0,1.,'knock',dict(f=240,r=.05)),(0,1.1,'boom',dict(f0=170,f1=44,d=.55,r=.14)),(0,.5,'crack',dict(d=.25,n=20,lo=300,hi=4200,r=.06)),(.02,.3,'ring',dict(f=440,d=.8,r=.2)),(.02,.16,'ring',dict(f=1174,d=.6,r=.14)),(.08,.35,'gust',dict(d=.6,lo=180,hi=2200))]),
+},
+# Tàn Nguyệt: lưỡi kim loại khổng lồ xé gió, ngân trầm như chuông xa. Cả bộ là tệp mới.
+'tan-nguyet':{
+ # lưỡi trăng vung một vòng: gió đuổi nhau, thép ngân (đỉnh gió ở 120 ms, phát trước mốc 40 ms)
+ 'basic':(.6,-16,.75,.7,[(0,1.,'sweep',dict(d=.24,lo=260,hi=4600,pk=.6)),(.02,.7,'air',dict(d=.32,lo=100,hi=1300,pk=.45)),(.05,.3,'ring',dict(f=392,d=.5,r=.12)),(.05,.14,'ring',dict(f=1568,d=.35,r=.08))]),
+ # cắt vào người: thép đanh, dội trầm, mảnh trăng rơi leng keng
+ 'basic-hit':(1.05,-13,.9,.9,[(0,.75,'px:sword-slash-476148',dict(d=.45,out=.2)),(0,1.,'boom',dict(f0=175,f1=44,d=.5,r=.13)),(0,.5,'crack',dict(d=.22,n=18,lo=900,hi=6500,r=.05)),(.02,.32,'ring',dict(f=330,d=.9,r=.22)),(.1,.35,'crack',dict(d=.5,n=16,lo=3000,hi=9500,r=.18))]),
+ # trăng mọc: trầm dâng lên, rồi nàng bật khỏi mặt đất
+ 'ultimate':(1.1,-15,.8,1.2,[(0,.9,'gust',dict(d=.9,lo=60,hi=520,f=4)),(0,.4,'ring',dict(f=147,d=1.,r=.4)),(0,.25,'ring',dict(f=220,d=.9,r=.35)),(.2,.9,'boom',dict(f0=130,f1=52,d=.35,r=.09)),(.2,.8,'sweep',dict(d=.3,lo=240,hi=3600,pk=.7))]),
+ 'ultimate-cut-1':(.5,-14.5,.85,.7,[(0,.9,'sweep',dict(d=.12,lo=600,hi=7000,pk=.4)),(.03,.8,'boom',dict(f0=190,f1=60,d=.25,r=.07)),(.03,.5,'crack',dict(d=.16,n=14,lo=1500,hi=8000,r=.04)),(.03,.25,'ring',dict(f=494,d=.4,r=.1))]),
+ 'ultimate-cut-2':(.5,-14.5,.85,.7,[(0,.9,'sweep',dict(d=.13,lo=5200,hi=420,pk=.35)),(.03,.8,'boom',dict(f0=165,f1=54,d=.27,r=.08)),(.03,.55,'crack',dict(d=.18,n=16,lo=1100,hi=7000,r=.045)),(.03,.25,'ring',dict(f=415,d=.4,r=.1))]),
+ 'ultimate-cut-3':(.65,-13.5,.88,.8,[(0,1.,'sweep',dict(d=.14,lo=500,hi=8000,pk=.45)),(.03,.55,'px:sword-slash-476148',dict(d=.4,out=.2)),(.03,1.,'boom',dict(f0=180,f1=48,d=.35,r=.1)),(.03,.55,'crack',dict(d=.24,n=22,lo=1200,hi=8500,r=.06)),(.03,.3,'ring',dict(f=370,d=.5,r=.14))]),
+ # giơ lưỡi trăng: thép ngân cao dần, nín lại, rồi rít xuống
+ 'ultimate-raise':(.62,-16,.78,1.1,[(0,.8,'air',dict(d=.36,lo=90,hi=1500,pk=.9)),(0,.4,'ring',dict(f=294,d=.55,r=.25)),(.08,.3,'ring',dict(f=587,d=.45,r=.2)),(.36,1.,'sweep',dict(d=.16,lo=900,hi=9000,pk=.8))]),
+ # lưỡi trăng cắm xuống, vầng trăng nứt: nổ sâu, đá vỡ, chuông trầm vỡ đôi
+ 'ultimate-hit':(2.2,-10.5,.95,1.2,[(0,1.4,'boom',dict(f0=160,f1=30,d=1.3,r=.36)),(0,.5,'px:supernatural-explosion-104295',dict(d=1.1,out=.7,hi2=2600)),(0,.6,'px:armor-impact-393843',dict(d=.4,out=.2)),(0,.9,'crack',dict(d=.7,n=70,lo=300,hi=5200,r=.18)),(.02,.45,'ring',dict(f=131,d=1.8,r=.6)),(.02,.3,'ring',dict(f=139,d=1.8,r=.6)),(.35,.4,'crack',dict(d=1.,n=30,lo=2600,hi=9000,r=.4)),(.3,.35,'gust',dict(d=1.4,lo=80,hi=800,f=5))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=74,d=.22,r=.06)),(0,.4,'crack',dict(d=.12,n=9,lo=900,hi=5200,r=.03)),(0,.2,'ring',dict(f=784,d=.3,r=.08))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue
