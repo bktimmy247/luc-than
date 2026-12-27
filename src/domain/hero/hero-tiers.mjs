@@ -29,14 +29,14 @@ const HERO_TIERS = Object.freeze({
   cot_luan_thiet_nu: 'ssr', toa_lien_tu_nu: 'ssr', tu_diep_tien: 'ssr', huyen_cam: 'ssr', tan_nguyet: 'ssr', hoi_khac: 'ssr',
   bach_nhan_dong_nhan: 'ss', mo_bia_kiem_khach: 'ss', thiet_hac_dao_nhan: 'ss', toan_ban_thuong_nhan: 'ss',
   dinh_loi: 's', thiet_phien_ke_nu: 's',
-  // Mộc: 11 SSR, 4 SR, 2 S
+  // Mộc: 12 SSR, 4 SR, 2 S
   van_phong: 'ssr', lang_nguyet: 'ssr', thanh_de_xuan_than: 'ssr', tieu_linh: 'ssr', tam_ti_lao_mau: 'ssr', tich_dao: 'ssr',
   da_diep: 'ssr', tinh_mac: 'ssr', mi_ma: 'ssr', de_vuong: 'ssr', bach_tuc: 'ssr',
   dang_phat_yeu_co: 'ss', hoa_nghiet_nu: 'ss', qua_nhan_khong_mat: 'ss', truc_nhan_vo_cot: 'ss',
   nam_doc_tieu_vu: 's', trung_co_dong_tu: 's',
   // Thủy: 13 SSR (gồm bé An), 4 SR, 2 S
   khaos: 'ssr', khiet_dan: 'ssr', lang_chan: 'ssr', lang_van: 'ssr', ngu_cot_kiem_co: 'ssr', nguyet_diep: 'ssr', be_an: 'ssr',
-  long_ky_lenh_chu: 'ssr', ky_nuong: 'ssr', tuyet_vo_ngan: 'ssr', lang_thach: 'ssr', thuy_luan: 'ssr',
+  long_ky_lenh_chu: 'ssr', ky_nuong: 'ssr', tuyet_vo_ngan: 'ssr', lang_thach: 'ssr', thuy_luan: 'ssr', phong_dien: 'ssr',
   bich_diep_thuyen_phu: 'ss', dang_lung_ngu_nu: 'ss', hai_nhan_dong_tu: 'ss', kinh_ho_yeu: 'ss',
   dinh_ba_hai_tac_cam: 's', trieu_cot_ba_bong: 's',
   // Thổ: 12 SSR, 4 SR, 2 S
