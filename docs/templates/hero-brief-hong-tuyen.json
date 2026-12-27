@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng, bộ chiêu và tạo hình chủ dự án duyệt 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở HONG_TUYEN trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "hong_tuyen",
+  "slug": "hong-tuyen",
+  "name": "Hồng Tuyến",
+  "fullName": "Hồng Tuyến Tú Nương",
+  "he": "hoa",
+  "faction": "an_ba_dao",
+  "archetype": "assassin",
+  "rarity": "ssr",
+  "color": "#e0402f",
+  "role": "Sát thủ khâu số phận hai địch vào nhau",
+  "weapon": "Kim khâu lớn và chỉ đỏ",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Cô thợ thêu nổi tiếng nhất chợ đêm. Đường chỉ của cô nối ai với ai thì hai người đó cùng chung số phận.",
+  "voice": {
+    "lobby": "Nút này ta đã thắt, thì trời cũng không gỡ được. Hai ngươi... chung một số phận nhé!",
+    "ultimate": "Một nút, trọn đời!"
+  },
+  "stats": {
+    "hp": 1200,
+    "mp": 60,
+    "atk": 180,
+    "def": 66,
+    "spd": 113
+  },
+  "kit": {
+    "passive": {
+      "name": "Đứt Chỉ Cháy Sang",
+      "desc": "Khi một đầu [Chỉ Đỏ] gục, lửa cháy dọc sợi chỉ sang người còn lại: gây 60% Công và thiêu đốt 15% Công mỗi lượt trong 2 lượt."
+    },
+    "basic": {
+      "name": "Xuyên Kim Kết Chỉ",
+      "power": 1.1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Đâm kim xuyên địch đối diện gây 110% Công, rồi khâu hắn với kẻ đứng gần nhất bằng [Chỉ Đỏ] trong 2 hiệp. Một người trúng đòn trực tiếp thì người kia chịu 25% sát thương đó. Mỗi lúc chỉ có một sợi trên sân."
+    },
+    "ultimate": {
+      "name": "Vạn Tuyến Đồng Tâm",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Lao kim khâu cả đội địch vào một sợi, giật cho chúng dúm lại rồi đốt nút thắt. Tổng 200% Công nhân số địch còn sống, thấp nhất 280%, chia ba nhịp 30%, 30%, 40%. Một nửa dồn vào địch ít % máu nhất, nửa còn lại chia đều cho những kẻ khác."
+    }
+  }
+}

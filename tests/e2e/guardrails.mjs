@@ -438,7 +438,11 @@ async function main() {
   const bookAt = Date.now();
   let bookPresses = 0;
   for (let i = 0; i < 8; i++) {
-    const open = await ev(`(()=>{const r=document.getElementById('hvBookTut');return !!r&&r.dataset.phase==='book';})()`);
+    // Between two pages the book is shut for a moment ("closing"), then the next page opens and holds the battle
+    // again. One look in that gap used to end the loop with page 2 still to come, and the fight then waited for ever.
+    const bookOpen = `(()=>{const r=document.getElementById('hvBookTut');return !!r&&r.dataset.phase==='book';})()`;
+    let open = await ev(bookOpen);
+    for (const until = Date.now() + 2500; !open && Date.now() < until;) { await watchFirstActor(80); open = await ev(bookOpen); }
     if (!open) break;
     await waitFor(`(()=>!!document.querySelector('#hvBookTut .hbt-bar.is-on'))()`, 4000, 100);
     await ev(`(()=>{const b=document.querySelector('#hvBookTut .hbt-cta');if(b)b.click();return !!b;})()`);
