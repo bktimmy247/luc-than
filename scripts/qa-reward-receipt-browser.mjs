@@ -46,6 +46,14 @@ for(const [w,h] of [[390,844],[320,740],[320,568],[1280,800]]){
  // A persisted, already-ready quest follows the actual manual claim path.
  await page.evaluate(`(()=>{P.hvMainQuest={schema:'hon-viet-main-quest/v1',chapterIndex:0,stageIndex:2,progress:1,allComplete:false,campaignCycle:1,claimed:[],history:[]};persist();navTo('hub');return true})()`);
  await openReceipt(page,'#hubScreen [data-hv-main-quest-cta]','CHÍNH TUYẾN',prefix+'-chinh-tuyen',{gold:150,gems:5});
+ // Existing separate star-up presentation, using actual owned hero; no upgrade or reward mutation.
+ const starBefore=await page.evaluate(counts);
+ await page.evaluate(`(()=>{const id=P.squad.find(x=>P.heroes[x.id]?.owned)?.id;if(!id)throw Error('Missing owned hero');showHeroStarUpResult(id,Math.max(0,heroStars(id)-1));return true})()`);
+ await page.wait('!!document.querySelector("#rewardVeil.show[data-reward-kind=star-up] .star-up-result")',10000);
+ assert.equal(await page.evaluate('document.getElementById("rewardClose").textContent'),'Xác nhận');
+ assert.equal(await page.evaluate('getComputedStyle(document.querySelector(".receipt-confirmation")).display'),'none');
+ await page.screenshot(join(out,prefix+'-star-up-regression.png'));
+ await page.click('#rewardClose');assert.deepEqual(await page.evaluate(counts),starBefore);
  await page.close();
  }
 }finally{writeFileSync(join(out,'report.json'),JSON.stringify(run,null,2));await browser.close();}
