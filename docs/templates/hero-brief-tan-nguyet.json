@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng, bộ chiêu và tạo hình chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở TAN_NGUYET trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "tan_nguyet",
+  "slug": "tan-nguyet",
+  "name": "Tàn Nguyệt",
+  "fullName": "Tàn Nguyệt - Lưỡi Trăng Đoạt Mệnh",
+  "he": "kim",
+  "faction": "an_ba_dao",
+  "archetype": "assassin",
+  "rarity": "ssr",
+  "color": "#9a7cf0",
+  "role": "Sát thủ ra tay theo trăng",
+  "weapon": "Lưỡi trăng khuyết",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Nữ sát thủ chỉ nhận việc theo tuần trăng. Ai cũng nhìn thấy trăng trên đầu, nhưng chỉ nàng biết đêm nào nên ra tay.",
+  "voice": {
+    "lobby": "Đêm nay trăng khuyết, ngươi còn kịp chạy. Đợi trăng tròn thì đã muộn rồi!",
+    "ultimate": "Trăng tròn rồi."
+  },
+  "stats": {
+    "hp": 1300,
+    "mp": 60,
+    "atk": 200,
+    "def": 70,
+    "spd": 118
+  },
+  "kit": {
+    "passive": {
+      "name": "Tuần Trăng",
+      "desc": "Trăng đổi mỗi hiệp, ba hiệp một vòng, hai bên cùng nhìn thấy. Trăng Khuyết: tăng 25% Né tránh. Bán Nguyệt: đánh thường nhắm hàng sau. Trăng Tròn: đánh thường luôn chí mạng."
+    },
+    "basic": {
+      "name": "Nguyệt Nha Trảm",
+      "power": 1.25,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Lướt tới, vung lưỡi trăng một vòng, gây 125% Công lên địch đối diện. Đêm Bán Nguyệt thì nhắm địch hàng sau ít % máu nhất, đêm Trăng Tròn thì chắc chắn chí mạng."
+    },
+    "ultimate": {
+      "name": "Tàn Nguyệt Đoạn Thiên",
+      "power": 2.8,
+      "target": "enemy",
+      "hits": 5,
+      "desc": "Bật lên trước vầng trăng, chém bốn nhát xuống địch ít % máu nhất rồi bổ lưỡi trăng, trăng trên trời nứt đôi. Tổng 200% Công nhân số địch còn sống, thấp nhất 280% Công. Ra chiêu đúng đêm Trăng Tròn thì mục tiêu còn giảm 25% Giáp trong 2 hiệp."
+    }
+  }
+}

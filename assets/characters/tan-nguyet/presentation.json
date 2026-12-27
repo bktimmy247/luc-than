@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_tan_nguyet",
+  "aliases": [
+    "tan-nguyet",
+    "hero_splus_tan_nguyet",
+    "tan_nguyet"
+  ],
+  "referenceBodyHeight": 214,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 214,
+      "footX": 130,
+      "footY": 249
+    },
+    "run": {
+      "bodyHeight": 214,
+      "footX": 140,
+      "footY": 249
+    },
+    "basic": {
+      "bodyHeight": 214,
+      "footX": 256,
+      "footY": 249
+    },
+    "ultimate": {
+      "bodyHeight": 214,
+      "footX": 221,
+      "footY": 249
+    },
+    "hit": {
+      "bodyHeight": 214,
+      "footX": 140,
+      "footY": 249
+    },
+    "fall-die": {
+      "bodyHeight": 214,
+      "footX": 277,
+      "footY": 249
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261226-212013: one shared scale for every state; body 427px / foot line 498px measured from idle alpha at full cell, x0.5."
+}
