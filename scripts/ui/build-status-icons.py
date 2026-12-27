@@ -54,6 +54,7 @@ ICONS = [
     ('vetTuyet', 26, 0, 'mark', None),
     ('amPhach', 25, 0, 'mark', None), ('dayCang', 25, 1, 'mark', None),
     ('trangKhuyet', 28, 0, 'mark', None), ('banNguyet', 28, 1, 'mark', None), ('trangTron', 28, 2, 'mark', None),
+    ('baNhip', 29, 0, 'mark', None),
     ('statusGeneric', 11, 3, 'mark', None),
 ]
 FAMILY = {  # rim light, rim dark, plate centre, plate edge
