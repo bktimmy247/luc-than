@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Hồng Tuyến và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -121,6 +121,26 @@ J={
  # mọi vòng sóng sập vào một lúc: đá nện sâu, nước nổ, rồi giọt rơi
  'ultimate-hit':(2.3,-10.5,.95,1.1,[(0,1.5,'boom',dict(f0=150,f1=28,d=1.3,r=.38)),(0,.8,'px:water-splash-02-352021',dict(d=1.3,out=.6)),(0,1.,'splash',dict(d=1.1,r=.32,lo=300,hi=6200)),(0,.8,'crack',dict(d=.5,n=50,lo=200,hi=3200,r=.12)),(0,.4,'px:supernatural-explosion-104295',dict(d=.9,out=.6,hi2=1800)),(.45,.5,'bubble',dict(d=1.2,n=26,f0=380,f1=1700)),(.35,.3,'splash',dict(d=1.3,r=.6,lo=1800,hi=8000))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=155,f1=70,d=.22,r=.06)),(0,.6,'knock',dict(f=260,r=.03)),(0,.3,'splash',dict(d=.2,r=.05))]),
+},
+# Hồng Tuyến: kim thép rít qua vải, chỉ căng rồi siết, lửa chạy dọc dây cháy. Không dùng tiếng chém. Cả bộ là tệp mới.
+'hong-tuyen':{
+ # rút kim về rồi đẩy tới: thép mảnh rẽ gió
+ 'basic':(.5,-16.5,.74,.45,[(0,.9,'sweep',dict(d=.2,lo=420,hi=5200,pk=.7)),(.02,.35,'ring',dict(f=1180,d=.3,r=.07)),(.0,.4,'air',dict(d=.24,lo=140,hi=1500,pk=.6))]),
+ # kim xuyên người: cú đâm gọn, dội trầm, thép ngân ngắn
+ 'basic-hit':(.8,-13,.9,.6,[(0,1.15,'boom',dict(f0=190,f1=48,d=.36,r=.1)),(0,.7,'knock',dict(f=310,r=.03)),(0,.55,'crack',dict(d=.16,n=18,lo=700,hi=6200,r=.03)),(.008,.4,'ring',dict(f=932,d=.5,r=.13))]),
+ # chỉ chạy qua người rồi siết nút
+ 'sew':(.6,-19,.6,.5,[(0,.8,'sweep',dict(d=.17,lo=1600,hi=6800,pk=.75)),(.17,.7,'knock',dict(f=560,r=.02)),(.18,.45,'ring',dict(f=1568,d=.26,r=.06))]),
+ # lấy đà, xoay kim quanh người
+ 'ultimate':(1.1,-15,.8,1.,[(0,.8,'gust',dict(d=.8,lo=90,hi=900,f=6)),(.1,.8,'sweep',dict(d=.2,lo=300,hi=4200,pk=.6)),(.32,.9,'sweep',dict(d=.2,lo=360,hi=5200,pk=.6)),(.12,.6,'boom',dict(f0=130,f1=52,d=.34,r=.1))]),
+ # sáu mũi khâu liền nhau, mỗi mũi cao hơn mũi trước
+ 'ultimate-sew':(1.,-14.5,.86,.6,[(i*.085,.8,'knock',dict(f=360+i*70,r=.024)) for i in range(6)]+[(max(0,i*.085-.03),.62,'sweep',dict(d=.09,lo=500+i*160,hi=5200,pk=.6)) for i in range(6)]+[(i*.085,.5,'boom',dict(f0=230,f1=60,d=.14,r=.04)) for i in range(6)]),
+ # giật chỉ: dây căng rít lên rồi cả đội bị kéo dúm lại
+ 'ultimate-tug':(1.1,-14,.86,.9,[(0,.85,'air',dict(d=.3,lo=120,hi=2600,pk=.9,pw=2.2)),(.05,.4,'ring',dict(f=220,d=.5,r=.16)),(.26,1.2,'boom',dict(f0=170,f1=40,d=.5,r=.14)),(.26,.8,'crack',dict(d=.3,n=30,lo=260,hi=3400,r=.06)),(.27,.5,'knock',dict(f=170,r=.05))]),
+ # lửa chạy dọc chỉ, nhanh dần, rồi mũi đâm rít tới
+ 'ultimate-fuse':(.42,-17,.74,.6,[(0,.8,'crack',dict(d=.27,n=60,lo=2200,hi=9500,r=.5)),(0,.6,'gust',dict(d=.27,lo=300,hi=2600,f=9)),(.13,1.,'sweep',dict(d=.15,lo=360,hi=6200,pk=.8))]),
+ # nút thắt nổ thành hoa lửa: nổ sâu, lửa phụt, vải cháy lép bép
+ 'ultimate-hit':(2.3,-10.5,.95,1.1,[(0,1.5,'boom',dict(f0=165,f1=29,d=1.3,r=.36)),(0,.65,'px:supernatural-explosion-104295',dict(d=1.2,out=.7,hi2=3200)),(0,.9,'gust',dict(d=1.1,lo=70,hi=1500,f=7)),(0,.7,'crack',dict(d=.5,n=46,lo=260,hi=4200,r=.12)),(.3,.4,'crack',dict(d=1.5,n=60,lo=1800,hi=8800,r=.6))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=175,f1=78,d=.2,r=.06)),(0,.45,'knock',dict(f=430,r=.025)),(0,.3,'ring',dict(f=1046,d=.2,r=.05))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

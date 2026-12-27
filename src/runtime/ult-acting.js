@@ -8,6 +8,8 @@
 //   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
+//   seam {vfx,ember,path:[slots],keys:[ms per foe],at,hold,hand:[dx,dy],burn:[from,to],until,w}: one painted thread sewn from foe
+//            to foe (Hồng Tuyến); it moves with them and burns away from its free end
 //   cam, shakes, grades: camera keys, canvas shake, colour washes (never white)
 //   preyTrack / words (Kỳ Nương): the throw of the one foe the later hits single out (hitTargets 'prey'), and brush words
 //            [{at,ms,text:[line,...],ref,dx,dy,s,col,edge}] stamped over the field, nobody says them
@@ -504,6 +506,24 @@ var ultActing=(()=>{
    ctx.restore();
   }
  }
+ /** A painted thread from a to b: one repeating cell of the rope picture, k (0..1) of the way drawn. Returns its loose end. */
+ function rope(ctx,def,key,a,b,w,k=1,from=0){
+  const c=def.clips[key],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(!c||L<1)return b;
+  const tw=w*c.cellW/c.cellH,s=w/c.cellH;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(dy,dx));ctx.beginPath();ctx.rect(L*from,-w,L*Math.max(0,k-from),w*2);ctx.clip();
+  for(let x=0;x<L*k;x+=tw-.5)authoredSprite(ctx,def,key,0,x,0,s,false,{alpha:1});
+  ctx.restore();return {x:a.x+dx*k,y:a.y+dy*k};
+ }
+ /** The seam of Hồng Tuyến: the thread goes foe to foe in `path` order as the needle passes, follows them when they are pulled
+  *  in, ends in her hand while `hold` lasts, and burns away from the hand end between burn[0] and burn[1]. */
+ function drawSeam(ctx,p,info,age,S){
+  if(age<S.at||age>S.until)return;const foe=[];for(const id of info.targets){const u=getUnit(id);if(u)foe[(Number(u.slot)||0)%6]=u;}
+  const h=authoredActingH(p,'foes'),A=S.path.map(i=>foe[i]).filter(Boolean).map(u=>{const o=victim(u,stamp,null)||{dx:0,dy:0};return {x:u.x+(o.dx||0),y:u.y+(o.dy||0)+(S.dy??-.45)*h};});
+  const q=age<=S.hold?authoredActingPose(p,p.st.keys,age):null,hand=q&&{x:q.x+p.f*(S.hand?.[0]||0)*h,y:q.y+(S.hand?.[1]??-.5)*h};
+  const seen=S.keys.filter(t=>age>=t).length;if(seen<1&&!hand)return;const pts=A.slice(0,seen);if(hand)pts.push(hand);
+  const n=pts.length-1,left=S.burn?1-clamp((age-S.burn[0])/(S.burn[1]-S.burn[0]),0,1):1,end=n*left;let tip=null;
+  for(let i=0;i<n&&i<end;i++)tip=rope(ctx,info.def,S.vfx,pts[i],pts[i+1],S.w*h,Math.min(1,end-i));
+  if(left<1&&left>0&&tip&&S.ember){const c=info.def.clips[S.ember];if(c)authoredSprite(ctx,info.def,S.ember,Math.floor(age/70)%2,tip.x,tip.y,h*.62/c.cellH,!!(Math.floor(age/50)%2),{alpha:1});}
+ }
  /** Brush words stamped over the field: each line drops in a little larger than it lands, holds, then thins out. */
  function drawWords(ctx,p,W,age){
   const t=age-W.at;if(t<0||t>=W.ms||missing(p,W.ref))return;const o=authoredActingPoint(p,W.ref,W.dx,W.dy,false),H=authoredActingH(p,W.ref),S=(W.s||.8)*H,out=clamp((W.ms-t)/(W.out||260),0,1);
@@ -524,6 +544,7 @@ var ultActing=(()=>{
   if(z==='mid')p.midAt=stamp;
   for(const P of st.props||[])if(on(P,'over'))drawProp(ctx,p,def,P,age,info);
   if(st.painter)drawScene(ctx,p,info,age,z);
+  if(st.seam&&on(st.seam,'over'))drawSeam(ctx,p,info,age,st.seam);
   for(const C of st.chains||[])if(on(C,'mid'))drawChain(ctx,p,C,age);
   for(const R of st.ribbons||[])if(on(R,'mid'))drawRibbon(ctx,p,R,age);
   (st.parts||[]).forEach((P,k)=>{if(on(P,'over'))drawParts(ctx,p,def,P,age,k);});
@@ -536,7 +557,7 @@ var ultActing=(()=>{
   */
  const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
  /** Clips the stage draws, for the decode before the cast. */
- const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),{vfx:st.grapple?.streak?.vfx},...(st.props||[]).filter(P=>!P.heat),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>k&&!st.bytes?.[k]):[];
+ const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),{vfx:st.grapple?.streak?.vfx},...(st.props||[]).filter(P=>!P.heat),...(st.seam?[{vfx:st.seam.vfx},{vfx:st.seam.ember}]:[]),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>k&&!st.bytes?.[k]):[];
  /** Heat clips of a staged ultimate, decoded; the cast waits for them (they normally finish at battle start). */
  const prepare=(def,st,ms=4000)=>{const L=st?.scene?heatClips(st):[];return L.length?Promise.race([Promise.all(L.map(k=>loadHeat(def,k))),new Promise(r=>setTimeout(r,ms))]):null;};
  /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */
@@ -546,5 +567,5 @@ var ultActing=(()=>{
   for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;void prepare(d,u.acting);
    for(const key of new Set([u.clip,...clips(u.acting)]))for(const pg of d.clips[key]?.pages||[])fetch(pg.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});}
  }
- return {away,current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop};
+ return {away,current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop,rope};
 })();
