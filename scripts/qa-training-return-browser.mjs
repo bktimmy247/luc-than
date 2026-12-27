@@ -31,10 +31,10 @@ async function boot(page){
 // reveals controls. A second *screen coordinate* click can hit the restored
 // Giáo Trường Luyện CTA and legitimately start a different battle; duplicate
 // dispatch of the same accepted action belongs in the unit regression instead.
-const resultTarget = `(()=>{const w=${battleWindow};if(!w)return null;const d=w.document,b=d.querySelector('#integratedResultV6 [data-result-action="back"]');if(!b)return null;const r=b.getBoundingClientRect(),f=w===window?null:document.getElementById('hvBattleFrame'),fr=f?.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2,outerX=x+(fr?.x||0),outerY=y+(fr?.y||0);let visible=!b.disabled;for(let e=b;e&&visible;e=e.parentElement){const css=w.getComputedStyle(e);visible=css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>.95;}return {x:outerX,y:outerY,w:r.width,h:r.height,visible,hit:b.contains(d.elementFromPoint(x,y))&&(!f||document.elementFromPoint(outerX,outerY)===f),inBounds:r.left>=-1&&r.top>=-1&&r.right<=w.innerWidth+1&&r.bottom<=w.innerHeight+1};})()`;
+const resultTarget = `(()=>{const w=${battleWindow};if(!w)return null;const d=w.document,b=d.querySelector('#integratedResultV6 [data-result-action="back"]');if(!b)return null;const r=b.getBoundingClientRect(),f=w===window?null:document.getElementById('hvBattleFrame'),fr=f?.getBoundingClientRect();const x=r.x+r.width/2,y=r.y+r.height/2,outerX=x+(fr?.x||0),outerY=y+(fr?.y||0);let visible=!b.disabled;for(let e=b;e&&visible;e=e.parentElement){const css=w.getComputedStyle(e);visible=css.display!=='none'&&css.visibility==='visible'&&Number(css.opacity)>.95;}const cs=w.getComputedStyle(b),a=b.parentElement,as=w.getComputedStyle(a),ar=a.getBoundingClientRect();return {x:outerX,y:outerY,w:r.width,h:r.height,metrics:{innerWidth:w.innerWidth,innerHeight:w.innerHeight,computedWidth:cs.width,computedHeight:cs.height,minWidth:cs.minWidth,minHeight:cs.minHeight,transform:cs.transform,zoom:cs.zoom,backgroundSize:cs.backgroundSize,row:{x:ar.x,y:ar.y,w:ar.width,h:ar.height,clientWidth:a.clientWidth,scrollWidth:a.scrollWidth,gridTemplateColumns:as.gridTemplateColumns,transform:as.transform}},visible,hit:b.contains(d.elementFromPoint(x,y))&&(!f||document.elementFromPoint(outerX,outerY)===f),inBounds:r.left>=-1&&r.top>=-1&&r.right<=w.innerWidth+1&&r.bottom<=w.innerHeight+1};})()`;
 const resultReady=`(()=>{const r=${resultTarget};return !!r&&r.visible&&r.hit&&r.inBounds&&r.w>=44&&r.h>=44;})()`;
 async function resultTap(page,run,shot){
-  await page.wait(resultReady,60000);
+  try{await page.wait(resultReady,60000);}catch(error){run.resultWaitFailure=await page.evaluate(resultTarget).catch(()=>null);throw error;}
   await shot('result');
   // Re-evaluate after the screenshot, so the coordinate belongs to the same
   // actual visible action rather than a previous frame or animation phase.
@@ -45,6 +45,7 @@ async function resultTap(page,run,shot){
   const confirm=await page.evaluate(confirmTarget);
   expect(confirm?.w>=44&&confirm?.h>=44&&confirm.visible&&confirm.hit&&confirm.inBounds,'Xác nhận missing, obscured or too small');
   run.confirmButton=confirm;
+  expect(r.metrics.row.scrollWidth<=r.metrics.row.clientWidth+1&&confirm.metrics.row.scrollWidth<=confirm.metrics.row.clientWidth+1,'result actions row overflows');
   await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:r.x,y:r.y,button:'left',clickCount:1});
   await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:r.x,y:r.y,button:'left',clickCount:1});
 }

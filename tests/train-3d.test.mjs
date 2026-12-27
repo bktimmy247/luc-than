@@ -83,7 +83,8 @@ test('L67-T6: approved GHD hall uses live cost, art-only background, shared kit 
 
 test('L67-T7: shared result action buttons retain the authored GHD ratio while meeting the 44px touch minimum', () => {
   const css = read('src/ui/folded/result-v7-head.html');
-  assert.match(css, /\.irv-btn\{height:auto!important;min-height:44px!important;aspect-ratio:431\/118/);
-  assert.match(css, /assets\/ui\/kit\/ghd\/btn-red\.webp/);
+  assert.match(css, /\.irv-btn\{height:auto!important;min-height:44px!important;width:100%!important;min-width:0!important;aspect-ratio:431\/118/);
+  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /assets\/ui\/kit\/ghd\/btn-red\.webp"\) center\/100% auto no-repeat!important/);
   assert.match(css, /assets\/ui\/kit\/ghd\/btn-jade\.webp/);
 });
