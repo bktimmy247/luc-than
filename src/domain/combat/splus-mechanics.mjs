@@ -155,7 +155,7 @@ export function createSplusMechanics(options={}) {
   // (scripts/authored-hero-install.mjs + src/runtime/authored-hero.js). A new authored
   // hero adds one AUTHORED_KITS entry and one AUTHORED_HIT rule; the runtime resolves each
   // hit on its animation marker through resolveAuthoredImpact, exactly once per target/hit.
-  const AUTHORED_KITS={hoa_co:{basic:{hits:2,area:true},ultimate:{hits:4,area:true}},tu_diep_tien:{basic:{hits:3,area:true},ultimate:{hits:1,area:true}},khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:6,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:6,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:3,area:false}},long_ky_lenh_chu:{basic:{hits:1,area:false},ultimate:{hits:14,area:true}},huyet_anh:{basic:{hits:2,area:false},ultimate:{hits:5,area:false}},mi_ma:{basic:{hits:2,area:false},ultimate:{hits:2,area:true}},ky_nuong:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},huyen_cam:{basic:{hits:2,area:true},ultimate:{hits:3,area:true}},tuyet_vo_ngan:{basic:{hits:1,area:false},ultimate:{hits:4,area:false}},cu_luc:{basic:{hits:1,area:true},ultimate:{hits:4,area:true}},thanh_nguu:{basic:{hits:1,area:false},ultimate:{hits:3,area:true}},tan_nguyet:{basic:{hits:1,area:false},ultimate:{hits:5,area:false}}};
+  const AUTHORED_KITS={hoa_co:{basic:{hits:2,area:true},ultimate:{hits:4,area:true}},tu_diep_tien:{basic:{hits:3,area:true},ultimate:{hits:1,area:true}},khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:6,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:6,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:3,area:false}},long_ky_lenh_chu:{basic:{hits:1,area:false},ultimate:{hits:14,area:true}},huyet_anh:{basic:{hits:2,area:false},ultimate:{hits:5,area:false}},mi_ma:{basic:{hits:2,area:false},ultimate:{hits:2,area:true}},ky_nuong:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},huyen_cam:{basic:{hits:2,area:true},ultimate:{hits:3,area:true}},tuyet_vo_ngan:{basic:{hits:1,area:false},ultimate:{hits:4,area:false}},cu_luc:{basic:{hits:1,area:true},ultimate:{hits:4,area:true}},thanh_nguu:{basic:{hits:1,area:false},ultimate:{hits:3,area:true}},tan_nguyet:{basic:{hits:1,area:false},ultimate:{hits:5,area:false}},hoi_khac:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}}};
   // Da Diep (Ma Nhan): detonation = 12% max HP capped at 1.5x own Cong; then 40% Me Hoac (confusion, 1 turn).
   function daDiepDetonate(actor,target){
     const cap=Math.round(stat(actor,'atk')*1.5);
@@ -453,6 +453,17 @@ export function createSplusMechanics(options={}) {
     const type=TAN_NGUYET.phases[moonPhase()];remove(actor,s=>TAN_NGUYET.phases.includes(s.type),'moon-turn');
     if(alive(actor))addStatus(actor,actor,{type,turns:null,polarity:'mark',iconId:type});
   }
+  // Hồi Khắc Tiên Sinh (Kim SSR, hồi máu, bộ chiêu chủ dự án duyệt 26/12/2026). Mọi con số của tướng nằm ở đây, đang là đề xuất để chỉnh:
+  //   share        phần máu đã mất được trả lại, so với lúc đầu hiệp trước (hiệp 1 thì so với đầu trận).
+  //   basic / ult  mức [thấp nhất, cao nhất] theo % Công cho mỗi người: thấp nhất để lượt của ông không bao giờ trống, cao nhất để không xóa sạch một tuyệt kỹ.
+  //   haste(Turns) nội tại Nhớ Từng Khắc: ai đầu hiệp này không ít máu hơn đầu hiệp trước thì thêm Tốc.
+  // khacBook ghi máu cả sân ở đầu hai hiệp gần nhất: [hiệp trước, hiệp này]. Không phải trạng thái nên không ai xóa được.
+  const HOI_KHAC={share:.60,basic:[.40,1.30],ult:[.50,1.50],haste:.10,hasteTurns:1};
+  let khacBook=[null,null];
+  const khacWrite=()=>{khacBook=[khacBook[1],new Map(units.map(u=>[u.id,alive(u)?u.hp:0]))];};
+  /** HP this unit has lost since the start of the previous round (0 when it stands as high as it did). */
+  const khacLost=u=>Math.max(0,n((khacBook[0]||khacBook[1])?.get(u.id),u.hp)-u.hp);
+  function khacHeal(actor,target,[low,high]){const atk=stat(actor,'atk');return heal(actor,target,Math.min(atk*high,Math.max(atk*low,khacLost(target)*HOI_KHAC.share)));}
   const AUTHORED_HIT={
     // Hoả Cơ: Song Nòng Phún Hỏa + Thiên Hỏa Cạn Bình (số ở HOA_CO phía trên). Test: tests/hoa-co.test.mjs.
     hoa_co(actor,target,cast,index){
@@ -1055,6 +1066,18 @@ export function createSplusMechanics(options={}) {
       if(cast.tanNguyetPower==null)cast.tanNguyetPower=soloUltPower(actor,TAN_NGUYET.ultFloor);
       damage(actor,target,{multiplier:cast.tanNguyetPower*TAN_NGUYET.ultShares[index]/100,action:'ultimate',type:'physical'});
       if(full&&index===cast.hits-1&&alive(target))buff(actor,target,'armorDown',TAN_NGUYET.fullArmor,TAN_NGUYET.fullArmorTurns);
+    },
+    // Hồi Khắc Tiên Sinh: Vặn Ngược Kim Giờ + Vạn Khắc Quy Nguyên (số liệu ở HOI_KHAC phía trên). Test: tests/hoi-khac.test.mjs.
+    hoi_khac(actor,target,cast,index){
+      if(cast.kind==='basic'){
+        // Bị [Mê Hoặc] thì ông gõ nhầm người bên cạnh, không hồi.
+        if(has(actor,'meHoac')||target.team!==actor.team){damage(actor,target,{multiplier:1,action:'basic',type:'elemental'});return;}
+        khacHeal(actor,target,HOI_KHAC.basic);return;
+      }
+      if(index===0){khacHeal(actor,target,HOI_KHAC.ult);return;}
+      // Đúng giờ: hiệu ứng xấu mới dính gần nhất bị quay ngược mất.
+      const late=statuses(target).filter(s=>s.polarity==='debuff').reduce((a,s)=>!a||n(s.appliedRound)>=n(a.appliedRound)?s:a,null);
+      if(late)cleanse(target,1,s=>s===late);
     },
     // Hậu Thổ Địa Mẫu (scaffold): default rule 90% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/hau-tho-dia-mau.test.mjs.
@@ -2062,6 +2085,7 @@ export function createSplusMechanics(options={}) {
       if(key(actor)==='bach_dien'){actor.splus.memory.masks=n(rules(actor).masks,3);actor.splus.memory.maskFace=null;}
       if(key(actor)==='tan_nguyet')moonShow(actor);
     }
+    khacWrite(); // Hồi Khắc: máu lúc vào trận
     emit('battleStart',null,null);
   }
   let lastFinished=0;
@@ -2112,7 +2136,10 @@ export function createSplusMechanics(options={}) {
         fx.onRoundStart(actor);
         if(key(actor)==='nguyet_diep')nguyetDiepMirror(actor);
         if(key(actor)==='tan_nguyet')moonShow(actor);
+        // Hồi Khắc: ai giữ nguyên được máu so với đầu hiệp trước thì nhanh hơn trong hiệp này.
+        if(key(actor)==='hoi_khac')for(const ally of friends(actor)){const was=n(khacBook[1]?.get(ally.id));if(was>0&&ally.hp>=was)buff(actor,ally,'speedUp',HOI_KHAC.haste,HOI_KHAC.hasteTurns);}
       }
+      khacWrite();
       emit('roundStart',null,null);
     }
   }
@@ -2192,6 +2219,11 @@ export function createSplusMechanics(options={}) {
     // Tử Điệp Tiên hồi máu chứ không đánh, nên khiêu khích không kéo bướm sang địch (trừ khi chỉ còn một mình).
     // Thanh Ngưu: tuyệt kỹ hồi máu cho cả đội, khiêu khích không đổi được đích.
     if(key(actor)==='thanh_nguu'&&action==='ultimate')return allies;
+    // Hồi Khắc chỉ hồi máu, không đánh địch: khiêu khích không kéo được đồng hồ của ông.
+    if(key(actor)==='hoi_khac'){
+      if(action==='ultimate')return allies;
+      return action==='basic'?weakest(allies).slice(0,1):[];
+    }
     if(key(actor)==='tu_diep_tien'){
       if(action==='ultimate')return allies;
       if(action==='skill')return [];

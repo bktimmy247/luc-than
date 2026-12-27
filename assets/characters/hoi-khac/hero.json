@@ -1,0 +1,536 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "hoi_khac",
+  "sourceId": "hero_splus_hoi_khac",
+  "slug": "hoi-khac",
+  "identityVersion": "kiemthe-sixstate-20261227-052027-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "an_ba_dao",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Hồi Khắc Tiên Sinh",
+    "role": "Hồi máu",
+    "col": "#c4783a",
+    "stats": {
+      "hp": 1250,
+      "mp": 60,
+      "atk": 150,
+      "def": 72,
+      "spd": 105
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Nhớ Từng Khắc",
+      "desc": "Đầu mỗi hiệp, đồng đội nào không ít máu hơn đầu hiệp trước được tăng 10% Tốc trong hiệp đó."
+    },
+    "basic": {
+      "name": "Vặn Ngược Kim Giờ",
+      "cost": 0,
+      "desc": "Vặn kim đồng hồ chạy ngược cho đồng đội ít % máu nhất: trả lại 60% số máu người đó đã mất từ đầu hiệp trước, ít nhất 40% và nhiều nhất 130% Công.",
+      "fx": {
+        "kind": "heal",
+        "target": "ally",
+        "power": 1.3
+      }
+    },
+    "ultimate": {
+      "name": "Vạn Khắc Quy Nguyên",
+      "cost": 60,
+      "desc": "Lên dây cót, mặt đồng hồ khổng lồ quay ngược dưới chân cả đội: mỗi người được trả lại 60% số máu đã mất từ đầu hiệp trước, ít nhất 50% và nhiều nhất 150% Công. Khi kim về đúng mười hai giờ, hiệu ứng xấu mới dính gần nhất của mỗi người bị xóa.",
+      "fx": {
+        "kind": "heal",
+        "target": "aoe_ally",
+        "power": 1.5
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/hoi-khac/portrait-21552bd4.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/hoi-khac/",
+  "vfxMeta": "assets/vfx/hoi-khac/provenance.json",
+  "battle": {
+    "range": "ranged",
+    "tempo": {
+      "basic": 1.2,
+      "ultimate": 1
+    },
+    "healRite": "rewind",
+    "healArt": {
+      "basic": {
+        "vfx": "vfx-rewind",
+        "scale": 0.62,
+        "front": 0,
+        "ms": 1600
+      }
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 700,
+        "hits": [
+          1060
+        ],
+        "vfxEnd": 1840,
+        "recovery": 1860,
+        "holdLastMs": 240,
+        "feel": false,
+        "sfx": [
+          {
+            "cue": "hoi-khac-basic",
+            "at": "release",
+            "lead": 470
+          },
+          {
+            "cue": "hoi-khac-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "act": {
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              90,
+              1
+            ],
+            [
+              180,
+              2
+            ],
+            [
+              270,
+              3
+            ],
+            [
+              350,
+              4
+            ],
+            [
+              430,
+              5
+            ],
+            [
+              520,
+              6
+            ],
+            [
+              620,
+              7
+            ],
+            [
+              690,
+              8
+            ],
+            [
+              740,
+              9
+            ],
+            [
+              800,
+              10
+            ],
+            [
+              880,
+              11
+            ],
+            [
+              980,
+              12
+            ],
+            [
+              1100,
+              13
+            ],
+            [
+              1260,
+              14
+            ],
+            [
+              1430,
+              15
+            ],
+            [
+              1600,
+              16
+            ],
+            [
+              1740,
+              17
+            ]
+          ],
+          "body": [
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              230,
+              -0.02,
+              0,
+              1.02,
+              0.975,
+              -0.02,
+              "out"
+            ],
+            [
+              320,
+              -0.03,
+              0,
+              1.01,
+              0.985,
+              -0.03
+            ],
+            [
+              400,
+              -0.04,
+              0,
+              1.03,
+              0.965,
+              -0.04,
+              "out"
+            ],
+            [
+              480,
+              -0.05,
+              0,
+              1.015,
+              0.98,
+              -0.05
+            ],
+            [
+              620,
+              -0.08,
+              0,
+              1.05,
+              0.94,
+              -0.08,
+              "out"
+            ],
+            [
+              700,
+              0.08,
+              0.02,
+              0.98,
+              1.03,
+              0.07,
+              "in"
+            ],
+            [
+              800,
+              0.11,
+              0,
+              1.03,
+              0.97,
+              0.06,
+              "out"
+            ],
+            [
+              1000,
+              0.08,
+              0,
+              1,
+              1,
+              0.03
+            ],
+            [
+              1400,
+              0.03,
+              0,
+              1,
+              1,
+              0.01
+            ],
+            [
+              1700,
+              0,
+              0,
+              1,
+              1,
+              0
+            ]
+          ]
+        },
+        "projectile": {
+          "vfx": "vfx-shot",
+          "from": [
+            0.4,
+            0.62
+          ],
+          "scale": 0.8,
+          "arc": 0.22,
+          "flight": 360,
+          "animate": true
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 300,
+        "hits": [
+          2900,
+          3500
+        ],
+        "vfxEnd": 4910,
+        "recovery": 4950,
+        "holdLastMs": 3150,
+        "sfx": [
+          {
+            "cue": "hoi-khac-ultimate",
+            "at": "release",
+            "lead": -70
+          },
+          {
+            "cue": "hoi-khac-ultimate-spin",
+            "at": "hit",
+            "hit": 0,
+            "lead": 1660
+          },
+          {
+            "cue": "hoi-khac-ultimate-heal",
+            "at": "hit",
+            "hit": 0,
+            "lead": 60
+          },
+          {
+            "cue": "hoi-khac-ultimate-bell",
+            "at": "hit",
+            "hit": 1
+          }
+        ],
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "painter": "van-khac",
+          "bytes": {
+            "vfx-ult-dial": "dial",
+            "vfx-ult-hands": "hands",
+            "vfx-ult-wave": "wave",
+            "vfx-ult-mini": "mini",
+            "vfx-ult-cut": "cut"
+          },
+          "sprites": [
+            "vfx-ult-mote"
+          ],
+          "palettes": {
+            "dial": "00000000a02c0f089e3c1008a53a1008a3411208a5481208a52d1009a03d1109a5391009a4421209a5461009a6471309a8471209a6491309a332100ba544120ba541110ca32d0f0da33b100da647120da136100fa646120fa5371010a646121086340e11a72b1011a3351011a63b0f11a4421211a7471211a74a1411a64e1611a62d1113a43b1013a647121384320c14a72c10149d3e1114a63a1014a7471214a8291015a5321115a63c1015a5431215a7481315a52c1017a53a1017a74713177d2d0818a72c1018a63b1018a747131890370f19a82b1019a7391019a5411119a8471319a74b1419a9511819a62c111ba73b101ba645121ba84b141b8431091ca62c101ca83d101ca847131ca929101d9a3c0f1da732111da93b0f1da741111da745121da948131da74c151da851171d8630091ea72c101fa439101fa742121fa849141fa846132089310a21a92a1121a8371021a73e1021a8471321a94f17218b310924aa2d1124a63b1024a8481424a8451325a643122790320a28aa2c1128a83a1029a9491429a847132b8a2e072caa2c112ca03b0f2caa2b112da93c112da949142d94340a30ab2b1130a6431230aa3a1031aa4a143194340b34ac2c1134a73f1134aa4b153492300938aa2b1038a63f1138aa4b1538ac2d1139ac2c103c9c3f0f3caa3b113caa4a143cac52173e9a3c0d40aa2d1040a9421240ae2f1141aa4d1641a43e1043ac4d1643ae2e11449d2f0a45ab511746983b0947ad2b1147aa361047a1401047a9491447af2d1249aa401249ad501749b02d124cac3c124ca748144cad50174ca32c0c4d9a3c0b4db02c1250ac361050a1430f50ac511750ab451352ad2e1054aa4e1556a03e0c57b12d1158ae371158ad541858c6672458a748125ab130125cad51165ca23c0b5db2311160ab4f1560a7410f61b2581a61b2301165a94d1265af551766af3e1167cb6a266ab431126bb548166bb056186ba74f116caa400c6fae541570b6331272bc4a1573b2571775a94e0f76b43d1179b156167bbe31147db2551480b4451081b55f1a82c66a2284b5551488c1351589b65b168dbf661d8fc2491591c56e2393b85a1494c9351896c05e1898be6a1d9bd375269ebd5a149fcc3919a0c7651ca0c07222a4be6117a6c7641aa9dc782baac77a27acd03b1badc9691cafcd7f2ab5ce6d1db7ce5c1ab8dc7928b9d63f1dbad16f1dbed2862ebfd5731fc4d98c33c8dd4320cad85d1fcad97722caf2a859cfdb7a22d0e1842ad1de9437d1e16922d6dd7d22d7e39a3adae28326dce7a03de2e68827e3eda743e7ea8d28e9f0712aedf2ad46edee922beef5b248f2f2982df3f69d2ef6f8b74bf6f9a131f9fabb4cf9fcb042fafdbe51fafca532fbfda834fcfebb4bfcfdc050fcfeab33feffaa37feffad35feffc452feffc857ffffd15fff",
+            "hands": "00000000782a0a08953a10089c4918089c551e089c6124087127070985370e099d241109963c10099a4314099b4c1a099c521c09aa4f16099c561f099c5c21099c6124099d642609762b090b943a110b9c48170b9d541d0b9c60240b8d330d0c9841130c9d501b0c9d571f0c9d61240c7c2a080d943b110d9d49160d9d541d0d9d60230d7f2e0a0f9943140f9d581f0fa1251110923d12109e511b109d5f2310762c07118e3b0f119c4716119e541d119e5f2311742a06138c370f139c4a17139d59201394401314a54e16149d531d149e5f23147428061589370d15a5271215953f13159f4c18159f541d159e5920159e612415913c10179c4916179f571e177c2f09189f2711189e551e18b15419189e612418944012199e4f1a199e571f199f60241987370d1b9e4f1a1b9e59201c792d081da126111d933f111da34b161d9e521c1da1581f1d9f60241d9944141f9f561e1f84300b2093401121a2511a21a05d2121a4271223a1551d2397441324a15e22247e2e0925a3511a25953c1128a1571e289947152ba2581e2b9e26102d9b49162ea1571e2e8c3a0d2f9f48142fb054182fa262252fa1581f30a1551d32a2602332984312339f271034a2521a34a45e2235a1531b3897401139a35e2239a527123ba24d163ca25b203c923c0f3fa5551c3f9c471343a3581e43a62b1344a6632544a24b1445ad531646a2581f47a55c204aa24d144ba72e144ca6561b4ea55d21519e481353ad541754a2581f54ac2c1355a65f2356a2481459a3591f5bb057195ba54d145ca863255ca9511660af2d1461a45b2061a64d1565a65e2166ac541768a85f226cae33156dab53166fa8602272ad551774b2311577a9632378af561879af5e1e7dad511781b4321682a9632382b35a1984ae692788b65c1a8ab7321690a7521590b55c1990ae692691b85e1a96b36f2a96b83d189aba611b9bca91499db4722a9ebc621ba1b9772ea4be3817a5be651da5a25314a8bd621ba9b96e26abc1671cacbb7a30acc0401aaec26c22b1bf631bb2be7e32b2c2671bb5c36a1eb8c47225b9c4421abac18033bac46a1ebdc58535bfc66e1fc0c87425c1c88a39c4c9441bc6c97020c6cb7423c9ca8937cbcd913dcbcd4b1ecdcd7724cdcf7a25d1cd8d39d1d0943ed1d06224d2d37c27d6d39740d6d44f20d7d6852dd8d78027d9d79b43d9db5924ddda852adddba046dedf8a2de0e09133e1e16528e2e0a64ae2e48f2fe4e6ad4fe7e7732fe8e89532e8e99a36e9ebb352ebec8035ecee9f38eeefb857eef2bc5af1f3a63df2f5c05cf4f6c35ef5f78e3af7f8ae43f7f8c35ef7f9c662f8fcc964f9fa9e45fbfcb44bfcfccb65fcfecc6afefebc51fffec555ffffc15ffffeca64fffecf66ffffcf6bffffd26affffd26effffd56effffd672ffffd976ffffdd7dfffee187ff",
+            "wave": "00000000752a090885380f089b3c120895471808a3451108a4481408a6491208a64b1308a74a1308a34f1708752d0a09893d12099938110999471409a3461209a6491209a74a1309a54b1409a84b1209a55118097a300a0b9b41120ba649130ba14d160b853a0f0c9b43110ca548120ca74a130ca24e170c7429060d873b0f0d9c42120d9c4b160da548120da74b130d782d090f933f120f9c4a150fa649130fa74c140fae5a1e0f984011109d491510a6491310a84b1310a55218107d310a118d411111993c1111a24612119c4b1511a74a1311a74c1311a85318117b2a06138b400f139d441113a74a1313a651171399411114a64a1314793509158c401015a03d111599481415a4471315a74a1315a84b1215a74c1415a55218158e3e0f17a0411217a74a1317a34f1717ab621e1777310618974a1418a74a13188d3b0d19a74a1319b06321198623081a9342101ba74b131b9c44131ca74b141cad63211c8133091d9845111da649131da84c141d95410f1fa74b141fa74b1420ad621e207f31062199421121a84c14218c3c0c23a0461323a94b1323a1541823c47e3423a84b13248a2a08258d400e259e4311259d4e1525a84b1325aa501525ac631d25a74c1427a85b1b278e3d0c28a94d14289e461229a1521629a94c1429b267232a95260a2b8e3f0c2ca64b132ca94d142db26a242f8f390b30a54a1330aa4e15318f400a34a54b1434b2692334aa4f15359d270c36a94e153896400d39b56b2439a94e143caa4f153eb86f273fa12c0c409a440f40a94e1442be732944ab501545c02c1748ac5115499d470f4baf631f4bad52154ca22f0b4dc0782b4da0481050ae531550b25d1a53a94d1355b42f1357af531658bb722758a2480f5cb056175cc1782a5fbc301560af531462b1561567bb6f2469cf853469ba36146aaf52146db65b186ebb6f2473b1551574b5591679c032167ad38b367abe74267cba5d187ebb5f1984b04d1185c1772786bb5e188ac63b198dc67b2b8ebd601890ca802d94c1631a95dc933e98bb5d159cc3651b9cca802c9cce3b1c9fc26219a3c66a1da3da9239a5c7681baacd822caae39b41afd53f1cb0c96a1cb2d2862fb5cd6e1db9d98e34bfd1721fc1d8461fc3e79f42c8d4761fc9da8e31cbd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd25721ccd77920d0e14521d3db7d22d6e19435d6db6220d7e9a03fd9df8124dce38525e3e06528e5e99b38e5ea4d26e6efa542e7e88c28e8ea6629eeee942ceef2a73eeff39b2ff3f8ad40f6f07b2ef7f8a334f8f75e2ef9fcb244fbf88a32fdff9940fffebc49ffffc653ff",
+            "mini": "00000000843207089c3d1008a5481208a44a1508a7551e08802d05099a3d1009a5461009a347130997482009a6491209a34b1509a6491509a6551d098934070ba54a140ba448130caa561d0c8230050d983e110da648120da44b150da5551d0db55b1f0d8532080fa54b140fa5491310a9571d108d360911a5491311a7541c11a75b2011b6571b11a54a1413832f0514a6491314a9561c14923a0a15a6491215a34d1615ab561c158a320517a64a1317a9561c17983f1018a7491218a34d1618aa561d188a35061aa649121aa34d171aa7571d1ab4561a1aa749121ba44d171ba54a141cab561c1c802c011d923c0b1da84a131da34e171dad591d1da74b141f812d0220943e0b20a74c14209b451121a94a1321a44e1721af581d21a04b1623943f0824a94a1324a7541b247e2b00259c471125a94a1325a34f1725b0591e259d4a1527a94b1427913b0828a94c1428ab581e298f38042a92440f2a9c4b152aa849132aaa4c132aa44f172aaa4b152a9c410b2baa4c142bac571d2b802b012ca04e172ca94b132caa4e152c8b37062d9948112da24e162daa4b132dab4f162dae5b1f2d96430d2fa94b142f994a1330a94b1330a65018309e430e31a34e1631aa4b1331ab501731b55a1e3185310232a84c143395440d34aa4c1434aa581d349d4b1335aa4b1335a9501735b85a1c35a14d1537aa4c143795450d38ae581c3889350239a04e1539ab4c143997460d3aaa4c143b9949103cb15a1d3ca94d143d8a34033faa4d144099480e41ab5016439140084699490d47aa4c1347b0561a48bd64234ba94c134cae56194c97460a4daa4e134f99480a52ab551952a84a1153b55c1d54ac4d1355c26c27559c4f0d57ad501557b358195aab4d125b9d43075c9e53105cbc63205eaa4d105fad561760b2571963a3490a65c26f2766ad4f1267a95c1768b458186aa84c0d6cad50116fac5f1a6fba5b1a6fc3682370c67a2d73af521175b85a1877b0661c77ac4f0c7bc2651f7bb457157dc4792a7eb1651b82bd5e1a82b1541083c0692087bb5d1788d1893788c176288ab2540d8bba5d168dc4641d90c2792892b6591094b1671c94c76a2196be5f1797ca812e97d78e3a98bd5f149dc6681f9dc9812ea0cb6f24a3be6013a4c6671ba4cf8833a5cc7224aac46517abd38c34aec76819b0cd6e1fb2d07627b4d79037b5c56916b7cc6e1db9cd701bbdd37524bdda9339bdcf711cc2d67926c2de983cc3d2751dc8e09a3ecad77a22ccda842dcde49e40d1d27517d2d97b21d2dc7f24d7e8a344d8e08427dce5923adee5923adee38728e1e69d3be3eaa748e4e68a28e6e8902fe7ea8e27eaed932decf0b658edf2ad46eff0972ef0f39b31f2f69d31f6fab64af7f8c261f7faa233f8f9aa3ef8fda633fbfdba4cfcfdc860fdffd16dffffd874ffffe083ff",
+            "cut": "00000000a5241008a6260f08a6251108a5281008a42b1008a3321208a13b1208a6251109a6270f09a52a1009a7271209a3311109a23a1309a627100ba235110ba627100ca52d100ca239120ca626100da62a100da531110da13a120da627100fa62b100fa436120fa7271010a62c1010a4341210a7251111a5290f11a7271011a7291011a62c1011a5321211a23b1211a7281013a72e1113a3371213a7271014a72a10149f351014a72f1014a6391414a7281016a9261016a72d1016a4371316a82a1017a4351217a8291018a7301118a8280f19a9261019a8281119a82a1019a82e1119a6321119a53a1519a828101ba82b101b9e36101ba82d111ba831111ba839151ba828101ca82e111ca536131ca929101ea82f111ea639141ea929111fa92f111fa73a151fa9291020a92f1120a83a1520a9291022a9301222a6391422a92a1023a8311123aa2c1124a93b1624aa2c1126a9391426aa2c1127aa2b1128aa351328aa2a102aaa2f112aaa39142a9b370f2bab2d112caa38142cab2b112eaa31122eab2d112fab3a152fab2e1130ab2b1132ab321232ab3b1532ab2e1133ab2e1134ac391434ac2a1136aa2e1236ac331236ac3c1636ad2b1137ac331237ab311238ab381338ac2b113aac30123aad34123aad3e173aad2d123bad2b113cad34123cad2c123dad32123dac35123dad3e163dae3f173fae2d1240ad351240ae2d1242ad351242ae3f1643af2e1244ae351244af2e1246af361347ae401747af2f1248a0270c49af2e124aaf37134ab02f124baf2f124caf42184cb02f124db037134db030124fb0381350af411750a6260b51ad2d1251b1311351b0431952b0301253af381353b0381354a3330f55b1311355b1391355b0441855b1311357b0391357a6260a58b1441858b2311359b13a1359b231135cb13a135cb144175cb132135fb1441860b3321361b13b1361a8270963b2321364b33f1565b3351367b33f156ab433136baa290c6cb334136eb440156fb4331371b4341374b53e1475b4471876b6351379b640157bb02b0c7cb735137db7421680b8351382b8411585b9361388ba42158bbc35138ebc3b1492be361397bd441597c039149cbf45169fc23815a2c24415a5c53a15a9c44717adc83a16afc93e16b5c94a18b9cd3e17bcd03f18c3cc4e19c3d34319c9d8442bcbd64319cfd2511ad0d9441cd5d94d1bd7d45b1fd8dd451cdad96726dbdc521cdedf481edfdd6425e3e44c20e5dc712ee5e2581fe7e95024ecf56639ece5712beee96123f0ea833cf1ef5527f3ef6728f6ed782df8f5592cf9f49145f9fa5d2ffdf6632efdf5722dfdf77d32fefc6632fffd6d37fffe743cfffa8636ffff7b40ffff8145fffd913cffff8648ffff8c4bfffe9b43ffffa647ffffa456ffffb14effffb950ffffbc62ffffc763ffffcb70ff"
+          },
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 330,
+              "sy": 0.985,
+              "sx": 1.01
+            },
+            {
+              "at": 400,
+              "sy": 1.02,
+              "sx": 0.99,
+              "ease": "out"
+            },
+            {
+              "at": 600
+            },
+            {
+              "at": 660,
+              "sy": 1.02,
+              "sx": 0.99,
+              "ease": "out"
+            },
+            {
+              "at": 860
+            },
+            {
+              "at": 920,
+              "sy": 1.03,
+              "sx": 0.985,
+              "ease": "out"
+            },
+            {
+              "at": 1300,
+              "sy": 1,
+              "sx": 1
+            },
+            {
+              "at": 4950
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              150,
+              1
+            ],
+            [
+              300,
+              2
+            ],
+            [
+              380,
+              3
+            ],
+            [
+              560,
+              4
+            ],
+            [
+              640,
+              5
+            ],
+            [
+              820,
+              6
+            ],
+            [
+              900,
+              7
+            ],
+            [
+              1080,
+              8
+            ],
+            [
+              1360,
+              9
+            ],
+            [
+              1750,
+              10
+            ],
+            [
+              2150,
+              11
+            ],
+            [
+              2550,
+              12
+            ],
+            [
+              2900,
+              13
+            ],
+            [
+              3440,
+              14
+            ],
+            [
+              3620,
+              15
+            ],
+            [
+              4000,
+              16
+            ],
+            [
+              4400,
+              17
+            ],
+            [
+              4780,
+              0
+            ]
+          ],
+          "cam": [
+            {
+              "at": 0
+            },
+            {
+              "at": 900,
+              "z": 1.05,
+              "dx": 0.1,
+              "dy": -0.25
+            },
+            {
+              "at": 1640,
+              "z": 1,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "at": 2900,
+              "z": 1.04
+            },
+            {
+              "at": 3500,
+              "z": 1.05
+            },
+            {
+              "at": 4750,
+              "z": 1
+            }
+          ],
+          "grades": [
+            {
+              "color": "#0a0405",
+              "alpha": 0.8,
+              "from": 0,
+              "full": 320,
+              "to": 3760,
+              "out": 760
+            },
+            {
+              "color": "#4a1208",
+              "alpha": 0.16,
+              "from": 1000,
+              "full": 1700,
+              "to": 3500,
+              "out": 900
+            }
+          ]
+        },
+        "cinematic": {
+          "source": "mặt đồng hồ, kim, bụi đồng vẽ riêng cho tướng này 27/12/2026; không có lớp chớp trắng nào",
+          "impact": {
+            "hit": 0,
+            "flash": 0,
+            "shake": 0
+          }
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "hoi-khac-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 1260
+    }
+  },
+  "sfx": {
+    "hoi-khac-basic": "hoi-khac/basic.wav",
+    "hoi-khac-basic-hit": "hoi-khac/basic-hit.wav",
+    "hoi-khac-ultimate": "hoi-khac/ultimate.wav",
+    "hoi-khac-ultimate-spin": "hoi-khac/ultimate-spin.wav",
+    "hoi-khac-ultimate-heal": "hoi-khac/ultimate-heal.wav",
+    "hoi-khac-ultimate-bell": "hoi-khac/ultimate-bell.wav",
+    "hoi-khac-hit": "hoi-khac/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "kiemthe-sixstate-20261227-052027-uniform: TẠM: ảnh tĩnh đã duyệt, chờ quay 6 động tác",
+    "vfx": "mặt đồng hồ, kim, bụi đồng vẽ bằng mã 27/12/2026; chờ duyệt",
+    "sfx": "TẠM THỜI: tiếng tích tắc, lên dây cót, chuông trộn bằng mã (scripts/hero/act-sfx.py); chờ nghe duyệt",
+    "timing": "chờ duyệt"
+  }
+}

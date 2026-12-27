@@ -368,6 +368,7 @@ var ultActing=(()=>{
    if(s.map!==k){
     const hist=new Uint32Array(256);let n=0,c=0,lo=255,hi=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>128){hist[Math.round(lum(i))]++;n++;}
     for(let v=0;v<256;v++){c+=hist[v];if(c>n*.03&&lo===255)lo=v;if(c<n*.97)hi=v;}
+    if(n<64)return {cv:s.cv,x:u.x-1.6*h,y:u.y-2.05*h,w:s.cv.width/s.q,h:s.cv.height/s.q}; // the body's page is still loading: do not keep a colour range taken from nothing
     s.lo=lo;s.lut=Array.from({length:256},(_,v)=>{const t=clamp((v-lo)/Math.max(20,hi-lo),0,1);let j=1;while(j<m.length-1&&m[j][0]<t)j++;const a=m[j-1],b=m[j],w=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1);return [1,3,5].map(o=>mix(parseInt(a[1].slice(o,o+2),16),parseInt(b[1].slice(o,o+2),16),w));});
     s.map=k;s.lag=(Number(u.slot)||0)%6*13; // the six foes take turns instead of all being recoloured in the same frame
    }else s.lag=0;
@@ -531,5 +532,7 @@ var ultActing=(()=>{
   for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;void prepare(d,u.acting);
    for(const key of new Set([u.clip,...clips(u.acting)]))for(const pg of d.clips[key]?.pages||[])fetch(pg.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});}
  }
- return {current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop};
+ /** A unit's body through a colour map outside a painted scene (Hồi Khắc's heal rite); `store` keeps the canvas. */
+ const tinted=(store,u,map,key,time,o={})=>charred(store,u,map,key,time,o);
+ return {current,plan,tinted,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop};
 })();
