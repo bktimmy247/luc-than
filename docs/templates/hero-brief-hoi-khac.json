@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở HOI_KHAC trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "hoi_khac",
+  "slug": "hoi-khac",
+  "name": "Hồi Khắc Tiên Sinh",
+  "fullName": "Hồi Khắc Tiên Sinh - Người Vặn Ngược Kim Giờ",
+  "he": "kim",
+  "faction": "an_ba_dao",
+  "archetype": "healer",
+  "rarity": "ssr",
+  "color": "#c4783a",
+  "role": "Hồi máu",
+  "weapon": "Chìa lên dây cót",
+  "gender": "Nam",
+  "age": "Lão niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Ông thợ đồng hồ già vác chiếc chìa lên dây cót dài hơn cả người. Vết thương nào ông cũng nhớ rõ giờ, nên vặn ngược lại được.",
+  "voice": {
+    "lobby": "Vết thương nào mà chẳng có giờ của nó? Đưa đây… để lão vặn ngược lại cho!",
+    "ultimate": "Kim về mười hai giờ!"
+  },
+  "stats": {
+    "hp": 1250,
+    "mp": 60,
+    "atk": 150,
+    "def": 72,
+    "spd": 105
+  },
+  "kit": {
+    "passive": {
+      "name": "Nhớ Từng Khắc",
+      "desc": "Đầu mỗi hiệp, đồng đội nào không ít máu hơn đầu hiệp trước được tăng 10% Tốc trong hiệp đó."
+    },
+    "basic": {
+      "name": "Vặn Ngược Kim Giờ",
+      "power": 1.3,
+      "target": "ally",
+      "hits": 1,
+      "desc": "Vặn kim đồng hồ chạy ngược cho đồng đội ít % máu nhất: trả lại 60% số máu người đó đã mất từ đầu hiệp trước, ít nhất 40% và nhiều nhất 130% Công."
+    },
+    "ultimate": {
+      "name": "Vạn Khắc Quy Nguyên",
+      "power": 1.5,
+      "target": "aoe_ally",
+      "hits": 2,
+      "desc": "Lên dây cót, mặt đồng hồ khổng lồ quay ngược dưới chân cả đội: mỗi người được trả lại 60% số máu đã mất từ đầu hiệp trước, ít nhất 50% và nhiều nhất 150% Công. Khi kim về đúng mười hai giờ, hiệu ứng xấu mới dính gần nhất của mỗi người bị xóa."
+    }
+  }
+}
