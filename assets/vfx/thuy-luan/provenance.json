@@ -1,6 +1,6 @@
 {
   "source": {
-    "vfx": "guồng nước, sóng, mặt nước, xô rót, dải nước, giọt nước, nước tóe vẽ bằng công cụ tạo ảnh Canva 27/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
+    "vfx": "guồng nước, sóng, mặt nước, xô rót, dải nước, giọt nước, nước tóe vẽ bằng công cụ tạo ảnh Canva 27/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng; đóa sen hồi máu cắt từ clip Google Flow 28/12/2026 (nụ sen nước nở, chủ dự án chọn mẫu)",
     "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
   },
   "clips": {
@@ -147,6 +147,42 @@
       "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
       "sha256": "ee9cfbca7e161c89eaaf550c7c0009308b2e14d7de444241ffc626c5840fd841",
       "bytes": 151110
+    },
+    "vfx-sen": {
+      "file": "vfx-sen-4516d468.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "cellW": 288,
+      "cellH": 392,
+      "atlasWidth": 1728,
+      "atlasHeight": 1568,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 144,
+      "foot": 246,
+      "role": "đóa sen nước nở dưới chân người được hồi: phần sau lưng",
+      "keying": "clip Google Flow 28/12/2026 trên nền đen, độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "4516d46805e5e6632a7d06433fbec89998efdf6914bd7b9dc33d6fa6cbdce85b",
+      "bytes": 392606
+    },
+    "vfx-sen-truoc": {
+      "file": "vfx-sen-truoc-c73ae9f2.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "cellW": 288,
+      "cellH": 172,
+      "atlasWidth": 1728,
+      "atlasHeight": 688,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 144,
+      "foot": 26,
+      "role": "đóa sen nước: hàng cánh trước, che mũi bàn chân",
+      "keying": "clip Google Flow 28/12/2026 trên nền đen, độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "c73ae9f2e752e09666d82cccf289c2515654cedc90bf7d05c8d291745b401336",
+      "bytes": 670376
     }
   },
   "sfx": {}
