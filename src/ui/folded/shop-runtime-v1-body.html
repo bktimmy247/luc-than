@@ -325,8 +325,18 @@ function prepareShopBuy(player, key, opts = {}) {
     return 'assets/ui/menu-v3233/icons/lossless-v1/summon.webp';
   }
 
+  function shardTier(id) {
+    const raw = String(DATA?.heroes?.[id]?.rarity || '').toLowerCase();
+    const tier = raw === 'sr' ? 'ss' : raw;
+    if (!['ssr', 'ss', 's', 'a', 'b'].includes(tier)) return { cls: 't-mat', label: '', art: null };
+    const label = typeof heroTierLabel === 'function' ? heroTierLabel(tier) : (tier === 'ss' ? 'SR' : tier.toUpperCase());
+    const portrait = typeof characterAsset === 'function' ? characterAsset(id, 'icon') : null;
+    const category = tier === 'ssr' ? 'assets/ui/festival/bbr/sh_ssr.png' : tier === 'ss' ? 'assets/ui/festival/bbr/sh_ss.png' : null;
+    return { cls: 't-' + tier, label, art: portrait || category };
+  }
+
   function stallWhat(it) {
-    if (it.type === 'shards') return it.qty + ' mảnh ' + heroName(it.hero);
+    if (it.type === 'shards') return it.qty + ' mảnh ' + heroName(it.hero) + (shardTier(it.hero).label ? ' · ' + shardTier(it.hero).label : '');
     if (it.type === 'stam') return '+' + it.qty + '⚡ Độ Tỉnh Táo';
     if (it.type === 'craftpack') {
       const a = it.tinh ? ('⚗ ' + it.tinh) : '';
@@ -357,8 +367,8 @@ function prepareShopBuy(player, key, opts = {}) {
       tone: 'shard', how: ['shop', 'fest', 'summon', 'camp']
     },
     sh5ssr: {
-      what: 'Mảnh tướng phẩm S+.',
-      use: 'Đủ 50 mảnh mở tướng S+. Thêm mảnh lên sao. Dùng ở Đội hình / chi tiết tướng.',
+      what: 'Mảnh tướng theo phẩm cấp thực tế.',
+      use: 'Mảnh dùng để mở tướng và lên sao theo phẩm cấp. Dùng ở Đội hình / chi tiết tướng.',
       tone: 'shard', how: ['shop', 'fest', 'summon']
     },
     stam: {
@@ -424,7 +434,7 @@ function prepareShopBuy(player, key, opts = {}) {
     const starHtml = stars ? `<span class="hv-tip-stars" aria-label="${stars} sao">${'★'.repeat(stars)}</span>` : '';
     const rcls = String(info.cls || '').match(/t-(?:ssr|ss|s|a|b|mat)\b/)?.[0] || 't-mat';
     const RL = { 't-ssr': 'Huyền thoại · SSR', 't-ss': 'Sử thi · SS', 't-s': 'Hiếm · S', 't-a': 'Tinh xảo · A', 't-b': 'Thường · B' };
-    const rarTxt = RL[rcls] || 'Vật phẩm';
+    const rarTxt = info.tone === 'shard' ? (info.heroTier || 'Mảnh tướng') : (RL[rcls] || 'Vật phẩm');
     const lvl = info.lvl != null ? Number(info.lvl) : null;
     const kind = info.kind || (info.tone === 'shard' ? 'Mảnh tướng' : 'Vật phẩm');
     const qty = info.qty != null ? (typeof fmtN === 'function' ? fmtN(info.qty) : Number(info.qty).toLocaleString('vi-VN')) : null;
@@ -527,10 +537,13 @@ function prepareShopBuy(player, key, opts = {}) {
     else if (it?.type === 'stam') qty = P.stamina || 0;
     else if (it?.type === 'gold') qty = P.gold || 0;
     else if (it?.type === 'craftpack') qty = it.hoat && !it.tinh ? (P.hoat || 0) : (P.tinh || 0);
+    const shard = it?.type === 'shards' ? shardTier(it.hero) : null;
     window.hvShowItemTip({
-      icon: it ? (it.type === 'gold' ? 'assets/items/materials/gold.png' : it.type === 'stam' ? 'assets/ui/menu-v3233/icons/lossless-v1/resource-energy-imagen.webp' : displayArt(it)) : '',
+      cls: shard?.cls,
+      heroTier: shard?.label,
+      icon: it ? (it.type === 'gold' ? 'assets/items/materials/gold.png' : it.type === 'stam' ? 'assets/ui/menu-v3233/icons/lossless-v1/resource-energy-imagen.webp' : shard ? (shard.art || '') : displayArt(it)) : '',
       title: it ? displayName(it) : k,
-      what: tip.what,
+      what: shard ? stallWhat(it) : tip.what,
       use: status.message ? tip.use + ' ' + status.message.replace('💎', 'Ngọc') : tip.use,
       tone: tip.tone,
       how: tip.how,
@@ -555,7 +568,7 @@ function prepareShopBuy(player, key, opts = {}) {
   const GOLD_ICO = 'assets/items/materials/gold.png';
   const GEM_ICO = 'assets/ui/festival/bbr/gems.png';
   function displayName(it) {
-    return it.k === 'sh5ssr' ? 'Mảnh tướng S+' : it.name;
+    return it.k === 'sh5ssr' ? 'Mảnh tướng' + (shardTier(it.hero).label ? ' ' + shardTier(it.hero).label : '') : it.name;
   }
 
   const NIGHT_ART = Object.freeze({ sh10:'scroll', sh5ssr:'jade', stam:'coffee', gold:'pig', craft:'pouch' });
@@ -588,7 +601,7 @@ function prepareShopBuy(player, key, opts = {}) {
 
     const slots = stock.map(it => `
       <button type="button" class="hv-night-slot" data-shop-card="${shopText(it.k)}" data-shop-select="${shopText(it.k)}"
-          aria-pressed="false" aria-label="${shopText(displayName(it))}${sold.has(it.k) ? ', đã mua' : ''}" ${sold.has(it.k) ? 'data-sold' : ''}>
+          aria-pressed="false" aria-label="${shopText(displayName(it))}${it.type === 'shards' && it.hero ? ', ' + shopText(stallWhat(it)) : ''}${sold.has(it.k) ? ', đã mua' : ''}" ${sold.has(it.k) ? 'data-sold' : ''}>
         <img src="${displayArt(it)}" alt="" decoding="async" loading="lazy">
         ${sold.has(it.k) ? '<span aria-hidden="true">✓</span>' : ''}
       </button>`).join('');

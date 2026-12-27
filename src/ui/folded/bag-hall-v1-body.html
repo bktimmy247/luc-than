@@ -100,6 +100,16 @@
     return inv.length;
   }
 
+  function shardTier(id) {
+    const raw = String(DATA?.heroes?.[id]?.rarity || '').toLowerCase();
+    const tier = raw === 'sr' ? 'ss' : raw;
+    if (!['ssr', 'ss', 's', 'a', 'b'].includes(tier)) return { cls: 't-mat', label: '', art: null };
+    const label = typeof heroTierLabel === 'function' ? heroTierLabel(tier) : (tier === 'ss' ? 'SR' : tier.toUpperCase());
+    const portrait = typeof characterAsset === 'function' ? characterAsset(id, 'icon') : null;
+    const category = tier === 'ssr' ? 'assets/ui/festival/bbr/sh_ssr.png' : tier === 'ss' ? 'assets/ui/festival/bbr/sh_ss.png' : null;
+    return { cls: 't-' + tier, label, art: portrait || category };
+  }
+
   function shardCells(out) {
     const shards = P.shards || {};
     const ids = Object.keys(shards).filter(id => shards[id] > 0);
@@ -109,9 +119,11 @@
       const name = hero.name || id;
       const rar = String(hero.rarity || 'a').toLowerCase();
       const need = rar === 'ssr' || rar === 'ss' ? 50 : (rar === 's' ? 30 : (rar === 'a' ? 20 : 10));
-      const art = typeof characterAsset === 'function' ? characterAsset(id, 'icon') : null;
-      out.push(cell('t-ss', art ? ico(art, name) : '◆', n, name, {
-        title: 'Mảnh ' + name, ic: '🧩', icon: art || undefined, qty: n, tone: 'shard', how: ['shop', 'fest', 'summon', 'camp'],
+      const shown = shardTier(id);
+      const art = shown.art;
+      const title = 'Mảnh ' + name + (shown.label ? ' · ' + shown.label : '');
+      out.push(cell(shown.cls, art ? ico(art, name) : '◆', n, title, {
+        title, heroTier: shown.label, ic: '🧩', icon: art || undefined, qty: n, tone: 'shard', how: ['shop', 'fest', 'summon', 'camp'],
         what: 'Đang có ' + n + ' mảnh. Cần ' + need + ' để mở tướng.',
         use: 'Đủ mảnh thì mở tướng. Thêm mảnh để lên sao, tăng lực chiến.',
         action: 'Dùng', go: 'heroes'
