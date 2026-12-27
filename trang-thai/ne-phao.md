@@ -1,5 +1,5 @@
 # Nê Pháo Đại Nương (Thổ, SSR, xạ thủ)
-- Trạng thái: CHỜ DUYỆT
+- Trạng thái: CHỜ ANH
 - Ai đang làm: Bên A
 - Cập nhật: 2026-12-27 17:00
 - Nhánh, PR: feat/ne-phao (PR 699, nháp)
