@@ -495,7 +495,7 @@
       <div class="hv-cabinet-points" aria-live="polite"><b data-pts-balance>${pointsFmt(pts)}</b> điểm</div>
       <div class="hv-cabinet-wallet">
         <span><img src="${ART.gold}" alt="Vàng">${pointsFmt(P.gold)}</span>
-        <span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc">${pointsFmt(P.gems)}</span>
+        <span><img src="${ART.gems}" alt="Ngọc">${pointsFmt(P.gems)}</span>
         <span>${SO_IC}${pointsFmt(P.so)}</span>
       </div>
       <div class="hv-cabinet-shelves" role="group" aria-label="Sáu phần thưởng có thể đổi">
