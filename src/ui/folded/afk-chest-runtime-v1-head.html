@@ -237,8 +237,8 @@ body.hv-campaign-active #toast{z-index:100001}
 #hvCampaignScene dialog.cs-popup{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(388px,calc(100% - 20px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b78239 #36150e;padding:0 6px 8px;border:12px solid #b8863f;border-image:url('assets/ui/kit/ghd/panel-wood.webp') 66 72 / 12px stretch;border-radius:0;background:linear-gradient(145deg,#691811e0,#32150ee8 55%,#541610e6),url('assets/ui/kit/ghd/wood.webp') center/220px auto repeat;color:#ffe6b2;box-shadow:0 20px 70px #100704e0;text-align:center}
 #hvCampaignScene dialog.cs-popup::backdrop{background:#120804bd;backdrop-filter:blur(2px)}
 #hvCampaignScene .cs-popup-head{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:2px;padding:2px 0 8px;background:linear-gradient(#581911,#45140ff7);min-height:56px}
-#hvCampaignScene .cs-popup-head h2{min-width:0;margin:0;min-height:50px;padding:8px 12px;display:grid;place-items:center;background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;font:800 clamp(17px,5.5vw,24px)/1.18 "Noto Serif",Georgia,"Times New Roman",serif;color:#ffe7ac;text-shadow:0 2px 2px #510e09;white-space:normal}
-#hvCampaignScene .cs-popup .cs-sheet-close{position:static;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0 0 3px;border:0;background:url('assets/ui/kit/ghd/back.webp') center/100% 100% no-repeat;color:#ffe8b3;font:800 32px/1 "Noto Serif",Georgia,serif;text-shadow:0 2px 2px #3b0803}
+#hvCampaignScene .cs-popup .cs-popup-head h2{min-width:0;margin:0;min-height:50px;padding:8px 12px;display:grid;place-items:center;background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;font:800 clamp(17px,5.5vw,24px)/1.18 "Noto Serif",Georgia,"Times New Roman",serif;color:#ffe7ac;text-shadow:0 2px 2px #510e09;white-space:normal}
+#hvCampaignScene .cs-popup .cs-sheet-close{position:static;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0 0 3px;border:0;border-radius:50%;background:url('assets/ui/kit/ghd/back.webp') center/100% 100% no-repeat;color:#ffe8b3;font:800 32px/1 "Noto Serif",Georgia,serif;text-shadow:0 2px 2px #3b0803}
 #hvCampaignScene .cs-popup button:focus-visible{outline:3px solid #ffd88a;outline-offset:2px}
 #hvCampaignScene .cs-popup-body{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:0 3px 3px}
 #hvCampaignScene .cs-popup .cs-treasure-alcove{position:relative;flex:none;isolation:isolate;overflow:hidden;aspect-ratio:3/2;max-height:clamp(112px,32dvh,232px);margin:0;background:url('assets/ui/campaign-v1/afk-alcove.webp') center/100% 100% no-repeat;border:1px solid #a66e37;border-radius:4px}
@@ -288,7 +288,7 @@ body.hv-campaign-active #toast{z-index:100001}
 #hvCampaignScene .cs-stage-legend .is-locked{color:#b6a18a}
 @media(max-width:360px){
  #hvCampaignScene dialog.cs-popup{width:calc(100% - 16px);padding-inline:3px;border-width:10px}
- #hvCampaignScene .cs-popup-head h2{padding:7px 10px;font-size:18px}
+ #hvCampaignScene .cs-popup .cs-popup-head h2{padding:7px 10px;font-size:18px}
  #hvCampaignScene .cs-popup .cs-popup-rewards{gap:3px}
  #hvCampaignScene .cs-popup .cs-popup-rewards>div{min-height:83px}
 }

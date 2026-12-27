@@ -7,7 +7,7 @@ mkdirSync(out,{recursive:true});
 writeFileSync(resolve('dist/qa-campaign-popup-reset.html'),'<!doctype html><meta charset="utf-8"><script>localStorage.clear();sessionStorage.clear();document.documentElement.dataset.reset="1";</script>');
 const browser=await startBrowser(),report={revision:process.env.GITHUB_SHA||'local',scope:'Real built local guest campaign screen; four native dialogs; isolated elapsed-time and checkpoint fixtures only, no gameplay patch, real AFK reward settlement, Chromium not physical iPhone.',runs:[]};
 const root='#hvCampaignScene';
-const current='!!document.querySelector("#hvCampaignScene:not([hidden])")';
+const current='!!document.querySelector("#hvCampaignScene:not([hidden])")&&!document.querySelector("#hvCampMap:not([hidden])")';
 const snapshot='(()=>({gold:P.gold,tinh:P.tinh,hoat:P.hoat,xp:P.hvPlayerProgress?.xp||0,claimCount:P.hvAfkChest?.claimCount||0,revision:P.revision,stage:P.campaignStages?.[0],unlocked:[...P.unlockedChapters]}))()';
 const expect=(ok,message)=>{if(!ok)throw Error(message);};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -64,7 +64,12 @@ async function receipt(page){
  return page.evaluate(`(()=>{const d=document.querySelector('#hvCampaignScene .cs-receipt'),h=d.querySelector('h2'),c=d.querySelector('.cs-sheet-close'),r=d.getBoundingClientRect(),cr=c.getBoundingClientRect();return{title:h.textContent,focus:d.contains(document.activeElement),within:r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,close:{w:cr.width,h:cr.height},loot:[...d.querySelectorAll('[data-claim-receipt]>div')].map(e=>({label:e.querySelector('small').textContent,value:e.querySelector('b').textContent,icon:e.querySelector('img')?.getAttribute('src')||'EXP'}))}})()`);
 }
 async function enterCampaign(page){
- if(!await page.evaluate(current))await tap(page,'#hubScreen [data-art-go="campaign"]');await page.wait(current,60000);
+ if(!await page.evaluate(current)){
+  if(!await page.evaluate('!!document.querySelector("#hvCampMap:not([hidden])")'))await tap(page,'#hubScreen [data-art-go="campaign"]');
+  await page.wait('!!document.querySelector("#hvCampMap:not([hidden])") || ('+current+')',60000);
+  if(await page.evaluate('!!document.querySelector("#hvCampMap:not([hidden])")'))await tap(page,'#hvCampMap [data-cm-go]');
+ }
+ await page.wait(current,60000);
  await page.wait('!!P.hvAfkChest&&!!P.hvPlayerProgress',20000);
 }
 try{
@@ -79,6 +84,7 @@ try{
   // Same real current map data shown in both thumbnail and popup (no changes to world/camera).
   run.map=await open(page,'open-map','.cs-map-sheet');
   await verifyImages(page,'.cs-map-sheet');
+  await page.wait('!!document.querySelector("#hvCampaignScene .cs-map-sheet [data-map-viewport]")?.style.width',10000);
   run.mapAlignment=await page.evaluate(`(()=>{const mini=document.querySelector('#hvCampaignScene .cs-minimap .cs-map-art'),full=document.querySelector('#hvCampaignScene .cs-map-sheet .cs-map-art'),data=e=>({src:e.querySelector('img').getAttribute('src'),party:e.querySelector('[data-map-party]').style.cssText,viewport:e.querySelector('[data-map-viewport]').style.cssText,ratio:e.clientWidth/e.clientHeight});return{mini:data(mini),full:data(full)}})()`);
   expect(run.map.title==='Đường hành quân'&&run.mapAlignment.mini.src===run.mapAlignment.full.src&&run.mapAlignment.mini.party===run.mapAlignment.full.party&&run.mapAlignment.mini.viewport===run.mapAlignment.full.viewport&&Math.abs(run.mapAlignment.full.ratio-.5625)<.02,'map/camera alignment changed');
   await shot('map');await close(page,'close-map');
