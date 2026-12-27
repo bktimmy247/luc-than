@@ -1,23 +1,23 @@
 {
   "schema": "authored-hero-assets/v1",
-  "assetRevision": "kiemthe-sixstate-20261227-090330-uniform",
-  "source": "kiemthe-animation-packager 20261227-090330 (--framing uniform, validate_package PASS)",
+  "assetRevision": "kiemthe-sixstate-20261227-035927-uniform",
+  "source": "kiemthe-animation-packager 20261227-035927 (--framing uniform, validate_package PASS)",
   "clips": {
     "idle": {
       "frames": 30,
       "cols": 6,
-      "cellW": 235,
-      "cellH": 235,
+      "cellW": 286,
+      "cellH": 239,
       "durationMs": 2600,
       "pageFrames": 30,
       "pages": [
         {
-          "file": "idle-0-412769bd.webp",
+          "file": "idle-0-a194b28c.webp",
           "frames": 30,
           "cols": 6,
           "rows": 5,
-          "atlasWidth": 1410,
-          "atlasHeight": 1175
+          "atlasWidth": 1716,
+          "atlasHeight": 1195
         }
       ],
       "budgetScale": 0.5,
@@ -54,68 +54,68 @@
         86.66666666666667,
         86.66666666666667
       ],
-      "pivot": 118,
-      "foot": 220,
-      "body": 190
+      "pivot": 143,
+      "foot": 223,
+      "body": 210
     },
     "run": {
       "frames": 18,
       "cols": 6,
-      "cellW": 235,
-      "cellH": 235,
-      "durationMs": 860,
+      "cellW": 286,
+      "cellH": 239,
+      "durationMs": 700,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "run-0-7c8e2f9c.webp",
+          "file": "run-0-8e1c5069.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 1410,
-          "atlasHeight": 705
+          "atlasWidth": 1716,
+          "atlasHeight": 717
         }
       ],
       "budgetScale": 0.5,
       "sourceState": "run",
       "frameDurationsMs": [
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778,
-        47.77777777777778
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886,
+        38.888888888888886
       ],
-      "pivot": 118,
-      "foot": 220,
-      "body": 190
+      "pivot": 143,
+      "foot": 223,
+      "body": 210
     },
     "basic": {
       "frames": 18,
       "cols": 6,
-      "cellW": 350,
-      "cellH": 235,
+      "cellW": 406,
+      "cellH": 239,
       "durationMs": 1500,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "basic-0-fcd911ae.webp",
+          "file": "basic-0-bb54e358.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 2100,
-          "atlasHeight": 705
+          "atlasWidth": 2436,
+          "atlasHeight": 717
         }
       ],
       "budgetScale": 0.5,
@@ -140,25 +140,25 @@
         83.33333333333333,
         83.33333333333333
       ],
-      "pivot": 175,
-      "foot": 220,
-      "body": 190
+      "pivot": 203,
+      "foot": 223,
+      "body": 210
     },
     "ultimate": {
       "frames": 18,
       "cols": 6,
-      "cellW": 360,
-      "cellH": 300,
+      "cellW": 450,
+      "cellH": 325,
       "durationMs": 1800,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "ultimate-0-65aa49d8.webp",
+          "file": "ultimate-0-ac5b4065.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 2160,
-          "atlasHeight": 900
+          "atlasWidth": 2700,
+          "atlasHeight": 975
         }
       ],
       "budgetScale": 0.5,
@@ -183,25 +183,25 @@
         100,
         100
       ],
-      "pivot": 180,
-      "foot": 220,
-      "body": 190
+      "pivot": 225,
+      "foot": 223,
+      "body": 210
     },
     "hit": {
       "frames": 18,
       "cols": 6,
-      "cellW": 235,
-      "cellH": 235,
+      "cellW": 270,
+      "cellH": 239,
       "durationMs": 900,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "hit-0-c56ee728.webp",
+          "file": "hit-0-bf7b2048.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
-          "atlasWidth": 1410,
-          "atlasHeight": 705
+          "atlasWidth": 1620,
+          "atlasHeight": 717
         }
       ],
       "budgetScale": 0.5,
@@ -226,52 +226,52 @@
         50,
         50
       ],
-      "pivot": 118,
-      "foot": 220,
-      "body": 190
+      "pivot": 135,
+      "foot": 223,
+      "body": 210
     },
     "fall-die": {
       "frames": 18,
       "cols": 6,
       "cellW": 350,
-      "cellH": 242,
-      "durationMs": 1500,
+      "cellH": 239,
+      "durationMs": 1700,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "fall-die-0-ffd0798e.webp",
+          "file": "fall-die-0-2dd1cf7f.webp",
           "frames": 18,
           "cols": 6,
           "rows": 3,
           "atlasWidth": 2100,
-          "atlasHeight": 726
+          "atlasHeight": 717
         }
       ],
       "budgetScale": 0.5,
       "sourceState": "fall-die",
       "frameDurationsMs": [
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333,
-        83.33333333333333
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444,
+        94.44444444444444
       ],
       "pivot": 175,
-      "foot": 220,
-      "body": 190
+      "foot": 223,
+      "body": 210
     }
   },
   "budget": {
@@ -279,14 +279,14 @@
     "date": "2026-12-27"
   },
   "detail": {
-    "file": "detail-4f6dcdbc.webp",
+    "file": "detail-0239b708.webp",
     "frames": 30,
     "cols": 6,
-    "cellW": 470,
-    "cellH": 470,
+    "cellW": 560,
+    "cellH": 468,
     "durationMs": 2600,
-    "atlasWidth": 2820,
-    "atlasHeight": 2350,
+    "atlasWidth": 3360,
+    "atlasHeight": 2340,
     "note": "hero-detail screen only (full resolution); battle uses clips.idle"
   }
 }
