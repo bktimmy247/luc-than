@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -13,6 +13,14 @@ def old(p):
     q=T/p.replace('/','_')
     if not q.exists():q.write_bytes(subprocess.run(['git','show',f'{BASE}:assets/audio/sfx/{p}'],capture_output=True,check=True).stdout)
     return q
+def gay(z,d=.9,f=3300,n=3,on=.17,off=.09,trill=31,warm=.35):
+    """tiếng dế gáy: n tiếng ngắn, mỗi tiếng là một chuỗi nhịp cánh; bè trầm một nửa cao độ cho ấm, không chói"""
+    t=np.arange(int(d*M.SR))/M.SR;e=np.zeros_like(t)
+    for i in range(n):
+        q=(t-i*(on+off))/on;e+=np.where((q>0)&(q<1),np.sin(np.pi*np.clip(q,0,1))**.5*(.7+.3*np.clip(q,0,1)),0)
+    p=.5+.5*np.sin(2*np.pi*trill*t-1.2);w=2*np.pi*np.cumsum(f*(1+.018*np.sin(2*np.pi*3.1*t)-.03*t/d))/M.SR
+    return M.nm((np.sin(w)+warm*np.sin(w/2)+.18*np.sin(1.5*w)+.05*z.nz(d,2400,6000))*e*p**1.6)
+M.S2.gay=gay
 M.path=lambda s,h:str(old({'own':f'{h}/{s.split(":",1)[1]}.wav','px':f'_pixabay/{s.split(":",1)[1]}.mp3'}[s.split(':',1)[0]]))
 # role: (len, level dB of the loudest 250 ms, ceiling, hall, layers)
 J={
@@ -75,6 +83,24 @@ J={
  # lưỡi trăng cắm xuống, vầng trăng nứt: nổ sâu, đá vỡ, chuông trầm vỡ đôi
  'ultimate-hit':(2.2,-10.5,.95,1.2,[(0,1.4,'boom',dict(f0=160,f1=30,d=1.3,r=.36)),(0,.5,'px:supernatural-explosion-104295',dict(d=1.1,out=.7,hi2=2600)),(0,.6,'px:armor-impact-393843',dict(d=.4,out=.2)),(0,.9,'crack',dict(d=.7,n=70,lo=300,hi=5200,r=.18)),(.02,.45,'ring',dict(f=131,d=1.8,r=.6)),(.02,.3,'ring',dict(f=139,d=1.8,r=.6)),(.35,.4,'crack',dict(d=1.,n=30,lo=2600,hi=9000,r=.4)),(.3,.35,'gust',dict(d=1.4,lo=80,hi=800,f=5))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=74,d=.22,r=.06)),(0,.4,'crack',dict(d=.12,n=9,lo=900,hi=5200,r=.03)),(0,.2,'ring',dict(f=784,d=.3,r=.08))]),
+},
+# Dế Vương Thiết Cước: càng sắt bật như lò xo, cước gọn và chắc, cỏ soạt, tiếng dế gáy. Cả bộ là tệp mới.
+'de-vuong':{
+ # bật nhảy: càng nén rồi nhả, gió đuổi theo
+ 'basic':(.5,-16.5,.75,.5,[(0,.7,'knock',dict(f=190,r=.03)),(0,.35,'ring',dict(f=523,d=.25,r=.05)),(.02,.9,'sweep',dict(d=.22,lo=240,hi=3600,pk=.7)),(.02,.5,'air',dict(d=.3,lo=110,hi=1300,pk=.6))]),
+ 'basic-hit-1':(.55,-14.5,.86,.6,[(0,1.,'boom',dict(f0=185,f1=60,d=.28,r=.07)),(0,.7,'knock',dict(f=330,r=.035)),(0,.5,'crack',dict(d=.14,n=12,lo=700,hi=5200,r=.03)),(0,.25,'px:armor-impact-393843',dict(d=.22,out=.12)),(.01,.15,'ring',dict(f=880,d=.3,r=.06))]),
+ 'basic-hit-2':(1.,-12.5,.92,.8,[(0,1.2,'boom',dict(f0=170,f1=44,d=.5,r=.13)),(0,.7,'knock',dict(f=250,r=.045)),(0,.5,'px:armor-impact-393843',dict(d=.35,out=.2)),(0,.55,'crack',dict(d=.25,n=22,lo=500,hi=5600,r=.06)),(.02,.2,'ring',dict(f=587,d=.7,r=.16)),(.12,.3,'crack',dict(d=.4,n=22,lo=2600,hi=9000,r=.14))]),
+ # dậm chân: sàn rung, cỏ mọc soạt lên quanh sới
+ 'ultimate':(1.05,-14.5,.85,.8,[(0,1.2,'boom',dict(f0=140,f1=42,d=.5,r=.14)),(0,.5,'crack',dict(d=.16,n=12,lo=250,hi=2600,r=.04)),(.05,.75,'crack',dict(d=.75,n=120,lo=2200,hi=9500,r=.34)),(.05,.6,'sweep',dict(d=.7,lo=500,hi=6200,pk=.75)),(.1,.45,'gust',dict(d=.8,lo=180,hi=1800,f=11))]),
+ 'ultimate-kick-1':(.34,-15,.85,.5,[(0,.7,'sweep',dict(d=.09,lo=500,hi=5600,pk=.4)),(.016,1.,'boom',dict(f0=205,f1=70,d=.2,r=.05)),(.016,.7,'knock',dict(f=360,r=.03)),(.016,.45,'crack',dict(d=.1,n=9,lo=800,hi=6000,r=.025))]),
+ 'ultimate-kick-2':(.34,-14.6,.86,.5,[(0,.7,'sweep',dict(d=.09,lo=4200,hi=420,pk=.4)),(.016,1.,'boom',dict(f0=180,f1=62,d=.2,r=.055)),(.016,.7,'knock',dict(f=285,r=.03)),(.016,.45,'crack',dict(d=.1,n=10,lo=600,hi=5200,r=.025))]),
+ # lộn ngược: gió cuộn cao dần, lò xo càng nén chặt rồi nhả đúng lúc chạm
+ 'ultimate-flip':(.5,-16,.78,.8,[(0,.9,'air',dict(d=.36,lo=120,hi=1700,pk=.85)),(0,.35,'ring',dict(f=392,d=.4,r=.18)),(.1,.3,'ring',dict(f=523,d=.35,r=.15)),(.24,1.,'sweep',dict(d=.14,lo=700,hi=8200,pk=.8))]),
+ # hai càng bung thẳng: đạp sâu, kim loại oằn, cỏ bị xé toạc
+ 'ultimate-hit':(1.9,-10.5,.95,1.,[(0,1.4,'boom',dict(f0=160,f1=32,d=1.1,r=.32)),(0,.7,'px:armor-impact-393843',dict(d=.45,out=.25)),(0,.45,'px:supernatural-explosion-104295',dict(d=.9,out=.6,hi2=2200)),(0,.8,'crack',dict(d=.5,n=44,lo=300,hi=4800,r=.13)),(.02,.3,'ring',dict(f=196,d=1.2,r=.35)),(.05,.6,'crack',dict(d=.8,n=90,lo=2400,hi=9500,r=.26)),(.1,.4,'gust',dict(d=1.1,lo=120,hi=1500,f=8)),(.6,.5,'boom',dict(f0=115,f1=50,d=.3,r=.08))]),
+ # gáy thắng: ba hồi, cỏ rạp soạt theo từng hồi
+ 'ultimate-crow':(1.7,-15.5,.72,1.3,[(0,1.,'gay',dict(d=1.3,f=3150,n=4,on=.2,off=.1)),(.02,.4,'gay',dict(d=1.3,f=2360,n=4,on=.2,off=.1,trill=29)),(.05,.4,'crack',dict(d=1.1,n=110,lo=2200,hi=8000,r=.5)),(.0,.35,'gust',dict(d=1.4,lo=160,hi=1500,f=3.3))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=72,d=.22,r=.06)),(0,.5,'knock',dict(f=300,r=.03)),(0,.35,'crack',dict(d=.12,n=9,lo=800,hi=5000,r=.03))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

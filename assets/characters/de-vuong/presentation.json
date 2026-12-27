@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_de_vuong",
+  "aliases": [
+    "de-vuong",
+    "hero_splus_de_vuong",
+    "de_vuong"
+  ],
+  "referenceBodyHeight": 206,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 206,
+      "footX": 146,
+      "footY": 214
+    },
+    "run": {
+      "bodyHeight": 206,
+      "footX": 160,
+      "footY": 214
+    },
+    "basic": {
+      "bodyHeight": 206,
+      "footX": 160,
+      "footY": 214
+    },
+    "ultimate": {
+      "bodyHeight": 206,
+      "footX": 160,
+      "footY": 214
+    },
+    "hit": {
+      "bodyHeight": 206,
+      "footX": 160,
+      "footY": 214
+    },
+    "fall-die": {
+      "bodyHeight": 206,
+      "footX": 160,
+      "footY": 214
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261227-051940: one shared scale for every state; body 412px / foot line 428px measured from idle alpha at full cell, x0.5."
+}

@@ -34,6 +34,7 @@
 //   the track (0 feet, .45 waist), g its shadow on the ground, fall the streak behind a dropping body. Key times of the
 //   others are shifted by lag ms per foe, counted back from the last one, between lagFrom and lagTo. Anchors for them:
 //   'own' their square, 'mate' the second foe's square, 'seat' their place in the pile, 'ring' the middle without gaps.
+//   front.clear hides the bystanders whose square lies inside a ring (Dế Vương Thiết Cước 27/12/2026).
 //   Props {victims:'back'|'front'} paint the ones behind and in front of the caster. A boss is never lifted, it only shakes.
 var ultActing=(()=>{
  const STAGE={unit:91,w:470,box:510,toFoes:115};
@@ -350,9 +351,18 @@ var ultActing=(()=>{
   if(!(Math.abs(time-i.acting.midAt)<400))return null; // the caster's own layer must be alive to paint them
   const age=ageOf(i,time);return age>=F.from&&age<F.to?{i,age}:null;
  }
+ /** front.clear {from,to,ms,dx,dy,rx,ry}: whoever else stands inside the ring steps out of the picture while it is there. */
+ function aside(ctx,u,time){
+  const i=current(),C=i?.acting.st.front?.clear;if(!C||skipping()||reduced()||u===i.actor||u.id===i.actor?.id||i.targets.includes(u.id))return false;
+  const p=i.acting,S=p.stage,age=ageOf(i,time);if(!S||!(Math.abs(time-p.midAt)<400)||age<=C.from||age>=C.to)return false;
+  if(Math.hypot(((u.homeAnchor?.x??u.x)-S.x)/(C.rx*S.h),((u.homeAnchor?.y??u.y)-S.y-(C.dy||0)*S.h)/(C.ry*S.h))>=1)return false;
+  const ms=C.ms||240,k=1-Math.min(1,(age-C.from)/ms,(C.to-age)/ms);
+  if(k>.02){ctx.save();ctx.globalAlpha*=k;drawUnit(ctx,u,time);ctx.restore();}
+  return true;
+ }
  /** Roster pass: true when the stage paints this foe; only the HP bar stays where it is, outside `front.hud`. */
  function hold(ctx,u,time){
-  const q=taken(u,time);if(!q)return false;const h=q.i.acting.st.front.hud;
+  const q=taken(u,time);if(!q)return aside(ctx,u,time);const h=q.i.acting.st.front.hud;
   if(u.hp>0&&!(h&&q.age>=h[0]&&q.age<h[1])&&typeof drawUnitHud==='function')drawUnitHud(ctx,u,time,1);
   return true;
  }
