@@ -35,7 +35,7 @@ test('launch display uses real cost, is disabled for invalid picks or insufficie
  const label={},cost={},status={},button={attrs:{},setAttribute(k,v){this.attrs[k]=v}};
  const context=vm.createContext({sceneState:{root:{querySelector:()=>button},draft:[{id:'be_an'}],launching:false},DATA:{daily:{costCampaign:6,stamCap:120},heroes:{}},P:{stamina:5},prepareFormationChange:()=>({ok:true}),setSceneText:(q,v)=>{({'[data-prep-launch-label]':label,'[data-prep-cost]':cost,'[data-prep-status]':status}[q]).textContent=v;}});
  vm.runInContext(functionText('updateLaunchState')+'\nupdateLaunchState()',context);assert.equal(button.disabled,true);assert.equal(cost.textContent,'6');assert.match(status.textContent,/Cần thêm 1/);
- vm.runInContext('P.stamina=6;updateLaunchState()',context);assert.equal(button.disabled,false);assert.equal(label.textContent,'Xuất chiến');assert.match(button.attrs['aria-label'],/6 thể lực/);
+ vm.runInContext('P.stamina=6;updateLaunchState()',context);assert.equal(button.disabled,false);assert.equal(label.textContent,'Xuất chiến');assert.match(status.textContent,/Hoạt Lực 6\/120/);assert.match(button.attrs['aria-label'],/6 thể lực/);
 });
 
 test('Bày trận filter follows acquired roster without losing valid selection',()=>{

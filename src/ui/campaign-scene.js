@@ -990,7 +990,7 @@ function updateLaunchState() {
   setSceneText('[data-prep-launch-label]', sceneState.launching ? 'Đang xuất chiến…' : 'Xuất chiến');
   setSceneText('[data-prep-cost]', String(cost));
   button.setAttribute('aria-label', sceneState.launching ? 'Đang xuất chiến' : 'Xuất chiến · ' + cost + ' thể lực');
-  setSceneText('[data-prep-status]', !validation.ok ? validation.message : !enough ? 'Cần thêm ' + (cost - P.stamina) + ' thể lực để xuất chiến.' : 'Sẵn sàng · thể lực hiện có ' + P.stamina + '/' + DATA.daily.stamCap);
+  setSceneText('[data-prep-status]', !validation.ok ? validation.message : !enough ? 'Cần thêm ' + (cost - P.stamina) + ' Hoạt Lực để xuất chiến.' : 'Sẵn sàng · Hoạt Lực ' + P.stamina + '/' + DATA.daily.stamCap);
 }
 function cancelPreparation() {
   clearPreparationDrag(); suppressSlotClick = false;
