@@ -1,0 +1,279 @@
+{
+  "source": {
+    "vfx": "tám hình nước vẽ bằng công cụ tạo ảnh Canva 27/12/2026 (vòng sóng, xoáy, vương miện nước, nước vỡ), nền đen; độ sáng làm độ đục, đỉnh sáng hạ về lam băng nhạt; viên đá cắt từ chính đĩa đá trong clip của tướng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-ult-vong": {
+      "file": "vfx-ult-vong-971f9d7f.webp",
+      "frames": 5,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 420,
+      "cellH": 420,
+      "atlasWidth": 1260,
+      "atlasHeight": 840,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 210.0,
+      "foot": 210.0,
+      "role": "vòng sóng dựng quanh địch: cuộn mở, đủ, lặng; vòng thứ hai; xoáy co lại",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về lam băng nhạt",
+      "sha256": "971f9d7fef3664d50fd3c213224d58e8635d342913b3e52958f4c421006bc9f4",
+      "bytes": 397214
+    },
+    "vfx-ult-song": {
+      "file": "vfx-ult-song-d175402b.webp",
+      "frames": 8,
+      "cols": 2,
+      "rows": 4,
+      "cellW": 547,
+      "cellH": 334,
+      "atlasWidth": 1094,
+      "atlasHeight": 1336,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 15,
+      "foot": 322,
+      "role": "một con sóng lớn: dựng lên, vươn, cuộn đổ, vỡ thành cột nước, rồi rơi thành màn giọt",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về lam băng nhạt",
+      "sha256": "d175402b450259aff881e07150915ae97936b6c36d16c329916fb25c340493d5",
+      "bytes": 309038
+    },
+    "vfx-ult-toe": {
+      "file": "vfx-ult-toe-1668e621.webp",
+      "frames": 10,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 258,
+      "cellH": 251,
+      "atlasWidth": 1032,
+      "atlasHeight": 753,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 129,
+      "foot": 240,
+      "role": "nước toé năm dáng: cột xoáy, quét thấp, vuốt sóng, ba tia lệch, nước cuốn đá",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về lam băng nhạt",
+      "sha256": "1668e621e3c1854efdc36b64006ea0b5c81fc31b381ce2f2b02e599ea0eaa950",
+      "bytes": 152036
+    },
+    "vfx-basic": {
+      "file": "vfx-basic-c7c3bce4.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 380,
+      "cellH": 380,
+      "atlasWidth": 1140,
+      "atlasHeight": 760,
+      "frameMs": 48,
+      "blend": "source-over",
+      "pivot": 190.0,
+      "foot": 190.0,
+      "role": "nước vỡ tung quanh chỗ đá chạm rồi rã thành giọt",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về lam băng nhạt",
+      "sha256": "c7c3bce4e71fb1193ed8b7e27210579bf0d80865278f5ef54c2494117f8d726a",
+      "bytes": 484976
+    },
+    "vfx-shot": {
+      "file": "vfx-shot-3f4066a7.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 150,
+      "cellH": 96,
+      "atlasWidth": 600,
+      "atlasHeight": 96,
+      "frameMs": 45,
+      "blend": "source-over",
+      "pivot": 75.0,
+      "foot": 48,
+      "role": "viên đá dẹt xoay tít, cùng mặt đá xoáy lam với đĩa đá của cậu",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về lam băng nhạt",
+      "sha256": "3f4066a756c561d97728174da83f8303d7dca282236ac16824f4f285af7caf0e",
+      "bytes": 12688
+    }
+  },
+  "sfx": {
+    "lang-thach-basic": {
+      "file": "lang-thach/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "b5b5e5684eaeecc699de28a0b74250a73bf9e8710baec3a0fa209374a5a6871b",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-basic-hit": {
+      "file": "lang-thach/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "splash"
+      ],
+      "sha256": "4cb4f590c10cc9dc37d6396f91052d5ca7e44ce1554efc546a3401853b779975",
+      "durationMs": 900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-skip-1": {
+      "file": "lang-thach/skip-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "knock",
+        "splash"
+      ],
+      "sha256": "d40d0a5e54c6a7187ac5c30a4a67f28a2d458de664d51ef71f71f1c00f571447",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-skip-2": {
+      "file": "lang-thach/skip-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "knock",
+        "splash"
+      ],
+      "sha256": "457d0392e73b8c5acadbc56a2b52731418dea9c6e65f401173fe1145900a771b",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-skip-3": {
+      "file": "lang-thach/skip-3.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "knock",
+        "splash"
+      ],
+      "sha256": "1d6e6be85ac2c54d99f169e7907cb9b5cf51ab3b27be901df54dc63a91d97a73",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-skip-4": {
+      "file": "lang-thach/skip-4.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "knock",
+        "splash"
+      ],
+      "sha256": "0dca435e0cc9d94ef44de8d3e217b3f26e923bb29042032680ea053618e639d1",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-ultimate": {
+      "file": "lang-thach/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "gust",
+        "sweep"
+      ],
+      "sha256": "c873a032e975e0de952c6a202ac1c59faeb1f3a003415f56607f66570bb55dfa",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-ultimate-pass-1": {
+      "file": "lang-thach/ultimate-pass-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "splash",
+        "sweep"
+      ],
+      "sha256": "90b3712176d512107ec21be5b612509343234219953e9942beab3219bcfd5481",
+      "durationMs": 750,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-ultimate-pass-2": {
+      "file": "lang-thach/ultimate-pass-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "splash",
+        "sweep"
+      ],
+      "sha256": "5c58d02b7cb3e0c68587db28ddb199305d340acf9caccde017e0667f47a123fc",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-ultimate-raise": {
+      "file": "lang-thach/ultimate-raise.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "bubble",
+        "sweep"
+      ],
+      "sha256": "649a5dce70ae54756b5bd40af3730266c3f484c5de9745d713b0687f84612c70",
+      "durationMs": 680,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-ultimate-hit": {
+      "file": "lang-thach/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "crack",
+        "px:supernatural-explosion-104295",
+        "px:water-splash-02-352021",
+        "splash"
+      ],
+      "sha256": "bb4931a3440f167ec1477da4eae836f8d6ae19d647b894f2be50220f1dae519a",
+      "durationMs": 2300,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lang-thach-hit": {
+      "file": "lang-thach/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "splash"
+      ],
+      "sha256": "e43ee652e3f5aeeacef5088060c1cee24a3c6a7270583ce97598981817646dd2",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}
