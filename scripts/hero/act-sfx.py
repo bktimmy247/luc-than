@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Hồng Tuyến và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Nê Pháo Đại Nương, Hồng Tuyến và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -121,6 +121,61 @@ J={
  # mọi vòng sóng sập vào một lúc: đá nện sâu, nước nổ, rồi giọt rơi
  'ultimate-hit':(2.3,-10.5,.95,1.1,[(0,1.5,'boom',dict(f0=150,f1=28,d=1.3,r=.38)),(0,.8,'px:water-splash-02-352021',dict(d=1.3,out=.6)),(0,1.,'splash',dict(d=1.1,r=.32,lo=300,hi=6200)),(0,.8,'crack',dict(d=.5,n=50,lo=200,hi=3200,r=.12)),(0,.4,'px:supernatural-explosion-104295',dict(d=.9,out=.6,hi2=1800)),(.45,.5,'bubble',dict(d=1.2,n=26,f0=380,f1=1700)),(.35,.3,'splash',dict(d=1.3,r=.6,lo=1800,hi=8000))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=155,f1=70,d=.22,r=.06)),(0,.6,'knock',dict(f=260,r=.03)),(0,.3,'splash',dict(d=.2,r=.05))]),
+},
+# Bách Túc Miêu Nương: roi kim loại nhiều đốt lách cách, độc sền sệt. Cả bộ là tệp mới.
+'bach-tuc':{
+ # roi văng một vòng: các đốt thép lách cách đuổi nhau, gió rít cao dần tới lúc duỗi thẳng
+ 'basic':(.62,-16.5,.75,.6,[(0,.6,'crack',dict(d=.34,n=26,lo=1800,hi=7800,r=.2)),(.04,1.,'sweep',dict(d=.26,lo=320,hi=6200,pk=.78)),(.02,.5,'air',dict(d=.3,lo=120,hi=1500,pk=.7)),(.03,.16,'ring',dict(f=932,d=.4,r=.1))]),
+ # đầu rết cắn: roi nổ đanh, dội trầm, độc bắn ra ướt
+ 'basic-hit':(1.,-13,.9,.7,[(0,1.,'crack',dict(d=.09,n=14,lo=1500,hi=9500,r=.02)),(0,.9,'boom',dict(f0=205,f1=52,d=.42,r=.1)),(0,.4,'px:armor-impact-393843',dict(d=.3,out=.15)),(.03,.75,'px:water-splash-02-352021',dict(a=.22,d=.6,out=.3,hi2=2300)),(.05,.3,'crack',dict(d=.4,n=16,lo=2200,hi=8200,r=.16))]),
+ # xoay người gom roi: hai vòng gió chồng nhau, đốt roi chạy rào rào, nền trầm dâng
+ 'ultimate':(1.05,-15.5,.8,1.,[(0,.7,'gust',dict(d=.95,lo=70,hi=620,f=5)),(.1,.8,'sweep',dict(d=.3,lo=260,hi=3600,pk=.6)),(.42,1.,'sweep',dict(d=.32,lo=320,hi=5200,pk=.65)),(.05,.5,'crack',dict(d=.9,n=60,lo=1700,hi=7200,r=.6)),(0,.3,'ring',dict(f=110,d=1.,r=.4)),(0,.18,'ring',dict(f=164.8,d=.9,r=.35))]),
+ # quăng roi rồi trăm chân bò quấn quanh cả đội: rít dài, chân thép gõ dồn, tới lúc khóa thì thịch
+ 'ultimate-wrap':(1.15,-14,.86,.9,[(0,.9,'sweep',dict(d=.24,lo=380,hi=7600,pk=.75)),(.17,1.,'crack',dict(d=.62,n=95,lo=1300,hi=6800,r=.5)),(.17,.6,'air',dict(d=.5,lo=160,hi=2400,pk=.5)),(.42,1.,'boom',dict(f0=150,f1=58,d=.35,r=.1)),(.42,.4,'px:armor-impact-393843',dict(d=.35,out=.2)),(.45,.2,'ring',dict(f=622,d=.6,r=.18))]),
+ # siết: thép nghiến, nền trầm căng lên, độc sôi lục bục
+ 'ultimate-squeeze':(.8,-15.5,.8,1.1,[(0,.8,'gust',dict(d=.7,lo=50,hi=420,f=9)),(0,.7,'crack',dict(d=.7,n=48,lo=500,hi=3200,r=.55)),(.05,.35,'ring',dict(f=138.6,d=.75,r=.5)),(.05,.3,'ring',dict(f=146.8,d=.75,r=.5)),(.1,.55,'px:water-splash-02-352021',dict(a=.5,d=.6,out=.3,hi2=900)),(.5,.8,'sweep',dict(d=.22,lo=300,hi=5200,pk=.9))]),
+ # giật: roi nổ như pháo, rồi cả đống độc phụt lên: nổ sâu, nước độc đổ, giọt rơi
+ 'ultimate-hit':(2.1,-10.5,.95,1.1,[(0,1.1,'crack',dict(d=.1,n=20,lo=1300,hi=9500,r=.02)),(.05,1.4,'boom',dict(f0=165,f1=31,d=1.2,r=.34)),(.05,.5,'px:supernatural-explosion-104295',dict(d=1.,out=.6,hi2=2200)),(.06,1.1,'px:water-splash-02-352021',dict(a=.12,d=1.5,out=.7,hi2=3400)),(.12,.5,'gust',dict(d=1.2,lo=70,hi=700,f=3)),(.35,.35,'crack',dict(d=1.1,n=34,lo=900,hi=4200,r=.6))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=178,f1=80,d=.2,r=.055)),(0,.5,'crack',dict(d=.16,n=13,lo=1500,hi=6800,r=.05)),(.02,.18,'ring',dict(f=1046,d=.25,r=.07))]),
+},
+# Hồi Khắc Tiên Sinh: máy đồng hồ. Cóc bánh răng, tích tắc chạy ngược nhanh dần, chuông đồng. Không nổ, không gió rít. Cả bộ là tệp mới.
+'hoi-khac':{
+ # bật nắp đồng hồ quả quýt, vặn núm ba nấc, rồi hất kim đi (hất ở 470 ms, phát trước mốc 470 ms)
+ 'basic':(.85,-18,.7,.5,[(0,.7,'knock',dict(f=1650,r=.012)),(.14,.75,'knock',dict(f=2300,r=.008,n=3,gap=.085)),(.14,.35,'crack',dict(d=.28,n=16,lo=2600,hi=7600,r=.16,g=.008)),(.45,.6,'ring',dict(f=1244,d=.35,r=.08)),(.42,.5,'air',dict(d=.3,lo=400,hi=3200,pk=.35))]),
+ # kim chạy ngược dưới chân: tích tắc nhanh dần, hơi ấm dâng, chuông nhỏ khi kim đứng ở mười hai giờ
+ 'basic-hit':(1.5,-15.5,.75,1.1,[(0,.5,'knock',dict(f=1900,r=.009,n=9,gap=.075)),(0,.4,'gust',dict(d=.8,lo=140,hi=900,f=13)),(.0,.3,'ring',dict(f=392,d=.9,r=.3,b=.25)),(.70,.9,'ring',dict(f=784,d=.8,r=.24)),(.70,.4,'ring',dict(f=1175,d=.7,r=.2)),(.70,.5,'knock',dict(f=950,r=.02))]),
+ # chìa lên dây cót sau lưng: ba nấc nặng (0, 260, 520 ms), lò xo thép căng, trầm dâng
+ 'ultimate':(1.35,-14.5,.82,.9,[(0,1.,'knock',dict(f=230,r=.05)),(.26,1.05,'knock',dict(f=250,r=.05)),(.52,1.15,'knock',dict(f=275,r=.055)),*[(a-.13,.5,'knock',dict(f=1500,r=.01,n=4,gap=.032)) for a in (.14,.40,.66)],(0,.6,'boom',dict(f0=120,f1=58,d=.25,r=.07)),(.26,.6,'boom',dict(f0=126,f1=58,d=.25,r=.07)),(.52,.8,'boom',dict(f0=132,f1=54,d=.4,r=.11)),(.1,.35,'ring',dict(f=98,d=1.2,r=.6,b=.5)),(.5,.4,'air',dict(d=.8,lo=80,hi=700,pk=.8))]),
+ # mặt đồng hồ nằm xuống, kim đua ngược: tích tắc dày dần, bánh răng rào rào, trầm quay vòng
+ 'ultimate-spin':(2.3,-15,.8,.8,[(.05,.9,'boom',dict(f0=110,f1=48,d=.7,r=.2)),*[(1.72*(1-(1-i/26)**.55),.45+.02*i,'knock',dict(f=1700+(i%2)*380,r=.009)) for i in range(26)],(.2,.5,'crack',dict(d=1.5,n=120,lo=1800,hi=6200,r=.9,g=.008)),(0,.7,'gust',dict(d=2.2,lo=90,hi=800,f=6)),(.5,.4,'sweep',dict(d=1.5,lo=300,hi=2600,pk=.8))]),
+ # máu trả về: hợp âm đồng ấm phồng lên
+ 'ultimate-heal':(1.5,-14.5,.8,1.3,[(0,.7,'ring',dict(f=262,d=1.4,r=.5,b=.06,p=(1,2,3))),(.02,.55,'ring',dict(f=330,d=1.4,r=.5,b=.08,p=(1,2,3))),(.04,.5,'ring',dict(f=392,d=1.4,r=.5,b=.1,p=(1,2,3))),(0,.5,'boom',dict(f0=130,f1=65,d=.5,r=.15)),(0,.4,'gust',dict(d=1.,lo=200,hi=1800,f=8))]),
+ # đúng mười hai giờ: chốt sập, một tiếng chuông trầm; mặt đồng hồ gập lại (360 ms), rồi kim giây tí tách đi tới (450 ms trở đi)
+ 'ultimate-bell':(2.1,-12.5,.9,1.4,[(0,1.,'knock',dict(f=420,r=.04)),(0,1.,'ring',dict(f=196,d=2.,r=.75)),(0,.5,'ring',dict(f=311,d=1.8,r=.6)),(0,.7,'boom',dict(f0=140,f1=52,d=.5,r=.15)),(.12,.5,'sweep',dict(d=.28,lo=3200,hi=300,pk=.8)),(.36,.45,'splash',dict(d=.6,r=.16,lo=700,hi=5200)),*[(.45+.12*i,.42,'knock',dict(f=2100-(i%2)*420,r=.009)) for i in range(8)]]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=155,f1=72,d=.22,r=.06)),(0,.5,'crack',dict(d=.12,n=9,lo=700,hi=4600,r=.03)),(.01,.35,'knock',dict(f=1300,r=.012,n=2,gap=.05))]),
+},
+# Nê Pháo Đại Nương: miệng chum rỗng vang trầm, đất nện, gốm ngân và vỡ. Cả bộ là tệp mới.
+'ne-phao':{
+ # nhấc chum quay lên vai: gió trầm, xích khua
+ 'basic':(.55,-17.5,.72,.6,[(0,.9,'air',dict(d=.4,lo=90,hi=1000,pk=.7)),(.05,.35,'ring',dict(f=1320,d=.18,r=.03)),(.13,.3,'ring',dict(f=1560,d=.16,r=.03)),(.2,.5,'boom',dict(f0=110,f1=64,d=.2,r=.06))]),
+ # nòng khạc: bụp trầm trong lòng chum, rồi quả đất rít vút lên cao dần
+ 'basic-fire':(1.15,-13,.9,.9,[(0,1.4,'boom',dict(f0=150,f1=46,d=.5,r=.13)),(0,.8,'knock',dict(f=128,r=.09)),(0,.5,'crack',dict(d=.16,n=14,lo=260,hi=2800,r=.04)),(0,.35,'px:supernatural-explosion-104295',dict(d=.5,out=.35,hi2=2400)),(.05,.7,'sweep',dict(d=.6,lo=420,hi=5200,pk=.35)),(.06,.4,'air',dict(d=.6,lo=160,hi=1900,pk=.3))]),
+ # rơi xuống: rít thấp dần, đỉnh ở cuối (430 ms) đúng lúc chạm
+ 'fall':(.5,-16.5,.78,.5,[(0,1.,'sweep',dict(d=.45,lo=4600,hi=300,pk=.88)),(.06,.6,'air',dict(d=.42,lo=100,hi=1300,pk=.92))]),
+ 'land':(1.35,-11.5,.94,.8,[(0,1.5,'boom',dict(f0=165,f1=38,d=.7,r=.18)),(0,.7,'crack',dict(d=.3,n=34,lo=240,hi=3600,r=.08)),(0,.35,'px:supernatural-explosion-104295',dict(d=.7,out=.45,hi2=2200)),(.03,.5,'splash',dict(d=.5,r=.12,lo=300,hi=2600)),*[(.12+.07*i,.28-.03*i,'ring',dict(f=[1870,2350,1580,2790,2090][i],d=.16,r=.035)) for i in range(5)]]),
+ # vần chum: đất cọ, gió cuộn, chiếc chum lớn hiện ra ngân trầm
+ 'ultimate':(1.15,-14.5,.82,1.,[(0,1.,'boom',dict(f0=120,f1=52,d=.35,r=.1)),(.05,.8,'gust',dict(d=.95,lo=70,hi=760,f=9)),(.25,.6,'air',dict(d=.6,lo=110,hi=1500,pk=.7)),(.42,.5,'ring',dict(f=147,d=.7,r=.3)),(.42,.3,'ring',dict(f=220,d=.7,r=.28))]),
+ # chum úp xuống đất: khối nặng, vách gốm ngân rền
+ 'ultimate-slam':(1.25,-12,.93,1.,[(0,1.6,'boom',dict(f0=140,f1=32,d=.9,r=.24)),(0,.8,'knock',dict(f=104,r=.12)),(0,.6,'crack',dict(d=.35,n=34,lo=180,hi=2600,r=.09)),(0,.55,'ring',dict(f=131,d=1.1,r=.36)),(0,.35,'ring',dict(f=196,d=1.,r=.3)),(.05,.5,'gust',dict(d=.7,lo=90,hi=1200,f=8))]),
+ # hơi bị nén: rền tăng dần, gốm kêu răng rắc (550 ms tới lúc toạc)
+ 'ultimate-press':(.55,-15.5,.82,.7,[(0,1.,'gust',dict(d=.52,lo=60,hi=900,f=22)),(0,.8,'air',dict(d=.52,lo=80,hi=2400,pk=.95)),(.1,.6,'crack',dict(d=.4,n=20,lo=900,hi=5200,r=.2)),(.0,.4,'ring',dict(f=165,d=.5,r=.4))]),
+ # đáy chum toạc: nổ hơi, gió đất gào thẳng lên
+ 'ultimate-burst':(1.7,-10.5,.95,1.,[(0,1.5,'boom',dict(f0=175,f1=34,d=1.,r=.27)),(0,.55,'px:supernatural-explosion-104295',dict(d=1.1,out=.7,hi2=2600)),(0,.8,'crack',dict(d=.4,n=48,lo=400,hi=6200,r=.1)),(.02,.8,'sweep',dict(d=.55,lo=260,hi=5200,pk=.3)),(.05,.6,'gust',dict(d=1.1,lo=120,hi=1900,f=11))]),
+ # dải đất quất ngang: ba vòng xoắn vút qua
+ 'ultimate-whip':(.62,-14,.86,.6,[(0,.9,'sweep',dict(d=.2,lo=300,hi=3800,pk=.6)),(.14,1.,'sweep',dict(d=.2,lo=360,hi=4600,pk=.6)),(.28,1.1,'sweep',dict(d=.18,lo=420,hi=5600,pk=.7)),(.05,.6,'air',dict(d=.45,lo=100,hi=1400,pk=.6)),(.43,.9,'boom',dict(f0=165,f1=56,d=.18,r=.05))]),
+ # hóa gốm rồi vỡ: trong, giòn, mảnh rơi leng keng thưa dần
+ 'ultimate-shatter':(1.9,-12.5,.92,1.2,[(0,.9,'boom',dict(f0=150,f1=50,d=.4,r=.11)),(0,1.,'crack',dict(d=.35,n=46,lo=1400,hi=7600,r=.09)),(.02,.5,'splash',dict(d=.6,r=.14,lo=900,hi=5600)),*[(.05+.075*i+.012*(i*7%5),.42-.022*i,'ring',dict(f=[1760,2489,1397,2093,2960,1568,2637,1865,2217,3136,1480,2349,1976,2793][i],d=.3,r=.06+.004*i)) for i in range(14)]]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=160,f1=72,d=.22,r=.06)),(0,.5,'knock',dict(f=210,r=.035)),(0,.35,'crack',dict(d=.12,n=9,lo=600,hi=4200,r=.03))]),
 },
 # Hồng Tuyến: kim thép rít qua vải, chỉ căng rồi siết, lửa chạy dọc dây cháy. Không dùng tiếng chém. Cả bộ là tệp mới.
 'hong-tuyen':{

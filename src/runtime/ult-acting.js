@@ -5,6 +5,7 @@
 //            object with its own flight path (whale, tombstone, wheel, phoenix flame)
 //            tall:n stretches it upward from its foot where the enemy rows stand further apart (portrait phones), n = 1 / the
 //            row gap it was painted for
+//            wide:n scales it on the landscape field, where bodies are drawn larger and the rows stand closer (Nê Pháo's jar)
 //   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
@@ -385,6 +386,7 @@ var ultActing=(()=>{
    if(s.map!==k){
     const hist=new Uint32Array(256);let n=0,c=0,lo=255,hi=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>128){hist[Math.round(lum(i))]++;n++;}
     for(let v=0;v<256;v++){c+=hist[v];if(c>n*.03&&lo===255)lo=v;if(c<n*.97)hi=v;}
+    if(n<64)return {cv:s.cv,x:u.x-1.6*h,y:u.y-2.05*h,w:s.cv.width/s.q,h:s.cv.height/s.q}; // the body's page is still loading: do not keep a colour range taken from nothing
     s.lo=lo;s.lut=Array.from({length:256},(_,v)=>{const t=clamp((v-lo)/Math.max(20,hi-lo),0,1);let j=1;while(j<m.length-1&&m[j][0]<t)j++;const a=m[j-1],b=m[j],w=clamp((t-a[0])/Math.max(.001,b[0]-a[0]),0,1);return [1,3,5].map(o=>mix(parseInt(a[1].slice(o,o+2),16),parseInt(b[1].slice(o,o+2),16),w));});
     s.map=k;s.lag=(Number(u.slot)||0)%6*13; // the six foes take turns instead of all being recoloured in the same frame
    }else s.lag=0;
@@ -479,7 +481,7 @@ var ultActing=(()=>{
   const c=def.clips[P.vfx];if(!c||missing(p,P.keys[0].ref))return;
   const paint=(t,am,tint)=>{
    if(P.until!=null&&t>P.until)return;p.at=t;const q=authoredActingPose(p,P.keys,t);p.at=null;if(!q||q.a*am<=.01)return;
-   const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
+   const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(P.wide&&p.stage.wide?P.wide:1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
    ctx.save();
    if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
    if(P.below){const o=authoredActingPoint(p,P.below[0],0,P.below[1],false);ctx.beginPath();ctx.rect(-2000,o.y,6000,3000);ctx.clip();}
@@ -567,5 +569,7 @@ var ultActing=(()=>{
   for(const d of defs){const u=d.battle?.actions?.ultimate;if(!u?.acting?.scene)continue;void prepare(d,u.acting);
    for(const key of new Set([u.clip,...clips(u.acting)]))for(const pg of d.clips[key]?.pages||[])fetch(pg.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});}
  }
- return {away,current,plan,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop,rope};
+ /** A unit's body through a colour map outside a painted scene (Hồi Khắc's heal rite); `store` keeps the canvas. */
+ const tinted=(store,u,map,key,time,o={})=>charred(store,u,map,key,time,o);
+ return {away,current,plan,tinted,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop,rope};
 })();

@@ -1,0 +1,258 @@
+{
+  "source": {
+    "vfx": "vẽ bằng mã 27/12/2026 (bộ cọ ánh sáng của luc-than-tich-hop/cong-cu/hoi-khac): mặt đồng hồ số La Mã, kim, bánh răng, vết thương khép, bụi đồng; không dùng ảnh hay clip của ai",
+    "sfx": "TẠM THỜI: trộn bằng scripts/hero/act-sfx.py, chờ chủ dự án nghe duyệt"
+  },
+  "clips": {
+    "vfx-ult-dial": {
+      "file": "vfx-ult-dial-4066ab05.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 880,
+      "cellH": 880,
+      "atlasWidth": 1760,
+      "atlasHeight": 1760,
+      "frameMs": 110,
+      "blend": "source-over",
+      "pivot": 440.0,
+      "foot": 440.0,
+      "role": "mặt đồng hồ lớn, bốn bản nét để nét vẽ sống",
+      "sha256": "4066ab05d5ae1bb60f86792b5e033f5e4ce4e336fc1b2e1beccc4111e67342a7",
+      "bytes": 1346716,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    },
+    "vfx-ult-hands": {
+      "file": "vfx-ult-hands-f0912ac7.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 880,
+      "cellH": 880,
+      "atlasWidth": 1760,
+      "atlasHeight": 1760,
+      "frameMs": 110,
+      "blend": "source-over",
+      "pivot": 440.0,
+      "foot": 440.0,
+      "role": "kim phút và kim giờ, có vệt và không vệt",
+      "sha256": "f0912ac770954b4fe61a63d859563d33d73c60fc35c8be82b86978e49ab5d980",
+      "bytes": 118142,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    },
+    "vfx-ult-mini": {
+      "file": "vfx-ult-mini-e9d4db52.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 300,
+      "cellH": 300,
+      "atlasWidth": 1200,
+      "atlasHeight": 300,
+      "frameMs": 110,
+      "blend": "source-over",
+      "pivot": 150.0,
+      "foot": 150.0,
+      "role": "đồng hồ nhỏ dưới chân từng người",
+      "sha256": "e9d4db52b9238637e40cc43f086893d251fb894b8b472c70b730d996e89b503b",
+      "bytes": 97588,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    },
+    "vfx-ult-cut": {
+      "file": "vfx-ult-cut-db35bb86.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 260,
+      "cellH": 260,
+      "atlasWidth": 1560,
+      "atlasHeight": 260,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 130.0,
+      "foot": 130.0,
+      "role": "vết thương khép lại",
+      "sha256": "db35bb864dbf8c5ad4419eed040b23e367b7c8e10923c8c7ee32f29d6275895a",
+      "bytes": 55724,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    },
+    "vfx-ult-mote": {
+      "file": "vfx-ult-mote-c2f54f31.webp",
+      "frames": 8,
+      "cols": 8,
+      "rows": 1,
+      "cellW": 72,
+      "cellH": 72,
+      "atlasWidth": 576,
+      "atlasHeight": 72,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 36.0,
+      "foot": 36.0,
+      "role": "bánh răng con, bụi đồng",
+      "sha256": "c2f54f313a8be2a8c9d9c9dfc9fd6c46f95529f6189c58913c2bbd655cdbdf48",
+      "bytes": 18716,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    },
+    "vfx-ult-wave": {
+      "file": "vfx-ult-wave-6609ff37.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 560,
+      "cellH": 560,
+      "atlasWidth": 1680,
+      "atlasHeight": 1120,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 280.0,
+      "foot": 280.0,
+      "role": "vòng bụi đồng lúc đồng hồ gập",
+      "sha256": "6609ff37342c6d286aab93e5b03dadc86ac96e070f79b23167b30cb0c834d27d",
+      "bytes": 410824,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    },
+    "vfx-shot": {
+      "file": "vfx-shot-cd4cb693.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 240,
+      "cellH": 240,
+      "atlasWidth": 1440,
+      "atlasHeight": 240,
+      "frameMs": 45,
+      "blend": "source-over",
+      "pivot": 120.0,
+      "foot": 120.0,
+      "role": "kim giờ xoay ngược bay sang đồng đội",
+      "sha256": "cd4cb693c233027f76eb7b7c9e3513686f4b58a18a90b67bb6151aa7097c56f6",
+      "bytes": 97690,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    },
+    "vfx-rewind": {
+      "file": "vfx-rewind-1edbf33a.webp",
+      "frames": 20,
+      "cols": 5,
+      "rows": 4,
+      "cellW": 400,
+      "cellH": 176,
+      "atlasWidth": 2000,
+      "atlasHeight": 704,
+      "frameMs": 75,
+      "blend": "source-over",
+      "pivot": 200.0,
+      "foot": 88.0,
+      "role": "đồng hồ quay ngược dưới chân người được hồi",
+      "sha256": "1edbf33ac3190881488404778ac643fb921780b0496b081f91459e040d9002df",
+      "bytes": 569450,
+      "keying": "vẽ bằng năng lượng ánh sáng trên số thực (ve.py), không có ảnh nguồn"
+    }
+  },
+  "sfx": {
+    "hoi-khac-basic": {
+      "file": "hoi-khac/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "crack",
+        "knock",
+        "ring"
+      ],
+      "sha256": "2520dc4aed2ea226a51d42539d54339529afb4751e2878c1cbbe1495bd26f6a2",
+      "durationMs": 850,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hoi-khac-basic-hit": {
+      "file": "hoi-khac/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "gust",
+        "knock",
+        "ring"
+      ],
+      "sha256": "bdd7479752538a09bfae0d0d4d777dcebdcc1785005858358dcbf70275bb0040",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hoi-khac-ultimate": {
+      "file": "hoi-khac/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "knock",
+        "ring"
+      ],
+      "sha256": "e26c903787ad25a138a7f7f48e76001c592b2db22d1c54d6177f56f7c01c37fd",
+      "durationMs": 1350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hoi-khac-ultimate-spin": {
+      "file": "hoi-khac/ultimate-spin.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "e7221ba98d75140e89d2582914826dd15b3e8a2e1ac8153b7586498cab799523",
+      "durationMs": 2300,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hoi-khac-ultimate-heal": {
+      "file": "hoi-khac/ultimate-heal.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "ring"
+      ],
+      "sha256": "be55ddb4b6012e6c6fe3dd74edbbdf5956938aedfa88c6cfa51805e2b25baa6d",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hoi-khac-ultimate-bell": {
+      "file": "hoi-khac/ultimate-bell.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "ring",
+        "splash",
+        "sweep"
+      ],
+      "sha256": "6eaee42f614fa813980e4495dffdaaab1185e1c2a53d822a6ae2452dee08f74c",
+      "durationMs": 2100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hoi-khac-hit": {
+      "file": "hoi-khac/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock"
+      ],
+      "sha256": "8335da10844f7e99c81e316f81af949af5450a9ee300d54fbbb5fa752f5a1e72",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

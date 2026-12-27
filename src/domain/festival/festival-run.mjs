@@ -75,7 +75,7 @@ export const FESTIVAL_MARK_KEYS = Object.freeze(FESTIVAL_MARKS.map(m => m.n));
 export const BACH_BAO_SLOTS = Object.freeze([
   Object.freeze({ t: 'gold', v: 260, ic: '🪙', l: '260 Vàng' }),
   Object.freeze({ t: 'gems', v: 18, ic: '💎', l: '18 Ngọc' }),
-  Object.freeze({ t: 'sh_ss', v: 8, ic: '🧩', l: '8 mảnh SS' }),
+  Object.freeze({ t: 'sh_ss', v: 8, ic: '🧩', l: '8 mảnh SR' }),
   Object.freeze({ t: 'tinh', v: 25, ic: '⚗️', l: '25 Tinh Lực' }),
   Object.freeze({ t: 'gold', v: 420, ic: '🪙', l: '420 Vàng' }),
   Object.freeze({ t: 'stam', v: 22, ic: '⚡', l: '22 Tỉnh Táo' }),
@@ -84,7 +84,7 @@ export const BACH_BAO_SLOTS = Object.freeze([
   Object.freeze({ t: 'hoat', v: 26, ic: '🔥', l: '26 Hoạt Lực' }),
   Object.freeze({ t: 'gems', v: 28, ic: '💎', l: '28 Ngọc' }),
   Object.freeze({ t: 'gold', v: 520, ic: '🪙', l: '520 Vàng' }),
-  Object.freeze({ t: 'sh_ss', v: 12, ic: '🧩', l: '12 mảnh SS' }),
+  Object.freeze({ t: 'sh_ss', v: 12, ic: '🧩', l: '12 mảnh SR' }),
   Object.freeze({ t: 'chest', ic: '🎁', l: 'Rương Báu', chest: 1 }),
   Object.freeze({ t: 'tinh', v: 40, ic: '⚗️', l: '40 Tinh Lực' }),
   Object.freeze({ t: 'gems', v: 36, ic: '💎', l: '36 Ngọc' }),
@@ -294,7 +294,8 @@ export function pickBachBaoIndex(rng) {
 function giveHeroShards(rarity, qty, rng, pools) {
   const pool = rarity === 'ssr' ? (pools.ssr || []) : (pools.ss || []);
   const heroId = pickId(pool, rng) || pickId(pools.all, rng);
-  const tag = rarity === 'ssr' ? ' (SSR)' : '';
+  const actual = String(pools.catalog?.[heroId]?.rarity || rarity).toLowerCase();
+  const tag = ' (' + (actual === 'ss' ? 'SR' : actual.toUpperCase()) + ')';
   return {
     type: 'shards',
     rarity,

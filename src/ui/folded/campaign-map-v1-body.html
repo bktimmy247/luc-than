@@ -86,11 +86,11 @@
         <button type="button" class="hvcm-go" data-cm-go ${enterable ? '' : 'disabled'}><span>Vào ải</span></button>
         <button type="button" class="hvcm-story" data-cm-story ${enterable ? '' : 'disabled'}><span>Truyện</span></button>
       </div>
-      <dialog class="hvcm-story-dialog" aria-labelledby="hvcmStoryTitle">
-        <button type="button" class="hvcm-story-close" data-cm-story-close aria-label="Đóng truyện">×</button>
-        <small>TRUYỆN MỞ ĐẦU</small>
-        <h2 id="hvcmStoryTitle"></h2>
-        <div data-cm-story-lines></div>
+      <dialog class="hvcm-story-dialog" aria-labelledby="hvcmStoryHeading hvcmStoryTitle">
+        <header class="hvcm-story-top"><strong id="hvcmStoryHeading">Truyện mở đầu</strong><button type="button" class="hvcm-story-close" data-cm-story-close aria-label="Đóng truyện">×</button></header>
+        <div class="hvcm-story-chapter"><h2 id="hvcmStoryTitle"></h2><small data-cm-story-chapter></small></div>
+        <div class="hvcm-story-reading" data-cm-story-lines tabindex="0" role="region" aria-label="Nội dung truyện"></div>
+        <footer class="hvcm-story-footer"><button type="button" data-cm-story-close class="hvcm-story-done">Đóng</button></footer>
       </dialog>`;
   }
 
@@ -118,6 +118,7 @@
     const title = story.querySelector('h2');
     const body = story.querySelector('[data-cm-story-lines]');
     title.textContent = ch.title || ch.name || 'Chương ' + (selected + 1);
+    story.querySelector('[data-cm-story-chapter]').textContent = 'Chương ' + (selected + 1);
     body.replaceChildren();
     // Reuse the real opening dialogue, never call the stateful story engine:
     // a scene can unlock a hero, start combat, or change campaign progress.
@@ -138,6 +139,7 @@
       body.append(line);
     }
     story.showModal();
+    body.scrollTop = 0;
   }
 
   function close() {
