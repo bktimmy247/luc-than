@@ -31,7 +31,7 @@ ICONS = [
     ('counter', 19, 1, 'buff', None), ('taunt', 18, 3, 'buff', None),
     ('diepLac', 21, 0, 'buff', None), ('diepKen', 21, 1, 'buff', None), ('phanDiep', 21, 2, 'buff', 'up'),
     ('nhietAp', 22, 0, 'buff', None), ('ma', 27, 0, 'buff', None),
-    ('tinhMong', 23, 1, 'buff', None), ('gayThang', 31, 1, 'buff', 'up'), ('aoMuon', 43, 0, 'buff', None),
+    ('tinhMong', 23, 1, 'buff', None), ('dieuGio', 44, 0, 'buff', None), ('gayThang', 31, 1, 'buff', 'up'), ('aoMuon', 43, 0, 'buff', None),
     ('atkDown', 1, 0, 'debuff', 'down'), ('defDown', 1, 1, 'debuff', 'down'), ('magicArmorDown', 1, 3, 'debuff', 'down'),
     ('speedDown', 2, 0, 'debuff', 'down'), ('accuracyDown', 7, 0, 'debuff', 'down'), ('critDown', 11, 0, 'debuff', 'down'),
     ('resistDown', 8, 1, 'debuff', 'down'), ('damageDown', 8, 2, 'debuff', 'down'), ('healDown', 3, 1, 'debuff', 'down'),

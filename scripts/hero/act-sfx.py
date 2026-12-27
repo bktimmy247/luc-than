@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Hồng Tuyến, Nê Pháo, Thủy Luân, Biến Sắc Quái Khách và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Hồng Tuyến, Nê Pháo, Thủy Luân, Phong Diên, Biến Sắc Quái Khách và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -219,6 +219,27 @@ J={
  # guồng chậm dần: cót két thưa dần, giọt nước rơi
  'ultimate-creak':(1.2,-19,.6,.9,[([0,.2,.46,.8][i],.8-.13*i,'crack',dict(d=.16,n=8,lo=220,hi=1500,r=.06)) for i in range(4)]+[([.02,.22,.48,.82][i],.5,'knock',dict(f=[186,172,160,148][i],r=.04)) for i in range(4)]+[(.3,.45,'bubble',dict(d=.8,n=8,f0=800,f1=1900))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=74,d=.2,r=.06)),(0,.6,'knock',dict(f=290,r=.03)),(0,.45,'splash',dict(d=.2,r=.05,lo=500,hi=5000))]),
+},
+'phong-dien':{
+ # kéo dây diều căng cót két, rồi giật: dây bật và lưỡi gió rít xuống
+ 'basic':(.62,-17,.74,.45,[(0,.55,'crack',dict(d=.16,n=12,lo=420,hi=2400,r=.06)),(.1,.7,'knock',dict(f=262,r=.03)),(.11,1.,'sweep',dict(d=.26,lo=420,hi=6200,pk=.7)),(.1,.3,'ring',dict(f=196,d=.3,r=.09))]),
+ # lưỡi gió cắt trúng người: chém sắc, giấy xé, dội ngắn
+ 'basic-hit':(.95,-13.5,.88,.6,[(0,1.,'sweep',dict(d=.13,lo=700,hi=8200,pk=.3)),(0,.6,'px:sword-slash-476148',dict(d=.4,out=.2)),(0,.85,'boom',dict(f0=190,f1=56,d=.34,r=.09)),(.03,.55,'crack',dict(d=.2,n=22,lo=1800,hi=7800,r=.07))]),
+ # cuối hiệp: cánh diều phần phật sà xuống rồi bổ một nhát
+ 'dive':(1.05,-15,.84,.6,[*[(i*.05,.5,'air',dict(d=.05,lo=180,hi=1500,pk=.4,pw=1.4)) for i in range(4)],(.02,.8,'sweep',dict(d=.24,lo=260,hi=4600,pk=.8)),(.2,.8,'boom',dict(f0=210,f1=70,d=.26,r=.07)),(.2,.5,'crack',dict(d=.16,n=16,lo=1600,hi=7000,r=.05))]),
+ # diều tụt một tầng: vải phạch một cái, dây chùng
+ 'drop':(.45,-20,.6,.35,[(0,.8,'air',dict(d=.16,lo=140,hi=1100,pk=.3,pw=1.5)),(.09,.5,'air',dict(d=.14,lo=160,hi=900,pk=.3,pw=1.5)),(.03,.4,'knock',dict(f=170,r=.03))]),
+ # buông dây: cuộn dây chạy ro ro nhanh dần, gió nổi lên hút diều đi
+ 'ultimate':(1.35,-15,.84,.8,[(0,.55,'crack',dict(d=.42,n=46,lo=600,hi=3200,r=.3)),(.38,.8,'knock',dict(f=236,r=.04)),(.36,1.,'sweep',dict(d=.6,lo=260,hi=5200,pk=.55)),(.3,.8,'gust',dict(d=1.,lo=60,hi=700,f=6))]),
+ # ba lượt bóng diều: gió dày quét qua, mỗi lượt một cao độ
+ 'ultimate-sweep-1':(.8,-14.5,.86,.7,[(0,1.,'sweep',dict(d=.4,lo=160,hi=2600,pk=.42)),(.13,.7,'boom',dict(f0=150,f1=62,d=.3,r=.09)),(.12,.4,'crack',dict(d=.2,n=18,lo=1500,hi=6500,r=.07))]),
+ 'ultimate-sweep-2':(.8,-14,.87,.7,[(0,1.,'sweep',dict(d=.38,lo=230,hi=3500,pk=.44)),(.13,.75,'boom',dict(f0=172,f1=66,d=.3,r=.09)),(.12,.5,'crack',dict(d=.24,n=24,lo=1300,hi=7200,r=.08))]),
+ 'ultimate-sweep-3':(.95,-13.5,.88,.8,[(0,1.,'sweep',dict(d=.42,lo=120,hi=4600,pk=.4)),(.13,.95,'boom',dict(f0=140,f1=48,d=.42,r=.13)),(.12,.5,'px:sword-slash-476148',dict(d=.35,out=.2)),(.14,.5,'crack',dict(d=.26,n=26,lo=1100,hi=7600,r=.1))]),
+ # dao cắt phựt dây: tiếng dây nổ đanh, roi quất rồi dội trầm
+ 'ultimate-snap':(1.9,-10.5,.95,1.,[(0,.9,'sweep',dict(d=.09,lo=900,hi=9000,pk=.8)),(.08,1.2,'crack',dict(d=.07,n=16,lo=900,hi=9000,r=.02)),(.08,1.4,'boom',dict(f0=175,f1=33,d=1.,r=.28)),(.08,.6,'px:armor-impact-393843',dict(d=.4,out=.2)),(.1,.7,'sweep',dict(d=.4,lo=300,hi=5200,pk=.2)),(.16,.6,'crack',dict(d=.6,n=60,lo=1200,hi=6800,r=.22))]),
+ # diều đi xa, giấy chao xuống, gió lặng dần
+ 'ultimate-away':(1.2,-19,.6,1.,[(0,.9,'gust',dict(d=1.15,lo=120,hi=1300,f=4)),*[([.08,.27,.5,.78][i],.45-.07*i,'air',dict(d=.1,lo=500,hi=2600,pk=.4,pw=1.4)) for i in range(4)]]),
+ 'hit':(.4,-17,.7,.35,[(0,1.,'boom',dict(f0=176,f1=80,d=.2,r=.06)),(0,.6,'knock',dict(f=320,r=.03)),(0,.4,'crack',dict(d=.1,n=8,lo=700,hi=3600,r=.04))]),
 },
 # Biến Sắc Quái Khách: dao mảnh lướt nhanh, sơn ướt văng, vảy lách tách như hạt cườm. Cả bộ là tệp mới.
 'bien-sac':{
