@@ -43,7 +43,7 @@ test('shop info is read-only, existing rarity mapping and product price retained
  assert.match(details,/it\.hoat && !it\.tinh \? \(P\.hoat \|\| 0\)/);
  assert.match(details,/ownership: it\?\.type === 'craftpack' && it\.tinh && it\.hoat/);
  assert.match(body,/k: 'sh5ssr', type: 'shards', qty: 5, gold: 0, gems: 60, name: 'Mảnh SSR'/);
- assert.match(body,/it\.k === 'sh5ssr' \? 'Mảnh tướng S\+'/);
+ assert.match(body,/it\.k === 'sh5ssr' \? 'Mảnh tướng' \+/);
  assert.match(body,/'t-ss': 'Sử thi · SS'/);
  for (const p of ['src/ui/bag-hall-runtime.js','src/ui/folded/bag-hall-v1-body.html'])assert.match(read(p),/hvShowItemTip\(tips\[ui\.sel\], btn\)/);
 });
