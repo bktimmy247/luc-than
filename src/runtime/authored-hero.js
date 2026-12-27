@@ -5737,6 +5737,7 @@ function drawAuthoredPerches(ctx,time,floor){
    const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type||!!P.floor!==!!floor)continue;
    if(typeof isCombatFocusUnitVisible==='function'&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))continue;
    if((P.leavesAt||P.leavesOn)&&authoredPerchAway(u,P,time))break;
+   if(P.idleOnly&&state.locked&&state.currentId===u.id)break; // the body is off its square attacking: the torch does not hang there alone (Phu Trạm)
    if(floor&&typeof ultActing!=='undefined'&&ultActing.away(u,time))break; // the ring scene has taken this foe off its square
    if(floor){const h=authoredBodyHeight(u),o=u.homeAnchor||u;authoredButterfly(ctx,def,P.vfx,time+u.slot*173,{x:o.x,y:o.y+(Number(P.dy)||0)*h},h*(Number(P.scale)||.5),false,null,Number(P.slow)||1);break;}
    const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);
