@@ -1,0 +1,10 @@
+# Giáo Trường – approved Giang Hồ Đồ concept
+- Owner approved the 27/12/2026 concept image: courtyard and Vietnamese tiled-roof pavilion, three wooden training dummies, rural mountains/flowers, deep lacquer wood plaque, red gold CTA.
+- Asset: `assets/ui/train/train-hall-clean.webp` (830 × 1896, WebP quality 82). ImageGen edit of the approved concept; no text, UI or dynamic state is baked into the backdrop. Original `train-hall.jpg` retained for historical reference.
+- Image edit prompt: remove all top/bottom UI, plaques, buttons, labels and text from the approved scene; extend only natural sky and sandy dappled courtyard floor; retain pavilion, three dummies, woven shields, drums, trees, mountain landscape, blossom, pots and lighting. No new characters, signs, borders or text.
+- Existing GHD kit reused: wood, back, plaque, panel-wood and btn-red. DOM labels and live cost stay sourced from the existing training runtime. No encounter, spend, reward, return, account or save logic changes.
+- Evidence required: normal built game in Chromium 390×844 and 320×740, full win/loss iframe and direct, unchanged receipt/stamina/gold/reload, images before and after interaction. Physical iPhone not run. Owner reviews actual screenshots before merge.
+
+Owner-approved follow-up: use the same canonical stamina PNG as Thành Chính (production lossless build rewrites to WebP), and ensure the existing shared red/jade result actions reserve a minimum 44px hit target while keeping the authored ratio/art. Real Training QA exercises wins and losses, iframe and direct, at both 390×844 and 320×740. The existing separate result-advice overflow is not redesigned.
+
+320px follow-up: the 44px minimum plus the intrinsic 431:118 aspect ratio initially enlarged the auto-minimum 1fr columns to 160.7px each, overflowing the 288px action row. Use minmax(0,1fr) tracks and width:100%/min-width:0 so each button occupies a 139×44px target; fit the original image by width/auto height to preserve the illustration aspect ratio. Both actions stay fully within the viewport and are hit-tested.

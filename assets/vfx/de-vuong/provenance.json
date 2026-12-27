@@ -1,0 +1,421 @@
+{
+  "source": {
+    "vfx": "cỏ và nét càng vẽ riêng cho Dế Vương 27/12/2026 (tính bằng số thực, xuất thẳng RGBA, không dùng clip hay ảnh ngoài)",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py"
+  },
+  "clips": {
+    "vfx-ult-sau": {
+      "frames": 22,
+      "cellW": 1152,
+      "cellH": 560,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 576,
+      "foot": 428,
+      "role": "vòng cỏ của sới, nửa sau",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "pageFrames": 4,
+      "pages": [
+        {
+          "file": "vfx-ult-sau-0-860c7cb3.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2304,
+          "atlasHeight": 1120,
+          "sha256": "860c7cb30c8548669aa45487095fdb86ee716d1e2de7f40810db8475bcd1685c",
+          "bytes": 420254
+        },
+        {
+          "file": "vfx-ult-sau-1-df623014.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2304,
+          "atlasHeight": 1120,
+          "sha256": "df623014de112f106d8c94ebb2bafe50ab90ef41caed2a3f7774af938c003223",
+          "bytes": 500002
+        },
+        {
+          "file": "vfx-ult-sau-2-059556ee.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2304,
+          "atlasHeight": 1120,
+          "sha256": "059556eec402341e46df575b49ad4a575e416d396ee3be290a8bae41e740665c",
+          "bytes": 495720
+        },
+        {
+          "file": "vfx-ult-sau-3-fbec3b2b.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2304,
+          "atlasHeight": 1120,
+          "sha256": "fbec3b2b70691a36d82000d69f1028d8e0bf13634e8ef905694dcfa7afb50482",
+          "bytes": 477636
+        },
+        {
+          "file": "vfx-ult-sau-4-0e7b0072.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2304,
+          "atlasHeight": 1120,
+          "sha256": "0e7b007231ff6861e57cf19a045a951adb063f161097f9571e11e3a110c766eb",
+          "bytes": 406122
+        },
+        {
+          "file": "vfx-ult-sau-5-baac8cde.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 2,
+          "atlasWidth": 2304,
+          "atlasHeight": 1120,
+          "sha256": "baac8cde3552d16a77af5a2e276ca8b80a9b0f923089c01d09e1a85bcd3f5a66",
+          "bytes": 108740
+        }
+      ]
+    },
+    "vfx-ult-truoc": {
+      "frames": 22,
+      "cellW": 1152,
+      "cellH": 340,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 576,
+      "foot": 172,
+      "role": "vòng cỏ của sới, nửa trước",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "pageFrames": 8,
+      "pages": [
+        {
+          "file": "vfx-ult-truoc-0-ffbc6d5a.webp",
+          "cols": 2,
+          "rows": 4,
+          "frames": 8,
+          "atlasWidth": 2304,
+          "atlasHeight": 1360,
+          "sha256": "ffbc6d5a033bf6a9ca069214cfaa0278a307b7ef519da52a430657590625d347",
+          "bytes": 414744
+        },
+        {
+          "file": "vfx-ult-truoc-1-d02f9a1b.webp",
+          "cols": 2,
+          "rows": 4,
+          "frames": 8,
+          "atlasWidth": 2304,
+          "atlasHeight": 1360,
+          "sha256": "d02f9a1b0672435e84329650d45873cacb6a54f1e7a0236b72f371546eac30a9",
+          "bytes": 451692
+        },
+        {
+          "file": "vfx-ult-truoc-2-298efbe5.webp",
+          "cols": 2,
+          "rows": 4,
+          "frames": 6,
+          "atlasWidth": 2304,
+          "atlasHeight": 1360,
+          "sha256": "298efbe5a0fc72ee4027e12bab9392748016be619e2d4cc0442b5a4c85183be4",
+          "bytes": 179428
+        }
+      ]
+    },
+    "vfx-ult-cuoc": {
+      "frames": 8,
+      "cellW": 464,
+      "cellH": 400,
+      "frameMs": 45,
+      "blend": "source-over",
+      "pivot": 330,
+      "foot": 200,
+      "role": "nét càng của sáu cú liên hoàn",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-ult-cuoc-5776ad36.webp",
+      "cols": 4,
+      "rows": 2,
+      "atlasWidth": 1856,
+      "atlasHeight": 800,
+      "sha256": "5776ad36da1f25a998d2210f74e04472534e53b62270f74d20bf748949b89985",
+      "bytes": 228100
+    },
+    "vfx-ult-da": {
+      "frames": 6,
+      "cellW": 1088,
+      "cellH": 640,
+      "frameMs": 55,
+      "blend": "source-over",
+      "pivot": 690,
+      "foot": 322,
+      "role": "cú đá quyết định xé sang phía địch",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "pageFrames": 4,
+      "pages": [
+        {
+          "file": "vfx-ult-da-0-ac905607.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2176,
+          "atlasHeight": 1280,
+          "sha256": "ac905607f9651a9feb6a9abd7007109afd6089b6c731bb77d13fa1a7a2197c7f",
+          "bytes": 415404
+        },
+        {
+          "file": "vfx-ult-da-1-32fb2a9f.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 2,
+          "atlasWidth": 2176,
+          "atlasHeight": 1280,
+          "sha256": "32fb2a9f6d8512dc3edf05d9e21696fe54fbd73b019b5a320527b93121ef9d56",
+          "bytes": 168102
+        }
+      ]
+    },
+    "vfx-ult-gay": {
+      "frames": 3,
+      "cellW": 1024,
+      "cellH": 384,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 512.0,
+      "foot": 192.0,
+      "role": "vòng âm của tiếng gáy",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-ult-gay-cfc8f183.webp",
+      "cols": 2,
+      "rows": 2,
+      "atlasWidth": 2048,
+      "atlasHeight": 768,
+      "sha256": "cfc8f18338d1cbd56b4c7b0df38d647c117886e0d9863fcc132f783a82fa514f",
+      "bytes": 262694
+    },
+    "vfx-la": {
+      "frames": 6,
+      "cellW": 96,
+      "cellH": 96,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 48,
+      "foot": 48,
+      "role": "lá cỏ đứt",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-la-d435114a.webp",
+      "cols": 3,
+      "rows": 2,
+      "atlasWidth": 288,
+      "atlasHeight": 192,
+      "sha256": "d435114a67063075ab8e8358517ccb00a85009ca96447d982a905edae604bd08",
+      "bytes": 4674
+    },
+    "vfx-basic": {
+      "frames": 6,
+      "cellW": 480,
+      "cellH": 420,
+      "frameMs": 48,
+      "blend": "source-over",
+      "pivot": 338,
+      "foot": 210,
+      "role": "cú càng thứ hai của đòn thường",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-basic-b072f0d8.webp",
+      "cols": 3,
+      "rows": 2,
+      "atlasWidth": 1440,
+      "atlasHeight": 840,
+      "sha256": "b072f0d82ccece429b8552475862c2240324b7a99b355d999289d342ce9341b6",
+      "bytes": 197650
+    },
+    "vfx-soi": {
+      "frames": 6,
+      "cellW": 300,
+      "cellH": 132,
+      "frameMs": 110,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 80,
+      "role": "vòng cỏ quanh chân kẻ bị Thách Đấu",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-soi-c76ae965.webp",
+      "cols": 3,
+      "rows": 2,
+      "atlasWidth": 900,
+      "atlasHeight": 264,
+      "sha256": "c76ae965e8f008910b2922b91e8d9970124c23475f651ca614c9867017074e52",
+      "bytes": 91788
+    },
+    "vfx-da-mot": {
+      "frames": 4,
+      "cellW": 480,
+      "cellH": 420,
+      "frameMs": 48,
+      "blend": "source-over",
+      "pivot": 338,
+      "foot": 210,
+      "role": "cú càng thứ nhất của đòn thường",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-da-mot-58620396.webp",
+      "cols": 3,
+      "rows": 2,
+      "atlasWidth": 1440,
+      "atlasHeight": 840,
+      "sha256": "58620396fcdb322f0fdb099b45d07de2efe16046919ce4528795e1b4d91d37a9",
+      "bytes": 115286
+    }
+  },
+  "sfx": {
+    "de-vuong-basic": {
+      "file": "de-vuong/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "knock",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "52deb4a8ae64cedfafd26b61641c1f62fb10d9f0f0f4cd7d1da7ae189a6e3995",
+      "durationMs": 500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-basic-hit-1": {
+      "file": "de-vuong/basic-hit-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "px:armor-impact-393843",
+        "ring"
+      ],
+      "sha256": "701b40486d8d23d828ec592ae9dd9c0c096f77ba23c68acb6d9a8ad5522c4414",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-basic-hit-2": {
+      "file": "de-vuong/basic-hit-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "px:armor-impact-393843",
+        "ring"
+      ],
+      "sha256": "d3a55b3839e2c54a809439ec8511fc588f014b99b54f4fc5dea22b48bbbe592a",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-ultimate": {
+      "file": "de-vuong/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "sweep"
+      ],
+      "sha256": "50179a3a234966d3d59c9c20d0050675468478b9adf692d999c7f36101133d1a",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-ultimate-kick-1": {
+      "file": "de-vuong/ultimate-kick-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "91a22a268f4e4a0f977357af3a3569e14292290a56920fef266653335983d0be",
+      "durationMs": 340,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-ultimate-kick-2": {
+      "file": "de-vuong/ultimate-kick-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "97c6218770f938845487b9f0a383c40ca206ec58d4af9d2b6e0ca861e85c1b9e",
+      "durationMs": 340,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-ultimate-flip": {
+      "file": "de-vuong/ultimate-flip.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "231cded564aad26f0c3f3041509d673764a2e2956a5417dc8c066929ddb4a56f",
+      "durationMs": 500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-ultimate-hit": {
+      "file": "de-vuong/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:armor-impact-393843",
+        "px:supernatural-explosion-104295",
+        "ring"
+      ],
+      "sha256": "680d93564fc2d4c650b5d96ab3ab269dbbcb76861b908b5e4080565062c4b24c",
+      "durationMs": 1900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-ultimate-crow": {
+      "file": "de-vuong/ultimate-crow.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "gay",
+        "gust"
+      ],
+      "sha256": "b19a16d91ab534700406b7a6f32336926225b4732ead02909d32ac5c33d48e2c",
+      "durationMs": 1700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "de-vuong-hit": {
+      "file": "de-vuong/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock"
+      ],
+      "sha256": "1e3068ab521976a21978268091ea6f2ce355611696a5deb6902e2ee8fde8758e",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

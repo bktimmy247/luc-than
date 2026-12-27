@@ -1,0 +1,3 @@
+# Chiến Lợi Phẩm — Mẫu 01 Thưởng Báu Hoàng Kim
+
+Chủ dự án duyệt 27/12/2026. Ảnh nền authored tạo từ concept đã duyệt bằng ImageGen (xóa toàn bộ chữ/số, vật phẩm, dấu nút; giữ bệ gỗ, đèn thật, biển gỗ sơn son, nút đỏ vàng/ngọc nhạt). Mẫu equipped riêng cùng phong cách. Cắt hai artboard và chuyển WebP q88, 645×1174. Mọi chữ, số, item, affix, lựa chọn ô và nút là DOM sống, không in trong ảnh. Màn 320 px có touch target 44 px; test giữ đủ hoạt động thực tế, không đổi drop, receipt, phí, luật game. Không dùng đồ đóng giả reward. Ba asset dưới `assets/ui/hunt/loot-gold/` được đặt theo hash nội dung.
