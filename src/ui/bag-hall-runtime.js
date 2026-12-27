@@ -234,12 +234,12 @@
     ui.sel = Number(btn.getAttribute('data-bag-i'));
     root.querySelectorAll('[data-bag-i]').forEach(el => el.classList.toggle('on', el === btn));
     paintDetail();
-    if (typeof window.hvShowItemTip === 'function') window.hvShowItemTip(tips[ui.sel]);
+    if (typeof window.hvShowItemTip === 'function') window.hvShowItemTip(tips[ui.sel], btn);
   });
   root.querySelector('[data-bag-detail]')?.addEventListener('click', ev => {
     const info = tips[ui.sel];
     if (ev.target.closest('[data-bag-act]')) { useItem(info); return; }
-    if (ev.target.closest('[data-bag-more]') && typeof window.hvShowItemTip === 'function') window.hvShowItemTip(info);
+    if (ev.target.closest('[data-bag-more]') && typeof window.hvShowItemTip === 'function') window.hvShowItemTip(info, ev.target.closest('[data-bag-more]'));
   });
   syncOpen(typeof ST === 'object' ? ST.screen : '');
 

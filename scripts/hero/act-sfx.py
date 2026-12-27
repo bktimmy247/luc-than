@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -137,6 +137,22 @@ J={
  # giật: roi nổ như pháo, rồi cả đống độc phụt lên: nổ sâu, nước độc đổ, giọt rơi
  'ultimate-hit':(2.1,-10.5,.95,1.1,[(0,1.1,'crack',dict(d=.1,n=20,lo=1300,hi=9500,r=.02)),(.05,1.4,'boom',dict(f0=165,f1=31,d=1.2,r=.34)),(.05,.5,'px:supernatural-explosion-104295',dict(d=1.,out=.6,hi2=2200)),(.06,1.1,'px:water-splash-02-352021',dict(a=.12,d=1.5,out=.7,hi2=3400)),(.12,.5,'gust',dict(d=1.2,lo=70,hi=700,f=3)),(.35,.35,'crack',dict(d=1.1,n=34,lo=900,hi=4200,r=.6))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=178,f1=80,d=.2,r=.055)),(0,.5,'crack',dict(d=.16,n=13,lo=1500,hi=6800,r=.05)),(.02,.18,'ring',dict(f=1046,d=.25,r=.07))]),
+},
+# Hồi Khắc Tiên Sinh: máy đồng hồ. Cóc bánh răng, tích tắc chạy ngược nhanh dần, chuông đồng. Không nổ, không gió rít. Cả bộ là tệp mới.
+'hoi-khac':{
+ # bật nắp đồng hồ quả quýt, vặn núm ba nấc, rồi hất kim đi (hất ở 470 ms, phát trước mốc 470 ms)
+ 'basic':(.85,-18,.7,.5,[(0,.7,'knock',dict(f=1650,r=.012)),(.14,.75,'knock',dict(f=2300,r=.008,n=3,gap=.085)),(.14,.35,'crack',dict(d=.28,n=16,lo=2600,hi=7600,r=.16,g=.008)),(.45,.6,'ring',dict(f=1244,d=.35,r=.08)),(.42,.5,'air',dict(d=.3,lo=400,hi=3200,pk=.35))]),
+ # kim chạy ngược dưới chân: tích tắc nhanh dần, hơi ấm dâng, chuông nhỏ khi kim đứng ở mười hai giờ
+ 'basic-hit':(1.5,-15.5,.75,1.1,[(0,.5,'knock',dict(f=1900,r=.009,n=9,gap=.075)),(0,.4,'gust',dict(d=.8,lo=140,hi=900,f=13)),(.0,.3,'ring',dict(f=392,d=.9,r=.3,b=.25)),(.70,.9,'ring',dict(f=784,d=.8,r=.24)),(.70,.4,'ring',dict(f=1175,d=.7,r=.2)),(.70,.5,'knock',dict(f=950,r=.02))]),
+ # chìa lên dây cót sau lưng: ba nấc nặng (0, 260, 520 ms), lò xo thép căng, trầm dâng
+ 'ultimate':(1.35,-14.5,.82,.9,[(0,1.,'knock',dict(f=230,r=.05)),(.26,1.05,'knock',dict(f=250,r=.05)),(.52,1.15,'knock',dict(f=275,r=.055)),*[(a-.13,.5,'knock',dict(f=1500,r=.01,n=4,gap=.032)) for a in (.14,.40,.66)],(0,.6,'boom',dict(f0=120,f1=58,d=.25,r=.07)),(.26,.6,'boom',dict(f0=126,f1=58,d=.25,r=.07)),(.52,.8,'boom',dict(f0=132,f1=54,d=.4,r=.11)),(.1,.35,'ring',dict(f=98,d=1.2,r=.6,b=.5)),(.5,.4,'air',dict(d=.8,lo=80,hi=700,pk=.8))]),
+ # mặt đồng hồ nằm xuống, kim đua ngược: tích tắc dày dần, bánh răng rào rào, trầm quay vòng
+ 'ultimate-spin':(2.3,-15,.8,.8,[(.05,.9,'boom',dict(f0=110,f1=48,d=.7,r=.2)),*[(1.72*(1-(1-i/26)**.55),.45+.02*i,'knock',dict(f=1700+(i%2)*380,r=.009)) for i in range(26)],(.2,.5,'crack',dict(d=1.5,n=120,lo=1800,hi=6200,r=.9,g=.008)),(0,.7,'gust',dict(d=2.2,lo=90,hi=800,f=6)),(.5,.4,'sweep',dict(d=1.5,lo=300,hi=2600,pk=.8))]),
+ # máu trả về: hợp âm đồng ấm phồng lên
+ 'ultimate-heal':(1.5,-14.5,.8,1.3,[(0,.7,'ring',dict(f=262,d=1.4,r=.5,b=.06,p=(1,2,3))),(.02,.55,'ring',dict(f=330,d=1.4,r=.5,b=.08,p=(1,2,3))),(.04,.5,'ring',dict(f=392,d=1.4,r=.5,b=.1,p=(1,2,3))),(0,.5,'boom',dict(f0=130,f1=65,d=.5,r=.15)),(0,.4,'gust',dict(d=1.,lo=200,hi=1800,f=8))]),
+ # đúng mười hai giờ: chốt sập, một tiếng chuông trầm; mặt đồng hồ gập lại (360 ms), rồi kim giây tí tách đi tới (450 ms trở đi)
+ 'ultimate-bell':(2.1,-12.5,.9,1.4,[(0,1.,'knock',dict(f=420,r=.04)),(0,1.,'ring',dict(f=196,d=2.,r=.75)),(0,.5,'ring',dict(f=311,d=1.8,r=.6)),(0,.7,'boom',dict(f0=140,f1=52,d=.5,r=.15)),(.12,.5,'sweep',dict(d=.28,lo=3200,hi=300,pk=.8)),(.36,.45,'splash',dict(d=.6,r=.16,lo=700,hi=5200)),*[(.45+.12*i,.42,'knock',dict(f=2100-(i%2)*420,r=.009)) for i in range(8)]]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=155,f1=72,d=.22,r=.06)),(0,.5,'crack',dict(d=.12,n=9,lo=700,hi=4600,r=.03)),(.01,.35,'knock',dict(f=1300,r=.012,n=2,gap=.05))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue
