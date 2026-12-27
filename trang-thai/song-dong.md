@@ -1,9 +1,9 @@
 # Âm Dương Song Đồng (Hỏa, SSR, hỗ trợ)
-- Trạng thái: CHỜ ANH
-- Ai đang làm: chưa ai
-- Cập nhật: 2026-12-26 21:18
-- Nhánh, PR: chưa có
-- Bước kế: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng từ 3 clip đã đủ khung. Hình người: Bên A đang lo ảnh đứng mới (việc tao-hinh-2-5d), chờ anh duyệt đúng tướng này rồi mới quay
+- Trạng thái: ĐANG LÀM
+- Ai đang làm: Bên A
+- Cập nhật: 2026-12-27 18:20
+- Nhánh, PR: feat/song-dong
+- Bước kế (27/12): so hình đã quay với Tiểu Linh, anh chọn hình, rồi dựng. Trước đó: làm phần không cần hình người: luật chiêu và bài kiểm, cân bằng, giọng, hiệu ứng từ 3 clip đã đủ khung. Hình người: Bên A đang lo ảnh đứng mới (việc tao-hinh-2-5d), chờ anh duyệt đúng tướng này rồi mới quay
 
 ## Đã xong
 - Quay đủ 16 clip. Khung hình 15 trên 16 clip ở khung-hinh/song-dong, lỗi từng clip ở CLIP.md và KHUNG.md cùng thư mục.
