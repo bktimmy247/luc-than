@@ -19,7 +19,7 @@ async function tap(page,selector,minTouch=false,disabled=false){
  await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:b.x,y:b.y,button:'left',clickCount:1});await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:b.x,y:b.y,button:'left',clickCount:1});return b;
 }
 async function esc(page){await page.send('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});}
-async function home(page,route){await page.wait(`ST.screen===${JSON.stringify(route)}`,20000);const selector={daily:'#hvLichRoot [data-lich-back]',heroes:'#hvHeroRosterV4 [data-roster-nav="hub"]',forge:'#hvForgeRoot [data-forge-close]',bag:'#hvBagRoot [data-bag-close]'}[route];await tap(page,selector);await page.wait('ST.screen==="hub"',20000);}
+async function home(page,route){await page.wait(`ST.screen===${JSON.stringify(route)}`,20000);const selector={daily:'#hvDailyRoot [data-daily-back]',heroes:'#hvHeroRosterV4 [data-roster-nav="hub"]',forge:'#hvForgeRoot [data-forge-close]',bag:'#hvBagRoot [data-bag-close]'}[route];await tap(page,selector);await page.wait('ST.screen==="hub"',20000);}
 async function openShop(page){
  await tap(page,'#hubScreen [data-art-go="shop"]');await page.wait('ST.screen==="shop"&&!!document.querySelector("#hvShopRoot:not([hidden])")',30000);
  if(!await page.evaluate('!!document.querySelector("#hvShopRoot.is-tile-open[data-scity=night]")'))await tap(page,'#hvShopRoot #hvShopCity [data-scity="night"]');
