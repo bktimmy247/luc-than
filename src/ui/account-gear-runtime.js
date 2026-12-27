@@ -814,11 +814,14 @@
     } else {
       const cost = item && typeof enhCost === 'function' ? enhCost(item) : { gold: 0, hoat: 0 };
       const now = teamHp();
-      let next = now;
+      const primary = item && DATA?.items?.statName?.[item.slot];
+      const shownItem = it => globalThis.hvShownItemStat?.(it) ?? itemStat(it);
+      const beforeStat = item ? shownItem(item) : 0;
+      let next = now, afterStat = beforeStat;
       if (item && item.lvl < gearMaxLvl(item)) {
-        try { item.lvl += 1; next = teamHp(); } finally { item.lvl -= 1; }
+        try { item.lvl += 1; next = teamHp(); afterStat = shownItem(item); } finally { item.lvl -= 1; }
       }
-      body.innerHTML = `${item && typeof hvAffixLinesHtml === 'function' ? hvAffixLinesHtml(item) : ''}<div class="hv-gear-cost"><span>Lv ${item ? item.lvl : 0} → ${item ? Math.min(15, item.lvl + 1) : 1}</span><span>HP ${(globalThis.hvShownStat?.(now) ?? now)} → ${(globalThis.hvShownStat?.(next) ?? next)}</span></div>
+      body.innerHTML = `${item && typeof hvAffixLinesHtml === 'function' ? hvAffixLinesHtml(item) : ''}<div class="hv-gear-cost"><span>Lv ${item ? item.lvl : 0} → ${item ? Math.min(15, item.lvl + 1) : 1}</span><span>${primary ? primary + ' ' + beforeStat + ' → ' + afterStat : 'HP ' + (globalThis.hvShownStat?.(now) ?? now) + ' → ' + (globalThis.hvShownStat?.(next) ?? next)}</span></div>
         <div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">${cost.gold}</span><span><img src="assets/items/materials/hoat-luc.png" alt="">${cost.hoat}</span></div>
         <div class="hv-gear-actions"><button type="button" data-gear-enhance ${item && item.lvl < gearMaxLvl(item) ? '' : 'disabled'}>Cường hóa</button><button type="button" data-gear-enhance-all ${item ? '' : 'disabled'}>Cường hóa nhanh</button></div>`;
     }
@@ -1901,11 +1904,35 @@
 
   // Cross-screen API: domain declarations stay private to the account-gear bundle.
   // Hero detail must use this facade rather than assuming its constants are globals.
+  // The preview uses the actual power formula on a detached copy. It must
+  // neither mutate the live player nor create a save/receipt.
+  function previewGearChange(slotId, uid) {
+    const change = prepareAccountGearChange(P, { slotId, uid, action: 'equip' });
+    if (!change.ok) return change;
+    const original = P;
+    try {
+      P = JSON.parse(JSON.stringify(original));
+      const snapshot = () => ({ power: teamPower(), bonus: bonus() });
+      const before = snapshot();
+      P.gear = change.gear;
+      return { ok: true, before, after: snapshot() };
+    } finally { P = original; }
+  }
+  function openGearEnhance(slotId, uid) {
+    if (P.gear?.[slotId] !== uid) return false;
+    state.slot = slotId;
+    state.tab = 'enhance';
+    navTo('gear');
+    return true;
+  }
   const heroDetailGear = {
     slots,
     previewBaseDelta: (id, delta) => previewBaseDelta?.(id, delta) || null,
     candidates: slotId => candidatesForGearSlot(P, slotId, { rarOrder }),
     art: (slotId, item) => slotArtFor(slotId, item) || artFor(item),
+    name: slotItemName,
+    preview: previewGearChange,
+    openEnhance: openGearEnhance,
     change: (slotId, uid, action) => {
       const change = prepareAccountGearChange(P, { slotId, uid, action });
       if (!change.ok) return change;
