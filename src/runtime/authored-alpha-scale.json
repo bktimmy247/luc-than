@@ -534,5 +534,13 @@
     "ultimate": 1,
     "hit": 1,
     "fall-die": 1
+  },
+  "tan-nguyet": {
+    "idle": 1,
+    "run": 1,
+    "basic": 1,
+    "ultimate": 1,
+    "hit": 1,
+    "fall-die": 1
   }
 }
