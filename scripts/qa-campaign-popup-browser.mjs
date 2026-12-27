@@ -32,7 +32,7 @@ async function tap(page,selector,minTouch=false,allowDisabled=false){
  return b;
 }
 async function open(page,action,modal){
- await tap(page,root+' [data-scene-action="'+action+'"]');
+ await tap(page,action==='open-chest'?root+' .cs-chest-fab':root+' [data-scene-action="'+action+'"]');
  await page.wait(`!!document.querySelector(${JSON.stringify(root+' '+modal+'[open]')})`,20000);
  await pause(320);
  const info=await page.evaluate(`(()=>{const d=document.querySelector(${JSON.stringify(root+' '+modal)}),r=d.getBoundingClientRect(),h=d.querySelector('h2'),c=d.querySelector('.cs-sheet-close'),hr=h.getBoundingClientRect(),cr=c.getBoundingClientRect();return {title:h.textContent,w:r.width,h:r.height,x:r.x,y:r.y,within:r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,scrollHeight:d.scrollHeight,clientHeight:d.clientHeight,focus:d.contains(document.activeElement),headerFit:hr.right<=cr.left+1&&h.scrollWidth<=h.clientWidth+1&&h.scrollHeight<=h.clientHeight+1,close:{w:cr.width,h:cr.height,hit:c.contains(document.elementFromPoint(cr.x+cr.width/2,cr.y+cr.height/2))}}})()`);
@@ -56,12 +56,12 @@ async function verifyImages(page,modal){
  return await page.evaluate(`[...document.querySelectorAll(${q}+' img')].map(i=>({src:i.getAttribute('src'),w:i.naturalWidth,h:i.naturalHeight}))`);
 }
 async function readChest(page){
- return await page.evaluate(`(()=>{const d=document.querySelector('#hvCampaignScene .cs-chest-sheet'),p=d.querySelector('progress');return{time:d.querySelector('time').textContent,cap:p.max,value:p.value,aria:p.getAttribute('aria-valuetext'),status:d.querySelector('[data-afk-status]').textContent,xp:d.querySelector('[data-afk-player-xp]').textContent,disabled:d.querySelector('[data-hv-afk-claim]').disabled,rewards:Object.fromEntries([...d.querySelectorAll('[data-afk-amount]')].map(e=>[e.dataset.afkAmount,Number(e.textContent.replaceAll('.',''))])),assets:[...d.querySelectorAll('.cs-popup-rewards img')].map(i=>i.getAttribute('src'))}})()`);
+ return await page.evaluate(`(()=>{const d=document.querySelector('#hvCampaignScene .cs-chest-sheet'),p=d.querySelector('progress');return{time:d.querySelector('time').textContent,cap:p.max,value:p.value,aria:p.getAttribute('aria-valuetext'),status:d.querySelector('[data-afk-status]').textContent,xp:d.querySelector('[data-afk-player-xp]').textContent,disabled:d.querySelector('[data-hv-afk-claim]').disabled,ctaBackground:getComputedStyle(d.querySelector('[data-hv-afk-claim]')).backgroundImage,rewards:Object.fromEntries([...d.querySelectorAll('[data-afk-amount]')].map(e=>[e.dataset.afkAmount,Number(e.textContent.replaceAll('.',''))])),assets:[...d.querySelectorAll('.cs-popup-rewards img')].map(i=>i.getAttribute('src'))}})()`);
 }
 const expectedAssets=['assets/items/materials/gold.png','assets/items/materials/tinh-luc.png','assets/items/materials/hoat-luc.png'];
 async function receipt(page){
  await page.wait('!!document.querySelector("#hvCampaignScene .cs-receipt[open]")',30000);await pause(300);await verifyImages(page,'.cs-receipt');
- return page.evaluate(`(()=>{const d=document.querySelector('#hvCampaignScene .cs-receipt'),h=d.querySelector('h2'),c=d.querySelector('.cs-sheet-close'),r=d.getBoundingClientRect(),cr=c.getBoundingClientRect();return{title:h.textContent,focus:d.contains(document.activeElement),within:r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,close:{w:cr.width,h:cr.height},loot:[...d.querySelectorAll('[data-claim-receipt]>div')].map(e=>({label:e.querySelector('small').textContent,value:e.querySelector('b').textContent,icon:e.querySelector('img')?.getAttribute('src')||'EXP'}))}})()`);
+ return page.evaluate(`(()=>{const d=document.querySelector('#hvCampaignScene .cs-receipt'),h=d.querySelector('h2'),c=d.querySelector('.cs-sheet-close'),r=d.getBoundingClientRect(),cr=c.getBoundingClientRect();return{title:h.textContent,focus:d.contains(document.activeElement),within:r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,scrollWidth:d.scrollWidth,clientWidth:d.clientWidth,close:{w:cr.width,h:cr.height},ctaBackground:getComputedStyle(d.querySelector('.cs-popup-cta')).backgroundImage,loot:[...d.querySelectorAll('[data-claim-receipt]>div')].map(e=>({label:e.querySelector('small').textContent,value:e.querySelector('b').textContent,icon:e.querySelector('img')?.getAttribute('src')||'EXP'}))}})()`);
 }
 async function enterCampaign(page){
  if(!await page.evaluate(current)){
@@ -89,7 +89,7 @@ try{
   expect(run.map.title==='Đường hành quân'&&run.mapAlignment.mini.src===run.mapAlignment.full.src&&run.mapAlignment.mini.party===run.mapAlignment.full.party&&run.mapAlignment.mini.viewport===run.mapAlignment.full.viewport&&Math.abs(run.mapAlignment.full.ratio-.5625)<.02,'map/camera alignment changed');
   await shot('map');await close(page,'close-map');
   run.stages=await open(page,'open-stages','.cs-stages-sheet');
-  const stageData=`(()=>{const d=document.querySelector('#hvCampaignScene .cs-stages-sheet'),li=[...d.querySelectorAll('ol li')];return{title:d.querySelector('[data-scene-stage-chapter]').textContent,items:li.map(e=>({text:e.textContent,number:e.querySelector('strong')?.textContent,aria:e.getAttribute('aria-label'),current:e.getAttribute('aria-current'),class:e.className})),buttons:d.querySelectorAll('ol button').length}})()`;
+  const stageData=`(()=>{const d=document.querySelector('#hvCampaignScene .cs-stages-sheet'),li=[...d.querySelectorAll('ol li')];return{title:d.querySelector('[data-scene-stage-chapter]').textContent,items:li.map(e=>({text:e.textContent,number:e.querySelector('strong')?.textContent,aria:e.getAttribute('aria-label'),current:e.getAttribute('aria-current'),class:e.className,check:!!e.querySelector('.cs-stage-check')&&(()=>{const k=e.querySelector('.cs-stage-check'),r=k.getBoundingClientRect(),v=getComputedStyle(k);return r.width>0&&r.height>0&&v.display!=='none'&&v.visibility==='visible'})()})),buttons:d.querySelectorAll('ol button').length}})()`;
   run.initialStages=await page.evaluate(stageData);
   expect(run.initialStages.items.length===18&&run.initialStages.items[0].current==='step'&&run.initialStages.items.slice(1).every(i=>i.class==='is-locked')&&run.initialStages.buttons===0&&run.initialStages.title.includes('Chương 1'),'initial stages inaccurate');
   await shot('stages-initial');await escapeClose(page);
@@ -101,12 +101,12 @@ try{
    await verifyImages(page,'.cs-chest-sheet');
    await page.wait(`!document.querySelector('#hvCampaignScene [data-hv-afk-claim]').disabled&&Number(document.querySelector('#hvCampaignScene .cs-chest-sheet [data-afk-amount="gold"]').textContent.replaceAll('.',''))===${reward[0]}`,10000);
    row.chest=await readChest(page);
-   expect(row.dialog.title==='Rương treo máy'&&row.chest.cap===54000&&row.chest.rewards.gold===reward[0]&&row.chest.rewards.tinh===reward[1]&&row.chest.rewards.hoat===reward[2]&&row.chest.xp==='+'+Number(exp).toLocaleString('vi-VN')+' EXP'&&JSON.stringify(row.chest.assets)===JSON.stringify(expectedAssets),'live reward icon/value mismatch: '+JSON.stringify(row.chest));
+   expect(row.dialog.title==='Rương treo máy'&&row.chest.cap===54000&&row.chest.ctaBackground.includes('btn-red.webp')&&row.chest.rewards.gold===reward[0]&&row.chest.rewards.tinh===reward[1]&&row.chest.rewards.hoat===reward[2]&&row.chest.xp==='+'+Number(exp).toLocaleString('vi-VN')+' EXP'&&JSON.stringify(row.chest.assets)===JSON.stringify(expectedAssets),'live reward icon/value mismatch: '+JSON.stringify(row.chest));
    if(label==='full')expect(row.chest.value===54000&&row.chest.time==='15:00:00'&&row.chest.status.includes('Rương đã đầy'),'15 hour cap not displayed');
    await shot('chest-'+label);
    row.claimButton=await tap(page,root+' .cs-chest-sheet [data-hv-afk-claim]',true);
    row.receipt=await receipt(page);await shot('receipt-'+label);
-   expect(row.receipt.title==='Đã nhận thưởng'&&row.receipt.within&&row.receipt.focus&&row.receipt.close.w>=44&&row.receipt.close.h>=44&&row.receipt.scrollWidth<=row.receipt.clientWidth+1&&row.receipt.loot.length===4,'receipt layout/controls invalid');
+   expect(row.receipt.title==='Đã nhận thưởng'&&row.receipt.within&&row.receipt.focus&&row.receipt.close.w>=44&&row.receipt.close.h>=44&&row.receipt.scrollWidth<=row.receipt.clientWidth+1&&row.receipt.loot.length===4&&row.receipt.ctaBackground.includes('btn-red.webp'),'receipt layout/controls invalid');
    const expectedLoot=[['Vàng',reward[0],expectedAssets[0]],['Tinh Lực',reward[1],expectedAssets[1]],['Hoạt Lực',reward[2],expectedAssets[2]],['EXP',exp,'EXP']];
    expect(row.receipt.loot.every((l,i)=>l.label===expectedLoot[i][0]&&l.value==='+'+Number(expectedLoot[i][1]).toLocaleString('vi-VN')&&l.icon===expectedLoot[i][2]),'real receipt amount/icon mismatch '+JSON.stringify(row.receipt.loot));
    row.after=await page.evaluate(snapshot);
@@ -125,7 +125,7 @@ try{
   await page.evaluate(`(()=>{P.campaignStages={...P.campaignStages,0:2};P.hvPlayerProgress.clears=[...new Set([...P.hvPlayerProgress.clears,'0:0','0:1'])];if(!persist())throw Error('checkpoint fixture failed');return true})()`);
   await tap(page,root+' [data-scene-nav="hub"]');await page.wait('document.getElementById("hvCampaignScene").hidden');await enterCampaign(page);
   await open(page,'open-stages','.cs-stages-sheet');run.progressedStages=await page.evaluate(stageData);
-  expect(run.progressedStages.items.length===18&&run.progressedStages.items.slice(0,2).every(i=>i.class==='is-complete')&&run.progressedStages.items[2].current==='step'&&run.progressedStages.items.slice(3).every(i=>i.class==='is-locked')&&run.progressedStages.items[17].text.includes('Thủ lĩnh')&&run.progressedStages.buttons===0,'progressed checkpoint display inaccurate');
+  expect(run.progressedStages.items.length===18&&run.progressedStages.items.slice(0,2).every(i=>i.class==='is-complete'&&i.check)&&run.progressedStages.items[2].current==='step'&&run.progressedStages.items.slice(3).every(i=>i.class==='is-locked')&&run.progressedStages.items[17].text.includes('Thủ lĩnh')&&run.progressedStages.buttons===0,'progressed checkpoint display inaccurate');
   await shot('stages-progressed');await close(page,'close-stages');
   run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);
   run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>({url:e.params.response.url,status:e.params.response.status}));
