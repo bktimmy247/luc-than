@@ -1,0 +1,348 @@
+{
+  "source": {
+    "vfx": "diều dơi, lưỡi gió, bóng diều, dây đứt, mảnh gió, gió xoáy, dải giấy vẽ bằng công cụ tạo ảnh Canva 27/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-dieu": {
+      "file": "vfx-dieu-369a20c4.webp",
+      "frames": 9,
+      "cols": 9,
+      "rows": 1,
+      "cellW": 238,
+      "cellH": 316,
+      "atlasWidth": 2142,
+      "atlasHeight": 316,
+      "frameMs": 150,
+      "blend": "source-over",
+      "pivot": 46,
+      "foot": 305,
+      "role": "con diều dơi bay trên đầu, ba tầng cao",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "369a20c4533f30661cacaddbfa78f4fe4e3d86113f31aa7588604ae336e84d54",
+      "bytes": 65656
+    },
+    "vfx-luoi": {
+      "file": "vfx-luoi-a3df94cc.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 300,
+      "cellH": 300,
+      "atlasWidth": 600,
+      "atlasHeight": 300,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 150,
+      "role": "lưỡi gió từ diều chém xuống",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "a3df94cc57b7fb6216bc49310cbdd59943098c95e1b5ba892e1faf5e0c7a5caa",
+      "bytes": 21860
+    },
+    "vfx-cat": {
+      "file": "vfx-cat-cdac514f.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 380,
+      "cellH": 380,
+      "atlasWidth": 1900,
+      "atlasHeight": 380,
+      "frameMs": 64,
+      "blend": "source-over",
+      "pivot": 190,
+      "foot": 190,
+      "role": "lưỡi gió chém chéo, mảnh gió và giấy đỏ bung ra",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "cdac514fb071bb429938fbf72fe083e097f10159a3b23bf821c912505f3b0a01",
+      "bytes": 136884
+    },
+    "vfx-bo": {
+      "file": "vfx-bo-f0b655ac.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 264,
+      "cellH": 316,
+      "atlasWidth": 1584,
+      "atlasHeight": 316,
+      "frameMs": 64,
+      "blend": "source-over",
+      "pivot": 132,
+      "foot": 198,
+      "role": "con diều sà xuống bổ một nhát gió rồi vút lên",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "f0b655ac24b024804fd27c30805057211f3492762ff60b44c3261e2126e73aca",
+      "bytes": 90998
+    },
+    "vfx-ult-bong": {
+      "file": "vfx-ult-bong-fb339631.webp",
+      "frames": 2,
+      "cols": 1,
+      "rows": 2,
+      "cellW": 1000,
+      "cellH": 330,
+      "atlasWidth": 1000,
+      "atlasHeight": 660,
+      "frameMs": 130,
+      "blend": "source-over",
+      "pivot": 500,
+      "foot": 165,
+      "role": "bóng diều khổng lồ, mép cánh rực cam",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "fb3396313288b5fb69194f76305608e58f3165e3122d528a8f2d47e0fe8d7fea",
+      "bytes": 59800
+    },
+    "vfx-ult-dieu": {
+      "file": "vfx-ult-dieu-f476a796.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 300,
+      "cellH": 240,
+      "atlasWidth": 600,
+      "atlasHeight": 240,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 112,
+      "role": "diều buông dây vọt lên",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "f476a7964099538afbfe6e9a25b13dc02b66799462472ad825fdd7cb1cd7ad81",
+      "bytes": 30290
+    },
+    "vfx-ult-day": {
+      "file": "vfx-ult-day-878e35d4.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 900,
+      "cellH": 250,
+      "atlasWidth": 1800,
+      "atlasHeight": 500,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 450,
+      "foot": 125,
+      "role": "sợi dây diều đứt quất ngang cả đội hình",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "878e35d46ce04eb7e6289669fc514f96db917fce6060d8c40a32555f0633548a",
+      "bytes": 165640
+    },
+    "vfx-ult-no": {
+      "file": "vfx-ult-no-a672a44c.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 340,
+      "cellH": 300,
+      "atlasWidth": 1700,
+      "atlasHeight": 300,
+      "frameMs": 66,
+      "blend": "source-over",
+      "pivot": 170,
+      "foot": 154,
+      "role": "mảnh gió và giấy bung ở từng người",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "a672a44c621f76e4cb7c6981c487d6651d68ef853754205935c64de7f7dad26a",
+      "bytes": 124462
+    },
+    "vfx-ult-gio": {
+      "file": "vfx-ult-gio-90797187.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 620,
+      "cellH": 300,
+      "atlasWidth": 1240,
+      "atlasHeight": 600,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 310,
+      "foot": 250,
+      "role": "gió xoáy cuốn theo bóng diều",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "90797187138d7c21fd9b6f7d02fd7fae093e3ccd5b564a75bbe864026f6e733a",
+      "bytes": 152422
+    },
+    "vfx-ult-giay": {
+      "file": "vfx-ult-giay-b493ae57.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 120,
+      "cellH": 260,
+      "atlasWidth": 600,
+      "atlasHeight": 260,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 60,
+      "foot": 130,
+      "role": "dải giấy đỏ và vàng nghệ chao xuống",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "b493ae579419cbd465dd4919e2473a510dcc426b0bf3eb0db50d7a90f5103589",
+      "bytes": 20498
+    }
+  },
+  "sfx": {
+    "phong-dien-basic": {
+      "file": "phong-dien/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "knock",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "d510e8f2781675c8cf60e53b9ee42277f2162fc2d60f97df34a1640ecc4c9073",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-basic-hit": {
+      "file": "phong-dien/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "px:sword-slash-476148",
+        "sweep"
+      ],
+      "sha256": "039e74c24147e867e7d22aa9c7eacbd1edb7d2534b785531b32858bf0f7ef061",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-dive": {
+      "file": "phong-dien/dive.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "ec83a1320fb00a635182d798dc6e2bc7810eca83ead8e5346bf14674ab58d0e4",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-drop": {
+      "file": "phong-dien/drop.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "knock"
+      ],
+      "sha256": "85d3efbfeaf84352099a49d73f01d2878932c82159de28f82468f4b0b873148a",
+      "durationMs": 450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-ultimate": {
+      "file": "phong-dien/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "gust",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "abcd45da8f7954a0a49a57e03dc05daa99f89ac0fb307e832ef7d6d5e725622f",
+      "durationMs": 1350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-ultimate-sweep-1": {
+      "file": "phong-dien/ultimate-sweep-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "c06d1359c867cd7a2b73f380e67e14df47f1043083e9d7688e42347a5d8f9625",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-ultimate-sweep-2": {
+      "file": "phong-dien/ultimate-sweep-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "70cccc7e7a1c573c436c1db3c5a0be1bcaa09d1a11ee7088edf24719477e8f95",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-ultimate-sweep-3": {
+      "file": "phong-dien/ultimate-sweep-3.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "px:sword-slash-476148",
+        "sweep"
+      ],
+      "sha256": "47a9eccff38b4513e59d4ccd370e6cb84cd390d6aef347bd25447f5211fda0f3",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-ultimate-snap": {
+      "file": "phong-dien/ultimate-snap.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "px:armor-impact-393843",
+        "sweep"
+      ],
+      "sha256": "270487d5b4321b3957c63769a65968f8ed6f69cb94593a0bd609ff77bf432165",
+      "durationMs": 1900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-ultimate-away": {
+      "file": "phong-dien/ultimate-away.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "gust"
+      ],
+      "sha256": "906f8dde098233ca8cba352e3b7eed41b1a0e149846215c64b2bc4292a1a47a8",
+      "durationMs": 1200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phong-dien-hit": {
+      "file": "phong-dien/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock"
+      ],
+      "sha256": "2a2151bc8dbbcfd667c0a6bc13e776b052e1151fa9b30359ba8d576a477fce9e",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

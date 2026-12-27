@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng, bộ chiêu và tạo hình chủ dự án duyệt 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở PHONG_DIEN trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "phong_dien",
+  "slug": "phong-dien",
+  "name": "Phong Diên",
+  "fullName": "Phong Diên Lãng Tử",
+  "he": "moc",
+  "faction": "an_ba_dao",
+  "archetype": "ranger",
+  "rarity": "ssr",
+  "color": "#e0662a",
+  "role": "Xạ thủ",
+  "weapon": "Diều cung",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Chàng trai lang thang theo gió, vai mang cánh diều dơi. Diều còn trên trời thì chàng còn thắng.",
+  "voice": {
+    "lobby": "Gió lên rồi đó! Cái bóng che kín đầu các ngươi, là diều của ta!",
+    "ultimate": "Che kín trời đi!"
+  },
+  "stats": {
+    "hp": 1260,
+    "mp": 60,
+    "atk": 208,
+    "def": 70,
+    "spd": 112
+  },
+  "kit": {
+    "passive": {
+      "name": "Diều No Gió",
+      "desc": "Diều có 3 tầng cao, vào trận ở tầng 1. Bị địch đánh mất máu thì diều tụt 1 tầng, mỗi hiệp nhiều nhất 1 lần. Cuối mỗi hiệp, diều tự phóng gió vào địch ít % máu nhất, gây 35%, 60% hoặc 90% Công theo tầng."
+    },
+    "basic": {
+      "name": "Giật Dây Cắt Gió",
+      "power": 1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Giật dây, con diều phóng một lưỡi gió chém chéo xuống địch đối diện, gây 100% Công. Sau đòn này diều bay lên 1 tầng."
+    },
+    "ultimate": {
+      "name": "Già Thiên Diều Ảnh",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 4,
+      "desc": "Buông hết dây, bóng diều khổng lồ quét qua toàn bộ địch 3 lượt rồi dây đứt quất ngang. Tổng 200% Công lên mỗi địch. Xong chiêu, chàng thả con diều mới ở tầng 1."
+    }
+  }
+}
