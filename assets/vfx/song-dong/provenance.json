@@ -1,0 +1,576 @@
+{
+  "source": {
+    "vfx": "tách từ bốn clip hiệu ứng quay riêng cho Âm Dương Song Đồng 26/12/2026, tô lại hai màu than hồng và đèn vàng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py"
+  },
+  "clips": {
+    "vfx-bach": {
+      "frames": 8,
+      "cellW": 411,
+      "cellH": 381,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 172,
+      "foot": 352,
+      "role": "người áo trắng bước ra từ nửa trắng: cầm đèn, thủ thế, vung đèn vàng qua đầu",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-bach-7f946bdc.webp",
+      "cols": 4,
+      "rows": 2,
+      "atlasWidth": 1644,
+      "atlasHeight": 762,
+      "sha256": "7f946bdc5d207ed681ae77638d49f7fbd59313a321f38330bac1fac6065d80bb",
+      "bytes": 218722
+    },
+    "vfx-hac": {
+      "frames": 9,
+      "cellW": 338,
+      "cellH": 381,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 207,
+      "foot": 352,
+      "role": "người áo đen bước ra từ nửa đen: cầm đèn, thủ thế, vung đèn than",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-hac-59c9b780.webp",
+      "cols": 5,
+      "rows": 2,
+      "atlasWidth": 1690,
+      "atlasHeight": 762,
+      "sha256": "59c9b7802d43b3c733944739783cd97d70d407d2b6909a42dc87cd1356ee845b",
+      "bytes": 220144
+    },
+    "vfx-hac-quat": {
+      "frames": 5,
+      "cellW": 683,
+      "cellH": 381,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 200,
+      "foot": 352,
+      "role": "cú quật đèn than: thân và đèn cắt từ clip đã quay, vệt lửa là lửa quay thật uốn theo cung",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-hac-quat-8a0094db.webp",
+      "cols": 3,
+      "rows": 2,
+      "atlasWidth": 2049,
+      "atlasHeight": 762,
+      "sha256": "8a0094dbb1587068ec79ca2734d9fd5aa8747f3e90dec10cee3046ed9c36a8d1",
+      "bytes": 243348
+    },
+    "vfx-hoi": {
+      "frames": 14,
+      "cellW": 320,
+      "cellH": 350,
+      "frameMs": 86,
+      "blend": "source-over",
+      "pivot": 160,
+      "foot": 294,
+      "role": "quầng đèn vàng dưới chân, dải sáng xoắn lên quanh người, đom đóm",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-hoi-84cf7d23.webp",
+      "cols": 7,
+      "rows": 2,
+      "atlasWidth": 2240,
+      "atlasHeight": 700,
+      "sha256": "84cf7d2386154bfdfa4187105c28d89be2e67204d2281d2ad2ae4b60fe300e86",
+      "bytes": 370640
+    },
+    "vfx-no": {
+      "frames": 14,
+      "cellW": 360,
+      "cellH": 360,
+      "frameMs": 52,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 180,
+      "role": "than hồng nở bung trên người địch",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-no-343a553c.webp",
+      "cols": 7,
+      "rows": 2,
+      "atlasWidth": 2520,
+      "atlasHeight": 720,
+      "sha256": "343a553c04bb32522ae10692a6a75d4831418177ac263152bb180857196c7ab1",
+      "bytes": 782124
+    },
+    "vfx-tach": {
+      "frames": 6,
+      "cellW": 330,
+      "cellH": 255,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 165,
+      "foot": 238,
+      "role": "sáu khung thân tách đôi, lấy từ chính clip tuyệt kỹ",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-tach-c92adc60.webp",
+      "cols": 3,
+      "rows": 2,
+      "atlasWidth": 990,
+      "atlasHeight": 510,
+      "sha256": "c92adc6048d0bf0b9e84874ad324ec68f5cb89777c7ff75f83bebf8ab624bd88",
+      "bytes": 119200
+    },
+    "vfx-tat": {
+      "frames": 8,
+      "cellW": 302,
+      "cellH": 302,
+      "frameMs": 95,
+      "blend": "source-over",
+      "pivot": 151,
+      "foot": 151,
+      "role": "đèn vàng vỡ sáng rồi tắt",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-tat-177ab2b5.webp",
+      "cols": 8,
+      "rows": 1,
+      "atlasWidth": 2416,
+      "atlasHeight": 302,
+      "sha256": "177ab2b51699ca8efbb1cba66ccb95679988b824c2abbe133e0993943d632f88",
+      "bytes": 370488
+    },
+    "vfx-than": {
+      "frames": 5,
+      "cellW": 300,
+      "cellH": 200,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 260,
+      "foot": 100,
+      "role": "cục than hồng đèn đen quăng đi",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-than-52e64864.webp",
+      "cols": 5,
+      "rows": 1,
+      "atlasWidth": 1500,
+      "atlasHeight": 200,
+      "sha256": "52e6486436bf836efac32b554c65e6903e02fb6e961a322ff8d1d6fe97a8afdd",
+      "bytes": 105980
+    },
+    "vfx-ult-day": {
+      "frames": 9,
+      "cellW": 680,
+      "cellH": 300,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 340,
+      "foot": 150,
+      "role": "dải sáng đèn vàng và đom đóm",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-ult-day-277c670a.webp",
+      "cols": 3,
+      "rows": 3,
+      "atlasWidth": 2040,
+      "atlasHeight": 900,
+      "sha256": "277c670ae4ca7a8ed278efab1dfc2dd95e49d4bb639ed41faa7278db01302e29",
+      "bytes": 445246
+    },
+    "vfx-ult-den": {
+      "frames": 2,
+      "cellW": 360,
+      "cellH": 430,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 215,
+      "role": "hai ngọn đèn cắt từ chính tay chàng: đỏ rồi vàng",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-ult-den-428eaf05.webp",
+      "cols": 2,
+      "rows": 1,
+      "atlasWidth": 720,
+      "atlasHeight": 430,
+      "sha256": "428eaf057ffb862c0cdc8989c286d7ea0346725118a096354c34c0eccad8d3e7",
+      "bytes": 55542
+    },
+    "vfx-ult-duoi": {
+      "frames": 10,
+      "cellW": 640,
+      "cellH": 380,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 530,
+      "foot": 192,
+      "role": "đuôi lửa của hai ngọn đèn đang bay: năm khung đỏ, năm khung vàng",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "file": "vfx-ult-duoi-11fdfcfd.webp",
+      "cols": 3,
+      "rows": 4,
+      "atlasWidth": 1920,
+      "atlasHeight": 1520,
+      "sha256": "11fdfcfd242476e73ce325ca9ce1580c857a037a61a9bd1088502d0d09b23064",
+      "bytes": 586590
+    },
+    "vfx-ult-hoa": {
+      "frames": 15,
+      "cellW": 720,
+      "cellH": 720,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 360,
+      "foot": 352,
+      "role": "hai ngọn đèn va nhau nở thành đóa lửa hai màu xoáy âm dương",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "pageFrames": 4,
+      "pages": [
+        {
+          "file": "vfx-ult-hoa-0-4ac289d0.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 1440,
+          "atlasHeight": 1440,
+          "sha256": "4ac289d03c8e76cf308f06b3644a84355591ed21c6c52f2a3be6e46549be5f57",
+          "bytes": 310922
+        },
+        {
+          "file": "vfx-ult-hoa-1-de0ba310.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 1440,
+          "atlasHeight": 1440,
+          "sha256": "de0ba3106a1173225fc126e90d9d105cde14ece23b33365d50914e10c8c3c58a",
+          "bytes": 629190
+        },
+        {
+          "file": "vfx-ult-hoa-2-25beebb7.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 1440,
+          "atlasHeight": 1440,
+          "sha256": "25beebb7be641e22508fed52d4a81eabde063575bcb1d07d5d31f3e764d7bea9",
+          "bytes": 852516
+        },
+        {
+          "file": "vfx-ult-hoa-3-0c33b265.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 3,
+          "atlasWidth": 1440,
+          "atlasHeight": 1440,
+          "sha256": "0c33b265560ea434a464579b811ae9cb7780dcc5285cd7ff924e1d95ac80ffdc",
+          "bytes": 328566
+        }
+      ]
+    },
+    "vfx-ult-lua": {
+      "frames": 9,
+      "cellW": 1170,
+      "cellH": 340,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 585,
+      "foot": 262,
+      "role": "lửa than bò sát sàn",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-lua-0-dffbe64a.webp",
+          "cols": 2,
+          "rows": 3,
+          "frames": 6,
+          "atlasWidth": 2340,
+          "atlasHeight": 1020,
+          "sha256": "dffbe64adef67c86f817dd7a6d212fce933a2c7070f68009947995030ee685ee",
+          "bytes": 387932
+        },
+        {
+          "file": "vfx-ult-lua-1-b8e10e28.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 3,
+          "atlasWidth": 2340,
+          "atlasHeight": 680,
+          "sha256": "b8e10e2863786ec062292614cb89de6a101fd167b22c71af51becacd2c8e69d5",
+          "bytes": 209560
+        }
+      ]
+    },
+    "vfx-ult-vong": {
+      "frames": 9,
+      "cellW": 700,
+      "cellH": 690,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 350,
+      "foot": 345,
+      "role": "vòng lửa hai màu đuổi nhau",
+      "keying": "nền đen thành độ trong theo độ sáng, tô lại theo hai màu đèn",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-vong-0-5bd33727.webp",
+          "cols": 2,
+          "rows": 3,
+          "frames": 6,
+          "atlasWidth": 1400,
+          "atlasHeight": 2070,
+          "sha256": "5bd3372794d29e7df38a1b3a6fb727d6b9f2bf927a3ee069425447b86286a570",
+          "bytes": 828902
+        },
+        {
+          "file": "vfx-ult-vong-1-6c634280.webp",
+          "cols": 2,
+          "rows": 2,
+          "frames": 3,
+          "atlasWidth": 1400,
+          "atlasHeight": 1380,
+          "sha256": "6c634280ef44806f69ef101841bd8388a2a4b090e605b7e53575439b84a6fef6",
+          "bytes": 393404
+        }
+      ]
+    },
+    "vfx-co-idle": {
+      "frames": 30,
+      "cellW": 260,
+      "cellH": 235,
+      "frameMs": 106.67,
+      "blend": "source-over",
+      "pivot": 130,
+      "foot": 220,
+      "role": "thân lúc chỉ còn đèn than, thay cho idle",
+      "keying": "khóa nền xanh, kính đèn vàng tô nguội",
+      "file": "vfx-co-idle-226d8faa.webp",
+      "cols": 6,
+      "rows": 5,
+      "atlasWidth": 1560,
+      "atlasHeight": 1175,
+      "sha256": "226d8faac8a8e91c16ee2d7e96c9e2ac35bd420b6b400ff3e8170d0816175ae0",
+      "bytes": 724980
+    },
+    "vfx-co-run": {
+      "frames": 18,
+      "cellW": 280,
+      "cellH": 235,
+      "frameMs": 44.44,
+      "blend": "source-over",
+      "pivot": 140,
+      "foot": 220,
+      "role": "thân lúc chỉ còn đèn than, thay cho run",
+      "keying": "khóa nền xanh, kính đèn vàng tô nguội",
+      "file": "vfx-co-run-e42220e1.webp",
+      "cols": 6,
+      "rows": 3,
+      "atlasWidth": 1680,
+      "atlasHeight": 705,
+      "sha256": "e42220e17011bb8936e92667082c605d8f86444982754da10657c6d3f0a8677e",
+      "bytes": 410572
+    },
+    "vfx-co-basic": {
+      "frames": 18,
+      "cellW": 385,
+      "cellH": 242,
+      "frameMs": 83.33,
+      "blend": "source-over",
+      "pivot": 193,
+      "foot": 220,
+      "role": "thân lúc chỉ còn đèn than, thay cho basic",
+      "keying": "khóa nền xanh, kính đèn vàng tô nguội",
+      "file": "vfx-co-basic-bc13cd64.webp",
+      "cols": 6,
+      "rows": 3,
+      "atlasWidth": 2310,
+      "atlasHeight": 726,
+      "sha256": "bc13cd6404c5b5389f150e1bc267f01ada0e60b996e7e58366cc6ed6887601b9",
+      "bytes": 418860
+    },
+    "vfx-co-hit": {
+      "frames": 18,
+      "cellW": 335,
+      "cellH": 235,
+      "frameMs": 50.0,
+      "blend": "source-over",
+      "pivot": 168,
+      "foot": 220,
+      "role": "thân lúc chỉ còn đèn than, thay cho hit",
+      "keying": "khóa nền xanh, kính đèn vàng tô nguội",
+      "file": "vfx-co-hit-aaee4a15.webp",
+      "cols": 6,
+      "rows": 3,
+      "atlasWidth": 2010,
+      "atlasHeight": 705,
+      "sha256": "aaee4a15beb5662915cb9d4c92aa9fc62a824658c0be26b492b8db013e41500e",
+      "bytes": 445216
+    }
+  },
+  "sfx": {
+    "song-dong-basic": {
+      "file": "song-dong/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "de2f06c6923706694b568823c1e3e43b1477bef3d4b3c1ba9cfa35761a7c117a",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-basic-hit": {
+      "file": "song-dong/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:supernatural-explosion-104295"
+      ],
+      "sha256": "39f9636c7b790de71f91185d83be82f66f83665f0f8973063cbbf7a803014dc3",
+      "durationMs": 1200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-gold": {
+      "file": "song-dong/gold.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring"
+      ],
+      "sha256": "9d8241996b35159fd6c941a6de1bdbd2182f75a9fe27dee9324491e6f5b0b84b",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-heal": {
+      "file": "song-dong/heal.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring"
+      ],
+      "sha256": "89ea2153b8d99c6f7842e9df40232545811535c4a0087cd8f97a3e2d67c0adb0",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-ultimate": {
+      "file": "song-dong/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "68c8d056fa9bd994fdd2a908ed326a65598be90fb5c74fb731d481907c64f356",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-ultimate-fire": {
+      "file": "song-dong/ultimate-fire.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:supernatural-explosion-104295",
+        "sweep"
+      ],
+      "sha256": "de8deb227e23897391490602f8b53b189e0373de7e1db02ae6df167e5d79f707",
+      "durationMs": 1450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-ultimate-heal": {
+      "file": "song-dong/ultimate-heal.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring"
+      ],
+      "sha256": "0ac394a03437d1b84dbc4c6de025e23d8d4d0cd81ab55805d8d1739a5d1984d3",
+      "durationMs": 1900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-ultimate-fly": {
+      "file": "song-dong/ultimate-fly.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "21dd0f42d5a15ddde4a5d3ad256405cfa33beec1ca0710b69b49af685e76bb83",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-ultimate-boom": {
+      "file": "song-dong/ultimate-boom.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:supernatural-explosion-104295",
+        "ring"
+      ],
+      "sha256": "b2906d72ba48a5b4f8d007a9f81d60a87c044a39d7b187ffe2f330608c4a0108",
+      "durationMs": 2300,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-last": {
+      "file": "song-dong/last.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "bc615b141052a59630a8b51a32986e96d707b9e7b2142b09adf4e64ea5140cfd",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-tat": {
+      "file": "song-dong/tat.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "ring"
+      ],
+      "sha256": "b5846cb65dbf2f2c2de0801a828701d31d31fb5fa1f846ebb5a588319b8c9a2c",
+      "durationMs": 1600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "song-dong-hit": {
+      "file": "song-dong/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "ring"
+      ],
+      "sha256": "cbe143c0556bed58331fa6ba4d8b8de928fab4578110b13a8eaea5ec030344f2",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}
