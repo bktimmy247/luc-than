@@ -1,0 +1,266 @@
+{
+  "source": {
+    "vfx": "hoa lửa bốn nấc, vệt chỉ đâm, mảnh chỉ nổ, vệt lụa, nút chỉ, dây chỉ bện, tàn chỉ vẽ bằng công cụ tạo ảnh Canva 27/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-8ffb9d32.webp",
+      "frames": 5,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 460,
+      "cellH": 250,
+      "atlasWidth": 1380,
+      "atlasHeight": 500,
+      "frameMs": 52,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 125,
+      "role": "vệt chỉ đỏ nhọn đâm xuyên rồi cháy rụi",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+      "sha256": "8ffb9d32b7dbd462a3a4eb7b32bc4af19b42070f2b2ebcd00382f98e282722ba",
+      "bytes": 52526
+    },
+    "vfx-chi": {
+      "file": "vfx-chi-81c56dc5.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 356,
+      "cellH": 56,
+      "atlasWidth": 356,
+      "atlasHeight": 56,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 0,
+      "foot": 28,
+      "role": "dây chỉ đỏ bện, lặp dọc theo đoạn nối",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+      "sha256": "81c56dc5712107a5398fa28dc2a4035f26773807a898dd7f7845e3a260a6435c",
+      "bytes": 8802
+    },
+    "vfx-ult-dam": {
+      "file": "vfx-ult-dam-3dfd3a27.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 460,
+      "cellH": 320,
+      "atlasWidth": 920,
+      "atlasHeight": 640,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 215,
+      "foot": 160,
+      "role": "mảnh chỉ đỏ nổ tung theo hướng kim",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+      "sha256": "3dfd3a278d4519ebd26f8147857d8643127daabb844855c9611b99471a340c6e",
+      "bytes": 133604
+    },
+    "vfx-ult-vet": {
+      "file": "vfx-ult-vet-e1c8f762.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 380,
+      "cellH": 280,
+      "atlasWidth": 760,
+      "atlasHeight": 560,
+      "frameMs": 52,
+      "blend": "source-over",
+      "pivot": 190,
+      "foot": 150,
+      "role": "vệt lụa đỏ quét theo đường kim",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+      "sha256": "e1c8f762d6c498c9527ea704d1af6501a8582b2160ec46b1e1fb707d0ffa01a5",
+      "bytes": 83848
+    },
+    "vfx-ult-nut": {
+      "file": "vfx-ult-nut-659c3096.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 380,
+      "cellH": 380,
+      "atlasWidth": 1140,
+      "atlasHeight": 380,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 190,
+      "foot": 190,
+      "role": "nút chỉ siết chặt, đầu chỉ quất ra",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+      "sha256": "659c3096f63601aa87030f553badd6e988e7faec8a5102c85df51a1b003a31ff",
+      "bytes": 83806
+    },
+    "vfx-ult-tan": {
+      "file": "vfx-ult-tan-30a1ce0d.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 340,
+      "cellH": 270,
+      "atlasWidth": 680,
+      "atlasHeight": 270,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 170,
+      "foot": 135,
+      "role": "mẩu chỉ cháy bắn tung",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+      "sha256": "30a1ce0dcbcf3deba7917cb9c9a76a45b650873ef789dd34b7b85cf9b7e3f29f",
+      "bytes": 58448
+    },
+    "vfx-ult-hoa": {
+      "file": "vfx-ult-hoa-b0f97a91.webp",
+      "frames": 9,
+      "cols": 3,
+      "rows": 3,
+      "cellW": 648,
+      "cellH": 470,
+      "atlasWidth": 1944,
+      "atlasHeight": 1410,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 322,
+      "foot": 238,
+      "role": "hoa mẫu đơn lửa: nút chỉ bén lửa, bung cánh, nở hết cỡ, rã thành vải cháy và tàn",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ ở màu hổ phách",
+      "sha256": "b0f97a91c6533f3a3fc5f58405a7083cacc6a6d7487c3f3b89f95a0b1031744d",
+      "bytes": 580196
+    }
+  },
+  "sfx": {
+    "hong-tuyen-basic": {
+      "file": "hong-tuyen/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "33f0b86c32fd3b36dad1737ee2632616c6374008d292804e71302e7d2193bdda",
+      "durationMs": 500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-basic-hit": {
+      "file": "hong-tuyen/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "ring"
+      ],
+      "sha256": "4a747a60ea251442c42060be99276c3ef512ee6cccb3519d3377c6fbcc0130b3",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-sew": {
+      "file": "hong-tuyen/sew.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "knock",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "bff1a5defe4359e216aa8e396572fd817956cbc97fb38d2768f81fceeb2583db",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-ultimate": {
+      "file": "hong-tuyen/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "sweep"
+      ],
+      "sha256": "433c5b333f91d8d71ed6c428c6280010f982e2a59e229aeca626ffa6db7169b3",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-ultimate-sew": {
+      "file": "hong-tuyen/ultimate-sew.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "9293e60a0cb8b50446f4c26228f59c43c40f694aeb9408cdb7e893d059eb49f1",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-ultimate-tug": {
+      "file": "hong-tuyen/ultimate-tug.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "knock",
+        "ring"
+      ],
+      "sha256": "8a850c28f2a614ef60cf45da238f80b9bb0b305c11550042e3e86825c1466a8b",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-ultimate-fuse": {
+      "file": "hong-tuyen/ultimate-fuse.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "gust",
+        "sweep"
+      ],
+      "sha256": "e596a1f6c090e7e0a421373b4c720e8d2b2bf612dc52d9210f5fea51dee8fc60",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-ultimate-hit": {
+      "file": "hong-tuyen/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:supernatural-explosion-104295"
+      ],
+      "sha256": "032076d0bbb7427505e0ba09eb1c21ce6c481f383936e4ff806a97c7c42334ec",
+      "durationMs": 2300,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "hong-tuyen-hit": {
+      "file": "hong-tuyen/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "ring"
+      ],
+      "sha256": "244bef1c9196951a12bf54f60991f2169232401050242c4b4f39d5653866d4b3",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

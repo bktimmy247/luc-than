@@ -3359,6 +3359,7 @@ function drawAuthoredHeroVfx(ctx,time){
  if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time);
  if(typeof drawAuthoredStrings==='function')drawAuthoredStrings(ctx,time);
  if(typeof drawAuthoredShells==='function')drawAuthoredShells(ctx,time);
+ if(typeof drawAuthoredThreads==='function')drawAuthoredThreads(ctx,time);
  for(let i=authoredBursts.length-1;i>=0;i--){
   // spec.then: a second clip follows the first (the reviving cocoon opens); spec.at: spot on the body [x,y] in body heights
   const b=authoredBursts[i],first=b.def.clips[b.spec.vfx],firstMs=first?first.frames*(first.frameMs||60):0,all=(time-b.start)*b.speed,next=!!b.spec.then&&all>=firstMs;
@@ -5655,6 +5656,45 @@ function authoredFoeField(u){
 function authoredStringPose(L,time){
  const inn=Math.min(1,(time-L.from)/260),hit=L.at?Math.max(0,1-(time-L.at)/620):0,gone=L.gone?Math.max(0,time-L.gone-(L.at===L.gone?240:0)):0,q=Math.min(1,gone/420);
  return {a:Math.max(0,inn*(1-q)),glow:hit*hit,coil:q*q};
+}
+// Hồng Tuyến: while two foes carry the two ends of a [Chỉ Đỏ] the painted thread hangs between them. It runs out from the foe
+// she pierced, and when it goes (time up, cleansed, one end dead) it burns away toward the other foe. Drawing only.
+var authoredThreadLooks=new Map();
+function drawAuthoredThreads(ctx,time){
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping()||typeof units==='undefined')return;const live=new Map();
+ for(const u of units)if(u.hp>0)for(const s of u.statuses||[]){if(!s.splus||!s.partnerId)continue;const b=getUnit(s.partnerId),own=getUnit(s.sourceId),T=own&&authoredDef(own)?.battle?.thread;if(b?.hp>0&&T&&s.type===T.status&&!live.has(s.sourceId))live.set(s.sourceId,[u,b,T,authoredDef(own)]);}
+ for(const [id,[a,b]] of live){const L=authoredThreadLooks.get(id);if(!L||L.battleId!==state.battleId||L.gone||!(L.a===a.id&&L.b===b.id||L.a===b.id&&L.b===a.id)){const o=[...(authoredActions||[])].find(i=>i.actor?.id===id),first=o&&o.targets?.[0]===b.id?[b,a]:[a,b];authoredThreadLooks.set(id,{battleId:state.battleId,a:first[0].id,b:first[1].id,from:time,gone:0});}}
+ for(const [id,L] of authoredThreadLooks){
+  if(L.battleId!==state.battleId){authoredThreadLooks.delete(id);continue;}const own=getUnit(id),def=own&&authoredDef(own),T=def?.battle?.thread;if(!live.has(id)&&!L.gone){L.gone=time;const a=getUnit(L.a);if(a&&a.hp>0&&!(getUnit(L.b)?.hp>0))[L.a,L.b]=[L.b,L.a];}
+  if(L.gone&&time-L.gone>(T?.burnMs||320)||!T){authoredThreadLooks.delete(id);continue;}
+  if(typeof ultActing!=='undefined'&&ultActing.current?.())continue; // a staged ultimate paints its own field
+  const a=getUnit(L.a),b=getUnit(L.b);if(!a||!b)continue;const h=(authoredBodyHeight(a)+authoredBodyHeight(b))/2,A={x:a.x,y:a.y-h*.4},B={x:b.x,y:b.y-h*.4};
+  // a blow on either end runs through the thread: it snaps straight, trembles, then goes slack again
+  const hp=(a.hp||0)+(b.hp||0);if(L.hp!=null&&hp<L.hp-.5&&time-(L.pull||0)>90)L.pull=time;L.hp=hp;
+  authoredThread(ctx,def,T,A,B,h,time-L.from,L.pull?time-L.pull:1e9,L.gone?Math.min(1,(time-L.gone)/(T.burnMs||320)):0,time);
+ }
+}
+// One hanging painted thread: a slack curve laid from short slices of the braid, thin where it enters the two bodies, a painted knot
+// on the belly and a small one at each stitch. `burn` (0..1) eats it from A toward B with the ember picture on the burning end.
+function authoredThread(ctx,def,T,A,B,h,age,pull,burn,time){
+ const c=def.clips[T.vfx],dx=B.x-A.x,dy=B.y-A.y,D=Math.hypot(dx,dy);if(!c||D<4)return;
+ const still=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION,out=burn?1:Math.min(1,age/190),k=1-Math.pow(1-out,2);
+ const tight=pull<70?pull/70:pull<620?Math.pow(1-(pull-70)/550,2):0,sway=still?0:Math.sin(time/640)*.12;
+ let nx=-dy/D,ny=dx/D;if(ny<-.25||Math.abs(ny)<=.25&&nx>0){nx=-nx;ny=-ny;} // slack falls down, or toward the open middle when the thread stands upright
+ const settle=age<620?1+.45*Math.sin(age/62)*Math.exp(-age/170):1,sag=Math.min(h*.42,D*.115+h*.05)*(1-tight*.94)*settle*(1+sway)+(still?0:Math.sin(pull/13)*h*.035*(pull<520?1-pull/520:0));
+ const M={x:(A.x+B.x)/2+nx*sag*2,y:(A.y+B.y)/2+ny*sag*2},at=t=>({x:(1-t)*(1-t)*A.x+2*t*(1-t)*M.x+t*t*B.x,y:(1-t)*(1-t)*A.y+2*t*(1-t)*M.y+t*t*B.y});
+ const w=h*(T.w||.06),n=Math.max(8,Math.min(26,Math.round(D/(h*.055)))),glow=tight>.2?.35*tight:0;let run=0,P=at(burn);
+ for(let i=0;i<n;i++){
+  const t0=burn+(1-burn)*i/n,t1=burn+(1-burn)*(i+1)/n;if(t0>=k)break;const Q=at(Math.min(k,t1)),m=(t0+t1)/2,L=Math.hypot(Q.x-P.x,Q.y-P.y),W=w*(.34+.66*Math.pow(Math.sin(Math.PI*Math.max(.02,Math.min(.98,m))),.7))*(1-tight*.18),s=W/c.cellH,tw=c.cellW*s;
+  if(L>.2){ctx.save();ctx.translate(P.x,P.y);ctx.rotate(Math.atan2(Q.y-P.y,Q.x-P.x));ctx.beginPath();ctx.rect(-.6,-W,L+1.2,W*2);ctx.clip();
+   for(let x=-(run%1)*tw;x<L+1;x+=tw)authoredSprite(ctx,def,T.vfx,0,x,0,s,false,{alpha:1});
+   if(glow){ctx.globalCompositeOperation='lighter';for(let x=-(run%1)*tw;x<L+1;x+=tw)authoredSprite(ctx,def,T.vfx,0,x,0,s,false,{alpha:glow});}
+   ctx.restore();run+=L/tw;}
+  P=Q;
+ }
+ const K=T.knot&&def.clips[T.knot],tie=(t,s,fr)=>{if(!K||t>k||t<burn)return;const q=at(t),pop=burn?1:Math.min(1,(age-190*t)/150);if(pop<=0)return;authoredSprite(ctx,def,T.knot,fr,q.x,q.y,h*s*(1.35-.35*pop)*(1-tight*.16)/K.cellH,false,{alpha:pop});};
+ tie(.02,.2,0);tie(.98,.2,0);tie(.5,.46,tight>.35?0:1);
+ const E=def.clips[T.ember];if(burn&&E){const q=at(burn);authoredSprite(ctx,def,T.ember,burn>.5?1:0,q.x,q.y,h*.5/E.cellH,false,{alpha:1});}
 }
 function drawAuthoredStrings(ctx,time,floor){
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
