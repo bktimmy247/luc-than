@@ -17,7 +17,7 @@ async function clickText(page,text){
 }
 async function selectHero(page,id){
  await page.evaluate(`(()=>{renderHeroDetail(${JSON.stringify(id)});showScreen('heroDetail');return true})()`);
- await page.wait(`document.getElementById('hvHeroDetailRoot')?.dataset.heroId===${JSON.stringify(id)}`,15000);
+ await page.wait(`ST._heroDetailId===${JSON.stringify(id)}&&ST.screen==='heroDetail'&&document.getElementById('hvHeroDetailRoot')?.classList.contains('is-open')`,15000);
  await clickText(page,'Thăng sao');await page.wait('!!document.querySelector("#hvHeroDetailRoot .vc-detail-sheet[open] #stBtn")',15000);
 }
 async function settled(page,kind){
@@ -61,6 +61,7 @@ try{
  await page.send('Page.navigate',{url:browser.origin+'/qa-star-ghd-reset.html'});await page.wait('document.documentElement.dataset.reset==="1"');
  await page.send('Page.navigate',{url:browser.origin+'/'});await boot(page);
  const prefix=w+'x'+h;
+ try{
  const other=await page.evaluate(`(()=>{P.heroes.be_an.owned=true;P.heroes.be_an.stars=5;P.shards.be_an=99;const id=Object.keys(DATA.heroes).find(id=>id!=='be_an'&&['s','sr'].includes(String(DATA.heroes[id].rarity).toLowerCase())&&!(typeof isRetiredHero==='function'&&isRetiredHero(id)));if(!id)throw Error('No real S/SR hero');P.heroes[id]={...P.heroes[id],owned:true,level:1,stars:1};delete P.heroes[id].rarityStarsVersion;P.shards[id]=20;P.staminaTickAt=Date.now();persist();return id})()`);
  await selectHero(page,'be_an');assert.equal(await page.evaluate('document.getElementById("stBtn").disabled'),true);assert.equal(await page.evaluate('document.getElementById("stBtn").textContent'),'Chưa đủ mảnh');const insuff=await page.evaluate(state('be_an'));assert.equal(insuff.shards.be_an,99);await page.evaluate('document.querySelector("#stBtn").scrollIntoView({block:"center"})');await page.click('#stBtn');assert.deepEqual(await page.evaluate(state('be_an')),insuff);assert.equal(await page.evaluate('document.getElementById("rewardVeil").classList.contains("show")'),false);
  await page.evaluate('document.querySelector("#hvHeroDetailRoot .vc-detail-sheet").close();P.shards.be_an=100;persist()');
@@ -71,6 +72,6 @@ try{
  const otherAfter=await starClaim(page,other,20,prefix+'-other','continue',reduced);assert.equal(otherAfter.stars,2);assert.equal(otherAfter.shards[other],0);
  // Regression: generic receipt keeps its distinct carved skin and real daily reward.
  await page.evaluate("navTo('daily');P.daily.activityPoints=80;P.daily.actClaimed=[];persist();renderDaily()");const gems=await page.evaluate('P.gems');await page.evaluate('document.querySelector("#hvDailyRoot [data-daily-act=\\\"80\\\"]").scrollIntoView({block:"center"})');await page.click('#hvDailyRoot [data-daily-act="80"]');await settled(page,'receipt');assert.equal(await page.evaluate('P.gems'),gems+50);assert.ok(await page.evaluate('getComputedStyle(document.getElementById("rewardClose")).backgroundImage.includes("btn-red.webp")'));await page.screenshot(join(out,prefix+'-generic-receipt.png'));await page.click('#rewardClose');assert.equal(await page.evaluate('P.gems'),gems+50);
- await page.close();
+ }catch(err){run.checks.push({prefix,error:String(err),state:await page.evaluate(`({screen:ST.screen,id:ST._heroDetailId,detail:document.getElementById('hvHeroDetailRoot')?.className,sheet:!!document.querySelector('.vc-detail-sheet[open]'),veil:document.getElementById('rewardVeil')?.className,text:document.body.innerText.slice(0,1200)})`).catch(()=>null)});await page.screenshot(join(out,prefix+'-failure.png')).catch(()=>{});throw err;}finally{await page.close();}
  }
 }finally{writeFileSync(join(out,'report.json'),JSON.stringify(run,null,2));await browser.close();}
