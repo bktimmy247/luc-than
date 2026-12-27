@@ -197,6 +197,32 @@ J={
  # mảnh gốm rơi leng keng
  'ultimate-shards':(1.2,-18,.6,.8,[(i*.075+(i%3)*.021,.5-.03*i,'ring',dict(f=[1420,1888,1586,2110,1330,1764,1496,2240,1650,1980][i],d=.2,r=.045)) for i in range(10)]+[(0,.5,'crack',dict(d=.9,n=46,lo=1200,hi=7000,r=.35))]),
  'hit':(.42,-17,.7,.4,[(0,1.,'boom',dict(f0=150,f1=66,d=.22,r=.06)),(0,.6,'knock',dict(f=205,r=.035)),(0,.32,'ring',dict(f=820,d=.18,r=.045))]),
+},
+# Âm Dương Song Đồng: xích đèn khua, than hồng bùng, kính đèn ngân ấm. Lửa thì trầm và gắt, đèn vàng thì trong và êm. Cả bộ là tệp mới.
+'song-dong':{
+ # vung đèn từ sau lưng: xích khua ba mắt, gió rít dần tới lúc quật
+ 'basic':(.62,-16.5,.76,.6,[(0,.35,'ring',dict(f=1480,d=.14,r=.03)),(.08,.3,'ring',dict(f=1760,d=.13,r=.028)),(.16,.26,'ring',dict(f=1310,d=.13,r=.03)),(.05,1.,'sweep',dict(d=.42,lo=180,hi=2600,pk=.82)),(.1,.6,'air',dict(d=.4,lo=90,hi=1100,pk=.8))]),
+ # than hồng nở bung: bụp trầm, lửa phà, vụn than lách tách
+ 'basic-hit':(1.2,-12.5,.92,.7,[(0,1.3,'boom',dict(f0=170,f1=44,d=.55,r=.14)),(0,.45,'px:supernatural-explosion-104295',dict(d=.7,out=.45,hi2=2600)),(0,.7,'crack',dict(d=.7,n=52,lo=900,hi=6400,r=.22)),(.02,.7,'gust',dict(d=.8,lo=120,hi=1700,f=10))]),
+ # đèn vàng giơ lên: kính ngân ấm, gió nhẹ
+ 'gold':(.95,-18,.66,1.1,[(0,.5,'ring',dict(f=392,d=.8,r=.3)),(.09,.42,'ring',dict(f=523,d=.75,r=.28)),(0,.45,'air',dict(d=.55,lo=140,hi=1700,pk=.7)),(.03,.22,'ring',dict(f=1568,d=.2,r=.05))]),
+ # ánh đèn tới đồng đội: ba nốt đi lên, lấp lánh thưa
+ 'heal':(1.5,-16.5,.74,1.4,[(0,.7,'ring',dict(f=523,d=1.,r=.36)),(.11,.62,'ring',dict(f=659,d=1.,r=.36)),(.22,.6,'ring',dict(f=784,d=1.1,r=.42)),(.02,.35,'air',dict(d=.8,lo=200,hi=2400,pk=.35)),*[(.3+.09*i,.16-.012*i,'ring',dict(f=[2093,2637,2349,3136,2793,2093][i],d=.3,r=.07)) for i in range(6)]]),
+ # tách đôi, vòng lửa hai màu quay vòng vòng
+ 'ultimate':(1.5,-14.5,.82,1.,[(0,.9,'boom',dict(f0=130,f1=52,d=.35,r=.1)),(.05,.3,'ring',dict(f=1480,d=.16,r=.035)),(.12,.3,'ring',dict(f=988,d=.4,r=.12)),(.2,.9,'gust',dict(d=1.2,lo=90,hi=1300,f=7)),*[(.28+.27*i,.62+.1*i,'sweep',dict(d=.26,lo=170+30*i,hi=2100+420*i,pk=.55)) for i in range(4)],(.3,.4,'crack',dict(d=1.,n=40,lo=700,hi=4600,r=.4))]),
+ # lửa than bò sát sàn quét qua cả đội địch (đỉnh ở 180 ms)
+ 'ultimate-fire':(1.45,-12.5,.92,.8,[(0,1.1,'sweep',dict(d=.5,lo=140,hi=3000,pk=.36)),(.14,1.2,'boom',dict(f0=150,f1=40,d=.6,r=.16)),(.05,1.,'gust',dict(d=1.2,lo=100,hi=1800,f=12)),(.12,.65,'crack',dict(d=1.,n=70,lo=700,hi=5800,r=.36)),(.13,.3,'px:supernatural-explosion-104295',dict(d=.8,out=.5,hi2=2000))]),
+ # ánh đèn vàng trải về cả đội: hợp âm ấm, đom đóm
+ 'ultimate-heal':(1.9,-15.5,.78,1.5,[(0,.6,'ring',dict(f=262,d=1.4,r=.5)),(.06,.6,'ring',dict(f=392,d=1.4,r=.5)),(.14,.6,'ring',dict(f=523,d=1.4,r=.5)),(.24,.5,'ring',dict(f=659,d=1.3,r=.45)),(0,.45,'air',dict(d=1.1,lo=180,hi=2200,pk=.4)),*[(.32+.1*i,.17-.012*i,'ring',dict(f=[2093,3136,2637,2349,3520,2793,2093,2637][i],d=.32,r=.08)) for i in range(8)]]),
+ # hai ngọn đèn bay vút rồi lao xuống (540 ms tới lúc va)
+ 'ultimate-fly':(.62,-15,.84,.6,[(0,.9,'sweep',dict(d=.32,lo=260,hi=4200,pk=.6)),(.24,1.1,'sweep',dict(d=.32,lo=4400,hi=240,pk=.86)),(0,.35,'ring',dict(f=988,d=.4,r=.14)),(.04,.35,'ring',dict(f=740,d=.4,r=.14)),(.1,.6,'air',dict(d=.46,lo=110,hi=1600,pk=.9))]),
+ # hai đèn va nhau: kính ngân một tiếng, nổ sâu, lửa trút xuống lách tách
+ 'ultimate-boom':(2.3,-10.5,.95,1.1,[(0,1.6,'boom',dict(f0=170,f1=31,d=1.2,r=.32)),(0,.6,'px:supernatural-explosion-104295',dict(d=1.3,out=.85,hi2=2600)),(0,.5,'ring',dict(f=784,d=.7,r=.2)),(0,.4,'ring',dict(f=1175,d=.6,r=.16)),(0,.8,'crack',dict(d=.4,n=46,lo=500,hi=6600,r=.1)),(.05,.7,'gust',dict(d=1.5,lo=100,hi=1700,f=9)),(.34,.6,'crack',dict(d=1.4,n=80,lo=1100,hi=6800,r=.5))]),
+ # chỉ còn một đèn: gằn, xích giật mạnh
+ 'last':(1.,-14.5,.82,.7,[(0,1.1,'boom',dict(f0=120,f1=48,d=.4,r=.12)),(.06,.35,'ring',dict(f=1180,d=.14,r=.03)),(.13,.35,'ring',dict(f=1390,d=.14,r=.03)),(.05,.9,'gust',dict(d=.8,lo=70,hi=1100,f=14)),(.2,.8,'sweep',dict(d=.4,lo=150,hi=2400,pk=.8))]),
+ # đèn vàng đỡ đòn rồi tắt: kính nứt, tiếng ngân tụt dần, hơi tàn
+ 'tat':(1.6,-13.5,.86,1.3,[(0,.9,'crack',dict(d=.25,n=26,lo=1800,hi=7600,r=.06)),(0,1.,'boom',dict(f0=190,f1=60,d=.4,r=.1)),(0,.6,'ring',dict(f=784,d=.6,r=.2)),(.16,.55,'ring',dict(f=587,d=.7,r=.25)),(.36,.5,'ring',dict(f=392,d=.9,r=.34)),(.2,.6,'air',dict(d=1.,lo=100,hi=1500,pk=.15))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=74,d=.22,r=.06)),(0,.4,'ring',dict(f=1320,d=.12,r=.028)),(0,.35,'crack',dict(d=.12,n=9,lo=600,hi=4200,r=.03))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue
