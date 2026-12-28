@@ -1333,6 +1333,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
  }
 }
 function drawAuthoredStage(ctx,info,age){
+ if(typeof authoredAncientReady==='function'&&authoredAncientReady(info.def,info.kind))return; // original hit plan stays native; only the scoped tree paints elsewhere
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
@@ -1813,6 +1814,107 @@ function authoredCinematicLevel(c,age){
  if(!c)return 0;const from=Number(c.from)||0,full=Math.max(from+1,Number(c.full)||from+1),to=Number(c.to)||full,out=Math.max(1,Number(c.out)||260);
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
 }
+// Quả Nhân Không Mặt: mầm → cổ thụ, rễ thật chạy sát đất, lá hồi xuân.
+// Preserve the original authored tree atlas, all stage plan clocks, hit resolutions and native SFX.
+// The eight small additions change presentation ONLY, and replace the old repeated over-body tree copies.
+var AUTHORED_ANCIENT_CLIPS=['vfx-ancient-root','vfx-ancient-bed','vfx-ancient-shoot','vfx-ancient-leaf','vfx-ancient-seed','vfx-ancient-mist','vfx-ancient-earth','vfx-ancient-wave'];
+function authoredAncientReady(def,kind){return kind==='ultimate'&&def?.slug==='qua-nhan-khong-mat'&&AUTHORED_ANCIENT_CLIPS.every(k=>def.clips?.[k]);}
+function authoredAncientWash(info,wa){return authoredAncientReady(info.def,info.kind)?{...wa,color:'#a99a70',ground:.006,tint:.009,edge:.015}:wa;}
+var authoredAncientTreeScratch=null;
+// Source is the owner's actual fruit tree. No new image of that character or protected material.
+// Frames 19–20 have star-white/gold explosions; hold the ripe tree before the falling fruit instead.
+// Mask all four source edges in one 360×307 scratch (0.42 MiB) without retaining any atlas bitmap reference.
+function drawAuthoredAncientTreeSource(ctx,def,frame,x,y,height,alpha,mirror){
+ if(typeof document==='undefined'||!document.createElement||alpha<=.005||height<1)return;
+ const c=def.clips['vfx-ultimate'];if(!c)return;
+ frame=Math.max(0,Math.min(c.frames-1,Math.floor(frame)));if(frame===19||frame===20)frame=18;
+ const pi=Math.floor(frame/c.pageFrames),page=c.pages[pi],local=frame-pi*c.pageFrames,im=authoredPage(def,'vfx-ultimate',pi,page,c);if(!authoredReady(im))return;
+ let S=authoredAncientTreeScratch;
+ if(!S){const cv=document.createElement('canvas');cv.width=c.cellW;cv.height=c.cellH;S=authoredAncientTreeScratch={cv,frame:-1};}
+ if(S.frame!==frame){const w=c.cellW,hh=c.cellH,g=S.cv.getContext('2d');if(!g)return;
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,hh);g.drawImage(im,local%page.cols*w,Math.floor(local/page.cols)*hh,w,hh,0,0,w,hh);
+  g.globalCompositeOperation='source-atop';g.fillStyle='#9b8058';g.globalAlpha=.23;g.fillRect(0,0,w,hh);
+  g.globalCompositeOperation='destination-in';g.globalAlpha=1;
+  for(const [dx,dy] of [[w,0],[0,hh]]){const gr=g.createLinearGradient(0,0,dx,dy);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.018,'rgba(0,0,0,0)');gr.addColorStop(.075,'#000');gr.addColorStop(.925,'#000');gr.addColorStop(.982,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,hh);}
+  g.globalCompositeOperation='source-over';S.frame=frame;
+ }
+ const sc=height/c.cellH,root=frame===0?265:290-Math.max(0,Math.min(1,(frame-16)/2))*15;
+ ctx.save();ctx.translate(x,y);ctx.scale(mirror?-sc:sc,sc);ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=alpha;ctx.drawImage(S.cv,-c.pivot,-root,c.cellW,c.cellH);ctx.restore();
+}
+function drawAuthoredAncientGrove(ctx,info,age,plane){
+ if(!authoredAncientReady(info.def,info.kind)||authoredFlourishSkip()||!Number.isFinite(age)||age<320||age>=info.spec.recovery)return;
+ const plan=info.stagePlan;if(!plan?.hits?.length)return; // the real engine's already-defined native stage plan
+ const def=info.def,actor=info.actor,release=info.spec.release,hit=plan.hit0,end=info.spec.recovery,last=plan.hits[plan.hits.length-1].at;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,low=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
+ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,t=age)=>{const q=clamp((t-a)/Math.max(.001,b-a));return q*q*(3-2*q);},fade=(a,b,c,d,t=age)=>smooth(a,b,t)*(1-smooth(c,d,t)),rnd=(i,k)=>{const z=Math.sin(i*127.1+k*311.7+9.14)*43758.5453;return z-Math.floor(z);};
+ const h=Math.max(45,Math.min(250,plan.h)),f=authoredFacing(actor),P=plan.hits.filter(H=>Number.isFinite(H.x+H.y+H.at)),home=t=>[Number(t.homeAnchor?.x??t.x),Number(t.homeAnchor?.y??t.y)];if(!P.length)return;
+ const xs=P.map(H=>H.x),ys=P.map(H=>H.y),cx=plan.origin.x,cy=plan.origin.y;
+ let box={left:0,right:WORLD.width,top:0,bottom:WORLD.height};if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize(),b=battleWorldCropForViewport(v.width,v.height);if(b&&Number.isFinite(b.left+b.right)&&b.right>b.left)box={left:b.left,right:b.right,top:Number.isFinite(b.top)?b.top:0,bottom:Number.isFinite(b.bottom)?b.bottom:WORLD.height};}
+ // His body is the ancient tree's real origin (lore: branches burst from the raised arms).
+ // A huge protective tree echo stands BEHIND the caster. Root lanes carry the attack to the actual targets.
+ const [actorHomeX,actorHomeY]=home(actor),ax=Number.isFinite(actorHomeX)?actorHomeX:actor.x,ay=Number.isFinite(actorHomeY)?actorHomeY:actor.y;
+ const ry=clamp(ay+.08*h,box.top+1.30*h,box.bottom-.12*h),treeH=Math.max(h*1.6,Math.min(h*4.8,(box.right-box.left)*1.02/(360/307),(ry-box.top+.16*h)/.91)),treeW=treeH*360/307,
+       margin=Math.min(treeW*.26,(box.right-box.left)*.35),rx=clamp(ax-f*h*.06,box.left+margin,box.right-margin);
+ const spr=(key,frame,x,y,height,a=1,rot=0,mirror=false,sx=1,sy=1)=>{key='vfx-ancient-'+key;const c=def.clips[key];if(!c||height<1||a<=.005||![x,y,height,a,rot,sx,sy].every(Number.isFinite))return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);authoredSprite(ctx,def,key,clamp(Math.floor(frame),0,c.frames-1),0,0,height/c.cellH,mirror,{alpha:clamp(a)});ctx.restore();};
+ const haze=(x,y,height,a,phase=0)=>{const fr=reduced?0:((age/95+phase)%8+8)%8,i=Math.floor(fr),p=fr-i;spr('mist',i,x,y,height,a*(1-p));if(p>.01)spr('mist',(i+1)%8,x,y,height,a*p);};
+ const on=fade(release-720,release-340,last+780,end-120),leafFall=fade(hit-30,hit+140,last+500,end-100);
+ const allies=typeof units==='undefined'?[]:units.filter(t=>t&&t.team===actor.team&&t.hp>0);
+ if(plane==='under'){
+  // One huge ancient tree (real source, never repeated on every face) is grounded behind the actual caster.
+  if(on>.005){spr('bed',0,rx,ry+.025*h,1.02*h,on*.96,0,f<0,1.17,1);haze(rx,ry-.06*h,.54*h,on*.38);}
+  for(const H of P){
+   const q=smooth(Math.max(release-240,H.at-570),H.at),a=fade(Math.max(release-270,H.at-590),H.at-100,H.at+1050,end-130);
+   if(q<=.005||a<=.005)continue;
+   const dx=H.x-rx,dy=H.y+.06*h-ry,d=Math.hypot(dx,dy),c=def.clips['vfx-ancient-root'];
+   if(d>.19*h){const height=.69*h,len=height*c.cellW/c.cellH;const sc=clamp(d/(len*.93),.17,6.0);spr('root',reduced?5:q*5,rx,ry,height,a*.98,Math.atan2(dy,dx),false,sc,1);}
+   const landed=fade(H.at-150,H.at+75,H.at+950,end-110),growth=smooth(H.at-120,H.at+320);
+   if(landed>.005){spr('bed',H.i%3,H.x,H.y+.12*h,.48*h,landed*.83,0,(H.i%2===1)!==(f<0));haze(H.x,H.y+.07*h,.31*h,landed*.27,H.i);spr('shoot',reduced?5:growth*5,H.x-f*.30*h,H.y+.04*h,1.04*h,landed*.94,0,(H.i%2===0)!==(f<0));}
+   const crest=fade(H.at-105,H.at+55,H.at+230,H.at+560),wq=smooth(H.at-105,H.at+440);
+   if(!reduced&&crest>.005)spr('wave',wq*5,H.x,H.y+.04*h,(.40+.20*wq)*h,crest*.91,Math.atan2(dy,dx),false,1.05,1);
+  }
+  // The old clip used impactFrame 18 and skipped its seed/early growth at release.
+  // Play real frames 0→9 during visible prep, 9→18 at native contact, then hold the fruit canopy through staged hits.
+  let frame;
+  if(age<release)frame=smooth(release-720,release)*9;
+  else if(age<=hit)frame=9+9*smooth(release,hit);
+  else if(age<=last+170)frame=reduced?18:16+Math.floor((Math.sin((age-hit)*.012)+1)*1.4);
+  else frame=21+2*smooth(last+170,last+650);
+  if(reduced)frame=17; // static ripe tree and the native result, no growth motion.
+  const treeA=fade(release-740,release-500,last+520,end-210);
+  if(treeA>.005)drawAuthoredAncientTreeSource(ctx,def,frame,rx,ry,treeH,treeA,f<0);
+  const heal=fade(hit-30,hit+160,hit+800,hit+1370);
+  for(const [i,t] of allies.entries()){const [x,y]=home(t);if(heal>.005&&Number.isFinite(x+y)){haze(x,y+.04*h,.31*h,heal*.40,i*2);spr('bed',i%3,x,y+.08*h,.30*h,heal*.28,0,f<0);}}
+ }
+ if(plane!=='under'&&plane!=='over')return;
+ if(!reduced){
+  // Warm seed crosses from the caster in preparation: leaves trail behind it, no damage before the native hit.
+  const q=(age-(release-760))/630;
+  if(plane==='over'&&q>=0&&q<1){const src=[actor.x,actor.y-authoredBodyHeight(actor)*.63],t=q*q*(3-2*q),x=mix(src[0],rx,t),y=mix(src[1],ry-.14*h,t)-Math.sin(q*Math.PI)*h*.75,a=fade(0,.15,.82,1,q);spr('seed',q*4,x,y,h*.36,a,0,f<0);for(let j=1;j<=5;j++){const u=Math.max(0,q-j*.065),v=u*u*(3-2*u);spr('leaf',j%8,mix(src[0],rx,v),mix(src[1],ry-.14*h,v)-Math.sin(u*Math.PI)*h*.75,h*(.085+.018*j),a*(1-j*.12),u*3+j,f<0);}}
+  // Layered leaves tumble from the ancient canopy. Near plane is low enough to retain target faces.
+  const n=low?14:26,rx0=Math.max(.65*h,(Math.max(...xs)-Math.min(...xs))*.5+.53*h),ry0=Math.max(.37*h,(Math.max(...ys)-Math.min(...ys))*.32+.20*h);
+  for(let j=0;j<n;j++){const b=hit-80+rnd(j,10)*350,life=1100+rnd(j,11)*650,p=(age-b)/life;if(p<0||p>=1)continue;const an=j*2.399+(age-hit)*.0021*f,dep=Math.sin(an);if((dep>=0)!==(plane==='over'))continue;const r=.62+.40*rnd(j,12),x=clamp(rx+Math.cos(an)*rx0*r,box.left+h*.04,box.right-h*.04),y=clamp(ry+dep*ry0*r-treeH*(.56+.12*rnd(j,13))*(1-p)+h*.18*p,box.top+h*.05,box.bottom-h*.04),a=Math.min(1,p*12)*(1-smooth(.77,1,p))*leafFall;spr('leaf',j%8,x,y,h*(.10+.095*rnd(j,14))*(plane==='over'?1.12:.84),a,an+p*2,j%2===0);}
+ }
+ if(plane!=='over'||reduced)return;
+ // The root really pushes the earth from the caster's lane. A dark, textured soil
+ // crest sits behind the feet; these chunks arc out directionally at the native contact.
+ for(const H of P)for(let j=0;j<(low?3:6);j++){
+  const b=H.at+j*15,life=650+rnd(j+H.i*11,53)*310,p=(age-b)/life;if(p<0||p>=1)continue;
+  const dx=H.x-rx,dy=H.y-ry,d=Math.max(1,Math.hypot(dx,dy)),ux=dx/d,uy=dy/d,z=1-(1-p)**2.6,side=(rnd(j+H.i*11,54)-.5)*.65,
+        travel=(.34+.47*rnd(j+H.i*11,55))*h*z,xx=H.x+ux*travel-uy*side*h*z,yy=H.y+uy*travel+ux*side*h*z-h*(.26+.35*rnd(j+H.i*11,56))*4*p*(1-p);
+  spr('earth',(j+H.i)%8,xx,yy,h*(.11+.10*rnd(j+H.i*11,57))*(1-.12*p),fade(0,.12,.79,1,p),p*4+side*3,j%2===0);
+ }
+ // Every contact is taken from native H.at, not six arbitrary fake damage hits.
+ for(const H of P)for(let j=0;j<(low?4:7);j++){
+  const b=H.at+j*14,life=560+rnd(j+H.i*7,20)*340,p=(age-b)/life;if(p<0||p>=1)continue;const an=rnd(j+H.i*7,21)*2*Math.PI,d=h*(.26+.43*rnd(j+H.i*7,22)),q=1-(1-p)**2.7;
+  spr('leaf',(H.i+j)%8,H.x+Math.cos(an)*d*q,H.y+Math.sin(an)*d*.43*q-h*(.25+.25*rnd(j+H.i*7,24))*4*p*(1-p),h*(.095+.065*rnd(j+H.i*7,23)),fade(0,.12,.72,1,p),an+p*4,f<0);
+ }
+ // Leaves spiral back to living allies in the existing heal/lifesteal beat. Only presentation; no second heal.
+ for(const [i,t] of allies.entries())for(let j=0;j<(low?4:7);j++){
+  const b=hit+75+i*32+j*49,life=700+rnd(i*9+j,30)*230,q=(age-b)/life;if(q<0||q>=1)continue;const p=home(t),z=q*q*(3-2*q),x=mix(rx,p[0],z),y=mix(ry-treeH*.58,p[1]-.09*h,z)-Math.sin(q*Math.PI)*h*(.32+.07*j);
+  spr('leaf',(j+i)%8,x,y,h*(.11+.025*(j%4)),fade(0,.12,.82,1,q)*.92,f*q*4+j*.8,f<0);
+ }
+}
+
 function drawAuthoredCinematic(ctx,time){
  if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time,true);
  if(typeof drawAuthoredStrings==='function')drawAuthoredStrings(ctx,time,true);
@@ -1827,9 +1929,10 @@ function drawAuthoredCinematic(ctx,time){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
-  if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  if(dl>0){const ancient=typeof authoredAncientReady==='function'&&authoredAncientReady(info.def,info.kind);ctx.save();ctx.globalAlpha=Math.min(1,dl*(ancient?.22:(Number(cin.dim.alpha)||.7)));ctx.fillStyle=ancient?'#151b12':(cin.dim.color||'#000');ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(typeof drawAuthoredAncientGrove==='function')drawAuthoredAncientGrove(ctx,info,age,'under');
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,typeof authoredAncientWash==='function'?authoredAncientWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -1841,7 +1944,7 @@ function drawAuthoredCinematic(ctx,time){
   }
   const zl=authoredCinematicLevel(cin.zoom,age);
   if(zl>0&&typeof cameraZoom!=='undefined'&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){
-   const list=(cin.zoom.focus==='enemies'?info.targets.map(getUnit):[info.actor]).filter(Boolean);
+   const ancient=typeof authoredAncientReady==='function'&&authoredAncientReady(info.def,info.kind);const list=(ancient?[info.actor,...info.targets.map(getUnit)]:cin.zoom.focus==='enemies'?info.targets.map(getUnit):[info.actor]).filter(Boolean);
    if(list.length){cameraFocus={x:list.reduce((n,u)=>n+u.x,0)/list.length,y:list.reduce((n,u)=>n+u.y,0)/list.length-42};}
    cameraZoom=Math.max(cameraZoom,zl*(Number(cin.zoom.amount)||.08));
   }
@@ -2532,7 +2635,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,typeof authoredAncientWash==='function'?authoredAncientWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2794,7 +2897,7 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:(typeof authoredAncientReady==='function'&&authoredAncientReady(info.def,info.kind))?0:(Number(v.flash)||0),flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
@@ -3598,6 +3701,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scales?.[hitIdx]||spec.impact.scale||1));}
   }
  }
+ if(typeof drawAuthoredAncientGrove==='function')for(const info of authoredActions)if(info.start&&info.battleId===state.battleId)drawAuthoredAncientGrove(ctx,info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,'over');
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
@@ -3607,6 +3711,14 @@ function drawAuthoredHeroVfx(ctx,time){
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
 // QA probe (read-only): which authored action is in flight and at which step.
+// Read-only native visual QA (existing folded runtime keeps its variables private).
+if(typeof window!=='undefined')window.__HV_QN_ANCIENT_QA=(pixels=false)=>{
+ const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&authoredAncientReady(i.def,i.kind));if(!info)return null;
+ const flash=Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0));let source=null;
+ if(pixels&&authoredAncientTreeScratch){const s=authoredAncientTreeScratch,{width:w,height:h}=s.cv,d=s.cv.getContext('2d').getImageData(0,0,w,h).data;let edgeMax=0,white=0,painted=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=(y*w+x)*4,a=d[j+3];if(x===0||x===w-1||y===0||y===h-1)edgeMax=Math.max(edgeMax,a);if(a>=128)painted++;if(a>=128&&Math.min(d[j],d[j+1],d[j+2])>220)white++;}source={frame:s.frame,w,h,edgeMax,white,painted};}
+ return {flash,frame:authoredAncientTreeScratch?.frame??null,source,stage:info.stagePlan?.hits?.map(H=>({id:H.id,at:H.at}))||[]};
+};
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
@@ -4030,6 +4142,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(authoredAncientReady(def,kind))vfxKeys.push(...AUTHORED_ANCIENT_CLIPS);
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
