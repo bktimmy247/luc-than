@@ -1,0 +1,31 @@
+<style id="hv-dedicated-campaign-hud-css">
+/* Only the accepted Chinh Chiến battle owns this class. Native result class
+   restores the original dock; display:none also removes focus and hit targets. */
+body.hv-dedicated-campaign-hud:not(.result-active) #referenceBattleDock > .reference-battle-nav{
+  display:none!important;
+}
+/* Original round speed/skip art, positions, handlers and shared amber feedback.
+   Keep their 44px hit targets stable through an edge press. */
+body.hv-dedicated-campaign-hud:not(.result-active) #referenceBattleDock > :is(.reference-battle-speed,.reference-battle-skip):active{
+  transform:none;
+}
+/* Same original native exit button, presented only in direct paid campaign.
+   Iframe uses the existing host Back chip, never a second button. */
+body.hv-dedicated-campaign-hud #exitBattleButton.hv-direct-campaign-back{
+  position:fixed;z-index:1000002;left:10px;top:max(10px,env(safe-area-inset-top));
+  box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;
+  display:grid;place-items:center;padding:0 2px 3px 0;border:0;border-radius:50%;
+  color:#fff0c8;font:700 28px/40px Georgia,serif;text-align:center;
+  background:url('assets/ui/kit/ghd/back.webp') center/100% 100% no-repeat;
+  text-shadow:0 1px 1px #3d0704,0 0 3px #5a0c07;box-shadow:0 3px 7px #0000005c;
+}
+body.hv-dedicated-campaign-hud #exitBattleButton.hv-direct-campaign-back:active{
+  transform:none;filter:brightness(1.12);
+}
+body.hv-dedicated-campaign-hud.result-active #exitBattleButton.hv-direct-campaign-back{
+  display:none!important;
+}
+html.hv-entry-boot body.hv-dedicated-campaign-hud #exitBattleButton.hv-direct-campaign-back{
+  visibility:hidden;
+}
+</style>

@@ -936,3 +936,7 @@ installFoldedFragment(root, { fragment: 'ui-review-fixes-v1-head.html', id: 'hv-
 // Owner-approved paid campaign exit confirmation; exact owner anchors, no other battle edits.
 const {installCampaignExitConfirm}=await import('./campaign-exit-confirm-v1.mjs');
 installCampaignExitConfirm(root);
+
+// Approved dedicated Chinh Chiến HUD; only accepted paid campaign presentation.
+const {installDedicatedCampaignHud}=await import('./dedicated-campaign-hud-v1.mjs');
+installDedicatedCampaignHud(root);
