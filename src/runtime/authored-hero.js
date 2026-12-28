@@ -1343,6 +1343,14 @@ function drawAuthoredStage(ctx,info,age){
  // area.stageVariant: several pieces of the same clip, each on its own clock (bloom only on the main piece).
  const V=plan.spawns?plan.carry||{}:null;
  const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
+  // The lake's body is behind the sprites; a very faint refracted front film preserves glass depth without hiding faces.
+  if(spec.cinematic?.backdrop?.theme==='mirror-lake-v8'){
+   const q=(alpha==null?1:alpha)*.14;
+   const pose=typeof authoredMirrorLakePose==='function'?authoredMirrorLakePose({stage:plan,def,fx:plan.origin.x,fy:plan.origin.y,
+    W:typeof WORLD!=='undefined'?WORLD.width:1600,H:typeof WORLD!=='undefined'?WORLD.height:870,rect:typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null},{main,size:main?1:.72},x<plan.origin.x?0:1):{x,y:y+h*.28,size:size*.66};
+   if(q>.003)drawAuthoredVfxClip(ctx,def,a.vfx,ca,pose.x,pose.y-pose.size*.08,pose.size,{mirror:flip?!mirror:mirror,alpha:q});
+   return;
+  }
   drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y,size,{mirror:flip?!mirror:mirror,alpha});
   if(bl&&main){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(Number(bl.alpha)||.3)*(alpha==null?1:alpha);const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y+(bs-1)*size*.25,size*bs,{mirror:flip?!mirror:mirror});ctx.restore();}
  };
@@ -1891,7 +1899,83 @@ function authoredBackdropSmoke(k,a0,a1,speed){
 function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
 // ground cells are baked around world (1150,560); move them under the real foes
 function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+// Kính Hồ Yêu: the existing two lotus images are reflected into a dark shallow lake.
+ // The stage positions and impact schedule are read only; the original mirror pieces, hit owner and SFX stay intact.
+function authoredMirrorLakePose(k,s,i){
+ const h=k.stage?.h||100,rect=k.rect||{l:0,t:0,r:k.W,b:k.H},width=rect.r-rect.l;
+ const c=k.def.clips['vfx-ultimate'],ratio=c?.cellW/c?.cellH||1.4;
+ const cap=Math.max(h,width*(s.main?.43:.29)/ratio);
+ const raw=(k.stage?.clip?.size||h*2.8)*(s.size||1)*(s.main?.74:.55);
+ const size=Math.min(raw,cap),half=size*ratio*.5;
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),n));
+ const cx=k.stage?.origin?.x??k.fx,cy=k.stage?.origin?.y??k.fy;
+ const centre=clamp(cx,rect.l+size*.68,rect.r-size*.68);
+ const sign=i===0?-1:1;
+ // The two echoes sit at different depths, shrunken to remain whole in portrait as well.
+ const x=s.main?clamp(cx,rect.l+half,rect.r-half):clamp(centre+sign*Math.min(h*1.32,width*.155),rect.l+half,rect.r-half);
+ const gy=s.main?cy+h*.12:cy+(i===0?-h*.60:h*.88);
+ return {x,y:clamp(gy,rect.t+h*.38,rect.b-h*.42),size};
+}
+function drawAuthoredMirrorLakeV8(k,over){
+ const {age,hit,fx,fy,foes,stage,lv,reduced}=k;
+ const h=stage?.h||100,spanX=foes.length?Math.max(...foes.map(u=>u.x))-Math.min(...foes.map(u=>u.x)):0;
+ const spanY=foes.length?Math.max(...foes.map(u=>u.y))-Math.min(...foes.map(u=>u.y)):0;
+ const w=Math.max(h*5.8,spanX+h*3.7),d=Math.max(h*3.1,spanY+h*1.9);
+ const mirrors=stage?.spawns?.filter(s=>!s.main&&s.mirror).slice(0,2)||
+  [-1,1].map((f,i)=>({x:fx+f*h*1.05,y:fy+f*h*.12,t:hit+(i+1)*55,size:.72}));
+ const impacts=stage?.hits||foes.map((u,i)=>({...u,at:hit,h,i}));
+ const opacity=k.a*lv;
+ if(!over){
+  authoredBackdropGrade(k,[.19,.39,.51],lv*.68);
+  const gather=authoredBackdropSm((age-k.from)/Math.max(1,k.full-k.from));
+  authoredBackdropSprite(k,'vfx-bd-lake-v8',Math.floor(k.t/90)%4,fx,fy+h*.25,w*(.88+.12*gather),d,0,opacity*k.g,'source-over');
+  // Low, translucent fog along far and near banks, not over faces.
+  authoredBackdropSprite(k,'vfx-bd-lake-mist',0,fx+Math.sin(k.t*.003)*h*.13,fy-d*.36,w*.92,h*1.25,0,opacity*.52);
+  authoredBackdropSprite(k,'vfx-bd-lake-mist',1,fx-Math.cos(k.t*.002)*h*.15,fy+d*.42,w*1.02,h*1.40,0,opacity*.63);
+  for(const [i,m] of mirrors.entries()){
+   const dt=age-m.t;if(dt< -430||dt>455)continue;
+   const a=authoredBackdropSm((dt+430)/150)*(1-authoredBackdropSm((dt-190)/250));
+   const cell=Math.max(0,Math.min(5,Math.floor((dt+410)/110))),P=authoredMirrorLakePose(k,m,i);
+   authoredBackdropSprite(k,'vfx-bd-lake-reflect',cell,P.x,P.y+h*.51,P.size*1.14,h*1.10,0,opacity*a*.99);
+   if(dt>=-315&&dt<=430)authoredBackdropSprite(k,'vfx-bd-lake-ripple',Math.min(5,Math.max(0,Math.floor((dt+315)/130))),P.x,P.y+h*.26,P.size*1.36,h*.63,0,opacity*a*.60);
+  }
+  for(const q of impacts){
+   const dt=age-q.at;if(dt<0||dt>=440)continue;const p=dt/440;
+   const r=.48+1.19*authoredBackdropSm(p);
+   authoredBackdropSprite(k,'vfx-bd-lake-ripple',Math.min(5,Math.floor(p*6)),q.x,q.y+h*.10,h*2*r,h*.82*r,0,opacity*(1-p)*.75);
+  }
+  if(age>=hit&&age<hit+509){const p=(age-hit)/509;
+   authoredBackdropSprite(k,'vfx-bd-lake-ripple',Math.min(5,Math.floor(p*6)),fx,fy+h*.22,w*(.25+.66*authoredBackdropSm(p)),d*(.18+.42*authoredBackdropSm(p)),0,opacity*(1-p)*.82);
+  }
+  // Native painted lotus frames are now under units. Their real stage clock is unmodified.
+  if(stage?.spawns&&k.info&&typeof drawAuthoredVfxClip==='function'&&typeof authoredStagePieceAt==='function'){
+   const spec=k.info.spec,c=k.def.clips[spec.area.vfx],fm=Number(c?.frameMs)||60,n=Number(c?.frames)||1,real=k.clockAge;
+   const tail=Math.max(Number(spec.recovery)||0,Number(spec.vfxEnd)||0),fade=Math.max(0,Math.min(1,(tail-real)/260));
+   const mirror=k.info.actor?.team===TEAM_ENEMY;
+   const parts=stage.spawns.map((s,i)=>({s,P:authoredStagePieceAt(stage,s,real,Number(spec.release)||0,fm,n),pose:authoredMirrorLakePose(k,s,s.main?0:i-1)})).filter(v=>v.P).sort((a,b)=>a.pose.y-b.pose.y);
+   for(const {s,P,pose} of parts){
+    if(fade<=0)break;
+    k.ctx.save();k.ctx.globalAlpha=1;k.ctx.globalCompositeOperation='source-over';
+    drawAuthoredVfxClip(k.ctx,k.def,spec.area.vfx,real-s.clipStart,pose.x,pose.y-pose.size*.08,pose.size,{mirror:s.mirror?!mirror:mirror,alpha:Math.min(1,P.alpha*fade*(s.main?.90:1.24))});
+    k.ctx.restore();
+   }
+  }
+  return;
+ }
+ if(reduced)return;
+ // Splinters of wet jade glass break out from each genuine impact and fall back into the lake.
+ for(const [i,q] of impacts.entries()){
+  const dt=age-q.at;if(dt<0||dt>=330)continue;const p=dt/330;
+  for(let j=0;j<4;j++){
+   const seed=i*4+j,r=authoredBackdropRand(seed,19),v=authoredBackdropRand(seed,37),sign=j%2?1:-1;
+   const x=q.x+sign*h*(.12+(0.52+r*.75)*p),y=q.y-h*(.15+(.9+v*.8)*Math.sin(Math.PI*p)*(.85+.15*r)) + h*.15*p;
+   const z=h*(.17+r*.16)*(1-.38*p);
+   authoredBackdropSprite(k,'vfx-bd-lake-jade',seed%8,x,y,z,z,sign*(.35+r*.8+p*2.4),opacity*(1-p)*.87);
+  }
+ }
+}
 const AUTHORED_BACKDROPS={
+ 'mirror-lake-v8'(k){drawAuthoredMirrorLakeV8(k,false);},
  rockfall(k){ // Thạch Thai Mẫu: dust storm, boulders crash onto the foes, the ground splits and glows
   const {ctx,t,lv,hit,age,fx,fy}=k,after=age-hit;
   authoredBackdropGrade(k,[.5,.38,.3],lv);
@@ -2090,7 +2174,7 @@ function authoredInkFling(k,over){
   }}
 }
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'mirror-lake-v8':k=>drawAuthoredMirrorLakeV8(k,true)};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2098,7 +2182,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,info,clockAge:age,rect:bd.theme==='mirror-lake-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
