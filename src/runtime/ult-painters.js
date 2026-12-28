@@ -427,40 +427,59 @@ ULT_PAINTERS['thach-thai-thien-tuc']=(()=>{
   const q=A.age/ms+off,i=((Math.floor(q)%n)+n)%n,k=q-Math.floor(q);
   A.spr(key,i,x,y,h,{...o,a:a*(1-k)});A.spr(key,(i+1)%n,x,y,h,{...o,a:a*k});
  }
- function base(A,L){
-  const C=center(A,L),H=A.H,view=A.view||[C.x-3.1*H,C.x+3.1*H],half=1.68*H;
-  return {x:view[1]-view[0]>2*half?Math.max(view[0]+half,Math.min(view[1]-half,C.x)):C.x,y:C.y+.06*H};
+ function bodyRatio(A,L){
+  const mean=L.reduce((n,s)=>n+s.h,0)/Math.max(1,L.length);
+  return Math.max(.94,Math.min(1.18,mean/A.H));
  }
- function fall(A,L){
-  if(!L.length)return;const F=first(L),C=base(A,L),t=A.age,H=A.H;
+ function base(A,L){
+  const C=center(A,L),H=A.H*bodyRatio(A,L),view=A.view||[C.x-3.1*H,C.x+3.1*H],half=1.75*H;
+  return {x:view[1]-view[0]>2*half?Math.max(view[0]+half,Math.min(view[1]-half,C.x)):C.x,y:C.y+.06*A.H};
+ }
+ function fall(A,L,front=false){
+  if(!L.length)return;const F=first(L),C=base(A,L),t=A.age,H=A.H,ratio=bodyRatio(A,L);
   if(t<1640||t>END-40)return;
-  // Shadow grows as the huge stone approaches; at contact the footprint compresses, not floats freely.
   const q=clamp((t-RELEASE)/(F-RELEASE)),p=reduced()?1:.13*q+.87*q**2.55;
   const set=A.k(1650,RELEASE),contact=clamp((t-F)/240),before=t<F;
-  const sha=before?env(A,1650,2020,F,F+80):1-sm(clamp((t-F)/700));
-  const sh=before?.77+.62*set+.95*p:2.33+.28*contact;
-  A.spr('tt-shadow',0,C.x,C.y+.04*H,sh,{a:sha*(before?.30+.54*p:.86),sx:1.17,sy:before?.80-.26*p:.48+.13*contact});
-  const seal=env(A,1510,2110,F+45,F+420);
-  cycle(A,'tt-seal',C.x,C.y+.03*H,1.24+set*.20,seal*.83,{sx:1.13,sy:.69},72,1,4);
-  if(before){
-   const a=env(A,1640,2070,F,F+40),y=C.y-(2.75+.18*set)*H*(1-p),size=2.59+.42*p;
-   // The sole is the sprite pivot; its tip reaches the exact ground on the first native stage.
-   A.spr('tt-foot',0,C.x,y,size,{a:a*.99,rot:reduced()?0:-5*(1-p)});
-   if(!reduced()){
-    cycle(A,'tt-dust',C.x,y-1.74*H,1.22,a*.52,{sx:1.05,rot:8},74,1);
-    for(let j=0;j<(A.low?5:11);j++){const u=((t*.0023+j*.173)%1+1)%1,ax=(A.r(j,2)-.5)*H*1.55;
-     A.spr('tt-rock',j%12,C.x+ax,y-1.61*H+u*.93*H,.075+.095*A.r(j,3),{a:a*Math.sin(u*Math.PI)*.7,rot:A.r(j,4)*360+u*350});}
+  if(!front){
+   // Physical shadow grows/strengthens as a whole stone approaches, then compresses at the same instant as its sole.
+   const sha=before?env(A,1650,2020,F,F+80):1-sm(clamp((t-F)/700));
+   const sh=before?.82+.68*set+1.08*p:2.58+.22*contact;
+   A.spr('tt-shadow',0,C.x,C.y+.04*H,sh,{a:sha*(before?.32+.57*p:.89),sx:1.19,sy:before?.80-.32*p:.42+.13*contact});
+   const seal=env(A,1510,2110,F+45,F+420);
+   cycle(A,'tt-seal',C.x,C.y+.03*H,1.33+set*.23,seal*.59,{sx:1.12,sy:.68},72,1,4);
+   if(!before){
+    const u=clamp((t-F)/(END-40-F)),a=1-sm(clamp((t-(END-470))/430));
+    A.spr('tt-impact',Math.min(7,Math.floor(u*8)),C.x,C.y,4.15*ratio,{a:a*.98,sx:.88});
    }
-  }else{
-   // Switch to the exact owner stomp cells at the actual contact, not a second stone or hit.
-   const u=clamp((t-F)/(END-40-F)),a=1-sm(clamp((t-(END-470))/430));
-   A.spr('tt-impact',Math.min(7,Math.floor(u*8)),C.x,C.y,3.54,{a:a*.98,sx:.83});
+   return;
+  }
+  if(before){
+   const a=env(A,1640,2070,F,F+40),size=(3.32+.55*p)*ratio;
+   // Keep the whole engraved ankle and sole visible in portrait before release rather than
+   // starting beyond the crop. Its large full-body gravity fall is frontmost only until contact.
+   const sky=Math.min(C.y-.44*H,Math.max(C.y-2.30*H,A.Y(42)+3.32*ratio*H*.86));
+   const y=mix(sky,C.y,p);
+   A.spr('tt-foot',0,C.x,y,size,{a:a*.99,rot:reduced()?0:-3*(1-p)});
+   if(!reduced()){
+    cycle(A,'tt-dust',C.x,y-size*H*.82,1.48,a*.58,{sx:1.05,rot:8},74,1);
+    for(let j=0;j<(A.low?5:13);j++){const u=((t*.0023+j*.173)%1+1)%1,ax=(A.r(j,2)-.5)*H*1.69;
+     A.spr('tt-rock',j%12,C.x+ax,y-size*H*.75+u*.93*H,.075+.11*A.r(j,3),{a:a*Math.sin(u*Math.PI)*.79,rot:A.r(j,4)*360+u*350});}
+   }
+  }else if(!reduced()){
+   // Upper carved stone/sole briefly remains visible on top during the violent stop; exactly the same
+   // native source stomp cel and placement as the rear art, clipped to the physical boot only.
+   const u=clamp((t-F)/(END-40-F)),a=env(A,F,F+30,F+130,F+255);
+   if(a>.004)A.spr('tt-impact',Math.min(7,Math.floor(u*8)),C.x,C.y,4.15*ratio,{a:a*.93,sx:.88,clip:(ctx,h)=>{
+    ctx.beginPath();ctx.ellipse(-.015*h,-.44*h,.37*h,.42*h,0,0,TAU);ctx.clip();
+   }});
+   if(t<F+580){const b=env(A,F,F+80,F+310,F+580);
+    cycle(A,'tt-dust',C.x,C.y+.07*H,1.12+.78*clamp((t-F)/580),b*.64,{sx:1.48},65,3);}
   }
  }
  function local(A,s,n,front=false){
   const t=A.age-s.at;if(t<0||t>980||A.age>=END)return;const H=A.H,x=s.x,y=s.y+.028*s.h,q=clamp(t/980),tail=1-A.k(END-300,END),a=(1-sm(q))*tail;
   if(!front){
-   A.spr('tt-pressure',Math.min(9,Math.floor(q*10)),x,y,(.84+.83*(1-(1-q)**2))*s.h/H,{a:a*.78,sx:1.11,sy:.76});
+   A.spr('tt-pressure',Math.min(9,Math.floor(q*10)),x,y,(.84+.83*(1-(1-q)**2))*s.h/H,{a:a*.70,sx:1.11,sy:.76});
    A.spr('tt-fissure',Math.min(5,Math.floor(q*6)),x,y,(.57+.34*q)*s.h/H,{a:a*.67,sx:1.1});
    return;
   }
@@ -475,7 +494,7 @@ ULT_PAINTERS['thach-thai-thien-tuc']=(()=>{
   for(let j=0;j<(A.low?8:19);j++){
    const k=n*97+j,r=i=>A.r(k,i),u=(t-r(1)*40)/1000;if(u<=0||u>.54)continue;const a0=TAU*r(2),w=(1.0+2.6*r(3))*s.h,h=(1.4+2.2*r(4))*s.h;
    A.dot(x+Math.cos(a0)*w*u,y+Math.sin(a0)*w*u*.25-h*u+3.8*s.h*u*u,(.018+.037*r(5))*s.h,j%4?'#b77f45':'#e0a641',(1-u/.54)**.9*tail,'source-over');}
-  if(t<750){const a0=env(A,s.at,s.at+100,s.at+390,s.at+750);cycle(A,'tt-dust',x,y+.025*s.h,.57+.37*q,a0*.48*tail,{sx:1.09},65,n);}
+  if(t<750){const a0=env(A,s.at,s.at+100,s.at+390,s.at+750);cycle(A,'tt-dust',x,y+.025*s.h,.57+.37*q,a0*.62*tail,{sx:1.09},65,n);}
  }
  function waves(A,L){
   if(!L.length)return;const F=first(L),Z=last(L),C=base(A,L),t=A.age;
@@ -483,8 +502,8 @@ ULT_PAINTERS['thach-thai-thien-tuc']=(()=>{
   // the second after the last stage (if simultaneous, a delayed same-stomp earth wave). No damage callback.
   for(const [i,at] of [F,Math.max(F+210,Z)].entries()){
    const age=t-at;if(age<0||age>950||t>=END)continue;const q=clamp(age/950),a=(1-sm(q))*(1-A.k(END-300,END));
-   A.spr('tt-pressure',Math.min(9,Math.floor(q*10)),C.x,C.y+.055*A.H,(i?1.65:2.05)+(i?2.03:1.59)*q,{a:a*(i?.79:.98),sx:1.17,sy:.76});
-   cycle(A,'tt-dust',C.x,C.y+.13*A.H,.85+1.38*q,a*.58,{sx:1.57},69,i*2);
+   A.spr('tt-pressure',Math.min(9,Math.floor(q*10)),C.x,C.y+.055*A.H,(i?1.65:2.05)+(i?2.03:1.59)*q,{a:a*(i?.69:.86),sx:1.17,sy:.76});
+   cycle(A,'tt-dust',C.x,C.y+.13*A.H,.85+1.38*q,a*.72,{sx:1.57},69,i*2);
   }
   const u=clamp((t-F)/(END-F)),a=env(A,F,F+80,END-550,END-60);
   if(a>.004)A.spr('tt-fissure',Math.min(5,Math.floor(u*6)),C.x,C.y,1.63+.91*u,{a:a*.85,sx:1.20});
@@ -520,6 +539,7 @@ ULT_PAINTERS['thach-thai-thien-tuc']=(()=>{
   },
   over(A){
    const L=foes(A);if(!L.length)return;
+   fall(A,L,true);
    for(const [n,s] of L.entries())local(A,s,n,true);
    shieldFeedback(A,L,false);
   }

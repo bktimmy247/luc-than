@@ -16,7 +16,7 @@ test('only presentation changes. AOE 100% on the single native marker, original 
  assert.deepEqual(A,B);assert.deepEqual(u1.hits,[2790]);assert.equal(u1.release,2390);assert.equal(u1.recovery,4032);assert.equal(u1.vfxEnd,4032);
  assert.equal(after.kit.ultimate.fx.power,1);assert.equal(after.kit.ultimate.cost,60);
  // The original rockfall backdrop stays visible behind the new earth floor.
- assert.deepEqual({...u1.cinematic.backdrop,ground:u0.cinematic.backdrop.ground},u0.cinematic.backdrop);assert.equal(u1.cinematic.backdrop.ground,.58);assert.deepEqual(u1.cinematic.dim,u0.cinematic.dim);
+ assert.deepEqual({...u1.cinematic.backdrop,ground:u0.cinematic.backdrop.ground},u0.cinematic.backdrop);assert.equal(u1.cinematic.backdrop.ground,.26);assert.deepEqual(u1.cinematic.dim,u0.cinematic.dim);
  assert.deepEqual(u1.cinematic.slowmo,u0.cinematic.slowmo);assert.deepEqual(u1.cinematic.zoom,u0.cinematic.zoom);
  assert.equal(u1.cinematic.impact.flash,0);assert.equal(u1.acting.nativeBody,true);assert.equal(u1.acting.replaceArea,true);assert.equal(u1.acting.readStage,true);assert.equal(u1.acting.backdropBelowFloor,true);
  const timing=json('src/runtime/vfx-timing.json');
@@ -80,9 +80,9 @@ for(const slots of [[0,1,2,3,4,5],[1,4],[5]])for(const reduced of [false,true])t
  assert.deepEqual(Array.from(hitPlan.flatMap(h=>h.targets)).sort(),units.map(x=>x.id).sort());assert.equal(hitPlan.length,slots.length);assert.ok(F>=2790);
  const before=frame(P,hitPlan,units,F-120),near=frame(P,hitPlan,units,F-2),contact=frame(P,hitPlan,units,F);
  assert.equal(before.filter(d=>d.k==='tt-foot').length,1);assert.equal(near.filter(d=>d.k==='tt-foot').length,1);
- assert.equal(contact.filter(d=>d.k==='tt-foot').length,0);assert.equal(contact.filter(d=>d.k==='tt-impact'&&d.f===0).length,1);
+ assert.equal(contact.filter(d=>d.k==='tt-foot').length,0);assert.equal(contact.filter(d=>d.k==='tt-impact'&&d.f===0&&!d.o.clip).length,1);
  const drop=before.find(d=>d.k==='tt-foot'),tip=near.find(d=>d.k==='tt-foot'),stomp=contact.find(d=>d.k==='tt-impact');
- if(!reduced)assert.ok(drop.y<tip.y&&tip.y<=stomp.y,'gravity drives actual sole toward ground');
+ if(!reduced)assert.ok(drop.y<tip.y&&tip.y<=stomp.y,'gravity drives actual sole toward ground');assert.ok(tip.h>=3.0,'large visible whole stone before contact');
  assert.ok(Math.abs(tip.y-stomp.y)<95*.08,'sole contacts the same ground point');
  const sh0=before.find(d=>d.k==='tt-shadow'),sh1=near.find(d=>d.k==='tt-shadow'),sh2=contact.find(d=>d.k==='tt-shadow');
  if(!reduced)assert.ok(sh1.h>sh0.h&&sh2.o.sy<sh0.o.sy,'shadow grows and physically compresses');
