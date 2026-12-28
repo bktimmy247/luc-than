@@ -3403,6 +3403,12 @@ function drawAuthoredHeroVfx(ctx,time){
   if(spec.flutter||spec.cocoon)drawAuthoredButterflies(ctx,info,age);
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
+  // Only the completed replacement owns this art. Stage selection and resolution
+  // remain the original native planner; missing replacement assets never reach here.
+  if(info.acting?.st?.replaceArea){
+   if(spec.area?.stage&&authoredStageOn(spec)&&victims.length&&!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
+   continue;
+  }
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
   // bóng có vòng âm dương đập vào địch, lặp lại 1 lần nữa để có 2 lần đánh'. The hero no longer dashes: a bright copy of
@@ -3608,7 +3614,7 @@ function drawAuthoredHeroVfx(ctx,time){
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,replacementReady:i.replacementReady})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
@@ -4017,9 +4023,17 @@ function authoredFormClip(u,def,key){
  const F=def.battle.form,to=F&&F.clips[key];if(!to||!def.clips[to]||typeof splusCombat!=='function')return key;
  return splusCombat()?.unit(u.id)?.splus?.memory?.[F.memory]&&authoredReady(authoredPage(def,to,0))?to:key;
 }
+// A single cast either uses all of the replacement or all of its original art.
+// The unchanged manifest and native area/markers are the fallback.
+function authoredCompleteSceneSpec(def,spec,overBudget){
+ const st=spec.acting;if(!st?.completeReplacement)return spec;
+ const ready=!overBudget&&typeof ULT_PAINTERS!=='undefined'&&!!ULT_PAINTERS[st.painter]&&authoredActingClips(st).every(key=>{const c=def.clips[key];return c?.pages.length&&c.pages.every((_,i)=>authoredReady(authoredPage(def,key,i)));});
+ if(!ready)return {...spec,acting:undefined};
+ return {...spec,cinematic:{...spec.cinematic,sweep:undefined,strike:undefined}};
+}
 async function performAuthoredAction(actor,action,target,e,battleId){
  // hero.json battle.forms["<kind>_<form>"]: another staging of the same skill while the engine names a form (Âm Dương Song Đồng)
- const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',form=def.battle.forms&&e?.actionForm?.(actor.id,kind),spec=(form&&def.battle.forms[kind+'_'+form])||def.battle.actions[kind];
+ const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',form=def.battle.forms&&e?.actionForm?.(actor.id,kind);let spec=(form&&def.battle.forms[kind+'_'+form])||def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
  const info={actor,def,spec,kind,battleId,speed,start:0,targets:[],abort:new AbortController()};
  const current=()=>state.battleId===battleId&&!info.abort.signal.aborted;
@@ -4036,7 +4050,22 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
   if(spec.surf)vfxKeys.push(...Object.values(spec.surf.vfx),...new Set(spec.surf.frames.map(f=>f[1]))); // Khaos rides his cloud
   if(spec.scene){const sc=authoredSceneData(spec.scene.src);vfxKeys.push(spec.scene.vfx,...(spec.scene.clips||[]));await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);} // painted basic scene; without it the plain clip plays
+  // Full-scene replacement is opt-in and transactional. Keep old area/strike/sweep ready
+  // too. Pin this bounded cast working set until cleanup, so a decoded page cannot
+  // disappear midway and leave a blank replacement. No other authored hero changes.
+  if(spec.acting?.completeReplacement){
+   const pages=new Map();for(const key of new Set([spec.clip,...vfxKeys,spec.cinematic?.strike?.clip].filter(Boolean)))for(const pg of def.clips[key]?.pages||[])pages.set('authored:'+pg.src,pg.atlasWidth*pg.atlasHeight*4);
+   const cache=authoredCache(),bytes=[...pages.values()].reduce((a,b)=>a+b,0);
+   if(cache?.retain&&bytes<=28*1024*1024)info.releaseScenePages=cache.retain([...pages.keys()],bytes);
+   else if(cache)info.sceneOverBudget=true;
+  }
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  if(spec.acting?.completeReplacement){
+   spec=authoredCompleteSceneSpec(def,spec,info.sceneOverBudget);
+   if(!spec.acting){info.releaseScenePages?.();info.releaseScenePages=undefined;}
+   info.spec=spec;
+   info.replacementReady=!!spec.acting;
+  }
   if(spec.acting?.scene&&typeof ultActing!=='undefined')await ultActing.prepare(def,spec.acting); // full-screen fire kept as bytes
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -4154,7 +4183,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // Owner 21/12/2026 ("1 và 2 nhé" after the audit of the ultimates that only flash once): ten authored heroes cast
   // their ultimate inside a scene of their own (legacy-ult-scene.js). The scene opens with the wind-up, beats on
   // each victim's stage hit and fades out after the action; it draws only, damage stays the domain's.
-  if(kind==='ultimate'&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+  if(kind==='ultimate'&&!info.acting?.st?.replaceArea&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
@@ -4346,7 +4375,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  }finally{
   if(!completed)authoredTrace(info,'aborted');
   authoredPending.splice(authoredPending.indexOf(info)>>>0,1);
-  info.abort.abort();authoredActions.delete(info);
+  info.abort.abort();authoredActions.delete(info);info.releaseScenePages?.();
   if(info.scene)try{legacyUltScene.end(actor);}catch(_){}
   if(info.board)authoredBoardRest(info,true);
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
@@ -5306,6 +5335,7 @@ function drawAuthoredActingBody(ctx,u,def,m,age,time){
  const body=(t,mi,tint)=>{const key=authoredActingClip(st,t,m.kind);return authoredActingClipAt(ctx,def,authoredFormClip(u,def,key),authoredActingFrame(st,t),sizeOf(key),mi,tint);};
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
  drawAuthoredActingLayers(ctx,info,age,'mid');
+ if(st.nativeBody)return false;
  for(const c of st.clones||[]){const q=authoredActingPose(p,c.keys,age);if(q&&q.a>.01){
    for(const g of c.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o>=1||o<.02)continue;const r=authoredActingPose(p,c.keys,t);if(r)authoredActingPosed(ctx,p,{...r,a:r.a*(g.alpha||.4)*(1-o),shake:0},age,mi=>authoredActingClipAt(ctx,def,c.vfx,c.frame,scaleH,mi));}
    authoredActingPosed(ctx,p,q,age,mi=>authoredActingClipAt(ctx,def,c.vfx,c.frame,scaleH,mi));}}
