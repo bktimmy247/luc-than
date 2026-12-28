@@ -42,6 +42,28 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-can-hon-judgement.mjs ${{ matrix.label }}
+      - name: Emit verified native portrait video in numbered chunks
+        if: always()
+        working-directory: target
+        run: |
+          python - "${{ matrix.label }}" <<'PY'
+          import base64, hashlib, pathlib, subprocess, sys
+          label=sys.argv[1]
+          p=pathlib.Path("evidence/can-hon")/label/"player-x1-6"/("can-hon-"+label+".mp4")
+          if not p.exists():
+              print("CAN_HON_VIDEO_MISSING",label)
+              sys.exit(1)
+          if p.stat().st_size>4_700_000:
+              tmp=p.with_suffix(".bounded.mp4")
+              subprocess.run(["ffmpeg","-v","error","-y","-i",str(p),"-c:v","libx264","-preset","medium","-b:v","2500k","-maxrate","2600k","-bufsize","5200k","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart",str(tmp)],check=True)
+              tmp.replace(p)
+          subprocess.run(["ffmpeg","-v","error","-i",str(p),"-f","null","-"],check=True)
+          b=p.read_bytes(); assert len(b)<=4_900_000, "mobile attachment budget"
+          t=base64.b64encode(b).decode(); step=24000; chunks=[t[i:i+step] for i in range(0,len(t),step)]
+          print("CAN_HON_VIDEO_META:"+label+":"+str(len(b))+":"+hashlib.sha256(b).hexdigest()+":"+str(len(chunks)),flush=True)
+          for i,c in enumerate(chunks):
+              print("CAN_HON_VIDEO_B64:"+label+":"+str(i+1)+"/"+str(len(chunks))+":"+c,flush=True)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
