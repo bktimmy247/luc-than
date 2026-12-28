@@ -207,6 +207,347 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "135c131d654f1138754943df49ce991e66909514876945f0bb4df7d06ebbebc3",
       "bytes": 40108
+    },
+    "vfx-lantern-lantern": {
+      "file": "vfx-lantern-lantern-eff3de68.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 224,
+      "cellH": 182,
+      "atlasWidth": 896,
+      "atlasHeight": 364,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 112.0,
+      "foot": 91.0,
+      "role": "original physical 3D paper goldfish lantern, bamboo ribs + silk/tassel poses",
+      "sha256": "eff3de689bfb362828917cf1324cd183d7686dbec9ebd5abc571a5b3f83c47c0",
+      "bytes": 265736,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "lantern-00.png",
+          "sha256": "79dc140feb7956ad95e49332e57a6f1744bc97a3ac16874cb6212e34d1efb3cc"
+        },
+        {
+          "file": "lantern-02.png",
+          "sha256": "c133dda28e74dbb1b527766ecbe079fd387e4724151fa830069b1f613cf92100"
+        },
+        {
+          "file": "lantern-04.png",
+          "sha256": "3be42afaa16b83f81b9505b99bfeb19b8a9d4c28d1381748f6d47b588e6b3a58"
+        },
+        {
+          "file": "lantern-06.png",
+          "sha256": "64d66393921a08528839c4818ee555411583a1b42f6e493bd45ae0f6240fceb5"
+        },
+        {
+          "file": "lantern-08.png",
+          "sha256": "02f72801a32d1437284a79e3daf875ee9cc901050696f3548edd916ed6683a28"
+        },
+        {
+          "file": "lantern-10.png",
+          "sha256": "ec9b888790b7d94882024126f0487c342186d5e2046664c1e411241957da317b"
+        },
+        {
+          "file": "lantern-12.png",
+          "sha256": "6527b594d451921ddae2622855284158542b85f061453f9192d132eb906f4c35"
+        },
+        {
+          "file": "lantern-14.png",
+          "sha256": "f20e147a6ff0056c1e02142bce495ab8125ba97f6ddd46e1856f17706d549e3d"
+        }
+      ]
+    },
+    "vfx-lantern-far": {
+      "file": "vfx-lantern-far-baf27bf9.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 256,
+      "cellH": 196,
+      "atlasWidth": 768,
+      "atlasHeight": 392,
+      "frameMs": 85,
+      "blend": "source-over",
+      "pivot": 128.0,
+      "foot": 98.0,
+      "role": "six far-side volumetric water crown poses",
+      "sha256": "baf27bf9472c29bdd377f9321f95a1a85de5050ff06d432b05feb6874a4f309e",
+      "bytes": 104962,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "water-far-00.png",
+          "sha256": "e60c02546e211fd2e6a5ca63b77d81a19ae90ff1a55f13c0cfd733b77c8e2670"
+        },
+        {
+          "file": "water-far-02.png",
+          "sha256": "2b9d2df85e9c794590832c2e29912ab764f3aa32a1e4533c18c3de54ea8b6795"
+        },
+        {
+          "file": "water-far-04.png",
+          "sha256": "e4fa4c224f388dc841919e4946023100c447883a269ac09957fe5c7e8aacdf9c"
+        },
+        {
+          "file": "water-far-06.png",
+          "sha256": "bc57d1083ab2ef82165f8fee8136be92e1e92ea8b1848b1750624b850ceccb0d"
+        },
+        {
+          "file": "water-far-08.png",
+          "sha256": "27528baa92c526a7db682a794cba00d6e13ff762c59997c5e8c59740345583ca"
+        },
+        {
+          "file": "water-far-09.png",
+          "sha256": "5f30a5c83310eeb568f3c0896a9bc554c2a28ec40f20321b23bf7664ef44c9de"
+        }
+      ]
+    },
+    "vfx-lantern-near": {
+      "file": "vfx-lantern-near-31b4808d.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 256,
+      "cellH": 196,
+      "atlasWidth": 768,
+      "atlasHeight": 392,
+      "frameMs": 85,
+      "blend": "source-over",
+      "pivot": 128.0,
+      "foot": 98.0,
+      "role": "six matching near-side crown poses, below actor face",
+      "sha256": "31b4808ddcdde5cad7520d689acd93e462dcdcf2b7d0cc05e0004e456d2ab4f8",
+      "bytes": 53232,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "water-near-00.png",
+          "sha256": "c37c1ffcd427d60b17787da683c591e2b86ce0a785df58d78174c2ff288cbe4b"
+        },
+        {
+          "file": "water-near-02.png",
+          "sha256": "6a88a52c50d1eb846198909622d1bffbfc3adf9431347b8d6f7993d79c31cf31"
+        },
+        {
+          "file": "water-near-04.png",
+          "sha256": "de085943da204d2d6373a32f1f057a4bfb3cf9d251429aa069f529ab439bb297"
+        },
+        {
+          "file": "water-near-06.png",
+          "sha256": "9e8ccdb37cd4189c0c37a91a9162cccd4d36985076c8d36040c5c43c84c9eb23"
+        },
+        {
+          "file": "water-near-08.png",
+          "sha256": "5c0a0c6be39f8d11047ac815a7e42e7b4e193bd75374d132d26ab7e99a2b7c3a"
+        },
+        {
+          "file": "water-near-09.png",
+          "sha256": "c960cdf095a7f231962c9a3187e73f911d86dacceabb9e695bec16af105b5c02"
+        }
+      ]
+    },
+    "vfx-lantern-pool": {
+      "file": "vfx-lantern-pool-0c3a3bdb.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 192,
+      "cellH": 192,
+      "atlasWidth": 576,
+      "atlasHeight": 192,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 96.0,
+      "foot": 96.0,
+      "role": "native wet floor local reflection caustic",
+      "sha256": "0c3a3bdbffc7c0be6082b944d7a8bb9aefaff16000dd7b4d27d722cdb04ed850",
+      "bytes": 140726,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "wet-pool-00.png",
+          "sha256": "ba9221615a642dc86a0c3808106a65f0411aef52423832894ed29fb6f7c6996f"
+        },
+        {
+          "file": "wet-pool-04.png",
+          "sha256": "2e7f0688665d5b9cda478277ba12529d0bfae08c6b9bf95389b317cd9832b3f0"
+        },
+        {
+          "file": "wet-pool-08.png",
+          "sha256": "fafca81c6346657170028d7371d310da4101e20b0f128d8916fb750ea89dfc40"
+        }
+      ]
+    },
+    "vfx-lantern-ring": {
+      "file": "vfx-lantern-ring-e509ff83.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 160,
+      "cellH": 160,
+      "atlasWidth": 480,
+      "atlasHeight": 160,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 80.0,
+      "foot": 80.0,
+      "role": "water ripple thin, porous non-geometric material",
+      "sha256": "e509ff83837f6b7b6419d207c558a91ed362655152a3d19d49612b7bb9586a47",
+      "bytes": 21200,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "water-ring-00.png",
+          "sha256": "2f5fbd459c86c455cae433a6c2a81d7362b2f4e637323a5f72e261cc032f7117"
+        },
+        {
+          "file": "water-ring-04.png",
+          "sha256": "9cd5666fefb15ff484e7b74bce24ff66b58d2f19846f09110bcb6d027cbf28c6"
+        },
+        {
+          "file": "water-ring-08.png",
+          "sha256": "b6a39abc9dae0c29b2ab728708a83b0ceef2527127fb1e8a449be1b8f3bd2836"
+        }
+      ]
+    },
+    "vfx-lantern-reflection": {
+      "file": "vfx-lantern-reflection-bdd2a72b.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 160,
+      "cellH": 160,
+      "atlasWidth": 480,
+      "atlasHeight": 160,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 80.0,
+      "foot": 80.0,
+      "role": "lantern reflection on ground during descent",
+      "sha256": "bdd2a72b4558c67d9508bdeb9d03943f3a27ea5a7287bdfe1196d440c35660b2",
+      "bytes": 61396,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "lantern-reflect-00.png",
+          "sha256": "4ce342696a5b9b1e41da231672838b66bd0a91553a75357abc7e7fb190097e36"
+        },
+        {
+          "file": "lantern-reflect-04.png",
+          "sha256": "95930c2bad52db8691bbaca4f8cf12065aba347999182756316c2a16b7f0e9b6"
+        },
+        {
+          "file": "lantern-reflect-08.png",
+          "sha256": "68ebe9ebf1255db593a717a66ac16be57935c65838e985d5679d5eb0ccd61b09"
+        }
+      ]
+    },
+    "vfx-lantern-vapor": {
+      "file": "vfx-lantern-vapor-e0ea8299.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 152,
+      "cellH": 152,
+      "atlasWidth": 304,
+      "atlasHeight": 152,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 76.0,
+      "foot": 76.0,
+      "role": "volumetric water haze, feathered",
+      "sha256": "e0ea82997ebb18d647ddec9785ae3e1bc5f2636e343998809d8d43c32e613654",
+      "bytes": 46504,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "water-vapor-00.png",
+          "sha256": "1b7598c1742a440f6f17e1d240505990fe19c35d2ed4155c3281035182867cdd"
+        },
+        {
+          "file": "water-vapor-02.png",
+          "sha256": "a42672ffe7924cc0bc0bd116c096bbb65ce3b012acd8bcafa51233ae9e702bfe"
+        }
+      ]
+    },
+    "vfx-lantern-bits": {
+      "file": "vfx-lantern-bits-f9c56a1a.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 64,
+      "cellH": 64,
+      "atlasWidth": 192,
+      "atlasHeight": 128,
+      "frameMs": 75,
+      "blend": "source-over",
+      "pivot": 32.0,
+      "foot": 32.0,
+      "role": "water droplets and torn gold paper, contact residue",
+      "sha256": "f9c56a1aa43a55411c225ae13d7ce0ea7d6f8e1d3a084d814c64db76f2c6645e",
+      "bytes": 13464,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "droplet-00.png",
+          "sha256": "1ca2c474512b8dfcfe38100d2d483127694230ede4034ac9addd56a913b5963e"
+        },
+        {
+          "file": "droplet-02.png",
+          "sha256": "2dcc203f9fabd38db02894b0de251c21786491399c8842f41d7b225dab6f3db6"
+        },
+        {
+          "file": "droplet-04.png",
+          "sha256": "8228aaa727292d5b5b912b077f4e274ce6ab51740f7cbc8903c1670af7bf356b"
+        },
+        {
+          "file": "paper-fragment-00.png",
+          "sha256": "7580ba7413346ba8ccc54467d0381307192275fbb6c8418d102fd64b00f9af49"
+        },
+        {
+          "file": "paper-fragment-02.png",
+          "sha256": "22aa5bbc578051abf725ad8e4c25a7e9cb1aca7c3bf376eb5cef4f1a4c7332ba"
+        },
+        {
+          "file": "paper-fragment-04.png",
+          "sha256": "cc8f7c959310df82098cef2bb34909669f30d0685c3479416e805385583ba961"
+        }
+      ]
+    },
+    "vfx-lantern-halo": {
+      "file": "vfx-lantern-halo-9b4c7745.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 128,
+      "cellH": 128,
+      "atlasWidth": 128,
+      "atlasHeight": 128,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 64.0,
+      "foot": 64.0,
+      "role": "soft amber lantern glow without white flash",
+      "sha256": "9b4c77459cf25d5bfe31c41efb1f7a1c4896ab56e76474884a52e41f08feb892",
+      "bytes": 9168,
+      "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
+      "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "lantern-halo.png",
+          "sha256": "5f6564bb8abb7b60cfc2911cad714f4e474c882b3b17d68837903a9a86fb2464"
+        }
+      ]
     }
   },
   "sfx": {

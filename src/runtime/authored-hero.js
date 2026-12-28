@@ -1333,6 +1333,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
  }
 }
 function drawAuthoredStage(ctx,info,age){
+ if(typeof authoredLanternReady==='function'&&authoredLanternReady(info.def,info.kind))return; // native rain plan remains; new paper lanterns own the visuals
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
@@ -1813,6 +1814,61 @@ function authoredCinematicLevel(c,age){
  if(!c)return 0;const from=Number(c.from)||0,full=Math.max(from+1,Number(c.full)||from+1),to=Number(c.to)||full,out=Math.max(1,Number(c.out)||260);
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
 }
+// Đăng Lung Ngư Nữ: original owner-study paper lanterns and paired 3D water crowns.
+// Only the renderer reads the native rain stage. Every actual landing remains authoredStagePlan's
+// existing target marker. The decorative native filler pieces never enter hit/CC/SFX logic.
+var AUTHORED_LANTERN_CLIPS=['vfx-lantern-lantern','vfx-lantern-far','vfx-lantern-near','vfx-lantern-pool','vfx-lantern-ring','vfx-lantern-reflection','vfx-lantern-vapor','vfx-lantern-bits','vfx-lantern-halo'];
+function authoredLanternReady(def,kind){return kind==='ultimate'&&def?.slug==='dang-lung-ngu-nu'&&AUTHORED_LANTERN_CLIPS.every(k=>def.clips?.[k]);}
+var authoredLanternVisual=null;
+function drawAuthoredLanternStage(ctx,info,age,plane){
+ if(!authoredLanternReady(info.def,info.kind)||authoredFlourishSkip()||!Number.isFinite(age)||age<600||age>=info.spec.recovery)return;
+ const plan=info.stagePlan;if(!plan?.spawns?.length||plan.variant!=='rain'||!plan.hits?.length)return;
+ const def=info.def,actor=info.actor,f=plan.dir,h=Math.max(45,Math.min(250,plan.h)),release=info.spec.release,last=plan.spawns[plan.spawns.length-1].t,end=info.spec.recovery;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,low=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
+ const clamp=(q,a=0,b=1)=>Math.max(a,Math.min(b,q)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,t)=>{const x=clamp((t-a)/Math.max(.001,b-a));return x*x*(3-2*x);},fade=(a,b,c,d,t)=>sm(a,b,t)*(1-sm(c,d,t)),rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7+55.7)*43758.5453;return x-Math.floor(x);};
+ let box={left:0,right:WORLD.width,top:0,bottom:WORLD.height};if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize(),b=battleWorldCropForViewport(v.width,v.height);if(b&&Number.isFinite(b.left+b.right)&&b.right>b.left)box={left:b.left,right:b.right,top:Number.isFinite(b.top)?b.top:0,bottom:Number.isFinite(b.bottom)?b.bottom:WORLD.height};}
+ const all=plan.spawns.map((s,i)=>{const H=plan.hits.find(t=>Math.abs(t.at-s.t)<=.55),t=H?H.at:s.t,x=H?H.x:clamp(s.x,box.left+h*.15,box.right-h*.15),y=H?H.y:s.y,th=H?.h||h,dir=s.mirror?-f:f;
+  return {s,i,H,t,x,y,th,dir};}).filter(k=>Number.isFinite(k.t+k.x+k.y));
+ if(all.length!==plan.spawns.length)return;
+ const spr=(key,fr,x,y,S,a=1,rot=0,mirror=false,sx=1,sy=1)=>{key='vfx-lantern-'+key;const c=def.clips[key];if(!c||S<1||a<=.005||![x,y,S,a,rot,sx,sy].every(Number.isFinite))return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);authoredSprite(ctx,def,key,clamp(Math.floor(fr),0,c.frames-1),0,0,S/c.cellH,mirror,{alpha:clamp(a)});ctx.restore();};
+ // Gather the same physical paper lantern from the caster's hand, then launch upward. No extra hit or cue.
+ if(plane==='under'){
+  const ca=fade(650,970,release+55,release+260,age),lift=sm(release-70,release+260,age),S=h*(.80+.88*sm(700,release-140,age)),x=clamp(actor.x+f*h*.35+f*lift*h*.4,box.left+S*.40,box.right-S*.40),y=clamp(actor.y-authoredBodyHeight(actor)*1.15-lift*h*1.94,box.top+S*.44,box.bottom-S*.44);
+  if(ca>.005){spr('halo',0,x,y,S*1.46,ca*.73);spr('lantern',reduced?0:Math.floor(age/68)%8,x,y,S,ca,reduced?0:-f*(.10+lift*.60),f<0);spr('reflection',0,actor.x,actor.y+h*.12,S*.96,ca*.42,0,f<0,1,.32);}
+ }
+ let flying=0,landed=0,realLanded=0;const pattern=all.map(k=>({id:k.H?.id??null,at:k.t,x:k.x,y:k.y}));
+ for(const k of all){
+  const {s,i,H,t,x,y,th,dir}=k,dt=age-t,sz=clamp(.52+s.size*.82,.70,1.22),S=th*sz*(H?1.38:1.12),fall=Math.max(120,s.move?.ms||380),p=clamp((age-(t-fall))/fall),
+    // Small readable air-hold in the original falling window, then a heavy acceleration into contact.
+    q=p<.14?.025*p/.14:.025+.975*((p-.14)/.86)**2,
+    hitY=y-th*(H?.53:.28),maxY=box.top+S*.45,fromY=Math.max(maxY,hitY-th*(1.44+sz*.77)),fromX=clamp(x-dir*th*(.88+.31*rnd(i,3)),box.left+S*.42,box.right-S*.42),px=mix(fromX,x,q),py=mix(fromY,hitY,q),rot=Math.atan2(hitY-fromY,Math.max(th*.06,Math.abs(x-fromX)))*(dir<0?-1:1),
+    a=fade(-fall,-fall+42,-18,60,dt),frame=reduced?0:Math.floor((age+i*80)/61)%8;
+  if(dt>=-fall&&dt<0)flying++;
+  if(dt>=0){landed++;if(H)realLanded++;}
+  if(plane==='under'&&dt>=-fall&&dt<=75&&a>.005&&!reduced){
+   // Gold light reaches the actual ground before the weighted nose; residual distant smoke is separate material.
+   const refA=.20+.50*q;spr('reflection',Math.floor(p*3),x,y+th*.10,S*(.80+.35*q),a*refA,0,dir<0,1.28,.40);spr('halo',0,px,py,S*1.48,a*.63,0,false,1,.92);
+   for(let j=3;j>=1;j--){const tp=clamp(p-j*.075),u=tp<.14?.025*tp/.14:.025+.975*((tp-.14)/.86)**2,tx=mix(fromX,x,u),ty=mix(fromY,hitY,u);spr('vapor',j%2,tx,ty,S*(.55+j*.20),a*(.46/j)*p,0,dir<0,1,1.37);if(j<3)spr('halo',0,tx,ty,S*.69,a*(.17/j)*p,0,false,.9,1.17);}
+   spr('lantern',frame,px,py,S,a,rot,dir<0);
+  }
+  if(dt<0||dt>Math.min(1100,end-t))continue;
+  const contact=sm(0,86,dt),life=1-sm(710,1100,dt),fr=clamp(Math.floor(dt/90),0,5),size=th*(H?1.60:1.18)*sz;
+  if(plane==='under'){
+   // Real crown splits into far and near plates. The floor pool is below the feet, never a flat screen overlay.
+   spr('pool',Math.floor(dt/135)%3,x,y+th*.055,size*1.30,life*.82*contact,0,dir<0,1.34,.49);
+   spr('ring',Math.floor(dt/135)%3,x,y+th*.065,size*(.76+.58*sm(0,520,dt)),life*.92*contact,0,dir<0,1.26,.43);
+   spr('far',reduced?2:fr,x,y-th*.11,size,fade(0,65,480,790,dt),0,dir<0,1.10,1);
+   if(!reduced)spr('vapor',Math.floor(dt/160)%2,x,y-th*.095,size*.68,fade(155,280,700,1040,dt)*.67,0,dir<0,1.2,.76);
+  }else if(plane==='over'){
+   spr('near',reduced?2:fr,x,y+th*.14,size*.95,fade(0,65,460,780,dt),0,dir<0,1.12,.78);
+   if(reduced)continue;
+   // Wet, weighted droplets travel in arcs; paper fragments peel from the physical lantern at contact.
+   for(let j=0;j<(low?3:H?7:4);j++){const lifeP=470+rnd(i,j+5)*310,b=dt-j*14,p0=b/lifeP;if(p0<0||p0>=1)continue;const side=j%2?1:-1,xx=x+side*th*(.18+.62*rnd(i,j+12))*p0,yy=y-th*(.10+(.48+.36*rnd(i,j+21))*4*p0*(1-p0)),r=j%3+(j%4===0?3:0);spr('bits',r,xx,yy,th*(.12+.075*rnd(i,j+31)),fade(0,.08,.7,1,p0),side*p0*3.2,side<0);}
+  }
+ }
+ authoredLanternVisual={actor:actor.id,age,flying,landed,realLanded,planned:pattern,bounds:box,spawnCount:all.length,realCount:all.filter(k=>k.H).length};
+}
+
 function drawAuthoredCinematic(ctx,time){
  if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time,true);
  if(typeof drawAuthoredStrings==='function')drawAuthoredStrings(ctx,time,true);
@@ -1832,6 +1888,7 @@ function drawAuthoredCinematic(ctx,time){
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
+  if(typeof drawAuthoredLanternStage==='function')drawAuthoredLanternStage(ctx,info,age,'under');
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
@@ -2100,6 +2157,8 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
  const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
+ // Original moon/lantern-night remains a supporting plane while the new foreground paper lantern owns contact.
+ if(typeof authoredLanternReady==='function'&&authoredLanternReady(info.def,info.kind)){k.lv*=.79;k.a*=.67;k.g*=.46;}
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
@@ -2794,14 +2853,14 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:(typeof authoredLanternReady==='function'&&authoredLanternReady(info.def,info.kind))?0:(Number(v.flash)||0),flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
    // too (Dạ Diệp, owner 18/12/2026 "e làm tiếp 545 548 đi"); every other hero keeps the white body flash
    // feel.victim.color (NYX basic, owner 19/12/2026): an action with no wash/laps names its own body-flash colour.
    color:(v&&v.color)||(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
-  if(f.scorch)authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
+  if(f.scorch&&!(typeof authoredLanternReady==='function'&&authoredLanternReady(info.def,info.kind)))authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
   if(authoredFeelReduced())continue;
   if(f.shock)authoredFeel.shocks.push({x:t.x,y:t.y-h*.12,h,at:now+(Number(f.shock.delay)||0),ms:Number(f.shock.ms)||520,radius:(Number(f.shock.radius)||1.6)*h,strength:Number(f.shock.strength)||.06,squash:Number(f.shock.squash)||.42,battleId:state.battleId});
   if(f.debris){const d=f.debris,n=Math.min(16,Number(d.n)||8),seed=(t.x*7+t.y*13)|0,rnd=authoredRng(seed);
@@ -3598,6 +3657,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scales?.[hitIdx]||spec.impact.scale||1));}
   }
  }
+ if(typeof drawAuthoredLanternStage==='function')for(const info of authoredActions)if(info.start&&info.battleId===state.battleId)drawAuthoredLanternStage(ctx,info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,'over');
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
@@ -3615,6 +3675,7 @@ window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,curren
   // owner 2026-12-01: shield aura visibility is idle-slot only; expose the decision so QA can assert it.
   state:u.state||'idle',homeX:u.homeAnchor?.x,homeY:u.homeAnchor?.y,shieldIdle:authoredShieldShownAtIdleSlot(u),
   shields:(u.statuses||[]).filter(s=>s.type==='shieldLayer'&&s.shieldRemaining>0).length}))});
+if(typeof window!=='undefined')window.__HV_DL_LANTERN_QA=()=>{const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&authoredLanternReady(i.def,i.kind));if(!info)return null;return {visual:authoredLanternVisual?.actor===info.actor.id?authoredLanternVisual:null,flash:Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0)),stage:info.stagePlan?.hits?.map(H=>({id:H.id,at:H.at}))||[]};};
 var authoredPending=[],authoredLog=[];
 function authoredTrace(info,stage){info.stage=stage;authoredLog.push(info.actor.id+':'+info.kind+':'+stage);if(authoredLog.length>60)authoredLog.splice(0,20);}
 // Explicitly consume a turn the S+ engine says cannot act (hard control). Never leave the
@@ -4030,6 +4091,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(typeof authoredLanternReady==='function'&&authoredLanternReady(def,kind))vfxKeys.push(...AUTHORED_LANTERN_CLIPS);
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
