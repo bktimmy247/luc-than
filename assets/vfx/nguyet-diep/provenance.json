@@ -167,6 +167,24 @@
       "sha256": "061edbe4754f20374783307fe434eb1bc1269d75643c05c20b19652aaf2780ec",
       "bytes": 271720
     },
+    "vfx-ult-nd-moon": {
+      "file": "vfx-ult-nd-moon-c32aa012.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 428,
+      "cellH": 324,
+      "atlasWidth": 856,
+      "atlasHeight": 648,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pivot": 214,
+      "foot": 162,
+      "role": "carved jade lunar sword formation, 6 inscribed seals",
+      "generator": "scripts/hero/build-nguyet-diep-kiem-tran.py",
+      "sha256": "c32aa012f2aa23bd23bb84e0bfad0dfb12bc900c0e4fd755ace08c89e5733a75",
+      "bytes": 371630
+    },
     "vfx-ult-nd-gate": {
       "file": "vfx-ult-nd-gate-45b9a7e6.webp",
       "frames": 12,
@@ -222,7 +240,7 @@
       "bytes": 547866
     },
     "vfx-ult-nd-wake": {
-      "file": "vfx-ult-nd-wake-7c68ecc6.webp",
+      "file": "vfx-ult-nd-wake-873b5b3c.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -236,11 +254,11 @@
       "foot": 334,
       "role": "tip-aligned descending current behind owner sword",
       "generator": "scripts/hero/build-nguyet-diep-kiem-tran.py",
-      "sha256": "7c68ecc6350379c419793e5d8d0183c34685be53678dd328935199112fe9eb34",
-      "bytes": 186610
+      "sha256": "873b5b3c940f1e851dbfad4ee160190a54857383cd28e352c25befbe0ccb6362",
+      "bytes": 199910
     },
     "vfx-ult-nd-pressure": {
-      "file": "vfx-ult-nd-pressure-ac9f9f2e.webp",
+      "file": "vfx-ult-nd-pressure-84b88825.webp",
       "frames": 12,
       "cols": 4,
       "rows": 3,
@@ -254,8 +272,8 @@
       "foot": 115,
       "role": "one-shot jade ground-pressure splash",
       "generator": "scripts/hero/build-nguyet-diep-kiem-tran.py",
-      "sha256": "ac9f9f2ee5d52901681cc956de539cbcc5a8adc05580e393c8d1c0133101cbc7",
-      "bytes": 260124
+      "sha256": "84b888257553329c965aecb2af77fa8797076c396632bacfb988cbba0e29ce36",
+      "bytes": 287410
     },
     "vfx-ult-nd-shard": {
       "file": "vfx-ult-nd-shard-d38e4041.webp",

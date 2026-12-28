@@ -76,6 +76,51 @@ def gate(f):
     rgb=(ca*lens[...,None]+metal*band[...,None]+np.array([34,171,115])*haze[...,None]*.42)/(lens[...,None]+band[...,None]+.42*haze[...,None]+1e-5)
     return rgba(rgb,aa,12)
 
+
+def moon(f):
+    # The actual moon formation: a carved, stone-dark outer disc, a heavy jade crescent cut from light,
+    # gold veins/inscribed bronze ribs, and six luminous sword *seals* on the outer ring. No extra attack.
+    w,h=428,324;x,y,r,th=polar(w,h,.92,.90);p=f/4
+    n=at(x*.61+.23,y*.61+.5,741);m=at(x*1.2+.3,y*.8,859)
+    halo=gauss(r,.85,.18)*(.35+.65*m)
+    disk=S((.84-r)/.065)
+    shadowR=np.sqrt((x-.295)**2+(y+.17)**2)
+    rock=S((.78-r)/.025)*S((shadowR-.66)/.05)
+    top=S(.42-y*.57+x*.30+n*.51)
+    ridges=(.5+.5*np.sin(23*r+4*th+10*n))**5
+    base=color([3,16,24],[24,73,68],S(.25+.44*n+.13*np.cos(th*2+TAU*p)))
+    jewel=color([7,62,59],[98,220,140],S(.15+.62*top+.18*ridges))
+    # Thin gold/green rim on moon's convex and concave sides, with depth from dark under-rims.
+    brim=gauss(r,.762,.018)*S((shadowR-.62)/.07)
+    cut=gauss(shadowR,.673,.024)*S((.81-r)/.07)
+    vein=gauss(np.sin(7.6*x+6.3*y+12*n),0,.092)*rock*(.3+.7*m)
+    glint=S(brim*.96+cut*.88+vein*.45)
+    jewel=jewel*(1-glint[...,None])+color([123,177,67],[235,222,98],top)*glint[...,None]
+    rr=S((r-.825)/.012)*S((.93-r)/.014)
+    ribs=gauss(r,.842,.009)+gauss(r,.92,.010)+gauss(r,.886,.006)*.7
+    rune=S((np.cos(th*32+TAU*p)-.74)/.26)*gauss(r,.895,.023)
+    metal=color([9,33,39],[35,117,87],.24+.5*n)
+    gold=S((ribs*.73+rune*.94))
+    metal=metal*(1-gold[...,None])+color([117,120,53],[231,204,89],top)*gold[...,None]
+    core=base*(1-rock[...,None])+jewel*rock[...,None]
+    alpha=S(disk*.72+rock*.95+rr*.99+halo*.52)
+    rgb=(core*disk[...,None]+metal*rr[...,None]+np.array([45,184,111])*halo[...,None]*.37)/(disk[...,None]+rr[...,None]+halo[...,None]*.37+1e-5)
+    # Six tiny sword-shaped carved lantern seals; different silhouette from the physical falling blade.
+    z=rgba(rgb,alpha,13);overlay=Image.new('RGBA',(w*2,h*2));d=ImageDraw.Draw(overlay)
+    cx,cy=w,h
+    for j in range(6):
+        ang=j*TAU/6-PI*.5+(p-.5)*.16
+        X=cx+math.cos(ang)*w*.746;Y=cy+math.sin(ang)*h*.718
+        vx,vy=math.cos(ang),math.sin(ang);nx,ny=-vy,vx
+        def q(r,a):return (X+vx*r+nx*a,Y+vy*r+ny*a)
+        # Bronze plate, luminous jade center ridge and recessed engraved crosspiece.
+        pts=[q(-30,0),q(-10,9),q(17,7),q(23,0),q(17,-7),q(-10,-9)]
+        d.polygon(pts,fill=(6,31,35,250));d.line(pts+[pts[0]],fill=(221,188,75,240),width=3)
+        d.polygon([q(-22,0),q(-8,3),q(15,3),q(19,0),q(15,-3),q(-8,-3)],fill=(111,239,160,254))
+        d.line([q(9,-12),q(9,12)],fill=(214,184,80,250),width=4)
+    z.alpha_composite(overlay.resize((w,h),Image.Resampling.LANCZOS));a=np.asarray(z)
+    return rgba(a[:,:,:3],a[:,:,3]/255.,9)
+
 def pool(f):
     # Low watery marked ground, a thick jade glazed rim, inner dark reflecting ripple, visible real gap between targets.
     w,h=264,112;x,y,r,th=polar(w,h,.89,.78);p=f/M
@@ -113,10 +158,10 @@ def wake(f):
     torn=S((1-np.abs(q))/.20)
     streak=(.5+.5*np.sin(16*x+6*n-z*5))**4
     flow=(.5+.5*np.sin(z*24+3*m-TAU*p))
-    a=torn*(.38+.3*m+.22*flow+.1*streak)*S(z/.14)*S((1-z)/.07)
+    a=torn*(.56+.28*m+.28*flow+.22*streak)*S(z/.07)*S((1-z)/.045)
     b=S(.08+streak*.44+flow*.19+m*.30)
     edge=S((np.abs(q)-.3)/.7)
-    rgb=color([4,31,39],[86,219,147],S(b+edge*.24))+np.dstack([52*streak,10*streak,20*streak])
+    rgb=color([3,18,31],[101,235,138],S(b+edge*.41))+np.dstack([76*streak,17*streak,15*streak])
     return rgba(rgb,a,8)
 def pressure(f):
     # Local impact: heavy radial pressure, ripped jade wave and particulate spray; begins compact, blooms then dissipates.
@@ -127,16 +172,16 @@ def pressure(f):
     r=np.sqrt(x*x+v*v);th=np.arctan2(v,x)
     rip=.016*np.sin(th*9+p*6+n*8)
     rr=.06+.84*q
-    ring=gauss(r,rr+rip,.052+.048*p)*(0.50+.5*m)
+    ring=gauss(r,rr+rip,.035+.035*p)*(0.75+.25*m)
     inner=gauss(r,rr*.56,.075+.032*p)*(0.35+.65*n)*.8
-    skirt=gauss(r,rr*.77,.10+.05*p)*S((m-.22)*2)
+    skirt=gauss(r,rr*.77,.13+.068*p)*S((m-.18)*2.2)
     bloom=gauss(x,0,.20+.3*q)*gauss(v,-.12,.22+.14*q)*(.35+.65*n)*(1-p)**1.4
     # water-shards fan above the contact, with broken tapered, not straight, shapes
-    dz=S(-v/.9);spike=S((.5+.5*np.cos(17*th+5*n)-.68)*2.5)**2
+    dz=S(-v/.9);spike=S((.5+.5*np.cos(13*th+5*n)-.54)*3.0)**2
     spike *= S((-v-.04)/.1) * S((1.3+v)/.4) * gauss(r,.12+.60*q,.15+.1*p)
-    a=S(ring*.97+inner*.6+skirt*.58+bloom*.78+spike*.85)*(.98-p*.94)
+    a=S(ring*1.25+inner*.73+skirt*.95+bloom*.94+spike*1.25)*(.99-p*.90)
     light=S(ring*.85+bloom+.6*spike+inner*.2)
-    rgb=color([5,37,43],[70,205,135],light)+np.dstack([52*ring+70*bloom,15*ring,3*ring])
+    rgb=color([2,30,40],[91,230,137],light)+np.dstack([91*ring+76*bloom,20*ring,2*ring])
     return rgba(rgb,a,9)
 
 def shard(f):
@@ -180,7 +225,7 @@ def main():
             old=OUT/C[k]['file']
             if old.exists():old.unlink()
             del C[k]
-    blocks=[('vfx-ult-nd-gate',[gate(i) for i in range(M)],(196,102),'Linh Kính nguyệt trận, twelve cyclic jewel frames',4),('vfx-ult-nd-pool',[pool(i) for i in range(M)],(132,56),'jade ground seal, behind the target',4),('vfx-ult-nd-mist',[mist(i) for i in range(M)],(160,62),'thin cloud bank with circular phase, no rectangle',4),('vfx-ult-nd-wake',[wake(i) for i in range(8)],(52,334),'tip-aligned descending current behind owner sword',4),('vfx-ult-nd-pressure',[pressure(i) for i in range(M)],(140,115),'one-shot jade ground-pressure splash',4),('vfx-ult-nd-shard',[shard(i) for i in range(8)],(30,34),'water-jade shards: different silhouettes',4),('vfx-ult-nd-sword',[blade()],(58,262),'exact owner sword from frame 0, tip at 58,262 after padding',1)]
+    blocks=[('vfx-ult-nd-moon',[moon(i) for i in range(4)],(214,162),'carved jade lunar sword formation, 6 inscribed seals',2),('vfx-ult-nd-gate',[gate(i) for i in range(M)],(196,102),'Linh Kính nguyệt trận, twelve cyclic jewel frames',4),('vfx-ult-nd-pool',[pool(i) for i in range(M)],(132,56),'jade ground seal, behind the target',4),('vfx-ult-nd-mist',[mist(i) for i in range(M)],(160,62),'thin cloud bank with circular phase, no rectangle',4),('vfx-ult-nd-wake',[wake(i) for i in range(8)],(52,334),'tip-aligned descending current behind owner sword',4),('vfx-ult-nd-pressure',[pressure(i) for i in range(M)],(140,115),'one-shot jade ground-pressure splash',4),('vfx-ult-nd-shard',[shard(i) for i in range(8)],(30,34),'water-jade shards: different silhouettes',4),('vfx-ult-nd-sword',[blade()],(58,262),'exact owner sword from frame 0, tip at 58,262 after padding',1)]
     for key,frames,pivot,role,cols in blocks:
         C[key]=pack(key,frames,pivot,role,cols)
     f.write_text(json.dumps(P,ensure_ascii=False,indent=2)+'\n')
