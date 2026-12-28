@@ -80,16 +80,16 @@ try{
     const q=await page.evaluate(`(async()=>{await __FC.step(${STEP});const a=window.__HV_AUTHORED_QA?.().actions.find(x=>x.actor==='me'&&x.kind==='ultimate');return {done:window.__ndDone,err:window.__ndError,now:performance.now(),age:a?.age??null,units:${snapCode()}}})()`,true);
     if(q.done<0)throw Error(q.err||'qaForceAuthoredAction returned false');
     const changes=q.units.map(u=>[u.id,u.hp,u.shield,u.energy]),k=JSON.stringify(changes);
-    if(k!==last){hpEvents.push({ms:Math.round(q.now-t0),age:q.age,units:changes});last=k;}
+    if(!doneAt&&k!==last){hpEvents.push({ms:Math.round(q.now-t0),age:q.age,units:changes});last=k;}
     if(q.age!=null){samples.push([Math.round(q.now-t0),q.age]);for(const marker of [1800,2620,2950,3970,4990,5840,6200])if(!screenshotTimes.has(marker)&&q.age>=marker){const im=await page.send('Page.captureScreenshot',{format:'jpeg',quality:87});writeFileSync(join(OUT,name+'-'+marker+'.jpg'),Buffer.from(im.data,'base64'));screenshotTimes.add(marker);}}
     if(video)await shot(F,frames++);
-    if(q.done>0&&!doneAt)doneAt=q.done;
-    if(doneAt&&q.now-doneAt>520){row.done=Math.round(doneAt-t0);break;}
+    if(q.done>0&&!doneAt){doneAt=q.done;row.after=q.units;row.done=Math.round(doneAt-t0);}
+    if(doneAt&&(!video||q.now-doneAt>520))break;
    }
    if(!doneAt)throw Error('native cast timeout');row.framesRecorded=frames;
-   row.after=await page.evaluate(snapCode());row.hpEvents=hpEvents;
-   row.cues=await page.evaluate(`__ndCues.filter(e=>e.at>=${t0}).map(e=>({ms:Math.round(e.at-${t0}),cue:e.cue}))`);
-   row.proof=await page.evaluate(`(window.__HV_VFX_TIMING_PROOF||[]).filter(e=>e.actor==='me').map(e=>({...e,at:Math.round(e.at-${t0})}))`);
+   row.hpEvents=hpEvents;
+   row.cues=await page.evaluate(`__ndCues.filter(e=>e.at>=${t0}&&e.at<=${doneAt}).map(e=>({ms:Math.round(e.at-${t0}),cue:e.cue}))`);
+   row.proof=await page.evaluate(`(window.__HV_VFX_TIMING_PROOF||[]).filter(e=>e.actor==='me'&&e.kind==='ultimate'&&e.at<=${doneAt}).map(e=>({...e,at:Math.round(e.at-${t0})}))`);
    row.trace=await page.evaluate(`(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).slice(${traceStart}).filter(e=>e.actorId==='me'||String(e.actionId||'').includes('nguyet-diep')).map(e=>({type:e.type,marker:e.marker,hit:e.hit,targetId:e.targetId,targetIds:e.targetIds,amount:e.amount}))`);
    row.samples=samples;row.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);
    row.httpErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&/\/assets\//.test(e.params.response.url)).map(e=>({url:e.params.response.url,status:e.params.response.status}));
