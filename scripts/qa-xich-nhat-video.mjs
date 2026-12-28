@@ -10,7 +10,7 @@ if(c.length!==2||c.some(([,v],i)=>v!==keys[i]))throw Error('Unexpected native cu
 const delay=c.map(([t])=>Math.max(0,Math.round(t-m.frames[0].wall))),duration=m.frames.length/30;
 const audio=delay.map((d,i)=>'['+(i+1)+':a]adelay='+d+':all=1,volume=0.70[a'+i+']').join(';')+';[a0][a1]amix=inputs=2:normalize=0,alimiter=limit=0.80,apad[a]';
 const clips=['ult-cast.wav','ult-burst.wav'].map(f=>join(R,'assets/audio/sfx/xich-nhat-dao-dong',f)),video=join(O,'xich-nhat-v8-native.mp4');
-const ff=(exe,args)=>{const q=spawnSync(exe,args,{encoding:'utf8',maxBuffer:20*1024*1024});if(q.status!==0)throw Error(exe+' '+q.stderr);return q.stdout;};
+const ff=(exe,args)=>{const q=spawnSync(exe,args,{encoding:'utf8',maxBuffer:20*1024*1024});if(q.status!==0)throw Error(exe+' '+(q.error?.message||q.stderr||q.signal||q.status));return q.stdout;};
 for(const [scale,crf] of [['540:-2','23'],['480:-2','26'],['420:-2','27']]){
  ff('ffmpeg',['-y','-hide_banner','-loglevel','error','-framerate','30','-i',join(O,'f%04d.jpg'),...clips.flatMap(s=>['-i',s]),'-filter_complex',audio,'-map','0:v:0','-map','[a]','-vf','scale='+scale+':flags=lanczos','-c:v','libx264','-preset','medium','-crf',crf,'-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart','-t',String(duration),video]);if(statSync(video).size<=4.8*1024*1024)break;
 }
