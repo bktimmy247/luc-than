@@ -15,7 +15,7 @@ export const LAN_VU_HERO = Object.freeze({
   profileVersion: 'lan-vu/2026-12-28', gender: "Nam", age: "Thanh niên",
   introduction: "Chàng trai múa lân đi khắp hội làng. Đánh càng đau, lân càng no, no rồi thì lân nhả.",
   voice: Object.freeze({ lobby: "Tùng tùng cheng! Cứ đánh mạnh vào, lân của ta đang đói đây!", ultimate: "Lân xuất sới!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/lan-vu/portrait-356cdfb4.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/lan-vu/portrait-96259cb2.webp' }),
   iconId: 'splus.lan_vu.ultimate', passiveName: "Lân Há Miệng",
   passive: Object.freeze({ id: 'lan_vu.passive', name: "Lân Há Miệng", target: 'Bản thân',
     description: "Mỗi hiệp, đòn đánh đầu tiên trúng Lân Vũ bị đầu lân nuốt 50% sát thương, nhiều nhất bằng 100% Công, rồi cất vào [Nuốt Đòn]. Bụng lân chứa nhiều nhất 150% Công.",

@@ -3,7 +3,7 @@
   "id": "lan_vu",
   "sourceId": "hero_splus_lan_vu",
   "slug": "lan-vu",
-  "identityVersion": "kiemthe-sixstate-20261228-033350-uniform",
+  "identityVersion": "kiemthe-sixstate-20261228-033956-uniform",
   "host": {
     "he": "tho",
     "faction": "an_ba_dao",
@@ -47,7 +47,7 @@
     }
   },
   "art": {
-    "portrait": "assets/characters/lan-vu/portrait-356cdfb4.webp"
+    "portrait": "assets/characters/lan-vu/portrait-96259cb2.webp"
   },
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/lan-vu/",
@@ -2391,7 +2391,7 @@
     "battle"
   ],
   "approval": {
-    "animation": "kiemthe-sixstate-20261228-033350-uniform: 6 clip quay trên Flow 28/12/2026 theo mẫu 1 chủ dự án duyệt; chờ duyệt trong trận",
+    "animation": "kiemthe-sixstate-20261228-033956-uniform: 6 clip quay trên Flow 28/12/2026 theo mẫu 1 chủ dự án duyệt; chờ duyệt trong trận",
     "vfx": "pháo, hàm vàng, bụi, giấy vẽ bằng công cụ tạo ảnh Canva; chờ duyệt",
     "sfx": "trộn từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp; chờ nghe duyệt",
     "timing": "chờ duyệt"
