@@ -63,4 +63,125 @@
   #integratedResultV6.irv-v7.irv-defeat .irv-tip img{width:56%;margin-bottom:1px}
 }
 @media (prefers-reduced-motion:reduce){#integratedResultV6.irv-v7 .rv7-title,#integratedResultV6.irv-v7 .irv-result,#integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips,#integratedResultV6.irv-v7 .irv-rewards h2,#integratedResultV6.irv-v7 .irv-reward-note,#integratedResultV6.irv-v7 .irv-loot,#integratedResultV6.irv-v7 .irv-tip,#integratedResultV6.irv-v7 .irv-actions{opacity:1}#integratedResultV6.irv-v7 .rv7-rays{opacity:.75}#integratedResultV6.irv-v7 .rv7-sheen{display:none}}
+
+/* Lower receipt panels only — keep the authored result title, arena, MVP, animation
+   and actual reward/route owners intact. Gold slices are from the existing GHD frame. */
+#integratedResultV6.irv-v7 .irv-rewards,
+#integratedResultV6.irv-v7 .irv-tips{
+  top:max(65.5%,calc(50% + min(100vw,56.25vh)*.252 + 24px))!important;
+  bottom:max(11.5%,calc(max(5%,env(safe-area-inset-bottom)) + max(54px,calc(min(100vw,56.25vh)*.122 + 8px))))!important;
+  left:4%!important;right:4%!important;
+  box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#b98c4b #30160c;
+  border:10px solid transparent;border-image:url("assets/ui/kit/ghd/panel-wood.webp") 40 65 stretch;
+  border-image-width:10px 9px;
+  padding:3px 5px 4px;
+  background-color:#30170d;background-image:linear-gradient(150deg,#160905a8,#37170dbb),url("assets/ui/kit/ghd/wood.webp");
+  background-size:100% 100%;background-clip:padding-box;
+  filter:drop-shadow(0 6px 9px #100703aa);color:#ffebbc;text-shadow:0 1px 2px #1b0b04;
+}
+#integratedResultV6.irv-v7 .irv-rewards h2,
+#integratedResultV6.irv-v7 .irv-tips::before{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin:0 0 5px;padding:0;
+  font:800 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-style:normal;letter-spacing:.09em;color:#ffe9b8;text-align:center;text-transform:uppercase;
+  text-shadow:0 1px 2px #1c0904;
+}
+#integratedResultV6.irv-v7 .irv-rewards h2::before,
+#integratedResultV6.irv-v7 .irv-rewards h2::after{
+  content:"";flex:0 0 19px;height:7px;background:url("assets/ui/kit/ghd/tab-wood.webp") center/100% 100% no-repeat
+}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid,
+#integratedResultV6.irv-v7 .irv-tips .irv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;align-items:stretch}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid{max-width:272px;margin:0 auto}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:only-child){grid-template-columns:minmax(0,140px)!important;justify-content:center}
+#integratedResultV6.irv-v7 .irv-loot,
+#integratedResultV6.irv-v7 .irv-tip{
+  min-width:0;box-sizing:border-box;position:relative;
+  border:5px solid transparent!important;border-image:url("assets/ui/kit/ghd/panel-wood.webp") 40 65 stretch!important;
+  border-image-width:5px!important;
+  background-color:#432417!important;background-image:linear-gradient(0deg,#2d1309a0,#4f281574),url("assets/ui/kit/ghd/wood.webp")!important;
+  background-size:100% 100%!important;background-clip:padding-box!important;
+  color:#ffedc5!important;text-shadow:0 1px 2px #1e0c05;
+  border-radius:6px!important;box-shadow:0 2px 4px #12060280!important;
+}
+#integratedResultV6.irv-v7 .irv-loot{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:3px 4px 4px;gap:1px;min-height:0;text-align:center
+}
+#integratedResultV6.irv-v7 .irv-loot img{
+  display:block;position:static;width:clamp(42px,7vh,62px);height:clamp(42px,7vh,62px);
+  max-width:100%;margin:0;object-fit:contain;border-radius:0;
+  filter:drop-shadow(0 3px 4px #1a0906aa)
+}
+#integratedResultV6.irv-v7 .irv-loot strong{
+  margin:0;font:900 17px/1.06 system-ui,sans-serif;color:#ffdc88;text-shadow:0 1px 2px #251006
+}
+#integratedResultV6.irv-v7 .irv-loot span,
+#integratedResultV6.irv-v7 .irv-loot small{
+  display:block;min-width:0;max-width:100%;overflow:visible;white-space:normal;overflow-wrap:anywhere;
+  -webkit-line-clamp:unset;-webkit-box-orient:initial;
+  font:750 11px/1.15 system-ui,sans-serif;color:#fff0d0;text-shadow:0 1px 2px #261106
+}
+#integratedResultV6.irv-v7 .irv-loot small{font:500 9px/1.15 system-ui,sans-serif;color:#e8c78f;margin:0}
+#integratedResultV6.irv-v7 .irv-loot small:empty{display:none}
+#integratedResultV6.irv-v7 .irv-reward-note{
+  margin:5px 0 0;padding:0 2px;
+  font:500 10px/1.25 system-ui,sans-serif;color:#f0d4a4;text-shadow:0 1px 2px #261106;text-align:center
+}
+/* Campaign previews can include XP, main-quest loot and chapter extras. 3+ real
+   rows use compact horizontal tiles rather than crowding tiny vertical cards. */
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)){max-width:none}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)) .irv-loot{
+  display:grid;grid-template-columns:31px minmax(0,1fr);grid-template-rows:auto auto auto;
+  align-content:center;justify-items:start;column-gap:4px;row-gap:0;padding:2px 3px;text-align:left
+}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)) .irv-loot img{grid-column:1;grid-row:1/span 3;width:31px;height:31px;align-self:center}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)) .irv-loot strong{grid-column:2;grid-row:1;font-size:13px}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)) .irv-loot span{grid-column:2;grid-row:2;font-size:10px}
+#integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)) .irv-loot small{grid-column:2;grid-row:3;font-size:8.5px;line-height:1.12}
+/* Four real defeat actions: icon + full label in a 2x2 gold-framed grid. */
+#integratedResultV6.irv-v7 .irv-tip{
+  appearance:none;display:grid;grid-template-columns:clamp(34px,6.3vh,50px) minmax(0,1fr);
+  align-items:center;column-gap:6px;min-height:52px;padding:2px 5px;text-align:left;
+  font:800 12px/1.18 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;cursor:pointer
+}
+#integratedResultV6.irv-v7 .irv-tip img{
+  display:block;grid-column:1;width:100%!important;height:auto!important;
+  aspect-ratio:1;max-width:none;margin:0!important;object-fit:contain;border-radius:0;
+  filter:drop-shadow(0 3px 4px #1a0906aa)
+}
+#integratedResultV6.irv-v7 .irv-tip:active{filter:brightness(1.13)}
+#integratedResultV6.irv-v7 .irv-tip:focus-visible{outline:2px solid #ffe2a0;outline-offset:1px}
+@media(min-width:500px){
+  #integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+  #integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips{left:3%!important;right:3%!important;border-width:8px;border-image-width:8px;padding:2px 3px 3px}
+  #integratedResultV6.irv-v7 .irv-rewards h2,#integratedResultV6.irv-v7 .irv-tips::before{font-size:12px;letter-spacing:.055em;margin-bottom:3px}
+  #integratedResultV6.irv-v7 .irv-tip{grid-template-columns:36px minmax(0,1fr);column-gap:4px;min-height:46px;padding:2px 3px;font-size:11px}
+}
+@media(max-width:360px) and (max-height:620px){
+  #integratedResultV6.irv-v7.irv-defeat .irv-tips{top:max(65.5%,calc(50% - 20px + min(100vw,56.25vh)*.252 + 24px))!important}
+  #integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips{border-width:4px;border-image-width:4px;padding:0 2px 1px}
+  #integratedResultV6.irv-v7 .irv-rewards h2,#integratedResultV6.irv-v7 .irv-tips::before{font-size:10.5px;line-height:1.1;margin-bottom:1px;letter-spacing:.03em}
+  #integratedResultV6.irv-v7 .irv-rewards .irv-grid,#integratedResultV6.irv-v7 .irv-tips .irv-grid{gap:4px!important}
+  #integratedResultV6.irv-v7 .irv-tip{grid-template-columns:29px minmax(0,1fr);column-gap:3px;min-height:44px;padding:1px 2px;font-size:10px;line-height:1.12;border-width:4px!important;border-image-width:4px!important}
+  #integratedResultV6.irv-v7 .irv-loot{padding:1px 2px;border-width:4px!important;border-image-width:4px!important}
+  #integratedResultV6.irv-v7 .irv-loot img{width:34px;height:34px}
+  #integratedResultV6.irv-v7 .irv-loot strong{font-size:14px}
+  #integratedResultV6.irv-v7 .irv-loot span{font-size:10px}
+  #integratedResultV6.irv-v7 .irv-reward-note{font-size:9px;line-height:1.15;margin-top:3px}
+  #integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)) .irv-loot{grid-template-columns:25px minmax(0,1fr);column-gap:3px}
+  #integratedResultV6.irv-v7 .irv-rewards .irv-grid:has(.irv-loot:nth-child(3)) .irv-loot img{width:25px;height:25px}
+}
+
+
+@media(min-width:761px){
+ #integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips{border-width:8px;border-image-width:8px;padding:2px 4px 3px}
+ #integratedResultV6.irv-v7 .irv-tip{grid-template-columns:42px minmax(0,1fr);min-height:53px;padding:1px 4px}
+ #integratedResultV6.irv-v7 .irv-loot img{width:46px;height:46px}
+}
+
 </style>
