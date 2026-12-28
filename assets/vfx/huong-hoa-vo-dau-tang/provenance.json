@@ -2,7 +2,7 @@
   "source": {
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
     "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
-    "thunderV8": "Original offline bronze incense storm; native source censer and the existing live shield art/render owner unchanged."
+    "thunderV8": "Original offline bronze incense storm plus the exact source vessel frame zero with mild contrast; native source clip and existing live shield renderer remain untouched."
   },
   "clips": {
     "vfx-basic": {
@@ -121,22 +121,22 @@
       "bytes": 22260
     },
     "vfx-bd-huong-cloud": {
-      "file": "vfx-bd-huong-cloud-9d09d1f1.webp",
+      "file": "vfx-bd-huong-cloud-28a88c19.webp",
       "frames": 3,
       "cols": 3,
       "rows": 1,
-      "cellW": 420,
-      "cellH": 240,
-      "atlasWidth": 1260,
-      "atlasHeight": 240,
+      "cellW": 220,
+      "cellH": 420,
+      "atlasWidth": 660,
+      "atlasHeight": 420,
       "frameMs": 90,
       "blend": "source-over",
-      "pivot": 210.0,
-      "foot": 120.0,
+      "pivot": 110.0,
+      "foot": 210.0,
       "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
       "role": "Khối khói hương nâu đồng cuộn tầng, vùng thẫm sâu và ánh hổ phách.",
-      "sha256": "9d09d1f1df0997daa4a76a64074fe0ab495ac34f9d16b607ad9a21dd916e0b00",
-      "bytes": 245292
+      "sha256": "28a88c190b0c124147f6c32ca4cf6b0d7f4cfe9f81543fdc8c34cfd805ce48ea",
+      "bytes": 152678
     },
     "vfx-bd-huong-ground": {
       "file": "vfx-bd-huong-ground-3dcdc201.webp",
@@ -209,6 +209,24 @@
       "role": "Tàn hương/mảnh đồng nhỏ rơi sau đòn thật.",
       "sha256": "df7ca3d9f8eeba62e31523df3facb518e5e1bb14e0fdba67b79d63da2e3836bf",
       "bytes": 16834
+    },
+    "vfx-bd-huong-vessel": {
+      "file": "vfx-bd-huong-vessel-1201c62d.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 180,
+      "cellH": 164,
+      "atlasWidth": 180,
+      "atlasHeight": 164,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 90.0,
+      "foot": 82.0,
+      "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
+      "role": "Lư hương đồng chính xác khung 0 owner, cắt sát alpha và nâng tương phản nhẹ; không thay clip gốc.",
+      "sha256": "1201c62db985c77487b348042ecd3fd86343ef1b62f1be745a6d0e1668725bf1",
+      "bytes": 22300
     }
   },
   "sfx": {

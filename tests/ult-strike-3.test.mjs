@@ -56,7 +56,7 @@ test('the change is additive: everything main had is unchanged except the stage 
       const backdrop = u.cinematic.backdrop;
       assert.equal(backdrop.from, u.cinematic.dim.from, slug);
       assert.equal(backdrop.to + backdrop.out, u.vfxEnd, slug);
-      assert.deepEqual(backdrop.art, ['vfx-bd-huong-cloud','vfx-bd-huong-ground','vfx-bd-huong-bolt','vfx-bd-huong-seal','vfx-bd-huong-ember'], slug);
+      assert.deepEqual(backdrop.art, ['vfx-bd-huong-cloud','vfx-bd-huong-ground','vfx-bd-huong-bolt','vfx-bd-huong-seal','vfx-bd-huong-ember','vfx-bd-huong-vessel'], slug);
       delete u.cinematic.backdrop;
     }
 

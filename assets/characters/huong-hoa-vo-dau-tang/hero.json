@@ -165,7 +165,8 @@
               "vfx-bd-huong-ground",
               "vfx-bd-huong-bolt",
               "vfx-bd-huong-seal",
-              "vfx-bd-huong-ember"
+              "vfx-bd-huong-ember",
+              "vfx-bd-huong-vessel"
             ],
             "source": "Owner 14/12 scattered lightning and 17/12 great censer/after-smoke; actual live shield source only, existing shield renderer untouched."
           },

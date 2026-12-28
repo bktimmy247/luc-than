@@ -17,7 +17,7 @@ test('Hương Hỏa retains every owner kit, native source marker, original cens
  assert.ok(!u.cinematic.spectacle);
  assert.match(h.kit.ultimate.desc,/6% máu tối đa.*giảm công 10%/);
 });
-test('five small thunder/guard atlases: hashes, clean alpha, no white, peak including EVERY separately prewarmed shield page',async()=>{
+test('six small thunder/guard atlases: hashes, clean alpha, no white, peak including EVERY separately prewarmed shield page',async()=>{
  let fresh=0;
  for(const key of b.art){
   const c=m.clips[key],buf=readFileSync(h.vfxBase+c.file);assert.equal(hash(buf),c.sha256);assert.ok(c.file.includes(c.sha256.slice(0,8)));
@@ -66,4 +66,29 @@ test('thunder endpoints only after true hit plan, allied seals strictly live/sou
   if(!skipping&&!reduced)assert.ok(seenBolt>8&&seenSeal>8);
   assert.equal(JSON.stringify([units,info]),snap);
  }
+});
+test('three distinct dark incense columns prepare one exact source vessel and the principal bolt connects it to the first real target',()=>{
+ const r=readFileSync('src/runtime/authored-hero.js','utf8');
+ const a=r.indexOf('function authoredCinematicLevel('),z=r.indexOf('function drawAuthoredCinematic('),c=r.indexOf('// ---- ultimate backdrop (opt-in'),d=r.indexOf('// ---- full-screen ultimate overlay (opt-in');
+ const clips=Object.fromEntries([...b.art,'vfx-ultimate'].map(key=>{const x=m.clips[key];return [key,{...x,pages:[{src:h.vfxBase+x.file,cols:x.cols,rows:x.rows,atlasWidth:x.atlasWidth,atlasHeight:x.atlasHeight}]}]}));
+ assert.match(m.clips['vfx-bd-huong-vessel'].role,/khung 0 owner/);
+ const foe={id:'e',x:1150,y:550,h:100,hp:90000,team:'enemy',statuses:[]},actor={id:'me',x:400,y:550,h:100,hp:90000,team:'player',statuses:[]};
+ const stage={h:100,dir:1,hits:[{...foe,at:2280,i:0}],spawns:[{main:true,x:foe.x,y:foe.y,t:2280,clipStart:950,size:1}]};
+ const info={def:{clips},spec:u,targets:['e'],actor,stagePlan:stage};let oldDraw=0;
+ const scope=vm.createContext({Math,Number,TEAM_ENEMY:'enemy',WORLD:{width:1600,height:870},REDUCED_MOTION:false,units:[actor,foe],authoredBodyHeight:q=>q.h,getUnit:id=>id==='me'?actor:foe,__hvIsSkipping:()=>false,authoredVisibleWorldRect:()=>({l:0,t:0,r:1600,b:870}),authoredPage:(def,key)=>({...def.clips[key],key}),authoredReady:()=>true,
+  authoredStagePieceAt:(plan,s,age)=>age>=u.release?{x:s.x,yd:s.y-50,size:200,alpha:1}:null,
+  drawAuthoredVfxClip:(ctx,def,key,age,x,y,size,opt)=>{assert.equal(key,'vfx-ultimate');assert.ok(opt.alpha<=.72);oldDraw++}});
+ vm.runInContext(r.slice(a,z)+'\n'+r.slice(c,d),scope);
+ function frame(age){let x=0,y=0,rot=0,stack=[],ops=[];const ctx={save(){stack.push([x,y,rot]);},restore(){[x,y,rot]=stack.pop()},translate(a,b){x=a;y=b;rot=0},rotate(a){rot=a},fillRect(){},drawImage(im,sx,sy,sw,sh,...dst){ops.push({key:im.key,x,y,rot,w:dst[2],h:dst[3]})}};
+  scope.drawAuthoredBackdrop(ctx,info,b,age,false);assert.equal(stack.length,0);return ops;
+ }
+ const prep=frame(2010),v=prep.find(q=>q.key==='vfx-bd-huong-vessel'),smoke=prep.filter(q=>q.key==='vfx-bd-huong-cloud');
+ assert.ok(v&&v.w>180&&v.h>150,'large recognizable exact source vessel');
+ assert.equal(smoke.length,3);assert.equal(new Set(smoke.map(q=>q.x+','+q.y)).size,3);assert.ok(smoke.every(q=>q.h>q.w));
+ assert.ok(!prep.some(q=>q.key==='vfx-bd-huong-bolt'));
+ const hit=frame(2280),v2=hit.find(q=>q.key==='vfx-bd-huong-vessel'),bolt=hit.find(q=>q.key==='vfx-bd-huong-bolt'&&q.w>=75);
+ assert.ok(v2&&bolt&&oldDraw>=2,'native source still drawn, new connected fork on contact');
+ const dx=-Math.sin(bolt.rot)*bolt.h/2,dy=Math.cos(bolt.rot)*bolt.h/2;
+ assert.ok(Math.hypot(bolt.x+dx-foe.x,bolt.y+dy-(foe.y-45))<35,'contact at true target');
+ assert.ok(Math.hypot(bolt.x-dx-v2.x,bolt.y-dy-(v2.y-v2.h*.28))<45,'other endpoint at the actual source vessel');
 });

@@ -8,7 +8,7 @@ if(m.frames.some((x,i)=>i>0&&Math.abs(x.wall-m.frames[i-1].wall-100/3)>.1))throw
 const keys=['huong-hoa-vo-dau-tang-ultimate-vfx','huong-hoa-vo-dau-tang-ultimate','huong-hoa-vo-dau-tang-ultimate-hit'],c=m.cues.filter(([,c])=>keys.includes(c));
 if(keys.some(k=>!c.some(([,v])=>v===k))||c.length>15)throw Error('Unexpected native cues '+JSON.stringify(c));
 const delay=c.map(([t])=>Math.max(0,Math.round(t-m.frames[0].wall))),duration=m.frames.length/30;
-const audio=delay.map((d,i)=>'['+(i+1)+':a]adelay='+d+':all=1,volume=0.62[a'+i+']').join(';')+';'+delay.map((d,i)=>'[a'+i+']').join('')+'amix=inputs='+delay.length+':normalize=0,alimiter=limit=0.80,apad[a]';
+const audio=delay.map((d,i)=>'['+(i+1)+':a]adelay='+d+':all=1,volume=0.62[a'+i+']').join(';')+';'+delay.map((d,i)=>'[a'+i+']').join('')+'amix=inputs='+delay.length+':normalize=0,alimiter=limit=0.80:level=false,apad[a]';
 const clips=c.map(([,v])=>join(R,'assets/audio/sfx/huong-hoa-vo-dau-tang',v.slice('huong-hoa-vo-dau-tang-'.length)+'.wav')),video=join(O,'huong-hoa-v8-native.mp4');
 const ff=(exe,args)=>{const q=spawnSync(exe,args,{encoding:'utf8',maxBuffer:20*1024*1024});if(q.status!==0)throw Error(exe+' '+(q.error?.message||q.stderr||q.signal||q.status));return q.stdout;};
 for(const [scale,crf] of [['540:-2','23'],['480:-2','26'],['420:-2','27']]){

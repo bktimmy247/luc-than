@@ -3,7 +3,7 @@
 Offline seeded NumPy/Pillow material. Existing native censer clip and live glass shield stay untouched.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 import argparse, hashlib, io, json, math
 import numpy as np
 ROOT=Path(__file__).resolve().parents[2];DIR=ROOT/'assets/vfx/huong-hoa-vo-dau-tang';TAU=2*np.pi
@@ -20,21 +20,29 @@ def rgba(rgb,a,x,y):
  a=S(a)*S((1-abs(x))/.05)*S((1-abs(y))/.05);A=np.uint8(np.round(a*255));C=np.uint8(np.clip(rgb,0,229));C[A==0]=0
  return Image.fromarray(np.dstack((C,A)),'RGBA')
 def cloud(i):
- w,h=420,240;x,y=coords(w,h);p=i*TAU/3
- # layered, rising incense banks, warm core / cool grey-violet shadows
- n=noise(813,x*2+.09*np.cos(p),y*2.7+.08*np.sin(p));m=noise(431,x*4,y*4+.08*np.cos(p));q=noise(197,x*7,y*6)
- r=np.hypot(x/(.94+.04*np.sin(y*13)),y/(.87+.07*np.sin(x*8)))
- density=S((1.03-r+.16*(n-.5))/.38)
- curl=0
- for j in range(4):
-  cx=-.65+j*.42+.13*np.sin(y*6+p+j)
-  curl+=np.exp(-((x-cx)/(.16+.05*(1+y)))**2)*S((.8-y)/.42)*(.38+.62*n)
- folds=S((n*.6+m*.4-.28)*2.1)
- L=S((.25+.39*np.sin((y+.20*np.sin(x*5+p))*8+n*6)**2)*folds+.34*S(curl))
- edge=S((m-n+.20)*2.4);hot=S((L-.31)*1.85)
- rgb=np.stack([21+85*L+52*hot+17*edge,14+51*L+30*hot+14*edge,12+35*L+9*hot+13*edge],-1)
- alpha=density*(.52+.37*folds+.11*S(curl))
+ w,h=220,420;x,y=coords(w,h);p=i*TAU/3
+ # Tall vortex of incense: dark dense core, twisted translucent smoke skirts, reflected bronze light on the rim.
+ n=noise(813+i,x*2.3+.09*np.cos(p),y*5.0+.08*np.sin(p));m=noise(431+i,x*4,y*8+.08*np.cos(p));q=noise(197,x*7,y*12)
+ rise=(1-y)/2;cx=.15*np.sin(7*y+p)+.11*np.sin(y*13+p*.7);width=.21+.47*rise+.08*np.sin(y*11+p)
+ rx=(x-cx)/np.maximum(.17,width);vertical=S((1-abs(y))/.17)
+ shape=S((1.02-abs(rx)+.27*(n-.5))/.43)*vertical
+ core=np.exp(-(rx/.49)**2)*(.71+.29*n)
+ swirl=.5+.5*np.sin(y*29+rx*7+n*8+p)
+ coil=np.exp(-((abs(rx)-(.59+.11*np.sin(y*17+p)))/.24)**2)*(swirl**2)*vertical
+ wisps=S((m-n+.21)*2.2)*np.exp(-((abs(rx)-.85)/.38)**2)*vertical
+ vol=S(.47*coil+.35*wisps+.25*n);hot=S((vol-.32)*1.7)*(.56+.44*(1-rise))
+ rgb=np.stack([17+99*vol+112*hot-8*core,12+59*vol+68*hot-3*core,10+35*vol+17*hot],-1)
+ alpha=shape*(.70+.24*core+.13*coil)
  return rgba(rgb,alpha,x,y)
+def vessel(meta):
+ # Derive only the exact bronze vessel from the owner's frame zero, before the lightning appears.
+ src=Image.open(DIR/meta['file']).convert('RGBA');cw,ch=meta['cellW'],meta['cellH']
+ f=src.crop((0,0,cw,ch));bbox=f.getbbox();f=f.crop(bbox)
+ f.thumbnail((166,154),Image.Resampling.LANCZOS)
+ # Exact owner silhouette; minor tonal relief/contrast to remain legible under a storm, no invented object.
+ rgb=f.convert('RGB');rgb=ImageEnhance.Contrast(rgb).enhance(1.25);rgb=ImageEnhance.Brightness(rgb).enhance(1.21);rgb=rgb.filter(ImageFilter.UnsharpMask(radius=1,percent=105,threshold=2))
+ f=rgb.convert('RGBA');f.putalpha(src.crop((0,0,cw,ch)).crop(bbox).resize(rgb.size,Image.Resampling.LANCZOS).getchannel('A'))
+ out=Image.new('RGBA',(180,164));out.alpha_composite(f,((180-f.width)//2,(164-f.height)//2));return out
 def ground(i):
  w,h=360,180;x,y=coords(w,h);r=np.hypot(x,y);th=np.arctan2(y,x);n=noise(613,x*2,y*3);m=noise(341,x*5,y*7);p=(i+1)/3
  edge=S((.94-r+.11*(n-.5))/.24);k=S((p+.20-r)/.22)
@@ -119,6 +127,7 @@ def save(key,frames,cols,role,ms=90):
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--preview',type=Path);a=ap.parse_args();p=DIR/'provenance.json';m=json.loads(p.read_text())
  specs={
+ 'vfx-bd-huong-vessel':([vessel(m['clips']['vfx-ultimate'])],1,'Lư hương đồng chính xác khung 0 owner, cắt sát alpha và nâng tương phản nhẹ; không thay clip gốc.'),
  'vfx-bd-huong-cloud':([cloud(i) for i in range(3)],3,'Khối khói hương nâu đồng cuộn tầng, vùng thẫm sâu và ánh hổ phách.'),
  'vfx-bd-huong-ground':([ground(i) for i in range(3)],3,'Đất cháy, vòng lễ đồng đục và vết nứt nóng sau lần sét thật.'),
  'vfx-bd-huong-bolt':([bolt(i) for i in range(4)],2,'Luồng sét vàng phân nhánh thật, dây nhỏ đồng xanh; đầu cắm đúng điểm va chạm.'),
@@ -129,6 +138,6 @@ def main():
   if old and old['file']!=m['clips'][k]['file']:(DIR/old['file']).unlink(missing_ok=True)
   if a.preview:
    a.preview.mkdir(parents=True,exist_ok=True);fr=frames[len(frames)//2];im=Image.new('RGB',fr.size,(21,19,17));im.paste(fr,(0,0),fr);im.save(a.preview/(k+'.jpg'),quality=94)
- m['source']['thunderV8']='Original offline bronze incense storm; native source censer and the existing live shield art/render owner unchanged.'
+ m['source']['thunderV8']='Original offline bronze incense storm plus the exact source vessel frame zero with mild contrast; native source clip and existing live shield renderer remain untouched.'
  p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n');print('new decoded MiB',sum(c['atlasWidth']*c['atlasHeight']*4 for k,c in m['clips'].items() if k.startswith('vfx-bd-huong'))/2**20)
 if __name__=='__main__':main()
