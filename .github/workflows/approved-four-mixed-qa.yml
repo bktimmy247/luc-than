@@ -1,0 +1,33 @@
+name: Approved Four mixed roster QA
+on:
+  pull_request:
+    paths:
+      - 'scripts/qa-approved-four-mixed.mjs'
+      - 'battle.html'
+      - '.github/workflows/approved-four-mixed-qa.yml'
+permissions: {contents: read}
+jobs:
+  mixed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - name: Build immutable original main
+        run: |
+          git fetch --no-tags --depth=1 origin 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          git worktree add --detach "$RUNNER_TEMP/four-before" 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          cp scripts/qa-approved-four-mixed.mjs "$RUNNER_TEMP/four-before/scripts/"
+          cd "$RUNNER_TEMP/four-before"
+          npm ci
+          npm run build
+      - name: Paired mixed-roster native casts
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          (cd "$RUNNER_TEMP/four-before" && node scripts/qa-approved-four-mixed.mjs "$RUNNER_TEMP/four-before.json")
+          node scripts/qa-approved-four-mixed.mjs "$RUNNER_TEMP/four-after.json"
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const [a,b]=process.argv.slice(1).map(p=>JSON.parse(fs.readFileSync(p))); const gameplay=x=>x.cases.map(c=>({w:c.w,h:c.h,speed:c.speed,ok:c.ok,casts:c.casts.map(({actor,before,after})=>({actor,before,after}))})); assert.equal(a.cases.length,2);assert.equal(b.cases.length,2);assert.ok(a.cases.concat(b.cases).every(c=>c.ok&&c.casts.length===8));assert.deepEqual(gameplay(a),gameplay(b));console.log("MIXED_COMPARE_EXACT",JSON.stringify({cases:2,casts:16,beforePeak:a.cases.map(c=>c.peak),afterPeak:b.cases.map(c=>c.peak)}))' "$RUNNER_TEMP/four-before.json" "$RUNNER_TEMP/four-after.json"

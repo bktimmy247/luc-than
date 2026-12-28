@@ -9,7 +9,7 @@ import vm from 'node:vm';
 // the wash colour (no white flash). Additive data only, the hero's own frames only.
 // Heroes whose ultimate the owner replaced on 23 and 24/12/2026 with a staged one are checked in tests/ult-scene.test.mjs instead.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const NINE = ['tieu-linh', 'lang-nguyet', 'nguyet-diep', 'khiet-dan', 'thiet-thi-ma-quan', 'can-hon-phan-quan'];
+const NINE = ['tieu-linh', 'khiet-dan', 'thiet-thi-ma-quan', 'can-hon-phan-quan'];
 const HELD = ['tieu-linh', 'lang-nguyet'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
@@ -58,6 +58,12 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Owner-approved Phán Quan only: the additive judgement spectacle is tested
+    // separately in can-hon-judgement.test.mjs; all pre-existing fields stay exact.
+    if (slug === 'can-hon-phan-quan' && !w.cinematic.spectacle) {
+      assert.equal(u.cinematic.spectacle?.kind, 'judgement');
+      delete u.cinematic.spectacle;
+    }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

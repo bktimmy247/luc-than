@@ -16,7 +16,9 @@ const HEROES={
  'qua-nhan-khong-mat':['wash'],
 };
 const BLOCKS=['sweep','wash','slashes','linger'];
-const hero=slug=>JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8'));
+const currentHero=slug=>JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8'));
+// Keep exercising the legacy Ref17 renderer after Nguyệt Điệp migrated to the staged painter.
+const hero=slug=>slug==='nguyet-diep'?JSON.parse(readFileSync('tests/fixtures/nguyet-diep-vfx-baseline.json','utf8')):currentHero(slug);
 const pack=slug=>JSON.parse(readFileSync(hero(slug).vfxMeta,'utf8'));
 // Approved pre-Ref17 ultimate data at 0829939a2f11468c565bb427fd8bd0ca00822178.
 // Canonical fingerprints avoid a moving origin/main and work in shallow checkouts.
@@ -229,6 +231,6 @@ test('the lingering fire keeps burning after the ulti lets go of its atlas page'
 
 test('battle.html carries the current flourish blocks of every hero (resync after a hero.json edit)',()=>{
  const html=readFileSync(new URL('../battle.html',import.meta.url),'utf8');
- for(const [slug,want] of Object.entries(HEROES)){const c=hero(slug).battle.actions.ultimate.cinematic;
-  for(const k of want)assert.ok(html.includes(JSON.stringify(c[k])),`${slug} ${k} is stale in battle.html: run scripts/hero/resync-authored-runtime.mjs`);}
+ for(const slug of Object.keys(HEROES)){const c=currentHero(slug).battle.actions.ultimate.cinematic;
+  for(const k of BLOCKS.filter(k=>c[k]))assert.ok(html.includes(JSON.stringify(c[k])),`${slug} ${k} is stale in battle.html: run scripts/hero/resync-authored-runtime.mjs`);}
 });
