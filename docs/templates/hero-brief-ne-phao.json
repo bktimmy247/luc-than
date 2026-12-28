@@ -1,16 +1,16 @@
 {
-  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở NE_PHAO trong src/domain/combat/splus-mechanics.mjs.",
+  "_help": "Ý tưởng, bộ chiêu và tạo hình chủ dự án duyệt 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở NE_PHAO trong src/domain/combat/splus-mechanics.mjs.",
   "key": "ne_phao",
   "slug": "ne-phao",
-  "name": "Nê Pháo Đại Nương",
-  "fullName": "Nê Pháo Đại Nương - Lò Gốm Nổ Trời",
+  "name": "Nê Pháo",
+  "fullName": "Nê Pháo Đại Nương",
   "he": "tho",
   "faction": "an_ba_dao",
   "archetype": "marksman",
   "rarity": "ssr",
-  "color": "#b8683a",
-  "role": "Xạ thủ pháo rơi chậm",
-  "weapon": "Chum nghê",
+  "color": "#4aa3ff",
+  "role": "Xạ thủ bắn pháo hẹn giờ vào ô",
+  "weapon": "Khẩu pháo đất nung mặt sư",
   "gender": "Nữ",
   "age": "Thanh niên",
   "recommendedSlots": [
@@ -18,10 +18,10 @@
     4,
     5
   ],
-  "introduction": "Bà chủ lò gốm vác cả chiếc chum nghê làm nòng pháo. Đất nàng nhào, lửa nàng nung, còn rơi trúng đầu ai thì phải đợi một lát mới biết.",
+  "introduction": "Thợ gốm có tiếng pháo đất to nhất vùng. Pháo của cô rơi chậm, nhưng ai còn đứng đó khi pháo rơi thì nhớ cả đời.",
   "voice": {
-    "lobby": "Pháo ta bắn rồi mới rơi! Cứ đứng yên đó… mà đợi!",
-    "ultimate": "Úp cả lò cho ta!"
+    "lobby": "Cứ đứng yên đó đi. Pháo của ta rơi chậm lắm, nhưng rơi trúng rồi... thì nhớ cả đời!",
+    "ultimate": "Đất trời, úp xuống!"
   },
   "stats": {
     "hp": 1280,
@@ -33,21 +33,21 @@
   "kit": {
     "passive": {
       "name": "Đất Dẻo Bám Chân",
-      "desc": "Kẻ trúng pháo bị [Dính Đất] 1 hiệp: giảm 15% Tốc và không thể bị dời khỏi ô. Pháo rơi vào ô trống thì Nê Pháo nhận lại 20 nộ."
+      "desc": "Ai trúng pháo bị [Dính Đất]: giảm 15% Tốc và không bị dời khỏi ô trong 1 hiệp. Pháo rơi vào ô trống thì Nê Pháo nhận lại 20 nộ."
     },
     "basic": {
       "name": "Pháo Tung Trời",
       "power": 2,
       "target": "enemy",
       "hits": 1,
-      "desc": "Nã một quả pháo đất nung lên trời, nhắm vào ô của địch còn nhiều máu nhất. Đầu hiệp sau pháo mới rơi, không né được: kẻ đứng trên ô đó chịu 200% Công, kẻ ở ô kề bên chịu 55% Công. Pháo đã bay thì nàng gục vẫn rơi."
+      "desc": "Tung quả pháo lên trời, nhắm ô của địch nhiều máu nhất. Đầu hiệp sau pháo rơi: gây 200% Công lên kẻ đứng ở ô đó và 55% Công lên các ô kề bên. Nê Pháo có gục thì pháo đang bay vẫn rơi."
     },
     "ultimate": {
       "name": "Đại Địa Nhất Pháo",
       "power": 2,
       "target": "aoe_enemy",
       "hits": 3,
-      "desc": "Chiếc chum nghê khổng lồ úp xuống cả đội địch, hơi nén xé toạc đáy chum, rồi thân chum bung thành dải đất quất ngang và vỡ vụn. Mỗi địch chịu tổng 200% Công qua ba nhịp và dính [Dính Đất]."
+      "desc": "Nặn đất thành quả pháo khổng lồ úp trọn đội địch, dồn hơi cho nổ tung rồi quất dải đất qua hết đội hình. Tổng 200% Công lên mỗi địch, chia ba nhịp 40%, 100%, 60%. Trúng ngay trong lượt."
     }
   }
 }

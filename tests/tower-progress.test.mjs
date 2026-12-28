@@ -185,7 +185,10 @@ test('Tower trial selection replays one accepted receipt but permits intentional
   for (const path of ['src/ui/tower-runtime.js', 'src/ui/folded/tower-runtime-v1-body.html']) {
     const runtime = src(path);
     const commit = runtime.slice(runtime.indexOf('  function commitTower('), runtime.indexOf('  function ssrPool()'));
-    const selection = runtime.slice(runtime.indexOf('  const baseSelect'), runtime.indexOf('  const baseClaim'));
+    const start = runtime.indexOf('  const baseSelect');
+    const end = runtime.indexOf('  // A milestone receipt', start);
+    assert.ok(start >= 0 && end > start, 'Tower selection owner boundary');
+    const selection = runtime.slice(start, end);
     const harness = new Function('prepareTowerSelectTrial','executeLocalTransaction','prepareSaveState','initial',
       'let P=initial, towerSelectTrial; const toast=()=>{},renderTower=()=>{}; function persist(){ P=prepareSaveState(P,{previousRevision:P.revision,now:1});return true; }\n'
       + host + commit + selection

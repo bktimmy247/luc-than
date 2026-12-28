@@ -1,389 +1,153 @@
 {
   "source": {
-    "vfx": "vẽ riêng cho Nê Pháo 27/12/2026 bằng số thực; chum khổng lồ, dải đất và mảnh gốm cắt từ chính chiếc chum trong clip tuyệt kỹ của nàng",
-    "sfx": "trộn bằng scripts/hero/act-sfx.py"
+    "vfx": "quả pháo mặt sư, ấn đất nung, vụ nổ, lửa miệng pháo, quả pháo khổng lồ, vành pháo vỡ, cột lửa đất, dải đất vẽ bằng công cụ tạo ảnh Canva 27/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
   },
   "clips": {
-    "vfx-bong": {
-      "frames": 8,
-      "cellW": 400,
-      "cellH": 168,
-      "frameMs": 90,
-      "blend": "source-over",
-      "pivot": 200,
-      "foot": 84,
-      "role": "bóng và vòng cảnh báo trên ô bị nhắm",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-bong-162adda1.webp",
-      "cols": 4,
-      "rows": 2,
-      "atlasWidth": 1600,
-      "atlasHeight": 336,
-      "sha256": "162adda1b013934906bac053d3c3dde13d06b3d91943b1d05567ede07f1dd958",
-      "bytes": 237006
-    },
-    "vfx-dan": {
-      "frames": 6,
-      "cellW": 320,
-      "cellH": 140,
-      "frameMs": 55,
-      "blend": "source-over",
-      "pivot": 226,
-      "foot": 70,
-      "role": "quả pháo đất nung có gân lam đang bay",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-dan-fcb52522.webp",
-      "cols": 3,
-      "rows": 2,
-      "atlasWidth": 960,
-      "atlasHeight": 280,
-      "sha256": "fcb5252238c6cf395304d93ade6d3ae40d95e7128f4ae598a1bbeabdec301ee1",
-      "bytes": 83282
-    },
-    "vfx-manh": {
-      "frames": 12,
-      "cellW": 128,
-      "cellH": 128,
-      "frameMs": 60,
-      "blend": "source-over",
-      "pivot": 64,
-      "foot": 64,
-      "role": "mảnh gốm vỡ từ chính chiếc chum",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-manh-cdfcafa4.webp",
-      "cols": 4,
-      "rows": 3,
-      "atlasWidth": 512,
-      "atlasHeight": 384,
-      "sha256": "cdfcafa4fccd6e049f50638869eb96fc08eca60c2b0c57170a917ac311c4ec38",
-      "bytes": 35368
-    },
-    "vfx-roi": {
-      "frames": 8,
-      "cellW": 560,
-      "cellH": 480,
-      "frameMs": 62,
-      "blend": "source-over",
-      "pivot": 280,
-      "foot": 370,
-      "role": "quả pháo rơi trúng ô: gió đất phụt lên, mảnh gốm văng",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-roi-7c46aa2c.webp",
-      "cols": 4,
-      "rows": 2,
-      "atlasWidth": 2240,
-      "atlasHeight": 960,
-      "sha256": "7c46aa2c063917019b80359d07cf963675ce209cba56e9028cc9f2446fb8d346",
-      "bytes": 448394
-    },
-    "vfx-ult-bui": {
-      "frames": 5,
-      "cellW": 1200,
-      "cellH": 460,
+    "vfx-phao": {
+      "file": "vfx-phao-7c59d62a.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 190,
+      "cellH": 440,
+      "atlasWidth": 380,
+      "atlasHeight": 440,
       "frameMs": 70,
       "blend": "source-over",
-      "pivot": 600,
-      "foot": 270,
-      "role": "vành gió đất xòe sát sàn khi chum úp xuống",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-ult-bui-beca78dc.webp",
+      "pivot": 95,
+      "foot": 344,
+      "role": "quả pháo đất nung mặt sư, đuôi lửa xanh",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "7c59d62a27b83b17eae6c6b5539e1afd32a1ea263957ea61cbd4851dfe122ac8",
+      "bytes": 29020
+    },
+    "vfx-dau": {
+      "file": "vfx-dau-796ec7a7.webp",
+      "frames": 2,
       "cols": 1,
-      "rows": 5,
-      "atlasWidth": 1200,
-      "atlasHeight": 2300,
-      "sha256": "beca78dc3f81c80ee264bbb3511ac256a6aaa02f1efb78e42288fe6fa712d9c4",
-      "bytes": 930140
-    },
-    "vfx-ult-chum": {
-      "frames": 11,
-      "cellW": 800,
-      "cellH": 800,
-      "frameMs": 60,
+      "rows": 2,
+      "cellW": 420,
+      "cellH": 190,
+      "atlasWidth": 420,
+      "atlasHeight": 380,
+      "frameMs": 120,
       "blend": "source-over",
-      "pivot": 400,
-      "foot": 754,
-      "role": "chiếc chum nghê của nàng, khổng lồ: hiện, úp, bị nén, bung thành dải",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "pageFrames": 4,
-      "pages": [
-        {
-          "file": "vfx-ult-chum-0-41a1d316.webp",
-          "cols": 2,
-          "rows": 2,
-          "frames": 4,
-          "atlasWidth": 1600,
-          "atlasHeight": 1600,
-          "sha256": "41a1d316b433c4c35c0fa2941f11cbfe6d3fa11dafeb78418ac9a5b7c8b5ab6f",
-          "bytes": 707490
-        },
-        {
-          "file": "vfx-ult-chum-1-19773a1f.webp",
-          "cols": 2,
-          "rows": 2,
-          "frames": 4,
-          "atlasWidth": 1600,
-          "atlasHeight": 1600,
-          "sha256": "19773a1ff621bdbfdd5af5c2fd80a74e876a29f0aed833897e0a381d3f8ee79a",
-          "bytes": 404892
-        },
-        {
-          "file": "vfx-ult-chum-2-ddcc8d68.webp",
-          "cols": 2,
-          "rows": 2,
-          "frames": 3,
-          "atlasWidth": 1600,
-          "atlasHeight": 1600,
-          "sha256": "ddcc8d685e6b550cad29d7037e08df00540995cb77c2334faa174f27fdee8172",
-          "bytes": 179304
-        }
-      ]
+      "pivot": 210,
+      "foot": 95,
+      "role": "ấn đất nung mặt sư nứt sáng xanh, báo chỗ pháo rơi",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "796ec7a7910b8530760d898e437b08e3e44e635f528baadcd2b02a78a4d32382",
+      "bytes": 32798
     },
-    "vfx-ult-cot": {
-      "frames": 6,
-      "cellW": 560,
-      "cellH": 796,
+    "vfx-no": {
+      "file": "vfx-no-4ec03e18.webp",
+      "frames": 7,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 430,
+      "cellH": 400,
+      "atlasWidth": 1720,
+      "atlasHeight": 800,
       "frameMs": 58,
       "blend": "source-over",
-      "pivot": 280,
-      "foot": 774,
-      "role": "cột gió đất và lửa lam xé đáy chum",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-ult-cot-f179e48e.webp",
+      "pivot": 215,
+      "foot": 300,
+      "role": "pháo nổ: chùm lửa xanh, khói đất và mảnh gốm bung ra rồi tan",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "4ec03e187e4d6ff44414661eebf037ced908edda6240296fe875b6b2e3775753",
+      "bytes": 226210
+    },
+    "vfx-hong": {
+      "file": "vfx-hong-0d1af9af.webp",
+      "frames": 4,
       "cols": 2,
-      "rows": 3,
-      "atlasWidth": 1120,
-      "atlasHeight": 2388,
-      "sha256": "f179e48e5a4683a5946340b9ed9f1d4cf5cecb21e88e996e6cf588cbedae0c61",
-      "bytes": 872722
+      "rows": 2,
+      "cellW": 400,
+      "cellH": 250,
+      "atlasWidth": 800,
+      "atlasHeight": 500,
+      "frameMs": 56,
+      "blend": "source-over",
+      "pivot": 40,
+      "foot": 125,
+      "role": "lửa xanh và khói đất phụt khỏi miệng pháo",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "0d1af9afaf7a9ebacd1169b5b58144b8a2a054f0ffa931217a18747913cbc88c",
+      "bytes": 86798
+    },
+    "vfx-ult-chum": {
+      "file": "vfx-ult-chum-f26086de.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 470,
+      "cellH": 470,
+      "atlasWidth": 1410,
+      "atlasHeight": 470,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 235,
+      "foot": 466,
+      "role": "quả pháo mặt sư khổng lồ úp xuống, căng nứt lửa xanh",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "f26086deccae5523dd5be0e279f94a5b47b9996894a648c2e58b3f40afbbaf7c",
+      "bytes": 172332
+    },
+    "vfx-ult-vo": {
+      "file": "vfx-ult-vo-4967cb03.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 520,
+      "cellH": 520,
+      "atlasWidth": 1040,
+      "atlasHeight": 1040,
+      "frameMs": 64,
+      "blend": "source-over",
+      "pivot": 260,
+      "foot": 260,
+      "role": "vành pháo rách bung, răng và mảnh gốm văng ra",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "4967cb03d2c27965d03e5d37275398a2d8cc003223ca2e46c3775511d152a5f9",
+      "bytes": 261234
+    },
+    "vfx-ult-cot": {
+      "file": "vfx-ult-cot-51bb018f.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 380,
+      "cellH": 646,
+      "atlasWidth": 1140,
+      "atlasHeight": 1292,
+      "frameMs": 64,
+      "blend": "source-over",
+      "pivot": 190,
+      "foot": 627,
+      "role": "cột lửa xanh cuốn đất đá phụt thẳng lên trời",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "51bb018f394e36886d13e6bd9fce9da04371dab6531190b2c4a4ea623ca280a0",
+      "bytes": 373756
     },
     "vfx-ult-dai": {
-      "frames": 6,
-      "cellW": 1240,
-      "cellH": 640,
-      "frameMs": 60,
-      "blend": "source-over",
-      "pivot": 620,
-      "foot": 330,
-      "role": "thân chum bung thành dải xoắn khoan ngang, hóa gốm rồi vỡ",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "pageFrames": 2,
-      "pages": [
-        {
-          "file": "vfx-ult-dai-0-0caf17da.webp",
-          "cols": 2,
-          "rows": 1,
-          "frames": 2,
-          "atlasWidth": 2480,
-          "atlasHeight": 640,
-          "sha256": "0caf17dacf91a6317158f79573a5f7c8e78b598c8cfe01779e0280893e354acf",
-          "bytes": 217436
-        },
-        {
-          "file": "vfx-ult-dai-1-d3a31560.webp",
-          "cols": 2,
-          "rows": 1,
-          "frames": 2,
-          "atlasWidth": 2480,
-          "atlasHeight": 640,
-          "sha256": "d3a31560bb66ec98a7ccb22f25097c49b0bd0d01efc2552c08a6fa350d209ba1",
-          "bytes": 276664
-        },
-        {
-          "file": "vfx-ult-dai-2-e93fd0ee.webp",
-          "cols": 2,
-          "rows": 1,
-          "frames": 2,
-          "atlasWidth": 2480,
-          "atlasHeight": 640,
-          "sha256": "e93fd0ee02bdb963eeec8dbc8ff3131848c9b436cfb87c6b13e6e0c78fe3e69d",
-          "bytes": 398466
-        }
-      ]
-    },
-    "vfx-ult-nen": {
-      "frames": 3,
-      "cellW": 1200,
-      "cellH": 440,
-      "frameMs": 300,
-      "blend": "source-over",
-      "pivot": 600,
-      "foot": 240,
-      "role": "mảnh gốm nằm lại trên sàn, gân lam nguội dần, bụi là là",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-ult-nen-9f098751.webp",
+      "file": "vfx-ult-dai-d2a26984.webp",
+      "frames": 5,
       "cols": 1,
-      "rows": 3,
-      "atlasWidth": 1200,
-      "atlasHeight": 1320,
-      "sha256": "9f09875114626b149dd15db3cfb7744702418ffe97c136c5ae8bc133173fb809",
-      "bytes": 594556
+      "rows": 5,
+      "cellW": 880,
+      "cellH": 300,
+      "atlasWidth": 880,
+      "atlasHeight": 1500,
+      "frameMs": 66,
+      "blend": "source-over",
+      "pivot": 440,
+      "foot": 150,
+      "role": "dải đất ướt quất ngang, khô lại rồi vỡ thành mảnh gốm",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "d2a269844fea44441bb2b4d67a2929edc1fe11b700d51f2a1520748d92b864a9",
+      "bytes": 278518
     }
   },
-  "sfx": {
-    "ne-phao-basic": {
-      "file": "ne-phao/basic.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "ring"
-      ],
-      "sha256": "26bcae3f40b64bb6880c52dc68e40be98ec76f770c89bb405acef872054f895d",
-      "durationMs": 550,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-basic-fire": {
-      "file": "ne-phao/basic-fire.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "crack",
-        "knock",
-        "px:supernatural-explosion-104295",
-        "sweep"
-      ],
-      "sha256": "dbe5548f7aafb691dc2ccd975485382b31c41619c781201baf4b5425352b5dea",
-      "durationMs": 1150,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-fall": {
-      "file": "ne-phao/fall.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "sweep"
-      ],
-      "sha256": "b079714207c5c95050ad214c9107d2b94a62335628dfe11981c12a92780083aa",
-      "durationMs": 500,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-land": {
-      "file": "ne-phao/land.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "px:supernatural-explosion-104295",
-        "ring",
-        "splash"
-      ],
-      "sha256": "44866f1c87cda819ec4e8678523e8e407b30f8af596b7fc621b982adeb0393bc",
-      "durationMs": 1350,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-ultimate": {
-      "file": "ne-phao/ultimate.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "gust",
-        "ring"
-      ],
-      "sha256": "7745aed552db623dcd30bb67cb762b316bcc11bdc2ae82c1b4cc298d7c450c7e",
-      "durationMs": 1150,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-ultimate-slam": {
-      "file": "ne-phao/ultimate-slam.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "gust",
-        "knock",
-        "ring"
-      ],
-      "sha256": "3f98825e7b46b02f6ea225bc1a83cdc9698006283d5e9016ed6defe9db842788",
-      "durationMs": 1250,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-ultimate-press": {
-      "file": "ne-phao/ultimate-press.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "crack",
-        "gust",
-        "ring"
-      ],
-      "sha256": "0931398ae906f00ffbd3ffa23284fae4dbf31420634ebbd00b667af82c0d9c2f",
-      "durationMs": 550,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-ultimate-burst": {
-      "file": "ne-phao/ultimate-burst.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "gust",
-        "px:supernatural-explosion-104295",
-        "sweep"
-      ],
-      "sha256": "887910087148ace5f11746c36d7815ef2e3639617d3edb46e81e4c7705b1e4a7",
-      "durationMs": 1700,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-ultimate-whip": {
-      "file": "ne-phao/ultimate-whip.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "sweep"
-      ],
-      "sha256": "1dade086b6d0abf239532cb999a83a9d20c8d4f5d393c57594af867bae02a796",
-      "durationMs": 620,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-ultimate-shatter": {
-      "file": "ne-phao/ultimate-shatter.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "ring",
-        "splash"
-      ],
-      "sha256": "f0ade0e3a66b3a443354e94518321ea63b23b67936f479bdd9f59139b17f3b35",
-      "durationMs": 1900,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    },
-    "ne-phao-hit": {
-      "file": "ne-phao/hit.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "knock"
-      ],
-      "sha256": "f63347c0ecf9fe59bddbf0e1721ec6aa1957c1a9a8e2db7b313481137bd58194",
-      "durationMs": 400,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
-    }
-  }
+  "sfx": {}
 }

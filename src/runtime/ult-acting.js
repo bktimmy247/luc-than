@@ -5,7 +5,7 @@
 //            object with its own flight path (whale, tombstone, wheel, phoenix flame)
 //            tall:n stretches it upward from its foot where the enemy rows stand further apart (portrait phones), n = 1 / the
 //            row gap it was painted for
-//            wide:n scales it on the landscape field, where bodies are drawn larger and the rows stand closer (Nê Pháo's jar)
+//            wide:n scales it on the landscape field, where bodies are drawn larger (Biến Sắc's chameleon)
 //   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
@@ -39,7 +39,8 @@
 //   the track (0 feet, .45 waist), g its shadow on the ground, fall the streak behind a dropping body. Key times of the
 //   others are shifted by lag ms per foe, counted back from the last one, between lagFrom and lagTo. Anchors for them:
 //   'own' their square, 'mate' the second foe's square, 'seat' their place in the pile, 'ring' the middle without gaps.
-//   wideStage scales the 'stage' box on the landscape field, where bodies are drawn larger.
+//   wideStage scales the 'stage' box on the landscape field, where bodies are drawn larger; wideRise its heights there,
+//   where the rows stand closer and the top bar is near (Âm Dương Song Đồng 27/12/2026).
 //   front.clear hides the bystanders whose square lies inside a ring (Dế Vương Thiết Cước 27/12/2026).
 //   Props {victims:'back'|'front'} paint the ones behind and in front of the caster. A boss is never lifted, it only shakes.
 var ultActing=(()=>{
@@ -79,7 +80,7 @@ var ultActing=(()=>{
  /** Base point of a stage anchor, with the offset factors that belong to it; undefined for 'home' and 'target'. */
  function base(p,ref){
   if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
-  if(ref==='stage')return {o:p.stage,kx:1,ky:1};
+  if(ref==='stage')return {o:p.stage,kx:1,ky:p.stage.wide&&p.st?.wideRise||1};
   if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
   if(ref==='ring')return {o:p.foes,kx:1,ky:1};
   if(ref==='own'||ref==='mate'||ref==='seat')return {o:p[ref]||p.foes,kx:1,ky:1};

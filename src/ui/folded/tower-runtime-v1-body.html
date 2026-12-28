@@ -676,18 +676,115 @@ function prepareTowerClaimMilestone(player, n) {
     }
   };
 
-  const baseClaim = typeof towerClaimSigilMilestone === 'function' ? towerClaimSigilMilestone : null;
+  // A milestone receipt is non-modal and belongs to this Tower hall render.
+  // Replace (never stack) a previous notice; leaving/re-rendering the hall
+  // removes it naturally. The timer removes only its own element.
+  let lastTowerMilestoneError = '';
+  function towerMilestoneError(message) {
+    lastTowerMilestoneError = message;
+    toast?.(message);
+  }
+
+  function clearTowerMilestoneNotice() {
+    document.getElementById('hvTowerMilestoneNotice')?.remove();
+  }
+
+  function showTowerMilestoneNotice(reward) {
+    const root = document.getElementById('hvTowerRoot');
+    if (!root) return;
+    clearTowerMilestoneNotice();
+    const notice = document.createElement('div');
+    notice.id = 'hvTowerMilestoneNotice';
+    notice.className = 'hv-tower-milestone-toast';
+    notice.setAttribute('role', 'status');
+    notice.setAttribute('aria-live', 'polite');
+    notice.setAttribute('aria-atomic', 'true');
+    notice.dataset.mark = String(reward.mark);
+    const title = document.createElement('div');
+    title.className = 'hv-tower-milestone-title';
+    const chest = document.createElement('img');
+    chest.className = 'hv-tower-milestone-chest';
+    chest.src = 'assets/ui/tower/chest-open.webp';
+    chest.alt = '';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Đã nhận mốc ' + reward.mark + ' Ấn';
+    const seal = document.createElement('span');
+    seal.className = 'hv-tower-milestone-seal';
+    seal.setAttribute('aria-hidden', 'true');
+    seal.textContent = '✓';
+    title.append(chest, heading, seal);
+    const tiles = document.createElement('div');
+    tiles.className = 'hv-tower-milestone-items';
+    for (const [label, amount, src] of [
+      ['Vàng', reward.goldGain, 'assets/items/materials/gold.png'],
+      ['Ngọc', reward.gemsGain, 'assets/ui/festival/bbr/gems.png']
+    ]) {
+      if (!(amount > 0)) continue;
+      const tile = document.createElement('div');
+      tile.className = 'hv-tower-milestone-item';
+      const icon = document.createElement('img');
+      icon.src = src;
+      icon.alt = '';
+      const value = document.createElement('b');
+      value.textContent = '+' + fmt(amount) + ' ' + label;
+      tile.append(icon, value);
+      tiles.append(tile);
+    }
+    notice.append(title, tiles);
+    root.append(notice);
+    setTimeout(() => notice.remove(), 3600);
+  }
+
   towerClaimSigilMilestone = function honVietTowerClaim(n) {
+    clearTowerMilestoneNotice();
     const result = prepareTowerClaimMilestone(P, n);
     if (!result.ok) {
-      toast?.(result.message || 'Chưa nhận được mốc.');
+      towerMilestoneError(result.message || 'Chưa nhận được mốc.');
       return;
     }
-    if (commitTower(result, 'tower.sigil:' + result.mark, 'tower.sigil').ok) {
-      refreshResbar?.();
-      toast?.('🏮 Mốc ' + result.mark + ' Tháp Ấn: ' + (result.goldGain ? '🪙+' + result.goldGain : '') + (result.gemsGain ? ' 💎+' + result.gemsGain : ''));
-      renderTower();
-    } else if (baseClaim) baseClaim(n);
+    // Unlike legacy mutation fallback, the shared committed transaction
+    // guarantees rollback on save failure. Never award or show a success
+    // notice unless the new receipt has been durably saved.
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      towerMilestoneError('Chưa thể lưu thưởng Tháp. Anh thử lại.');
+      return;
+    }
+    const commandId = 'tower.sigil:' + result.mark;
+    let tx;
+    try {
+      tx = run({
+        commandId,
+        source: 'tower.sigil',
+        reason: 'tower',
+        mutate: player => {
+          const next = prepareTowerClaimMilestone(player, result.mark);
+          if (!next.ok) return next;
+          player.tower = next.tower;
+          player.gold = next.gold;
+          player.gems = next.gems;
+          return { ok: true, mark: next.mark, goldGain: next.goldGain, gemsGain: next.gemsGain };
+        }
+      });
+    } catch (_) {}
+    if (!tx?.ok) {
+      towerMilestoneError('Chưa lưu được thưởng Tháp. Anh thử lại.');
+      return;
+    }
+    if (tx.duplicate) {
+      towerMilestoneError('Mốc này đã có biên nhận. Anh tải lại để kiểm tra.');
+      return;
+    }
+    if (tx.duplicate !== false || tx.receipt?.commandId !== commandId || tx.result?.mark !== result.mark) {
+      towerMilestoneError('Chưa xác nhận được phần thưởng Tháp. Anh tải lại để kiểm tra.');
+      return;
+    }
+    const genericToast = document.getElementById('toast');
+    if (lastTowerMilestoneError && genericToast?.textContent === lastTowerMilestoneError) genericToast.classList.remove('show');
+    lastTowerMilestoneError = '';
+    refreshResbar?.();
+    renderTower();
+    showTowerMilestoneNotice(tx.result);
   };
 
   startTower = function honVietTowerStart() {
