@@ -1,68 +1,102 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-export function buildStarUpResultView({hero,beforeStars,afterStars,portrait}={}){
+const MARK = '/* HERO_RARITY_STARS_V1 */';
+export function buildStarUpResultView({hero,beforeStars,afterStars,portrait,tier='',beforeProgress,afterProgress}={}){
   const before=Number(beforeStars),after=Number(afterStars),name=String(hero?.name||'').trim(),image=String(portrait||'');
   if(!name||!Number.isInteger(before)||!Number.isInteger(after)||before<1||after<=before||after>6)return null;
-  return Object.freeze({kind:'star-up',kicker:'TƯỚNG TINH',title:'THĂNG SAO',
-    description:name+' tăng từ '+before+'★ lên '+after+'★.',heroName:name,portrait:image,
-    beforeStars:before,afterStars:after,starLine:'★'.repeat(before)+' → '+'★'.repeat(after)});
+  const labels={power:'Lực chiến',hp:'Sinh lực',atk:'Công',def:'Thủ'};
+  const stats=Object.entries(labels).flatMap(([key,label])=>{
+    const a=beforeProgress?.[key],b=afterProgress?.[key];
+    return Number.isFinite(a)&&Number.isFinite(b)?[{key,label,before:a,after:b,gain:b-a}]:[];
+  });
+  return Object.freeze({kind:'star-up',kicker:'TƯỚNG TINH',title:'Thăng sao thành công',
+    description:name+' tăng từ '+before+'★ lên '+after+'★.',heroName:name,portrait:image,tier:String(tier||''),
+    beforeStars:before,afterStars:after,starLine:'★'.repeat(before)+' → '+'★'.repeat(after),stats});
 }
-export function runStarUpOnce({id,button,readStars,performStarUp,showResult,toast,refresh,render}={}){
+function readHeroStarUpDisplay(id){
+  const s=heroStats(id);
+  return {power:hvShownPower(heroPower(id)),hp:hvShownStat(s.hp),atk:hvShownStat(s.atk),def:hvShownStat(s.def)};
+}
+export function runStarUpOnce({id,button,readStars,readProgress,performStarUp,showResult,toast,refresh,render}={}){
   if(!button||button.disabled)return {ok:false,duplicate:true,code:'PRESENTATION_ALREADY_HANDLED'};
   button.disabled=true;
+  const snapshot=()=>{try{const s=readProgress?.(id);return s?{...s}:null;}catch(_){return null;}};
+  const beforeProgress=snapshot();
   const beforeStars=readStars(id),result=performStarUp(id);
   if(!result?.ok){button.disabled=false;toast?.(result?.msg||'Thăng sao chưa hoàn tất.');refresh?.();render?.(id);return result;}
-  showResult(id,beforeStars,result);refresh?.();render?.(id);return result;
+  const afterProgress=snapshot();
+  showResult(id,beforeStars,result,{beforeProgress,afterProgress});refresh?.();render?.(id);return result;
 }
-
-const MARK = '/* HERO_RARITY_STARS_V1 */';
-function installStarUpCeremonySkin(){
-  if(document.getElementById('hv-star-up-ceremony-skin'))return;
-  const style=document.createElement('style');
-  style.id='hv-star-up-ceremony-skin';
-  style.textContent=`
-#rewardVeil[data-reward-kind="star-up"]{background:rgba(4,5,6,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:18px}
-#rewardVeil[data-reward-kind="star-up"] .rewardcard{position:relative;width:min(88vw,680px);max-height:min(78vh,760px);overflow:auto;padding:20px 22px 22px;border:1px solid #b88a45;border-radius:10px;background:linear-gradient(180deg,rgba(43,32,22,.98),rgba(25,19,15,.99));box-shadow:inset 0 0 0 1px rgba(255,221,156,.12),0 0 0 2px #120e0b,0 18px 44px rgba(0,0,0,.72);text-align:center}
-#rewardVeil[data-reward-kind="star-up"] .rewardcard:before{display:none}
-#rewardVeil[data-reward-kind="star-up"] .rewardburst{width:112px;height:112px;margin:2px auto 13px;border-radius:12px;background:#17120e;border:1px solid #bd8d43;box-shadow:0 0 0 4px rgba(0,0,0,.42),0 8px 22px rgba(0,0,0,.46);font-size:0;animation:none}
-#rewardVeil[data-reward-kind="star-up"] .rewardburst:after{display:none}
-#rewardVeil[data-reward-kind="star-up"] .reward-star-portrait{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
-#rewardVeil[data-reward-kind="star-up"] .rewardkicker{margin-top:2px;color:#b99455;font:800 11px/1.3 Georgia,serif;letter-spacing:.2em}
-#rewardVeil[data-reward-kind="star-up"] .rewardtitle{margin-top:6px;color:#ecd29a;font:900 28px/1.1 Georgia,serif;letter-spacing:.06em;text-shadow:0 2px 4px #000}
-#rewardVeil[data-reward-kind="star-up"] .rewarddesc{margin:12px auto 0;max-width:520px;color:#e6d5b5;font:400 15px/1.55 Georgia,serif}
-#rewardVeil[data-reward-kind="star-up"] .rewarditems{display:block;margin:18px 0 20px}
-#rewardVeil[data-reward-kind="star-up"] .star-up-result{display:flex;flex-direction:column;align-items:center;gap:9px;padding:16px 12px 18px;border:1px solid #76562f;border-radius:7px;background:linear-gradient(180deg,#302319,#211811);box-shadow:inset 0 1px rgba(255,235,184,.08)}
-#rewardVeil[data-reward-kind="star-up"] .star-up-result strong{color:#ead09a;font:800 18px/1.2 Georgia,serif}
-#rewardVeil[data-reward-kind="star-up"] .star-up-result-stars{color:#f1c75e;font:900 25px/1.2 Georgia,serif;letter-spacing:.05em;text-shadow:0 1px 3px #000}
-#rewardVeil[data-reward-kind="star-up"] .rewardbtn{min-width:260px;border:1px solid #b99452;border-radius:5px;background:linear-gradient(180deg,#42735a,#234b3a);box-shadow:inset 0 1px rgba(255,255,255,.18),0 3px 0 #142e25,0 8px 16px #0007;color:#f0dfb1;font:800 16px/1.2 Georgia,serif}
-#rewardVeil[data-reward-kind="star-up"] .star-up-close{position:absolute;top:0;right:0;width:58px;height:58px;border:0;border-left:1px solid #b88a45;border-bottom:1px solid #b88a45;background:transparent;color:#d8b16a;font:400 30px/1 Georgia,serif;cursor:pointer}
-#rewardVeil[data-reward-kind="star-up"] .star-up-close:active{background:rgba(211,161,78,.16)}
-@media(max-width:520px){#rewardVeil[data-reward-kind="star-up"] .rewardcard{width:calc(100vw - 28px);padding:18px 14px 18px}#rewardVeil[data-reward-kind="star-up"] .rewardtitle{font-size:24px}#rewardVeil[data-reward-kind="star-up"] .rewardbtn{min-width:220px}}
-`;
-  (document.head||document.documentElement).appendChild(style);
+function fitStarUpPortrait(image,stage){
+  // Fit the original alpha silhouette, not the transparent source canvas.
+  // Sampling only for layout: the visible image remains the original asset.
+  const setup=()=>{
+    if(!image.isConnected||!image.naturalWidth||!image.naturalHeight)return;
+    const nw=image.naturalWidth,nh=image.naturalHeight;
+    const factor=Math.min(1,384/Math.max(nw,nh)),w=Math.max(1,Math.round(nw*factor)),h=Math.max(1,Math.round(nh*factor));
+    let box={x:0,y:0,r:1,b:1},sampled=false;
+    try{
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,w,h);
+      const data=ctx.getImageData(0,0,w,h).data;let l=w,t=h,r=-1,b=-1;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=16){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+      if(r>=l&&b>=t){box={x:Math.max(0,l-1)/w,y:Math.max(0,t-1)/h,r:Math.min(w,r+2)/w,b:Math.min(h,b+2)/h};sampled=true;}
+    }catch(_){}
+    const fit=()=>{
+      if(!image.isConnected){image._starFitObserver?.disconnect();return;}
+      const sw=stage.clientWidth,sh=stage.clientHeight;if(!sw||!sh)return;
+      const scale=Math.min(sw*.88/(nw*(box.r-box.x)),sh*.80/(nh*(box.b-box.y)));
+      const iw=nw*scale,ih=nh*scale,left=sw*.52-iw*(box.x+box.r)/2,top=sh*.85-ih*box.b;
+      Object.assign(image.style,{position:'absolute',width:iw+'px',height:ih+'px',maxWidth:'none',maxHeight:'none',left:left+'px',top:top+'px',objectFit:'fill'});
+      stage.dataset.starPortraitFit=sampled?'alpha':'full';
+      stage.dataset.starPortraitBounds=JSON.stringify({left:left+iw*box.x,top:top+ih*box.y,right:left+iw*box.r,bottom:top+ih*box.b,width:sw,height:sh,source:box});
+    };
+    fit();
+    if(typeof ResizeObserver==='function'){image._starFitObserver?.disconnect();image._starFitObserver=new ResizeObserver(fit);image._starFitObserver.observe(stage);}
+  };
+  if(image.complete&&image.naturalWidth)setup();else image.addEventListener('load',setup,{once:true});
 }
-function showHeroStarUpResult(id,beforeStars){
-  const hero=DATA.heroes[id]||{},portrait=typeof portraitSrc==='function'?(portraitSrc(id,'card')||portraitSrc(id,'master')):'';
-  const view=buildStarUpResultView({hero,beforeStars,afterStars:heroStars(id),portrait}),veil=document.getElementById('rewardVeil');
+function showHeroStarUpResult(id,beforeStars,result,progress={}){
+  const hero=DATA.heroes[id]||{};
+  const registered=typeof characterAsset==='function'?(characterAsset(id,'card')||characterAsset(id,'master')||characterAsset(id,'avatar')):'';
+  const portrait=registered||(typeof portraitSrc==='function'?(portraitSrc(id,'card')||portraitSrc(id,'master')):'');
+  const tier=typeof heroTierLabel==='function'?heroTierLabel(hero.rarity):String(hero.rarity||'').toUpperCase();
+  const view=buildStarUpResultView({hero,beforeStars,afterStars:heroStars(id),portrait,tier,...progress}),veil=document.getElementById('rewardVeil');
   if(!view||!veil){if(typeof toast==='function')toast(view?.description||'Thăng sao đã hoàn tất.');return;}
-  installStarUpCeremonySkin();
   showRewardCeremony(view.title,view.description,[],'',view.kicker);
   veil.dataset.rewardKind=view.kind;
   const card=veil.querySelector('.rewardcard');
+  const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=String(text);return el;};
   if(card){
     card.classList.add('star-up-ceremony');
-    let closeX=card.querySelector('.star-up-close');
-    if(!closeX){closeX=document.createElement('button');closeX.type='button';closeX.className='star-up-close';closeX.setAttribute('aria-label','Quay lại');closeX.textContent='';closeX.addEventListener('click',closeRewardCeremony);card.appendChild(closeX);}
+    const x=node('button','star-up-close','×');x.type='button';x.setAttribute('aria-label','Đóng kết quả thăng sao');x.addEventListener('click',closeRewardCeremony);card.appendChild(x);
   }
   const burst=document.getElementById('rewardBurst');
-  if(burst){burst.replaceChildren();burst.hidden=!view.portrait;burst.setAttribute('aria-label',view.heroName);
-    if(view.portrait){const image=document.createElement('img');image.className='reward-star-portrait';image.src=view.portrait;image.alt=view.heroName;burst.appendChild(image);}}
+  if(burst){
+    burst.replaceChildren();burst.hidden=!view.portrait;burst.setAttribute('aria-label',view.heroName);
+    if(view.portrait){const image=node('img','reward-star-portrait');image.src=view.portrait;image.alt=view.heroName;burst.appendChild(image);fitStarUpPortrait(image,burst);}
+  }
   const box=document.getElementById('rewardItems');
-  if(box){box.replaceChildren();const result=document.createElement('div');result.className='star-up-result';
-    const name=document.createElement('strong');name.textContent=view.heroName;
-    const stars=document.createElement('span');stars.className='star-up-result-stars';stars.textContent=view.starLine;
-    result.append(name,stars);box.appendChild(result);}
-  const close=document.getElementById('rewardClose');if(close){close.textContent='Xác nhận';close.focus();}
+  if(box){
+    box.replaceChildren();
+    const panel=node('section','star-up-result'),identity=node('div','star-up-identity');
+    identity.append(node('strong','',view.heroName),node('span','star-up-tier',view.tier));panel.append(identity);
+    const transition=node('div','star-up-result-stars');
+    transition.setAttribute('aria-label',view.beforeStars+' sao lên '+view.afterStars+' sao');
+    const starRow=(count,newFrom)=>{const row=node('span','star-up-star-row');row.append(node('b','star-up-count',count+'★'));for(let n=1;n<=count;n++){const star=node('i',n>newFrom?'star-new':'','★');star.setAttribute('aria-hidden','true');row.append(star);}return row;};
+    transition.append(starRow(view.beforeStars,6),node('span','star-up-arrow','→'),starRow(view.afterStars,view.beforeStars));panel.append(transition);
+    if(view.afterStars===6)panel.append(node('small','star-up-max','Đã đạt tối đa 6 sao'));
+    if(view.stats.length){
+      const table=node('div','star-up-stats');
+      const fmt=n=>Number(n).toLocaleString('vi-VN');
+      for(const stat of view.stats){const row=node('div','star-up-stat'+(stat.key==='power'?' star-up-power':''));
+        row.dataset.stat=stat.key;row.dataset.before=String(stat.before);row.dataset.after=String(stat.after);
+        row.append(node('span','star-up-stat-label',stat.label),node('b','star-up-before',fmt(stat.before)),node('span','star-up-stat-arrow','→'),node('b','star-up-after',fmt(stat.after)),node('small','star-up-gain',(stat.gain>0?'+':'')+fmt(stat.gain)));table.append(row);}
+      panel.append(table);
+    }
+    panel.append(node('p','star-up-confirmed','✓ Đã thăng sao'));box.append(panel);
+  }
+  const close=document.getElementById('rewardClose');if(close){close.textContent='Tiếp tục';close.focus({preventScroll:true});requestAnimationFrame(()=>{if(veil.classList.contains('show')&&veil.dataset.rewardKind==='star-up')close.focus({preventScroll:true});});}
 }
 export function patchHeroRarityStars(html, domain) {
   if (html.includes(MARK)) return html;
@@ -73,7 +107,7 @@ export function patchHeroRarityStars(html, domain) {
     // patching the first occurrence is what the runtime needs.
     html = parts.join('\u0000').replace('\u0000', () => replacement).split('\u0000').join(anchor);
   };
-  const runtimeHelpers=[buildStarUpResultView.toString(),runStarUpOnce.toString(),installStarUpCeremonySkin.toString(),showHeroStarUpResult.toString()].join('\n');
+  const runtimeHelpers=[buildStarUpResultView.toString(),readHeroStarUpDisplay.toString(),runStarUpOnce.toString(),fitStarUpPortrait.toString(),showHeroStarUpResult.toString()].join('\n');
   once('const SAVE_KEY="an_ba_dao_save_v1";', MARK + '\n' + domain.replace(/^export\s+/gm, '') + '\n' + runtimeHelpers + "\nconst __HV_QA_STARUP__=(()=>{try{return new URLSearchParams(location.search).get('qa')==='star-up'&&location.hostname.endsWith('.vercel.app')&&location.hostname.includes('-git-');}catch(_){return false;}})();\nconst SAVE_KEY=__HV_QA_STARUP__?'an_ba_dao_qa_star_up_v1':'an_ba_dao_save_v1';");
   once('function netOnline(){ return !!(NET.server&&NET.token); }', 'function netOnline(){ return !__HV_QA_STARUP__&&!!(NET.server&&NET.token); }');
   once('async function netAuth(kind){', `async function netAuth(kind){\n  if(__HV_QA_STARUP__){toast('QA chỉ dùng hồ sơ khách cục bộ.');return;}`);
@@ -97,7 +131,7 @@ export function patchHeroRarityStars(html, domain) {
   once("const v=document.getElementById('rewardVeil'); if(!v)return toast(title); document.getElementById('rewardBurst').textContent=icon;",
     "const v=document.getElementById('rewardVeil'); if(!v)return toast(title); v.removeAttribute('data-reward-kind'); const card=v.querySelector('.rewardcard'); if(card){card.classList.remove('star-up-ceremony');card.querySelector('.star-up-close')?.remove();} const burst=document.getElementById('rewardBurst'); burst.replaceChildren(); burst.hidden=false; burst.removeAttribute('aria-label'); burst.textContent=icon; const close=document.getElementById('rewardClose'); if(close)close.textContent='Thu nhận';");
   const starClickMarker="document.getElementById('stBtn').addEventListener('click',()=>{ const r=starUpHero(id); if(r.ok)showRewardCeremony('THĂNG SAO','Sức mạnh cốt lõi đã được nâng lên.',[{icon:'★',label:DATA.heroes[id].name,value:'★'.repeat(P.heroes[id]?.star||1)}],'★','Đột phá'); else toast(r.msg); refreshResbar(); renderHeroDetail(id); });";
-  once(starClickMarker,"document.getElementById('stBtn').addEventListener('click',(event)=>{ const button=event.currentTarget; runStarUpOnce({id,button,readStars:heroStars,performStarUp:starUpHero,showResult:showHeroStarUpResult,toast,refresh:refreshResbar,render:renderHeroDetail}); });");
+  once(starClickMarker,"document.getElementById('stBtn').addEventListener('click',(event)=>{ const button=event.currentTarget; runStarUpOnce({id,button,readStars:heroStars,readProgress:readHeroStarUpDisplay,performStarUp:starUpHero,showResult:showHeroStarUpResult,toast,refresh:refreshResbar,render:renderHeroDetail}); });");
   return html + "<style id=\"hv-polished-close-controls\">\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close,\n#rewardVeil[data-reward-kind=\"star-up\"] .star-up-close{\n width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;\n padding:0!important;border:1px solid #b99658!important;border-radius:50%!important;\n background:radial-gradient(circle at 35% 20%,#655039,#302319 72%)!important;\n box-shadow:inset 0 0 0 3px #241a1280,inset 0 1px 1px #f5d79760,0 3px 9px #0006!important;\n color:#f1d6a0!important;display:grid!important;place-items:center!important;\n cursor:pointer;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;\n -webkit-tap-highlight-color:transparent;outline-offset:3px!important;\n}\n#rewardVeil[data-reward-kind=\"star-up\"] .star-up-close{top:12px!important;right:12px!important;font-size:0!important}\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close::before,\n#rewardVeil[data-reward-kind=\"star-up\"] .star-up-close::before{\n content:\"\"!important;width:16px;height:16px;display:block;\n background:linear-gradient(45deg,transparent 45%,#f1d6a0 46%,#f1d6a0 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,#f1d6a0 46%,#f1d6a0 54%,transparent 55%);\n}\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close:active,\n#rewardVeil[data-reward-kind=\"star-up\"] .star-up-close:active{transform:scale(.92);filter:brightness(1.15)}\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close:focus-visible,\n#rewardVeil[data-reward-kind=\"star-up\"] .star-up-close:focus-visible{outline:2px solid #f1d6a0!important}\n@media(prefers-reduced-motion:reduce){.vc-sheet-close,.star-up-close{transition:none!important}}\n\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close,\n#rewardVeil[data-reward-kind=\"star-up\"] .star-up-close{\nposition:absolute!important;left:12px!important;right:auto!important;top:12px!important;\nfont-size:0!important;background:radial-gradient(circle at 40% 30%,#624124,#281a11 75%)!important;\nborder:1px solid #cfad71!important;box-shadow:inset 0 0 0 2px #332418,inset 0 0 0 3px #af874955,0 2px 6px #0007!important;\n}\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close::before,\n#rewardVeil[data-reward-kind=\"star-up\"] .star-up-close::before{\ncontent:\"\"!important;width:12px!important;height:12px!important;background:none!important;\nborder-left:3px solid #ffe6ac!important;border-bottom:3px solid #ffe6ac!important;\ntransform:translateX(3px) rotate(45deg)!important;filter:drop-shadow(0 0 3px #e9b85b80);\n}\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-header{\npadding-left:68px!important;padding-right:18px!important;min-height:64px!important;\n}\n#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view=\"skills\"] .vc-sheet-header{\npadding-left:68px!important;padding-right:68px!important;min-height:52px!important;\n}\n</style>";
 }
 export function installHeroRarityStars(root) {
