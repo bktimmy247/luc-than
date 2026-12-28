@@ -17,7 +17,7 @@ test('only presentation changes. AOE 200% on the single native marker, original 
  // The original authored thorn-rose linger remains intact; the duplicate strike is replaced by the painter.
  assert.deepEqual(u1.cinematic.linger,u0.cinematic.linger);
  assert.deepEqual(u1.cinematic.slowmo,u0.cinematic.slowmo);assert.deepEqual(u1.cinematic.zoom,u0.cinematic.zoom);
- assert.equal(u1.cinematic.impact.flash,0);assert.equal(u1.acting.nativeBody,true);assert.equal(u1.acting.replaceArea,true);
+ assert.equal(u1.cinematic.impact.flash,0);assert.equal(u1.acting.nativeBody,true);assert.equal(u1.acting.replaceArea,true);assert.equal(u1.acting.readStage,true);
  const timing=json('src/runtime/vfx-timing.json');
  assert.deepEqual(timing.heroes['dang-phat-yeu-co'],{basic:'original',lead:'original'});assert.equal(timing.defaults.ultimate,1800);
  const g=vm.createContext({VFX_TIMING:timing});vm.runInContext(read('src/runtime/vfx-clock.js'),g);
@@ -26,7 +26,9 @@ test('only presentation changes. AOE 200% on the single native marker, original 
   for(const at of [u1.release,...u1.hits,u1.recovery])assert.equal(g.vfxClockWall(clockOf(u0),at),g.vfxClockWall(clockOf(u1),at));
  }
  const runtime=read('src/runtime/authored-hero.js');assert.ok(runtime.includes("if(st.nativeBody)return false;"));
- assert.ok(runtime.includes("if(kind==='ultimate'&&!spec.acting?.replaceArea&&typeof legacyUltScene")); // explicit opt-in only
+ assert.ok(runtime.includes("if(kind==='ultimate'&&!spec.acting?.replaceArea&&typeof legacyUltScene"));
+ assert.ok(runtime.includes('!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx])'));
+ assert.ok(read('src/runtime/ult-acting.js').includes('info.stagePlan||p.previewStage')); // explicit opt-in only
  assert.ok(read('battle.html').includes(JSON.stringify(u1.acting)));
 });
 test('all new atlas cells are non-empty, content hashed and have transparent outer edges and no white frame; full conservative cast under 28 MiB',async()=>{
@@ -50,7 +52,11 @@ function scope(slots,reduced=false){
  const units=slots.map(i=>({id:'foe'+i,slot:i,hp:90000,x:240+(i>2?78:0),y:320+(i%3)*143,h:95}));
  const g=vm.createContext({Math,Number,Map,Set,Array,Object,String,JSON,console,performance:{now:()=>0},state:{battleId:1},REDUCED_MOTION:reduced,TEAM_ENEMY:2,document:{createElement:()=>({getContext:()=>null})},getUnit:id=>units.find(u=>u.id===id)});
  g.window=g;vm.runInContext(read('src/runtime/authored-hero.js'),g);vm.runInContext(read('src/runtime/ult-painters.js'),g);
- const plan=g.authoredHitPlan(u1,units.map(u=>u.id)),hitPlan=u1.hits.map((at,i)=>({at,index:plan[i].index,targets:plan[i].targets}));
+ g.authoredBodyHeight=u=>u.h||95;
+ const actor={id:'me',x:110,y:410,h:95,team:1},basePlan=g.authoredHitPlan(u1,units.map(u=>u.id));
+ assert.deepEqual(Array.from(basePlan[0].targets),units.map(u=>u.id));
+ const native=g.authoredStagePlan(u1,actor,units,pack.clips[u1.area.vfx]);
+ const hitPlan=native.hits.map(h=>({at:h.at,index:h.i,targets:[h.id]}));
  const P=vm.runInContext('ULT_PAINTERS["dang-phat-yeu-hoa"]',g);return {hitPlan,P,units};
 }
 function frame(P,hitPlan,units,t){
@@ -58,17 +64,21 @@ function frame(P,hitPlan,units,t){
  const A={age:t,H:95,L,hitPlan,k:(a,b)=>{const v=Math.max(0,Math.min(1,(t-a)/Math.max(1,b-a)));return v*v*(3-2*v);},r:(i,s)=>{const x=Math.sin(i*12.1+s*31.1)*14753;return x-Math.floor(x);},low:false,X:x=>x,Y:y=>y,P:(ref,dx=0,dy=0)=>({x:110+dx*95,y:410+dy*95}),dot(...v){assert.ok(v.slice(0,3).every(Number.isFinite));},spr(k,f,x,y,h,o){assert.ok(pack.clips['vfx-ult-'+k],k);assert.ok([f,x,y,h,o.a??1].every(Number.isFinite),k);assert.ok(h>0&&f>=0&&f<pack.clips['vfx-ult-'+k].frames,k);if((o.a??1)>.004)draws.push({k,f,x,y,h,o});}};
  for(const z of ['floor','mid','over'])P[z](A);return draws;
 }
-for(const slots of [[0,1,2,3,4,5],[1,4],[5]])for(const reduced of [false,true])test('one bite per occupied target at the exact marker, no fake empty slot: '+slots.join(',')+' reduced='+reduced,()=>{
+for(const slots of [[0,1,2,3,4,5],[1,4],[5]])for(const reduced of [false,true])test('one bite per target at its exact native chain stage, no fake empty slot: '+slots.join(',')+' reduced='+reduced,()=>{
  const {hitPlan,P,units}=scope(slots,reduced),orig=JSON.stringify(units);
- assert.deepEqual(Array.from(hitPlan[0].targets),units.map(x=>x.id));
- assert.equal(frame(P,hitPlan,units,1889).filter(x=>x.k==='dp-plant'&&x.f===12).length,0);
- const hit=frame(P,hitPlan,units,1890);assert.equal(hit.filter(x=>x.k==='dp-plant'&&x.f===12).length,slots.length);
- for(const q of units){const x=q.x+(.24+(q.slot>=3?.08:-.08))*q.h;
-  assert.ok(hit.some(d=>d.k==='dp-plant'&&d.f===12&&Math.abs(d.x-x)<.001&&Math.abs(d.y-(q.y+.035*q.h))<.001),'native bite target '+q.id);
-  assert.ok(hit.some(d=>d.k==='dp-vine'&&Math.abs(d.x-(q.x+(q.slot>=3?.16:-.14)*q.h))<.001&&Math.abs(d.y-(q.y-.28*q.h))<.001),'hair tip '+q.id);
+ assert.deepEqual(Array.from(hitPlan.flatMap(h=>h.targets)).sort(),units.map(x=>x.id).sort());
+ assert.equal(hitPlan.length,slots.length);
+ assert.equal(Math.min(...hitPlan.map(h=>h.at)),1890);
+ if(slots.length>1)assert.ok(Math.max(...hitPlan.map(h=>h.at))>1890,'native chain is staggered');
+ for(const h of hitPlan){
+  const q=units.find(u=>u.id===h.targets[0]),x=q.x+(.24+(q.slot>=3?.08:-.08))*q.h,y=q.y+.035*q.h;
+  const plant=d=>d.k==='dp-plant'&&d.f===12&&Math.abs(d.x-x)<.001&&Math.abs(d.y-y)<.001;
+  assert.ok(!frame(P,hitPlan,units,h.at-1).some(plant),'no early bite '+q.id);
+  const hit=frame(P,hitPlan,units,h.at);assert.ok(hit.some(plant),'native bite '+q.id+' @'+h.at);
+  assert.ok(hit.some(d=>d.k==='dp-vine'&&Math.abs(d.x-(q.x+(q.slot>=3?.16:-.14)*q.h))<.001&&Math.abs(d.y-(q.y-.28*q.h))<.001),'hair tip '+q.id+' @'+h.at);
  }
  for(let t=0;t<=u1.recovery;t+=17)for(const d of frame(P,hitPlan,units,t))assert.ok(d.o.a>=0&&d.o.a<=1.000001);
- assert.equal(frame(P,hitPlan,units,2400).filter(x=>x.k==='dp-vine').length,0);
+ assert.equal(frame(P,hitPlan,units,Math.max(...hitPlan.map(h=>h.at))+481).filter(x=>x.k==='dp-vine').length,0);
  assert.equal(frame(P,hitPlan,units,4032).length,0);
  assert.equal(JSON.stringify(units),orig);
 });

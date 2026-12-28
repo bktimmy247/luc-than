@@ -3403,8 +3403,12 @@ function drawAuthoredHeroVfx(ctx,time){
   if(spec.flutter||spec.cocoon)drawAuthoredButterflies(ctx,info,age);
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
-  // Explicit visual replacement only; the native area still owns hit/shake and remains packaged.
-  if(info.acting?.st?.replaceArea)continue;
+  // Explicit visual replacement only: preserve the original area-stage planning in this same render pass.
+  // The engine owns each victim's native hit and shake; the painter only reads the plan.
+  if(info.acting?.st?.replaceArea){
+   if(spec.area?.stage&&authoredStageOn(spec)&&victims.length&&!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
+   continue;
+  }
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
   // bóng có vòng âm dương đập vào địch, lặp lại 1 lần nữa để có 2 lần đánh'. The hero no longer dashes: a bright copy of

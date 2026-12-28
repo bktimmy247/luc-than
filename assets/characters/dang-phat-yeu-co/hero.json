@@ -249,7 +249,7 @@
           "painter": "dang-phat-yeu-hoa",
           "nativeBody": true,
           "replaceArea": true,
-          "source": "owner 28/12/2026 autopilot review: Tuyệt Kỹ Đằng – braided hair and original carnivorous flowers; exact one AOE marker and original self Nộ, visual only",
+          "source": "owner 28/12/2026 autopilot review: Tuyệt Kỹ Đằng – braided hair and original carnivorous flowers; exact one AOE marker with native per-victim chain schedule, self Nộ, visual only",
           "keys": [
             {
               "at": 0,
@@ -277,7 +277,8 @@
             "vfx-ult-dp-shock",
             "vfx-ult-dp-petal",
             "vfx-ult-dp-plant"
-          ]
+          ],
+          "readStage": true
         }
       }
     },

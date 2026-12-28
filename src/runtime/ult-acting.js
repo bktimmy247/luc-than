@@ -321,7 +321,12 @@ var ultActing=(()=>{
   for(const s of p.cast){const x=inX(s.u.homeAnchor?.x??s.u.x),y=inY(s.u.homeAnchor?.y??s.u.y);s.h=authoredBodyHeight(s.u)/k;s.x=mix(x,FIELD.x+(FIELD.cols[s.col]-195)*FIELD.css,q);s.y=mix(y,FIELD.y+(FIELD.rows[s.row]-402)*FIELD.css,q);}
   const vx=p.crop?[inX(p.crop.left),inX(p.crop.right)]:[FIELD.x-211,FIELD.x+211];
   // A painter may read the native marker and target plan; never issues impacts itself. The fallback is for isolated render tests.
-  if(st.replaceArea&&!p.hitPaint){const plan=info.plan||authoredHitPlan(info.spec,info.targets);p.hitPaint=info.spec.hits.map((at,i)=>({at,targets:plan[i]?.targets||[],index:plan[i]?.index??0}));}
+  if(st.replaceArea&&st.readStage){
+   // Early wind-up may preview the same pure planner. Never assign this preview to info.stagePlan:
+   // once the native stage owns it, the exact stageHit[id].at is the only visual impact clock.
+   const plan=info.stagePlan||p.previewStage||(p.previewStage=authoredStagePlan(info.spec,info.actor,info.targets.map(getUnit).filter(Boolean),def.clips[info.spec.area.vfx]));
+   if(plan&&p.readStagePlan!==plan){p.readStagePlan=plan;p.hitPaint=plan.hits.map(h=>({at:h.at,targets:[h.id],index:h.i}));}
+  }else if(st.replaceArea&&!p.hitPaint){const plan=info.plan||authoredHitPlan(info.spec,info.targets);p.hitPaint=info.spec.hits.map((at,i)=>({at,targets:plan[i]?.targets||[],index:plan[i]?.index??0}));}
   const A={ctx,age,time,H,L:p.cast,hitPlan:p.hitPaint||[],k:at,r:rand,low:lowMemory(),wide:S.wide,view:[Math.min(...vx),Math.max(...vx)],
    X:x=>FIELD.x+(x-195)*FIELD.css,Y:y=>FIELD.y+(y-402)*FIELD.css,
    P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},

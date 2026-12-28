@@ -6,6 +6,9 @@ for(const q of A.cases){const p=B.cases.find(x=>x.name===q.name);assert.ok(p?.ok
  assert.deepEqual(q.hpEvents.map(e=>e.units),p.hpEvents.map(e=>e.units),q.name+' native HP/shield/nộ impacts in order');
  const rel=r=>r.proof.find(e=>e.marker==='release').at;
  const end=r=>r.proof.find(e=>e.marker==='vfx-end').at-rel(r);
+ const beats=r=>r.proof.filter(e=>e.marker==='stage-hit').map(e=>({id:e.target,at:e.at-rel(r)}));
+ const U=beats(q),V=beats(p);assert.deepEqual(U.map(x=>x.id),V.map(x=>x.id),q.name+' native chain target order');
+ assert.ok(U.every((x,i)=>Math.abs(x.at-V[i].at)<=34),q.name+' exact per-foe stage wall schedule');
  assert.ok(Math.abs(end(q)-end(p))<=34,q.name+' original post-release wall duration');assert.equal(q.cues.filter(x=>x.cue==='dang-phat-yeu-co-ultimate-hit').length,p.cues.filter(x=>x.cue==='dang-phat-yeu-co-ultimate-hit').length,q.name+' same SFX hit count');
- console.log('DP_COMPARE',JSON.stringify({name:q.name,totalDamage:p.totalDamage,events:p.hpEvents.length,releaseToEnd:end(p),baselineReleaseToEnd:end(q),cues:p.cues.filter(x=>x.cue==='dang-phat-yeu-co-ultimate-hit').length}));
+ console.log('DP_COMPARE',JSON.stringify({name:q.name,totalDamage:p.totalDamage,events:p.hpEvents.length,releaseToEnd:end(p),baselineReleaseToEnd:end(q),stages:V,cues:p.cues.filter(x=>x.cue==='dang-phat-yeu-co-ultimate-hit').length}));
 }
