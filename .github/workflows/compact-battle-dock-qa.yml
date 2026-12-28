@@ -1,0 +1,37 @@
+name: Compact battle dock QA
+on:
+  pull_request:
+    paths:
+      - 'scripts/build-static.mjs'
+      - 'src/ui/folded/compact-battle-dock-head.html'
+      - 'scripts/qa-compact-battle-dock-browser.mjs'
+      - 'tests/compact-battle-dock.test.mjs'
+      - '.github/workflows/compact-battle-dock-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: compact-battle-dock-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-dock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/compact-battle-dock.test.mjs
+      - run: npm run build
+      - name: Real compact Chinh Chiến actions and viewport QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-compact-battle-dock-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-battle-dock-evidence
+          path: evidence/compact-battle-dock/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn

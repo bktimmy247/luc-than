@@ -1,0 +1,61 @@
+<style id="hv-compact-battle-dock">
+/* Owner: 7 nút cùng hàng below 351px. Only the existing embedded dock
+   participates; no new controls, no event or combat/result changes. */
+@media (max-width:350px){
+  .embedded-battle .reference-battle-dock{
+    display:grid;
+    grid-template-columns:repeat(7,minmax(44px,1fr));
+    align-items:center;
+    column-gap:0;
+    padding-left:6px;
+    padding-right:6px;
+  }
+  .embedded-battle .reference-battle-dock > :is(.reference-battle-speed,.reference-battle-skip){
+    position:relative;
+    inset:auto;
+    justify-self:center;
+    width:44px;
+    height:44px;
+    min-width:44px;
+    min-height:44px;
+  }
+  .embedded-battle .reference-battle-dock > .reference-battle-nav{
+    grid-column:2 / span 5;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(44px,1fr));
+    align-items:center;
+    gap:0;
+    min-width:0;
+  }
+  .embedded-battle .reference-battle-nav > button{
+    width:100%;
+    min-width:44px;
+    height:50px;
+    min-height:44px;
+    justify-content:center;
+    gap:1px;
+  }
+  /* Keep the 44px hit box stable through pointer-down. Existing brightness and
+     the shared amber press feedback remain; scaling a cell used to lose edge taps. */
+  .embedded-battle .reference-battle-dock > :is(.reference-battle-speed,.reference-battle-skip):active,
+  .embedded-battle .reference-battle-nav > button:active{
+    transform:none;
+  }
+  .embedded-battle .reference-battle-nav img{
+    width:26px;
+    height:26px;
+    flex:none;
+  }
+  .embedded-battle .reference-battle-nav span{
+    max-width:100%;
+    min-height:22px;
+    font-size:9px;
+    font-style:normal;
+    line-height:11px;
+    text-align:center;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
+  }
+}
+</style>
