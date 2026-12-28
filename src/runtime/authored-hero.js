@@ -1829,10 +1829,10 @@ function drawAuthoredSoulStage(ctx,info,age,plane){
  const clamp=(q,a=0,b=1)=>Math.max(a,Math.min(b,q)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,t=age)=>{const x=clamp((t-a)/Math.max(.001,b-a));return x*x*(3-2*x);},fade=(a,b,c,d,t=age)=>sm(a,b,t)*(1-sm(c,d,t)),rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7+19.66)*43758.5453;return x-Math.floor(x);};
  const P=plan.hits.filter(H=>Number.isFinite(H.x+H.y+H.at)),h=Math.max(45,Math.min(250,plan.h));if(!P.length||!Number.isFinite(h))return;
  let box={left:0,right:WORLD.width,top:0,bottom:WORLD.height};if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize(),b=battleWorldCropForViewport(v.width,v.height);if(b&&Number.isFinite(b.left+b.right)&&b.right>b.left)box={left:b.left,right:b.right,top:Number.isFinite(b.top)?b.top:0,bottom:Number.isFinite(b.bottom)?b.bottom:WORLD.height};}
- const y0=Math.min(...P.map(t=>t.y)),cx=plan.origin.x,space=Math.max(.78*h,y0-box.top-.30*h),ratio=432/576,fitH=Math.min(h*2.72,space*1.02,(box.right-box.left)*.64/ratio,(box.bottom-box.top)*.44),
-       destH=Math.max(h*.75,fitH),destW=destH*ratio,destX=clamp(cx+f*.09*h,box.left+destW*.50,box.right-destW*.50),destY=clamp(y0-.55*h-destH*.45,box.top+destH*.51,box.bottom-destH*.51),
+ const y0=Math.min(...P.map(t=>t.y)),cx=plan.origin.x,space=Math.max(.78*h,y0-box.top-.45*h),ratio=432/576,fitH=Math.min(h*2.43,space*.99,(box.right-box.left)*.57/ratio,(box.bottom-box.top)*.39),
+       destH=Math.max(h*.75,fitH),destW=destH*ratio,destX=clamp(cx-f*.24*h,box.left+destW*.57,box.right-destW*.57),destY=clamp(y0-.53*h-destH*.45,box.top+destH*.62,box.bottom-destH*.52),
        flight=reduced?1:sm(release-650,release+90),mH=mix(h*.73,destH,flight),mW=mH*ratio,
-       mx=clamp(mix(actor.x+f*.13*h,destX,flight),box.left+mW*.50,box.right-mW*.50),my=clamp(mix(actor.y-authoredBodyHeight(actor)*.79,destY,flight)-Math.sin(flight*Math.PI)*h*.54,box.top+mH*.51,box.bottom-mH*.51),
+       mx=clamp(mix(actor.x+f*.13*h,destX,flight),box.left+mW*.57,box.right-mW*.57),my=clamp(mix(actor.y-authoredBodyHeight(actor)*.79,destY,flight)-Math.sin(flight*Math.PI)*h*.54,box.top+mH*.60,box.bottom-mH*.53),
        maskA=fade(release-760,release-390,last+620,end-150),jerk=age>=hit?Math.exp(-(age-hit)/320)*Math.sin((age-hit)*.028):0;
  if(maskA<=.005)return;
  authoredSoulVisual={actor:actor.id,age,mask:{x:mx,y:my,w:mW,h:mH},bounds:{...box},flight};
@@ -1845,33 +1845,36 @@ function drawAuthoredSoulStage(ctx,info,age,plane){
     ax=mx+(P.length===1?0:(H.i/Math.max(1,P.length-1)-.5))*mW*.64,ay=my+mH*.40,
     bx=Number(t.x)+side*th*.15+(kn?.dx||0),by=Number(t.y)-th*.55+(kn?.dy||0);
   if(!Number.isFinite(bx+by))return null;
-  const start=H.at-440,e=reduced?(age>=H.at-130?1:0):sm(start,H.at-18),a=fade(start,H.at-90,H.at+560,H.at+970)*maskA;if(e<=.005||a<=.005)return null;
-  const dt=age-H.at,sag=reduced?0:h*(.36*(1-e)+(dt>=0?.07*Math.sin(dt*.031)*Math.exp(-dt/220):.035*Math.sin(age*.009+H.i))),A=[ax,ay],D=[bx,by],B=[mix(ax,bx,.27)+side*sag,ay+(by-ay)*.24+sag*.45],C0=[mix(ax,bx,.72)-side*sag,ay+(by-ay)*.68+sag*.30];
+  const start=H.at-480,e=reduced?(age>=H.at-130?1:0):sm(start,H.at-18),a=fade(start,H.at-100,H.at+420,H.at+870)*maskA;if(e<=.005||a<=.005)return null;
+  const dt=age-H.at,sag=reduced?0:h*(.50*(1-e)+(dt>=0?.16*Math.sin(dt*.032)*Math.exp(-dt/190):.050*Math.sin(age*.009+H.i))),A=[ax,ay],D=[bx,by],B=[mix(ax,bx,.27)+side*sag,ay+(by-ay)*.24+sag*.45],C0=[mix(ax,bx,.72)-side*sag,ay+(by-ay)*.68+sag*.30];
   return {A,B,C0,D,e,a,th,at:H.at,side};
  };
- const rope=(L,offset,color,width,alpha)=>{
+ const rope=(L,offset,color,width,alpha,tip=1)=>{
   if(alpha<=.01)return;ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=alpha;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.8,width);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
-  for(let j=0;j<=20;j++){const t=L.e*j/20,p=C(L.A,L.B,L.C0,L.D,t),q=C(L.A,L.B,L.C0,L.D,Math.min(1,t+.015)),r=C(L.A,L.B,L.C0,L.D,Math.max(0,t-.015)),dx=q[0]-r[0],dy=q[1]-r[1],d=Math.max(.1,Math.hypot(dx,dy)),braid=reduced?offset:offset*Math.sin(t*24*Math.PI-age*.024),x=p[0]-dy/d*braid,y=p[1]+dx/d*braid;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  for(let j=0;j<=20;j++){const t=Math.min(L.e,tip)*j/20,p=C(L.A,L.B,L.C0,L.D,t),q=C(L.A,L.B,L.C0,L.D,Math.min(1,t+.015)),r=C(L.A,L.B,L.C0,L.D,Math.max(0,t-.015)),dx=q[0]-r[0],dy=q[1]-r[1],d=Math.max(.1,Math.hypot(dx,dy)),braid=reduced?offset:offset*Math.sin(t*24*Math.PI-age*.024),x=p[0]-dy/d*braid,y=p[1]+dx/d*braid;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
   ctx.stroke();ctx.restore();
  };
  if(plane==='under'){
   // Spectral volume and echo planes stay behind the original bodies. A crisp antique mask sits over its own halo.
-  haze(mx-.26*mW,my,mH*1.31,maskA*.82,1.6);haze(mx+.29*mW,my+.08*mH,mH*1.17,maskA*.73,5.1);
-  spr('echo',0,mx-mW*.43,my-.075*mH,mH*.78,maskA*.40,reduced?0:-.13+Math.sin(age*.005)*.035,f<0);
-  spr('echo',1,mx+mW*.44,my+.035*mH,mH*.74,maskA*.38,reduced?0:.14-Math.sin(age*.004)*.030,f>0);
-  spr('wreath',0,mx,my+.015*mH,mH*1.20,maskA*.66,reduced?0:age*.00047);spr('wreath',0,mx,my-.01*mH,mH*1.34,maskA*.42,reduced?0:-age*.00041-.35);
-  for(const H of P){const L=strand(H);if(L){rope(L,0,'#27122e',h*.050,L.a*.91);rope(L,h*.012,'#9f6ab1',h*.026,L.a*.94);rope(L,-h*.010,'#be86d0',h*.012,L.a*.85);rope(L,h*.004,'#95704a',h*.008,L.a*.64);}
-   const ga=fade(H.at-130,H.at+100,H.at+750,H.at+1230)*maskA;if(ga>.005){spr('ground',H.i%3,H.x,H.y+.14*h,.48*h,ga*.91,0,f<0,1.17,.95);haze(H.x,H.y+.05*h,.31*h,ga*.37,H.i);}}
+  haze(mx-.40*mW,my+.04*mH,mH*1.35,maskA*.65,1.6);haze(mx+.41*mW,my+.12*mH,mH*1.23,maskA*.54,5.1);
+  spr('echo',0,mx-mW*.52,my-.075*mH,mH*.79,maskA*.64,reduced?0:-.13+Math.sin(age*.005)*.035,f<0);
+  spr('echo',1,mx+mW*.52,my+.035*mH,mH*.77,maskA*.57,reduced?0:.14-Math.sin(age*.004)*.030,f>0);
+  spr('wreath',0,mx,my+.015*mH,mH*1.20,maskA*.83,reduced?0:age*.00047);spr('wreath',0,mx,my-.01*mH,mH*1.34,maskA*.54,reduced?0:-age*.00041-.35);
+  for(const H of P){const L=strand(H);if(L){rope(L,0,'#281735',h*.082,L.a*.90);rope(L,h*.016,'#bb895a',h*.040,L.a*.96);rope(L,-h*.015,'#a76ad1',h*.027,L.a*.98);rope(L,h*.008,'#e1a86b',h*.012,L.a*.93);}
+   const ga=fade(H.at-130,H.at+100,H.at+750,H.at+1230)*maskA;if(ga>.005){spr('ground',H.i%3,H.x,H.y+.14*h,.56*h,ga*.94,0,f<0,1.25,.95);haze(H.x,H.y+.05*h,.31*h,ga*.37,H.i);}}
   if(!reduced){const n=low?8:14;for(let i=0;i<n;i++){const a=i*2*Math.PI/n+age*.0014,rad=mH*(.56+.06*rnd(i,6)),x=mx+Math.cos(a)*rad*.85,y=my+Math.sin(a)*rad*.70;const alpha=maskA*(.52+.31*rnd(i,7));if(Math.sin(a)<.18)spr('paper',i%4,x,y,mH*(.075+.036*rnd(i,8)),alpha,a+.93,f<0);}}
   spr('mask',0,mx,my,mH,maskA,reduced?0:Math.sin(age*.004)*.028+jerk*.021,f<0);
  }
  if(plane!=='over')return;
  if(reduced)return;
  // A violet force bead runs along the braided silk and meets its actual target at H.at.
- for(const H of P){const L=strand(H);if(L){const p=(age-H.at+255)/255;if(p>=0&&p<=1){const at=C(L.A,L.B,L.C0,L.D,Math.min(L.e,p));spr('pulse',p*3,at[0],at[1],h*(.18+.08*sm(0,1,p)),L.a*.98,0,false);}
-   const t=(age-H.at)/220;if(t>=0&&t<=1){const q=C(L.A,L.B,L.C0,L.D,.91+.09*sm(0,1,t));spr('pulse',(1-t)*3,q[0],q[1],h*(.24+.21*sm(0,.7,t)),L.a*(1-t)*.77,0,false);}}
+ for(const H of P){const L=strand(H);if(L){
+  // A narrow front silk segment follows the same strand, ending short of the live shoulder so faces stay readable.
+  rope(L,0,'#422749',h*.051,L.a*.60,.80);rope(L,h*.010,'#c28dcc',h*.023,L.a*.85,.80);rope(L,-h*.009,'#edb87a',h*.012,L.a*.82,.80);
+  const p=(age-H.at+255)/255;if(p>=0&&p<=1){const at=C(L.A,L.B,L.C0,L.D,Math.min(L.e,p));spr('pulse',p*3,at[0],at[1],h*(.20+.11*sm(0,1,p)),L.a*.98,0,false);}
+   const t=(age-H.at)/220;if(t>=0&&t<=1){const q=C(L.A,L.B,L.C0,L.D,.91+.09*sm(0,1,t));spr('pulse',(1-t)*3,q[0],q[1],h*(.26+.23*sm(0,.7,t)),L.a*(1-t)*.77,0,false);}}
   // Contact papers peel away beside the torso, after actual damage; they never advertise a predicted silence.
-  for(let j=0;j<(low?3:6);j++){const b=H.at+j*22,life=620+rnd(j+H.i*11,12)*320,p=(age-b)/life;if(p<0||p>=1)continue;const dir=(j%2?1:-1),x=H.x+dir*h*(.23+.54*rnd(j+H.i*11,13))*sm(0,1,p),y=H.y-.20*h-h*(.36+.11*rnd(j+H.i*11,14))*4*p*(1-p);spr('paper',(j+H.i)%4,x,y,h*(.09+.055*rnd(j+H.i*11,15)),fade(0,.11,.73,1,p)*maskA,dir*(p*3+j*.7),j%2===0);}
+  for(let j=0;j<(low?2:4);j++){const b=H.at+j*22,life=620+rnd(j+H.i*11,12)*320,p=(age-b)/life;if(p<0||p>=1)continue;const dir=(j%2?1:-1),x=H.x+dir*h*(.23+.54*rnd(j+H.i*11,13))*sm(0,1,p),y=H.y-.20*h-h*(.36+.11*rnd(j+H.i*11,14))*4*p*(1-p);spr('paper',(j+H.i)%4,x,y,h*(.12+.045*rnd(j+H.i*11,15)),fade(0,.11,.73,1,p)*maskA,dir*(p*3+j*.7),j%2===0);}
  }
  const n=low?6:12;for(let i=0;i<n;i++){const a=i*2*Math.PI/n+age*.0014;if(Math.sin(a)<.18)continue;const rad=mH*(.62+.09*rnd(i,18)),x=mx+Math.cos(a)*rad*.88,y=my+Math.sin(a)*rad*.69;const a0=maskA*(.62+.27*rnd(i,19));spr('paper',i%4,x,y,mH*(.073+.027*rnd(i,20)),a0,a+.92,f<0);}
 }

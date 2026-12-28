@@ -119,7 +119,7 @@
       "bytes": 79782
     },
     "vfx-soul-mask": {
-      "file": "vfx-soul-mask-6565fd62.webp",
+      "file": "vfx-soul-mask-e48a896d.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -132,15 +132,15 @@
       "pivot": 216,
       "foot": 288,
       "role": "owner study antique carved paper mask, padded transparent, no white flash",
-      "sha256": "6565fd6254b82790f132250407b06e537c7063d045b4bcb361d2650a777488f8",
-      "bytes": 276270,
+      "sha256": "e48a896d44c587f9ac224af5d64ea0e013f247e638cb9b0ae2c077f363a5d98f",
+      "bytes": 288762,
       "generator": "scripts/hero/paint-chi-dien-soul-mask.py (approved local concept source + procedural)",
       "sourceStudyFile": "original-carved-mask.png",
       "sourceStudySha256": "a281be55e0cd33becd5d6d20f219a3bc31fc197ac7da7fd34090747914283fbf",
       "sourceStudyArchive": "chi-dien-vfx-study-source.zip (owner Library)"
     },
     "vfx-soul-echo": {
-      "file": "vfx-soul-echo-f7b46adf.webp",
+      "file": "vfx-soul-echo-fba8a0e1.webp",
       "frames": 2,
       "cols": 2,
       "rows": 1,
@@ -153,8 +153,8 @@
       "pivot": 128,
       "foot": 170,
       "role": "two shadow-mask echoes with dark violet relief",
-      "sha256": "f7b46adf927ce5a3c7bacab054517a6abcf9ebae7d7c15793fd2596af4b142b8",
-      "bytes": 164408,
+      "sha256": "fba8a0e15e7c1f232d1c18c4291fb86309990c692513c0dc84e7e534eaa627bd",
+      "bytes": 178824,
       "generator": "scripts/hero/paint-chi-dien-soul-mask.py (approved local concept source + procedural)",
       "sourceStudyFile": "original-carved-mask.png",
       "sourceStudySha256": "a281be55e0cd33becd5d6d20f219a3bc31fc197ac7da7fd34090747914283fbf",
