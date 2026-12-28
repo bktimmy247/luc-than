@@ -55,7 +55,7 @@ function scope(slots=[0,1,2,3,4,5],team=1,reduced=false){
 test('complete decode fallback is atomic for every missing sprite, missing painter, and over-budget; original strike/sweep/linger/area retained',()=>{
  const {g}=scope(),def={clips:clipMap},orig=JSON.stringify(u1);
  let missing=null;g.authoredPage=(d,key,i)=>({complete:key!==missing,naturalWidth:key!==missing?100:0});
- let x=g.authoredCompleteSceneSpec(def,u1,false);assert.equal(x.acting,u1.acting);assert.equal(x.cinematic.sweep,undefined);assert.equal(x.cinematic.strike,undefined);assert.deepEqual(x.cinematic.linger,u0.cinematic.linger);
+ let x=g.authoredCompleteSceneSpec(def,u1,false);assert.equal(x.acting,u1.acting);assert.equal(x.cinematic.sweep,undefined);assert.equal(x.cinematic.strike,undefined);assert.deepEqual(x.cinematic.linger,u0.cinematic.linger);assert.equal(x.cinematic.wash.ground,.075);assert.equal(x.cinematic.dim.alpha,.25);
  for(missing of u1.acting.sprites){x=g.authoredCompleteSceneSpec(def,u1,false);assert.equal(x.acting,undefined);assert.deepEqual(x.cinematic,u1.cinematic);assert.equal(x.area,u1.area);assert.equal(x.hits,u1.hits);}
  missing=null;x=g.authoredCompleteSceneSpec(def,u1,true);assert.equal(x.acting,undefined);
  x=g.authoredCompleteSceneSpec(def,{...u1,acting:{...u1.acting,painter:'missing'}},false);assert.equal(x.acting,undefined);

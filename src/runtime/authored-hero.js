@@ -4029,7 +4029,10 @@ function authoredCompleteSceneSpec(def,spec,overBudget){
  const st=spec.acting;if(!st?.completeReplacement)return spec;
  const ready=!overBudget&&typeof ULT_PAINTERS!=='undefined'&&!!ULT_PAINTERS[st.painter]&&authoredActingClips(st).every(key=>{const c=def.clips[key];return c?.pages.length&&c.pages.every((_,i)=>authoredReady(authoredPage(def,key,i)));});
  if(!ready)return {...spec,acting:undefined};
- return {...spec,cinematic:{...spec.cinematic,sweep:undefined,strike:undefined}};
+ const grade=st.replacementGrade||{},cin=spec.cinematic;
+ // Lower the old all-screen tint only when the complete replacement is ready.
+ // Failed decode retains the original wash/strike and native source art.
+ return {...spec,cinematic:{...cin,dim:cin.dim?{...cin.dim,...grade.dim}:undefined,wash:cin.wash?{...cin.wash,...grade.wash}:undefined,sweep:undefined,strike:undefined}};
 }
 async function performAuthoredAction(actor,action,target,e,battleId){
  // hero.json battle.forms["<kind>_<form>"]: another staging of the same skill while the engine names a form (Âm Dương Song Đồng)

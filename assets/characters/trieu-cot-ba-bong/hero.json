@@ -310,7 +310,17 @@
             "vfx-ult-tc-mist",
             "vfx-ult-tc-spray",
             "vfx-ult-tc-bonechip"
-          ]
+          ],
+          "replacementGrade": {
+            "dim": {
+              "alpha": 0.25
+            },
+            "wash": {
+              "ground": 0.075,
+              "tint": 0.035,
+              "edge": 0.09
+            }
+          }
         }
       }
     },
