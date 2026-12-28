@@ -119,6 +119,7 @@ for(const cfg of cases){
   assert.ok(row.after.filter(a=>!a.id.startsWith('foe')).every(a=>a.statuses.some(s=>s.type==='attackUp')),'native team buff');
   assert.ok(hpd.some(([id,d])=>!id.startsWith('foe')&&d>0),'real injured ally healed');
   row.assets=await p.evaluate(`(()=>{const c=__HV_NATIVE_ATLAS_CACHE?.inspect?.();return {entries:(c?.entries||[]).filter(e=>/tieu-linh.*vfx-peach/.test(e.key)),bytes:c?.bytes,maxBytes:c?.maxBytes};})()`);
+  if(label==='candidate'){assert.equal(row.assets.entries.length,6,'six scoped painted atlases loaded');assert.ok(row.assets.entries.every(e=>!e.loading&&!e.active),'all scoped atlas leases released');assert.ok(row.assets.bytes<=row.assets.maxBytes,'native cache under cap');}
   row.exceptions=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,8);
   row.missing=br.requestLog.filter(e=>/tieu-linh.*\.(?:webp|wav)$/.test(e.url));assert.equal(row.exceptions.length,0,'runtime errors');assert.equal(row.missing.length,0,'missing owned files');
   console.log('TL_CASE',cfg.name,JSON.stringify({hpDelta:row.hpDelta,cueGap:row.cueGap,targets:row.targets,doneFromActive:row.doneFromActive,video:row.video?.info,exceptions:row.exceptions}));

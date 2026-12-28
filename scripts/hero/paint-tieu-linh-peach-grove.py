@@ -96,13 +96,29 @@ def tree(variant,q,w=248,h=320):
    rr=rng.uniform(18,32)*(1 if depth==2 else .68)
    clusters.append((d,rr,start+dur*.65,rng.randrange(4),rng.random()*6.2,rng.randrange(15,26)))
   if depth==1:clusters.append((d,rng.uniform(23,40),start+dur*.75,rng.randrange(4),rng.random()*6.2,24))
- sway=[-.08,.18,-.24][variant%3]
- add(root,-PI/2+sway,151+variant*8,22-variant*2,0)
+ sway=[-.14,.26,-.31][variant%3]
+ add(root,-PI/2+sway,151+variant*8,25-variant*2,0)
+ # Major crown lobes give three genuinely different silhouettes: a broad umbrella,
+ # a swept asymmetrical cascade, and an upright gnarled crown. Each bloom mass is
+ # connected to a visible branch, not a floating cotton cloud.
+ crowns=[[(.18,.34,.37),(.40,.18,.44),(.66,.24,.40),(.85,.40,.31)],
+         [(.19,.24,.33),(.43,.19,.34),(.68,.28,.42),(.83,.49,.35)],
+         [(.27,.42,.35),(.34,.15,.35),(.59,.25,.43),(.76,.41,.31)]][variant%3]
+ A,B,C0,D,_,_,_,_,_=branches[0]
+ for i,(cx,cy,rad) in enumerate(crowns):
+  at=.26+i*.045;an=.47+i*.095;start=bezier(A,B,C0,D,an);d=(w*cx,h*cy)
+  b=(mix(start[0],d[0],.29),start[1]-h*.105);c=(mix(start[0],d[0],.74),mix(start[1],d[1],.69)+h*.035)
+  branches.append((start,b,c,d,12-i*.85,1,at,at+.38,rng.random()))
+  clusters.append((d,rad*w*.54,at+.14,(i+variant)%4,rng.random()*6.2,38+i*3))
  # More lateral rooting branches around the physical floor origin.
  for j in range(4):
   an=[-.10,-PI+.12,-.38,-PI+.5][j]
   a=root;d=(a[0]+C(an)*(22+j*5),a[1]+SIN(an)*(25+4*j))
   branches.append((a,(mix(a[0],d[0],.4),a[1]-3),(d[0]-2,d[1]+2),d,7-j*.8,1,.03,.29,.5))
+ # Keep the *whole* crown inside its cell, beyond the biggest flower radius.
+ # A mathematically-zero last alpha pixel is not enough if opaque flowers meet
+ # the penultimate pixels: this leaves a real quiet border, not a visibly flat edge.
+ clusters=[((clamp(p[0],R+26,w-R-26),clamp(p[1],R*.82+22,h-R*.82-22)),R,at,pa,rot,n) for p,R,at,pa,rot,n in clusters]
  # Ground shadows and diffuse amber reflection only appear on the tree's own root.
  growth=smooth(0,.13,q)
  if growth>0:
@@ -111,7 +127,20 @@ def tree(variant,q,w=248,h=320):
   gl=gl.filter(ImageFilter.GaussianBlur(U(5)));im.alpha_composite(gl)
  # Branch tessellation, tapered widths and distinct planes. Rich trunk highlights,
  # irregular bark lines, gold-scarred root. Leaves and blooms behind the woody branches.
- cl=new(w,h)
+ cl=new(w,h);mass=new(w,h)
+ # Gauzy deep pink volumetric lobes sit behind the individually painted blossoms.
+ # Three pigment tones and offset highlights define the crown volume.
+ for i,(p,R,at,pa,rot,n) in enumerate(clusters):
+  z=smooth(at,at+.30,q)
+  if z<=0:continue
+  rng3=random.Random(6201+i*101+variant*991);r=R*z
+  for j in range(10 if R>35 else 5):
+   cx=p[0]+rng3.uniform(-r*.60,r*.60);cy=p[1]+rng3.uniform(-r*.48,r*.45)
+   d=r*rng3.uniform(.27,.52)
+   e(mass,(cx-d,cy-d*.86,cx+d,cy+d*.86),(77,34,51,int(116*z)))
+   e(mass,(cx-d*.75,cy-d*.98,cx+d*.67,cy+d*.35),(157,66,94,int(143*z)))
+   e(mass,(cx-d*.45,cy-d*.88,cx+d*.39,cy-d*.20),(204,110,122,int(110*z)))
+ cl.alpha_composite(mass.filter(ImageFilter.GaussianBlur(U(3.0))))
  for i,(p,R,at,pa,rot,n) in enumerate(clusters):
   z=smooth(at,at+.28,q)
   if z<=0:continue
@@ -124,7 +153,7 @@ def tree(variant,q,w=248,h=320):
    e(cl,(cx-d,cy-d,cx+d,cy+d),(64,29,48,int(90*z)))
   for j in range(n):
    an=j*2.399+rot;rr=math.sqrt(rng2.random())*r;cx=p[0]+C(an)*rr;cy=p[1]+SIN(an)*rr*.78
-   size=rng2.uniform(2.4,6.3)*(0.5+.5*z)
+   size=rng2.uniform(3.8,8.0)*(0.5+.5*z)*(1.13 if R>35 else .95)
    if j%5==0: leaf(cl,cx,cy,size*1.8,an+.8,rng2.randrange(4))
    bloom(cl,cx,cy,size,an,PALS[pa],z,int(230*z),False)
  im.alpha_composite(cl)
@@ -149,7 +178,7 @@ def tree(variant,q,w=248,h=320):
   for j in range(max(3,n//2)):
    ang=j*2.399+rot;rr=math.sqrt(rng2.random())*R*.80*z
    cx=p[0]+C(ang)*rr;cy=p[1]+SIN(ang)*rr*.68
-   bloom(im,cx,cy,rng2.uniform(3.8,7.0)*z,ang,PALS[pa],z,255,True)
+   bloom(im,cx,cy,rng2.uniform(5.0,10.5)*z,ang,PALS[pa],z,255,True)
  # explicit edge feather everywhere, retains real alpha. Never draw a rectangle.
  return finish(im,w,h)
 
@@ -226,6 +255,48 @@ def floorclip(n,w=284,h=125):
   else:paint_pet(im,cx,cy,4+rng.random()*5,a,PALS[j%4],int(126+rng.random()*75),.56)
  return finish(im,w,h)
 
+def sigil(n,w=284,h=125):
+ # A hand-painted flower seal in plan view, then projected into the arena floor.
+ # Antique copper-gold double rims, raised rose enamel, five distinct peach lobes,
+ # warm reflective grains and leaf-shaped rune ornaments (no unreadable glyphs).
+ d=252;x=y=d*.5;im=new(d,d);gl=new(d,d);rng=random.Random(1437+n*31)
+ color=(116,40,56,127);e(gl,(20,20,d-20,d-20),color)
+ for R in [108,91,77]:
+  ImageDraw.Draw(gl).ellipse(tuple(map(U,(x-R,y-R,x+R,y+R))),outline=(222,102,105,110),width=U(8))
+ im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(U(7))))
+ dr=ImageDraw.Draw(im)
+ for R,co,sw in [(111,(107,47,48,222),4.3),(110,(223,148,80,240),2.4),(104,(218,126,111,187),2.2),
+                  (96,(101,42,52,195),5),(95,(233,169,94,239),2.6),(78,(210,104,119,212),2.1)]:
+  dr.ellipse(tuple(map(U,(x-R,y-R,x+R,y+R))),outline=co,width=U(sw))
+ # Fine ornamental petal lobes around the band, shaded like etched enamel.
+ for i in range(12):
+  a=2*PI*i/12+.09*n;cx=x+C(a)*85;cy=y+SIN(a)*85
+  paint_pet(im,cx,cy,15,a+.22,PALS[(i+n)%4],238,.89)
+  q1=(x+C(a)*76,y+SIN(a)*76);q2=(x+C(a)*92,y+SIN(a)*92)
+  line(im,[q1,q2],(231,171,93,210),1.3)
+  e(im,(cx-2.2,cy-2.2,cx+2.2,cy+2.2),(239,175,102,255))
+ for i in range(5):
+  a=i*2*PI/5+.15+n*.12
+  # Curved five-point flower border with dark engraving and slim gold trim.
+  pts=[]
+  for j in range(41):
+   q=j/40;th=a+(q-.5)*1.14;r=21+55*SIN(q*PI)**.7
+   pts.append((x+C(th)*r,y+SIN(th)*r))
+  line(im,pts,(105,37,55,230),5.0);line(im,pts,(236,162,111,244),2.3)
+  paint_pet(im,x,y,65,a,PALS[(i+1+n)%4],211,.9)
+  # A slender central vein on every large enamel petal.
+  line(im,[(x+C(a)*10,y+SIN(a)*10),(x+C(a)*43,y+SIN(a)*43),(x+C(a+.08)*59,y+SIN(a+.08)*59)],(237,176,114,230),1.8)
+ e(im,(x-14,y-14,x+14,y+14),(106,48,45,255));e(im,(x-11,y-11,x+11,y+11),(200,128,73,255))
+ for j in range(6):
+  a=j*PI/3;e(im,(x+C(a)*6-2,y+SIN(a)*6-2,x+C(a)*6+2,y+SIN(a)*6+2),(243,185,93,255))
+ # Broken metallic gleams, distinct from a white flash.
+ for j in range(32):
+  a=rng.random()*2*PI;r=rng.choice([95,109]);cx=x+C(a)*r;cy=y+SIN(a)*r
+  e(im,(cx-1.9,cy-1.9,cx+1.9,cy+1.9),(239,175,101,rng.randrange(135,239)))
+ im=im.resize((U(w-12),U(h-8)),Image.Resampling.LANCZOS)
+ out=new(w,h);out.alpha_composite(im,(U(6),U(4)))
+ return finish(out,w,h)
+
 def atlas(key,frames,cols,pivot,foot,frameMs,role,pack=None):
  if pack:
   oldw,oldh=frames[0].size;pivot=round(pivot*pack[0]/oldw);foot=round(foot*pack[1]/oldh)
@@ -255,6 +326,7 @@ def main():
  clips['vfx-peach-bloom']=atlas('vfx-peach-bloom',[bloomclip(i) for i in range(8)],4,77,84,60,'eight-layered bloom at native contact marker')
  clips['vfx-peach-mist']=atlas('vfx-peach-mist',[mist(i) for i in range(12)],4,170,70,60,'pink and jade soft-edged smoke volume',(280,116))
  clips['vfx-peach-floor']=atlas('vfx-peach-floor',[floorclip(i) for i in range(3)],3,142,63,100,'three shaded root footholds with fallen petals')
+ clips['vfx-peach-sigil']=atlas('vfx-peach-sigil',[sigil(i) for i in range(3)],3,142,63,100,'antique gold and rose enamel five-petal ground seal in perspective')
  meta=json.loads((DST/'provenance.json').read_text())
  for key in list(meta['clips']):
   if key.startswith('vfx-peach-'):
@@ -265,6 +337,6 @@ def main():
  prev=Image.new('RGBA',(940,420),(21,36,39,255))
  prev.alpha_composite(mist(5).resize((910,240)),(12,125))
  for i in range(3):prev.alpha_composite(ts[i*6+5],(i*255+20,45))
- prev.alpha_composite(bloomclip(7).resize((180,180)),(747,200));prev.alpha_composite(floorclip(1),(330,286))
+ prev.alpha_composite(bloomclip(7).resize((180,180)),(747,200));prev.alpha_composite(floorclip(1),(330,286));prev.alpha_composite(sigil(1),(620,287))
  prev.convert('RGB').save(ROOT.parent/'art-review.jpg',quality=95)
 if __name__=='__main__':main()

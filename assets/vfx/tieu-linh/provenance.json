@@ -121,7 +121,7 @@
       "bytes": 59296
     },
     "vfx-peach-tree": {
-      "file": "vfx-peach-tree-c764c07a.webp",
+      "file": "vfx-peach-tree-53348c87.webp",
       "frames": 18,
       "cols": 6,
       "rows": 3,
@@ -134,8 +134,8 @@
       "pivot": 104,
       "foot": 266,
       "role": "three asymmetric peach-tree growth sequences; foot anchored",
-      "sha256": "c764c07a2e8872756b52ae9f23435bcd4cd328a07aed2603a10e17e7a26b6b8f",
-      "bytes": 670344,
+      "sha256": "53348c87c78601eb27938ab00e080f4d073f8f093564fe11321d72d8d1810290",
+      "bytes": 890704,
       "generator": "scripts/hero/paint-tieu-linh-peach-grove.py: original procedural raster art, fixed seeds and real alpha"
     },
     "vfx-peach-petal": {
@@ -208,6 +208,24 @@
       "role": "three shaded root footholds with fallen petals",
       "sha256": "7001400734eed19693d472bd60af2bd69b197a3f1a09906279efab38abe6a782",
       "bytes": 72352,
+      "generator": "scripts/hero/paint-tieu-linh-peach-grove.py: original procedural raster art, fixed seeds and real alpha"
+    },
+    "vfx-peach-sigil": {
+      "file": "vfx-peach-sigil-d5a735f9.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 284,
+      "cellH": 125,
+      "atlasWidth": 852,
+      "atlasHeight": 125,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 142,
+      "foot": 63,
+      "role": "antique gold and rose enamel five-petal ground seal in perspective",
+      "sha256": "d5a735f9c9894dfec4393d6c5e7f7d516be09f25438f85d5d45ab4948ff04456",
+      "bytes": 135658,
       "generator": "scripts/hero/paint-tieu-linh-peach-grove.py: original procedural raster art, fixed seeds and real alpha"
     }
   },

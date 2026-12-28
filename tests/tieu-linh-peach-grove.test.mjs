@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
 const h=json('assets/characters/tieu-linh/hero.json'),u=h.battle.actions.ultimate,v=json('assets/vfx/tieu-linh/provenance.json');
 const body=json('assets/characters/tieu-linh/runtime-meta.json').clips.ultimate;
-const NEW=['vfx-peach-tree','vfx-peach-petal','vfx-peach-bloom','vfx-peach-mist','vfx-peach-floor'];
+const NEW=['vfx-peach-tree','vfx-peach-petal','vfx-peach-bloom','vfx-peach-mist','vfx-peach-floor','vfx-peach-sigil'];
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const code=read('src/runtime/authored-hero.js');
 test('additive peach art leaves the old one-hit action, original clock and SFX intact',()=>{
@@ -36,13 +36,15 @@ test('alpha packing, real content hashes and complete cast stay under 28 MiB',as
    for(let y=0;y<c.cellH;y++)for(let x=0;x<c.cellW;x++){
     const i=((oy+y)*decoded.info.width+ox+x)*4;
     if(x===0||y===0||x===c.cellW-1||y===c.cellH-1)assert.equal(a[i+3],0,k+' cell '+n+' edge');
+    if(k==='vfx-peach-tree'&&(x<8||x>=c.cellW-8||y<8))assert.equal(a[i+3],0,k+' actual eight-pixel canopy margin '+n);
     if(a[i+3]>=128){painted++;assert.ok(Math.min(a[i],a[i+1],a[i+2])<=200,k+' no white');}
    }
    // A very soft smoke frame can intentionally have no pixels over half opacity.
    if(k!=='vfx-peach-mist'&&k!=='vfx-peach-floor')assert.ok(painted>0,k+' nonempty '+n);
   }
  }
- assert.ok(bytes<=28*2**20,'cast '+(bytes/2**20).toFixed(2)+' MiB');
+ bytes+=376*202*4; // one reusable masked legacy seal scratch, not the whole old atlas.
+ assert.ok(bytes<=28*2**20,'cast incl. seal scratch '+(bytes/2**20).toFixed(2)+' MiB');
 });
 function sandbox({team=1,n=6,mobile=true,reduced=false,skip=false}={}){
  const x=team===1?1060:540,actor={id:'actor',team,slot:0,x:1600-x,y:440,hp:90000},foes=Array.from({length:n},(_,i)=>({id:'foe'+i,team:3-team,slot:i,x:x+(team===1?1:-1)*(i>2?160:0),y:333+i%3*155,hp:90000,homeAnchor:{x:x+(team===1?1:-1)*(i>2?160:0),y:333+i%3*155}})),
@@ -68,7 +70,7 @@ for(const team of [1,2])for(const n of [1,2,6])for(const mobile of [true,false])
  }
  assert.ok(first>=1580&&first<2740&&last<6000,'native markers');
  assert.ok(peak>5&&peak<180,'bounded render calls '+peak);
- assert.ok(q.calls.some(c=>c[0]==='vfx-peach-tree'));assert.ok(q.calls.some(c=>c[0]==='vfx-peach-bloom'));
+ assert.ok(q.calls.some(c=>c[0]==='vfx-peach-tree'));assert.ok(q.calls.some(c=>c[0]==='vfx-peach-bloom'));assert.ok(q.calls.some(c=>c[0]==='vfx-peach-sigil'));
  assert.equal(JSON.stringify(q.units),before,'no combat mutation');
 });
 test('skip/basic/missing art no-op, reduced motion no flying petals',()=>{
