@@ -148,6 +148,23 @@
             "to": 3380,
             "out": 400
           },
+          "backdrop": {
+            "theme": "fungus-grove-v8",
+            "from": 1680,
+            "full": 2280,
+            "to": 3760,
+            "out": 272,
+            "alpha": 0.94,
+            "ground": 1,
+            "art": [
+              "vfx-bd-fungus-ground",
+              "vfx-bd-fungus-bodies",
+              "vfx-bd-fungus-cloud",
+              "vfx-bd-fungus-moss",
+              "vfx-bd-fungus-flakes"
+            ],
+            "source": "Owner 14/12 sprout and 17/12 fungal circles into mushroom forest; additive forest materials aligned to the native single AOE, no additional status or hit."
+          },
           "zoom": {
             "from": 2650,
             "full": 2680,
