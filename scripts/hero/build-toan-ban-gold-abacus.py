@@ -23,9 +23,9 @@ def matte(im,pad=8):
  m=(a[:,:,3]>=128)&(a[:,:,:3].min(axis=2)>200);a[m,2]=np.minimum(a[m,2],170);a[a[:,:,3]==0,:3]=0;return Image.fromarray(a)
 def metallic(w,h,n,shape,light,bronze=False):
  # physically-inspired rough brass: bright warm shoulder, darker lower core.
- u,v=xy(w,h);l=sat(light*.82+.18*n)
- if bronze:rgb=np.stack((62+171*l,32+145*l,12+91*l),-1)
- else:rgb=np.stack((84+166*l,43+166*l,13+117*l),-1)
+ u,v=xy(w,h);l=sat(light*.94+.06*n)
+ if bronze:rgb=np.stack((34+211*l,18+174*l,7+92*l),-1)
+ else:rgb=np.stack((48+202*l,20+189*l,6+121*l),-1)
  return paint(rgb,shape)
 def rounded_mask(w,h,box,r):
  a=Image.new('L',(w,h));ImageDraw.Draw(a).rounded_rectangle(box,radius=r,fill=255);return np.asarray(a,dtype=float)/255.
@@ -46,7 +46,7 @@ def abacus(i):
  d.rounded_rectangle((38,35,w-39,h-36),15,outline=(238,178,67,245),width=2)
  A=rounded_mask(w,h,(46,42,w-47,h-43),10)
  grain=.52+.48*np.sin(u*43+v*1.5+n*4.3)
- wood=paint(np.stack((32+42*n+13*grain,17+21*n+7*grain,11+13*n),-1),A)
+ wood=paint(np.stack((20+40*n+18*grain,7+16*n+4*grain,7+13*n),-1),A)
  im.alpha_composite(wood)
  # Cylindrical antique brass rods in depth.
  d=ImageDraw.Draw(im)
@@ -60,7 +60,7 @@ def abacus(i):
  # 3-D shaded bead texture, each row slides with time for a visible count.
  bw,bh=39,25;xx,yy=xy(bw,bh);X=(xx-.5)/.5;Y=(yy-.5)/.5;r=(X/.97)**2+(Y/.83)**2
  mask=smooth((1-r)/.10);z=np.sqrt(sat(1-r));bn=noise(bw,bh,82)
- L=sat(.20+.67*z-.38*X-.32*Y+.12*bn+.23*np.exp(-((X+.3)**2+(Y+.3)**2)/.08))
+ L=sat(.14+.48*z-.26*X-.30*Y+.10*bn+.61*np.exp(-((X+.28)**2+(Y+.40)**2)/.065))
  bead=metallic(bw,bh,bn,mask,L)
  for j in range(8):
   x=75+j*53;phase=(j+i)%4;upper=[58,79] if phase<2 else [73,91]
@@ -94,7 +94,7 @@ def abacus(i):
  d.ellipse((w*.5-20,7,w*.5+20,48),fill=(155,89,21,255),outline=(222,153,49,250),width=2)
  d.ellipse((w*.5-15,12,w*.5+15,41),outline=(243,170,63,225),width=2)
  d.rectangle((w*.5-7,20,w*.5+7,34),fill=(39,15,10,255),outline=(236,177,71,255),width=3)
- arr=np.asarray(im).copy();rough=.70+.45*f;arr[:,:,:3]=np.uint8(np.clip(arr[:,:,:3]*rough[...,None],0,255))
+ arr=np.asarray(im).copy();rough=.78+.38*f;arr[:,:,:3]=np.uint8(np.clip(arr[:,:,:3]*rough[...,None],0,255))
  return matte(Image.fromarray(arr),8)
 def coin(i):
  w=h=106;u,v=xy(w,h);x=(u-.5)/.5;y=(v-.5)/.5;n=noise(w,h,334,((7,.32),(19,.22),(47,.22),(101,.24)))
@@ -106,15 +106,15 @@ def coin(i):
  xs=(x+.035)/sx;ys=(y+.015)/sy;R=np.sqrt(xs*xs+ys*ys);hole=np.maximum(np.abs(xs),np.abs(ys))
  face=smooth((1-R)/.045)*smooth((hole-.21)/.045)
  rim=np.exp(-((R-.88)/.055)**2);rim2=np.exp(-((R-.72)/.035)**2);inner=np.exp(-((hole-.24)/.045)**2)
- q=sat(.25+.30*n+.20*np.exp(-((xs+.34)**2+(ys+.31)**2)/.26)+.45*rim+.22*rim2+.48*inner)
+ q=sat(.16+.22*n-.10*ys+.12*np.exp(-((xs+.34)**2+(ys+.31)**2)/.26)+(.43+.35*np.maximum(0,-xs-ys))*rim+.12*rim2+.53*inner+.42*np.exp(-((xs+.40)**2+(ys+.57)**2)/.09))
  side.alpha_composite(metallic(w,h,n,face,q))
  # Old carved decoration, no pseudo-language. Four cloud-stamp flourishes.
  d=ImageDraw.Draw(side);cx=w*.482;cy=h*.49
  for a in [0,math.pi/2,math.pi,1.5*math.pi]:
   X=cx+math.cos(a)*w*sx*.26;Y=cy+math.sin(a)*h*sy*.26
   qx=max(1,4*sx);qy=5
-  d.arc((X-qx,Y-qy,X+qx,Y+qy),20,330,fill=(109,67,17,200),width=1)
-  d.line((X-qx*.7,Y+qy*.6,X+qx*.6,Y+qy*.6),fill=(224,159,54,205),width=1)
+  d.arc((X-qx,Y-qy,X+qx,Y+qy),20,330,fill=(43,25,9,255),width=2)
+  d.line((X-qx*.7,Y+qy*.6,X+qx*.6,Y+qy*.6),fill=(247,187,70,248),width=1)
  return matte(side,7)
 def trail(i):
  w,h=340,124;u,v=xy(w,h);x=u;y=(v-.5)/.5;n=noise(w,h,88+i);f=noise(w,h,910+i,((23,.5),(61,.3),(121,.2)))
@@ -137,9 +137,9 @@ def blast(i):
  rim=np.exp(-((rr-reach*(1+.08*np.sin(ang*9)))/(.10+.06*q))**2)
  dust=np.exp(-((x/(.24+.48*q))**2+(y/(.21+.38*q))**2))*sat((n-.17)*2.1)
  needles=(.5+.5*np.sin(ang*17+f*4))**8*np.exp(-((rr-.25-.51*q)/.23)**2)*smooth((-y+.1)/.31)
- glow=sat(.14+.64*dust+.60*rim+.79*needles)
- A=sat(dust*.95+rim*.70+needles*.92)*(1-q*.84)**1.3*smooth((.98-rr)/.17)
- return matte(paint(np.stack((75+172*glow,39+145*glow,14+93*glow),-1),A),10)
+ glow=sat(.08+.55*dust+.87*rim+.94*needles)
+ A=sat(dust*.72+rim*.99+needles*.99)*(1-q*.84)**1.15*smooth((.98-rr)/.17)
+ return matte(paint(np.stack((30+220*glow,13+186*glow,6+103*glow),-1),A),10)
 def floor(i):
  w,h=274,146;u,v=xy(w,h);x=(u-.5)/.5;y=(v-.5)/.5;n=noise(w,h,586);f=noise(w,h,73);q=TAU*i/6
  r=np.sqrt(x*x+y*y);r0=r+.03*np.sin(np.arctan2(y,x)*15+q)+.03*(n-.5)
@@ -191,6 +191,7 @@ def main():
  groups=[('vfx-ga-abacus',[abacus(i) for i in range(4)],2,'antique red lacquer gilded abacus, moving 3D beads'),('vfx-ga-coin',[coin(i) for i in range(8)],4,'solid minted square-hole bronze/gold coin, edge-on spin'),('vfx-ga-trail',[trail(i) for i in range(4)],2,'tapered gold dust pressure wake'),('vfx-ga-blast',[blast(i) for i in range(6)],3,'heavy golden dust pressure impact'),('vfx-ga-floor',[floor(i) for i in range(6)],3,'engraved ancient coin seal and ground ripple'),('vfx-ga-haze',[haze(i) for i in range(3)],3,'deep amber atmospheric light dust')]
  pf=OUT/'provenance.json';prov=json.loads(pf.read_text())
  for k,frames,cols,role in groups:
+  frames=[matte(f.resize((round(f.width*.75),round(f.height*.75)),Image.Resampling.LANCZOS),4) for f in frames]
   old=prov['clips'].get(k);v=sheet(k,frames,cols,role)
   if old and old['file']!=v['file']:(OUT/old['file']).unlink(missing_ok=True)
   prov['clips'][k]=v;print(k,v['file'],v['atlasWidth'],v['atlasHeight'],v['bytes'])

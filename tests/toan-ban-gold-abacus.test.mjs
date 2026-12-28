@@ -14,7 +14,7 @@ test('original Toan Ban ultimate body, native stage/rain, 200% AOE, crit damage+
  assert.equal(sha(str(h)),'115d603b42a96be09a3b5efc2fd527ff6df929978d3f5c691e8ef07537dc0a35');
  assert.equal(sha(str(p)),'98ef670666a5423dfc0734142b439dfa85e8eea37089503c4df4e8040ae0b67e');
 });
-test('six content-addressed RGBA atlas pages, clean transparent edges, no near-white, antique coin true square opening, ≤6 MiB new',async()=>{
+test('six content-addressed RGBA atlas pages, clean transparent edges, no near-white, antique coin true square opening, ≤3.5 MiB new',async()=>{
  let sum=0;for(const k of keys){
   const c=clips[k],f=readFileSync(root+c.file);assert.equal(sha(f),c.sha256);
   const {data,info}=await sharp(f).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -27,9 +27,9 @@ test('six content-addressed RGBA atlas pages, clean transparent edges, no near-w
   }
   if(k.endsWith('coin'))assert.ok(data[(Math.floor(c.cellH*.49)*info.width+Math.floor(c.cellW*.482))*4+3]<20,'true cut-out transparent square');
  }
- assert.ok(sum<=6*2**20);
+ assert.ok(sum<=3.5*2**20);
  const a=JSON.parse(readFileSync('assets/characters/toan-ban-thuong-nhan/runtime-meta.json','utf8')).clips.ultimate,body=a.pages.reduce((n,p)=>n+p.atlasWidth*p.atlasHeight*4,0),old=['vfx-ultimate','vfx-basic'].reduce((n,k)=>n+clips[k].atlasWidth*clips[k].atlasHeight*4,0);
- assert.ok(sum+body+old<=31*2**20);
+ assert.ok(sum+body+old<=28*2**20);
 });
 function scope({enemy=false,size=6,reduced=false,skip=false,ready=true,mobile=true}={}){
  const xs=enemy?(mobile?[720,630]:[530,390]):(mobile?[870,960]:[1070,1230]),as=enemy?(mobile?[960,870]:[1230,1070]):(mobile?[630,720]:[390,530]);
@@ -78,3 +78,5 @@ test('folded source names all six exact assets and native added nonmusical cues;
  const state={battleId:3},authoredActions=new Set(),g=vm.createContext({state,authoredActions,REDUCED_MOTION:false,__hvIsSkipping:()=>false});vm.runInContext(readFileSync('src/runtime/ult-acting.js','utf8'),g);assert.equal(g.ultActing.numbersOnTop(),false);
  authoredActions.add({spec:u,goldAbacusActive:true,battleId:3,start:100});assert.equal(g.ultActing.numbersOnTop(),true);state.battleId=4;assert.equal(g.ultActing.numbersOnTop(),false);
 });
+
+test('legacy warm wash falls back only while new artwork unavailable; active gold-abacus avoids broad yellow screen wash',()=>{assert.match(runtime,/if\(cin\.wash&&!info\.goldAbacusActive&&!authoredFlourishSkip\(\)\)drawAuthoredFlourishWashGround/);assert.match(runtime,/if\(cin\.wash&&!info\.goldAbacusActive\)drawAuthoredFlourishWashTop/);assert.match(runtime,/if\(!info\.goldAbacusActive\)return;/);});
