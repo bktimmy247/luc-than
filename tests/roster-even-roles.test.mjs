@@ -23,7 +23,7 @@ const ROLE={assassin:'damage',duelist:'damage',striker:'damage',ranger:'damage',
 
 test('the 5 elements are even: 15 heroes each, Hỏa (Hồng Tuyến, Song Đồng, Phu Trạm) has three more SSR heroes, Mộc (Dế Vương, Bách Túc Miêu Nương, Phong Diên, Biến Sắc) has four, Thủy (Tuyết Vô Ngân, Lãng Thạch, Thủy Luân), Kim (Huyền Cầm, Tàn Nguyệt, Hồi Khắc) have three, Thổ (Cự Lực, Thanh Ngưu, Nê Pháo, Lân Vũ) has four',()=>{
   const count={};for(const id of active){const he=heroTierElement(catalog.data.heroes[id]);count[he]=(count[he]||0)+1;}
-  assert.deepEqual(count,{hoa:18,kim:18,moc:19,thuy:18,tho:19});
+  assert.deepEqual(count,{hoa:18,kim:19,moc:19,thuy:18,tho:19});
   const moved={tich_dao:'moc',da_diep:'moc',tinh_mac:'moc',nguyet_diep:'thuy',be_an:'thuy',long_ky_lenh_chu:'thuy'};
   for(const [id,he] of Object.entries(moved))assert.equal(heroTierElement(catalog.data.heroes[id]),he,id);
 });
