@@ -147,11 +147,11 @@
         "cinematic": {
           "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 1490, impact on hit 0 (1890)",
           "dim": {
-            "color": "#040c06",
-            "alpha": 0.4,
+            "color": "#0a1019",
+            "alpha": 0.3,
             "from": 890,
             "full": 1490,
-            "to": 2590,
+            "to": 3650,
             "out": 400
           },
           "zoom": {
@@ -169,9 +169,9 @@
           },
           "impact": {
             "hit": 0,
-            "flash": 0.12,
+            "flash": 0,
             "flashMs": 100,
-            "flashColor": "#e8ffd8",
+            "flashColor": "#c36cb7",
             "shake": 8,
             "shakeMs": 420
           },
@@ -190,7 +190,7 @@
               "amount": 0.05
             },
             "victim": {
-              "flash": 0.9,
+              "flash": 0.43,
               "flashMs": 160,
               "knock": 0.18,
               "lift": 0.04,
@@ -220,9 +220,9 @@
             "full": 1800,
             "to": 3300,
             "out": 450,
-            "ground": 0.22,
-            "tint": 0.15,
-            "edge": 0.3,
+            "ground": 0.05,
+            "tint": 0.018,
+            "edge": 0.05,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím độc"
           },
           "linger": {
@@ -242,24 +242,43 @@
             "drop": 0.1,
             "alpha": 0.9,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; dây gai hoa đỏ của đòn đánh thường còn nở quanh chân địch vài nhịp"
-          },
-          "strike": {
-            "clip": "vfx-ultimate",
-            "frames": [
-              9,
-              18
-            ],
-            "impact": 15,
-            "size": [
-              0.8,
-              0.95
-            ],
-            "entry": "rise",
-            "entryMs": 200,
-            "at": 150,
-            "mirror": "alt",
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cây ăn thịt mọc lên dưới chân từng địch rồi đớp"
           }
+        },
+        "acting": {
+          "scene": true,
+          "painter": "dang-phat-yeu-hoa",
+          "nativeBody": true,
+          "replaceArea": true,
+          "source": "owner 28/12/2026 autopilot review: Tuyệt Kỹ Đằng – braided hair and original carnivorous flowers; exact one AOE marker with native per-victim chain schedule, self Nộ, visual only",
+          "keys": [
+            {
+              "at": 0,
+              "ref": "home"
+            },
+            {
+              "at": 4032,
+              "ref": "home"
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              4032,
+              17
+            ]
+          ],
+          "sprites": [
+            "vfx-ult-dp-vine",
+            "vfx-ult-dp-rosette",
+            "vfx-ult-dp-mist",
+            "vfx-ult-dp-shock",
+            "vfx-ult-dp-petal",
+            "vfx-ult-dp-plant"
+          ],
+          "readStage": true
         }
       }
     },
