@@ -55,7 +55,7 @@
   "battle": {
     "tempo": {
       "basic": 1,
-      "ultimate": 1.2
+      "ultimate": 1
     },
     "actions": {
       "basic": {
@@ -100,12 +100,15 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2240,
+        "release": 300,
         "hits": [
-          2640
+          1230,
+          1700,
+          2500,
+          3060
         ],
-        "vfxEnd": 4032,
-        "recovery": 4032,
+        "vfxEnd": 4080,
+        "recovery": 4120,
         "sfx": [
           {
             "cue": "thiet-phien-ke-nu-ultimate",
@@ -114,141 +117,291 @@
           },
           {
             "cue": "thiet-phien-ke-nu-ultimate-vfx",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "hit": 0,
+            "lead": 90
+          },
+          {
+            "cue": "thiet-phien-ke-nu-ultimate-vfx",
+            "at": "hit",
+            "hit": 1,
+            "lead": 90
           },
           {
             "cue": "thiet-phien-ke-nu-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 2
+          },
+          {
+            "cue": "thiet-phien-ke-nu-ultimate-hit",
+            "at": "hit",
+            "hit": 3
           }
         ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "stage": {
-            "mode": "wave",
-            "impactFrame": 17
-          },
-          "stageVariant": {
-            "kind": "cross",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai lốc quạt lửa lao vào từ hai phía rồi cắt chéo nhau giữa sân"
-          }
-        },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2240, impact on hit 0 (2640)",
-          "dim": {
-            "color": "#0c0a04",
-            "alpha": 0.4,
-            "from": 1640,
-            "full": 2240,
-            "to": 3340,
-            "out": 400
-          },
-          "zoom": {
-            "from": 2610,
-            "full": 2640,
-            "to": 2900,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
+          "source": "chủ dự án 28/12/2026: \"nghiên cứu làm đi vì đó cũng là cách nâng cấp vfx cho An Bá Đạo\" (bản thử theo video họ gửi: pháp tướng múa quạt); không chớp trắng",
+          "impact": {
+            "hit": 2,
+            "flash": 0,
+            "shake": 0,
+            "shakeMs": 460
           },
           "slowmo": {
-            "at": 2640,
-            "ms": 6,
+            "at": 2500,
+            "ms": 7,
             "factor": 0.06
           },
-          "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#fff6d8",
-            "shake": 8,
-            "shakeMs": 420
-          },
           "feel": {
-            "charge": {
-              "from": 1340,
-              "to": 2240,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 1140,
-              "full": 2160,
-              "to": 2640,
-              "out": 260,
-              "amount": 0.05
-            },
+            "hit": 2,
             "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#ffe08a"
-            },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
+              "flash": 0,
+              "flashMs": 180,
+              "knock": 0,
+              "lift": 0,
+              "delay": 0,
+              "knockMs": 1,
+              "recoverMs": 1,
+              "color": "#c8401e"
             }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              2,
-              4
+          }
+        },
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "painter": "phap-vu",
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 420,
+              "sy": 0.95
+            },
+            {
+              "at": 620,
+              "dy": -0.05,
+              "s": 1.04
+            },
+            {
+              "at": 1080,
+              "rot": -4
+            },
+            {
+              "at": 1200,
+              "dx": 0.08,
+              "rot": 5,
+              "ease": "out"
+            },
+            {
+              "at": 1580,
+              "rot": -4,
+              "dx": 0
+            },
+            {
+              "at": 1680,
+              "dx": 0.08,
+              "rot": 4,
+              "ease": "out"
+            },
+            {
+              "at": 2060,
+              "dx": 0,
+              "rot": 0
+            },
+            {
+              "at": 2400,
+              "dx": -0.06,
+              "sy": 0.93,
+              "dy": 0
+            },
+            {
+              "at": 2510,
+              "dx": 0.12,
+              "sy": 1.05,
+              "rot": 5,
+              "ease": "out"
+            },
+            {
+              "at": 2900,
+              "dx": 0.08,
+              "sy": 1,
+              "rot": 2
+            },
+            {
+              "at": 3060,
+              "dx": 0.02,
+              "rot": -3
+            },
+            {
+              "at": 3400,
+              "dx": 0,
+              "rot": 0,
+              "s": 1
+            },
+            {
+              "at": 4080
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
             ],
-            "from": 2100,
-            "to": 2630,
-            "size": 1.7,
-            "lanes": 3,
-            "trail": 2,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; nhịp 1: quạt lông lửa đánh thường của tướng quét qua từng hàng địch"
-          },
-          "wash": {
-            "color": "#ff6a1e",
-            "from": 1900,
-            "full": 2500,
-            "to": 3900,
-            "out": 500,
-            "ground": 0.4,
-            "tint": 0.3,
-            "edge": 0.45,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu hệ hỏa"
-          },
-          "linger": {
-            "clip": "vfx-ultimate",
-            "frames": [
-              21,
-              23
-            ],
-            "band": [
-              0.4,
+            [
+              240,
               1
             ],
-            "hit": 0,
-            "delay": 300,
-            "ms": 3400,
-            "size": 2,
-            "drop": 0.12,
-            "alpha": 0.9,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; lá lửa văng ra lúc nổ của ulti còn cháy rải quanh chân địch vài nhịp rồi tắt"
+            [
+              420,
+              2
+            ],
+            [
+              560,
+              3
+            ],
+            [
+              1060,
+              5
+            ],
+            [
+              1140,
+              6
+            ],
+            [
+              1230,
+              10
+            ],
+            [
+              1330,
+              11
+            ],
+            [
+              1560,
+              9
+            ],
+            [
+              1620,
+              8
+            ],
+            [
+              1690,
+              10
+            ],
+            [
+              1790,
+              12
+            ],
+            [
+              2060,
+              2
+            ],
+            [
+              2230,
+              3
+            ],
+            [
+              2420,
+              13
+            ],
+            [
+              2560,
+              16
+            ],
+            [
+              3060,
+              17
+            ],
+            [
+              3500,
+              1
+            ],
+            [
+              3800,
+              0
+            ]
+          ],
+          "front": {
+            "from": 860,
+            "to": 4080,
+            "hud": [
+              1000,
+              3760
+            ],
+            "clear": {
+              "from": 200,
+              "to": 3500,
+              "ms": 260,
+              "rx": 9,
+              "ry": 9
+            }
+          },
+          "bytes": {
+            "vfx-ult-phap": "phap",
+            "vfx-ult-cung": "cung"
+          },
+          "sprites": [
+            "vfx-ult-quang",
+            "vfx-ult-nan",
+            "vfx-ult-long",
+            "vfx-ult-gaix",
+            "vfx-ult-gaid",
+            "vfx-ult-vong"
+          ],
+          "cam": [
+            {
+              "at": 0
+            },
+            {
+              "at": 4000,
+              "z": 1
+            }
+          ],
+          "shakes": [
+            {
+              "at": 1225,
+              "ms": 150,
+              "amp": 4
+            },
+            {
+              "at": 1695,
+              "ms": 170,
+              "amp": 5
+            },
+            {
+              "at": 2495,
+              "ms": 380,
+              "amp": 10
+            },
+            {
+              "at": 3055,
+              "ms": 320,
+              "amp": 7
+            }
+          ],
+          "grades": [
+            {
+              "color": "#05060c",
+              "alpha": 0.92,
+              "from": 60,
+              "full": 520,
+              "to": 3480,
+              "out": 560
+            },
+            {
+              "color": "#020103",
+              "alpha": 0.8,
+              "from": 2360,
+              "full": 2430,
+              "to": 2490,
+              "out": 50
+            }
+          ],
+          "palettes": {
+            "phap": "00000000993e0caeeb781a12f2a431ffc86313c1541c0783fee28bff7d2c0a98de7f1ce8f19e2f76aa490e47eb791b2ba2430dbdf6ab36f1fee18bda9a3e0ce9742a0a59fdd478a8fdcc60ffeb781a1f6e2509b2fdcb62c7fac56a4b742809945b1f086fca6614d5f9b542efc15b11adfcd27c86b5510f7ebc550fc1da7819d4722609aaaa480deaf19f2de45b230925ca661609511a07947127098e5820083af7b35641fbbe4eb8fcbf4aff87320adcfbcb727d92390b9fc15f12ffeb7a1c37521b077ef6ab398f91390bc4e98f23d8f9c1676488330bbf82300aaaa2430daf6d2409a190380bb6e4891eff7c2d0a77c561135c7d2e0a4bfedc84b95e1f0893bb5610cdbe5810e4e87e2048f8cf6fffe2841ed2f6af3ea25a1e089dfed36eddffe490f4953b0caaeb781b18d06d16cbcf6c16dd692308985e1f088a6021087f541d0776b44f0eb1fcd27995ffe28ce449180771bd560fb9fcc455d65d240918ec781a09fede88c44918078cec781a0ceb7a1c3f68280931ffdd80ffc86313b446170777aa490dc5e5891fec9a3e0cb585310aa3e78d22e1f09e2ddbbe591189a2430dd2943a0bdfb7510eb782300a62fcc95feefab944f5fac4696ce88f25adc45f12bd4c1b074de1821dddb6520fd9c35d11edc45f12d0d97a1affa8470d96f09d2cec933a0c7cf7b55954eb781b26a4450db5ec952986f5a84939983d0c67ae4b0eac9d410c8efdc95edd4d1a076ae5881fc06924099375290970f2a130baffe692ff822f0ab85a22092b802e0a888c350bd05a1e088f7a2b0ab0eb791b30fdd47a9efed775ffd27017bb792a0aa37a2b09ceec781a0ee6a346e4cd69156bd37017e79a3f0ca3c87420d6561f0844df801d9ab24d0df5632108abf3a633edfbc66489a2440d56541c0788fdcb62f66a240988c25e12a1f8b743fffdc655ff49180786ec791b155f200879581f085af7b240c98c350ba588330ae95f1f08988d360bb1f9bd50f4612008a36522088e6f2509a6a4440ddebe591196fcce748ed9791adcec9324ee973d0cbbf5aa38e46c250968fdca61bd86320b915b23091efbbd4ea87126099bffe38feceb791b1cf3a1424cf6b03aff5d1f0886f19e2dca8c360b9adb7d1da9a8480e6ff8be635bbf5910c5fdd980b0f9b441d586340b3dc76213c87c2c0a80f7b25024fed575ce8c350baaf8af3af7f9c156e9551e0853f5bd51fff4a54330f09c2af79d400cc74a18077b6722089dcd6e16fffedf89d05e250910db7b1b75d27017c3712609c0a8470da6ec791b22b24e0ec9db7b1bcbfed26aff451606817628099fb9671dcd7c2b0aa8f7b647e65f210862d8933bbfac4a0db768240982ac4a0ebdb5500ebf85310ab0eb9426e5db943cddffd978e6d28833d8993e0c84fbcc7273d47117d2802e0a9e521b078eef992e61fdd576f0",
+            "cung": "000000001c5a85ff040a14e5040a1480a9dedaff3781a29eac601bff1746693f0c263cff1e5e87804592afff81928aff3d98bc80eca238ff225068f1040b16c182c1c8e603080fff3988a8e60b19260b081828f5dcf0d7ff15405effaacec4e6123958e7714a23ff437a8eff8ec7cafff9da8bff050d186e6fafbcff0c253be7081728ff0d29418192d9df81050e19a91d4d69ffc6d9c3ff3689adff652e0fff050c17521c567cd1312826ea0a1e31d4bf74259cd4892cff2c7192e711334eff588591ff0c243bf5050d17375a6c6bf7174d75805b9cace7b2c7b6e6164a70e610324dae050e1afff7c05affcfe1c9ff4090b05106101de6081828e646a2c480040a14cc9eccc8ff3385aa800f314cf42f7ea3f5091b2dff2d769aff050c161d98b2a9ffb2e7e3ff317d9de6040b15f50e2e48cc050c17911d5b85f5164c74ffb57d3aff4f220cff246386e7040b15ff1a52786ac57b296fbad0bee6164b72f5d28429c266a1afff276d92ff1c557be782b4b6e7577980ff060c17412c3e46ff3b8daeb6fde89eff2e4e5cff72837df0d5e8d0ffdda24bff365d6eff162b3bff472613d219537dff091b2db815466aff76c6d5800b2237ff101821ff7a3a10ff0a1e31e683a5a3c60f2e48ff050c1763a7bdafff6a949bbb5dafc6ff4a6c76ea44636ca0164567cf050c16b693c6c6e6ecc474ff18395193040a1477050c179c2a6e90d1245e7eb54094b5672b1a14ff4594b1e6205676ff84c0c6ff94aba1e7255f7fff5699adff18527bf51137568048220fa752798319050c172e0a2034806f5c3bff8d4713ff94cfd1ff256a91804c899eff426a78ff73bdcbff123956ff091a2bcc06101df50d2a43f571b1bbe63a92b6ff0b2035dca3d4d1ff144367f5cde1cde5050c16ff8ba49dff8a4f1bc8b9cfbdff94c2c1ff06111eff51828fed937143ff3c90b2ce7aaaafff060f1ccce5f9dfff7dc1cace0b1f339a0b2238ccf2b14aff3280a3ff8e4b1594368cb0f46c8787ffc6d1af6813202bff80b7bcffbd8f4cff809b97ea040a13ff1444698021638bff419bbdff33759528183144ffde9433ff123a58f4b1d5c5a71a557e80492d1cff9dc7be3b071321db78bac4e6060d18261d51749609131f14040b16d8c97c25ff5a24086f040b15ec081727ed60929eff4da3c0ff3c97bbf4144265e6388fb38059b1cc80050c175a050c164b4fa1bdcec5e3d2ff0f2e49e6395d6cf123678ff566a9b6e6081422ff3280a34057838cac184665b7050d19e699561bff376e85ff071423800a1e32ff3483a6cf92d7ddff25678b9cb5d9ccffa4beb2e6fbcf70ffc3d7c5e617486a56a35e1ee5346a82c30a1f33f5bf732340e0b262ff749b9fffbcded0cd020408ff475455ff5a4229edba6e20ffd08a31e22c789e800e2a42ff1a3a4fff040b168882cbd5ff"
           }
-        }
+        },
+        "holdLastMs": 100
       }
     },
     "reactions": {

@@ -2,6 +2,7 @@
 // Add the hero's own mechanics tests below when AUTHORED_HIT.thiet_phien_ke_nu gains special rules.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
@@ -20,11 +21,11 @@ test("Thiết Phiến Kê Nữ basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:thiet_phien_ke_nu','2:b','basic').length,0);
 });
 
-test("Thiết Phiến Kê Nữ ultimate: 1 hit(s), every enemy",()=>{
+test("Thiết Phiến Kê Nữ ultimate: 4 hits, every enemy",()=>{
   const e=make([H('thiet_phien_ke_nu',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:thiet_phien_ke_nu','ultimate','2:a');
-  assert.equal(hits(e,'1:thiet_phien_ke_nu','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:thiet_phien_ke_nu','2:b','ultimate').length,1);
+  assert.equal(hits(e,'1:thiet_phien_ke_nu','2:a','ultimate').length,4);
+  assert.equal(hits(e,'1:thiet_phien_ke_nu','2:b','ultimate').length,4);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----
@@ -47,4 +48,18 @@ test("Thiết Phiến Kê Nữ effect: passive #1 roundStart energy",()=>{
   const e=make0(U({}));
   e.beginRound(2);
   assert.ok(e.events.some(x=>x.type==='energy'&&x.reason==='authored-fx'&&x.targetId==='1:thiet_phien_ke_nu'),'energy to 1:thiet_phien_ke_nu');
+});
+
+// ---- staged ultimate (28/12/2026): two sweeps, the fan, the fan breaking ----
+test('Thiết Phiến Kê Nữ ultimate: four quarters add up to the 200% it always had',()=>{
+  const total=n=>{const e=make([H('thiet_phien_ke_nu',1,0),H('a',2,0),H('b',2,1)]);e.act('1:thiet_phien_ke_nu','ultimate',n);return hits(e,'1:thiet_phien_ke_nu',n,'ultimate');};
+  for(const n of ['2:a','2:b']){const L=total(n).map(x=>x.amount);assert.equal(L.length,4);assert.ok(Math.max(...L)-Math.min(...L)<=1,'equal quarters '+L);}
+});
+test('Thiết Phiến Kê Nữ ultimate: every kit hit has its beat, every painted clip exists, and nothing flashes white',()=>{
+  const u=JSON.parse(readFileSync('assets/characters/thiet-phien-ke-nu/hero.json','utf8')).battle.actions.ultimate,clips=JSON.parse(readFileSync('assets/vfx/thiet-phien-ke-nu/provenance.json','utf8')).clips;
+  assert.equal(u.hits.length,4);assert.equal(u.acting.painter,'phap-vu');
+  for(const k of [...u.acting.sprites,...Object.keys(u.acting.bytes)])assert.ok(clips[k],k);
+  for(const n of Object.values(u.acting.bytes))assert.ok(u.acting.palettes[n].startsWith('00000000')&&u.acting.palettes[n].length<=256*8,n);
+  assert.equal(u.cinematic.impact.flash,0);assert.equal(u.cinematic.feel.victim.flash,0);
+  for(const g of u.acting.grades)assert.ok([1,3,5].every(i=>parseInt(g.color.slice(i,i+2),16)<40),'dark beat, no white panel');
 });

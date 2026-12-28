@@ -118,6 +118,248 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "b5b918a6493c6b72e96dec4c38d66ed3302afed143f59c48e5a3b34fc47b12ec",
       "bytes": 90678
+    },
+    "vfx-ult-phap": {
+      "frames": 11,
+      "cellW": 608,
+      "cellH": 440,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 304,
+      "foot": 410,
+      "role": "pháp tướng: chính khung múa của tướng đổi thành ánh sáng",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-phap-0-a27d8497.webp",
+          "cols": 6,
+          "rows": 1,
+          "frames": 6,
+          "atlasWidth": 3648,
+          "atlasHeight": 440,
+          "sha256": "a27d8497823cca1a9646b139286ff9f511594ded2bf59001df2cc830958ea69b",
+          "bytes": 448960
+        },
+        {
+          "file": "vfx-ult-phap-1-120066df.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 3040,
+          "atlasHeight": 440,
+          "sha256": "120066df8c2dca5eeb414cdfd95fca06f4f2e2057678936d864c8330382cafa7",
+          "bytes": 378672
+        }
+      ]
+    },
+    "vfx-ult-cung": {
+      "frames": 20,
+      "cellW": 587,
+      "cellH": 1105,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 293.5,
+      "foot": 552.5,
+      "role": "hai cú quét gió quạt, vẽ theo từng khung",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-cung-0-bc90ab82.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "bc90ab82d44ab365f69673d7c121d654a5ff01e8a16403d1a550f0738413370d",
+          "bytes": 240998
+        },
+        {
+          "file": "vfx-ult-cung-1-51245958.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "51245958bcb0d02150d98af853aafc35dd694265cab8ffa499202f62bc24a623",
+          "bytes": 394278
+        },
+        {
+          "file": "vfx-ult-cung-2-771ca883.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "771ca883d6208b0c98597627e28e4af994491cc1f15d9017e0ca713f3d8201f1",
+          "bytes": 125166
+        },
+        {
+          "file": "vfx-ult-cung-3-f72ef54e.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "f72ef54e7ff5901756acafa47b8402ab528d0e4535aa27f59f1ee3b9a64f7dff",
+          "bytes": 384034
+        },
+        {
+          "file": "vfx-ult-cung-4-a923af4a.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "a923af4a9c6659d4db7a1ef4ae91d9df9650a7752a03a8dafeb7fbd3ab86b7a7",
+          "bytes": 247238
+        }
+      ]
+    },
+    "vfx-ult-quang": {
+      "frames": 20,
+      "cellW": 118,
+      "cellH": 221,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 20,
+      "pivot": 59,
+      "foot": 110.5,
+      "role": "quầng sáng cộng của hai cú quét",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-quang-0-955d1c4a.webp",
+          "cols": 20,
+          "rows": 1,
+          "frames": 20,
+          "atlasWidth": 2360,
+          "atlasHeight": 221,
+          "sha256": "955d1c4a706ee5f95b8cae185c301771bac822bc9168aceaca1d333964201222",
+          "bytes": 49164
+        }
+      ]
+    },
+    "vfx-ult-nan": {
+      "frames": 2,
+      "cellW": 156,
+      "cellH": 840,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 2,
+      "pivot": 78,
+      "foot": 840,
+      "role": "nan quạt khổng lồ, hai nếp gấp",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-nan-0-8741376a.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 312,
+          "atlasHeight": 840,
+          "sha256": "8741376a0b87a5a4caeeca9de13f56165330570cc10c4991c2bf4a9a896b436f",
+          "bytes": 59498
+        }
+      ]
+    },
+    "vfx-ult-long": {
+      "frames": 4,
+      "cellW": 60,
+      "cellH": 300,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 30,
+      "foot": 150,
+      "role": "lông sắt",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-long-0-ae4f6b7d.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 240,
+          "atlasHeight": 300,
+          "sha256": "ae4f6b7dc913aacfbcc98843b604f6848fea74f3dbe4e83bfa05ccc4004fe4ea",
+          "bytes": 23210
+        }
+      ]
+    },
+    "vfx-ult-gaix": {
+      "frames": 6,
+      "cellW": 340,
+      "cellH": 340,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 170,
+      "foot": 170,
+      "role": "chùm gai trúng đòn, thép xanh",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-gaix-0-65efd1ae.webp",
+          "cols": 6,
+          "rows": 1,
+          "frames": 6,
+          "atlasWidth": 2040,
+          "atlasHeight": 340,
+          "sha256": "65efd1ae01f33a6a5fdeaeed6a90a25d783d66bb558ebd06a3318fba2980bca9",
+          "bytes": 94866
+        }
+      ]
+    },
+    "vfx-ult-gaid": {
+      "frames": 6,
+      "cellW": 340,
+      "cellH": 340,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 170,
+      "foot": 170,
+      "role": "chùm gai trúng đòn, đỏ son",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-gaid-0-505b6665.webp",
+          "cols": 6,
+          "rows": 1,
+          "frames": 6,
+          "atlasWidth": 2040,
+          "atlasHeight": 340,
+          "sha256": "505b66659b5dcdf2f1096c9fbcd61115be6df2baf63c44fc6af153908e109964",
+          "bytes": 113100
+        }
+      ]
+    },
+    "vfx-ult-vong": {
+      "frames": 2,
+      "cellW": 560,
+      "cellH": 560,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 2,
+      "pivot": 280,
+      "foot": 280,
+      "role": "vòng gió trên sàn",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-vong-0-dd26f7c9.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1120,
+          "atlasHeight": 560,
+          "sha256": "dd26f7c9f6e0a2e2d522b0d61844b88a226c2acc0fae7865a7be64e53495ab9e",
+          "bytes": 219146
+        }
+      ]
     }
   },
   "sfx": {

@@ -326,5 +326,75 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac};
+ // Thiết Phiến Kê Nữ (trial, owner 28/12/2026: "nghiên cứu làm đi vì đó cũng là cách nâng cấp vfx cho An Bá Đạo"): the field
+ // goes dark, a giant of golden light copies her dance behind her, sweeps the foes twice with steel wind, then one fan as wide
+ // as the enemy half snaps open and breaks into iron feathers. A dark beat stands where the reference has its white panel.
+ const phapVu=(()=>{
+  const H1=1230,H2=1700,H3=2500,H4=3060,E=4100,PV=[112,528],LEAF=14;
+  const POSE=[[560,1],[1060,2],[1140,3],[1230,6],[1330,7],[1560,5],[1620,4],[1690,6],[1790,8],[2060,0],[2230,1],[2420,9],[2560,10]];
+  const ARC=[1140,1170,1200,1235,1275,1320,1370,1425,1485,1545,-1610,1610,1640,1670,1705,1745,1790,1845,1905,1970,2035,-2100];
+  const STEEL=[[0,'#050b14'],[.45,'#12324a'],[.75,'#3d8fae'],[1,'#c8dccc']],INK=[[0,'#060203'],[.5,'#1a0508'],[.74,'#6a0e16'],[.9,'#d8401e'],[1,'#ffb85a']],NIGHT=[[0,'#020102'],[.7,'#0c0609'],[1,'#3a1c12']];
+  const cell=(L,t)=>{let n=-1,on=false;for(const v of L){if(Math.abs(v)>t)break;on=v>=0;if(on)n++;}return on?n:-1;};
+  // landscape: she stands far to the left of the painted place, so giant and rings go to her and the fan reaches further
+  const off=A=>A.wide?(A.P('home',0,0).x-A.X(128))/.92414:0;
+  const ring=(A,x,y,r,fr,rot,a)=>{if(a<=.01)return;const c=A.ctx;c.save();c.translate(A.X(x),A.Y(y));c.scale(1,.34);A.spr('vong',fr,0,0,2*r*(A.wide?1.3:1)*.92414/A.H,{rot,a});c.restore();};
+  const giant=(A,fr,a,o={})=>{const x=A.X(150+(o.x||0)+.92*off(A)),y=A.Y(592+(o.y||0));const h=3.0*108/84*(o.s||1)*(A.wide?1.42:1),c=A.ctx;A.spr('phap',fr,x,y,h,{a,slot:o.slot||0});if(!o.slot){c.save();c.globalCompositeOperation='lighter';A.spr('phap',fr,x,y,h,{a:.38*a});c.restore();}};
+  /** One iron feather, centre in css px, `an` the way its tip points (degrees, 0 = right), length in css px. */
+  const quill=(A,put,i,x,y,an,l,a)=>{if(a<=.01)return;const c=A.ctx;c.save();c.globalAlpha*=Math.min(1,a);put(i%4,A.X(x),A.Y(y),l*.92414/A.H,(an+90)*Math.PI/180);c.restore();};
+  const pose=(A,s)=>{
+   const t=A.age,k=A.k,i=s.n,H=A.H,jolt=(a,m)=>{const d=t-a;return d>0&&d<240?Math.sin(d/12+i*2)*m*(1-d/240):0;};
+   const h1=H1-20+s.col*36+s.row*16,h2=H2-20+(2-s.row)*22+s.col*20,h3=H3+s.row*26+s.col*30,h4=H4+(2-s.row)*24+s.col*18;
+   const a=k(h1,h1+90,'out')*(1-k(h1+200,h1+460)),b=k(h2,h2+90,'out')*(1-k(h2+200,h2+440)),c=k(h3,h3+140,'out')*(1-k(h4+320,h4+640,'in2')),d=k(h4,h4+170,'out')*(1-k(h4+320,h4+640,'in2')),down=h4+640,land=k(down-20,down+30)*(1-k(down+30,down+200));
+   return {x:s.x+(.20*a+.16*b+.16*c+.20*d+jolt(h1,.04)+jolt(h2,.04)+jolt(h3,.06)+jolt(h4,.05))*H,y:s.y-(.05*a+.10*b+(.30+.10*s.col)*c+(.26+.12*(s.row%2))*d+(c>.5?Math.sin(t/140+i*1.7)*.03:0))*H,rot:11*a-9*b+(s.col?20:13)*c+(s.col?16:-24)*d,sx:1+.10*land,sy:1-.13*land,
+    steel:Math.max(k(h1,h1+50)*(1-k(h1+220,h1+420)),k(h2,h2+50)*(1-k(h2+200,h2+330))),night:k(2370,2440)*(1-k(h3-10,h3+40)),ink:k(h3,h3+50)*(1-k(3560+i*30,4040))};
+  };
+  return {
+   floor(A){
+    const D=.92*off(A),t=A.age,k=A.k,on=k(420,900)*(1-k(3080,3420)),dark=k(2370,2430)*(1-k(H3-20,H3+40)),fan=k(H3-30,H3+90)*(1-k(H4+120,3700));
+    // a phone drops pictures nobody drew for a moment: ask for the coming ones on every frame, so none is missing at its hit
+    for(const [key,till] of [['vong',E],['quang',2100],['gaix',H2+400],['nan',3600],['long',E],['gaid',H4+500]])if(t<till)A.sheet(key);
+    // one hue for the whole stage: steel blue under the wind, crimson under the fan
+    A.dot(A.X(215),A.Y(470),4.3*A.H,'#0e3a5c',.75*k(260,900)*(1-k(2050,2400)),'source-over');A.dot(A.X(235),A.Y(480),4.8*A.H,'#7a0c18',.85*fan,'source-over');A.dot(A.X(150+D),A.Y(400),2.6*A.H,'#8a4a10',.55*on*(1-.5*dark),'lighter');
+    const spin=t*.16,sp=k(60,620);
+    ring(A,150+D,588,92+66*sp,0,spin*1.3,.95*sp*(1-k(2100,2420)));ring(A,150+D,590,150+90*k(200,900,'out'),0,-spin*.8+90,.7*k(200,700)*(1-k(2100,2420)));ring(A,150+D,592,150+70*k(2100,2500),1,spin*2,k(2060,2380)*(1-k(H4,3500)));ring(A,303,500,120+110*k(H3,H3+400,'out'),1,-spin*1.1,.9*k(H3,H3+80)*(1-k(3250,3900)));
+    const up=k(520,820,'out');if(on>0){const fr=cell(POSE.map(v=>v[0]),t),kick=t>1130&&t<1330||t>1610&&t<1790?1:0,p=POSE[Math.max(0,fr)][1];
+     // the pose before stays a moment as a fainter copy: a two-frame swing reads as one long movement
+     const was=fr>0?POSE[fr-1]:null,ago=was?t-POSE[fr][0]:1e9;if(ago<150)giant(A,was[1],.42*(1-ago/150)*on,{slot:1,x:-8*kick});
+     giant(A,p,on*(.9+.06*Math.sin(t/70)),{y:26*(1-up),s:.94+.06*up,x:kick*7});}
+   },
+   mid(A){
+    const D=.8*off(A),t=A.age,k=A.k;if(t<=860||t>=E-20)return;
+    if(t>2430&&t<3560){
+     const open=k(2440,2620,'out'),shut=k(2900,H4,'in2'),fly=k(H4-10,3480,'out2'),gone=k(H4+60,3500),mid=-20;
+     for(let q=0;q<LEAF;q++){const j=q%2?LEAF-1-(q>>1):q>>1,u=(j/(LEAF-1)-.5)*2,g=mid+u*66*open*(1-.30*shut)+Math.sin(t*.013+j)*.8+fly*(14*u+20*(A.r(j,3)-.5)),a=g*Math.PI/180,l=(368-.8*D+34*Math.cos(u*1.5))*(.42+.58*open)*(1+.05*Math.sin(t/60+j)*shut),r=fly*(70+130*A.r(j,5));
+      A.spr('nan',j%2,A.X(PV[0]+D+Math.cos(a)*r),A.Y(PV[1]+Math.sin(a)*r+60*fly*fly*A.r(j,6)),l*.92414/A.H,{rot:g+90+fly*(A.r(j,7)-.5)*70,sx:1.06*(1-.35*gone),a:(1-gone)*k(2430,2470)});}
+    }
+    A.L.forEach((s,i)=>{const p=pose(A,s),q={rot:p.rot,sx:p.sx,sy:p.sy},out=1-k(3960,E-20);
+     if(p.ink<1)A.unit(i,p.x,p.y,q);if(p.steel>0)A.unit(i,p.x,p.y,{...q,map:STEEL,key:'thep',a:.82*p.steel});if(p.night>0)A.unit(i,p.x,p.y,{...q,map:NIGHT,key:'dem',a:.95*p.night});if(p.ink>0)A.unit(i,p.x,p.y,{...q,map:INK,key:'son',a:p.ink*out});});
+   },
+   over(A){
+    const D=.8*off(A),t=A.age,k=A.k,c=A.ctx,put=A.sheet('long'),arc=cell(ARC,t);
+    if(arc>=0){A.full('cung',arc,1);c.save();c.globalCompositeOperation='lighter';A.full('quang',arc,.75);c.restore();}
+    for(const s of A.L){const h1=H1-20+s.col*36+s.row*16,h2=H2-20+(2-s.row)*22+s.col*20,h3=H3+s.row*26+s.col*30,h4=H4+(2-s.row)*24+s.col*18,y=s.y-.5*s.h;
+     for(const [h,key,z,rot,ms] of [[h1,'gaix',2.0,-24,300],[h2,'gaix',2.2,150,300],[h3,'gaid',2.7,20,360],[h4,'gaid',3.1,-150,400]]){const v=(t-h)/ms;if(v<0||v>=1)continue;A.dot(s.x,y,z*.42*A.H,key==='gaix'?'#2a86b0':'#d23a14',.7*(1-v)**1.6,'lighter');const q=1.32*z*(1-.1*A.r(s.n,z));c.save();c.translate(s.x,y-(h>H2?.3:.05)*A.H);c.rotate((h===h1?14:h===h2?-32:-12)*Math.PI/180);c.scale(1.18,.86);A.spr(key,Math.floor(v*6),0,0,q,{rot:rot+s.n*47});c.restore();}}
+    if(!put)return;
+    // feathers drawn in from the whole screen towards the giant's fan hand: the breath before the big strike
+    if(t>2020&&t<2500)for(let j=0;j<(A.low?22:32);j++){const v=(t-2020-150*A.r(j,21))/(230+90*A.r(j,22));if(v<=0||v>=1)continue;const a=6.283*(j/32)+v*1.3,R=(150+170*A.r(j,23))*(1-v**1.8)+8;quill(A,put,j,PV[0]+D+60+R*Math.cos(a),PV[1]-90+R*Math.sin(a),a*180/Math.PI+118,34+26*A.r(j,24),Math.min(1,v*5)*.95);}
+    // the fan breaks: feathers fly over the enemy side
+    if(t>H4-10&&t<H4+620)for(let j=0;j<(A.low?26:40);j++){const v=(t-H4+10-70*A.r(j,31))/(330+190*A.r(j,32));if(v<=0||v>=1)continue;const a=(-88+140*A.r(j,33))*Math.PI/180,R=70+(330+190*A.r(j,34))*(1-(1-v)**2.2);quill(A,put,j,PV[0]+D+(1-.8*D/368)*R*Math.cos(a),PV[1]+R*Math.sin(a)+50*v*v,a*180/Math.PI+30*(A.r(j,35)-.5)+50*v*(A.r(j,36)-.5),46+44*A.r(j,37),Math.min(1,v*8)*Math.min(1,(1-v)*4));}
+    // three of them stay in the ground round each square, glow like iron from the forge and go out one by one
+    for(const s of A.L)[[-26,8,-118,62],[20,12,-66,74],[2,20,-94,50]].forEach(([X0,dy,a0,l0],q)=>{const dx=X0+10*(A.r(s.n*3+q,51)-.5),an=a0+34*(A.r(s.n*3+q,52)-.5),l=l0*(.8+.45*A.r(s.n*3+q,53));
+     const b=H4+90+34*s.n+26*q,v=(t-b)/130;if(v<=0)return;const end=3560+60*((s.n*3+q*5)%7),out=k(end,end+260,'linear'),fx=s.x+dx*.92414,fy=s.y+(dy-.42*l)*.92414,w=Math.min(1,v),x=(fx-800)/.92414+195,y=(fy-435)/.92414+402;
+     quill(A,put,q+s.n,x-90*(1-w)*Math.cos(an*Math.PI/180+3.1),y-150*(1-w),an+(w>=1?Math.sin((t-b)/26)*7*Math.max(0,1-(t-b-130)/260):0),l,Math.min(1,v*3)*(1-out));
+     if(w>=1){A.dot(fx,fy,.55*A.H,'#c8380e',.55*(1-out)*(.8+.2*Math.sin(t/60+q)),'lighter');A.dot(s.x+dx*.92414,s.y+dy*.92414,.26*A.H,'#ff9a3a',.7*(1-out),'lighter');}
+     if(out>0&&out<1)for(let m=0;m<4;m++)A.dot(fx+(A.r(m+q*4,s.n+41)-.5)*.3*A.H,fy-(.1+.9*out)*A.H*(.3+.5*A.r(m,42+q)),.06*A.H,'#ffb050',.9*(1-out),'lighter');
+    });
+    A.part({at:H1-60,ms:240,n:26,ref:'foes',box:[2.4,4],kind:'streak',col:['#5fb0cc','#c8d8c4'],ang:-10,spread:70,v:[2,6],size:[.02,.05],life:[200,420],drag:2,a:.9},1);
+    A.part({at:H2-60,ms:240,n:26,ref:'foes',box:[2.4,4],kind:'streak',col:['#5fb0cc','#e0c078'],ang:-40,spread:70,v:[2,6],size:[.02,.05],life:[200,420],drag:2,a:.9},2);
+    A.part({at:H3,ms:360,n:46,ref:'foes',box:[2.2,4],kind:'streak',col:['#ff7a22','#ffc060','#c81e18'],ang:-60,spread:120,v:[2,7],g:3,size:[.02,.06],life:[260,620],drag:1.6,a:.95},3);
+    A.part({at:H4+40,ms:900,n:60,ref:'foes',box:[3,4.4],kind:'dot',col:['#ff8a30','#d8401e'],ang:-90,spread:30,v:[.3,1.2],size:[.012,.035],life:[500,900],a:.95,sway:.1,blend:'lighter'},4);
+   }
+  };
+ })();
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'phap-vu':phapVu};
 })();
