@@ -54,8 +54,14 @@ test('no white flash, and the basic attack stays smaller than the ultimate',()=>
  assert.equal(acts.ultimate.cinematic.impact.flash,0);assert.ok(acts.basic.impact.shake<Math.max(...acts.ultimate.acting.shakes.map(s=>s.amp)));
  for(const g of acts.ultimate.acting.grades)assert.ok(parseInt(g.color.slice(3,5),16)<80,g.color);
 });
-test('he does not run back: he fades out over there and stands at home again',()=>{
- const k=acts.ultimate.acting.keys,i=k.findIndex(q=>q.ref==='home'&&q.at>acts.ultimate.hits.at(-1));assert.equal(k[i].ease,'step');assert.equal(k[i-1].a,0);assert.ok(k[i+1].a===1);
+test('he does not run back: the figure over there fades while he fades in at home, and no frame is empty',()=>{
+ const A=acts.ultimate.acting,k=A.keys,i=k.findIndex(q=>q.ref==='home'&&q.at>acts.ultimate.hits.at(-1)),c=A.clones[0].keys;
+ const from=k[i].at,to=k[i+1].at;assert.equal(k[i].ease,'step');assert.equal(k[i].a,0);assert.equal(k[i+1].a,1);
+ // same eased clock on both, so the two figures always add up to one
+ assert.deepEqual(c.slice(1).map(q=>q.a),[1,0]);assert.equal(c[0].a,0);assert.ok(Math.abs(c[1].at-from)<=1);assert.equal(c[2].at,to);assert.equal(c[2].ease,k[i+1].ease);
+ assert.equal(A.frames.findLast(q=>q[0]<=from)[1],0,'he stands at home in his ready pose');
+ // and the fading figure is the very pose he held over there
+ const held={};for(const q of k.slice(0,i))for(const n of ['ref','dx','dy','s'])if(q[n]!=null)held[n]=q[n];for(const n of ['ref','dx','dy'])assert.equal(c[0][n],held[n],n);assert.equal(c[0].s,held.s??1);
 });
 test('he speaks on his own hero screen only',()=>{
  assert.ok(read('index.html').includes("kim_tien:{hero:'assets/audio/voice-kim-tien-hero.mp3'}"));assert.ok(existsSync(new URL('../assets/audio/voice-kim-tien-hero.mp3',import.meta.url)));
