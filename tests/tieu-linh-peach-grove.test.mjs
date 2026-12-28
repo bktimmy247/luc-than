@@ -91,5 +91,6 @@ test('legacy visual polish is gated to the new Tiểu Linh ultimate, preserving 
  assert.match(code,/flash:\(typeof authoredPeachReady==='function'&&authoredPeachReady\(info.def,info.kind\)\)\?0:\(Number\(v.flash\)\|\|0\)/);
  assert.match(code,/g.globalCompositeOperation='destination-in';g.globalAlpha=1;/);
  assert.match(code,/drawAuthoredPeachSeal\(ctx,info,age,cx,cy\+\.13\*h,sealH,sealAlpha\*\.70,f<0\)/);
- assert.match(code,/spec.area&&age>=spec.release&&age<=spec.vfxEnd&&!authoredPeachReady\(def,info.kind\)/);
+ assert.match(code,/else if\(spec.area&&age>=spec.release&&age<=spec.vfxEnd\)\{[\s\S]{0,240}if\(typeof authoredPeachReady==='function'&&authoredPeachReady\(def,info.kind\)\)continue;/);
+ for(const f of ['drawAuthoredFlourishSweep','authoredFlourishLingerPush','drawAuthoredFlourishStrikes'])assert.match(code.slice(code.indexOf('function '+f+'('),code.indexOf('function '+f+'(')+240),/typeof authoredPeachReady==='function'&&authoredPeachReady\(info.def,info.kind\)\)return;/);
 });
