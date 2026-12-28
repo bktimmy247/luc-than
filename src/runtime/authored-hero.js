@@ -1891,7 +1891,70 @@ function authoredBackdropSmoke(k,a0,a1,speed){
 function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
 // ground cells are baked around world (1150,560); move them under the real foes
 function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+// Nấm Độc Tiểu Vu: the damp ground awakens before release; a rear grove and separate native sprout sites
+// give the existing mushroom forest depth. Spore/debris launches read the real impact plan; no gameplay writes.
+function drawAuthoredFungusGroveV8(k,over){
+ const {age,stage,hit,foes,fx,fy,lv,reduced}=k,h=stage?.h||100;
+ const anchors=stage?.hits?.length?stage.hits:foes.map((q,i)=>({...q,at:hit,h,i}));
+ const xs=anchors.map(q=>q.x),ys=anchors.map(q=>q.y);
+ const left=xs.length?Math.min(...xs):fx-h,right=xs.length?Math.max(...xs):fx+h;
+ const top=ys.length?Math.min(...ys):fy-h,bottom=ys.length?Math.max(...ys):fy+h;
+ const w=Math.max(h*5.7,right-left+h*3.5),d=Math.max(h*3.5,bottom-top+h*2.2);
+ const end=4032,opacity=k.a*lv,rect=k.rect||{l:0,t:0,r:k.W,b:k.H},dir=stage?.dir||(fx>=k.ax?1:-1);
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),n));
+ const planted=stage?.spawns?.length?stage.spawns.slice(0,10):anchors.map((q,i)=>({x:q.x,y:q.y,t:q.at,main:i===0,size:.42}));
+ if(!over){
+  authoredBackdropGrade(k,[.25,.37,.19],lv*.64);
+  const p=authoredBackdropSm((age-k.from)/Math.max(1,hit-k.from));
+  authoredBackdropSprite(k,'vfx-bd-fungus-ground',Math.min(3,Math.floor(p*4)),fx,fy+h*.25,w*(.73+.27*p),d,0,opacity*k.g);
+  // A low, far-bank silhouette gathers first. Three giant caps are kept behind the enemy lanes and below the score ribbon.
+  const distant=[
+   {x:fx-dir*h*.35,y:top+h*.20,t:hit-220,size:1.52,frame:0},
+   {x:fx+dir*h*.78,y:top+h*.65,t:hit-105,size:1.36,frame:2},
+   {x:fx-dir*h*.77,y:fy+h*.15,t:hit+65,size:1.22,frame:4}
+  ];
+  const bodies=distant.concat(planted.map((s,i)=>({x:s.x+(i%2?1:-1)*h*(.20+.13*authoredBackdropRand(i,8)),y:s.y+h*.10,t:s.t,size:s.main?1.10:.64+.25*authoredBackdropRand(i,19),frame:i%6})));
+  bodies.sort((a,b)=>a.y-b.y);
+  // Damp moss grows at each plant site before the painted cap thrusts from the soil. Positions are visual, not hitboxes.
+  for(const [i,m] of bodies.entries()){
+   const dt=age-m.t;if(dt< -255||age>=end)continue;
+   const g=authoredBackdropSm((dt+255)/255),growth=authoredBackdropSm((dt+185)/235),fade=1-authoredBackdropSm((age-3760)/272);
+   const raw=h*m.size,sz=Math.min(raw,Math.max(h*.4,(rect.r-rect.l)*.28));
+   const x=clamp(m.x,rect.l+sz*.46,rect.r-sz*.46),y=clamp(m.y,rect.t+sz*.82,rect.b-h*.22);
+   authoredBackdropSprite(k,'vfx-bd-fungus-moss',Math.min(5,Math.floor(g*6)),x,y+h*.10,sz*1.13,h*.49,0,opacity*g*fade*.83);
+   if(growth>0){
+    const tall=sz*(.20+.80*growth),wide=sz*(.24+.76*Math.sqrt(growth))*.89;
+    authoredBackdropSprite(k,'vfx-bd-fungus-bodies',m.frame,x,y-tall*.37,wide,tall,0,opacity*fade*Math.min(1,growth*1.9));
+   }
+  }
+  // Substantial clouds expand and drift into a common mushroom grove, then fall back as a low dusty aftermath.
+  for(const [i,q] of anchors.entries()){
+   const dt=age-q.at;if(dt<0||dt>=850)continue;
+   const p=dt/850,e=authoredBackdropSm(p),a=authoredBackdropSm(p/.18)*(1-authoredBackdropSm((p-.44)/.56));
+   const dx=(authoredBackdropRand(i,27)-.5)*h*(.2+e*.55);
+   authoredBackdropSprite(k,'vfx-bd-fungus-cloud',Math.min(3,Math.floor(p*4)),q.x+dx,q.y-h*(.11+.28*e),h*(.72+1.15*e),h*(.56+.48*e),0,opacity*a*.72);
+  }
+  if(age>=hit&&age<hit+1120){
+   const p=(age-hit)/1120,a=authoredBackdropSm(p/.17)*(1-authoredBackdropSm((p-.58)/.42));
+   authoredBackdropSprite(k,'vfx-bd-fungus-cloud',Math.min(3,Math.floor(p*4)),fx-dir*h*.14,fy+d*.32,w*(.56+.24*p),h*(1.0+.21*p),0,opacity*a*.63);
+  }
+  return;
+ }
+ if(reduced)return;
+ // Dislodged soil, broken purple cap flakes and warm spore grains launch at each confirmed native impact.
+ for(const [i,q] of anchors.entries()){
+  const dt=age-q.at;if(dt<0||dt>=640)continue;
+  const p=dt/640;
+  for(let j=0;j<5;j++){
+   const seed=i*5+j,r=authoredBackdropRand(seed,11),v=authoredBackdropRand(seed,53),sign=j%2?1:-1;
+   const x=q.x+sign*h*(.07+(.35+r*.72)*p),y=q.y-h*(.10+(.20+v*.78)*Math.sin(Math.PI*p)) +h*.12*p;
+   const z=h*(.045+.095*r)*(1-.46*p);
+   authoredBackdropSprite(k,'vfx-bd-fungus-flakes',seed%8,x,y,z,z,(p*3+r)*sign,opacity*(1-authoredBackdropSm(p))*.91);
+  }
+ }
+}
 const AUTHORED_BACKDROPS={
+ 'fungus-grove-v8'(k){drawAuthoredFungusGroveV8(k,false);},
  rockfall(k){ // Thạch Thai Mẫu: dust storm, boulders crash onto the foes, the ground splits and glows
   const {ctx,t,lv,hit,age,fx,fy}=k,after=age-hit;
   authoredBackdropGrade(k,[.5,.38,.3],lv);
@@ -2090,7 +2153,7 @@ function authoredInkFling(k,over){
   }}
 }
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'fungus-grove-v8':k=>drawAuthoredFungusGroveV8(k,true)};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2098,7 +2161,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,rect:bd.theme==='fungus-grove-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }

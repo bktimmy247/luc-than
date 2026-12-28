@@ -1,7 +1,8 @@
 {
   "source": {
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+    "fungusV8": "Original seed-painted offline fungal forest: darker purple caps, green-gold spores, damp ground. No replacement of native art or audio and no added gameplay condition."
   },
   "clips": {
     "vfx-basic": {
@@ -118,6 +119,96 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "c0426804bf5cd04fbdf47fa195155f749f3ff431f4183426b029987a08a9bd04",
       "bytes": 57508
+    },
+    "vfx-bd-fungus-ground": {
+      "file": "vfx-bd-fungus-ground-2f45069a.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 650,
+      "cellH": 390,
+      "atlasWidth": 1300,
+      "atlasHeight": 780,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 325.0,
+      "foot": 195.0,
+      "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
+      "role": "Lớp đất ẩm và mạng sợi nấm lan theo từng nhịp.",
+      "sha256": "2f45069a3b7d309a4fe92defcbbebb26bef31a2d00d2a388f023eb012957a9ec",
+      "bytes": 363772
+    },
+    "vfx-bd-fungus-bodies": {
+      "file": "vfx-bd-fungus-bodies-a35bc0f1.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 256,
+      "cellH": 288,
+      "atlasWidth": 768,
+      "atlasHeight": 576,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 128.0,
+      "foot": 144.0,
+      "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
+      "role": "Thân nấm và mũ tím đa diện tự nhiên, chiếu sáng mềm, chân và gân nấm có chiều sâu.",
+      "sha256": "a35bc0f182d9a1f98a6294152aa1664b0088551ab758608f02abbdc40bc2d653",
+      "bytes": 215840
+    },
+    "vfx-bd-fungus-cloud": {
+      "file": "vfx-bd-fungus-cloud-4f024f23.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 400,
+      "cellH": 236,
+      "atlasWidth": 800,
+      "atlasHeight": 472,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 200.0,
+      "foot": 118.0,
+      "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
+      "role": "Khối bào tử vàng lục mềm, có lớp tối và sáng.",
+      "sha256": "4f024f230d83b17515c7ec18cefd4b36eb32df1743240ac5851e49913cf2e884",
+      "bytes": 90960
+    },
+    "vfx-bd-fungus-moss": {
+      "file": "vfx-bd-fungus-moss-a44f8f34.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 280,
+      "cellH": 144,
+      "atlasWidth": 840,
+      "atlasHeight": 288,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 140.0,
+      "foot": 72.0,
+      "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
+      "role": "Dấu sợi nấm và thảm rêu dính đất, còn sót lại sau khi nấm mọc.",
+      "sha256": "a44f8f3433ae8c318f785352d9997dc57c8fb69f781940193ad4ba077997703e",
+      "bytes": 253634
+    },
+    "vfx-bd-fungus-flakes": {
+      "file": "vfx-bd-fungus-flakes-f4f160fc.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 96,
+      "cellH": 96,
+      "atlasWidth": 384,
+      "atlasHeight": 192,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 48.0,
+      "foot": 48.0,
+      "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
+      "role": "Hạt bào tử và mảnh mũ nấm, sắc vàng lục/tím, bay có hướng.",
+      "sha256": "f4f160fc93b84fe4d8ee8da019a45f4b23fa02ab4325120b95c3f352bbe7510e",
+      "bytes": 25610
     }
   },
   "sfx": {
