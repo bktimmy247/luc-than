@@ -21,26 +21,28 @@ def rgba(rgb,a,x,y):
  return Image.fromarray(np.dstack((C,A)),'RGBA')
 def cloud(i):
  w,h=220,420;x,y=coords(w,h);p=i*TAU/3
- # Tall vortex of incense: dark dense core, twisted translucent smoke skirts, reflected bronze light on the rim.
- n=noise(813+i,x*2.3+.09*np.cos(p),y*5.0+.08*np.sin(p));m=noise(431+i,x*4,y*8+.08*np.cos(p));q=noise(197,x*7,y*12)
- rise=(1-y)/2;cx=.15*np.sin(7*y+p)+.11*np.sin(y*13+p*.7);width=.21+.47*rise+.08*np.sin(y*11+p)
- rx=(x-cx)/np.maximum(.17,width);vertical=S((1-abs(y))/.17)
- shape=S((1.02-abs(rx)+.27*(n-.5))/.43)*vertical
- core=np.exp(-(rx/.49)**2)*(.71+.29*n)
- swirl=.5+.5*np.sin(y*29+rx*7+n*8+p)
- coil=np.exp(-((abs(rx)-(.59+.11*np.sin(y*17+p)))/.24)**2)*(swirl**2)*vertical
- wisps=S((m-n+.21)*2.2)*np.exp(-((abs(rx)-.85)/.38)**2)*vertical
- vol=S(.47*coil+.35*wisps+.25*n);hot=S((vol-.32)*1.7)*(.56+.44*(1-rise))
- rgb=np.stack([17+99*vol+112*hot-8*core,12+59*vol+68*hot-3*core,10+35*vol+17*hot],-1)
- alpha=shape*(.70+.24*core+.13*coil)
+ # Short broken incense billows curl around a moving axis; dense pockets separated by clear gaps, not a solid pole.
+ n=noise(813+i,x*2.8+.09*np.cos(p),y*5+.08*np.sin(p));m=noise(431+i,x*5,y*8+.08*np.cos(p));q=noise(197,x*8,y*12)
+ mass=np.zeros_like(x);rim=np.zeros_like(x)
+ for j,(cy,rx,ry) in enumerate([(-.68,.48,.25),(-.27,.44,.29),(.11,.39,.26),(.48,.30,.26),(.77,.22,.18)]):
+  cx=.16*np.sin(j*2.1+p)+.13*np.sin(y*9+p+j)
+  radius=np.hypot((x-cx)/rx,(y-cy)/ry)
+  puff=S((1.09-radius+.22*(n-.5))/.55)*(.58+.29*m)
+  mass=1-(1-mass)*(1-puff)
+  curls=np.exp(-((radius-.76-.08*np.sin(np.arctan2(y-cy,x-cx)*5+p))/ .21)**2)*S((q-.30)*1.9)
+  rim=np.maximum(rim,curls*(.62+.38*np.sin(y*19+x*9+p+j)**2))
+ swirl=S(.5+.5*np.sin(y*25+x*8+n*6+p));v=S(.44*rim+.44*mass+.22*swirl*mass)
+ hot=S((v-.33)*1.9)
+ rgb=np.stack([18+104*v+101*hot,13+65*v+63*hot,10+34*v+22*hot],-1)
+ alpha=S(mass*.91+rim*.45)*(.52+.48*swirl)
  return rgba(rgb,alpha,x,y)
 def vessel(meta):
  # Derive only the exact bronze vessel from the owner's frame zero, before the lightning appears.
  src=Image.open(DIR/meta['file']).convert('RGBA');cw,ch=meta['cellW'],meta['cellH']
  f=src.crop((0,0,cw,ch));bbox=f.getbbox();f=f.crop(bbox)
- f.thumbnail((166,154),Image.Resampling.LANCZOS)
+ ratio=min(166/f.width,154/f.height);f=f.resize((round(f.width*ratio),round(f.height*ratio)),Image.Resampling.LANCZOS)
  # Exact owner silhouette; minor tonal relief/contrast to remain legible under a storm, no invented object.
- rgb=f.convert('RGB');rgb=ImageEnhance.Contrast(rgb).enhance(1.25);rgb=ImageEnhance.Brightness(rgb).enhance(1.21);rgb=rgb.filter(ImageFilter.UnsharpMask(radius=1,percent=105,threshold=2))
+ rgb=f.convert('RGB');rgb=ImageEnhance.Contrast(rgb).enhance(1.25);rgb=ImageEnhance.Brightness(rgb).enhance(1.26);ar=np.asarray(rgb,dtype=np.float32)*np.array([1.055,1.015,.94],dtype=np.float32);rgb=Image.fromarray(np.uint8(np.clip(ar,0,229)),'RGB');rgb=rgb.filter(ImageFilter.UnsharpMask(radius=1,percent=105,threshold=2))
  f=rgb.convert('RGBA');f.putalpha(src.crop((0,0,cw,ch)).crop(bbox).resize(rgb.size,Image.Resampling.LANCZOS).getchannel('A'))
  out=Image.new('RGBA',(180,164));out.alpha_composite(f,((180-f.width)//2,(164-f.height)//2));return out
 def ground(i):

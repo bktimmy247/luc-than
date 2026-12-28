@@ -1834,7 +1834,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='incense-thunder-guard-v8'?.70:1));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='incense-thunder-guard-v8'?.48:1));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -1912,26 +1912,26 @@ function drawAuthoredIncenseThunderV8(k,over){
  const top=ys.length?Math.min(...ys):fy-h,bottom=ys.length?Math.max(...ys):fy+h;
  const width=Math.max(h*4.7,right-left+h*3.3),depth=Math.max(h*3,bottom-top+h*1.4);
  const dir=stage?.dir||(fx>=k.ax?1:-1),rect=k.rect||{l:0,t:0,r:k.W,b:k.H};
- const mid=(k.ax+fx)*.5,field={l:dir>0?Math.max(rect.l,mid):rect.l,r:dir>0?rect.r:Math.min(rect.r,mid)};
+ const mid=((k.homeX??k.ax)+fx)*.5,field={l:dir>0?Math.max(rect.l,mid):rect.l,r:dir>0?rect.r:Math.min(rect.r,mid)};
  const fw=Math.max(h*.5,field.r-field.l),cx=(field.l+field.r)*.5,opacity=k.a*lv;
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),n));
  // Exact source frame-zero bronze censer settles on the rear ground (no new hit).
- const vSize=Math.min(h*2.47,fw*.92,(rect.r-rect.l)*.47),vx=clamp(cx+dir*h*.12,field.l+vSize*.55,field.r-vSize*.55);
- const landed=clamp(top-h*.53,rect.t+vSize*.54,fy-h*.12),drop=authoredBackdropSm((age-1490)/430);
+ const vSize=Math.min(h*3.15,fw*.96,(rect.r-rect.l)*.56),vx=clamp(cx+dir*h*.03,field.l+vSize*.52,field.r-vSize*.52);
+ const landed=clamp(fy-h*.18,rect.t+vSize*.56,rect.b-vSize*.52),drop=authoredBackdropSm((age-1490)/430);
  const vy=clamp(landed-h*1.12*(1-drop*drop),rect.t+vSize*.40,landed);
  const vessel={x:vx,y:vy,size:vSize};
  if(!over){
-  authoredBackdropGrade(k,[.29,.24,.19],lv*.38);
+  authoredBackdropGrade(k,[.24,.21,.17],lv*.31);
   const gather=authoredBackdropSm((age-k.from)/Math.max(1,k.full-k.from));
   // Three distinct dark-core columns, physically rising at different depths; amber reflections spiral up the smoke.
-  const columns=[{x:vx,y:landed+vSize*.44,sz:2.95,start:k.from+85,k:0},
-   {x:fx-dir*h*.52,y:fy+h*.13,sz:2.45,start:k.from+190,k:1},
-   {x:fx+dir*h*.57,y:bottom+h*.02,sz:2.70,start:k.from+300,k:2}];
+  const columns=[{x:vx+dir*h*.42,y:landed+vSize*.38,sz:1.90,start:k.from+85,k:0},
+   {x:fx-dir*h*.72,y:top+h*.50,sz:1.58,start:k.from+190,k:1},
+   {x:fx+dir*h*.49,y:bottom+h*.16,sz:1.72,start:k.from+300,k:2}];
   for(const C of columns){
    const p=authoredBackdropSm((age-C.start)/410);if(p<=0)continue;
-   const tall=Math.min(h*C.sz*(.30+.70*p),Math.max(h*.7,C.y-rect.t+h*.20)),w0=Math.min(fw*.47,h*(.82+.23*p));
+   const tall=Math.min(h*C.sz*(.30+.70*p),Math.max(h*.7,C.y-rect.t+h*.20)),w0=Math.min(fw*.51,h*(.95+.33*p));
    const x=clamp(C.x+Math.sin(k.t*.002+C.k)*h*.10,field.l+w0*.50,field.r-w0*.50);
-   authoredBackdropSprite(k,'vfx-bd-huong-cloud',(Math.floor(k.t/160)+C.k)%3,x,C.y-tall*.40,w0,tall,(C.k-1)*.055,opacity*p*.95);
+   authoredBackdropSprite(k,'vfx-bd-huong-cloud',(Math.floor(k.t/160)+C.k)%3,x,C.y-tall*.40,w0,tall,(C.k-1)*.055,opacity*p*.82);
   }
   // Underlay receives the censer's weight before the first contact; the actual cracks appear on hit.
   const gr=age<hit?0:Math.min(2,Math.floor((age-hit)/135)+1);
@@ -1951,13 +1951,13 @@ function drawAuthoredIncenseThunderV8(k,over){
   // The physical bronze silhouette remains distinct on the rear plane until the native action recedes.
   if(age>=1490){
    const g=authoredBackdropSm((age-1490)/210),fade=1-authoredBackdropSm((age-2710)/319);
-   authoredBackdropSprite(k,'vfx-bd-huong-vessel',0,vessel.x,vessel.y,vessel.size*1.1,vessel.size,0,Math.min(1,opacity*g*fade*1.24));
+   authoredBackdropSprite(k,'vfx-bd-huong-vessel',0,vessel.x,vessel.y,vessel.size*1.08,vessel.size,0,Math.min(1,opacity*g*fade*1.42));
   }
   for(const [i,q] of anchors.entries()){
    const dt=age-q.at;if(dt<0||dt>460)continue;
    const p=dt/460,e=1-Math.pow(1-p,3),a=(1-authoredBackdropSm(p))*.84;
    authoredBackdropSprite(k,'vfx-bd-huong-ground',Math.min(2,Math.floor(p*3)),q.x,q.y+h*.05,h*(.7+1.18*e),h*(.33+.56*e),0,opacity*a);
-   authoredBackdropSprite(k,'vfx-bd-huong-cloud',Math.min(2,Math.floor(p*3)),q.x-dir*h*.18*p,q.y-h*.08,h*(.65+.9*e),h*(.44+.47*e),0,opacity*a*.78);
+   authoredBackdropSprite(k,'vfx-bd-huong-cloud',Math.min(2,Math.floor(p*3)),q.x-dir*h*.18*p,q.y-h*(.18+.39*e),h*(.73+.75*e),h*(.67+.96*e),0,opacity*a*.88);
   }
   // Only real live allied shield layers from this Hương Hỏa cast source. Old glass render still owns shield state.
   if(age>=hit)for(const a of k.allies||[]){
@@ -1975,12 +1975,13 @@ function drawAuthoredIncenseThunderV8(k,over){
    const sy=Math.max(rect.t+bh*.12,vessel.y-vessel.size*.28);
    const len=Math.max(bh*.4,Math.hypot(ex-sx,ey-sy)),rot=Math.atan2(-(ex-sx),ey-sy);
    const alpha=opacity*(1-P)*.99;
-   authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+Math.floor(dt/54))%4,(sx+ex)/2,(sy+ey)/2,bh*(i===0?.92:.76),len*1.10,rot,alpha);
+   authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+Math.floor(dt/54))%4,(sx+ex)/2,(sy+ey)/2,bh*(i===0?1.17:.95),len*1.10,rot,alpha);
    // Tapered secondary fork follows the same actual connecting strike.
    if(dt<125)authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+3)%4,ex+dir*bh*.14,ey-bh*.34,bh*.43,bh*.87,dir*.20,alpha*.63);
   }else{
    // Low front sparks and short root at the actual impact; never obscure the target's head.
-   if(dt<140)authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+2)%4,q.x+dir*bh*.12,q.y-bh*.18,bh*.31,bh*.55,dir*.20,opacity*(1-P)*.68);
+   if(dt<140)authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+2)%4,q.x+dir*bh*.12,q.y-bh*.18,bh*.38,bh*.58,dir*.20,opacity*(1-P)*.78);
+   if(dt<205)authoredBackdropSprite(k,'vfx-bd-huong-cloud',(i+Math.floor(dt/85))%3,q.x+dir*bh*.12*P,q.y+bh*.06,bh*(.38+.75*P),bh*(.40+.27*P),dir*.22,opacity*(1-P)*.59);
   }
  }
  if(!over||reduced)return;
@@ -2202,7 +2203,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,info,clockAge:age,allies:bd.theme==='incense-thunder-guard-v8'?authoredIncenseGuardAllies(info):[],rect:bd.theme==='incense-thunder-guard-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,info,clockAge:age,homeX:info.actor?.homeAnchor?.x??info.actor?.baseX??info.actor?.x,allies:bd.theme==='incense-thunder-guard-v8'?authoredIncenseGuardAllies(info):[],rect:bd.theme==='incense-thunder-guard-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
@@ -2636,7 +2637,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='incense-thunder-guard-v8'?.62:1),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='incense-thunder-guard-v8'?.38:1),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2846,7 +2847,7 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
    const p=Math.max(0,Math.min(1,(age-(pc.T-eMs))/eMs)),e=p*p*(3-2*p);
    const x=pc.x;let yc=pc.y-pc.size*.5-(Number(st.lift)||0)*pc.h,S=pc.size,a=(Number(st.alpha)||1)*(age>end?Math.max(0,1-(age-end)/fade):1);
    const mir=base!==!!pc.flip;
-   if(incense){S*=i===0?.72:.81;a*=i===0?.65:.80;yc+=pc.size*.16;}
+   if(incense){S*=i===0?.65:.77;a*=i===0?.45:.60;yc+=pc.size*.19;}
    ctx.save();
    if(!reduced&&age<pc.T){
     if(entry==='fall'){yc-=(Number(st.from)||2.2)*S*(1-p*p);a*=Math.min(1,p*3);}

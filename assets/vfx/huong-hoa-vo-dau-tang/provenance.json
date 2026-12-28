@@ -121,7 +121,7 @@
       "bytes": 22260
     },
     "vfx-bd-huong-cloud": {
-      "file": "vfx-bd-huong-cloud-28a88c19.webp",
+      "file": "vfx-bd-huong-cloud-84be0758.webp",
       "frames": 3,
       "cols": 3,
       "rows": 1,
@@ -135,8 +135,8 @@
       "foot": 210.0,
       "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
       "role": "Khối khói hương nâu đồng cuộn tầng, vùng thẫm sâu và ánh hổ phách.",
-      "sha256": "28a88c190b0c124147f6c32ca4cf6b0d7f4cfe9f81543fdc8c34cfd805ce48ea",
-      "bytes": 152678
+      "sha256": "84be0758d28f170a9bdc690d55bc8fd6bd59e989cce9b0342b26bc0b08c30597",
+      "bytes": 158452
     },
     "vfx-bd-huong-ground": {
       "file": "vfx-bd-huong-ground-3dcdc201.webp",
@@ -211,7 +211,7 @@
       "bytes": 16834
     },
     "vfx-bd-huong-vessel": {
-      "file": "vfx-bd-huong-vessel-1201c62d.webp",
+      "file": "vfx-bd-huong-vessel-6739db93.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -225,8 +225,8 @@
       "foot": 82.0,
       "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
       "role": "Lư hương đồng chính xác khung 0 owner, cắt sát alpha và nâng tương phản nhẹ; không thay clip gốc.",
-      "sha256": "1201c62db985c77487b348042ecd3fd86343ef1b62f1be745a6d0e1668725bf1",
-      "bytes": 22300
+      "sha256": "6739db93fa96a139bb590a262deb5ec231fe1129d0af2eae5a426fd1f60f303e",
+      "bytes": 37966
     }
   },
   "sfx": {
