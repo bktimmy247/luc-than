@@ -1,6 +1,7 @@
 // The scheduler calls this once per actor turn. S+ retains its round clock.
 export function tickMixedStatuses(unit,legacyCore,combat){
  if(!combat)return legacyCore.tickStatuses(unit);
+ if(combat.giftedTurn?.(unit))return []; // Phu Trạm: a gifted turn is not a real turn, nothing ticks
  const legacyControl=(unit.statuses||[]).some(s=>!s.splus&&['stun','fear','freeze','sleep','paralysis','timeFreeze','stasis'].includes(s.type));
  const periodic=new Set(['regen','burn','bleed','poison']);
  for(const status of (unit.statuses||[]).filter(s=>!s.splus&&periodic.has(s.type))){

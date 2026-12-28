@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Hồng Tuyến, Nê Pháo, Thủy Luân, Phong Diên, Biến Sắc Quái Khách và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Hồng Tuyến, Nê Pháo, Thủy Luân, Phong Diên, Biến Sắc Quái Khách, Phu Trạm và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -289,6 +289,25 @@ J={
  # sơn chảy xuống sàn: giọt nặng, giọt nhẹ, thưa dần
  'ultimate-drip':(1.3,-19,.6,1.2,[(0,.8,'bubble',dict(d=1.1,n=15,f0=260,f1=620)),(0,.5,'splash',dict(d=.9,r=.3,lo=300,hi=2400)),(.1,.25,'ring',dict(f=523,d=.6,r=.16)),(.42,.2,'ring',dict(f=392,d=.6,r=.16))]),
  'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=74,d=.22,r=.06)),(0,.45,'knock',dict(f=260,r=.03)),(0,.4,'crack',dict(d=.14,n=16,lo=2400,hi=8500,r=.04))]),
+},
+'phu-tram':{
+ # nhấc đuốc lên cao: lửa phừng, tre nứa lách tách, rồi chân đạp lao đi
+ 'basic':(.6,-17,.74,.4,[(0,.8,'air',dict(d=.3,lo=120,hi=1500,pk=.7,pw=1.3)),(.02,.5,'crack',dict(d=.3,n=18,lo=900,hi=5200,r=.16)),(.2,.7,'boom',dict(f0=120,f1=70,d=.14,r=.04)),(.2,.9,'sweep',dict(d=.22,lo=240,hi=3200,pk=.6))]),
+ # đuốc nện vào người: gỗ đập đanh, lửa bùng ra rồi tàn nổ lép bép
+ 'basic-hit':(1.05,-13,.88,.6,[(0,1.2,'knock',dict(f=188,r=.05)),(0,1.1,'boom',dict(f0=168,f1=48,d=.42,r=.12)),(.01,.9,'air',dict(d=.42,lo=140,hi=2600,pk=.18,pw=1.5)),(.05,.6,'crack',dict(d=.6,n=38,lo=1100,hi=6200,r=.22))]),
+ # đuốc sang tay: phụt một ngọn nhỏ, ấm
+ 'pass':(.7,-18,.66,.6,[(0,.9,'air',dict(d=.24,lo=260,hi=2400,pk=.35,pw=1.4)),(.02,.5,'ring',dict(f=294,d=.45,r=.14)),(.08,.4,'crack',dict(d=.36,n=14,lo=1300,hi=5600,r=.14))]),
+ # được tặng lượt: lửa bốc cao quanh người
+ 'gift':(1.2,-13.5,.88,.8,[(0,1.,'air',dict(d=.7,lo=110,hi=2300,pk=.35,pw=1.3)),(.04,1.,'boom',dict(f0=132,f1=58,d=.5,r=.16)),(.04,.6,'ring',dict(f=392,d=.7,r=.2)),(.1,.5,'crack',dict(d=.7,n=40,lo=900,hi=6400,r=.26))]),
+ # múa đuốc: hai vòng lửa vù vù quanh người
+ 'ultimate':(1.5,-15,.84,.7,[(0,.7,'air',dict(d=.3,lo=120,hi=1300,pk=.6,pw=1.3)),*[(x,.9,'sweep',dict(d=.3,lo=170+40*i,hi=2100+500*i,pk=.5)) for i,x in enumerate((.12,.38,.66))],(.1,.5,'crack',dict(d=1.1,n=52,lo=900,hi=5600,r=.5))]),
+ # đuốc chuyền quanh đội: vệt lửa rít một vòng
+ 'ultimate-run':(1.,-16,.8,.8,[(0,1.,'sweep',dict(d=.85,lo=200,hi=3600,pk=.7)),(.05,.7,'gust',dict(d=.85,lo=80,hi=900,f=7)),(.1,.4,'crack',dict(d=.7,n=30,lo=1500,hi=6800,r=.3))]),
+ # ba đường lửa xuyên ba hàng, đường sau nặng hơn đường trước
+ 'ultimate-line-1':(.85,-14,.87,.7,[(0,1.,'sweep',dict(d=.26,lo=260,hi=4200,pk=.5)),(.1,.9,'boom',dict(f0=156,f1=60,d=.36,r=.1)),(.12,.5,'crack',dict(d=.4,n=26,lo=1200,hi=6600,r=.14))]),
+ 'ultimate-line-2':(.9,-13.5,.88,.7,[(0,1.,'sweep',dict(d=.25,lo=210,hi=5000,pk=.5)),(.1,1.,'boom',dict(f0=142,f1=52,d=.4,r=.12)),(.12,.6,'crack',dict(d=.46,n=32,lo=1000,hi=6900,r=.16))]),
+ 'ultimate-line-3':(1.9,-10.5,.95,1.,[(0,1.,'sweep',dict(d=.22,lo=170,hi=6200,pk=.6)),(.1,1.5,'boom',dict(f0=150,f1=32,d=1.1,r=.3)),(.1,.6,'px:supernatural-explosion-104295',dict(d=.7,out=.3)),(.12,.9,'air',dict(d=.8,lo=90,hi=2100,pk=.12,pw=1.4)),(.2,.6,'crack',dict(d=1.2,n=80,lo=800,hi=6000,r=.4))]),
+ 'hit':(.4,-17,.7,.35,[(0,1.,'boom',dict(f0=150,f1=72,d=.2,r=.06)),(0,.7,'knock',dict(f=228,r=.03)),(.02,.4,'crack',dict(d=.16,n=10,lo=1200,hi=4600,r=.05))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

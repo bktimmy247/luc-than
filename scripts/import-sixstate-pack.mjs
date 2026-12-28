@@ -52,6 +52,7 @@ export function assertIdleAnchorLocked(meta) {
   }
 }
 
+const pm = JSON.parse(readFileSync(join(packDir, 'PACK-MANIFEST.json'), 'utf8'));
 const clips = {}; let detail = null; let bodyFull = null, footFull = null;
 for (const [state, clip] of Object.entries(STATE_TO_CLIP)) {
   const meta = JSON.parse(readFileSync(join(packDir, state, 'metadata.json'), 'utf8'));
@@ -64,7 +65,7 @@ for (const [state, clip] of Object.entries(STATE_TO_CLIP)) {
     : Math.round(meta.sourceDurationSeconds * 1000);
   if (state === 'idle') {
     const boxes = await alphaBoxes(png, page.columns, cellW, cellH, frames);
-    bodyFull = median(boxes.map(b => b.height));
+    bodyFull = pm.bodyHeightPx ?? median(boxes.map(b => b.height)); // a weapon held above the head is not body height: the pack may name it
     footFull = meta.crop.footLineCellY;
 // smartSubsample: full-resolution chroma. Default 4:2:0 halves colour resolution and cost ~4% saturation on the
 // downscaled hero atlases (Lăng Vân: -8% -> -4% vs source, same pixels) for +2% file size (owner 2026-10-24: nhợt nhạt).
@@ -111,7 +112,6 @@ for (const c of Object.values(clips)) { const own = c.footFull ?? footFull; dele
 // idle is on its own scale: its foot line lives in its own pixels
 if (clips.idle && idleScale !== budgetScale) clips.idle.foot = Math.round(footFull * idleScale * 10) / 10;
 
-const pm = JSON.parse(readFileSync(join(packDir, 'PACK-MANIFEST.json'), 'utf8'));
 const runtime = {
   schema: 'authored-hero-assets/v1', assetRevision: `kiemthe-sixstate-${pm.version}-uniform`,
   source: `kiemthe-animation-packager ${pm.version} (--framing uniform, validate_package PASS)`,
