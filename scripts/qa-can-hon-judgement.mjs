@@ -53,9 +53,14 @@ async function one(c){
   await page.wait('__HON_VIET__.getState().mode==="battle"',30000);
   await page.evaluate('(()=>{if(__HON_VIET__.getState().auto)__HON_VIET__.toggleAuto();})()');
   await page.wait('!document.documentElement.classList.contains("hv-entry-boot")',60000).catch(()=>{});
-  // Actual sound control interaction unlocks Web Audio (no mock sound or external recording).
-  if(await page.evaluate('__HON_VIET__.getState().sound'))await page.click('#soundButton');
-  await page.click('#soundButton');
+  // The referenceSimple HUD hides #soundButton; use a genuine pointer gesture on empty near-sky canvas.
+  // This follows the game's global firstGesture Web Audio unlock, no mock sound recording.
+  const touch=await page.evaluate('(()=>{const c=[...document.querySelectorAll("canvas")].map(e=>e.getBoundingClientRect()).filter(r=>r.width>50&&r.height>50).sort((a,b)=>b.width*b.height-a.width*a.height)[0];return c?{x:c.left+c.width*.50,y:c.top+c.height*.12}:null})()');
+  assert.ok(touch,'visible native battle canvas missing');
+  await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:touch.x,y:touch.y,button:'left',clickCount:1});
+  await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:touch.x,y:touch.y,button:'left',clickCount:1});
+  if(!await page.evaluate('__HON_VIET__.getState().sound'))await page.evaluate('document.getElementById("soundButton").click()');
+  assert.equal(await page.evaluate('__HON_VIET__.getState().sound'),true,'native sound was not enabled');
   await sleep(2300);
   for(let i=0;i<4&&Number(await page.evaluate('__HON_VIET__.getState().speed'))!==c.speed;i++)await page.evaluate('document.getElementById("speedButton")?.click()');
   assert.equal(Number(await page.evaluate('__HON_VIET__.getState().speed')),c.speed);

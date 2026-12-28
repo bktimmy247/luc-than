@@ -71,6 +71,7 @@ test('one native balance behind selected target, compressed hit rupture in front
  }
 });
 test('missing art, reduce-motion, skip all leave old stage available and no judgement draws',()=>{
+ const legacy=fake();delete legacy.info.def.clips['vfx-ultimate'].pages;assert.equal(legacy.scope.authoredJudgementReady(legacy.info),false,'legacy clip without page metadata must not throw');
  for(const flags of [{ready:false},{reduced:true},{skip:true}]){const {scope,info}=fake(flags),r=recorder();assert.equal(scope.authoredJudgementReady(info),false);
   scope.drawAuthoredSpectacle(r.ctx,info,sp,2840,true);scope.drawAuthoredSpectacle(r.ctx,info,sp,2840,false);assert.equal(r.ops.length,0);assert.equal(r.stack.length,0);}
 });

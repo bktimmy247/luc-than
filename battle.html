@@ -9817,8 +9817,10 @@ function authoredJudgementReady(info){
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
  if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return false;
  // Touch pages every draw, even the inactive layers, to preserve shared iOS cache residency.
- const ready=[...AUTHORED_JUDGEMENT_ART,'vfx-ultimate'].map(key=>!!authoredBackdropImg(info.def,key));
- return ready.every(Boolean);
+ const keys=[...AUTHORED_JUDGEMENT_ART,'vfx-ultimate'];
+ // Missing metadata, including a legacy stage without a paged clip, is a non-ready scene.
+ if(!keys.every(key=>!!info.def.clips?.[key]?.pages?.[0]))return false;
+ return keys.map(key=>!!authoredBackdropImg(info.def,key)).every(Boolean);
 }
 function authoredJudgementLayout(info){
  const targetId=info.targets?.[0],unit=targetId==null?null:getUnit(targetId),seed=info.stagePlan?.hits?.[0];
