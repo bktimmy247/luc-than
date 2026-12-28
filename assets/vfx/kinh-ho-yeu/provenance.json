@@ -175,22 +175,22 @@
       "bytes": 111318
     },
     "vfx-bd-lake-reflect": {
-      "file": "vfx-bd-lake-reflect-8b292b19.webp",
+      "file": "vfx-bd-lake-reflect-3aac1512.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
       "cellW": 300,
-      "cellH": 108,
+      "cellH": 144,
       "atlasWidth": 900,
-      "atlasHeight": 216,
+      "atlasHeight": 288,
       "frameMs": 90,
       "blend": "source-over",
       "pivot": 150.0,
-      "foot": 54.0,
+      "foot": 72.0,
       "generator": "scripts/hero/build-kinh-ho-lake-v8.py (original seeded offline material; reflect uses the owner lotus clip)",
       "role": "Phản chiếu sen kính từ 6 khung chính của VFX owner, lật dọc, nén phối cảnh, khúc xạ, nhuộm màu.",
-      "sha256": "8b292b19dfadd1d9bee08a27ccdaea2d1f47a496df462e3d72e57424f5603f4c",
-      "bytes": 116562
+      "sha256": "3aac151279835669479a6080ca10edf8b2af61612e23014a40ac92193c75910b",
+      "bytes": 161662
     },
     "vfx-bd-lake-jade": {
       "file": "vfx-bd-lake-jade-7cfa080a.webp",

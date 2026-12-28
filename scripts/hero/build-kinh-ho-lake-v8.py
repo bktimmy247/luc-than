@@ -73,20 +73,20 @@ def ripple(progress):
     return rgba(rgb,S(v*.88+spray*.22)*(1-.42*progress),x,y)
 def reflect(original,meta,frame):
     # A physically upside-down reflection, narrower in y, bent by animated water stripes.
-    w,h=300,108
+    w,h=300,144
     cw,ch=meta['cellW'],meta['cellH'];cols=meta['cols']
     a=original.crop((frame%cols*cw,frame//cols*ch,(frame%cols+1)*cw,(frame//cols+1)*ch)).convert('RGBA')
     a=a.transpose(Image.Transpose.FLIP_TOP_BOTTOM).resize((w-16,h-12),Image.Resampling.LANCZOS)
     A=np.zeros((h,w,4),np.float32)
     A[6:h-6,8:w-8]=np.asarray(a)
     x,y=coords(w,h);Y,X=np.mgrid[:h,:w];p=frame*.43
-    sh=(5+12*(Y/h))*np.sin(Y*.37+p)+3*np.sin(Y*.86-p)
+    sh=(2+5*(Y/h))*np.sin(Y*.31+p)+1.5*np.sin(Y*.72-p)
     xx=np.clip(np.round(X+sh).astype(int),0,w-1);d=A[Y,xx]
-    fade=(1-Y/(h-1))**.68
-    wave=.58+.42*np.sin(Y*.29+p)**2
-    alpha=d[:,:,3]/255*fade*wave
+    fade=(1-Y/(h-1))**.38
+    wave=.78+.22*np.sin(Y*.29+p)**2
+    alpha=np.minimum(1,d[:,:,3]/255*fade*wave*1.32)
     # Color refraction keeps the recognizable lotus but removes white washed-out reflection.
-    rgb=np.stack([d[:,:,0]*.37,d[:,:,1]*.83+17,d[:,:,2]*.68+26],-1)
+    rgb=np.stack([d[:,:,0]*.43+8,d[:,:,1]*.94+23,d[:,:,2]*.9+23],-1)
     return rgba(rgb,alpha,x,y)
 def shards(i):
     # Small hand-painted jade glass facets, not flat neon triangles.
