@@ -1333,6 +1333,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
  }
 }
 function drawAuthoredStage(ctx,info,age){
+ if(typeof authoredAncientReady==='function'&&authoredAncientReady(info.def,info.kind))return; // original hit plan stays native; only the scoped tree paints elsewhere
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
@@ -1917,8 +1918,8 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  drawAuthoredAncientGrove(ctx,info,age,'under');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,authoredAncientWash(info,cin.wash),authoredCinematicLevel(cin.wash,age));
+  if(typeof drawAuthoredAncientGrove==='function')drawAuthoredAncientGrove(ctx,info,age,'under');
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,typeof authoredAncientWash==='function'?authoredAncientWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2621,7 +2622,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,authoredAncientWash(info,cin.wash),authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,typeof authoredAncientWash==='function'?authoredAncientWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -3579,7 +3580,7 @@ function drawAuthoredHeroVfx(ctx,time){
   else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length){
    // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
    if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
-   if(!authoredAncientReady(def,info.kind))drawAuthoredStage(ctx,info,age);
+   drawAuthoredStage(ctx,info,age);
   }
   else if(spec.area?.drop&&info.plan){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0;
    for(let i=0;i<spec.hits.length;i++){const local=age-spec.hits[i];if(!c||local<-dms||local>(c.frames-land)*fm)continue;
@@ -3687,7 +3688,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scales?.[hitIdx]||spec.impact.scale||1));}
   }
  }
- for(const info of authoredActions)if(info.start&&info.battleId===state.battleId)drawAuthoredAncientGrove(ctx,info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,'over');
+ if(typeof drawAuthoredAncientGrove==='function')for(const info of authoredActions)if(info.start&&info.battleId===state.battleId)drawAuthoredAncientGrove(ctx,info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,'over');
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
@@ -3696,15 +3697,15 @@ function drawAuthoredHeroVfx(ctx,time){
  if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
+// QA probe (read-only): which authored action is in flight and at which step.
 // Read-only native visual QA (existing folded runtime keeps its variables private).
-window.__HV_QN_ANCIENT_QA=(pixels=false)=>{
+if(typeof window!=='undefined')window.__HV_QN_ANCIENT_QA=(pixels=false)=>{
  const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&authoredAncientReady(i.def,i.kind));if(!info)return null;
  const flash=Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0));let source=null;
  if(pixels&&authoredAncientTreeScratch){const s=authoredAncientTreeScratch,{width:w,height:h}=s.cv,d=s.cv.getContext('2d').getImageData(0,0,w,h).data;let edgeMax=0,white=0,painted=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=(y*w+x)*4,a=d[j+3];if(x===0||x===w-1||y===0||y===h-1)edgeMax=Math.max(edgeMax,a);if(a>=128)painted++;if(a>=128&&Math.min(d[j],d[j+1],d[j+2])>220)white++;}source={frame:s.frame,w,h,edgeMax,white,painted};}
  return {flash,frame:authoredAncientTreeScratch?.frame??null,source,stage:info.stagePlan?.hits?.map(H=>({id:H.id,at:H.at}))||[]};
 };
-// QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
