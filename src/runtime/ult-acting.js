@@ -357,7 +357,7 @@ var ultActing=(()=>{
   ctx.save();ctx.translate(S.x,S.y);ctx.scale(k*p.f,k);ctx.translate(-FIELD.x,-FIELD.y);X[z](painterApi(ctx,p,info,age));ctx.restore();
  }
  /** Numbers go above a scene that paints the struck foes itself (`painter` or `front`): it fills the screen between them. */
- const numbersOnTop=()=>{const st=current()?.acting.st;return !!(st&&(st.painter||st.front));};
+ const numbersOnTop=()=>{const st=current()?.acting.st;if(st&&(st.painter||st.front))return true;return !skipping()&&!reduced()&&typeof authoredActions!=='undefined'&&[...authoredActions].some(i=>i.nightbloomActive&&i.spec?.cinematic?.backdrop?.theme==='nightbloom'&&i.battleId===state.battleId);};
  // ---- struck foes inside the effect --------------------------------------------------------------------------------
  /** The staged ultimate that paints `u` itself right now, or null (the roster paints it). */
  function taken(u,time){
