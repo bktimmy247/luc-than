@@ -932,3 +932,7 @@ for (const file of ['index.html', 'battle.html']) {
 // UI review fixes (owner 2026-12-17: "Làm cả 5"): readability, Nhiem vu, Chinh chien frame,
 // cream panels. Paint on top of the Giang Ho Do theme; installed last so it wins.
 installFoldedFragment(root, { fragment: 'ui-review-fixes-v1-head.html', id: 'hv-ui-review-fixes', at: 'body' });
+
+// Approved dedicated Chinh Chiến HUD; only accepted paid campaign presentation.
+const {installDedicatedCampaignHud}=await import('./dedicated-campaign-hud-v1.mjs');
+installDedicatedCampaignHud(root);

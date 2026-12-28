@@ -1,0 +1,45 @@
+name: Dedicated campaign HUD QA
+on:
+  pull_request:
+    paths:
+      - 'scripts/build-static.mjs'
+      - 'scripts/dedicated-campaign-hud-v1.mjs'
+      - 'src/ui/folded/dedicated-campaign-hud-head.html'
+      - 'scripts/qa-dedicated-*.mjs'
+      - 'tests/dedicated-campaign-hud.test.mjs'
+      - '.github/workflows/dedicated-campaign-hud-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: dedicated-campaign-hud-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-hud:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/dedicated-campaign-hud.test.mjs
+      - run: npm run build
+      - name: Real guest campaign HUD, both transports
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-dedicated-campaign-hud-browser.mjs
+      - name: Replay exact approved exit guard on isolated generated dist
+        run: |
+          git fetch --no-tags --depth=1 origin 6f3a9fca7e15430057e2c1184229734f9ab96430
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-dedicated-hud-compat.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dedicated-campaign-hud-evidence
+          path: |
+            evidence/dedicated-campaign-hud/
+            evidence/dedicated-campaign-hud-compat/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
