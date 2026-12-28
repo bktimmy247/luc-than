@@ -63,7 +63,7 @@ test('AC09: điểm nối Run theo ID, thiếu thì Idle, không bịa FPS', () 
   assert.doesNotMatch(ui, /fakeRun|pretendRun|scrollOffset\s*=\s*time/);
 });
 
-test('AC03: đường giữa màn, chân theo slot, prepare không đổi', () => {
+test('AC03: đường giữa màn, chân theo slot, prepare giữ tọa độ mới đồng bộ', () => {
   const ui = js();
   const style = css();
   const road = join(root, 'assets/ui/campaign/campaign-map-v3.webp');
@@ -72,7 +72,10 @@ test('AC03: đường giữa màn, chân theo slot, prepare không đổi', () =
   assert.match(style, /campaign-map-v3\.webp/);
   assert.match(ui, /HOME_SLOT/);
   assert.match(ui, /homePartyPose/);
-  assert.match(ui, /h \* \(\.38 \+ \.27 \* pick\.rowIndex\)/);
+  assert.match(ui, /h \* \(\.30 \+ \.27 \* pick\.rowIndex\)/);
+  assert.match(ui, /30 \+ \(index % 3\) \* 27/);
+  assert.match(ui, /30 \+ rowIndex \* 27/);
+  assert.match(ui, /ctx\.ellipse\(x, y, bodyH \* \.31, bodyH \* \.075/);
 });
 
 test('AC10: domain AFK và board không bị ticket này sửa công thức', () => {

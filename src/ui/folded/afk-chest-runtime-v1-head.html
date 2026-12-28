@@ -232,6 +232,116 @@ body.hv-campaign-active #toast{z-index:100001}
 @keyframes cs-seal-flare{0%{opacity:0;transform:scale(.4) rotate(0)}14%{opacity:1;transform:scale(1.15) rotate(6deg)}100%{opacity:0;transform:scale(1.55) rotate(24deg)}}
 @media(prefers-reduced-motion:reduce){#hvCampaignScene .cs-challenge *{animation:none!important}#hvCampaignScene .cs-sword-flash,#hvCampaignScene .cs-challenge-flare,#hvCampaignScene .cs-challenge-shock{display:none}#hvCampaignScene .cs-challenge-badge,#hvCampaignScene .cs-challenge-label{transition:none!important}}
 
+/* Bày trận Chinh Chiến only. Authored Giang Hồ Đồ kit; real court/atlas/formation remain the source of truth. */
+#hvCampaignScene .cs-prepare{grid-template-rows:auto minmax(220px,1.4fr) minmax(155px,1fr) auto;overflow:hidden;color:#ffedc7;background:#27140e url('assets/ui/kit/ghd/wood.webp') center/100% 100% no-repeat}
+#hvCampaignScene .cs-prepare .cs-prep-header{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(88px,.78fr) 45px;grid-template-rows:auto;gap:4px;align-items:center;padding:5px 6px; padding-top:max(5px,env(safe-area-inset-top));border-bottom:2px solid #bc9149;background-color:#32170f;background-image:linear-gradient(#210d0780,#210d0780),url('assets/ui/kit/ghd/wood.webp');background-size:100% 100%;color:#ffe7ab}
+#hvCampaignScene .cs-prepare .cs-back{grid-column:1;grid-row:1;width:44px;height:44px;min-height:44px;border:0;background:transparent url('assets/ui/kit/ghd/back.webp') center/contain no-repeat;color:transparent;text-shadow:none;box-shadow:none}
+#hvCampaignScene .cs-prep-title{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:53px;padding:3px 10px;background:url('assets/ui/kit/ghd/plaque.webp') center/100% 100% no-repeat}
+#hvCampaignScene .cs-prep-title h2{font:800 20px/1.1 system-ui,sans-serif;color:#fff0bf;margin:0;text-shadow:0 1px 3px #220c04;white-space:nowrap}
+#hvCampaignScene .cs-prep-title small{font-size:12px;line-height:1.15;font-weight:700;color:#f8d297}
+#hvCampaignScene .cs-prepare .cs-team-count{grid-column:4;grid-row:1;justify-self:stretch;text-align:center;font-size:14px;font-weight:900;color:#ffe8b0;background:#174332;border:2px solid #c9a35d;padding:5px 3px;border-radius:14px;white-space:nowrap;box-shadow:inset 0 0 0 1px #6e9a69}
+#hvCampaignScene .cs-prep-powers{grid-column:3;grid-row:1;display:grid;gap:1px;padding:3px 4px;border-left:1px solid #b58a49;border-right:1px solid #b58a49;font-size:10px;line-height:1.15;color:#f9d69a}
+#hvCampaignScene .cs-prep-powers span{display:flex;align-items:center;justify-content:space-between;gap:3px;white-space:nowrap}
+#hvCampaignScene .cs-prep-powers b{font-size:14px;font-weight:800;color:#fff0b7;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #2b1106}
+#hvCampaignScene .cs-prepare .cs-battlefield{border-bottom:1px solid #b98b42;background-position:center;background-size:cover}
+#hvCampaignScene .cs-field-divider{position:absolute;z-index:1;left:50%;top:8%;bottom:4%;width:1px;background:linear-gradient(transparent,#e6bd69 10%,#f9d794 85%,transparent);box-shadow:0 0 4px #f7c56b88;pointer-events:none}
+#hvCampaignScene .cs-field-divider::before,#hvCampaignScene .cs-field-divider::after{content:"";position:absolute;left:50%;width:6px;height:6px;border:1px solid #eed394;background:#9b783955;transform:translateX(-50%) rotate(45deg)}
+#hvCampaignScene .cs-field-divider::before{top:12%}#hvCampaignScene .cs-field-divider::after{bottom:8%}
+#hvCampaignScene .cs-field-team-labels{position:absolute;z-index:3;left:0;right:0;top:4px;display:grid;grid-template-columns:1fr 1fr;justify-items:center;pointer-events:none}
+#hvCampaignScene .cs-team-tag{position:relative;isolation:isolate;display:grid;place-items:center;width:min(125px,75%);height:29px;color:#fff0bc;font-size:14px;font-weight:800;text-shadow:0 1px 2px #2e190b;background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat}
+#hvCampaignScene .cs-team-tag.cs-team-ally{background-image:url('assets/ui/kit/ghd/btn-jade.webp')}
+#hvCampaignScene .cs-team-tag.cs-team-ally::before{content:"";position:absolute;inset:4px 9px;border-radius:14px;background:#00452a91;z-index:0}
+#hvCampaignScene .cs-team-tag b{position:relative;z-index:1}
+#hvCampaignScene .cs-prepare .cs-field-unit{z-index:2;width:24%;height:27%;min-height:44px;transform:translate(-50%,-74%);display:block;padding:0;overflow:visible}
+#hvCampaignScene .cs-prepare .cs-field-caption{position:absolute;left:5%;right:5%;top:74%;bottom:auto;display:block!important;min-height:26px;height:auto!important;padding:1px 2px;background:#30291deF;border:1px solid #c6a15e;box-shadow:inset 0 1px #e0bb7666,0 1px 3px #1f140b99;border-radius:8px;pointer-events:none}
+#hvCampaignScene .cs-prepare .cs-field-caption small,#hvCampaignScene .cs-prepare .cs-field-caption span{position:static!important;display:block!important;width:100%;max-width:100%;transform:none!important;background:none!important;border:0;padding:0;text-align:center;line-height:1.1!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;color:#fff3d1;text-shadow:0 1px 2px #150c07}
+#hvCampaignScene .cs-prepare .cs-field-caption small{font-size:11px;font-weight:700;line-height:1.1}
+#hvCampaignScene .cs-prepare .cs-field-caption span{font-size:9px;font-weight:700;line-height:1.1;color:#ffd77c}
+#hvCampaignScene .cs-prepare .cs-field-unit.is-empty::after{position:absolute;top:74%;left:50%;transform:translate(-50%,-50%);width:68%;max-width:65px;height:19px;margin:0;border:1px solid #e4cd90;border-radius:50%;outline:1px solid #c7a46c88;outline-offset:3px;background:#614c2529;color:#fff0b7;box-shadow:none}
+#hvCampaignScene .cs-prepare .cs-field-unit.is-empty.is-selected::after{border-color:#ffe08d;outline-color:#ffda78;box-shadow:0 0 6px #ffd884aa;background:#8f6a3a55}
+#hvCampaignScene .cs-prepare .cs-field-enemy{z-index:2;width:23%;padding:1px 2px;font:700 10px/1.12 system-ui,sans-serif;color:#fff2d8;background:#281a13b9;border:0;border-radius:3px;overflow-wrap:anywhere;text-shadow:0 1px 2px #0d0908;pointer-events:none}
+#hvCampaignScene .cs-field-empty-enemy{position:absolute;z-index:1;transform:translate(-50%,-50%);width:16%;max-width:65px;height:19px;border:1px solid #e4cd90aa;outline:1px solid #c7a46c66;outline-offset:3px;border-radius:50%;pointer-events:none}
+#hvCampaignScene .cs-prep-roster{position:relative;display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;padding:0 5px 2px;border:7px solid transparent;border-image:url('assets/ui/kit/ghd/panel-wood.webp') 40 65 stretch;background-color:#2b140e;background-image:linear-gradient(155deg,#100905b0,#37150fc9),url('assets/ui/kit/ghd/wood.webp');background-size:100% 100%;background-clip:padding-box}
+#hvCampaignScene .cs-prep-roster-heading{position:relative;display:flex;justify-content:center;align-items:center;gap:5px;margin:-4px 0 1px;padding:0 3px;color:#ffe3a2}
+#hvCampaignScene .cs-prep-roster-heading b{display:grid;place-items:center;width:min(205px,70%);height:32px;padding:3px 14px;background:url('assets/ui/kit/ghd/plaque.webp') center/100% 100% no-repeat;color:#fff0ba;font-size:15px}
+#hvCampaignScene .cs-prep-roster-heading small{position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:10px;color:#eacf99;white-space:nowrap}
+#hvCampaignScene .cs-prepare .cs-element-filter{display:flex;justify-content:flex-start;margin:0;padding:1px 0 2px;gap:4px;overflow-x:auto;scrollbar-width:thin}
+#hvCampaignScene .cs-prepare .cs-element-filter button{position:relative;isolation:isolate;flex:none;min-width:44px;min-height:44px;padding:3px 10px;border:0;border-radius:12px;background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 86% no-repeat;color:#ffe4aa;font-size:12px;font-weight:700;white-space:nowrap;text-shadow:0 1px 2px #261105}
+#hvCampaignScene .cs-prepare .cs-element-filter [aria-pressed=true]{background-image:url('assets/ui/kit/ghd/btn-jade.webp');color:#fff1bc;background-color:transparent}
+#hvCampaignScene .cs-prepare .cs-element-filter [aria-pressed=true]::before{content:"";position:absolute;z-index:-1;inset:7px 8px;border-radius:12px;background:#004a2b8f}
+#hvCampaignScene .cs-prepare .cs-prep-scroll{padding:1px 1px 4px;scrollbar-width:thin;scrollbar-color:#b68b4b transparent;min-height:0;overflow:auto}
+#hvCampaignScene .cs-prepare .cs-instruction{font-size:10px;line-height:1.25;color:#eed3a0;padding:0 3px;margin:0 0 3px}
+#hvCampaignScene .cs-prepare .cs-bench{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#hvCampaignScene .cs-prepare .cs-bench-hero{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-width:0;border:1px solid #d1a35a;border-radius:9px;background:#5d432c;color:#fff0c3;box-shadow:0 2px 4px #130b08aa,inset 0 0 0 1px #e6be7d;overflow:hidden;padding:1px}
+#hvCampaignScene .cs-prepare .cs-bench-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url('assets/ui/kit/ghd/card.webp') center/100% 100% no-repeat;filter:brightness(.69) saturate(.78)}
+#hvCampaignScene .cs-prepare .cs-bench-hero.is-deployed{border-color:#dcb46c;background:#5d432c;box-shadow:0 2px 4px #130b08aa,inset 0 0 0 1px #e6be7d}
+#hvCampaignScene .cs-bench-art{width:100%;aspect-ratio:1.37;overflow:hidden;border-radius:6px 6px 0 0;display:grid;place-items:center}
+#hvCampaignScene .cs-prepare .cs-bench-hero img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;transform:scale(1.13);filter:none}
+#hvCampaignScene .cs-prepare .cs-bench-hero b,#hvCampaignScene .cs-prepare .cs-bench-hero small{width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;overflow:visible;background:#35271a;text-shadow:0 1px #180f08}
+#hvCampaignScene .cs-prepare .cs-bench-hero b{font-size:11px;line-height:1.12;padding:2px 1px 1px;border-top:1px solid #c69854}
+#hvCampaignScene .cs-prepare .cs-bench-hero small{font-size:9px;line-height:1.18;color:#ffda83;padding:0 1px 2px;border-radius:0 0 6px 6px}
+#hvCampaignScene .cs-prepare .cs-deployed-tick{inset:auto 3px 27px auto;width:19px;height:19px;border-radius:50%;font-size:13px;line-height:1;text-shadow:none;background:#145b34;border:1px solid #e7cf79;color:#fff3bd;box-shadow:0 1px 2px #1c1508}
+#hvCampaignScene .cs-prepare .cs-deployed-tick:empty{display:none}
+#hvCampaignScene .cs-prepare .cs-prep-footer{background-color:#30170e;background-image:linear-gradient(0deg,#200d09a8,#2a130d55),url('assets/ui/kit/ghd/wood.webp');background-size:100% 100%;border-top:1px solid #c49b58;padding:4px 5px max(4px,env(safe-area-inset-bottom));color:#ffedbd;box-shadow:none}
+#hvCampaignScene .cs-prepare .cs-prep-actions{display:grid;grid-template-columns:minmax(79px,.9fr) minmax(82px,1fr) minmax(117px,1.3fr);gap:4px;align-items:center}
+#hvCampaignScene .cs-prep-resource{display:flex;align-items:center;justify-content:center;gap:2px;min-height:43px;padding:3px 5px;background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat;color:#ffedb7;font-size:10px;font-weight:700;line-height:1.15;white-space:nowrap}
+#hvCampaignScene .cs-prep-resource img{width:17px;height:17px;object-fit:contain}
+#hvCampaignScene .cs-prep-resource span{display:flex;flex-direction:column}
+#hvCampaignScene .cs-prep-resource b{font-size:12px}
+#hvCampaignScene .cs-prepare .cs-prep-actions .cs-primary{position:relative;isolation:isolate;display:flex;justify-content:center;align-items:center;gap:3px;width:100%;min-height:48px;padding:5px 6px;background:transparent url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;color:#fff0c9;font-size:13px;font-weight:800;text-shadow:0 1px 2px #35150e;border:0;box-shadow:none;border-radius:0;white-space:nowrap}
+#hvCampaignScene.hv-campaign-3d .cs-prepare .cs-prep-actions [data-scene-action=launch]{background:transparent url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat!important;border:0!important}
+#hvCampaignScene.hv-campaign-3d .cs-prepare .cs-prep-actions [data-scene-action=quick]{background:transparent url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat!important;border:0!important}
+#hvCampaignScene .cs-prepare [data-scene-action=quick]::before{content:"";position:absolute;z-index:0;inset:7px 11px;border-radius:13px;background:#00472c91;pointer-events:none}
+#hvCampaignScene .cs-prepare .cs-prep-actions .cs-primary>span{position:relative;z-index:1}
+#hvCampaignScene .cs-prep-cost{display:flex;align-items:center;gap:2px;font-size:12px}
+#hvCampaignScene .cs-prep-cost img{width:17px;height:17px;object-fit:contain}
+#hvCampaignScene .cs-prepare .cs-prep-footer p{color:#ffe1a6;font-size:10px;line-height:1.2;margin:2px 0}
+#hvCampaignScene .cs-prepare .cs-prep-footer:has([data-scene-action=launch]:not(:disabled)) [data-prep-status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+#hvCampaignScene .cs-prepare .cs-prep-footer small{color:#eacb99;font-size:9px;line-height:1.15;margin:1px 0 0}
+@media(max-width:350px){
+ #hvCampaignScene .cs-prepare .cs-prep-header{grid-template-columns:44px minmax(0,1fr) 82px 42px}
+ #hvCampaignScene .cs-prep-title h2{font-size:18px}
+ #hvCampaignScene .cs-prep-powers b{font-size:12px}
+ #hvCampaignScene .cs-team-tag{height:26px;font-size:12px}
+ #hvCampaignScene .cs-prepare .cs-field-caption{left:2%;right:2%}
+ #hvCampaignScene .cs-prepare .cs-field-caption small{font-size:10px!important}
+ #hvCampaignScene .cs-prepare .cs-field-caption span{font-size:8px!important}
+ #hvCampaignScene .cs-prepare .cs-field-enemy{font-size:9px}
+ #hvCampaignScene .cs-prepare .cs-bench{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #hvCampaignScene .cs-prepare .cs-prep-actions .cs-primary{font-size:12px}
+}
+@media(max-height:620px){
+ #hvCampaignScene .cs-prepare{grid-template-rows:auto minmax(220px,1fr) minmax(150px,.8fr) auto}
+ #hvCampaignScene .cs-prep-title{height:44px}
+ #hvCampaignScene .cs-team-tag{height:24px}
+ #hvCampaignScene .cs-prep-roster{border-width:5px;padding-inline:3px}
+ #hvCampaignScene .cs-prep-roster-heading b{height:26px;font-size:13px}
+ #hvCampaignScene .cs-prepare .cs-prep-scroll{display:flex;flex-direction:column}
+ #hvCampaignScene .cs-prepare .cs-bench{flex:none;order:0}
+ #hvCampaignScene .cs-prepare .cs-instruction{flex:none;order:1;margin:4px 0 0}
+ #hvCampaignScene .cs-bench-art{height:46px;aspect-ratio:auto}
+ #hvCampaignScene .cs-prepare .cs-bench-hero b{font-size:10px}
+ #hvCampaignScene .cs-prepare .cs-bench-hero small{font-size:9px}
+ #hvCampaignScene .cs-prepare .cs-prep-footer{padding:3px 5px max(3px,env(safe-area-inset-bottom))}
+}
+@media(min-width:520px){#hvCampaignScene .cs-bench-art{max-height:115px}}
+
+/* Keep the compact name + stars/Lv plaque exactly two lines using the game's upright font. */
+#hvCampaignScene .cs-prepare .cs-field-caption{top:calc(74% + 5px);min-height:24px;padding:1px 2px;border-radius:7px}
+#hvCampaignScene .cs-prepare .cs-field-caption small{font-size:11px!important;font-weight:700!important;line-height:1.08!important}
+#hvCampaignScene .cs-prepare .cs-field-caption .cs-field-meta{display:flex!important;justify-content:center;align-items:center;gap:3px;font-size:9px!important;font-weight:700!important;line-height:1.05!important;white-space:nowrap!important}
+#hvCampaignScene .cs-prepare .cs-field-meta i,#hvCampaignScene .cs-prepare .cs-field-meta em{font-style:normal!important;white-space:nowrap!important;line-height:1.1!important}
+#hvCampaignScene .cs-prepare .cs-field-meta em{color:#ffefcb}
+#hvCampaignScene .cs-prepare .cs-bench-hero::before{filter:sepia(.25) brightness(.64) saturate(1.12)}
+#hvCampaignScene .cs-prepare .cs-bench-hero img{transform:scale(1.24)}
+#hvCampaignScene .cs-prep-powers{font-size:11px}
+#hvCampaignScene .cs-team-tag.cs-team-ally::before,#hvCampaignScene .cs-prepare [data-scene-action=quick]::before{background:#00482eba}
+@media(max-width:350px){
+ #hvCampaignScene .cs-prepare .cs-field-caption small{font-size:10px!important}
+ #hvCampaignScene .cs-prepare .cs-field-caption .cs-field-meta{font-size:8px!important;gap:2px}
+ #hvCampaignScene .cs-prepare .cs-field-caption{top:calc(74% + 3px);min-height:23px}
+}
+
 /* Approved Giang Hồ Đồ popup kit. Only these four native dialogs; no home,
    minimap camera, preparation, story or reward-settlement changes. */
 #hvCampaignScene dialog.cs-popup{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(388px,calc(100% - 20px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b78239 #36150e;padding:0 6px 8px;border:12px solid #b8863f;border-image:url('assets/ui/kit/ghd/panel-wood.webp') 66 72 / 12px stretch;border-radius:0;background:linear-gradient(145deg,#691811e0,#32150ee8 55%,#541610e6),url('assets/ui/kit/ghd/wood.webp') center/220px auto repeat;color:#ffe6b2;box-shadow:0 20px 70px #100704e0;text-align:center}
