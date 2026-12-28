@@ -29,6 +29,8 @@ Mở `thu-co.png`: thấy bốn nét cong, ngọn lửa, khói, hạt là bộ c
 ```bash
 node scripts/vfx/chup-moc.mjs ../luc-than truoc bich_diep_thuyen_phu doc ta 300,900,1300,1610,1900,2500,3200
 ```
+Chụp ulti cũ **trước** khi gắn bất cứ gì. Bản dựng đã gắn hình mới thì ảnh "cũ" cũng ra hình mới; lỡ rồi thì `npm run build` lại từ main sạch.
+
 Nộp: bảng ở mục 1 của bài học, và **một câu** nói vật chính của bản nâng là gì, đi thế nào, để lại gì.
 
 Với Bích Diệp, câu trả lời phải chạm tới: sóng xanh, con thuyền lao theo sóng, lá xanh vỡ ra. Bản cũ sóng nằm ngang khoảng nửa giây rồi mất, địch đứng yên, sân trống.
