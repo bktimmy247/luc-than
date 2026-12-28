@@ -1,0 +1,58 @@
+name: Chi Dien soul mask native QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: chi-dien-soul-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.head_ref == 'dot/overnight-chi-dien-soul-mask'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'baseline'
+        with:
+          ref: '25a143d51c3a3655dc01a8f9338b3d7634fffc70'
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'candidate'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact source
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Ensure video encoder
+        run: command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Native cast and record
+        working-directory: target
+        env:
+          HV_CD_EMIT_VIDEO: '1'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-chi-dien-soul-native.mjs ${{ matrix.side }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chi-dien-soul-${{ matrix.side }}
+          path: target/evidence/chi-dien-soul/
+          retention-days: 7
