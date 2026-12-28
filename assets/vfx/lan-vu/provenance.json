@@ -1,0 +1,338 @@
+{
+  "source": {
+    "vfx": "pháo nổ, dây pháo, hàm vàng, vòng bụi, bụi cuộn, giấy đỏ giấy vàng vẽ bằng công cụ tạo ảnh Canva 28/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-ngoam": {
+      "file": "vfx-ngoam-a456182b.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 400,
+      "cellH": 400,
+      "atlasWidth": 2000,
+      "atlasHeight": 400,
+      "frameMs": 58,
+      "blend": "source-over",
+      "pivot": 200,
+      "foot": 200,
+      "role": "hai hàm lân vàng ngoạm lại, tia lửa bung",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "a456182b0087f065045e8b39a265af84aa7f8501653a2e6c3ab5ab4dc6590a37",
+      "bytes": 154348
+    },
+    "vfx-nuot": {
+      "file": "vfx-nuot-01c525a8.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 260,
+      "cellH": 260,
+      "atlasWidth": 1300,
+      "atlasHeight": 260,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 130,
+      "foot": 130,
+      "role": "bụi vàng tụ vào miệng lân khi nuốt đòn",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "01c525a8e8f26a717f47466931607d590b898d04c9bdf04191a3af5864db5643",
+      "bytes": 96836
+    },
+    "vfx-nha": {
+      "file": "vfx-nha-0929ff9a.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 420,
+      "cellH": 420,
+      "atlasWidth": 2520,
+      "atlasHeight": 420,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 210,
+      "foot": 210,
+      "role": "pháo nổ tung khi nhả đòn đã nuốt",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "0929ff9a816e79347320373815fb2431cf9c2bd605a7b321772300998754754b",
+      "bytes": 300840
+    },
+    "vfx-ult-phao": {
+      "file": "vfx-ult-phao-03a788b1.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 250,
+      "cellH": 250,
+      "atlasWidth": 1250,
+      "atlasHeight": 250,
+      "frameMs": 56,
+      "blend": "source-over",
+      "pivot": 125,
+      "foot": 125,
+      "role": "pháo lẻ nổ dưới chân",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "03a788b103d3fdb3fd0b9add9e5ff8e7a431672a73fd792a5b4a60771651a3a7",
+      "bytes": 102636
+    },
+    "vfx-ult-bui": {
+      "file": "vfx-ult-bui-ad91fa30.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 420,
+      "cellH": 190,
+      "atlasWidth": 2100,
+      "atlasHeight": 190,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 210,
+      "foot": 176,
+      "role": "bụi vàng cuộn dưới chân",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "ad91fa308a0ef948a00d4c3c5ddeec5f3869b9d397541b0ede18c6b33e8839d7",
+      "bytes": 76874
+    },
+    "vfx-ult-vong": {
+      "file": "vfx-ult-vong-05c017dc.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 576,
+      "cellH": 276,
+      "atlasWidth": 1728,
+      "atlasHeight": 552,
+      "frameMs": 86,
+      "blend": "source-over",
+      "pivot": 288,
+      "foot": 205,
+      "role": "vòng bụi đá hất ra khi lân đáp đất",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "05c017dc0260acd5f451a824dffe835c377e3168a82942b68e110885e289e98a",
+      "bytes": 231232
+    },
+    "vfx-ult-no": {
+      "file": "vfx-ult-no-ac6f905d.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 518,
+      "cellH": 340,
+      "atlasWidth": 2590,
+      "atlasHeight": 340,
+      "frameMs": 66,
+      "blend": "source-over",
+      "pivot": 259,
+      "foot": 174,
+      "role": "pháo đại nổ ở tâm cú đáp",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "ac6f905d737217ac3cf07dc73cd2209d9c7aed954d906d1462e423771c6c33e2",
+      "bytes": 210296
+    },
+    "vfx-ult-day": {
+      "file": "vfx-ult-day-8825ca77.webp",
+      "frames": 13,
+      "cols": 2,
+      "rows": 7,
+      "cellW": 694,
+      "cellH": 148,
+      "atlasWidth": 1388,
+      "atlasHeight": 1036,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 347,
+      "foot": 15,
+      "role": "dây pháo cháy lan từ trái sang phải",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "8825ca77d6e1443a2d7982548c863c222411bf8f1ffcb489b5437edfda88e8e6",
+      "bytes": 330904
+    },
+    "vfx-ult-manh": {
+      "file": "vfx-ult-manh-bd5c3bd7.webp",
+      "frames": 12,
+      "cols": 6,
+      "rows": 2,
+      "cellW": 84,
+      "cellH": 84,
+      "atlasWidth": 504,
+      "atlasHeight": 168,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 42,
+      "foot": 42,
+      "role": "từng mảnh giấy rơi",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "bd5c3bd750df03bfbf09a388c94f6b5617da21968fbbaa8067274bbcd5179dd8",
+      "bytes": 9984
+    }
+  },
+  "sfx": {
+    "lan-vu-basic": {
+      "file": "lan-vu/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "94472fc803186b50e16cd8483278f65ab7d3e4d2c173e92b628df4d1af429b95",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-basic-hit": {
+      "file": "lan-vu/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "ring"
+      ],
+      "sha256": "1f2ef6d610b1b26cbcd81ba467c724e989c7b19a416af7fa69b4d20a6bcff626",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-gulp": {
+      "file": "lan-vu/gulp.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "bubble",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "4bef4b24fab73b0433cb3092e5381c1825e8d5e0ec86d8d488183c594b8b2d6b",
+      "durationMs": 700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-spit": {
+      "file": "lan-vu/spit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "knock"
+      ],
+      "sha256": "502ae8b00576613c89b563bf61eb96a873b1135904d0fbe73575b7abdff26f9d",
+      "durationMs": 1250,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-ultimate": {
+      "file": "lan-vu/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "a95b4a70662cf0a8a3ee652d2b756f633a1e44d3456bf3f99f050e179ad4b924",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-ultimate-hop-1": {
+      "file": "lan-vu/ultimate-hop-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "54c3401c53b525929509947e9ca85b0e09122d396da3235282fde3cab07780bf",
+      "durationMs": 550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-ultimate-hop-2": {
+      "file": "lan-vu/ultimate-hop-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "103fa83604a2701ec94e4168f26697dc51feeb0f59518fac61ce2ebe2bad62ff",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-ultimate-hop-3": {
+      "file": "lan-vu/ultimate-hop-3.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "1a554a7da8fc6f40b135c310810e16b29a183a3a9689343da5d340958f535e3c",
+      "durationMs": 750,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-ultimate-rise": {
+      "file": "lan-vu/ultimate-rise.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "knock",
+        "sweep"
+      ],
+      "sha256": "62b22119e4a98591efe38bfa8dfc0085f92d798efd73f325de131f4e811faf31",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-ultimate-hit": {
+      "file": "lan-vu/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "knock",
+        "px:supernatural-explosion-104295",
+        "ring"
+      ],
+      "sha256": "dae0adf06f71d05c04301898c1947337bdfaa677d46497222dcf21568f76a2ed",
+      "durationMs": 2500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lan-vu-hit": {
+      "file": "lan-vu/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "ring"
+      ],
+      "sha256": "eaf97ddbc34b403058fe3ef05bd52fc7b3a038f9fe2bf882fed76fa13bc18327",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}
