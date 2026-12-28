@@ -22,8 +22,12 @@ try{
  const session='tb-gold-'+size+'-'+side+'-'+speed+'-'+count,cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,combatSeed:'tb-gold-20261228-'+side+'-'+count,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},heroes};
  await page.send('Page.navigate',{url:br.origin+'/__blank'});await sleep(300);
  await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
- await page.send('Page.navigate',{url:br.origin+'/battle.html?embedded=1&qaPhase01=1'+(count===2?'&qaSplus42=1':'')+'&session='+session});
+ await page.send('Page.navigate',{url:br.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
  await page.wait(`!!window.__HON_VIET__&&__HON_VIET__.getUnits().length===${6+count}`,60000);
+ // The existing qaSplus42 startup flag substitutes a DIFFERENT roster.
+ // Enable its read-only native status/event panel only after the correct
+ // fixture is loaded, without navigating/reinitializing the game.
+ if(count===2)await page.evaluate('history.replaceState(null,"",location.href+"&qaSplus42=1")');
  await page.evaluate('(()=>{const a=__HON_VIET__;if(a.getState().mode!=="battle")a.start();if(a.getState().auto)a.toggleAuto?.()})()');await page.wait('__HON_VIET__.getState().mode==="battle"',60000);
  // Existing scheduler hold: isolate this real cast from the following turn.
  await page.evaluate('(()=>{__FC.freeze();window.__HV_TURN_HOLD=true;})()');
