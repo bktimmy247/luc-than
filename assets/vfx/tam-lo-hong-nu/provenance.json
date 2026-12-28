@@ -118,6 +118,167 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "a6b5f9ab7fe19f4569317be7f4c4b4cc3aca11408cef7af861bf6e5c05149af2",
       "bytes": 50090
+    },
+    "vfx-tamlo-heart": {
+      "frames": 8,
+      "cellW": 212,
+      "cellH": 228,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 106.0,
+      "foot": 114.0,
+      "role": "owner 28/12/2026 heart-furnace concept: original procedural textured RGBA, no white flash",
+      "pages": [
+        {
+          "file": "vfx-tamlo-heart-0-61cdabb8.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 848,
+          "atlasHeight": 456,
+          "sha256": "61cdabb8641258b5721aa02f3d3c4b3ec82bb8421903465760f368b362cf5e1b",
+          "bytes": 223796
+        }
+      ]
+    },
+    "vfx-tamlo-trail": {
+      "frames": 8,
+      "cellW": 286,
+      "cellH": 112,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 258,
+      "foot": 56,
+      "role": "owner 28/12/2026 heart-furnace concept: original procedural textured RGBA, no white flash",
+      "pages": [
+        {
+          "file": "vfx-tamlo-trail-0-1ea89d26.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 1144,
+          "atlasHeight": 224,
+          "sha256": "1ea89d26466c9a2a4cb2030999df471185458e3e22f1e77a251728d6c9e82633",
+          "bytes": 99392
+        }
+      ]
+    },
+    "vfx-tamlo-blast": {
+      "frames": 10,
+      "cellW": 280,
+      "cellH": 268,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 10,
+      "pivot": 140.0,
+      "foot": 134.0,
+      "role": "owner 28/12/2026 heart-furnace concept: original procedural textured RGBA, no white flash",
+      "pages": [
+        {
+          "file": "vfx-tamlo-blast-0-6126dde3.webp",
+          "cols": 4,
+          "rows": 3,
+          "frames": 10,
+          "atlasWidth": 1120,
+          "atlasHeight": 804,
+          "sha256": "6126dde3fcca274ab035da085f6f2a61b793c70e44f7d2aad84ec5b5ecacae32",
+          "bytes": 318174
+        }
+      ]
+    },
+    "vfx-tamlo-ground": {
+      "frames": 8,
+      "cellW": 324,
+      "cellH": 156,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 162.0,
+      "foot": 78.0,
+      "role": "owner 28/12/2026 heart-furnace concept: original procedural textured RGBA, no white flash",
+      "pages": [
+        {
+          "file": "vfx-tamlo-ground-0-a5c84de5.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 1296,
+          "atlasHeight": 312,
+          "sha256": "a5c84de552d5f8268460575d241ac9bbd5de92f23e94125065e8fdfd4bdb6978",
+          "bytes": 325436
+        }
+      ]
+    },
+    "vfx-tamlo-heal": {
+      "frames": 6,
+      "cellW": 164,
+      "cellH": 176,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 82.0,
+      "foot": 88.0,
+      "role": "owner 28/12/2026 heart-furnace concept: original procedural textured RGBA, no white flash",
+      "pages": [
+        {
+          "file": "vfx-tamlo-heal-0-ab68af7e.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 656,
+          "atlasHeight": 352,
+          "sha256": "ab68af7e95c5901eb8aa24ca077c691ad7653c5b8af2f51900b01d2ed22aa990",
+          "bytes": 104292
+        }
+      ]
+    },
+    "vfx-tamlo-healground": {
+      "frames": 6,
+      "cellW": 324,
+      "cellH": 156,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 162.0,
+      "foot": 78.0,
+      "role": "owner 28/12/2026 heart-furnace concept: original procedural textured RGBA, no white flash",
+      "pages": [
+        {
+          "file": "vfx-tamlo-healground-0-20f6284c.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1296,
+          "atlasHeight": 312,
+          "sha256": "20f6284cc9fb22c0fbe8f53c675dd445b7d334673693e0b97a75d83b270ff0a7",
+          "bytes": 232904
+        }
+      ]
+    },
+    "vfx-tamlo-ember": {
+      "frames": 8,
+      "cellW": 44,
+      "cellH": 44,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 22.0,
+      "foot": 22.0,
+      "role": "owner 28/12/2026 heart-furnace concept: original procedural textured RGBA, no white flash",
+      "pages": [
+        {
+          "file": "vfx-tamlo-ember-0-8412d0fe.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 176,
+          "atlasHeight": 88,
+          "sha256": "8412d0feee0a551db29e2a50f8d9b265c0a6309b9999b373b52c1aa6eeb0d428",
+          "bytes": 802
+        }
+      ]
     }
   },
   "sfx": {
@@ -204,5 +365,11 @@
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK tr_cyrx_c (kho Kiếm Thế, phái tianren); owner review pending"
     }
+  },
+  "furnaceUpgrade": {
+    "source": "owner 28/12/2026: three heart-bomb volleys; upgrade by original layered molten heart, fuse, trail, floor ring, blast, embers, distinct ally recovery response. Native stagePlan, cues and domain unchanged.",
+    "generator": "scripts/hero/build-tam-lo-furnace.py",
+    "decodedMiB": 9.91259765625,
+    "encoding": "lossless RGBA, no near-white frames or hard atlas edges"
   }
 }

@@ -1332,7 +1332,135 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
   if(!l.web&&p>=1)authoredStageGlow(ctx,B.x,B.y-B.h*.5,h*.5,col,.8*fade);
  }
 }
+/* Tâm Lô Hồng Nữ — Tâm Lô Tam Hỏa. Owner-approved three heart-bomb volleys.
+ * Pure visual owner: consumes the native salvo plan without moving its hits,
+ * changing HP, scheduling new impacts, or changing original sound events.
+ */
+function drawTamLoFurnace(ctx,info,age,floor){
+ const spec=info.spec,def=info.def,cin=spec?.cinematic?.furnace,actor=info.actor;
+ if(def?.slug!=='tam-lo-hong-nu'||!cin||!actor||!cin.art?.every(k=>def.clips[k]))return false;
+ info.furnaceOwns=true; // only a valid active dedicated scene claims the legacy decoration
+ const skip=typeof __hvIsSkipping==='function'&&__hvIsSkipping();if(skip||age<0||age>=spec.recovery)return true;
+ const unitById=id=>typeof getUnit==='function'?getUnit(id):null;
+ const targets=(info.targets||[]).map(unitById).filter(Boolean);
+ const plan=info.stagePlan||(targets.length?authoredStagePlan(spec,actor,targets,def.clips[spec.area.vfx]):null);
+ if(!plan?.hits?.length)return true; // floor may read a temporary plan; original stage renderer owns info.stagePlan
+ const h=plan.h,f=plan.dir,reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ const low=typeof navigator!=='undefined'&&(/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||Number(navigator.deviceMemory||8)<=4);
+ const C=x=>Math.max(0,Math.min(1,x)),M=(a,b,q)=>a+(b-a)*q;
+ const ease=(a,b,t)=>{const q=C((t-a)/Math.max(1,b-a));return q*q*(3-2*q);};
+ const pulse=(t,a,b,c,d)=>ease(a,b,t)*(1-ease(c,d,t)),out=q=>1-(1-C(q))**3;
+ const r=(j,k)=>{const x=Math.sin((j+1)*12.9898+(k+1)*78.233)*43758.5453;return x-Math.floor(x);};
+ const art=(key,frame,x,y,height,alpha=1,rot=0,sx=1,sy=1)=>{
+  const k='vfx-tamlo-'+key,c=def.clips[k];if(!c||alpha<=.005||height<.1)return;
+  frame=Math.max(0,Math.min(c.frames-1,Math.floor(frame)));ctx.save();ctx.globalAlpha*=C(alpha);
+  ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);
+  authoredSprite(ctx,def,k,frame,0,0,height/c.cellH,false);ctx.restore();
+ };
+ const cycle=(key,t,x,y,height,alpha=1,rot=0,sx=1,sy=1,off=0)=>{
+  const c=def.clips['vfx-tamlo-'+key];if(!c||alpha<=.005)return;
+  const q=reduced?0:((t/c.frameMs+off)%c.frames+c.frames)%c.frames,n=Math.floor(q),v=q-n;
+  art(key,n,x,y,height,alpha*Math.min(1,1.6*(1-v)),rot,sx,sy);
+  if(v>.01)art(key,(n+1)%c.frames,x,y,height,alpha*Math.min(1,1.6*v),rot,sx,sy);
+ };
+ const x0=actor.x+f*.34*h,y0=actor.y-.76*authoredBodyHeight(actor);
+ const heart=(x,y,size,a,t,rot=0)=>cycle('heart',t,x,y,size,a,rot,1,1);
+ // Read-only observed actual healing, not inferred from a VFX timestamp.
+ // Generic authored-effects registry applies ally heal ONCE when the real
+ // first target impact resolves, and burn per target. These HP deltas are
+ // used only to show a separate jade/gold restorative motif.
+ if(!info.furnaceHp)info.furnaceHp=new Map();
+ if(!info.furnaceHeal)info.furnaceHeal=new Map();
+ const friends=(typeof units==='undefined'?[]:units).filter(u=>u.team===actor.team&&u.hp>0);
+ for(const u of friends){const v=Number(u.hp),pr=info.furnaceHp.get(u.id);
+  if(Number.isFinite(pr)&&v>pr&&age>=plan.hit0&&age<=spec.recovery)info.furnaceHeal.set(u.id,age);
+  info.furnaceHp.set(u.id,v);
+ }
+ const charge=pulse(age,200,980,spec.release-40,spec.release+220),m=1.05+.30*charge;
+ const giantX=actor.x+f*.12*h,giantY=actor.y-1.44*h;
+ const group=plan.spawns||[{x:plan.origin.x,y:plan.origin.y,t:plan.hit0,size:.86}];
+ const groupLanding=(s,i)=>{
+  const d=age-s.t,q=C(d/670),e=out(q),sz=(1.04+.23*i)*h*(.36+1.12*e);
+  if(d<0||d>900)return;
+  const a=(1-C(d/900))**1.1;
+  if(floor){
+   cycle('ground',age,s.x,s.y,sz*.72,a*.98,0,1.22,1,i*2);
+   if(i===group.length-1)cycle('ground',age,s.x,s.y,sz*.92,a*.69,0,1.25,1,4);
+  }else{
+   const burst=pulse(d,0,55,180,630),h0=(1.12+.2*i)*h;
+   if(burst>.005){cycle('blast',age,s.x,s.y-.43*h,h0*(.55+.75*out(d/520)),burst*.89,0,1.12,1,i*2);}
+   if(!reduced)for(let j=0;j<(low?15:28);j++){const life=490+280*r(j,1),p=C((d-(j%4)*15)/life);if(p<=0||p>=1)continue;
+    const an=r(j,2)*Math.PI*2,dist=h*(.36+1.08*r(j,3))*out(p),xx=s.x+Math.cos(an)*dist,yy=s.y-.26*h+Math.sin(an)*dist*.43-4*p*(1-p)*h*(.27+.55*r(j,4));
+    art('ember',j%8,xx,yy,h*(.055+.06*r(j,5)),a*(1-p),an+p*11);
+   }
+  }
+ };
+ const fireFlight=(endX,endY,land,sz,j,lead)=>{
+  if(reduced)return;const begin=Math.max(spec.release-55,land-lead),q=C((age-begin)/Math.max(1,land-begin));if(age<begin||age>land+75)return;
+  const a=age>land?1-ease(land,land+75,age):Math.min(1,q*10),u=.72*q+.28*q*q;
+  const arch=(.95+.28*r(j,6))*h,x=M(x0,endX,u),y=M(y0,endY,u)-4*arch*u*(1-u);
+  const angle=Math.atan2(endY-y0-4*arch*(1-2*u),endX-x0);
+  // Tip-aligned tail: the glowing head moves along an accelerating gravity
+  // arc with no detached drifting effect, and stops exactly at native impact.
+  if(age<land)cycle('trail',age,x,y,sz*.55,a*.96,angle,1.35+.5*u,1,j);
+  heart(x,y,sz,a,age+j*21,angle*.12);
+ };
+ if(floor){
+  // Suspended furnace forms behind the caster. Gold veins pulse in a
+  // charcoal-red heart; the original hero silhouette remains in front.
+  cycle('ground',age,actor.x,actor.y,h*.51,charge*.9,0,1.15,1);
+  cycle('blast',age,giantX,giantY,h*m*1.32,charge*.43,0,1.12,1.0,0);
+  heart(giantX,giantY,h*m,charge,age);
+  for(let i=0;i<group.length;i++)groupLanding(group[i],i);
+  for(const H of plan.hits){const d=age-H.at,a=1-C(d/650);if(d<0||a<=0)continue;
+   cycle('ground',age,H.x,H.y,h*(.33+.28*out(d/500)),a*.79,0,1,1,H.i);
+  }
+ }else{
+  // Charging fuse, a pair of ember arcs orbit the lobe; decoration only.
+  if(!reduced&&charge>.005)for(let j=0;j<15;j++){
+   const p=(age*.0018+r(j,7))%1,an=j*2.399+age*.004,rr=h*(.60-.30*p),x=giantX+Math.cos(an)*rr,y=giantY+Math.sin(an)*rr*.74-.20*h*p;
+   art('ember',j%8,x,y,h*(.047+.07*r(j,8)),charge*Math.min(1,p*7,(1-p)*6),an);
+  }
+  // The true stage planner's three salvo groups already own the timings.
+  // Each visual volley has its own size and height, but only plan.hits can
+  // trigger a real target impact in the unchanged combat owner.
+  for(let i=0;i<group.length;i++){const s=group[i],sz=h*(.58+.17*i);
+   for(let j=0;j<3;j++){const delta=(j-1)*h*.26,land=s.t+(j===1?0:j*25-20);
+    fireFlight(s.x+f*delta,s.y-.28*h+(j%2?.03*h:-.04*h),land,sz*(j===1?1:.64),11+i*3+j,Math.min(395,s.t-spec.release+40));
+   }
+   groupLanding(s,i);
+  }
+  for(const H of plan.hits){const victim=unitById(H.id),d=age-H.at;
+   // One high-readability heart arrives precisely at every REAL target marker.
+   fireFlight(H.x,H.y-.48*H.h,H.at,h*.46,H.i,350);
+   if(d>=0&&d<460){const a=(1-d/460)**1.3;
+    cycle('blast',age,H.x,H.y-.42*H.h,h*(.48+.43*out(d/420)),a*.87,0,1.02,1,H.i);
+   }
+   if(victim?.statuses?.some(s=>s.type==='burn')&&d>150&&age<spec.vfxEnd){
+    const a=.66*pulse(age,H.at+130,H.at+250,spec.vfxEnd-250,spec.vfxEnd);
+    if(!reduced)for(let j=0;j<3;j++){const p=((age-H.at)/620+j*.33)%1,ang=j*2.399+age*.008;
+     art('ember',j%8,H.x+Math.cos(ang)*h*.18,H.y-.17*h-.68*h*p,h*.058,a*(1-p),ang);
+    }
+   }
+  }
+ }
+ // Actual ally heal presentation follows the actual positive HP delta and is
+ // cancelled automatically with this cast; no heal popup or HP mutation.
+ for(const [id,at] of info.furnaceHeal){
+  const q=(age-at)/680,u=unitById(id);if(!u||u.hp<=0||q<0||q>=1)continue;
+  const a=(1-q)**.64,l=authoredBodyHeight(u);
+  if(floor)cycle('healground',age,u.x,u.y,l*(.52+.34*out(q)),a*.91,0,1,1);
+  else{cycle('heal',age,u.x,u.y-l*(.48+.55*q),l*(.38+.16*Math.sin(Math.PI*q)),a*.95,0,1,1);
+   if(!reduced)for(let j=0;j<3;j++){const qj=C(q-(j+1)*.07),an=j*2.399+age*.007;
+    cycle('heal',age,u.x+Math.cos(an)*l*.31,u.y-l*(.25+.9*qj),l*.13,a*.65,an*.17,1,1,j);
+   }
+  }
+ }
+ return true;
+}
+
 function drawAuthoredStage(ctx,info,age){
+ if(drawTamLoFurnace(ctx,info,age,false))return;
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
@@ -1830,6 +1958,7 @@ function drawAuthoredCinematic(ctx,time){
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.furnace)drawTamLoFurnace(ctx,info,age,true);
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2659,6 +2788,7 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
 // Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
 function authoredFlourishLingerCrop(li){const band=Array.isArray(li.band)?li.band:[.55,1];return [0,band[0],1,band[1]];}
 function authoredFlourishLingerPush(info,li,age){
+ if(info.furnaceOwns===true)return; // a valid dedicated Tâm Lô scene owns this old decoration
  if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
  const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
  // cut every frame now, while the ulti still holds its atlas page: once the action ends the page can be released
@@ -2717,6 +2847,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
+ if(info.furnaceOwns===true)return; // a valid dedicated Tâm Lô scene owns this old decoration
  if(authoredFlourishSkip())return;
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
@@ -4030,6 +4161,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(spec.cinematic?.furnace)vfxKeys.push(...spec.cinematic.furnace.art); // Tâm Lô's bounded scene pages, lazy on cast only
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
