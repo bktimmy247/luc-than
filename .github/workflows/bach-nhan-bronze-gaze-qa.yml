@@ -1,0 +1,71 @@
+name: Bách Nhãn bronze gaze QA
+on:
+  pull_request:
+    paths:
+      - 'assets/characters/bach-nhan-dong-nhan/hero.json'
+      - 'assets/vfx/bach-nhan-dong-nhan/**'
+      - 'scripts/qa-bach-nhan-bronze-*.mjs'
+      - 'scripts/mux-bach-nhan-bronze.mjs'
+      - 'scripts/hero/build-bach-nhan-bronze-gaze.py'
+      - 'tests/bach-nhan-bronze-gaze.test.mjs'
+      - '.github/workflows/bach-nhan-bronze-gaze-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: bach-nhan-bronze-gaze-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ultimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/bach-nhan-bronze-gaze.test.mjs tests/ult-backdrop.test.mjs
+      - run: npm run build
+      - name: Build immutable original main
+        run: |
+          git fetch --no-tags --depth=1 origin 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          git worktree add --detach "$RUNNER_TEMP/bn-original" 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          cp scripts/qa-bach-nhan-bronze-cast.mjs "$RUNNER_TEMP/bn-original/scripts/"
+          cd "$RUNNER_TEMP/bn-original"
+          npm ci
+          npm run build
+      - name: Original and new actual browser casts, source-time screenshots, candidate 60 fps
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_BN_REVISION=25a143d51c3a3655dc01a8f9338b3d7634fffc70 node scripts/qa-bach-nhan-bronze-suite.mjs "$RUNNER_TEMP/bn-original" evidence/bn-before
+          HV_BN_REVISION="$(git rev-parse HEAD)" HV_BN_CANDIDATE=1 node scripts/qa-bach-nhan-bronze-suite.mjs . evidence/bn-after
+      - name: Verify unchanged actual staged contacts / critDamage / actual execute and final snapshots
+        run: node scripts/qa-bach-nhan-bronze-compare.mjs evidence/bn-before evidence/bn-after evidence/bn-compare.json
+      - name: Encode the actual 60fps recording with native cue-aligned SFX
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version | head -1
+          node scripts/mux-bach-nhan-bronze.mjs evidence/bn-after/390-player-x1
+      - name: Preserve portable video bytes and representative stills
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='evidence/bn-after/390-player-x1/',p=root+'bach-nhan-bronze-in-game.mp4',b=readFileSync(p),s=b.toString('base64');
+          console.log('HV_BN_VIDEO_META:'+JSON.stringify({bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),chunks:Math.ceil(s.length/24000)}));
+          for(let i=0;i<s.length;i+=24000)console.log('HV_BN_VIDEO64:'+String(i/24000).padStart(4,'0')+':'+s.slice(i,i+24000));
+          for(const n of ['1690','1950','2290','2500','2690','2790','2930','3100','3350','3650','3930'])console.log('HV_BN_STILL64:'+n+':'+readFileSync(root+n+'.jpg').toString('base64'));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bach-nhan-bronze-evidence
+          path: |
+            evidence/bn-before/
+            evidence/bn-after/
+            evidence/bn-compare.json
+            !evidence/bn-after/390-player-x1/f*.jpg
+            !evidence/bn-after/390-player-x1/*.wav
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn

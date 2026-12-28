@@ -105,6 +105,8 @@ function warmAuthoredBattle(){
  for(const d of defs){const so=d.battle?.actions?.ultimate?.solar;if(so)authoredSolarNoiseData(d,so.noise||'vfx-solar-noise');}
  // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ // Bách Nhãn compact bronze gaze; keep old backdrop art warmed as failure fallback.
+ for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.bronzeGaze?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
  for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),...Object.values(d.battle?.form?.clips||{}),d.battle?.healBloom?.vfx,d.battle?.healBloom?.front,d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
@@ -1333,6 +1335,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
  }
 }
 function drawAuthoredStage(ctx,info,age){
+ if(info.bronzeGazeActive)return; // stagePlan remains the native combat owner; only replace the old visual
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
@@ -2089,10 +2092,124 @@ function authoredInkFling(k,over){
    authoredBackdropSprite(k,'vfx-bd-splash',cell,gx,gy,S*1.1*(.5+.5*st),S*1.1*SQ*.55*(.5+.5*st),(R(10)-.5)*.6,lv*go*.85*st,'source-over');
   }}
 }
+// Bách Nhãn Đồng Nhân: physical owner's bronze iris/gear material. A single huge
+// central gaze beam and seeded reflections. Every damage contact still belongs
+// to the native staggered gaze stagePlan (one real contact per target).
+const AUTHORED_BRONZE_GAZE_ART=Object.freeze(['main-eye','small-eye','relic','impact','cloud','gaze','shard','reflection'].map(k=>'vfx-bn-'+k));
+const bronzeGazeSm=authoredBackdropSm;
+function authoredBronzeGazeSprite(k,name,i,x,y,w,h,rot,a){
+ const c=k.def.clips['vfx-bn-'+name];if(!c||!Number.isFinite(a)||a<=.003||w<=0||h<=0)return;
+ authoredBackdropSprite(k,'vfx-bn-'+name,((Math.floor(i)%c.frames)+c.frames)%c.frames,x,y,w,h,rot,a,'source-over');
+}
+function authoredBronzeGazeGlyph(k,x,y,w,rot,a){
+ if(a<=.003)return;
+ const g=k.ctx;g.save();g.translate(x,y);g.scale(1,.39);g.rotate(rot);
+ authoredBackdropCell(k,'vfx-bn-relic',0,-w*.5,-w*.5,w,w,a,'source-over');g.restore();
+}
+function authoredBronzeGazeThread(k,x0,y0,x1,y1,w,a,i){
+ const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);if(len<1||a<=.003)return;
+ authoredBronzeGazeSprite(k,'gaze',i,(x0+x1)*.5,(y0+y1)*.5,len,w,Math.atan2(dy,dx),a);
+}
+function authoredBronzeGazePlan(k){
+ const T=k.info.stagePlan?.hits||[];
+ if(!T.length)return null;
+ const H=k.body,c=k.crop,top=Math.min(...T.map(t=>t.y-t.h)),bottom=Math.max(...T.map(t=>t.y));
+ const width=Math.min(c.width*.76,H*4.65),height=width*.631;
+ const margin=width*.57,mx=Math.max(c.left+margin,Math.min(c.right-margin,k.fx*.70+k.ax*.30));
+ const my=Math.max(c.top+height*.62+H*.06,top-H*.74),fx=T.reduce((n,t)=>n+t.x,0)/T.length,fy=T.reduce((n,t)=>n+t.y,0)/T.length;
+ return {T,first:T[0].at,last:T.at(-1).at,mx,my,width,height,fx,fy,top,bottom,dir:k.fx>=k.ax?1:-1};
+}
+function authoredBronzeGazeUnder(k){
+ const {age,lv,t,reduced,crop:c,body:H}=k,P=k.plan;
+ if(!P)return;const {T,first,last,mx,my,width,height,fx,fy}=P;
+ const on=bronzeGazeSm((age-k.from)/490),open=bronzeGazeSm((age-k.from-70)/620),close=bronzeGazeSm((age-last-250)/620),scene=lv*on*(1-close);
+ const pulse=age>=first?Math.exp(-(age-first)/260):0;
+ // Allow the dark purple indigo stone to show through; localized bronze glints,
+ // not a full-screen yellow or white wash. Layers of painted seeded mist.
+ authoredBackdropGrade(k,[.33,.26,.42],lv*.79);
+ for(let j=0;j<6;j++){
+  const R=n=>authoredBackdropRand(184+j,n),x=c.left+c.width*(j%2?.82:.18)+(reduced?0:H*.26*Math.sin(t*.0014+j)),y=c.top+c.height*(.12+.28*Math.floor(j/2)),w=Math.min(c.width*.76,H*3.40);
+  authoredBronzeGazeSprite(k,'cloud',reduced?j:t*.009+j,x,y,w,w*.72,.12*(j%2?1:-1),lv*on*(.54+R(1)*.26));
+ }
+ // Dimensional cathedral of original bronze eyes, arranged in three
+ // irregular planes, not graphic borders. Screen-safe physical eye positions
+ // are inset for the existing camera push/zoom, with varied sizes and timing.
+ for(let j=0;j<21;j++){
+  const R=n=>authoredBackdropRand(412+j,n),side=j%2,far=j<6,mid=j>=6&&j<15,near=!far&&!mid;
+  const phase=far?j/5:mid?(j-6)/8:(j-15)/5;
+  const rx=far?.12+.70*phase+(R(3)-.5)*.045:mid?.22+.56*((R(3)+phase*.52)%1):side?.74+.085*R(3):.15+.085*R(3);
+  const ry=far?.08+.105*R(1):mid?.21+.61*phase+(R(1)-.5)*.068:.29+.58*phase+(R(1)-.5)*.115;
+  const w=Math.min(c.width*(far?.09+.055*R(2):mid?.102+.065*R(2):.17+.044*R(2)),H*(far?.50+.30*R(2):mid?.66+.33*R(2):1.02+.36*R(2)));
+  const inset=w*.63+c.width*.045,x=Math.max(c.left+inset,Math.min(c.right-inset,c.left+c.width*rx)),y=Math.max(c.top+w*.40,Math.min(c.bottom-w*.40,c.top+c.height*ry));
+  const appear=bronzeGazeSm((age-k.from-(j%7)*46-(near?120:0))/Math.max(220,340+R(4)*110));
+  const blink=reduced?0:Math.max(0,Math.sin(t*(.0017+.0008*R(5))+j*1.7)-.977)*39;
+  const o=Math.max(0,appear-Math.min(1,blink)),fr=close>.45?7:Math.min(6,Math.round(o*6));
+  const deep=far?.32+.22*R(6):mid?.39+.24*R(6):.67+.18*R(6),a=scene*appear*deep*(.90+.14*pulse),rot=(R(7)-.5)*.29;
+  authoredBronzeGazeSprite(k,'cloud',reduced?1:t*.011+j,x,y,w*1.74,w*1.12,rot,a*.64);
+  if(near||j===8||j===11)authoredBronzeGazeSprite(k,'relic',0,x,y,w*.97,w*.96,rot+(reduced?0:t*.00027)*(side?1:-1),a*.27);
+  authoredBronzeGazeSprite(k,'small-eye',fr,x,y,w*(.78+.22*o),w*.56,rot,a);
+  const pull=bronzeGazeSm((age-(k.release-260))/180)*(1-bronzeGazeSm((age-first+55)/170));
+  if(!reduced&&pull>.01&&(mid||near)&&j%2===0)authoredBronzeGazeThread(k,x,y,mx,my,w*.13,a*pull*.58,t*.014+j);
+ }
+ // Original cast herald: bronze halo and iris stay separate and rotate before
+ // projection (true source engravings, no geometry standing in for the eye).
+ const ring=width*(.77+.22*open),spin=reduced?0:t*.00061,still=scene*(.85+.15*pulse);
+ authoredBronzeGazeSprite(k,'relic',0,mx,my,ring,ring,spin,still*.36);
+ authoredBronzeGazeSprite(k,'relic',0,mx,my,ring*.78,ring*.78,-spin*.74,still*.28);
+ const focus=bronzeGazeSm((age-(k.release-340))/520)*(1-bronzeGazeSm((age-last-280)/560)),rw=Math.min(c.width*.75,H*(2.15+.86*focus+.38*pulse));
+ authoredBronzeGazeGlyph(k,fx,fy+H*.14,rw,spin*.78,lv*focus*.53);
+ authoredBronzeGazeSprite(k,'reflection',Math.floor((age-k.from)/110),fx,fy+H*.11,rw*1.10,rw*.48,0,lv*focus*.61);
+ for(const t of T){
+  const d=age-t.at,q=bronzeGazeSm((d+310)/310)*(1-bronzeGazeSm((d-240)/650));
+  if(q<=.003)continue;
+  authoredBronzeGazeGlyph(k,t.x,t.y+t.h*.025,t.h*(.90+.25*q),-spin+t.i,lv*q*.42);
+  if(d>=0)authoredBronzeGazeSprite(k,'reflection',Math.min(5,Math.floor(d/100)),t.x,t.y+t.h*.06,t.h*(1.33+.72*bronzeGazeSm(d/400)),t.h*.63,0,lv*q*.93);
+ }
+ // Actual original eye lids and iris animate through the opening and strike.
+ // Keep its apparent size stable during the matched upper/lower owner crop.
+ let fr=age<first?Math.min(11,Math.floor(bronzeGazeSm((age-k.from)/Math.max(1,first-k.from))*12)):Math.min(21,12+Math.floor((age-first)/90));
+ const titleDim=bronzeGazeSm((age-k.release+55)/130)*(1-bronzeGazeSm((age-first-30)/175)),eyeA=scene*(1-titleDim*.20),eyeW=width*(.77+.23*open+.035*pulse);
+ authoredBronzeGazeSprite(k,'main-eye',fr,mx,my,eyeW,eyeW*.631,reduced?0:Math.sin(t*.0015)*.024,eyeA);
+ // Before the one central beam lands, separate thin converging strands
+ // charge from the iris into the focal point; never create cosmetic damage.
+ const charge=bronzeGazeSm((age-k.release)/200)*(1-bronzeGazeSm((age-first+25)/100)),sy=my+height*.23,ey=fy-H*.09;
+ if(!reduced&&charge>.003)for(let j=0;j<3;j++)authoredBronzeGazeThread(k,mx+(j-1)*H*.14,sy,fx,ey,H*(.20+j*.07),lv*charge*(j===1?.77:.43),t*.013+j);
+ const d=age-first,impact=Math.max(0,Math.min(1,(d+30)/65))*(1-bronzeGazeSm((age-last-220)/640));
+ if(d>=0&&impact>.003){
+  // One beam, aligned with the iris and floor. The energy column sweeps no
+  // extra opponents: all actual per-target pulses are stagePlan-driven.
+  const dy=Math.max(H*.85,ey-sy),cx=(mx+fx)*.5,cy=(sy+ey)*.5,bw=Math.min(width*.86,H*(2.25+.20*pulse)),bh=dy*1.14;
+  authoredBronzeGazeSprite(k,'impact',Math.min(9,Math.floor(d/100)),cx,cy,bw,bh,0,lv*impact*.94);
+  authoredBronzeGazeThread(k,mx,sy,fx,ey,H*(.56+.20*pulse),lv*impact*.60,t*.014);
+  for(const sign of [-1,1])authoredBronzeGazeSprite(k,'cloud',reduced?2:d*.01+sign,fx+sign*H*.76,fy-H*.38,H*(2.4+.50*bronzeGazeSm(d/280)),H*1.74,sign*.18,lv*impact*.57);
+ }
+}
+function authoredBronzeGazeOver(k){
+ const {age,lv,reduced,crop:c,body:H}=k,P=k.plan;if(!P)return;
+ const {T,first,last,fx,fy}=P,d=age-first;
+ // A localized bronze pressure ripple at every REAL staged hit, never fake
+ // status, HP, extra hit or a second independently damaging beam.
+ for(const t of T){
+  const z=age-t.at;if(z<0||z>670)continue;
+  const q=bronzeGazeSm((z+40)/55)*(1-bronzeGazeSm((z-140)/530)),p=bronzeGazeSm(z/520);
+  authoredBronzeGazeSprite(k,'reflection',Math.min(5,Math.floor(z/100)),t.x,t.y-t.h*.12,t.h*(1.10+1.17*p),t.h*(.49+.19*p),0,lv*q*.91);
+  if(reduced)continue;
+  for(let j=0;j<7;j++){
+   const R=v=>authoredBackdropRand(721+t.i*17+j,v),p=z/(430+R(1)*180);if(p>=1)continue;
+   const a=R(2)*Math.PI*2,r=t.h*(.41+.62*R(3))*(1-(1-p)**2),x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r*.42-t.h*(.18+.40*R(4))*Math.sin(p*Math.PI),size=t.h*(.078+.19*R(5));
+   if(x-size<c.left||x+size>c.right||y-size<c.top||y+size>c.bottom)continue;
+   authoredBronzeGazeSprite(k,'shard',(j+t.i)%6,x,y,size,size,a+p*3.6,lv*q*(1-p)*.92);
+  }
+ }
+ if(d>=0&&age<last+760){
+  const q=bronzeGazeSm(d/120)*(1-bronzeGazeSm((age-last-100)/650)),w=Math.min(c.width*.91,H*(2.7+1.45*bronzeGazeSm(d/510)));
+  authoredBronzeGazeSprite(k,'reflection',Math.min(5,Math.floor(d/145)),fx,fy+H*.19,w,w*.36,0,lv*q*.47);
+ }
+}
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),eyes:authoredBronzeGazeOver};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
- const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
+ const lv=authoredCinematicLevel(bd,age);let theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
  const W=WORLD.width,H=WORLD.height,reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
@@ -2100,6 +2217,19 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
  const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
+ if(bd.theme==='eyes'&&info.spec?.cinematic?.bronzeGaze){
+  const ready=AUTHORED_BRONZE_GAZE_ART.every(key=>!!authoredBackdropImg(info.def,key));
+  const vp=typeof battleViewportSize==='function'?battleViewportSize():{width:W,height:H};
+  const crop=typeof battleWorldCropForViewport==='function'?battleWorldCropForViewport(vp.width,vp.height):{left:0,right:W,top:0,bottom:H,width:W,height:H};
+  Object.assign(k,{info,crop,body:Math.max(42,...foes.map(u=>typeof authoredBodyHeight==='function'?authoredBodyHeight(u):100)),reduced,age,t:reduced?0:age,release:Number(info.spec.release)||0});
+  if(ready&&info.stagePlan?.hits?.length){
+   if(!info.bronzeGazePlan||info.bronzeGazePlanRef!==info.stagePlan){info.bronzeGazePlan=authoredBronzeGazePlan(k);info.bronzeGazePlanRef=info.stagePlan;}
+   k.plan=info.bronzeGazePlan;
+  }
+  info.bronzeGazeActive=!!(ready&&k.plan);
+  if(info.bronzeGazeActive)theme=over?authoredBronzeGazeOver:authoredBronzeGazeUnder;
+  else if(over)return; // old prewarm/eyes/stage retained, including late or failed decode
+ }else if(over&&bd.theme==='eyes')return;
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
@@ -4030,6 +4160,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(spec.cinematic?.bronzeGaze)vfxKeys.push(...spec.cinematic.bronzeGaze.art); // preserve old backdrop and stage fallback
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
