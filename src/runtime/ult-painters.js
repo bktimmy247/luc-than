@@ -409,3 +409,145 @@ var ULT_PAINTERS=(()=>{
  })();
  return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua};
 })();
+
+// Nguyệt Diệp – Nhân Kiếm Hợp Nhất (owner 28/12/2026 overnight VFX review).
+// The antique sword is cropped from her own vfx-ultimate frame 0. Nothing here touches combat.
+// Three native waves. Each sword inherits the engine's occupied-slot plan; no particles or blades on empty slots.
+// Purple-black / gold lunar mirror, jade water, and final pulse over the *living* allies. Preserve exact body motion.
+ULT_PAINTERS['nguyet-diep-kiem-tran']=(()=>{
+ const T0=2620,LAST=5840,END=6500,PI=Math.PI,TAU=PI*2;
+ const clamp=v=>Math.max(0,Math.min(1,v)),mix=(a,b,p)=>a+(b-a)*p,sm=x=>x*x*(3-2*x);
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ const phase=(A,ms=84,offset=0,n=12)=>(Math.floor(A.age/ms+offset)%n+n)%n;
+ const env=(A,a,b,d,e)=>A.k(a,b)*(1-A.k(d,e));
+ const find=(A,ids)=>ids.map(id=>A.L.find(s=>s.id===id)).filter(Boolean);
+ const beats=A=>A.hitPlan.flatMap((b,i)=>find(A,b.targets).map(s=>({s,i,at:b.at,w:b.index})));
+ const dim=(A,beat)=>{const {w}=beat;return [1,.87,.78][w]||.78;};
+ const center=A=>A.L.length?{x:A.L.reduce((n,s)=>n+s.x,0)/A.L.length,y:A.L.reduce((n,s)=>n+s.y,0)/A.L.length,top:Math.min(...A.L.map(s=>s.y))}:A.P('foes',0,0);
+ // Rotation of a downward-pointing sprite, positive x means forward on the native side.
+ const ray=(A,{s,i,at,w})=>{
+  const h=Math.min(1.6*A.H,Math.max(.80*A.H,s.h)),ang=(w===0?((i%3)-1)*.12:w===1?((i%2)?-.43:.34):((i%2)?.40:-.32));
+  // The blade strikes beside the centre of the body; the tip meets the enemy's feet, never crosses their square.
+  const x=s.x+(i%2?.14:-.14)*h,y=s.y-.045*h,dy=Math.cos(ang),dx=Math.sin(ang);
+  const dist=Math.max(.9*h,Math.min(h*3.9,(y-A.Y(70))/dy)),ms=[225,207,192][w]||192;
+  return {x,y,h,dx,dy,dist,ms,rot:-ang*180/PI,L:h*[2.64,2.34,2.17][w],at,w,i};
+ };
+ // Atlas blending, no browser filters and no synthetic white frame. Two neighbouring frames cross-dissolve cyclically.
+ const cycle=(A,key,x,y,h,a,ms=84,off=0,o={})=>{
+  if(a<=.004)return;
+  if(reduced()){A.spr(key,0,x,y,h,{...o,a});return;}
+  const q=A.age/ms+off,f=((Math.floor(q)%12)+12)%12,k=q-Math.floor(q);
+  A.spr(key,f,x,y,h,{...o,a:a*(1-k)});
+  A.spr(key,(f+1)%12,x,y,h,{...o,a:a*k});
+ };
+ const portal=(A,b,x,y,a,small=true)=>{
+  cycle(A,'nd-gate',x,y,(small?.36:1.30)*b.h/A.H,a,74,b.i*1.71+b.w,{rot:small?b.rot*.22:0});
+ };
+ // Thick acceleration wake (one sword only; no ghost blades), tip fixed after contact.
+ function sword(A,bt){
+  const b=ray(A,bt),d=A.age-b.at,k=dim(A,bt);
+  if(d< -b.ms || d>214)return;
+  const still=reduced();if(still&&d< -45)return;
+  const q=clamp(1+d/b.ms),p=still?1:.60*q+.40*q*q,s=d<0?b.dist*(1-p):0,x=b.x-b.dx*s,y=b.y-b.dy*s;
+  const fade=d<0?Math.min(1,q*5):1-sm(clamp((d-85)/129)),a=fade*(.96-.04*b.w);
+  // During travel our tail points exactly opposite the displacement. After impact it collapses into the floor pulse.
+  if(!still&&d<0){const speed=.60+.80*q,len=b.L*(1.30+.57*speed),tipY=y-b.dy*.08*b.h,tipX=x-b.dx*.08*b.h;
+   A.spr('nd-wake',phase(A,33,b.i,8),tipX,tipY,len/A.H,{rot:b.rot,sx:1.35,a:a*.78});
+   A.spr('nd-wake',phase(A,41,b.i+3,8),tipX,tipY,(len*1.44)/A.H,{rot:b.rot,sx:.66,a:a*.44});
+   A.dot(x-b.dx*.50*b.h,y-b.dy*.50*b.h,.49*b.h,'#2b8e63',a*.42,'source-over');
+  }
+  if(!still&&d>=0&&d<112)A.spr('nd-wake',phase(A,29,b.i,8),x,y,b.L/A.H,{rot:b.rot,sx:1.18,a:a*.38*(1-d/112)});
+  A.spr('nd-sword',0,x,y,b.L/A.H,{rot:b.rot,a});
+ }
+ function impactFloor(A,bt){
+  const b=ray(A,bt),d=A.age-b.at,k=dim(A,bt);if(d<0||d>620)return;
+  const t=clamp(d/620),a=(1-sm(t))*k,r=.58+1.57*(1-(1-t)**2);
+  // broad water pressure circles radiate over the marked ground, not detached ring on a white fill
+  A.spr('nd-pressure',Math.min(11,Math.floor(12*t)),b.x,b.y,(.62+.68*r)*b.h/A.H,{a:a*.98,sx:1.26});
+  cycle(A,'nd-pool',b.x,b.y+.02*b.h,r*.46*b.h/A.H,a*.69,50,b.i*2,{rot:b.rot*.14});
+  A.dot(b.x,b.y-.1*b.h,(.59+.50*t)*b.h,'#2d9e7b',a*.37,'source-over');
+ }
+ function impactOver(A,bt){
+  const b=ray(A,bt),d=A.age-b.at,k=dim(A,bt);if(d<0||d>470)return;
+  const t=clamp(d/470),a=(1-t)**1.2*k;
+  A.spr('nd-pressure',Math.min(11,Math.floor(12*t)),b.x,b.y-.04*b.h,b.h/A.H*(.82+.45*t),{a:a*.92,sx:.86});
+  if(reduced())return;
+  // Twelve uneven jade splinters fly in perspective and fall. Source age only: no random engine state.
+  const n=A.low?6:12;
+  for(let j=0;j<n;j++){const n0=b.i*37+j,r=s=>A.r(n0,s),birth=r(3)*35,v=(d-birth)/1000;
+   if(v<0||v>.44)continue;
+   const a0=TAU*r(5),speed=(.9+1.7*r(7))*b.h,ox=Math.cos(a0)*speed*v,oy=Math.sin(a0)*speed*v*.31-b.h*((.9+2.8*r(6))*v-3.5*v*v);
+   const size=(.055+.15*r(4))*b.h/A.H,live=Math.max(0,1-v/.44)*k;
+   A.spr('nd-shard',Math.floor(r(9)*8),b.x+ox,b.y+oy,size,{a:live,rot:r(8)*360+v*430});
+  }
+  // tiny coloured droplets along the same burst, with broad motes nearest the collision
+  const N=A.low?9:20;
+  for(let j=0;j<N;j++){const q=b.i*71+j,t=(d-A.r(q,2)*24)/1000;if(t<=0||t>.36)continue;
+   const a0=A.r(q,4)*TAU,w=(.5+2.1*A.r(q,3))*b.h,h=(.8+2.6*A.r(q,5))*b.h;
+   const x=b.x+Math.cos(a0)*w*t,y=b.y+Math.sin(a0)*w*t*.3-h*t+3*b.h*t*t;
+   A.dot(x,y,(.013+.035*A.r(q,6))*b.h,j%5?'#51c88b':'#dab86b',Math.pow(1-t/.36,.8)*k,'source-over');
+  }
+ }
+ function heal(A,z){
+  // Native finishAuthoredCast follows the last slot; the visual pulse uses that actual last occupied beat
+  // rather than pretending the empty tail slots dealt damage. Engine still finishes at its original native time.
+  const t=A.age-LAST;if(t<0||t>END-LAST)return;
+  const a=env(A,LAST,LAST+85,END-250,END);if(a<=.01)return;
+  for(const s of A.friends()){
+   if(z==='floor'){
+    cycle(A,'nd-gate',s.x,s.y+.018*s.h,(.46+.16*A.k(LAST,LAST+230))*s.h/A.H,a*.89,48,2,{sy:.77});
+    A.dot(s.x,s.y-.43*s.h,s.h*.57,'#4b9f67',a*.36,'source-over');
+   }else if(!reduced()){
+    for(let j=0;j<(A.low?5:10);j++){const u=(t/640+j*.131)%1,ang=j*2.4+t*.0026,x=s.x+Math.cos(ang)*s.h*(.36-.20*u),y=s.y-u*s.h*.89;
+     A.dot(x,y,(.023+.018*(1-u))*s.h,j%3===0?'#dbbd72':'#83d8a1',a*Math.sin(u*PI), 'source-over');}
+   }
+  }
+ }
+ return {
+  floor(A){
+   const p=A.P('home',0,0),A0=env(A,350,860,2540,2920);
+   // A grounded bronze/jade mirror in front of the Nộ gathering pose, without moving the original caster.
+   cycle(A,'nd-gate',p.x,p.y+.07*A.H,1.06,A0*.84,76,1,{sy:.70,rot:0});
+   A.dot(p.x,p.y-.42*A.H,.73*A.H,'#146254',A0*.48,'source-over');
+   // A seal lives under every actual enemy; old slot gaps never receive fake swords or fake hit markers.
+   const B=env(A,1910,2630,6080,END);
+   for(const s of A.L){
+    const p0=.64+.17*Math.sin(A.age*.003+s.n*1.6);
+    cycle(A,'nd-pool',s.x,s.y+.03*s.h,.68*s.h/A.H,B*p0,83,s.n*1.7);
+    cycle(A,'nd-mist',s.x,s.y-.07*s.h,.47*s.h/A.H,B*.60,113,s.n,{sx:1.40});
+   }
+   // Contact pads in the exact native order (3 rows, reversed on the back row).
+   for(const b of beats(A))impactFloor(A,b);
+   // LAST is the 18th native marker. A final jade shock follows the last native sword, not an extra hit.
+   if(A.age>=LAST&&A.age<END){const o=center(A),d=(A.age-LAST)/(END-LAST),b=(1-sm(clamp(d)));
+    A.spr('nd-pressure',Math.min(11,Math.floor(d*12)),o.x,o.y+.03*A.H,1.40+1.30*d,{a:b*.92,sx:1.2});
+   }
+   heal(A,'floor');
+  },
+  mid(A){
+   if(!A.L.length)return;const o=center(A),t=A.age,H=A.H,B=env(A,1380,2520,5840,6330);
+   const w=1.2+.35*A.k(1500,2620),y=Math.max(A.Y(90),o.top-1.37*H);
+   // A dominant distant moon mirror, visible behind the battlefield. The native hero remains in front.
+   cycle(A,'nd-mist',o.x,y-.60*H,1.38,B*.70,120,5,{sx:1.8});
+   cycle(A,'nd-gate',o.x,y,w,B*.96,62,0,{});
+   const pulse=[T0,3970-225,4990-218].reduce((v,b)=>Math.max(v,env(A,b-100,b+80,b+170,b+380)),0);
+   if(pulse>0){cycle(A,'nd-gate',o.x,y,1.55+.32*pulse,pulse*B*.52,43,3,{rot:2});A.dot(o.x,y,.92*H,'#3baf72',pulse*.44,'source-over');}
+   // Anticipatory shafts descend toward the individual slots, but the portal is not a hit in itself.
+   for(const bt of beats(A)){const b=ray(A,bt),a=env(A,b.at-b.ms-110,b.at-b.ms+35,b.at-b.ms+120,b.at-38);if(a>.004){
+     const x=b.x-b.dx*b.dist,y=b.y-b.dy*b.dist;
+     portal(A,b,x,Math.max(A.Y(35),y-.22*b.h),a*.88);
+    }}
+  },
+  over(A){
+   // Blades and their pressure splashes always above the rear mist and behind the combat floaters.
+   const L=beats(A);
+   for(const b of L)sword(A,b);
+   for(const b of L)impactOver(A,b);
+   if(A.age>=LAST&&A.age<END){
+    const o=center(A),d=clamp((A.age-LAST)/(END-LAST)),a=(1-sm(d));
+    cycle(A,'nd-mist',o.x,o.y+.28*A.H,1.22+a*.24,a*.68,61,1,{sx:1.40});
+   }
+   heal(A,'over');
+  }
+ };
+})();

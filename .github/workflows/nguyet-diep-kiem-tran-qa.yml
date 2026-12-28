@@ -1,0 +1,72 @@
+name: Nguyet Diep native ultimate QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: nguyet-diep-kiem-tran-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'dot/nguyet-diep-ulti-v8'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'before' && '25a143d51c3a3655dc01a8f9338b3d7634fffc70' || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact native source
+        working-directory: target
+        run: npm install && npm run build
+      - name: Native game cases and actual mobile capture
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../review/scripts/qa-nguyet-diep-kiem-tran.mjs ${{ matrix.side }}
+      - name: Record exact MP4 bytes in recoverable artifact
+        if: always()
+        working-directory: target
+        run: |
+          find evidence/nguyet-diep-kiem-tran -maxdepth 2 -type f | head -40
+          for f in evidence/nguyet-diep-kiem-tran/*/*.mp4; do [ -f "$f" ] && sha256sum "$f" || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nguyet-diep-native-${{ matrix.side }}
+          path: target/evidence/nguyet-diep-kiem-tran/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/nguyet-diep-ulti-v8'
+    needs: record
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nguyet-diep-native-*
+          path: evidence/nd-qa
+      - name: Compare exact before and after native outcomes
+        run: node scripts/qa-nguyet-diep-compare.mjs evidence/nd-qa/nguyet-diep-native-before/before/report.json evidence/nd-qa/nguyet-diep-native-after/after/report.json
