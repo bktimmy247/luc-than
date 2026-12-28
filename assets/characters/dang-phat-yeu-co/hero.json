@@ -147,8 +147,8 @@
         "cinematic": {
           "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 1490, impact on hit 0 (1890)",
           "dim": {
-            "color": "#140d20",
-            "alpha": 0.4,
+            "color": "#0a1019",
+            "alpha": 0.3,
             "from": 890,
             "full": 1490,
             "to": 3650,
@@ -220,9 +220,9 @@
             "full": 1800,
             "to": 3300,
             "out": 450,
-            "ground": 0.11,
-            "tint": 0.055,
-            "edge": 0.1,
+            "ground": 0.05,
+            "tint": 0.018,
+            "edge": 0.05,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím độc"
           },
           "linger": {

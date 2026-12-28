@@ -30,34 +30,47 @@ def polar(w,h,rx=.91,ry=.84):
  x,y=grid(w,h);x=(x-(w-1)/2)/(w/2*rx);y=(y-(h-1)/2)/(h/2*ry);return x,y,np.sqrt(x*x+y*y),np.arctan2(y,x)
 
 def vine(f):
- # A long physical, braided serpent-hair whip. Foreshortened gold clasps with thorn-tip ridges,
- # leaf-shaped serrations and luminous violet seams. Right endpoint is the connected tip.
- w,h=576,144;X,Y=grid(w,h);x=S((X-12)/(w-24));p=f/8;cy=h*.5+(np.sin(TAU*(x*1.36-p))*.23+np.sin(TAU*(x*2.72+p))*.08)*h*S(np.sin(np.pi*x))**.85
- rad=(5+18*S(np.sin(np.pi*x))**.7)*(1-.32*x);q=(Y-cy)/(rad+.1)
- n=at(x*1.4,(Y/h)*.81+p*.14,117);n2=at(x*2.5,(Y/h)*.52,379)
- # braided scales wrap with opposite helices, shaped by a broad cylindrical shadow and narrow highlights
- helix1=(.5+.5*np.sin(x*TAU*12+q*6.4+p*TAU))**2
- helix2=(.5+.5*np.sin(x*TAU*12-q*6.4+p*TAU+.8))**2
- cross=np.maximum(helix1,helix2);broad=S(1-np.abs(q)**1.8);body=S((1.03-np.abs(q))/.10)
- dark=mix([30,14,23],[128,69,38],S(.24+.45*cross+.19*n+.12*broad))
- spec=gauss(q,-.34,.16)*(.35+.65*cross);goldband=gauss(np.sin(x*TAU*5+.60),0,.13)*S((cross-.3)/.6)
- rgb=dark+np.dstack([72*spec+93*goldband,45*spec+81*goldband,20*spec+28*goldband])
- # dim purple light clings to physical braid, not an all-screen wash
- aura=gauss(q,0,1.43)*S((n2-.25)*2.8)*.49;edge=gauss(np.abs(q),.93,.13)*(.38+.62*helix1)
- light=mix([41,12,55],[167,74,223],S(.36+n2*.50+edge*.22))
- C=(rgb*body[...,None]+light*(aura+edge*.55)[...,None])/(body[...,None]+aura[...,None]+edge[...,None]*.55+1e-5)
- a=S(body*.98+aura*.7+edge*.68)*S(x/.035)*S((1-x)/.024)
- z=rgba(C,a,9)
- d=ImageDraw.Draw(z)
+ # Three massive sculpted braids of dark chestnut hair with alternating copper/gold clasp plates.
+ # Cross-section is shaded per strand with depth ordering, glossy dark valleys, carved thorns and fine hairs.
+ w,h=576,144;X,Y=grid(w,h);x=S((X-12)/(w-24));p=f/8
+ arch=S(np.sin(np.pi*x))**.85
+ cy=h*.5+(np.sin(TAU*(x*1.22-p))*.18+np.sin(TAU*(x*2.44+p))*.055)*h*arch
+ radial=(4+20*arch)*(1-.27*x);q0=(Y-cy)/(radial+.1)
+ n=at(x*1.6,(Y/h)*.52+p*.18,117);n2=at(x*2.3,(Y/h)*.74,379)
+ # Each lobe of this braid is a rounded physical strand. Occlusion is per-pixel from helix depth,
+ # so strands cross over or under one another rather than being parallel colored outlines.
+ rgb=np.zeros((h,w,3),np.float32);alpha=np.zeros((h,w),np.float32);depth=np.full((h,w),-100.,np.float32)
+ for j in range(3):
+  theta=TAU*(x*6.2-p)+j*TAU/3
+  off=np.sin(theta)*radial*.41;z=np.cos(theta)
+  radius=radial*(.50+.13*z);q=(Y-cy-off)/(radius+.1)
+  aa=S((1.04-np.abs(q))/.105)
+  material=S(.34+.32*n+.16*z+.17*np.cos(q*2))
+  dark=mix([19,9,17],[127,65,31],material)
+  spec=gauss(q,-.35,.24)*(.64+.36*n2);fiber=(.5+.5*np.sin(x*TAU*49+q*6+j*1.6))**4
+  gloss=spec*(.63+.37*fiber)*S(.50+.50*z)
+  ridge=gauss(q,-.68,.16)*(.40+.60*n2)
+  col=dark+np.dstack([102*gloss+34*ridge,71*gloss+17*ridge,28*gloss+16*ridge])
+  D=z+.06*np.cos(q*2);take=(aa>.03)&(D>depth)
+  rgb[take]=col[take];alpha[take]=aa[take];depth[take]=D[take]
+ # luminous violet seams trail dark hair, secondary aura remains tightly wrapped around the strands.
+ aura=gauss(q0,0,1.42)*S((n2-.22)*2.4)*.43
+ rim=gauss(np.abs(q0),1.01,.14)*(.34+.66*n)
+ edge=mix([31,10,56],[172,83,213],S(.28+n2*.61+.11*rim))
+ C=(rgb*alpha[...,None]+edge*(aura+rim*.58)[...,None])/(alpha[...,None]+aura[...,None]+rim[...,None]*.58+1e-5)
+ a=S(alpha*.99+aura*.68+rim*.82)*S(x/.025)*S((1-x)/.020)
+ z=rgba(C,a,8);d=ImageDraw.Draw(z)
  for j in range(13):
-  t=.08+j*.066;xx=12+t*(w-24);yy=h*.5+(math.sin(TAU*(t*1.36-p))*.23+math.sin(TAU*(t*2.72+p))*.08)*h*math.sin(np.pi*t)**.85
-  r=(5+18*math.sin(np.pi*t)**.7)*(1-.32*t);sign=-1 if j%2 else 1
-  # curved, sharp ribs resemble rose thorns along the original character's dark braided hair
-  pts=[(xx-9,yy+sign*r*.52),(xx+3,yy+sign*(r+10+j%3*3)),(xx+12,yy+sign*r*.73)]
-  d.polygon(pts,fill=(78,28,43,248));d.line(pts[:2],fill=(191,112,65,250),width=2)
-  if j in [2,5,8,11]:
-   d.line([(xx-2,yy-r*.82),(xx+4,yy+r*.84)],fill=(210,155,61,249),width=3)
- a=np.asarray(z);return rgba(a[:,:,:3],a[:,:,3]/255.,9)
+  t=.07+j*.067;xx=12+t*(w-24);yy=h*.5+(math.sin(TAU*(t*1.22-p))*.18+math.sin(TAU*(t*2.44+p))*.055)*h*math.sin(np.pi*t)**.85
+  r=(4+20*math.sin(np.pi*t)**.85)*(1-.27*t);sign=-1 if j%2 else 1
+  # Punctuating dark red thorns with sharp bronze tips, massive gold clasp plates on the braid.
+  pts=[(xx-11,yy+sign*r*.48),(xx+1,yy+sign*(r+12+j%3*3)),(xx+15,yy+sign*r*.67)]
+  d.polygon(pts,fill=(54,21,38,249));d.line(pts[:2],fill=(192,111,61,252),width=3)
+  if j in [1,4,7,10,12]:
+   pts=[(xx-9,yy-r*.77),(xx-2,yy-r*.86),(xx+9,yy+r*.83),(xx+1,yy+r*.93)]
+   d.polygon(pts,fill=(119,69,29,253));d.line(pts[:2]+pts[2:3],fill=(234,183,79,254),width=3)
+   d.line([pts[3],pts[0]],fill=(221,148,54,253),width=2)
+ a=np.asarray(z);return rgba(a[:,:,:3],a[:,:,3]/255.,8)
 
 def rosette(f):
  # Wide dark ground growing roots, natural rose/purple soil glow, gold-thorn veins in the central seal.

@@ -120,7 +120,7 @@
       "bytes": 82526
     },
     "vfx-ult-dp-vine": {
-      "file": "vfx-ult-dp-vine-b099e624.webp",
+      "file": "vfx-ult-dp-vine-26318014.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -134,8 +134,8 @@
       "foot": 72,
       "role": "eight poses of one gold-banded braid of thorn hair",
       "generator": "scripts/hero/build-dang-phat-yeu-hoa.py",
-      "sha256": "b099e624659ab03dc851425ecab9fcd29f4a93c5365d250aed11bfcce5e2141d",
-      "bytes": 437388
+      "sha256": "263180147a0ba946d0cd5255eaa4a0ab2026ccb6bc64146261e1a25719214885",
+      "bytes": 438812
     },
     "vfx-ult-dp-rosette": {
       "file": "vfx-ult-dp-rosette-38af99f6.webp",

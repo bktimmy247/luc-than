@@ -71,10 +71,10 @@ for(const slots of [[0,1,2,3,4,5],[1,4],[5]])for(const reduced of [false,true])t
  assert.equal(Math.min(...hitPlan.map(h=>h.at)),1890);
  if(slots.length>1)assert.ok(Math.max(...hitPlan.map(h=>h.at))>1890,'native chain is staggered');
  for(const h of hitPlan){
-  const q=units.find(u=>u.id===h.targets[0]),x=q.x+(.24+(q.slot>=3?.08:-.08))*q.h,y=q.y+.035*q.h;
+  const q=units.find(u=>u.id===h.targets[0]),x=q.x-(q.slot>=3?.48:.42)*q.h,y=q.y+.055*q.h;
   const plant=d=>d.k==='dp-plant'&&d.f===12&&Math.abs(d.x-x)<.001&&Math.abs(d.y-y)<.001;
   assert.ok(!frame(P,hitPlan,units,h.at-1).some(plant),'no early bite '+q.id);
-  const hit=frame(P,hitPlan,units,h.at);assert.ok(hit.some(plant),'native bite '+q.id+' @'+h.at);
+  const hit=frame(P,hitPlan,units,h.at);assert.equal(hit.filter(d=>plant(d)&&!d.o.clip).length,1,'one native whole bite '+q.id+' @'+h.at);
   assert.ok(hit.some(d=>d.k==='dp-vine'&&Math.abs(d.x-(q.x+(q.slot>=3?.16:-.14)*q.h))<.001&&Math.abs(d.y-(q.y-.28*q.h))<.001),'hair tip '+q.id+' @'+h.at);
  }
  for(let t=0;t<=u1.recovery;t+=17)for(const d of frame(P,hitPlan,units,t))assert.ok(d.o.a>=0&&d.o.a<=1.000001);
