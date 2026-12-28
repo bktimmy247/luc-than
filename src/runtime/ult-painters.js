@@ -409,3 +409,152 @@ var ULT_PAINTERS=(()=>{
  })();
  return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua};
 })();
+
+// Hải Nhãn Đồng Tử – Hải Nhãn Tam Triều: actual owner's sea-eye opens under the ocean canopy;
+// three physically separated water volumes orbit and collapse around it. Each visible splash reads
+// the native pull/orbit stage hit. Gold energy is only the feedback of the real once-per-cast Nộ effect.
+ULT_PAINTERS['hai-nhan-hai-mat']=(()=>{
+ const RELEASE=1814,HIT=2214,END=3974,TAU=Math.PI*2;
+ const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,p)=>a+(b-a)*p,sm=x=>x*x*(3-2*x);
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+ const env=(A,a,b,c,d)=>A.k(a,b)*(1-A.k(c,d));
+ const phase=(A,ms=90,offset=0,n=8)=>((Math.floor(A.age/ms+offset)%n)+n)%n;
+ const foes=A=>A.hitPlan.flatMap(b=>b.targets.map(id=>{const s=A.L.find(x=>x.id===id);return s&&{...s,at:b.at};})).filter(Boolean);
+ const center=(A,L)=>L.length?{x:L.reduce((n,s)=>n+s.x,0)/L.length,y:L.reduce((n,s)=>n+s.y,0)/L.length}:A.P('foes',0,0);
+ const first=L=>L.length?Math.min(...L.map(s=>s.at)):HIT,last=L=>L.length?Math.max(...L.map(s=>s.at)):HIT;
+ function cycle(A,key,x,y,h,a,o={},ms=80,off=0,n=8){
+  if(a<=.004)return;if(reduced()){A.spr(key,0,x,y,h,{...o,a});return;}
+  const q=A.age/ms+off,i=((Math.floor(q)%n)+n)%n,k=q-Math.floor(q);
+  A.spr(key,i,x,y,h,{...o,a:a*(1-k)});A.spr(key,(i+1)%n,x,y,h,{...o,a:a*k});
+ }
+ function eyePos(A,L){
+  const o=center(A,L),H=A.H,w=2.91*H,xr=w*.48,v=A.view||[o.x-3*H,o.x+3*H];
+  return {x:v[1]-v[0]>xr*2?Math.max(v[0]+xr,Math.min(v[1]-xr,o.x)):o.x,y:o.y-.36*H};
+ }
+ function orbit(A,L){
+  if(!L.length)return [];
+  const H=A.H,t=A.age,C=center(A,L),F=first(L),Z=last(L),show=env(A,940,1420,Z+160,END-90);
+  if(show<=.004)return [];
+  const ct=A.k(RELEASE,F+480),grow=.62+.38*A.k(940,1680),rad=(1.50-.91*ct)*H;
+  // Exactly three substantial water funnels, at different depths, circling the giant sea-eye.
+  // They converge into the center after release, not passively falling from the sky.
+  const P=[];
+  for(let i=0;i<3;i++){
+   const a=i*TAU/3+(reduced()?0:(t-940)*(.0027+.0007*ct)),d=(1+Math.sin(a))*.5;
+   const x=C.x+Math.cos(a)*rad,y=C.y+Math.sin(a)*rad*.71+.10*H;
+   const h=(1.77+.62*d)*grow*(1-.28*ct),alpha=show*(.74+.26*d);
+   P.push({x,y,h,a:alpha,d,i});
+  }
+  return P.sort((a,b)=>a.d-b.d);
+ }
+ function eye(A,L){
+  if(!L.length)return;const F=first(L),t=A.age,o=eyePos(A,L),a=env(A,1120,1470,F+75,F+570);
+  if(a<=.004)return;
+  const grow=1.85+1.10*A.k(1120,RELEASE),p=clamp((t-1120)/(F-1120));
+  // Actual cell6 (closed eye) -> 14 (fully open/waterfall), then source 15 (local blue energy focus).
+  const f=t<F?Math.min(8,Math.floor(p*9)):9;
+  A.dot(o.x,o.y-1.48*A.H,1.23*A.H,'#0a2847',a*.62,'source-over');
+  A.spr('hn-eye',f,o.x,o.y,grow,{a:a*.98});
+ }
+ function surge(A,s,n,under=false){
+  const t=A.age-s.at;if(t<0||t>880)return;
+  const H=A.H,q=clamp(t/880),a=1-sm(q),x=s.x,y=s.y+.025*s.h;
+  if(under){
+   const size=(1.27+.82*(1-(1-q)**2))*s.h/H;
+   // The original painted water blast runs at this target's real native stage only; no all-screen whiteout.
+   A.spr('hn-shock',Math.min(7,Math.floor(q*8)),x,y,size,{a:a*.99,sx:1.00});
+   cycle(A,'hn-basin',x,y,(.62+.70*q)*s.h/H,a*.78,{sx:1.12},53,n);
+   return;
+  }
+  if(reduced())return;
+  // Foreground sea spray has real ballistic weight and then falls; independent of engine RNG and damage.
+  const count=A.low?12:23;
+  for(let j=0;j<count;j++){
+   const k=n*85+j,r=i=>A.r(k,i),u=(t-r(1)*75)/1000,life=.49+.32*r(2);if(u<0||u>life)continue;
+   const theta=r(3)*TAU,speed=(1.0+2.6*r(4))*s.h,ox=Math.cos(theta)*speed*u,oy=Math.sin(theta)*speed*u*.29-s.h*((1.4+3.0*r(5))*u-4.6*u*u);
+   const alpha=Math.max(0,1-u/life)*(.65+.35*r(6)),size=(.045+.11*r(7))*s.h/H;
+   A.spr('hn-drop',Math.floor(r(8)*4),x+ox,y+oy,size,{a:alpha,rot:r(9)*360+u*380});
+  }
+  const N=A.low?10:22;
+  for(let j=0;j<N;j++){const k=n*97+j,r=i=>A.r(k,i),u=(t-r(1)*42)/1000;if(u<=0||u>.53)continue;
+   const theta=r(2)*TAU,w=(.9+2.7*r(3))*s.h,h=(1.3+2.5*r(4))*s.h;
+   A.dot(x+Math.cos(theta)*w*u,y+Math.sin(theta)*w*u*.26-h*u+3.7*s.h*u*u,(.018+.035*r(5))*s.h,j%4?'#6bc9e7':'#318ab8',(1-u/.53)**.9,'source-over');}
+ }
+ function gold(A,L,floor){
+  if(!L.length)return;const t=A.age-first(L),H=A.H,O=eyePos(A,L),C={x:O.x,y:O.y-1.05*H};
+  if(t<0||t>990)return;
+  // The domain applies −10 Nộ to all living foes and +8 to living allies once, on the first
+  // successful native stage (one AOE marker, fxOnce). These pearls are feedback, not further grants.
+  if(floor){
+   const a=env(A,first(L),first(L)+65,first(L)+300,first(L)+850);
+   for(const f of A.friends()){cycle(A,'hn-basin',f.x,f.y,.54*f.h/H,a*.61,{sx:.96},70,1);A.dot(f.x,f.y-.38*f.h,.42*f.h,'#b58d3b',a*.32,'source-over');}
+   return;
+  }
+  if(reduced())return;
+  const beam=(s,e,p,n,a)=>{
+   const x=mix(s.x,e.x,p),y=mix(s.y,e.y,p)-.25*H*Math.sin(p*Math.PI);
+   const dx=x-s.x,dy=y-s.y,d=Math.hypot(dx,dy);
+   if(d>.08*H){
+    const h=d*(76/264)/H;
+    A.spr('hn-flow',phase(A,57,n,6),x,y,h,{a:a*.87,rot:Math.atan2(dy,dx)*180/Math.PI,sy:.31/Math.max(h,.07)});
+   }
+   A.spr('hn-drop',4+n%4,x,y,.15+a*.08,{a});A.dot(x,y,.16*H,'#d3a948',a*.44,'source-over');
+  };
+  for(const [n,s] of L.entries()){
+   const u=clamp((t-n*13)/415),a=env(A,first(L)+n*13,first(L)+45+n*13,first(L)+285+n*13,first(L)+440+n*13);
+   if(a>.004)beam({x:s.x,y:s.y-.48*s.h},C,.22*u+.78*u*u,n,a);
+  }
+  for(const [n,f] of A.friends().entries()){
+   const u=clamp((t-185-n*28)/610),a=env(A,first(L)+185+n*28,first(L)+250+n*28,first(L)+700+n*28,first(L)+900+n*28);
+   if(a>.004)beam(C,{x:f.x,y:f.y-.46*f.h},1-(1-u)**1.8,n+3,a);
+  }
+ }
+ return {
+  floor(A){
+   const L=foes(A),t=A.age,H=A.H,home=A.P('home',0,0),charge=env(A,450,1020,RELEASE,RELEASE+350);
+   cycle(A,'hn-basin',home.x,home.y+.04*H,1.0,charge*.88,{sx:1.13,sy:.75},86,0);
+   A.dot(home.x,home.y-.42*H,.72*H,'#176389',charge*.48,'source-over');
+   if(!L.length)return;const C=center(A,L),b=env(A,980,1530,last(L)+250,END-40);
+   cycle(A,'hn-basin',C.x,C.y+.08*H,1.90,b*.80,{sx:1.18},65,2);
+   for(const v of orbit(A,L))cycle(A,'hn-basin',v.x,v.y,.58*v.h,v.a*.92,{sx:1.08},65,v.i*2);
+   for(const [n,s] of L.entries()){
+    const a=env(A,s.at-560,s.at-200,s.at+140,s.at+670);
+    cycle(A,'hn-basin',s.x,s.y+.02*s.h,.59*s.h/H,a*.76,{sx:1.04},77,n);
+    surge(A,s,n,true);
+   }
+   // The sea-eye's broad original water eruption, central on the first native stage. No extra impact.
+   const t0=t-first(L);
+   if(t0>=0&&t0<800){const p=t0/800,a=1-sm(p);
+    A.spr('hn-shock',Math.min(7,Math.floor(p*8)),C.x,C.y+.08*H,2.28+.96*p,{a:a*.87,sx:1.20,sy:.82});
+   }
+   gold(A,L,true);
+  },
+  mid(A){
+   const L=foes(A);if(!L.length)return;
+   // Deep rear sides first, then the eye, then the luminous water crest of the far funnels.
+   const P=orbit(A,L);
+   for(const v of P)cycle(A,'hn-vortex-rear',v.x,v.y,v.h,v.a*.91,{sx:1.11},57,v.i*2);
+   eye(A,L);
+   for(const v of P)if(v.d<.56){
+    cycle(A,'hn-vortex-front',v.x,v.y,v.h,v.a*.94,{sx:1.06},57,v.i*2);
+    cycle(A,'hn-crest',v.x,v.y,v.h*.89,v.a*.79,{sx:1.13},66,v.i,5);
+   }
+  },
+  over(A){
+   const L=foes(A);if(!L.length)return;
+   for(const v of orbit(A,L))if(v.d>=.56){
+    cycle(A,'hn-vortex-front',v.x,v.y,v.h,v.a*.97,{sx:1.08},57,v.i*2);
+    cycle(A,'hn-crest',v.x,v.y,v.h*.89,v.a*.83,{sx:1.11},66,v.i,5);
+    if(!reduced()){
+     for(let j=0;j<(A.low?7:13);j++){
+      const u=((A.age*.0018+j*.137+v.i*.14)%1+1)%1,ang=j*2.4+A.age*.0033+v.i;
+      const x=v.x+Math.cos(ang)*v.h*A.H*(.10+.22*u),y=v.y-u*v.h*A.H*.80;
+      A.spr('hn-drop',j%4,x,y,.045+.045*u,{a:v.a*Math.sin(u*Math.PI)*.74});
+     }
+    }
+   }
+   for(const [n,s] of L.entries())surge(A,s,n,false);
+   gold(A,L,false);
+  }
+ };
+})();
