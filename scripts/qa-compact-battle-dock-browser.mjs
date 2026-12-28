@@ -30,6 +30,9 @@ async function enter(page,row,direct){
  if(direct){await page.evaluate("(()=>{const f=document.getElementById('hvBattleFrame');window.name='hvBattleConfig:'+encodeURIComponent(f.dataset.config);location.assign(f.src);return true;})()");await page.wait("location.pathname.endsWith('/battle.html')",60000);}
  await page.wait('!!'+bw+'?.__HON_VIET__&&'+bw+'.__HON_VIET__.getState().mode==="battle"',120000);
  await page.wait('[...'+bw+'.document.querySelectorAll(".reference-battle-nav img")].length===5&&[...'+bw+'.document.querySelectorAll(".reference-battle-nav img")].every(i=>i.complete&&i.naturalWidth>0)',30000);
+ // Readiness mode may precede the final intro/entry veil disappearing. Wait for
+ // the actual rendered seven center hit targets, not only engine state.
+ await page.wait('(()=>{const w='+bw+',d=w.document,els=[...d.querySelectorAll("#embeddedSpeedBadge,[data-ref-nav],#embeddedSkipButton")];return els.length===7&&els.every(e=>{const r=e.getBoundingClientRect();return e.contains(d.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2))})})()',30000);
  row.transport=await page.evaluate('location.pathname.endsWith("/battle.html")?"direct":"iframe"');
  expect(row.transport===(direct?'direct':'iframe'),'wrong transport');
 }
@@ -60,12 +63,16 @@ function checkGeom(g,compact){
 }
 async function tap(page,id,point='center',minTouch=false){
  const selector=id.startsWith('#')?id:id==='embeddedSpeedBadge'||id==='embeddedSkipButton'?'#'+id:'[data-ref-nav="'+id+'"]';
- const expr='(()=>{const w='+bw+',d=w?.document,e=d?.querySelector('+JSON.stringify(selector)+');if(!e)return null;const r=e.getBoundingClientRect(),x='+JSON.stringify(point)+'==="left"?r.left+1.5:'+JSON.stringify(point)+'==="right"?r.right-1.5:(r.left+r.right)/2,y=(r.top+r.bottom)/2,f=w===window?null:document.getElementById("hvBattleFrame"),fr=f?.getBoundingClientRect();return{hit:e.contains(d.elementFromPoint(x,y)),disabled:!!e.disabled,x:x+(fr?.x||0),y:y+(fr?.y||0),w:r.width,h:r.height};})()';
+ const expr='(()=>{const w='+bw+',d=w?.document,e=d?.querySelector('+JSON.stringify(selector)+');if(!e)return null;const r=e.getBoundingClientRect(),x='+JSON.stringify(point)+'==="left"?r.left+1.5:'+JSON.stringify(point)+'==="right"?r.right-1.5:(r.left+r.right)/2,y=(r.top+r.bottom)/2,f=w===window?null:document.getElementById("hvBattleFrame"),fr=f?.getBoundingClientRect();return{hit:e.contains(d.elementFromPoint(x,y)),disabled:!!e.disabled,x:x+(fr?.x||0),y:y+(fr?.y||0),localX:x,localY:y,w:r.width,h:r.height};})()';
  await page.wait('(()=>{const p='+expr+';return p?.hit&&!p.disabled&&p.w>0&&p.h>0&&(!'+minTouch+'||p.w>=43.99&&p.h>=43.99)})()',30000);
  const p=await page.evaluate(expr);
  await page.send('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',clickCount:1});
- await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',clickCount:1});
- return {id,point,x:p.x,y:p.y,w:p.w,h:p.h};
+ let held=null;
+ try{
+  if(minTouch){await sleep(180);held=await page.evaluate('(()=>{const w='+bw+',d=w.document,e=d.querySelector('+JSON.stringify(selector)+'),r=e.getBoundingClientRect();return{w:r.width,h:r.height,hit:e.contains(d.elementFromPoint('+p.localX+','+p.localY+'))}})()');}
+ }finally{await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',clickCount:1});}
+ if(minTouch)expect(held?.hit&&held.w>=43.99&&held.h>=43.99,'active press shrank or lost real pointer hit '+JSON.stringify({id,point,held}));
+ return {id,point,x:p.x,y:p.y,w:p.w,h:p.h,held};
 }
 async function speedCycle(page,row,compact){
  const before=await page.evaluate(winSnap);expect(before.speed===1&&before.label==='×1','wrong initial speed');
@@ -124,7 +131,7 @@ async function skipCase(w,h,direct,win){
   const sum=id=>row.actual.items.filter(x=>x.id===id).reduce((n,x)=>n+x.value,0);
   expect(row.after.stamina===row.before.stamina-6&&row.after.exits.length===0,'skip caused abort or extra charge');
   if(win)expect(row.after.gold-row.before.gold===sum('gold')&&row.after.gems-row.before.gems===sum('gems')&&row.after.xp-row.before.xp===sum('playerXp')&&row.after.mastery-row.before.mastery===sum('mastery')&&row.after.stages[0]===1,'win receipt mismatch');
-  else expect(unchanged(row.after,row.before),'defeat changed rewards/progression');
+  else expect(row.after.mastery===Math.min(100,row.before.mastery+2)&&unchanged({...row.after,mastery:row.before.mastery},row.before),'defeat did not retain native +2 Tinh Thông without other rewards/progression');
   await reload(page,row);
  }catch(e){row.error=String(e.stack||e);try{await shot(page,name+'-ERROR')}catch{}}
  finally{await page.close().catch(()=>{})}

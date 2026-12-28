@@ -12,6 +12,7 @@ test('compact dock installs one paint-only fragment; controls and original owner
  assert.match(css,/position:relative;\s*inset:auto/);
  assert.match(css,/padding-left:6px;\s*padding-right:6px/);
  assert.match(css,/white-space:normal;\s*overflow:visible/);
+ assert.match(css,/button:active\{\s*transform:none/);
  assert.doesNotMatch(css,/<script|!important|\.integrated-result|\.battle-ribbon|\.game-viewport/);
  assert.equal(build.split("id: 'hv-compact-battle-dock'").length,2);
  assert.match(build,/file: 'battle.html', fragment: 'compact-battle-dock-head.html'/);

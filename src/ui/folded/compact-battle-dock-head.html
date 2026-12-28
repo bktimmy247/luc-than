@@ -35,6 +35,12 @@
     justify-content:center;
     gap:1px;
   }
+  /* Keep the 44px hit box stable through pointer-down. Existing brightness and
+     the shared amber press feedback remain; scaling a cell used to lose edge taps. */
+  .embedded-battle .reference-battle-dock > :is(.reference-battle-speed,.reference-battle-skip):active,
+  .embedded-battle .reference-battle-nav > button:active{
+    transform:none;
+  }
   .embedded-battle .reference-battle-nav img{
     width:26px;
     height:26px;
