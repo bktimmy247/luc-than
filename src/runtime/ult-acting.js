@@ -320,7 +320,9 @@ var ultActing=(()=>{
   const F=st.front,q=F?at(F.from,F.from+520)*(1-at(F.to-420,F.to-40)):0;
   for(const s of p.cast){const x=inX(s.u.homeAnchor?.x??s.u.x),y=inY(s.u.homeAnchor?.y??s.u.y);s.h=authoredBodyHeight(s.u)/k;s.x=mix(x,FIELD.x+(FIELD.cols[s.col]-195)*FIELD.css,q);s.y=mix(y,FIELD.y+(FIELD.rows[s.row]-402)*FIELD.css,q);}
   const vx=p.crop?[inX(p.crop.left),inX(p.crop.right)]:[FIELD.x-211,FIELD.x+211];
-  const A={ctx,age,time,H,L:p.cast,k:at,r:rand,low:lowMemory(),wide:S.wide,view:[Math.min(...vx),Math.max(...vx)],
+  // A painter may read the native marker and target plan; never issues impacts itself. The fallback is for isolated render tests.
+  if(st.replaceArea&&!p.hitPaint){const plan=info.plan||authoredHitPlan(info.spec,info.targets);p.hitPaint=info.spec.hits.map((at,i)=>({at,targets:plan[i]?.targets||[],index:plan[i]?.index??0}));}
+  const A={ctx,age,time,H,L:p.cast,hitPlan:p.hitPaint||[],k:at,r:rand,low:lowMemory(),wide:S.wide,view:[Math.min(...vx),Math.max(...vx)],
    X:x=>FIELD.x+(x-195)*FIELD.css,Y:y=>FIELD.y+(y-402)*FIELD.css,
    P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},
    dot(x,y,r,col,a=1,blend){if(a<=.004||r<=0)return;ctx.save();ctx.globalAlpha*=Math.min(1,a);if(blend)ctx.globalCompositeOperation=blend;ctx.drawImage(glow(rgb(col)),x-r,y-r,2*r,2*r);ctx.restore();},
