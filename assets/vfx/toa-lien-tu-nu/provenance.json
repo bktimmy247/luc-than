@@ -121,7 +121,7 @@
       "bytes": 148424
     },
     "vfx-tl-link": {
-      "file": "vfx-tl-link-f1556ce0.webp",
+      "file": "vfx-tl-link-16891d1f.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
@@ -131,16 +131,14 @@
       "atlasHeight": 168,
       "frameMs": 60,
       "blend": "source-over",
-      "role": "Forged iron true hollow 3D cross-section and alternating projection",
-      "sha256": "f1556ce06e4dfc004cdf8631815f92f60feb6f2c6fd75f4ce214a2b5474f18a2",
-      "bytes": 22590,
+      "role": "Forged iron true hollow 3D cross-section and alternating projection; high-contrast V2 steel rims and forged mass",
+      "sha256": "16891d1fa1b1ba84f68e58d359329bb644068b68389244b83904cb6e15251d2a",
+      "bytes": 32544,
       "generator": "scripts/hero/build-toa-lien-chain-review.py",
-      "keying": "seeded original material with alpha feather, capped near-white",
-      "pivot": 64.0,
-      "foot": 42.0
+      "keying": "seeded original material with alpha feather, capped near-white"
     },
     "vfx-tl-lock": {
-      "file": "vfx-tl-lock-0eaec53a.webp",
+      "file": "vfx-tl-lock-c403cac9.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -150,18 +148,16 @@
       "atlasHeight": 295,
       "frameMs": 90,
       "blend": "source-over",
-      "role": "Actual owner prison padlock with embossed red glyph and iron shackle",
-      "sha256": "0eaec53a9d83c347936974c810cc64aa8947a7bb46c080eed1f914a873e23600",
-      "bytes": 84212,
+      "role": "Actual owner prison padlock with embossed red glyph and iron shackle; high-contrast V2 steel rims and forged mass",
+      "sha256": "c403cac9557ddee7d00bef1e1b4a486ddaa082a3c117698f359d49e4794dbc8a",
+      "bytes": 89248,
       "generator": "scripts/hero/build-toa-lien-chain-review.py",
       "keying": "owner original lock and chain geometry, fixed alpha crop and feather, soft near-white cap",
       "sourceClip": "vfx-ultimate-0273bd01.webp",
       "sourceSha256": "0273bd0159f2d6d590af25adfde436051e9469d6586ae966c52cd9a288eabe8e",
       "sourceFrames": [
         13
-      ],
-      "pivot": 122.0,
-      "foot": 147.5
+      ]
     },
     "vfx-tl-burst": {
       "file": "vfx-tl-burst-b927dbca.webp",

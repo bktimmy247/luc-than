@@ -1344,7 +1344,7 @@ function drawAuthoredStage(ctx,info,age){
  const V=plan.spawns?plan.carry||{}:null;
  const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
   if(info.toaChainV8Ready===true){
-   const a=(alpha==null?1:alpha)*.20;if(a>.003)drawAuthoredVfxClip(ctx,def,spec.area.vfx,ca,x,y+h*.15,size*.70,{mirror:flip?!mirror:mirror,alpha:a});
+   const a=(alpha==null?1:alpha)*(main?.38:.25);if(a>.003)drawAuthoredVfxClip(ctx,def,spec.area.vfx,ca,x,y+h*.10,size*(main?.94:.81),{mirror:flip?!mirror:mirror,alpha:a});
    return;
   }
   drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y,size,{mirror:flip?!mirror:mirror,alpha});
@@ -1833,7 +1833,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(info.toaChainV8Ready===true?.68:1));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(info.toaChainV8Ready===true?.46:1));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(info.toaChainV8Ready===true&&cin.sweep)drawAuthoredFlourishSweep(ctx,info,cin.sweep,age);
@@ -1912,7 +1912,7 @@ function authoredForgedLinkPoint(A,B,u,sag,time,seed,p){
 function drawAuthoredForgedSegment(k,A,B,p,alpha,weight,sag,seed){
  if(!(alpha>.008))return;
  const h=k.stage?.h||100,q=Math.max(0,Math.min(1,p)),paid=.25*q+.75*q*q,len=Math.hypot(B.x-A.x,B.y-A.y);
- const n=Math.max(3,Math.min(12,Math.round(len/(h*.27*weight)))),w=Math.max(h*.40*weight,len/n*1.27),height=w*.66;
+ const n=Math.max(3,Math.min(12,Math.round(len/(h*.40*weight)))),w=Math.max(h*.70*weight,len/n*1.52),height=w*.86;
  function draw(u,j){
   const P=authoredForgedLinkPoint(A,B,u,sag,k.t,seed,q),P1=authoredForgedLinkPoint(A,B,Math.min(1,u+.025),sag,k.t,seed,q);
   const angle=u<1?Math.atan2(P1.y-P.y,P1.x-P.x):Math.atan2(B.y-A.y,B.x-A.x);
@@ -1928,17 +1928,17 @@ function drawAuthoredForgedForkV8(k,over){
  const dir=stage?.dir||(fx>=k.ax?1:-1),mid=((k.homeX??k.ax)+fx)/2;
  const own={l:dir>0?rect.l:Math.min(rect.r,mid),r:dir>0?Math.max(rect.l,mid):rect.r};
  if(!over){
-  authoredBackdropGrade(k,[.33,.20,.24],lv*.54);
+  authoredBackdropGrade(k,[.44,.36,.38],lv*.24);
   // Layered smoke banks behind actors; large shapes are spread in depth but always translucent on the floor.
   const sx=Math.max(h*3.3,Math.max(0,...foes.map(q=>Math.abs(q.x-fx)))*2+h*2.2),sy=h*1.35;
-  for(let i=0;i<3;i++)authoredBackdropSprite(k,'vfx-tl-smoke',(Math.floor(k.t/125)+i)%6,fx+(i-1)*h*.62,fy+(i-1)*h*1.16,sx*.78,sy,0,opacity*(i===1?.46:.36));
+  for(let i=0;i<3;i++)authoredBackdropSprite(k,'vfx-tl-smoke',(Math.floor(k.t/125)+i)%6,fx+(i-1)*h*.62,fy+(i-1)*h*1.16,sx*.67,sy*.82,0,opacity*(i===1?.42:.30));
   // Before release the prison shackles converge onto the caster, then the native release breaks them.
   if(age<1260){
    const q=authoredBackdropSm((age-360)/680),a=opacity*q*(1-authoredBackdropSm((age-1170)/90));
    const xOuter=dir>0?own.l+h*.12:own.r-h*.12;
    const anchors=[{x:xOuter,y:Math.max(rect.t+h*.14,origin.y-h*1.65)},{x:xOuter,y:Math.min(rect.b-h*.14,origin.y+h*1.75)},{x:origin.x+dir*h*.75,y:Math.min(rect.b-h*.20,origin.y+h*1.25)}];
-   for(const [i,A] of anchors.entries())drawAuthoredForgedSegment(k,A,origin,1,a*.83,1.01,h*(.14+.28*(1-q)),i);
-   authoredBackdropSprite(k,'vfx-tl-lock',0,origin.x,origin.y,h*(.84+.34*q),h*(1.02+.41*q),0,a*.86);
+   for(const [i,A] of anchors.entries())drawAuthoredForgedSegment(k,A,origin,1,a*.98,1.11,h*(.14+.28*(1-q)),i);
+   authoredBackdropSprite(k,'vfx-tl-lock',0,origin.x-dir*h*.25,origin.y-h*.34,h*(1.12+.38*q),h*(1.32+.48*q),0,a*.98);
   }
   // Every connection comes from the actual fork root/edges, in actual plan order. No independent target sampling.
   if(impacts.length){
@@ -1950,7 +1950,7 @@ function drawAuthoredForgedForkV8(k,over){
     const p=Math.max(0,Math.min(1,(age-t0)/Math.max(1,L.at-t0))),travel=dt<0?p:1;
     const fade=opacity*(dt<0?authoredBackdropSm(p/.18):1-authoredBackdropSm((dt-360)/530));
     const sag=h*(dt<0?.30:.11+.26*authoredBackdropSm(dt/550)+Math.sin(dt*.030)*Math.exp(-dt/150)*.08);
-    drawAuthoredForgedSegment(k,A,B,travel,fade,L.root?1.13:.94,sag,i);
+    drawAuthoredForgedSegment(k,A,B,travel,fade,L.root?1.24:1.05,sag,i);
    }
   }
  }
@@ -1964,15 +1964,15 @@ function drawAuthoredForgedForkV8(k,over){
  for(const [i,q] of impacts.entries()){
   const dt=age-q.at,bh=q.h||h;if(dt< -125||age>=end)continue;
   if(!over){
-   const big=i===0?1.48:1.13;
+   const big=i===0?2.12:1.72,lockW=bh*big*.827,lockH=bh*big,lockX=Math.max(rect.l+lockW*.5,Math.min(rect.r-lockW*.5,q.x+dir*bh*.25)),lockY=Math.max(rect.t+lockH*.5,Math.min(rect.b-lockH*.5,q.y-bh*.88));
    if(dt<0){
     const p=authoredBackdropSm((dt+125)/125);
-    authoredBackdropSprite(k,'vfx-tl-lock',0,q.x,q.y-bh*.52,bh*big*.827*(.75+.25*p),bh*big*(.75+.25*p),0,opacity*p*.94);
+    authoredBackdropSprite(k,'vfx-tl-lock',0,lockX,lockY,bh*big*.827*(.78+.22*p),bh*big*(.78+.22*p),0,opacity*p);
    }else if(dt<1000){
     const p=dt/1000,a=1-authoredBackdropSm((p-.45)/.55);
     authoredBackdropSprite(k,'vfx-tl-smoke',Math.min(5,Math.floor(dt/110)),q.x,q.y-bh*.32,bh*(1.15+.88*p),bh*(.82+.40*p),0,opacity*a*.76);
-    if(dt<720)authoredBackdropSprite(k,'vfx-tl-burst',Math.min(7,Math.floor(dt/90)),q.x,q.y-bh*.43,bh*(i===0?1.85:1.48),bh*(i===0?1.53:1.21),0,opacity*(1-authoredBackdropSm(dt/720))*.83);
-    if(dt<435){const a1=1-authoredBackdropSm((dt-180)/255),s=1+.06*Math.exp(-dt/90)*Math.sin(dt*.045);authoredBackdropSprite(k,'vfx-tl-lock',0,q.x,q.y-bh*.52,bh*big*.827*s,bh*big*s,0,opacity*a1);}
+    if(dt<720)authoredBackdropSprite(k,'vfx-tl-burst',Math.min(7,Math.floor(dt/90)),q.x,q.y-bh*.43,bh*(i===0?2.62:1.90),bh*(i===0?2.16:1.58),0,opacity*(1-authoredBackdropSm(dt/720))*.98);
+    if(dt<435){const a1=1-authoredBackdropSm((dt-180)/255),s=1+.06*Math.exp(-dt/90)*Math.sin(dt*.045);authoredBackdropSprite(k,'vfx-tl-lock',0,lockX,lockY,bh*big*.827*s,bh*big*s,0,opacity*a1);}
    }
    if(dt>=350&&dt<1660)authoredBackdropSprite(k,'vfx-tl-foot',Math.floor(dt/100)%2,q.x,q.y+bh*.06,bh*1.18,bh*.43,0,opacity*(1-authoredBackdropSm((dt-1000)/660))*.84);
   }
@@ -1981,12 +1981,12 @@ function drawAuthoredForgedForkV8(k,over){
    const p=dt-350,a=opacity*authoredBackdropSm(p/100)*(1-authoredBackdropSm((p-880)/420));
    for(let j=0;j<8;j++){const th=Math.PI*2*j/8;if((Math.sin(th)>=0)!==over)continue;
     const x=q.x+Math.cos(th)*bh*.53,y=q.y+bh*.10+Math.sin(th)*bh*.19,ang=Math.atan2(Math.cos(th)*.19,-Math.sin(th)*.53);
-    authoredBackdropSprite(k,'vfx-tl-link',j%2,x,y,bh*.26,bh*.18,ang,a*.98);}
+    authoredBackdropSprite(k,'vfx-tl-link',j%2,x,y,bh*.34,bh*.24,ang,a*.98);}
   }
   if(over&&!reduced&&dt>=0&&dt<630){
    const p=dt/630,e=1-Math.pow(1-p,2);
-   for(let j=0;j<4;j++){const seed=i*4+j,r=authoredBackdropRand(seed,11),v=authoredBackdropRand(seed,31),sg=j%2?1:-1,z=bh*(.075+.13*r)*(1-.35*p);
-    const x=q.x+sg*bh*(.09+(.27+.70*r)*e),y=q.y-bh*(.08+(.16+.51*v)*Math.sin(Math.PI*p))+bh*.15*p;
+   for(let j=0;j<6;j++){const seed=i*6+j,r=authoredBackdropRand(seed,11),v=authoredBackdropRand(seed,31),sg=j%2?1:-1,z=bh*(.11+.19*r)*(1-.35*p);
+    const x=q.x+sg*bh*(.09+(.45+.81*r)*e),y=q.y-bh*(.08+(.16+.51*v)*Math.sin(Math.PI*p))+bh*.15*p;
     authoredBackdropSprite(k,'vfx-tl-fragment',seed%8,x,y,z,z,sg*(p*4+r),opacity*(1-authoredBackdropSm(p))*.89);}
   }
  }
@@ -2634,7 +2634,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(info.toaChainV8Ready===true?.55:1),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(info.toaChainV8Ready===true?.36:1),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2844,7 +2844,7 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
    const p=Math.max(0,Math.min(1,(age-(pc.T-eMs))/eMs)),e=p*p*(3-2*p);
    const x=pc.x;let yc=pc.y-pc.size*.5-(Number(st.lift)||0)*pc.h,S=pc.size,a=(Number(st.alpha)||1)*(age>end?Math.max(0,1-(age-end)/fade):1);
    const mir=base!==!!pc.flip;
-   if(forged){S*=.75;a*=.72;yc+=pc.size*.17;}
+   if(forged){S*=.90;a*=.86;yc+=pc.size*.08;}
    ctx.save();
    if(!reduced&&age<pc.T){
     if(entry==='fall'){yc-=(Number(st.from)||2.2)*S*(1-p*p);a*=Math.min(1,p*3);}

@@ -46,6 +46,14 @@ test('actual fork endpoints, accelerating forged chain pay-out with taut-to-slac
    assert.equal(q.x,A.x);assert.equal(q.y,A.y);assert.equal(w.x,B.x);assert.ok(Math.abs(w.y-B.y)<1e-8);
    assert.ok(scope.authoredForgedLinkPoint(A,B,.5,40,1700,1,0).y>scope.authoredForgedLinkPoint(A,B,.5,40,1700,1,1).y);
   }
+  // The final link actually moves on its native branch, accelerates, and reaches its endpoint exactly.
+  const finish=[];
+  for(const pay of [.25,.5,.75,1]){
+   const xx=[],ctx={save(){},restore(){},translate(x){xx.push(x)},rotate(){},drawImage(){}};
+   scope.drawAuthoredForgedSegment({ctx,stage,def:info.def,t:12},{x:200,y:400},{x:1200,y:400},pay,1,1,30,0);
+   finish.push(Math.max(...xx));
+  }
+  assert.ok(finish[1]-finish[0]<finish[2]-finish[1]&&finish[2]-finish[1]<finish[3]-finish[2]);assert.equal(finish[3],1200);
   let max=0,fragments=0,seenLinks=0;
   for(let age=300;age<=4080;age+=17){
    let depth=0,under=true;const ops=[];
