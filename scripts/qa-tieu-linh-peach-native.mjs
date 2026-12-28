@@ -81,7 +81,7 @@ for(const cfg of cases){
   let active=null,n=0,done=0,frames=0,t0=null;const wanted=[1800,2440,2850,3140,3370,3800,4500,5500],stills=[],hpSteps=[],ages=[],flashSamples=[];
   if(cfg.clip){mkdirSync(join(dir,'frames'),{recursive:true});const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:82});writeFileSync(join(dir,'frame-before.jpg'),Buffer.from(im.data,'base64'));}
   for(;n<480;n++){
-   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],flash:a?.age>=3140&&a?.age<3400?Math.max(0,...a.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0)):null});})()`));
+   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],flash:a?.age>=3140&&a?.age<3400&&window.__HV_TL_PEACH_QA?window.__HV_TL_PEACH_QA()?.flash??null:null});})()`));
    if(q.age!=null&&active==null){active=q.t;t0=q.t;row.targets=q.a;}
    const k=JSON.stringify(q.hp);if(hpSteps.at(-1)?.hp!==k)hpSteps.push({wall:Math.round(q.t-wall0),age:q.age,hp:k});
    if(q.flash!=null)flashSamples.push(q.flash);
@@ -92,7 +92,7 @@ for(const cfg of cases){
    if(wanted.length&&q.age!=null&&q.age>=wanted[0]){
     const mark=wanted.shift();const name='age-'+mark+'.jpg';const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:88});writeFileSync(join(dir,name),Buffer.from(im.data,'base64'));stills.push({mark,actual:q.age,file:name});
     if(mark===3800&&label==='candidate'){
-   row.visualSeal=await p.evaluate(`(()=>{const s=authoredPeachSealScratch;if(!s)return null;const {width:w,height:h}=s.cv,d=s.cv.getContext('2d').getImageData(0,0,w,h).data;let edgeMax=0,white=0,painted=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=d[i+3];if(x===0||x===w-1||y===0||y===h-1)edgeMax=Math.max(edgeMax,a);if(a>=128)painted++;if(a>=128&&Math.min(d[i],d[i+1],d[i+2])>220)white++;}return {w,h,edgeMax,white,painted,frame:s.frame};})()`);
+     row.visualSeal=await p.evaluate('window.__HV_TL_PEACH_QA(true)?.seal??null');
     }
    }
    if(q.done){assert.ok(q.done>0,'native action failed');done=done||n;if(n>=done+12)break;}
@@ -103,8 +103,9 @@ for(const cfg of cases){
   row.cues=await p.evaluate('window.__cues');row.releaseCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate')?.[0]??null;row.hitCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate-hit')?.[0]??null;row.cueGap=row.releaseCue!=null&&row.hitCue!=null?Math.round(row.hitCue-row.releaseCue):null;
   const hpd=row.before.map(a=>{const b=row.after.find(x=>x.id===a.id);return [a.id,b.hp-a.hp]});row.hpDelta=hpd;
   row.shieldDelta=row.before.map(a=>[a.id,row.after.find(b=>b.id===a.id).shield-a.shield]);
-  row.victimFlashPeak=Math.max(0,...flashSamples);assert.ok(flashSamples.length>0,'native flash window sampled');
+  row.victimFlashPeak=flashSamples.length?Math.max(...flashSamples):null;
   if(label==='candidate'){
+   assert.ok(flashSamples.length>0,'native flash window sampled');
    assert.equal(row.victimFlashPeak,0,'Tiểu Linh new victim flash is disabled, original knock retained');
    assert.ok(row.visualSeal,'real feathered source drawn at age 3800');assert.ok(row.visualSeal.painted>500,'actual seal pixels at peak');assert.equal(row.visualSeal.edgeMax,0,'zero alpha on all four real source edges');assert.equal(row.visualSeal.white,0,'no bright white legacy cloud pixels');
   }

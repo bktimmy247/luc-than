@@ -11408,6 +11408,19 @@ function drawAuthoredHeroVfx(ctx,time){
  if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
+// Tiểu Linh's native QA never reaches into the folded runtime's private lexical scope. Read-only, on request only.
+window.__HV_TL_PEACH_QA=(pixels=false)=>{
+ const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&authoredPeachReady(i.def,i.kind));
+ if(!info)return null;
+ const flash=Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0));
+ let seal=null;
+ if(pixels&&authoredPeachSealScratch){const s=authoredPeachSealScratch,{width:w,height:h}=s.cv,d=s.cv.getContext('2d').getImageData(0,0,w,h).data;
+  let edgeMax=0,white=0,painted=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=d[i+3];if(x===0||x===w-1||y===0||y===h-1)edgeMax=Math.max(edgeMax,a);if(a>=128)painted++;if(a>=128&&Math.min(d[i],d[i+1],d[i+2])>220)white++;}
+  seal={w,h,edgeMax,white,painted,frame:s.frame};
+ }
+ return {flash,seal};
+};
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
