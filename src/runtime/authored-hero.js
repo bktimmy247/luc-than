@@ -106,6 +106,7 @@ function warmAuthoredBattle(){
  // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ for(const d of defs)if(d.slug==='thanh-de-xuan-than')for(const key of d.battle?.actions?.ultimate?.cinematic?.springWallV8?.art||[])if(d.clips[key])authoredPage(d,key,0);
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
  for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),...Object.values(d.battle?.form?.clips||{}),d.battle?.healBloom?.vfx,d.battle?.healBloom?.front,d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
  if(typeof ultActing!=='undefined')ultActing.warm(defs);
@@ -1343,6 +1344,8 @@ function drawAuthoredStage(ctx,info,age){
  // area.stageVariant: several pieces of the same clip, each on its own clock (bloom only on the main piece).
  const V=plan.spawns?plan.carry||{}:null;
  const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
+  // The owner's flowering tree is drawn behind actors as part of the three material lanes only with the complete pack.
+  if(info.springWallV8Ready===true)return;
   drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y,size,{mirror:flip?!mirror:mirror,alpha});
   if(bl&&main){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(Number(bl.alpha)||.3)*(alpha==null?1:alpha);const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y+(bs-1)*size*.25,size*bs,{mirror:flip?!mirror:mirror});ctx.restore();}
  };
@@ -1365,8 +1368,8 @@ function drawAuthoredStage(ctx,info,age){
   // one floor glow + wake per travelling piece
   for(const s of plan.spawns){const m=s.move;if(!m||m.kind!=='travel')continue;const a0=s.t-(m.lead||420);if(age<a0||age>last+500)continue;
    const x=s.x+m.vx*(age-s.t),gy=s.y,q=Math.min(1,(age-a0)/220)*(age>last?1-(age-last)/500:1)*Math.min(1,s.size+.2),dir=Math.sign(m.vx)||plan.dir;
-   authoredStageGlow(ctx,x,gy,h*1.1*Math.min(1.2,s.size+.2),col,.5*q,.3);
-   for(let i=1;i<=4;i++)authoredStageGlow(ctx,x-dir*h*.34*i,gy+(i%2?-1:1)*h*.04,h*(.8-i*.1),col,.28*q*(1-i/5),.28);}
+   const wood=info.springWallV8Ready===true?.50:1;authoredStageGlow(ctx,x,gy,h*1.1*Math.min(1.2,s.size+.2),col,.5*q*wood,.3);
+   for(let i=1;i<=4;i++)authoredStageGlow(ctx,x-dir*h*.34*i,gy+(i%2?-1:1)*h*.04,h*(.8-i*.1),col,.28*q*(1-i/5)*wood,.28);}
  }
  if(plan.mode==='wave'&&!V&&age>=plan.hit0-plan.path.lead&&age<=last+500){
   const x=authoredStageWaveX(plan,age),q=Math.min(1,(age-plan.hit0+plan.path.lead)/220)*(age>last?1-(age-last)/500:1);
@@ -1832,6 +1835,7 @@ function drawAuthoredCinematic(ctx,time){
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
+  if(info.springWallV8Ready===true&&cin.springWallV8)drawAuthoredSpringWall(ctx,info,cin.springWallV8,age,false);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
@@ -1891,6 +1895,78 @@ function authoredBackdropSmoke(k,a0,a1,speed){
 function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
 // ground cells are baked around world (1150,560); move them under the real foes
 function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+// Thanh Đế Xuân Thần: preserve the original sunlit spring backdrop, while replacing only the flat
+// wave pieces with the original flowering tree between two layers of material bamboo at each real lane.
+// The extra pack is loaded as a whole, and the old visual remains the fallback for any incomplete page.
+const SPRING_WALL_ART=['vfx-td-owner-tree','vfx-td-bamboo','vfx-td-leaf','vfx-td-pollen','vfx-td-moss'];
+function authoredSpringWallPackReady(def,spec){
+ const b=spec?.cinematic?.springWallV8,old=spec?.cinematic?.backdrop;
+ if(def?.slug!=='thanh-de-xuan-than'||old?.theme!=='spring'||!Array.isArray(b?.art)||b.art.length!==SPRING_WALL_ART.length)return false;
+ return [...SPRING_WALL_ART,...(old.art||[])].every(key=>{const c=def.clips?.[key];
+  try{return (b.art.includes(key)||old.art.includes(key))&&Array.isArray(c?.pages)&&c.pages.length>0&&c.pages.every((p,i)=>authoredReady(authoredPage(def,key,i,p,c)));}catch(_){return false;}});
+}
+function authoredSpringLanePose(s,age,h,release,last){
+ const m=s.move||{},d=age-s.t,lead=m.lead||420,begin=Math.max(release,s.t-lead);
+ if(m.kind!=='travel'||age<begin||age>=last+850)return null;
+ const p0=Math.max(0,Math.min(1,(age-begin)/Math.max(1,s.t-begin))),p=authoredBackdropSm(p0),fade=1-authoredBackdropSm((age-last-220)/630);
+ // The wind-up material accelerates toward its exact first lane contact, then the wood head uses native vx.
+ const x=age<s.t?s.x+m.vx*(begin-s.t)*(1-(.20*p0+.80*p0*p0)):s.x+m.vx*d;
+ return {x,y:s.y,p,dir:Math.sign(m.vx)||1,fade,open:authoredBackdropSm(d/460),d,h};
+}
+function drawAuthoredSpringWall(ctx,info,b,age,over){
+ if(info.springWallV8Ready!==true||info.def?.slug!=='thanh-de-xuan-than'||(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))return;
+ const lv=authoredCinematicLevel(b,age),stage=info.stagePlan;if(!(lv>0)||!stage||stage.mode!=='wave'||stage.variant!=='wall')return;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,W=WORLD.width,H=WORLD.height,h=stage.h||100,k={ctx,def:info.def,W,H,t:reduced?0:age,age,lv,a:Math.min(1,b.alpha??.97)};
+ const hits=stage.hits||[],last=hits.at(-1)?.at??1850,dir=stage.dir||1,release=Number(info.spec?.release)||1450;
+ const rect=typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():{l:0,t:0,r:W,b:H},alpha=k.a*lv;
+ const bamboo=(cell,x,foot,w,hh,lean,a)=>authoredBackdropSprite(k,'vfx-td-bamboo',cell,x,foot-hh*.5,w,hh,reduced?0:lean,a);
+ const tree=(cell,x,foot,hh,a)=>authoredBackdropSprite(k,'vfx-td-owner-tree',cell,x,foot-hh*.43,hh*360/253,hh,0,a);
+ ctx.save();try{
+  // Pre-cast material growth forms around the caster, not a healing status or target hit.
+  if(!over&&age<release){
+   const q=authoredBackdropSm((age-550)/740),fade=1-authoredBackdropSm((age-release+130)/130),a=alpha*q*fade;
+   const u=info.actor,ax=u?.homeAnchor?.x??u?.baseX??u?.x??(rect.l+rect.r)*.5,ay=u?.homeAnchor?.y??u?.baseY??u?.y??H*.6;
+   for(let j=0;j<2;j++){const x=ax-dir*h*(.30+j*.46),hh=h*(.72+q*(1.76+j*.25));bamboo(j,x,ay+h*.02,h*(1.22+j*.15),hh,dir*(-.09-.04*j),a*.96);}
+   authoredBackdropSprite(k,'vfx-td-moss',1,ax-dir*h*.36,ay+h*.12,h*2.25,h*.72,0,a*.93);
+   tree(Math.min(3,Math.floor(q*4)),ax-dir*h*.10,ay+h*.04,h*(.54+q*.65),a*.93);
+  }
+  // Exact native travelling pieces: one wall per row, not one clone of a tree per victim.
+  if(!over)for(const [j,s] of (stage.spawns||[]).entries()){
+   const P=authoredSpringLanePose(s,age,h,release,last);if(!P)continue;
+   const a=alpha*P.fade*authoredBackdropSm((age-Math.max(release,s.t-(s.move.lead||420)))/140);
+   if(P.x<rect.l-h*1.2||P.x>rect.r+h*1.2)continue;
+   const q=P.p,scale=s.size/.84,foot=P.y+h*.04,hh=h*(1.35+1.83*q)*scale,dir=P.dir;
+   // The three native lanes open at their own real contacts, then pull their rear stems forward again.
+   const laneHits=hits.filter(H=>(stage.spawns||[]).reduce((a,p)=>Math.abs(p.y-H.y)<Math.abs(a.y-H.y)?p:a,stage.spawns[0])===s);
+   const kick=Math.max(0,...laneHits.map(H=>{const d=age-H.at;return d>=0&&d<420?Math.sin(Math.PI*d/420):0;}));
+   const open=.30*P.open+.70*kick,lean=.05+.23*open;
+   authoredBackdropSprite(k,'vfx-td-moss',(Math.floor(age/100)+j)%6,P.x-dir*h*.55,foot+h*.06,h*2.92*scale,h*.92,0,a*.98);
+   for(let j2=0;j2<2;j2++){
+    const trailing=dir*h*(.18+j2*.76),x=P.x-trailing+dir*h*(j2===0?.52:-.43)*open,w=h*(1.60-j2*.12)*scale;
+    const height=Math.min(hh*(j2===0?1:.83),Math.max(h*1.42,foot-rect.t+h*.08)),a2=a*(j2===0?1:.95);
+    bamboo((j+j2)%4,x,foot-h*.04*j2,w,height,dir*lean*(j2===0?-.72:1),a2);
+   }
+   // Cropped original spring-tree frames skip only source flash 8–10, small in relation to the woody wall.
+   const idx=Math.min(9,Math.max(0,Math.floor((P.d+420)/105))),th=h*(.68+.48*q)*scale;
+   tree(idx,P.x+dir*h*.12,foot,th,a*.97);
+  }
+  // Leaf spray/pollen at existing native hits only. One small residue bed per hit, not a new heal/damage event.
+  for(const [i,p] of hits.entries()){
+   const d=age-p.at,ph=p.h||h;if(d<0||d>=1160)continue;
+   const q=d/1160,a=alpha*authoredBackdropSm(d/70)*(1-authoredBackdropSm((d-680)/480));
+   if(!over){
+    // The native spring ground remains underneath; local moss and leaves mark exactly where the wood really passed.
+    authoredBackdropSprite(k,'vfx-td-moss',Math.min(5,Math.floor(d/110)),p.x,p.y+ph*.08,ph*(1.45+.45*q),ph*(.48+.14*q),0,a*.92);
+    for(let j=0;j<7;j++){const th=j*Math.PI*2/7+i*.32,rr=ph*(.32+.20*authoredBackdropSm(q));authoredBackdropSprite(k,'vfx-td-leaf',(i+j)%4,p.x+Math.cos(th)*rr,p.y+Math.sin(th)*rr*.26,ph*.23,ph*.13,th,a*.85);}
+   }else if(!reduced&&d<820){
+    const r=d/820;
+    for(let j=0;j<7;j++){const n=i*7+j,R=authoredBackdropRand(n,31),th=n*2.4,rad=ph*(.08+(.33+.70*R)*authoredBackdropSm(r)),x=p.x+Math.cos(th)*rad,y=p.y+Math.sin(th)*rad*.30-ph*(.11+.34*R)*Math.sin(Math.PI*r);
+     const z=ph*(.13+.11*R);authoredBackdropSprite(k,'vfx-td-leaf',n%4,x,y,z,z*.54,th+r*2.4,a*(1-r)*.92);}
+    for(let j=0;j<4;j++){const n=i*4+j,R=authoredBackdropRand(n,12),th=n*2.4,z=ph*(.09+.06*R),x=p.x+Math.cos(th)*ph*(.13+.72*r),y=p.y-ph*(.12+.55*R)*r;authoredBackdropSprite(k,'vfx-td-pollen',n%4,x,y,z,z,0,a*(1-r)*.86);}
+   }
+  }
+ }finally{ctx.restore();}
+}
 const AUTHORED_BACKDROPS={
  rockfall(k){ // Thạch Thai Mẫu: dust storm, boulders crash onto the foes, the ground splits and glows
   const {ctx,t,lv,hit,age,fx,fy}=k,after=age-hit;
@@ -2039,14 +2115,14 @@ const AUTHORED_BACKDROPS={
   authoredBackdropSmoke(k,.95,.6,.8);
  },
  spring(k){ // Thanh Đế Xuân Thần: a sunlit canopy blooms over the field; light through the leaves, petals fall
-  const {ctx,t,lv,age,full}=k,bloom=authoredBackdropSm((age-full+500)/700);
+  const {ctx,t,lv,age,full}=k,bloom=authoredBackdropSm((age-full+500)/700),wood=k.springWallV8Ready===true;
   authoredBackdropGrade(k,[.9,.92,.74],lv);
   const sw=Math.sin(t*.0012)*12;
-  authoredBackdropCell(k,'vfx-bd-ground',0,sw*.5,0,k.W,k.H,lv*k.g,'source-over');
-  authoredBackdropCell(k,'vfx-bd-ground',1,sw,0,k.W,k.H,lv*k.g*(.85+.15*Math.sin(t*.002)),'lighter');
-  authoredBackdropLight(k,lv*(.85+.15*Math.sin(t*.0017)));
-  const m=70;authoredBackdropCell(k,'vfx-bd-cloud',1,-m-sw,-m*.5,k.W+2*m,k.H+m,lv*k.a*.6*bloom,'source-over');
-  authoredBackdropCell(k,'vfx-bd-cloud',0,-m+sw,-m*.5-Math.abs(sw)*.4,k.W+2*m,k.H+m,lv*k.a*bloom,'source-over');
+  authoredBackdropCell(k,'vfx-bd-ground',0,sw*.5,0,k.W,k.H,lv*k.g*(wood?.74:1),'source-over');
+  authoredBackdropCell(k,'vfx-bd-ground',1,sw,0,k.W,k.H,lv*k.g*(.85+.15*Math.sin(t*.002))*(wood?.36:1),'lighter');
+  authoredBackdropLight(k,lv*(.85+.15*Math.sin(t*.0017))*(wood?.35:1));
+  const m=70;authoredBackdropCell(k,'vfx-bd-cloud',1,-m-sw,-m*.5,k.W+2*m,k.H+m,lv*k.a*.6*bloom*(wood?.80:1),'source-over');
+  authoredBackdropCell(k,'vfx-bd-cloud',0,-m+sw,-m*.5-Math.abs(sw)*.4,k.W+2*m,k.H+m,lv*k.a*bloom*(wood?.78:1),'source-over');
   for(let i=0;i<46;i++){const R=n=>authoredBackdropRand(i+400,n),life=3800+R(1)*2600,p=((age+R(2)*life)%life)/life;
    const x=R(3)*1700-150+p*260+Math.sin(t*.002+i)*40,y=-30+p*940,s=18+R(4)*16,spin=t*.003*(R(5)+.4)+i;
    ctx.save();ctx.translate(x,y);ctx.rotate(spin);ctx.scale(Math.cos(t*.004*(R(6)+.5)+i),1);
@@ -2098,7 +2174,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,springWallV8Ready:info.springWallV8Ready===true,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
@@ -2174,6 +2250,7 @@ function drawAuthoredSpectacles(ctx,time){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   if(cin.backdrop&&AUTHORED_BACKDROP_OVER[cin.backdrop.theme])drawAuthoredBackdrop(ctx,info,cin.backdrop,age,true);
+  if(info.springWallV8Ready===true&&cin.springWallV8)drawAuthoredSpringWall(ctx,info,cin.springWallV8,age,true);
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,false);
  }
 }
@@ -4029,7 +4106,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0,healedBefore=Number(intelUnit(actor)?.healing)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),...(spec.cinematic?.springWallV8?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
@@ -4037,6 +4114,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.surf)vfxKeys.push(...Object.values(spec.surf.vfx),...new Set(spec.surf.frames.map(f=>f[1]))); // Khaos rides his cloud
   if(spec.scene){const sc=authoredSceneData(spec.scene.src);vfxKeys.push(spec.scene.vfx,...(spec.scene.clips||[]));await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);} // painted basic scene; without it the plain clip plays
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  if(kind==='ultimate'&&def.slug==='thanh-de-xuan-than')info.springWallV8Ready=authoredSpringWallPackReady(def,spec);
   if(spec.acting?.scene&&typeof ultActing!=='undefined')await ultActing.prepare(def,spec.acting); // full-screen fire kept as bytes
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
