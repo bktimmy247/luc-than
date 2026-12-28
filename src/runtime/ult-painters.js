@@ -326,5 +326,86 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac};
+ // Thiết Phiến Kê Nữ (owner 28/12/2026: "a vẫn thích cái concept lốc của ulti cũ e nâng cấp chứ ko làm mới"): the feather
+ // fire whirlwind of her first ultimate, same two whirls crossing the enemy side, now with a body the foes are carried
+ // round in. She spins, the wind around her splits in two, both cut across the field, merge into one giant whirl, it bursts,
+ // and a last small whirl under every foe goes off once everything seems over.
+ const locLua=(()=>{
+  const H1=1500,H2=2250,H3=2860,H4=3580,E=4420,N=12,Z=.80,CX=280,CY=694,HT=560,TAU=6.2832,CSS=1/.92414;
+  const FIRE=[[0,'#120304'],[.45,'#4a0f08'],[.75,'#b8420e'],[1,'#ffc868']],ASH=[[0,'#080202'],[.5,'#1e0806'],[.76,'#7a1e0a'],[.92,'#e0601a'],[1,'#ffc060']];
+  const R=h=>30+124*Math.max(0,h)**1.05+22*Math.exp(-(((h-1)/.18)**2)),lerp=(a,b,k)=>a+(b-a)*k;
+  const off=A=>A.wide?(A.P('home',0,0).x-A.X(128))/CSS:0;
+  /** One layer of a whirl standing at css (x,y), z = 1 is as tall as the painting; both layers of one whirl share t and slot. */
+  const whirl=(A,key,x,y,z,a,o={})=>{
+   if(a<=.01||z<=.01)return;const put=(fr,al,slot)=>A.spr(key,fr,A.X(x),A.Y(y),(key==='locbung'?12.01:10.512)*z,{a:al,sx:o.sx,sy:o.sy,rot:o.rot,slot});
+   if(o.fr!=null)return put(o.fr,a,o.slot||0);
+   // the turn is painted in 12 steps: each step melts into the next one, so it never ticks. Odd and even steps keep a canvas of their own.
+   const v=(((A.age+(o.dt||0))/(o.ms||50))%N+N)%N,n=Math.floor(v),q=v-n,m=(n+1)%N,sl=20+2*(o.slot||0);
+   put(n,a*Math.min(1,1.7*(1-q)),sl+n%2);put(m,a*Math.min(1,1.7*q),sl+m%2);
+  };
+  const LAYERS=['locsau','loctruoc'];
+  /** The two whirls of the old ultimate: out of her spin, one over the back row, one round the front row, cutting across each other. */
+  const twin=(A,i)=>{
+   const t=A.age,D=off(A),q=A.k(1010,1460,'in2'),w=A.k(1490,1800,'io'),v=i?1:-1,x0=128+D,y0=486;
+   const x=t<1490?lerp(x0,i?246:270,q)+34*Math.sin(Math.PI*q):lerp(i?246:270,i?352:300,w)+(w>.6?(CX-(i?352:300))*(w-.6)/.4:0),y=t<1490?lerp(y0,i?700:352,q)+v*24*Math.sin(Math.PI*q):lerp(i?700:352,i?372:676,w)+(w>.6?(CY-(i?372:676))*(w-.6)/.4:0);
+   return {x,y,z:lerp(.21,.34,q)*(1-.25*A.k(1700,1820)),a:A.k(1000,1080)*(1-A.k(1720,1830)),rot:10*q*(1-w)-12*w};
+  };
+  const giant=A=>{const k=A.k,g=k(1640,2020,'back'),s=k(2690,2846,'in2');return {x:CX,y:CY,z:Z*(.26+.74*g),sx:(1-.46*s)*(1+.025*Math.sin(A.age/90)),sy:1+.05*s,a:k(1640,1740)*(A.age<H3?1:0),s};};
+  const pose=(A,s)=>{
+   const t=A.age,k=A.k,H=A.H,i=s.n,css=CSS,hx=(s.x-A.X(0))/css,hy=(s.y-A.Y(0))/css,h1=H1-20+s.row*34+s.col*26,a=k(h1,h1+90,'out')*(1-k(h1+130,h1+300));
+   const up=k(1690+i*36,2090+i*22,'io'),fall=k(H3+i*12,H3+330+i*22,'in2'),orb=up*(1-(t>=H3?1:0)),g=giant(A);
+   // the place in the whirl: its own height and its own turn, faster as the whirl grows
+   const lv=.20+.125*((i*5)%6),spin=(t-1690)/1000*TAU*1.55+Math.max(0,t-2600)**2*2e-5,ang=Math.atan2(hy-560,hx-CX)+spin,rr=R(lv)*Z*1.0*g.sx,ox=CX+rr*Math.cos(ang),oy=CY-lv*HT*Z+.27*rr*Math.sin(ang)+44;
+   let x=lerp(hx,ox,orb),y=lerp(hy,oy,orb),depth=Math.sin(ang)*orb;
+   if(t>=H3){const ang3=Math.atan2(hy-560,hx-CX)+(H3-1690)/1000*TAU*1.55+Math.max(0,H3-2600)**2*2e-5,r3=R(lv)*Z*.54,fx=CX+r3*Math.cos(ang3),fy=CY-lv*HT*Z+44;x=lerp(fx,hx,k(H3,H3+260+i*22,'out'));y=lerp(fy,hy,fall)-60*Math.sin(Math.PI*Math.min(1,fall*1.0))*(fall<1?1:0);}
+   const pop=H4+i*46,b=k(pop,pop+130,'out')*(1-k(pop+170,pop+400,'in2')),down=H3+330+i*22,land=k(down-10,down+30)*(1-k(down+30,down+190))+k(pop+385,pop+415)*(1-k(pop+415,pop+560));
+   return {x:A.X(x)+.18*a*H,y:A.Y(y)-(.08*a+.34*b)*H,rot:12*a+(t<H3?orb*(26*Math.sin(t/105+i*1.9)+16*Math.cos(ang)):(1-fall)*(i%2?-150:150)*(1-k(H3,H3+300)*.6))+(i%2?-14:14)*b,s:1-.10*orb+.13*depth,sx:1+.10*land,sy:1-.13*land,depth,
+    fire:Math.max(.55*a,.42*orb*(1-Math.max(0,depth)*.6)),ash:k(H3,H3+60)*(1-k(H4+260+i*40,E-60))};
+  };
+  const foe=(A,s,p)=>{const q={rot:p.rot,sx:p.sx,sy:p.sy,s:p.s};if(p.ash<1)A.unit(s.n,p.x,p.y,q);if(p.fire>.02)A.unit(s.n,p.x,p.y,{...q,map:FIRE,key:'lua',a:p.fire});if(p.ash>0)A.unit(s.n,p.x,p.y,{...q,map:ASH,key:'tro',a:p.ash});};
+  /** What stays: a small whirl under every foe. It winds up, then goes off in turn. */
+  const small=(A,s)=>{const b=H4+s.n*46,k=A.k;return {on:k(H3+230+s.n*30,H3+470+s.n*30)*(A.age<b?1:0),z:.125+.045*k(b-190,b-20,'in2'),x:(s.x-A.X(0))/CSS,y:(s.y-A.Y(0))/CSS+8,b};};
+  const plume=(A,put,j,x,y,an,l,a)=>{if(a<=.01)return;const c=A.ctx;c.save();c.globalAlpha*=Math.min(1,a);put(j%3,A.X(x),A.Y(y),l*.375*CSS/A.H,an);c.restore();};
+  return {
+   floor(A){
+    const t=A.age,k=A.k,D=off(A),own=k(230,820,'out')*(1-k(1000,1080)),big=k(1640,2000)*(1-k(H3+80,3300));for(const [key,till] of [['longvu',E],['vet',H4+300]])if(t<till)A.sheet(key);
+    A.dot(A.X(235),A.Y(470),4.9*A.H,'#5a1606',.80*k(200,900)*(1-k(3300,4000)),'source-over');A.dot(A.X(CX),A.Y(440),3.6*A.H,'#c8480c',.50*big+.35*k(H3-10,H3+40)*(1-k(H3+60,H3+420)),'lighter');A.dot(A.X(CX),A.Y(CY-6),2.0*A.H,'#ff8a28',.42*big,'lighter');
+    A.dot(A.X(128+D),A.Y(486),1.5*A.H,'#ff7a22',.55*own,'lighter');whirl(A,'locsau',128+D,496,(.08+.15*own)*(A.wide?1.6:1),own,{slot:0,ms:42});
+    for(const s of A.L){const w=small(A,s);A.dot(s.x,s.y,.8*A.H,'#f0701c',.5*w.on,'lighter');whirl(A,'locsau',w.x,w.y,w.z,w.on,{slot:4,ms:40});}
+   },
+   mid(A){
+    const t=A.age,g=giant(A);if(t>990&&t<1835)for(let i=0;i<2;i++){const w=twin(A,i);whirl(A,'locsau',w.x,w.y,w.z,w.a,{slot:1,ms:44,rot:w.rot});}
+    whirl(A,'locsau',g.x,g.y,g.z,g.a,{sx:g.sx,sy:g.sy,slot:2});
+    if(t<=960||t>=E-20)return;
+    A.L.map(s=>[s,pose(A,s)]).filter(q=>q[1].depth<=.12).sort((a,b)=>a[1].depth-b[1].depth).forEach(([s,p])=>foe(A,s,p));
+   },
+   over(A){
+    const t=A.age,k=A.k,H=A.H,D=off(A),own=k(230,820,'out')*(1-k(1000,1080)),put=A.sheet('longvu'),g=giant(A);
+    whirl(A,'loctruoc',128+D,496,(.08+.15*own)*(A.wide?1.6:1),own*.88,{slot:0,ms:42});
+    if(t>990&&t<1835)for(let i=0;i<2;i++){const w=twin(A,i);whirl(A,'loctruoc',w.x,w.y,w.z,w.a,{slot:1,ms:44,rot:w.rot});}
+    whirl(A,'loctruoc',g.x,g.y,g.z,g.a*.94,{sx:g.sx,sy:g.sy,slot:2});
+    if(t>960&&t<E-20)A.L.map(s=>[s,pose(A,s)]).filter(q=>q[1].depth>.12).sort((a,b)=>a[1].depth-b[1].depth).forEach(([s,p])=>foe(A,s,p));
+    // embers carried round the giant whirl, some in front of it
+    const e=k(1700,2000)*(t<H3?1:0);if(e>0)for(let j=0;j<(A.low?44:70);j++){const h=((t/900+A.r(j,1))*(.5+.6*A.r(j,2)))%1.08,a=A.r(j,3)*TAU+t/1000*TAU*(1.2+.8*A.r(j,4)),r=R(h)*Z*(1.12+.5*A.r(j,5))*g.sx;A.dot(A.X(CX+r*Math.cos(a)),A.Y(CY-h*HT*Z+.27*r*Math.sin(a)),(.05+.07*A.r(j,6))*H,A.r(j,7)<.5?'#ffb048':'#ff6a1c',e*(Math.sin(a)>-.2?.95:.3),'lighter');}
+    // the burst: the whirl unwinds over the whole field
+    if(t>=H3&&t<H3+470)whirl(A,'locbung',CX,CY,Z,1,{fr:Math.min(8,.5+(t-H3)/54),slot:3});
+    {const v=(t-H3)/420;if(v>=0&&v<1){A.dot(A.X(CX),A.Y(430),(2.2+2.4*v)*H,'#ff6a14',.85*(1-v)**1.6,'lighter');A.dot(A.X(CX),A.Y(430),(1.1+1.2*v)*H,'#ffb040',.55*(1-v)**2,'lighter');}}
+    for(const s of A.L){
+     const w=small(A,s);whirl(A,'loctruoc',w.x,w.y,w.z,w.on,{slot:4,ms:40});
+     const q=(t-w.b)/400;if(q>=0&&q<1){A.dot(s.x,s.y-.35*H,1.5*H*(.6+.6*q),'#ff7a20',.75*(1-q)**1.5,'lighter');whirl(A,'locbung',w.x,w.y,.25+.09*q,1,{fr:q*9,slot:4+s.n%3});}
+     // wind cuts across the body on every blow
+     const p=t<H3+300?pose(A,s):null;if(p)for(const [h,z,ro] of [[H1-20+s.row*34+s.col*26,2.1,s.col?-18:14],[H2+s.n*38,2.1,-22+s.n*9],[H2+260+s.n*38,1.9,24-s.n*8]]){const v=(t-h)/210;if(v<0||v>=1)continue;A.dot(p.x,p.y-.45*H,1.0*H,'#ff8a2a',.6*(1-v),'lighter');A.spr('vet',v*5,p.x,p.y-.48*H,z,{rot:ro});}
+    }
+    if(!put)return;
+    // feathers pulled out of the wind right past the viewer
+    for(let j=0;j<6;j++){const b=1180+j*265,v=(t-b)/(j<2?430:480);if(v<=0||v>=1||t>H3+40)continue;const up=j%2,x=lerp(up?470:-110,up?-130:500,v),y=(up?130+60*(j%3):770-46*(j%3))-(up?-56:70)*Math.sin(Math.PI*v);plume(A,put,j,x,y,(up?Math.PI:0)+(up?-.5:-.35)+(up?1.1:.95)*v,190+38*(j%3),Math.min(1,v*7)*Math.min(1,(1-v)*7)*.96);}
+    // thrown out by the burst, then sinking and burning out on the stones
+    if(t>H3-10&&t<E)for(let j=0;j<(A.low?26:40);j++){const a=TAU*(j/40)+.5*A.r(j,11),lf=900+520*A.r(j,12),v=(t-H3+10)/lf;if(v<=0||v>=1)continue;const o=1-(1-Math.min(1,v*2.4))**2.4,r=(80+230*A.r(j,13))*o,x=CX+24+r*Math.cos(a)*1.0+16*Math.sin(v*9+j),y=lerp(CY-60-360*A.r(j,14),CY-300+400*A.r(j,15),Math.min(1,v*1.25))+.45*r*Math.sin(a)*o,sway=.7*Math.sin(v*11+j*2);plume(A,put,j,x,y,a*(1-Math.min(1,v*2))+sway+(j%2?Math.PI:0),30+34*A.r(j,16),Math.min(1,v*12)*Math.min(1,(1-v)*3.4));if(v>.6)A.dot(A.X(x),A.Y(y),.16*H,'#ff8a30',.8*(1-v),'lighter');}
+    A.part({at:H1-60,ms:300,n:34,ref:'foes',box:[2.4,4],kind:'streak',col:['#ffb048','#ff6a1c'],ang:-20,spread:80,v:[2,6],size:[.02,.05],life:[220,460],drag:2,a:.9},1);
+    A.part({at:H3,ms:120,n:56,ref:'foes',box:[1.2,3],kind:'streak',col:['#ff7a22','#ffc060','#d83a10'],spread:360,v:[3,9],g:2,size:[.02,.06],life:[260,640],drag:1.8,a:.95},2);
+    A.part({at:H4,ms:420,n:60,ref:'foes',box:[2.6,4],kind:'dot',col:['#ff9a3a','#e0501c'],ang:-90,spread:40,v:[.6,2.2],size:[.012,.038],life:[420,860],a:.95,sway:.1,blend:'lighter'},3);
+   }
+  };
+ })();
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua};
 })();
