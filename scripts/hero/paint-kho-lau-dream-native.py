@@ -9,12 +9,16 @@ import numpy as np
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[2];DST=ROOT/'assets/vfx/kho-lau-cham-nu'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def cell(im,w,h):
- im=im.convert('RGBA');im.thumbnail((w-12,h-12),Image.Resampling.LANCZOS);out=Image.new('RGBA',(w,h));out.alpha_composite(im,((w-im.width)//2,(h-im.height)//2));a=np.array(out);rgb=a[:,:,:3].astype(float);m=rgb.min(2);mul=np.minimum(1,199/np.maximum(1,m));a[:,:,:3]=np.uint8(rgb*mul[:,:,None]);Y,X=np.mgrid[:h,:w];e=np.minimum(np.minimum(X,w-1-X),np.minimum(Y,h-1-Y));a[:,:,3]=np.uint8(a[:,:,3]*np.clip((e-2)/5,0,1));return Image.fromarray(a,'RGBA')
+def cell(im,w,h,fill=False):
+ im=im.convert('RGBA')
+ if fill:
+  sc=min((w-14)/im.width,(h-14)/im.height);im=im.resize((round(im.width*sc),round(im.height*sc)),Image.Resampling.LANCZOS)
+ else:im.thumbnail((w-12,h-12),Image.Resampling.LANCZOS)
+ out=Image.new('RGBA',(w,h));out.alpha_composite(im,((w-im.width)//2,(h-im.height)//2));a=np.array(out);rgb=a[:,:,:3].astype(float);m=rgb.min(2);mul=np.minimum(1,199/np.maximum(1,m));a[:,:,:3]=np.uint8(rgb*mul[:,:,None]);Y,X=np.mgrid[:h,:w];e=np.minimum(np.minimum(X,w-1-X),np.minimum(Y,h-1-Y));a[:,:,3]=np.uint8(a[:,:,3]*np.clip((e-2)/5,0,1));return Image.fromarray(a,'RGBA')
 def pack(k,images,w,h,cols,fm,role,source):
  rows=(len(images)+cols-1)//cols;out=Image.new('RGBA',(w*cols,h*rows));
  for i,im in enumerate(images):
-  im=cell(im,w,h);a=np.array(im);assert a[:3,:,3].max()==0 and a[-3:,:,3].max()==0 and a[:,:3,3].max()==0 and a[:,-3:,3].max()==0;assert a[:,:,3].max()>20;assert not np.any((a[:,:,3]>32)&(a[:,:,:3].min(2)>200));out.alpha_composite(im,((i%cols)*w,(i//cols)*h))
+  im=cell(im,w,h,k=='vfx-kl-dreamwoman');a=np.array(im);assert a[:3,:,3].max()==0 and a[-3:,:,3].max()==0 and a[:,:3,3].max()==0 and a[:,-3:,3].max()==0;assert a[:,:,3].max()>20;assert not np.any((a[:,:,3]>32)&(a[:,:,:3].min(2)>200));out.alpha_composite(im,((i%cols)*w,(i//cols)*h))
  b=io.BytesIO();out.save(b,'WEBP',lossless=True,method=4);raw=b.getvalue();hsh=hashlib.sha256(raw).hexdigest();name=f'{k}-{hsh[:8]}.webp';(DST/name).write_bytes(raw);print(k,out.size,len(raw),round(out.width*out.height*4/2**20,2),flush=True)
  return {'file':name,'frames':len(images),'cols':cols,'rows':rows,'cellW':w,'cellH':h,'atlasWidth':out.width,'atlasHeight':out.height,'frameMs':fm,'blend':'source-over','pivot':w/2,'foot':h/2,'role':role,'sha256':hsh,'bytes':len(raw),'generator':'scripts/hero/paint-kho-lau-dream-native.py; owner study generated source','sourceStudyArchive':'Kho-Lau-concept-source.zip (owner Library)',**source}
 def main():
@@ -27,7 +31,7 @@ def main():
    owner=(ROOT/'assets/characters/kho-lau-cham-nu'/origin['sourceClip']) if k=='vfx-kl-pillow' else DST/origin['sourceClip'];assert sha(owner)==origin['sourceSha256']
   clips[k]=pack(k,cells,w,h,cols,m['frameMs'],m['role'],{'sourceStudyFile':p.name,'sourceStudySha256':m['sha256'],'sourceStudyFrames':fr,**origin})
  # Exact original idle cell as a purple-gold dream echo; no additional hero or live animation.
- p=ROOT/'assets/characters/kho-lau-cham-nu/idle-0-903b5688.webp';assert sha(p)=='903b5688c02441a3ccfc4270ef62eb0556dcb34aabb01dd8720d4d8bf50209db';im=Image.open(p).convert('RGBA').crop((0,0,240,220));im=im.crop(im.getbbox());z=np.asarray(im).astype(np.float32);lum=(z[:,:,0]*.25+z[:,:,1]*.5+z[:,:,2]*.25)/255;z[:,:,:3]=np.stack((84+119*lum,61+95*lum,116+86*lum),-1);z[z[:,:,3]==0,:3]=0;im=Image.fromarray(np.uint8(z),'RGBA')
+ p=ROOT/'assets/characters/kho-lau-cham-nu/idle-0-903b5688.webp';assert sha(p)=='903b5688c02441a3ccfc4270ef62eb0556dcb34aabb01dd8720d4d8bf50209db';im=Image.open(p).convert('RGBA').crop((0,0,240,220));im=im.crop(im.getbbox());z=np.asarray(im).astype(np.float32);lum=(z[:,:,0]*.25+z[:,:,1]*.5+z[:,:,2]*.25)/255;z[:,:,:3]=np.clip(.72*np.stack((96+125*lum,71+110*lum,118+100*lum),-1)+.28*z[:,:,:3],0,244);z[z[:,:,3]==0,:3]=0;im=Image.fromarray(np.uint8(z),'RGBA')
  clips['vfx-kl-dreamwoman']=pack('vfx-kl-dreamwoman',[im],320,280,1,1000,'original sleeping heroine on real brocade cushion, separate translucent dream echo',{'sourceClip':p.name,'sourceSha256':sha(p),'sourceFrames':[0]})
  meta=json.loads((DST/'provenance.json').read_text());old=meta['clips'];
  for k in list(old):

@@ -386,7 +386,7 @@
       ]
     },
     "vfx-kl-dreamwoman": {
-      "file": "vfx-kl-dreamwoman-7ca89f31.webp",
+      "file": "vfx-kl-dreamwoman-b016fc31.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -399,8 +399,8 @@
       "pivot": 160.0,
       "foot": 140.0,
       "role": "original sleeping heroine on real brocade cushion, separate translucent dream echo",
-      "sha256": "7ca89f3101ef6b7b87ffa64b48eb537c3f706b175f0c7e7ac454c1084e245782",
-      "bytes": 19456,
+      "sha256": "b016fc31de0d9b75c366c3fadebe68ff1a0bbdc3236f8313b2e8634acd435d74",
+      "bytes": 54714,
       "generator": "scripts/hero/paint-kho-lau-dream-native.py; owner study generated source",
       "sourceStudyArchive": "Kho-Lau-concept-source.zip (owner Library)",
       "sourceClip": "idle-0-903b5688.webp",

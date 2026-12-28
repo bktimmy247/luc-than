@@ -1839,12 +1839,13 @@ function drawAuthoredKLDreamStage(ctx,info,age,plane){
  let pillowCount=0,pulsed=0,contacted=0;
  if(plane==='under'&&dream>.005){
   // Distinct soft curtains of plum brocade beside the scene, with the original field still visible.
-  const vs=bh*.82,vy=box.top+bh*.47;for(let j=0;j<2;j++){const side=j?1:-1,x=(j?box.right:box.left)-side*bh*.017;const drift=reduced?0:Math.sin(age*.0023+j*1.6)*h*.07;
-   spr('veil',frame(j,3),x+drift,vy,vs,dream*.71,side*.032,!!j,.29,1);spr('veil',frame(j+1,3),x-side*h*.25,vy-h*.47,vs*.63,dream*.37,-side*.10,!!j,.23,1);}
-  const G=Math.min(h*(1.65+.83*gather),bw*.52/(320/280),bh*.31),gw=G*320/280,gx=clamp(cx-f*h*.35,box.left+gw*.57,box.right-gw*.57),gy=clamp(headY-h*.53-G*.36,box.top+G*.57,box.bottom-G*.55);
-  spr('cloud',frame(2),gx,gy+h*.08,G*1.31,dream*.65,0,f<0,1.18,.81);
-  spr('dreamwoman',0,gx,gy,G,dream*(.57-.15*after),reduced?0:Math.sin(age*.002)*.025,f<0);
-  for(let j=0;j<3;j++){const s=j===0?1:-1,u=(j+1)/4,px=clamp(cx+s*h*(.69+.23*j),box.left+h*.32,box.right-h*.32),py=clamp(headY-h*.66+u*(cy-headY+h*1.22),box.top+h*.32,box.bottom-h*.32),dr=reduced?0:Math.sin(age*.0022+j*2.07)*h*.16;const pS=h*(.52+.095*j);spr('pillow',j%2,px+dr,py,pS,dream*(.69-.13*after),reduced?0:Math.sin(age*.0017+j)*.18,f<0);pillowCount++;}
+  const vs=bh*.70,vy=box.top+bh*.36;for(let j=0;j<2;j++){const side=j?1:-1,x=(j?box.right:box.left)-side*bh*.020;const drift=reduced?0:Math.sin(age*.0023+j*1.6)*h*.11;
+   spr('veil',frame(j,3),x+drift,vy,vs,dream*.64,side*.16,!!j,.38,1);spr('veil',frame(j+1,3),x-side*h*.16,vy-h*.34,vs*.67,dream*.35,-side*.15,!!j,.29,1);
+   spr('cloud',frame(j+2),x-side*h*.33,vy+vs*.27,h*1.14,dream*.39,side*.13,!!j,1.06,.66);}
+  const G=Math.min(h*(1.88+1.06*gather),bw*.77/(320/280),bh*.40),gw=G*320/280,gx=clamp(cx-f*h*.33,box.left+gw*.54,box.right-gw*.54),gy=clamp(headY-h*.15,box.top+G*.58,box.bottom-G*.55);
+  spr('cloud',frame(2),gx,gy+h*.10,G*1.19,dream*.51,0,f<0,1.13,.80);
+  spr('dreamwoman',0,gx,gy,G,dream*(.75-.12*after),reduced?0:Math.sin(age*.002)*.025,f<0);
+  for(let j=0;j<3;j++){const s=j===0?1:-1,u=(j+1)/4,px=clamp(cx+s*h*(.69+.23*j),box.left+h*.32,box.right-h*.32),py=clamp(headY-h*.66+u*(cy-headY+h*1.22),box.top+h*.32,box.bottom-h*.32),dr=reduced?0:Math.sin(age*.0022+j*2.07)*h*.16;const pS=h*(.43+.075*j);spr('pillow',j%2,px+dr,py,pS,dream*(.56-.11*after),reduced?0:Math.sin(age*.0017+j)*.18,f<0);pillowCount++;}
   for(let j=0;j<Math.min(4,P.length);j++){const H=P[Math.floor(j*P.length/Math.min(4,P.length))],x=H.x-f*h*.23,y=H.y-h*.18;const drift=reduced?0:Math.sin(age*.002+j)*h*.17;spr('cloud',frame(j),x+drift,y,h*(1.32+.21*(j%2)),dream*.55,0,f<0,1.17,.69);}
   if(age<beats[0].t){const q=sm(1200,release-80,age);spr('owner-orb',frame(1,8),cx-f*h*.18,cy-h*.93,h*(.86+.88*q),dream*.81*q,reduced?0:age*.00032,f<0);}
   const rows=[];for(const H of P){let R=rows.find(R=>Math.abs(R.y-H.y)<h*.38);if(!R){R={y:H.y,xs:[]};rows.push(R);}R.xs.push(H.x);}rows.sort((a,b)=>a.y-b.y);
@@ -1853,11 +1854,11 @@ function drawAuthoredKLDreamStage(ctx,info,age,plane){
  }
  for(let j=0;j<beats.length;j++){
   const s=beats[j],dt=age-s.t,dur=j===2?Math.min(490,end-s.t):265;if(dt<0||dt>=dur)continue;pulsed++;
-  const p=sm(0,dur,dt),a=fade(0,32,j===2?210:110,dur,dt),S=h*(.70+.53*j)*(1+.42*p),gy=cy+h*(.10+.10*j),fr=clamp(Math.floor(dt/(dur/6)),0,5);
+  const p=sm(0,dur,dt),a=fade(0,32,j===2?210:110,dur,dt),S=h*(.75+.56*j)*(1+.44*p),gy=cy+h*(.10+.10*j),fr=clamp(Math.floor(dt/(dur/6)),0,5);
   if(plane==='under'){
    spr('pulse',fr,cx,gy,S,a*(.84+.06*j),0,f<0,1.22,.86);
-   const i=j===2?Math.min(7,5+Math.floor(dt/95)):Math.min(5,Math.round(j*1.9+p*2));spr('owner-orb',i,cx-f*h*.10,cy-h*(.82-.05*j),S*.93,a*(j===2?.96:.80),reduced?0:(j%2?-1:1)*(.12+.20*p),f<0,1.12,1);
-   if(j===2)spr('owner-sweep',Math.floor(dt/70),cx-f*h*.10,cy+h*.07,S*1.10,a*.87,0,f<0,1.13,.83);
+   const i=j===2?Math.min(7,5+Math.floor(dt/95)):Math.min(5,Math.round(j*1.9+p*2));spr('owner-orb',i,cx-f*h*.10,cy-h*(.82-.05*j),S*.93,a*(j===2?.96:.85),reduced?0:(j%2?-1:1)*(.12+.20*p),f<0,1.12,1);
+   if(j===2)spr('owner-sweep',Math.floor(dt/70),cx-f*h*.10,cy+h*.07,S*1.10,a*.82,0,f<0,1.13,.83);
   }else if(j===2)spr('pulse',fr,cx,gy+h*.38,S,a*.44,0,f<0,1.20,.60);
  }
  for(const H of P){const th=Math.max(40,H.h||h),dt=age-H.at;if(dt<0||dt>=Math.min(480,end-H.at))continue;contacted++;const p=sm(0,270,dt),a=fade(0,42,230,480,dt),S=th*(.50+.38*p);
