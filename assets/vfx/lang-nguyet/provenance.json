@@ -100,6 +100,246 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "9323d49da65f370cfae2b1456cb5dbd4f1606803ce98ac045ac7d2f16fbadde7",
       "bytes": 993584
+    },
+    "vfx-ult-wind-rear": {
+      "frames": 12,
+      "cellW": 393,
+      "cellH": 527,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 12,
+      "pivot": 234.119,
+      "foot": 511.006,
+      "role": "12-phase closed artist-painted wind vortex rear depth",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-wind-rear-0-e87f2931.webp",
+          "cols": 4,
+          "rows": 3,
+          "frames": 12,
+          "atlasWidth": 1572,
+          "atlasHeight": 1581,
+          "sha256": "e87f293186d30d5a5f9dc7d2449b4023a287ad8f4f047dc27c902bf2b3a4a4a8",
+          "bytes": 2108184
+        }
+      ]
+    },
+    "vfx-ult-wind-front": {
+      "frames": 12,
+      "cellW": 393,
+      "cellH": 527,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 12,
+      "pivot": 234.119,
+      "foot": 511.006,
+      "role": "12-phase closed artist-painted wind vortex front depth",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-wind-front-0-1ad5ffff.webp",
+          "cols": 4,
+          "rows": 3,
+          "frames": 12,
+          "atlasWidth": 1572,
+          "atlasHeight": 1581,
+          "sha256": "1ad5ffff57228b1f223ac196150d302a3f8e71d678093862586529f2c4b51905",
+          "bytes": 1870394
+        }
+      ]
+    },
+    "vfx-ult-floor": {
+      "frames": 1,
+      "cellW": 352,
+      "cellH": 157,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pageFrames": 1,
+      "pivot": 190.037,
+      "foot": 83.181,
+      "role": "approved dark jade ground vortex",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-floor-0-526d3584.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 352,
+          "atlasHeight": 157,
+          "sha256": "526d35843db5a1a33be3e57ab3a17d0a3eb4a7eca85461e154961164a8c3eb09",
+          "bytes": 58304
+        }
+      ]
+    },
+    "vfx-ult-mist": {
+      "frames": 1,
+      "cellW": 444,
+      "cellH": 616,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pageFrames": 1,
+      "pivot": 192.088,
+      "foot": 306.561,
+      "role": "approved rear atmospheric wall",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-mist-0-9c913413.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 444,
+          "atlasHeight": 616,
+          "sha256": "9c913413117717342b7ef73bb86c5d4cf72691940fb0f69c7673134d48332dfc",
+          "bytes": 158584
+        }
+      ]
+    },
+    "vfx-ult-inner": {
+      "frames": 1,
+      "cellW": 269,
+      "cellH": 434,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pageFrames": 1,
+      "pivot": 57.334,
+      "foot": 145.386,
+      "role": "approved spiral channels",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-inner-0-db9cdb95.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 269,
+          "atlasHeight": 434,
+          "sha256": "db9cdb959bcf44ad8915f0dd0c856d7ecbe54ae9d843b1bc56a3365b3bf7ac8f",
+          "bytes": 51234
+        }
+      ]
+    },
+    "vfx-ult-fore": {
+      "frames": 1,
+      "cellW": 435,
+      "cellH": 673,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pageFrames": 1,
+      "pivot": 213.539,
+      "foot": 293.673,
+      "role": "approved close foreground gusts",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-fore-0-6674773e.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 435,
+          "atlasHeight": 673,
+          "sha256": "6674773eeee0c82939339655acd404a36f58a54e8c01e49e3fc076394bf61733",
+          "bytes": 105422
+        }
+      ]
+    },
+    "vfx-ult-ring": {
+      "frames": 1,
+      "cellW": 155,
+      "cellH": 58,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pageFrames": 1,
+      "pivot": 79.098,
+      "foot": 27.792,
+      "role": "actual target footprint swirl",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-ring-0-b5158fac.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 155,
+          "atlasHeight": 58,
+          "sha256": "b5158facb12b6e552b8090f598e1f1a3a3ce7374ecd0bf2d2f65da915f987e5d",
+          "bytes": 6600
+        }
+      ]
+    },
+    "vfx-ult-contact": {
+      "frames": 3,
+      "cellW": 166,
+      "cellH": 146,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 3,
+      "pivot": 80.606,
+      "foot": 77.813,
+      "role": "localized actual target jade contact",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-contact-0-b396e7dd.webp",
+          "cols": 1,
+          "rows": 3,
+          "frames": 3,
+          "atlasWidth": 166,
+          "atlasHeight": 438,
+          "sha256": "b396e7dd03f840b49a5239e92139758adfcc03ffde810190db1e6961ec93b564",
+          "bytes": 18218
+        }
+      ]
+    },
+    "vfx-ult-native-arrow": {
+      "frames": 1,
+      "cellW": 163,
+      "cellH": 92,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pageFrames": 1,
+      "pivot": 81.5,
+      "foot": 46.0,
+      "role": "native ultimate owner arrow frame 0, original approved tint",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-native-arrow-0-3fa56a32.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 163,
+          "atlasHeight": 92,
+          "sha256": "3fa56a32b95567164367ab0e7566ed8939bdfbd4a3aacad9882ebdbf5adeb153",
+          "bytes": 15196
+        }
+      ]
+    },
+    "vfx-ult-leaf": {
+      "frames": 6,
+      "cellW": 162,
+      "cellH": 65,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 81.0,
+      "foot": 32.5,
+      "role": "organic carved leaf plates",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-leaf-0-07016e94.webp",
+          "cols": 2,
+          "rows": 3,
+          "frames": 6,
+          "atlasWidth": 324,
+          "atlasHeight": 195,
+          "sha256": "07016e94b696ca1017d4cbbc76a4ddee10ec96a93135ca03f9c82a0073f55e87",
+          "bytes": 72522
+        }
+      ]
     }
   },
   "sfx": {
@@ -190,5 +430,14 @@
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
     }
+  },
+  "upgrade": {
+    "ownerApproved": "2026-12-28 15:57 ICT, six-layer V3 concept",
+    "conceptArchiveSha256": "10b3bb865a6aa2be1164d135aebd80bc8bc46912c3dfb55e7d235dbea6b5bede",
+    "windPhases": "12-frame closed cycle; approved brush art phases 0,3,6,9, remaining phases drawn by the same wind_art.py; separate rear and front",
+    "staticLayers": "approved rear atmospheric wall, inner veins, foreground strokes; floor vortex split from real-target footprint rings; localized contact fans use same approved brush and palettes",
+    "nativeArrow": "first 376x202 cell of vfx-ultimate-9323d49d.webp, owner-approved crop and jade tint; original atlas and bow retained",
+    "encoding": "lossless RGBA WebP, feathered edges and minimum RGB channel capped below near-white; per-hero lazy scene pages",
+    "sceneTiming": "source release 4110, hit 4510 once, recovery 6000; existing 2200ms post-release wall mapping and 6ms slowmo unchanged"
   }
 }

@@ -326,5 +326,72 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac};
+ // <<< lang-nguyet
+ // Bão Phong Vũ Tiễn, owner-approved six-layer wind painting (28/12).
+ // All times are the original SOURCE clock: release 4110, one hit 4510,
+ // recovery 6000. Legacy phase-B wall mapping and SFX remain untouched.
+ const langNguyet=(()=>{
+  const RELEASE=4110,HIT=4510,FROM=4030,TO=5650,END=6000,N=12;
+  const lerp=(a,b,t)=>a+(b-a)*t,px=v=>v/.92414,clamp=v=>Math.max(0,Math.min(1,v));
+  const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+  const hCss={'wind-rear':527.2,'wind-front':527.2,floor:145.3333333333,mist:570.6666666667,inner:402,fore:623.3333333333,ring:48,contact:121.3333333333,'native-arrow':92,leaf:72};
+  const still=(A,key,x,y,a,o={})=>{if(a>.004)A.spr(key,0,x,y,css(hCss[key])*(o.s||1),{...o,a});};
+  // Native bow location in the real formation, not a fixed screen coordinate.
+  // In landscape and for the other side it follows the actual caster.
+  const bow=A=>A.P('home',.18,-.56);
+  const main=A=>{const k=A.k,t=A.age,b=bow(A),u=k(3750,4410,'io'),take=k(3730,4420,'io'),squeeze=k(4310,4440,'in2')*(1-k(4460,HIT,'out'));
+   return {x:lerp(b.x,A.X(252),u),y:lerp(b.y+.28*A.H,A.Y(647),u),s:lerp(.20,1.05,take)*(1+.04*k(HIT,HIT+110)),sx:.89*(1-.25*squeeze),sy:1+.045*squeeze,a:k(3730,4120)*(1-k(5000,5520))};};
+  // Closed 12-phase loop sampled in source-time, crossfading adjacent frames.
+  // Alternating slots also remain safe if the artwork later uses byte palettes.
+  const revolve=(A,key,v,alpha,slot)=>{if(alpha<=.004)return;const q=((A.age-HIT)/50+6+N*10)%N,n=Math.floor(q),f=q-n,m=(n+1)%N;
+   const put=(frame,a)=>A.spr(key,frame,v.x,v.y,css(hCss[key])*v.s,{a,sx:v.sx,sy:v.sy,slot:slot+frame%2});
+   put(n,alpha*Math.min(1,1.7*(1-f)));put(m,alpha*Math.min(1,1.7*f));
+  };
+  // Visual displacements only. The combat domain still resolves ALL targets
+  // once at HIT; this slight stagger is reaction, not extra damage.
+  const pose=(A,s)=>{const k=A.k,t=A.age,i=s.n,hold=k(FROM,4390,'io')*(1-k(5220,TO,'io')),
+   groundX=s.x+px((s.col? -4: -2)*hold),groundY=s.y+px([62,9,-41][s.row]||0)*hold,
+   lag=i*22,up=k(4200+lag,4460+lag*.45,'io')*(1-k(4800+lag,5350+lag*.3,'in2')),
+   blast=k(HIT+lag,HIT+92+lag,'out')*(1-k(HIT+130+lag,HIT+430+lag,'io')),
+   land=k(5330+lag*.3,5380+lag*.3)*(1-k(5380+lag*.3,5560+lag*.3));
+   const boss=!!(s.u?.huntForm||s.u?.sourceId==='huntboss'),d=(i%2?-1:1),can=reduced()?0:1,drift=(.10*Math.sin(t/94+i*1.7)*up+d*.20*blast)*s.h;
+   return {groundX,groundY,x:groundX+can*drift,y:groundY-(boss?0:can*((.31+.05*(i%3))*up+.26*blast)*s.h),rot:boss?can*4*blast:can*(d*(11+3*(i%3))*up+d*18*blast),sx:1+.08*land*can,sy:1-.11*land*can,lag};};
+  const arrow=(A,x,y,w,angle,a)=>{if(a>.004)A.spr('native-arrow',0,x,y,css(w*hCss['native-arrow']/163),{a,rot:angle*180/Math.PI+30});};
+  const bowShot=A=>{const t=A.age,k=A.k,b=bow(A);for(let j=0;j<3;j++){const start=RELEASE+j*42,end=HIT-18+j*20,u=k(start,end,'in2');if(t<start||t>end+90)continue;const dx=A.X(260+j*18)-b.x,dy=A.Y(420-j*42)-b.y;
+   const x=b.x+dx*u,y=b.y+dy*u-Math.sin(u*Math.PI)*.34*A.H;arrow(A,x,y,57+j*7,Math.atan2(dy-.34*A.H*Math.PI*Math.cos(u*Math.PI),dx),k(start,start+45)*(1-k(end,end+90))*.93);}};
+  const rain=(A,s,p)=>{const t=A.age,k=A.k;for(let j=0;j<2;j++){const start=4170+s.n*17+j*38,end=HIT+p.lag+j*44,u=k(start,end,'in2');if(t<start||t>end+140)continue;const sx=p.x+px((s.col?1:-1)*(21+12*j)),sy=p.y-s.h*(1.50+j*.28),ex=p.x+px(j?7:-5),ey=p.y-s.h*.48,ang=Math.atan2(ey-sy,ex-sx);arrow(A,lerp(sx,ex,u),lerp(sy,ey,u),65+9*j,ang,k(start,start+90)*(1-k(end,end+140))*.84);}};
+  const leaves=A=>{const t=A.age,k=A.k,put=A.sheet('leaf'),a=k(4020,4440)*(1-k(5260,5700));if(!put||a<=.004)return;const count=A.low?21:43,ctx=A.ctx;
+   for(let j=0;j<count;j++){const r=(s)=>A.r(j,s),v=((t-4000)/(940+400*r(1))+r(2)+20)%1,g=TAU*r(3)+(t-HIT)*.0032,rad=38+102*r(4);let x=A.X(254+rad*Math.cos(g)),y=A.Y(190+540*v+24*Math.sin(g));if(x<A.X(145)&&y>A.Y(405)&&y<A.Y(530))continue;
+    const width=3+9*r(5),op=a*(.4+.5*r(6))*Math.min(1,v*9)*Math.min(1,(1-v)*7);ctx.save();ctx.globalAlpha*=op;put(j%6,x,y,css(width/2.5),g+.42*Math.sin(t/120+j));ctx.restore();}
+   // A few veined leaves on the near plane, not hundreds of flat triangles.
+   const NEAR=[[45,190,48,-28],[143,155,33,36],[348,266,35,130],[38,650,41,24],[243,723,51,-22],[366,686,35,68],[131,704,28,35]];
+   NEAR.slice(0,A.low?4:7).forEach(([x,y,w,o],j)=>{const dt=(t-HIT)/1000,g=(o+dt*(25+j*6))*Math.PI/180;ctx.save();ctx.globalAlpha*=a*.82;put(j%6,A.X(x+dt*(22+7*j)),A.Y(y+dt*(24-6*j)),css(w/2.5),g);ctx.restore();});
+  };
+  return {
+   floor(A){const t=A.age,k=A.k,H=A.H,b=bow(A);
+    // Keep the exact cast assets requested throughout the cast. Main cone pages
+    // are each one atlas; low-memory path draws fewer secondary particles.
+    for(const key of ['wind-rear','wind-front','mist','inner','fore','floor','ring','contact','native-arrow','leaf'])A.sheet(key);
+    A.dot(b.x,b.y,.85*H,'#154f46',.38*k(3250,4090)*(1-k(RELEASE,4450)),'source-over');
+    const a=k(3820,4380)*(1-k(5220,5750));A.dot(A.X(265),A.Y(603),2.55*H,'#245b4b',.52*a,'source-over');
+    still(A,'floor',A.X(278),A.Y(607),.94*a,{sx:1+.045*Math.sin(t/90)});
+    for(const s of A.L){const p=pose(A,s),q=k(4050+p.lag,4390+p.lag)*(1-k(5260+p.lag,5700));if(q<=.004)continue;
+     A.dot(p.groundX,p.groundY-.08*H,.55*H,'#427b56',q*.30,'source-over');still(A,'ring',p.groundX,p.groundY,.72*q,{s:.72+.16*Math.sin(t/130+s.n),rot:Math.sin(t/190+s.n)*7});}
+   },
+   mid(A){const t=A.age,k=A.k,v=main(A);still(A,'mist',A.X(195),A.Y(402),.89*k(3900,4380)*(1-k(5110,5590)),{sx:1+.02*Math.sin(t/140)});
+    revolve(A,'wind-rear',v,v.a*.96,20);
+    // Enemy bodies are painted between wind planes, never moved in simulation.
+    if(t>=FROM&&t<TO&&!reduced())for(const s of A.L){const p=pose(A,s);A.unit(s.n,p.x,p.y,{rot:p.rot,sx:p.sx,sy:p.sy});}
+   },
+   over(A){const t=A.age,k=A.k,v=main(A);revolve(A,'wind-front',v,v.a*.78,24);
+    still(A,'inner',A.X(195),A.Y(402),.67*k(4180,4460)*(1-k(5030,5480)),{sx:1+.025*Math.sin(t/90)});
+    bowShot(A);for(const s of A.L){const p=pose(A,s);rain(A,s,p);const born=HIT-16+p.lag*.7,f=(t-born)/460;if(f<0||f>=1)continue;
+     const a=Math.min(1,.65+f*7)*(1-f)**1.45;A.dot(p.x,p.y-.48*s.h,.82*s.h,'#478a63',.45*a,'source-over');A.spr('contact',s.n%3,p.x,p.y-.48*s.h,css(hCss.contact)*(.60+.56*f),{a:a*.86,rot:(s.n%2?-12:12)+15*f});}
+    still(A,'fore',A.X(195),A.Y(402),.79*k(4100,4430)*(1-k(5060,5600)),{sx:1+.018*Math.sin(t/85),rot:1.5*Math.sin(t/130)});
+    leaves(A);const a=k(4200,4480)*(1-k(5310,5710));if(a>.004){const n=A.low?28:62;for(let j=0;j<n;j++){const q=((t-4190)/(700+500*A.r(j,2))+A.r(j,3)+20)%1,x=A.X(41+345*A.r(j,4)+Math.sin(q*TAU+j)*13),y=A.Y(155+585*q);if(x<A.X(145)&&y>A.Y(398)&&y<A.Y(535))continue;A.dot(x,y,px(.65+1.45*A.r(j,5)),j%4?'#7dbd8a':'#c0c87b',a*(.25+.55*A.r(j,6))*Math.min(1,q*8)*Math.min(1,(1-q)*7));}}
+   }
+  };
+ })();
+ // >>> lang-nguyet
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'lang-nguyet':langNguyet};
 })();
