@@ -2912,6 +2912,8 @@ function authoredActFoe(k,t,out){
 function authoredEachPlan(spec,ids){return spec.hits.map((_,i)=>({targets:ids[i]?[ids[i]]:[],index:i}));}
 // hitTargets 'skip' (Lãng Thạch): a stone skips along `ids` and starts over when it runs out of foes; the engine says how many skips this throw has.
 function authoredSkipPlan(spec,ids,skips){return spec.hits.map((_,i)=>({targets:i<skips&&ids.length?[ids[i%ids.length]]:[],index:i}));}
+// hitTargets 'leap' (Lân Vũ): every hit but the last lands on one foe of `path` in turn, over again when it runs out; the last one is for all.
+function authoredLeapPlan(spec,ids,path){const p=(path||ids).filter(id=>ids.includes(id));return spec.hits.map((_,i)=>({targets:i===spec.hits.length-1?ids.slice():p.length?[p[i%p.length]]:[],index:i}));}
 /** The stone's hops: it leaves the foe of one hit on that hit and reaches the foe of the next one on the next. */
 function authoredSkipFlights(spec,plan){return plan.slice(1).flatMap((p,i)=>p.targets.length?[{t:getUnit(p.targets[0]),src:getUnit(plan[i].targets[0]),from:spec.hits[i],to:spec.hits[i+1]}]:[]);}
 // The attacker's pose, or null: {x (px, screen), y, sx, sy, sk}.
@@ -4042,7 +4044,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):spec.hitTargets==='each'?authoredEachPlan(spec,info.targets):spec.hitTargets==='skip'?authoredSkipPlan(spec,info.targets,cast.skips||spec.hits.length):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);if(spec.swap&&cast.board)authoredBoardSwap(info,cast.board);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=spec.lanes?ultActing.lanes(spec,info.targets):spec.hitTargets==='each'?authoredEachPlan(spec,info.targets):spec.hitTargets==='skip'?authoredSkipPlan(spec,info.targets,cast.skips||spec.hits.length):spec.hitTargets==='leap'?authoredLeapPlan(spec,info.targets,cast.path):authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);if(spec.swap&&cast.board)authoredBoardSwap(info,cast.board);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
@@ -4140,7 +4142,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    }
   }
-  if(spec.acting&&info.targets[0]&&getUnit(info.targets[0])){info.acting=authoredActingPlan(spec.acting,actor,getUnit(info.targets[0]));info.lungeTargetId=info.acting.targetId;if(info.board?.us.length)info.acting.riderAt=(i,at)=>authoredBoardWhere(info,i,at);}
+  if(spec.acting&&info.targets[0]&&getUnit(info.targets[0])){info.acting=authoredActingPlan(spec.acting,actor,getUnit(info.targets[0]));info.lungeTargetId=info.acting.targetId;if(info.board?.us.length)info.acting.riderAt=(i,at)=>authoredBoardWhere(info,i,at);if(spec.hitTargets==='leap')info.acting.hops=info.plan.slice(0,-1).map((q,i)=>({id:q.targets[0],at:spec.hits[i]}));}
   if(spec.surf){info.surf=authoredSurfPlan(info);if(info.surf)abortHome=info.surf.home;}
   if(spec.scene){info.scenic=authoredScenePlan(info);if(info.scenic)abortHome=info.scenic.home;}
   if(!clipLeads)armMotion();
