@@ -4,6 +4,8 @@ on:
     paths:
       - 'index.html'
       - 'src/domain/tower/**'
+      - 'src/ui/tower-runtime.js'
+      - 'src/ui/folded/tower-runtime-v1-body.html'
       - 'src/ui/tower-battle-runtime.js'
       - 'src/ui/folded/tower-battle-v1-body.html'
       - 'tests/tower-accepted-return.test.mjs'

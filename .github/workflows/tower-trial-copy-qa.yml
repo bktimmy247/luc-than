@@ -7,6 +7,8 @@ on:
       - 'src/ui/folded/tower*'
       - 'src/ui/folded/index-concepts-head.html'
       - 'tests/tower-progress.test.mjs'
+      - 'tests/tower-milestone-claim.test.mjs'
+      - 'scripts/qa-tower-milestone-claim-browser.mjs'
       - 'scripts/qa-tower-trial-copy-browser.mjs'
       - '.github/workflows/tower-trial-copy-qa.yml'
   workflow_dispatch:
@@ -26,6 +28,19 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node scripts/qa-tower-trial-copy-browser.mjs
+      - name: Real guest Tower milestone claim desktop and mobile
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-tower-milestone-claim-browser.mjs
+      - name: Upload Tower milestone evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tower-milestone-claim-evidence
+          path: evidence/tower-milestone-claim/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
       - name: Upload Tower trial evidence
         if: always()
         uses: actions/upload-artifact@v4
