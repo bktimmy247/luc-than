@@ -119,7 +119,7 @@
       "bytes": 43348
     },
     "vfx-nb-grove": {
-      "file": "vfx-nb-grove-6445d81a.webp",
+      "file": "vfx-nb-grove-08f2eb1d.webp",
       "frames": 4,
       "cols": 2,
       "rows": 2,
@@ -134,11 +134,11 @@
       "role": "dark thorn woodland arch with red pollen",
       "generator": "scripts/hero/build-hoa-nghiet-nu-nightbloom.py (original fixed-seed art and derived owner VFX bloom)",
       "keying": "true alpha; feathered cell edges; no opaque near-white",
-      "sha256": "6445d81a688233efc1b22b68658716c701d4d22b51bbb457f1e5b891d48c7619",
-      "bytes": 596712
+      "sha256": "08f2eb1d3165f69b016f8370ce22ab70bc2cacddc7862b5d8c4211be54eb84a8",
+      "bytes": 617396
     },
     "vfx-nb-root": {
-      "file": "vfx-nb-root-a49ff848.webp",
+      "file": "vfx-nb-root-0fc81c34.webp",
       "frames": 4,
       "cols": 2,
       "rows": 2,
@@ -153,8 +153,8 @@
       "role": "twisted thorn root braided strip, directional",
       "generator": "scripts/hero/build-hoa-nghiet-nu-nightbloom.py (original fixed-seed art and derived owner VFX bloom)",
       "keying": "true alpha; feathered cell edges; no opaque near-white",
-      "sha256": "a49ff848369362df66cc22f6d31804de73842b21c3eb880b8fa486974417b4cf",
-      "bytes": 259330
+      "sha256": "0fc81c341d9e7a40c9bcade9842b3f41a78df778c8d288e72cc5c9dd81d881f2",
+      "bytes": 284170
     },
     "vfx-nb-floor": {
       "file": "vfx-nb-floor-a9707ac0.webp",

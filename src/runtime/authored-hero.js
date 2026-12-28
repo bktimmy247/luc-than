@@ -2128,11 +2128,11 @@ function authoredNightbloomUnder(k){
  const {age,body:H,crop,lv,reduced}=k;if(!k.foeUnits.length)return;
  const T=authoredNightbloomTargets(k),F=authoredNightbloomFront(k,T),first=F.first,last=F.last;
  const on=nightbloomSm((age-k.from)/550),finalFade=1-nightbloomSm((age-(last+650))/740),sweep=nightbloomSm((age-k.release)/140)*finalFade;
- authoredBackdropGrade(k,[.56,.26,.40],lv*.67);
+ authoredBackdropGrade(k,[.56,.36,.45],lv*.51);
  // A deep, hostile thorn canopy arches around the OPEN combat-name zone,
  // leaving the native umbrella body visible and turning red only at impact.
  const top=Math.min(...T.map(t=>t.y-t.h)),gx=(k.ax+k.fx)*.5,gy=Math.max(crop.top+H*.56,top-H*.98);
- const span=Math.min(crop.width*1.08,7.6*H),canopy=lv*on*(.72+.21*nightbloomSm((age-k.release)/350));
+ const span=Math.min(crop.width*1.13,7.8*H),canopy=lv*on*(.61+.31*nightbloomSm((age-k.release)/350));
  authoredNightbloomCycle(k,'grove',reduced?1:age*.0018,gx,gy,span,H*2.25,canopy);
  const charge=nightbloomSm((age-(k.release-910))/530)*(1-nightbloomSm((age-k.release)/240));
  if(charge>.01){
@@ -2149,7 +2149,30 @@ function authoredNightbloomUnder(k){
   const w=Math.max(H*.18,Math.abs(F.x-F.start)),center=(F.start+F.x)*.5;
   for(const [j,y] of rows.entries()){
    const grow=nightbloomSm((age-k.release)/Math.max(1,first-k.release));
-   authoredNightbloomCell(k,'root',(j+Math.floor((reduced?0:age)*.004))%4,center,y-H*.015,w+H*.22,H*(.29+.14*grow),lv*sweep*(.78+(j===rows.length-1)*.18),0,F.dir<0);
+   authoredNightbloomCell(k,'root',(j+Math.floor((reduced?0:age)*.004))%4,center,y-H*.015,w+H*.22,H*(.36+.24*grow),lv*sweep*(.81+(j===rows.length-1)*.17),0,F.dir<0);
+  }
+ }
+ // The owner's distinct huge carnivorous flower travels just behind the
+ // front, in the back plane. The jaws snap open at each native column's
+ // contact, then erupt red sap into the rootbed. Its head remains visible
+ // above heroes without covering the characters themselves.
+ const dt=age-first,p=nightbloomSm((dt+380)/380);
+ if(!reduced&&dt>=-380&&age<last+780){
+  const q=age-last,end=1-nightbloomSm((q-235)/545),s=H*(1.98+.46*p);
+  const fr=dt<0?Math.min(3,Math.floor((dt+380)/98)):dt<125?4:q< -100?5:q<105?4:q<285?6:q<440?7:q<590?8:9;
+  const cy=T.reduce((n,t)=>n+t.y,0)/T.length;
+  const xx=Math.max(crop.left+H*.83,Math.min(crop.right-H*.83,F.x-F.dir*.16*H));
+  authoredNightbloomCell(k,'bloom',fr,xx,cy-H*.23,s*1.68,s,lv*p*end*.95,0,F.dir<0,true);
+ }
+ // Pollen and red petals drift in the far woodland before the root sweep.
+ // Tiny individually moving pieces occupy different depths, not a flat red veil.
+ if(!reduced&&age<last+580){
+  for(let j=0;j<21;j++){
+   const R=v=>authoredBackdropRand(778+j,v),p=((age-k.from)/(980+R(1)*720)+R(2))%1;
+   const x=crop.left+crop.width*(.09+.81*R(3)) + H*.16*Math.sin(p*6+j);
+   const y=gy-H*.62+(H*1.65+R(4)*H*.55)*p;
+   const s=H*(.045+.06*R(5));
+   authoredNightbloomCell(k,'petal',j%4,x,y,s,s,lv*on*Math.sin(p*Math.PI)*.62,R(6)*6+p*3);
   }
  }
  for(const t of T){
@@ -2176,21 +2199,13 @@ function authoredNightbloomUnder(k){
 function authoredNightbloomOver(k){
  const {age,body:H,lv,reduced}=k;if(!k.foeUnits.length||reduced)return;
  const T=authoredNightbloomTargets(k),F=authoredNightbloomFront(k,T),first=F.first,last=F.last;
- // One signature MONSTROUS FLOWER, not a copy on every foe. The owner-supplied
- // flower mouth opens at the leading wave contact, moves through the original
- // stagePlan, then sinks into the rootbed as the smaller flowers blossom.
- const dt=age-first,span=Math.max(300,last-first),p=nightbloomSm((dt+380)/380);
- if(dt>=-380&&age<last+770){
-  const end=1-nightbloomSm((age-last-260)/510),s=H*(1.75+.52*p),fr=dt<0?Math.min(3,Math.floor((dt+380)/98)):dt<140?4:Math.min(9,5+Math.floor((dt-140)/(span+560)*5));
-  const centerY=T.reduce((n,t)=>n+t.y,0)/T.length;
-  // Mouth rides just above the floor, partly behind the thorn foreground.
-  authoredNightbloomCell(k,'bloom',fr,F.x,centerY+H*.10,s*1.68,s,lv*p*end*.96,0,F.dir<0,true);
- }
+ // One signature MONSTROUS FLOWER behind the combat bodies; its jaws
+ // rise clearly above the central foe, rather than hiding faces or HP.
  // Foreground thorn tips only, short and low. Main lanes are beneath actors.
  if(age>=k.release&&age<last+440){
   const alpha=lv*nightbloomSm((age-k.release)/120)*(1-nightbloomSm((age-last-150)/290));
   const rows=[...new Set(T.map(t=>t.y))].sort((a,b)=>a-b);
-  for(const [j,y] of rows.entries())authoredNightbloomCell(k,'root',(j+Math.floor(age*.004))%4,F.x-F.dir*.22*H,y+H*.07,H*(1.17+.19*j),H*.43,alpha*.93,Math.sin(j*2)*.12,F.dir<0);
+  for(const [j,y] of rows.entries())authoredNightbloomCell(k,'root',(j+Math.floor(age*.004))%4,F.x-F.dir*.22*H,y+H*.07,H*(1.31+.20*j),H*.55,alpha*.94,Math.sin(j*2)*.12,F.dir<0);
  }
  // Contact petals eject from the ground with momentum; first hit precisely
  // linked to actual native hit per target, no false damage/ticks.

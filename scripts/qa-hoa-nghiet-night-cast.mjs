@@ -31,6 +31,11 @@ try{
  for(let k=0;k<600;k++){await page.evaluate('__FC.step(16.6666667)',true);const d=await page.evaluate('__woundDone');if(d<0)throw Error('real setup basic failed');if(d>0)break;if(k===599)throw Error('setup basic timeout');}
  const wounded=await page.evaluate(`__HON_VIET__.getUnits().filter(u=>!u.id.startsWith("foe")&&u.hp<u.maxHp).map(u=>({id:u.id,hp:u.hp,maxHp:u.maxHp}))`);
  if(!wounded.length)throw Error('actual setup basic did not wound an ally');
+ // Let the preceding REAL attack's 1800ms total banner, hit floaters and
+ // reaction finish normally, before qaForceAuthoredAction increments battleId.
+ // Do not hide UI manually: assert the genuine native timeout fired.
+ for(let k=0;k<150;k++)await page.evaluate('__FC.step(16.6666667)',true);
+ if(!(await page.evaluate('document.getElementById("actionTotal")?.hidden===true')))throw Error('previous native damage-total banner did not expire');
  for(let n=0;n<4&&Number(await page.evaluate('__HON_VIET__.getState().speed'))!==speed;n++)await page.evaluate('document.getElementById("speedButton")?.click()');
  if(Number(await page.evaluate('__HON_VIET__.getState().speed'))!==speed)throw Error('wrong native speed');
  await page.evaluate(`(()=>{window.__cues=[];window.__HV_VFX_TIMING_PROOF_ENABLED=true;window.__HV_VFX_TIMING_PROOF=[];const S=window.HonVietSfx;if(S&&S.play){const p=S.play.bind(S),fn=(c,o)=>{__cues.push([performance.now(),c,Number(o?.playbackRate)||1]);return p(c,o)};try{S.play=fn}catch(e){}if(S.play!==fn)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==="play"?fn:typeof t[k]==="function"?t[k].bind(t):t[k]});}})()`);

@@ -81,7 +81,7 @@ def rootstrip(i):
  w,h=492,164;u,v=xy(w,h);xx=(u-.5)/.5;yy=(v-.59)/.41
  n=noise(w,h,900+i);r=np.sqrt((xx*.93)**2+yy*yy)
  den=np.exp(-((yy-.09*np.sin(xx*9+i))/.42)**2)*sat((n-.13)*1.75)*smooth((1-r)/.23)
- L=sat(n*.95);im=paint(np.stack((27+95*L,7+33*L,17+41*L),-1),den*.7)
+ L=sat(n*.95);im=paint(np.stack((27+115*L,7+35*L,17+48*L),-1),den*.88)
  # three central intertwined crimson roots with directionally curved thorn tips
  d=ImageDraw.Draw(im)
  for k in range(3):
@@ -91,8 +91,10 @@ def rootstrip(i):
    a=p[j];dr=(-1 if (j+k)%2 else 1);b=a+[28,dr*36];c=a+[70,dr*(28+6*k)];e=a+[106,dr*16]
    vine(d,bez(a,b,c,e,25),7+k,90+j+i,'red',True)
  # back-lit root sap wisps, not separate lightning bolts
- a=np.exp(-((yy-.14-.16*np.sin(xx*5+i*.7))/.10)**2)*smooth((.98-np.abs(xx))/.25)*sat((n-.2)*2.4)
- im.alpha_composite(paint(np.stack((58+137*n,23+47*n,35+49*n),-1),a*.24));arr=np.asarray(im).copy();g=.51+.74*noise(w,h,548,((17,.33),(41,.30),(81,.21),(171,.16)));arr[:,:,:3]=np.uint8(np.clip(arr[:,:,:3]*g[...,None],0,255));return matte(Image.fromarray(arr),9)
+ a=np.exp(-((yy-.14-.16*np.sin(xx*5+i*.7)+.06*(n-.5))/.085)**2)*smooth((.98-np.abs(xx))/.25)*sat((n-.2)*2.4)
+ b=np.exp(-((yy-.15-.20*np.sin(xx*9+i*.43))/.19)**2)*smooth((.97-np.abs(xx))/.2)*sat((n-.24)*2)
+ im.alpha_composite(paint(np.stack((69+149*n,22+62*n,38+54*n),-1),a*.69+b*.23))
+ arr=np.asarray(im).copy();g=.58+.78*noise(w,h,548,((17,.33),(41,.30),(81,.21),(171,.16)));arr[:,:,:3]=np.uint8(np.clip(arr[:,:,:3]*g[...,None],0,255));return matte(Image.fromarray(arr),9)
 def ground(i):
  w,h=324,176;u,v=xy(w,h);x=(u-.5)/.5;y=(v-.5)/.5;q=TAU*i/8
  n=noise(w,h,491);f=noise(w,h,619,((13,.36),(31,.32),(63,.22),(127,.10)))
@@ -110,11 +112,11 @@ def grove(i):
  w,h=600,276;u,v=xy(w,h);x=(u-.5)/.5;y=(v-.55)/.5;q=TAU*i/4
  n=noise(w,h,745);f=noise(w,h,902)
  r=np.sqrt((x*.85)**2+(y*.93)**2)
- bank=np.exp(-((y+.14+.19*x*x-.08*np.sin(x*4+q))/.45)**2)*sat((n-.15)*2)
+ bank=np.exp(-((y+.14+.19*x*x-.13*np.sin(x*4+q))/.50)**2)*sat((n-.19)*2.5)
  halo=np.exp(-((r-.66)/.24)**2)*sat((f-.22)*2)
- A=sat(bank*.82+halo*.48)*smooth((1-r)/.29)
+ A=sat(bank*.91+halo*.61)*smooth((1-r)/.29)
  L=sat(.13+n*.46+halo*.37)
- im=paint(np.stack((30+88*L,8+36*L,26+63*L),-1),A)
+ im=paint(np.stack((24+101*L,9+32*L,23+77*L),-1),A)
  # silhouetted arches of twisted, toxic woodland surround the open title zone.
  d=ImageDraw.Draw(im)
  for k in range(3):
