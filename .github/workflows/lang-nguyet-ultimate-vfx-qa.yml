@@ -1,0 +1,55 @@
+name: Lang Nguyet ultimate VFX QA
+on:
+  pull_request:
+    paths:
+      - 'assets/characters/lang-nguyet/hero.json'
+      - 'assets/vfx/lang-nguyet/**'
+      - 'src/runtime/ult-painters.js'
+      - 'battle.html'
+      - 'scripts/qa-lang-nguyet-ulti-stills.mjs'
+      - 'tests/lang-nguyet-vfx.test.mjs'
+      - '.github/workflows/lang-nguyet-ultimate-vfx-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: lang-nguyet-ultimate-vfx-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ultimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - name: Original QA contract, both teams and x1/x3
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-atk-ba-tuong.mjs lang-wind lang_nguyet:player:1:ultimate,lang_nguyet:player:3:ultimate,lang_nguyet:enemy:1:ultimate,lang_nguyet:enemy:3:ultimate
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          for(const side of ['player','enemy'])for(const speed of [1,3]){
+            const p='evidence/atk3/lang-wind/lang_nguyet-'+side+'-x'+speed+'-ultimate/meta.json',r=JSON.parse(fs.readFileSync(p,'utf8'));
+            if(r.ex.length||r.hps.length<2||!r.meta.some(x=>x[1]>=4510))throw Error('Incomplete actual native cast '+p);
+            console.log('HV_LANG_ATK:'+JSON.stringify({name:r.name,hps:r.hps,cues:r.cues,frames:r.frames,meta:r.meta}));
+          }
+          JS
+      - name: Actual source-time stills, phones and landscape, both teams
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-lang-nguyet-ulti-stills.mjs . evidence/lang-wind-stills/390-player-x1 player 1 390x804
+          node scripts/qa-lang-nguyet-ulti-stills.mjs . evidence/lang-wind-stills/390-enemy-x1 enemy 1 390x804
+          node scripts/qa-lang-nguyet-ulti-stills.mjs . evidence/lang-wind-stills/320-player-x3 player 3 320x740
+          node scripts/qa-lang-nguyet-ulti-stills.mjs . evidence/lang-wind-stills/landscape-player-x1 player 1 1366x657
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lang-nguyet-ultimate-vfx-evidence
+          path: |
+            evidence/atk3/lang-wind/**/meta.json
+            evidence/lang-wind-stills/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
