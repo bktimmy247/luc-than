@@ -1,0 +1,88 @@
+name: Can Hon native judgement review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: can-hon-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'dot/can-hon-phan-quan-judgement'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/qa-can-hon-judgement.mjs
+            scripts/qa-battle-readiness-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.label == 'before' && github.event.pull_request.base.sha || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact source
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Native before/after screenshots and portrait clip
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-can-hon-judgement.mjs ${{ matrix.label }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: can-hon-${{ matrix.label }}
+          path: target/evidence/can-hon/${{ matrix.label }}/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/can-hon-phan-quan-judgement'
+    needs: record
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: can-hon-before
+          path: evidence/before
+      - uses: actions/download-artifact@v4
+        with:
+          name: can-hon-after
+          path: evidence/after
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact HP and source pacing comparison
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const load=k=>JSON.parse(readFileSync('evidence/'+k+'/report.json'));
+          const before=load('before'),after=load('after');
+          assert.equal(before.cases.length,8);assert.equal(after.cases.length,8);
+          for (let i=0;i<8;i++) {
+            const a=before.cases[i],b=after.cases[i];
+            assert.equal(a.name,b.name);assert.ok(a.ok&&b.ok,a.name);
+            assert.deepEqual(a.before,b.before,a.name+' starting stats');
+            assert.deepEqual(a.after,b.after,a.name+' final HP/Nộ/shield/status');
+            assert.deepEqual(a.hpChanges.map(x=>x.hps),b.hpChanges.map(x=>x.hps),a.name+' exact native HP events');
+            const delay=x=>x.hitWall-x.releaseWall,tail=x=>x.doneWall-x.hitWall;
+            assert.ok(Math.abs(delay(a)-delay(b))<=34,a.name+' release→hit changed');
+            assert.ok(Math.abs(tail(a)-tail(b))<=70,a.name+' hit→finish changed');
+            console.log('CAN_HON_COMPARE',a.name,JSON.stringify({before:{releaseToHit:delay(a),hitToDone:tail(a)},after:{releaseToHit:delay(b),hitToDone:tail(b)},hp:b.hpChanges[0].hps,sourceAge:b.hpChanges[0].age}));
+          }
+          console.log('CAN_HON_VERIFIED',before.revision,after.revision);
+          JS

@@ -1334,6 +1334,8 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
 }
 function drawAuthoredStage(ctx,info,age){
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
+ // The new judgment painter owns only pixels when every requested page is resident; the native stage plan remains for contact scheduling.
+ if(spec.cinematic?.spectacle?.kind==='judgement'&&authoredJudgementReady(info))return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
  const drawClip=(x,y,size,alpha)=>{
@@ -2162,7 +2164,107 @@ function authoredSpectacleHerd(k,under){
  }
 }
 const AUTHORED_SPECTACLES={herd:authoredSpectacleHerd};
+// Canonical Cân Hồn Phán Quan's skull balance, not a new skill. The large exact owner atlas is composed behind
+// the selected unit, and the soul, tilted judgment, rupture and dust run on the existing source-action clock.
+// No damage, status, position, hit schedule or SFX is written from here. Reduced motion/skip/missing art fall
+// back to the original stage; only this hero's named scene uses the opt-in.
+const AUTHORED_JUDGEMENT_ART=['vfx-judgement-veil','vfx-judgement-floor','vfx-judgement-soul','vfx-judgement-shard'];
+function authoredJudgementReady(info){
+ if(info?.def?.slug!=='can-hon-phan-quan'||info.spec?.cinematic?.spectacle?.kind!=='judgement')return false;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return false;
+ // Touch pages every draw, even the inactive layers, to preserve shared iOS cache residency.
+ const ready=[...AUTHORED_JUDGEMENT_ART,'vfx-ultimate'].map(key=>!!authoredBackdropImg(info.def,key));
+ return ready.every(Boolean);
+}
+function authoredJudgementLayout(info){
+ const targetId=info.targets?.[0],unit=targetId==null?null:getUnit(targetId),seed=info.stagePlan?.hits?.[0];
+ if(!unit&&!seed)return null;
+ const x=seed?.x??unit.x,y=seed?.y??unit.y,h=Math.max(30,seed?.h??authoredBodyHeight(unit));
+ let crop={left:0,right:WORLD.width,top:0,bottom:WORLD.height,width:WORLD.width,height:WORLD.height};
+ if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const z=battleViewportSize();crop=battleWorldCropForViewport(z.width,z.height)||crop;}
+ const vw=crop.right-crop.left,vh=crop.bottom-crop.top,face=info.actor.team===TEAM_ENEMY?-1:1;
+ const c=info.def.clips['vfx-ultimate'],aspect=c.cellW/c.cellH,w=Math.max(24,Math.min(vw*.81,h*4.0,vh*.46*aspect)),H=w/aspect;
+ const inset=Math.min(12,vw*.025),cx=Math.max(crop.left+w*.56+inset,Math.min(crop.right-w*.56-inset,x-face*w*.19));
+ const cy=Math.max(crop.top+H*.60,Math.min(crop.bottom-H*.60,y-h*.96));
+ return {target:unit,x,y,h,crop,face,w,H,cx,cy,panX:cx+face*w*.21,panY:cy+H*.14};
+}
+function drawAuthoredJudgement(ctx,info,age,under){
+ if(!authoredJudgementReady(info))return;
+ const P=authoredJudgementLayout(info);if(!P)return;
+ const hit=Number(info.spec.hits[0]),d=age-hit;
+ if(d<-1230||d>Math.min(1192,info.spec.vfxEnd-hit))return;
+ const A=authoredBackdropSm,cap=v=>Math.max(0,Math.min(1,v)),env=(at,up,out,end)=>A((d-at)/up)*(1-A((d-out)/(end-out)));
+ const opacity=env(-1230,490,580,1192),pre=env(-1100,280,-100,180),slam=env(-110,110,115,400);
+ const {x,y,h,crop,face,w,H,cx,cy,panX,panY,target}=P;
+ const k={ctx,def:info.def,W:WORLD.width,H:WORLD.height},asset=(key,i,X,Y,W,HH,rot,al)=>authoredBackdropSprite(k,key,i,X,Y,W,HH,rot,cap(al),'source-over');
+ // Interpolate adjacent baked cloud cells; preserve the rear/foreground phases without a sudden 4-frame jump.
+ const cycle=(key,phase,X,Y,W,HH,rot,a)=>{
+  const n=info.def.clips[key].frames,t=((phase%n)+n)%n,i=Math.floor(t),z=t-i;
+  asset(key,i,X,Y,W,HH,rot,a*(1-z));
+  if(z>.005)asset(key,(i+1)%n,X,Y,W,HH,rot,a*z);
+ };
+ const cropW=crop.right-crop.left;
+ if(!under){
+  // Final native rupture replaces the squeezed balance only for a short hit window, the actual struck body still
+  // has its original hit-reaction. After the first 330ms leave ash/shards and pressure instead of a second hit.
+  if(d>=0&&d<390){
+   const f=Math.min(23,19+Math.floor(d/33)),b=1+.12*A(d/90),a=(1-A((d-150)/240))*.92;
+   ctx.save();ctx.translate(cx,cy+h*.38);ctx.scale(face,1);
+   authoredBackdropCell(k,'vfx-ultimate',f,-w*b*.5,-H*b*.5,w*b,H*b,a,'source-over');ctx.restore();
+  }
+  if(d>=-360&&d<80){
+   const u=cap((d+360)/360),v=env(-360,90,0,80),X=x+(panX-x)*u*.42,Y=y-h*.48+(panY-y+h*.48)*u*.66;
+   const len=Math.hypot(panX-x,panY-(y-h*.48));
+   cycle('vfx-judgement-soul',age/46+2,X+(panX-X)*.2,Y+(panY-Y)*.24,h*.4,Math.max(h*.6,len*(.5+.38*u)),Math.atan2(panY-Y,panX-X)+Math.PI/2,v*.80);
+  }
+  // Small, asymmetrical spectral fragments fly off the one native contact in the plane of the scale.
+  if(d>=0&&d<1000){
+   for(let i=0;i<18;i++){
+    const R=n=>authoredBackdropRand(i+42,n),lag=R(1)*100,q=cap((d-lag)/820);if(d<lag||q>=1)continue;
+    const ang=R(2)*Math.PI*2,dist=h*(.20+1.25*R(3))*A(q),sx=x+Math.cos(ang)*dist,sy=y-h*.52+Math.sin(ang)*dist*.45-h*.65*Math.sin(Math.PI*q)*R(4),sz=h*(.06+.10*R(5));
+    if(sx<crop.left+sz||sx>crop.right-sz||sy<crop.top+sz||sy>crop.bottom-sz)continue;
+    asset('vfx-judgement-shard',i%6,sx,sy,sz,sz,R(2)*3+d*.004*(i%2?-1:1),(1-A((q-.38)/.62))*.78);
+   }
+   const q=A(d/700),a=env(0,50,310,760);
+   cycle('vfx-judgement-soul',d/42, x,y-h*.12,h*(.85+.48*q),h*(.45+.68*q),0,a*.48);
+  }
+  return;
+ }
+ // World grade and the heavy rear atmosphere. The original native caster/foe sprite draw is between these passes.
+ authoredBackdropGrade(k,[.34,.17,.42],opacity*.58);
+ const W=Math.max(w*.8,Math.min(cropW*.96,w*1.34,2*Math.min(cx-crop.left,crop.right-cx)-4)),V=Math.min((crop.bottom-crop.top)*.66,H*1.89);
+ cycle('vfx-judgement-veil',age/100,cx,cy+h*.14,W,V,-face*.07,opacity*.94);
+ const room=Math.max(24,2*(Math.min(x-crop.left,crop.right-x)-10)),floorW=Math.max(24,Math.min(cropW*.85,h*(2.25+1.20*slam),room)),floorH=floorW*.39;
+ cycle('vfx-judgement-floor',age/85,x,y+floorH*.12,floorW,floorH,0,opacity*.94);
+ // Read the source skull balance in deliberate poses before the source hit. The target is never cloned into extra
+ // gameplay units; the ghost is an authored alpha silhouette of the real victim, shrinking into the balance's pan.
+ if(d<0&&d>=-1110){
+  let f=0;
+  if(d<-800)f=Math.floor((d+1110)/310*4);
+  else if(d<-440)f=4+Math.floor((d+800)/360*4);
+  else if(d<-140)f=8+Math.floor((d+440)/300*4);
+  else f=12+Math.floor((d+140)/140*6);
+  const charge=.78+.22*A((d+1110)/640),tight=1-.12*A((d+140)/140),r=charge*tight;
+  ctx.save();ctx.translate(cx,cy);ctx.scale(face,1);ctx.rotate(-.045*A((d+400)/290)+.045*A((d+80)/80));
+  authoredBackdropCell(k,'vfx-ultimate',Math.max(0,Math.min(18,f)),-w*r*.5,-H*r*.5,w*r,H*r,Math.max(.004,pre),'source-over');ctx.restore();
+ }
+ if(d>=-470&&d<=60&&target&&typeof authoredDef==='function'&&typeof authoredGhostSprite==='function'){
+  const vd=authoredDef(target),c=vd?.clips?.idle;
+  if(c){
+   const g=authoredGhostSprite(vd,'idle',0,'#9660ce'),q=A((d+470)/470),a=env(-470,140,-40,60)*.76;
+   if(g&&a>.005){
+    const cx2=x+(panX-x)*q,cy2=y+(panY-y)*q,ss=h/Math.max(1,Number(c.body)||c.cellH*.8)*(1-.56*q),m=target.team===TEAM_ENEMY?-1:1;
+    ctx.save();ctx.translate(cx2,cy2-h*.1);ctx.rotate(face*.14*q);ctx.scale(m*ss,ss);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;
+    ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();
+   }
+  }
+ }
+ // A staccato dark pressure beat, no light flash. Residual on the floor survives the rupture.
+ if(slam>.005)cycle('vfx-judgement-floor',age/51,x,y+floorH*.03,floorW*(1+.18*slam),floorH*(1+.18*slam),0,slam*.54);
+}
 function drawAuthoredSpectacle(ctx,info,sp,age,under){
+ if(sp?.kind==='judgement'){ctx.save();try{drawAuthoredJudgement(ctx,info,age,under);}finally{ctx.restore();}return;}
  const draw=AUTHORED_SPECTACLES[sp&&sp.kind];if(!draw)return;
  const k=authoredSpectacleKit(ctx,info,sp,age);if(!k)return;
  ctx.save();try{draw(k,under);}finally{ctx.restore();}

@@ -273,7 +273,19 @@
               "at": 80,
               "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lửa hồn xanh bùng lên dưới chân địch sau cú trúng"
             }
-          ]
+          ],
+          "spectacle": {
+            "kind": "judgement",
+            "art": [
+              "vfx-judgement-veil",
+              "vfx-judgement-floor",
+              "vfx-judgement-soul",
+              "vfx-judgement-shard"
+            ],
+            "alpha": 1,
+            "lead": 1230,
+            "source": "owner 28/12/2026: rà và nâng ulti; giữ đúng cân phán quyết 17/12, toàn bộ source release/hits/end/cadence và SFX nguyên bản. New rear/foreground only, no additional damage."
+          }
         }
       }
     },
