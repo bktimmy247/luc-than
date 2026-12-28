@@ -34,6 +34,7 @@ async function one(spec){
   const idle=()=>page.wait(`(()=>{const s=__HON_VIET__.getState(),u=__HON_VIET__.getUnits();return !!s.currentId&&!s.locked&&u.find(q=>q.id===s.currentId)?.team===${JSON.stringify(side)}&&u.every(q=>Math.abs(q.x-(q.homeAnchor?.x??q.x))<2)})()`,25000);
   if(act==='basic'){await Promise.race([page.evaluate(`__HON_VIET__.qaForceAuthoredAction('me','basic').then(()=>true,e=>String(e))`,true).catch(()=>{}),sleep(20000)]);await idle().catch(()=>console.log(name,'chưa về nghỉ'));await sleep(2200);}
   for(let q=0;q<4&&String(await page.evaluate('__HON_VIET__.getState().speed'))!==spd;q++)await page.evaluate(`document.getElementById('speedButton')?.click()`);
+  const actualSpeed=Number(await page.evaluate('__HON_VIET__.getState().speed'));if(ISOLATED&&actualSpeed!==Number(spd))throw Error('actual QA speed did not match requested '+spd);
   await page.evaluate(`(()=>{window.__cues=[];const S=window.HonVietSfx;if(S&&S.play){const p=S.play.bind(S);const w=(c,o)=>{__cues.push([performance.now(),c]);return p(c,o)};try{S.play=w}catch(e){}if(S.play!==w)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==='play'?w:typeof t[k]==='function'?t[k].bind(t):t[k]});}window.__HV_BASIC_FEEL_LOG=[];__FC.freeze();})()`);
   for(let i=0;i<4;i++)await page.evaluate(`__FC.step(${STEP})`,true);
   const t0=await page.evaluate(`(()=>{const t=performance.now();window.__done=0;const st=__HON_VIET__.getState();if(!st.sound)__cues.push([t,'SOUND OFF']);__HON_VIET__.qaForceAuthoredAction('me',${JSON.stringify(act)}).then(()=>window.__done=performance.now(),e=>{window.__done=-1;__cues.push([performance.now(),'ERR '+e])});return t;})()`);
@@ -47,7 +48,7 @@ async function one(spec){
   if(ISOLATED&&(!doneWall||hps[0]?.[1]!=='90000,90000'||!castFinalHp||castFinalHp.every(v=>v===90000)))throw Error('isolated first cast must start at exact two full-HP foes and finish real damage');
   const x=JSON.parse(await page.evaluate('JSON.stringify([window.__cues,window.__HV_BASIC_FEEL_LOG])'));
   const ex=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description?.slice(0,300)).slice(0,3);
-  writeFileSync(join(dir,'meta.json'),JSON.stringify({name,step:STEP,frames:n,hps,doneWall,castFinalHp,isolated:ISOLATED,cues:x[0].map(([t,c])=>[Math.round(t-t0),c]),feel:x[1],meta,ex}));
+  writeFileSync(join(dir,'meta.json'),JSON.stringify({name,step:STEP,frames:n,hps,doneWall,castFinalHp,isolated:ISOLATED,actualSpeed,cues:x[0].map(([t,c])=>[Math.round(t-t0),c]),feel:x[1],meta,ex}));
   console.log(name,'khung',n,'máu',JSON.stringify(hps),'tiếng',JSON.stringify(x[0].map(([t,c])=>[Math.round(t-t0),c])),JSON.stringify(x[1]),ex);
  }catch(e){console.log(name,'LỖI',String(e.message||e).slice(0,400));}
  await page.close().catch(()=>{});

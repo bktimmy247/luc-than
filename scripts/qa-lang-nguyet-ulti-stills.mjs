@@ -23,6 +23,10 @@ try{
  await p.evaluate('(()=>{window.__cues=[];const S=window.HonVietSfx;if(S&&S.play){const f=S.play.bind(S),w=(c,o)=>{__cues.push([performance.now(),c]);return f(c,o)};try{S.play=w}catch(e){}if(S.play!==w)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==="play"?w:typeof t[k]==="function"?t[k].bind(t):t[k]});}__FC.freeze()})()');
  for(let k=0;k<4;k++)await p.evaluate('__FC.step(16.6666667)',true);
  const t0=await p.evaluate('(()=>{const t=performance.now();window.__done=0;__HON_VIET__.qaForceAuthoredAction("me","ultimate").then(()=>window.__done=performance.now(),e=>{window.__done=-1;__cues.push([performance.now(),"ERR "+e])});return t})()');
+ // The entry bootstrap's pre-freeze fallback is real-clock driven. The original
+ // accepted QA cast is already armed, but its source clock remains frozen until
+ // the actual entry veil is gone; no DOM/CSS is hidden by the harness.
+ await p.wait('!document.documentElement.classList.contains("hv-entry-boot")',20000);
  const hps=[];let n=0,done=0,m=0,prevAge=-1;
  for(;n<600;n++){
   const q=await p.evaluate('(async()=>{await __FC.step(16.6666667);const a=__HV_AUTHORED_QA().actions.find(x=>x.actor==="me"&&x.kind==="ultimate");return {done:window.__done,age:a?.age??null,wall:performance.now(),hp:__HON_VIET__.getUnits().filter(u=>u.id.startsWith("foe")).map(u=>u.hp),state:__HON_VIET__.getState().mode,targets:a?.targets||[],log:__HV_AUTHORED_QA().log}})()',true);
@@ -32,5 +36,6 @@ try{
  }
  const cues=await p.evaluate('__cues');const errs=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description?.slice(0,300));
  if(hps[0]?.[1]!=='90000,90000,90000,90000,90000,90000')throw Error('first actual cast must start with six full-HP foes '+JSON.stringify(hps));
- const report={side,speed:S,size,shots:outcome,hps,cues:cues.map(([t,c])=>[Math.round(t-t0),c]),frames:n,done,prevAge,errors:errs};writeFileSync(join(O,'meta.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(m!==AT.length||!done||errs.length)throw Error('Incomplete real source-time capture');
+ const browserProfile=await p.evaluate('({userAgent:navigator.userAgent,deviceMemory:navigator.deviceMemory||null})');
+ const report={side,speed:S,size,browserProfile,shots:outcome,hps,cues:cues.map(([t,c])=>[Math.round(t-t0),c]),frames:n,done,prevAge,errors:errs};writeFileSync(join(O,'meta.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(m!==AT.length||!done||errs.length)throw Error('Incomplete real source-time capture');
 }catch(e){fail=e;console.error(String(e.stack||e));console.error('Capture state',await p.evaluate('JSON.stringify({mode:__HON_VIET__?.getState?.().mode,units:__HON_VIET__?.getUnits?.().map(u=>[u.id,u.sourceId,u.hp]),age:window.__HV_AUTHORED_QA?.().actions,errors:window.__mgErrs})').catch(()=>''));}finally{await b.close();}if(fail)process.exitCode=1;
