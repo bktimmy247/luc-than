@@ -274,6 +274,132 @@
           "bytes": 7164
         }
       ]
+    },
+    "vfx-ult-song": {
+      "frames": 12,
+      "cellW": 531,
+      "cellH": 575,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pageFrames": 7,
+      "pivot": 243.75,
+      "foot": 372.5,
+      "role": "sóng dâng rồi đổ, một lượt",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-song-0-38628a8e.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 3717,
+          "atlasHeight": 575,
+          "sha256": "38628a8e3b3d9849d16bc69a442a35d78183f6f02f185e630f60b446380e5a51",
+          "bytes": 171604
+        },
+        {
+          "file": "vfx-ult-song-1-5166546c.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 2655,
+          "atlasHeight": 575,
+          "sha256": "5166546cdf239ca044c7fdd89b8bfca2a951dc0b3941f7466e48fd57a8d2b5fa",
+          "bytes": 164006
+        }
+      ]
+    },
+    "vfx-ult-thuyen": {
+      "frames": 8,
+      "cellW": 531,
+      "cellH": 575,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pageFrames": 7,
+      "pivot": 243.75,
+      "foot": 372.5,
+      "role": "thuyền ngang lao qua hàng địch",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-thuyen-0-8d5182ed.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 3717,
+          "atlasHeight": 575,
+          "sha256": "8d5182ed3d86d3dd0d2955f0c0ee0f91a5e9a11162ca647587ba066f2ed3b824",
+          "bytes": 79594
+        },
+        {
+          "file": "vfx-ult-thuyen-1-34e8bc24.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 531,
+          "atlasHeight": 575,
+          "sha256": "34e8bc24558b6b76a0c53615d69c95c71ba8bc3b1034c0c2244043e0e50918c6",
+          "bytes": 14488
+        }
+      ]
+    },
+    "vfx-ult-vo": {
+      "frames": 9,
+      "cellW": 531,
+      "cellH": 575,
+      "frameMs": 14,
+      "blend": "source-over",
+      "pageFrames": 7,
+      "pivot": 243.75,
+      "foot": 372.5,
+      "role": "sóng vỡ tung: nước + lá",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-vo-0-812e5a25.webp",
+          "cols": 7,
+          "rows": 1,
+          "frames": 7,
+          "atlasWidth": 3717,
+          "atlasHeight": 575,
+          "sha256": "812e5a25344bda40f2b6f355b3b4b97497379eafc7666607d2590fc9574c95d3",
+          "bytes": 207672
+        },
+        {
+          "file": "vfx-ult-vo-1-7d03eb27.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1062,
+          "atlasHeight": 575,
+          "sha256": "7d03eb277ea464e6582246d69bf87016624a1d580621e7003d15f2f00e7c8289",
+          "bytes": 69056
+        }
+      ]
+    },
+    "vfx-ult-la": {
+      "frames": 4,
+      "cellW": 531,
+      "cellH": 575,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 243.75,
+      "foot": 372.5,
+      "role": "lá dư âm",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-la-0-d6b3ddd6.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2124,
+          "atlasHeight": 575,
+          "sha256": "d6b3ddd6c369a2affed8249f14bef6e84ae6b2d6d2703874362838dfaee5e8a6",
+          "bytes": 27652
+        }
+      ]
     }
   },
   "sfx": {
