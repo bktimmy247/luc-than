@@ -116,35 +116,14 @@
           {
             "cue": "lang-nguyet-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "lang-nguyet-ultimate-v8-earth",
+            "at": "hit"
           }
         ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "single": true,
-          "heightFactor": 2.4,
-          "loop": true
-        },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 4110, impact on hit 0 (4510)",
-          "dim": {
-            "color": "#040c06",
-            "alpha": 0.4,
-            "from": 3510,
-            "full": 4110,
-            "to": 5210,
-            "out": 400
-          },
-          "zoom": {
-            "from": 4480,
-            "full": 4510,
-            "to": 4770,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
+          "source": "owner approved V8 28/12/2026 22:08 ICT. Staged Canvas2D VFX; native release/hit/recovery and slowmo remain the same. No flash.",
           "slowmo": {
             "at": 4510,
             "ms": 6,
@@ -152,106 +131,161 @@
           },
           "impact": {
             "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#e8ffd8",
-            "shake": 8,
+            "flash": 0,
+            "shake": 0,
             "shakeMs": 420
           },
           "feel": {
-            "charge": {
-              "from": 3210,
-              "to": 4110,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 3010,
-              "full": 4030,
-              "to": 4510,
-              "out": 260,
-              "amount": 0.05
-            },
+            "hit": 0,
             "victim": {
-              "flash": 0.9,
+              "flash": 0,
               "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#8de1c5"
+              "knock": 0,
+              "lift": 0,
+              "delay": 0,
+              "knockMs": 1,
+              "recoverMs": 1
             }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              1,
-              7
+          }
+        },
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "painter": "lang-nguyet-v8",
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 6000,
+              "ref": "home",
+              "a": 1,
+              "rot": 0,
+              "s": 1
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
             ],
-            "from": 3700,
-            "to": 4450,
-            "size": 1.25,
-            "lanes": 3,
-            "trail": 1,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mũi giáo gió xoắn của đòn đánh thường lao qua từng hàng địch"
-          },
-          "wash": {
-            "color": "#4fd0c0",
-            "from": 4110,
-            "full": 4510,
-            "to": 5600,
-            "out": 400,
-            "ground": 0.24,
-            "tint": 0.15,
-            "edge": 0.3,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh ngọc gió"
-          },
-          "linger": {
-            "clip": "vfx-basic",
-            "frames": [
-              14,
-              15
-            ],
-            "band": [
-              0.3,
+            [
+              333,
               1
             ],
-            "hit": 0,
-            "delay": 250,
-            "ms": 2600,
-            "size": 1.2,
-            "drop": 0.08,
-            "alpha": 0.85,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lá và gió vụn còn bay quanh chân địch vài nhịp"
-          },
-          "strike": {
-            "clip": "vfx-basic",
-            "frames": [
-              10,
+            [
+              667,
+              2
+            ],
+            [
+              1000,
+              3
+            ],
+            [
+              1333,
+              4
+            ],
+            [
+              1667,
+              5
+            ],
+            [
+              2000,
+              6
+            ],
+            [
+              2333,
+              7
+            ],
+            [
+              2667,
+              8
+            ],
+            [
+              3000,
+              9
+            ],
+            [
+              3333,
+              10
+            ],
+            [
+              3667,
               11
             ],
-            "impact": 10,
-            "size": [
-              0.5,
-              0.6
+            [
+              4000,
+              12
             ],
-            "entry": "pop",
-            "entryMs": 180,
-            "at": 20,
-            "mirror": "alt",
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; gió xé tung quanh từng địch"
-          }
+            [
+              4333,
+              13
+            ],
+            [
+              4667,
+              14
+            ],
+            [
+              5000,
+              15
+            ],
+            [
+              5333,
+              16
+            ],
+            [
+              5667,
+              17
+            ]
+          ],
+          "front": {
+            "from": 2400,
+            "to": 5700,
+            "hud": [
+              2400,
+              4510
+            ],
+            "clear": {
+              "from": 2100,
+              "to": 5620,
+              "ms": 280,
+              "rx": 9,
+              "ry": 9
+            }
+          },
+          "shakes": [
+            {
+              "at": 4510,
+              "ms": 310,
+              "amp": 7
+            }
+          ],
+          "grades": [
+            {
+              "color": "#03131a",
+              "alpha": 0.72,
+              "from": 650,
+              "full": 1350,
+              "to": 5100,
+              "out": 900
+            }
+          ],
+          "sprites": [
+            "vfx-ult-v8-rear0",
+            "vfx-ult-v8-front0",
+            "vfx-ult-v8-rear1",
+            "vfx-ult-v8-front1",
+            "vfx-ult-v8-rear2",
+            "vfx-ult-v8-front2",
+            "vfx-ult-v8-eye",
+            "vfx-ult-v8-ground",
+            "vfx-ult-v8-cloud",
+            "vfx-ult-v8-plume",
+            "vfx-ult-v8-rock",
+            "vfx-ult-v8-arrow",
+            "vfx-ult-leaf",
+            "vfx-ult-contact"
+          ]
         }
       }
     },
@@ -277,7 +311,8 @@
     "lang-nguyet-ultimate-vfx": "lang-nguyet/ultimate-vfx.wav",
     "lang-nguyet-ultimate-hit": "lang-nguyet/ultimate-hit.wav",
     "lang-nguyet-hit": "lang-nguyet/hit.wav",
-    "lang-nguyet-passive": "lang-nguyet/passive.wav"
+    "lang-nguyet-passive": "lang-nguyet/passive.wav",
+    "lang-nguyet-ultimate-v8-earth": "lang-nguyet/v8-earth-break.wav"
   },
   "surfaces": [
     "roster",
