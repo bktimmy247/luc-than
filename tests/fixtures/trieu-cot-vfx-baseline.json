@@ -1,0 +1,304 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "trieu_cot_ba_bong",
+  "sourceId": "hero_splus_trieu_cot_ba_bong",
+  "slug": "trieu-cot-ba-bong",
+  "identityVersion": "kiemthe-sixstate-20261120-201730-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "an_ba_dao",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Triều Cốt Bà Bóng",
+    "role": "Pháp sư (đổi vị trí)",
+    "col": "#3f8fc8",
+    "stats": {
+      "hp": 1300,
+      "mp": 70,
+      "atk": 200,
+      "def": 74,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Triều",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Cốt Long Cưỡi Sóng",
+      "cost": 0,
+      "desc": "Gọi xương rồng biển trồi theo sóng, ngoạm một địch; 25% gây hỗn loạn 1 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Triều",
+      "cost": 60,
+      "desc": "Bà bóng giơ cao gậy, miệng niệm chú, thân người lắc lư như lên đồng; hỗn loạn cho mục tiêu trong 1 lượt (45% xác suất), giảm tốc 20% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/trieu-cot-ba-bong/portrait-ac7939da.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/trieu-cot-ba-bong/",
+  "vfxMeta": "assets/vfx/trieu-cot-ba-bong/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 230,
+        "hits": [
+          760
+        ],
+        "vfxEnd": 1500,
+        "recovery": 1500,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/trieu-cot-ba-bong/atk-scene-46434690.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "ultimate"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
+        "sfx": [
+          {
+            "cue": "trieu-cot-ba-bong-atk-well",
+            "at": "release",
+            "lead": 80
+          },
+          {
+            "cue": "trieu-cot-ba-bong-atk-surge",
+            "at": "hit",
+            "lead": 430
+          },
+          {
+            "cue": "trieu-cot-ba-bong-atk-jaws",
+            "at": "hit"
+          }
+        ]
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2010,
+        "hits": [
+          2410
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "trieu-cot-ba-bong-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "trieu-cot-ba-bong-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "trieu-cot-ba-bong-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7,
+          "stage": {
+            "mode": "pull",
+            "impactFrame": 14
+          },
+          "stageVariant": {
+            "kind": "ring",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; năm bóng triều từ vòng ngoài cuộn vào tâm",
+            "color": "#7a4ae0"
+          }
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2010, impact on hit 0 (2410)",
+          "dim": {
+            "color": "#02060e",
+            "alpha": 0.4,
+            "from": 1410,
+            "full": 2010,
+            "to": 3110,
+            "out": 400
+          },
+          "zoom": {
+            "from": 2380,
+            "full": 2410,
+            "to": 2670,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2410,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#d8f0ff",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 1110,
+              "to": 2010,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 910,
+              "full": 1930,
+              "to": 2410,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#7fd0ff"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          },
+          "sweep": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              3,
+              11
+            ],
+            "from": 1850,
+            "to": 2400,
+            "size": 1.7,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; con sóng tím của ulti cuộn qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#8a5ae8",
+            "from": 1800,
+            "full": 2300,
+            "to": 3300,
+            "out": 450,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím biển đêm"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              14,
+              15
+            ],
+            "band": [
+              0.3,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 3000,
+            "size": 1.4,
+            "drop": 0.1,
+            "alpha": 0.9,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; xương cá của đòn đánh thường còn nằm dưới chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-basic",
+            "frames": [
+              8,
+              13
+            ],
+            "impact": 12,
+            "size": [
+              0.7,
+              0.85
+            ],
+            "entry": "rise",
+            "entryMs": 200,
+            "at": 60,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bàn tay xương của đòn đánh thường trồi lên tóm từng địch"
+          }
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "trieu-cot-ba-bong-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "trieu-cot-ba-bong-ultimate": "trieu-cot-ba-bong/ultimate.wav",
+    "trieu-cot-ba-bong-ultimate-vfx": "trieu-cot-ba-bong/ultimate-vfx.wav",
+    "trieu-cot-ba-bong-ultimate-hit": "trieu-cot-ba-bong/ultimate-hit.wav",
+    "trieu-cot-ba-bong-hit": "trieu-cot-ba-bong/hit.wav",
+    "trieu-cot-ba-bong-atk-well": "trieu-cot-ba-bong/atk-well-e7528c2a.wav",
+    "trieu-cot-ba-bong-atk-surge": "trieu-cot-ba-bong/atk-surge-06151571.wav",
+    "trieu-cot-ba-bong-atk-jaws": "trieu-cot-ba-bong/atk-jaws-cd97f26c.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-201730-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

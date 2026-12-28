@@ -167,9 +167,9 @@
           },
           "impact": {
             "hit": 0,
-            "flash": 0.12,
+            "flash": 0,
             "flashMs": 100,
-            "flashColor": "#d8f0ff",
+            "flashColor": "#9a67dd",
             "shake": 8,
             "shakeMs": 420
           },
@@ -188,7 +188,7 @@
               "amount": 0.05
             },
             "victim": {
-              "flash": 0.9,
+              "flash": 0.43,
               "flashMs": 160,
               "knock": 0.18,
               "lift": 0.04,
@@ -269,6 +269,57 @@
             "entryMs": 200,
             "at": 60,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bàn tay xương của đòn đánh thường trồi lên tóm từng địch"
+          }
+        },
+        "acting": {
+          "scene": true,
+          "painter": "trieu-cot-ngu-trieu",
+          "nativeBody": true,
+          "replaceArea": true,
+          "readStage": true,
+          "completeReplacement": true,
+          "source": "Owner 28/12/2026 overnight review: original purple shipwreck tide; five original cosmetic ring convergences, exact native stages and skeletal strike; legacy complete-decode fallback",
+          "keys": [
+            {
+              "at": 0,
+              "ref": "home"
+            },
+            {
+              "at": 4032,
+              "ref": "home"
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              4032,
+              17
+            ]
+          ],
+          "sprites": [
+            "vfx-ult-tc-owner-wave",
+            "vfx-ult-tc-owner-fish",
+            "vfx-ult-tc-owner-crash",
+            "vfx-ult-tc-owner-hand",
+            "vfx-ult-tc-owner-bones",
+            "vfx-ult-tc-swell",
+            "vfx-ult-tc-pool",
+            "vfx-ult-tc-mist",
+            "vfx-ult-tc-spray",
+            "vfx-ult-tc-bonechip"
+          ],
+          "replacementGrade": {
+            "dim": {
+              "alpha": 0.25
+            },
+            "wash": {
+              "ground": 0.075,
+              "tint": 0.035,
+              "edge": 0.09
+            }
           }
         }
       }

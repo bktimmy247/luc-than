@@ -409,3 +409,135 @@ var ULT_PAINTERS=(()=>{
  })();
  return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua};
 })();
+
+// Triều Cốt Bà Bóng · Ngũ Triều Cốt Hải. Native integration of the previously
+// rendered concept, using its exact lossless owner-source/material atlases.
+// The five inward surges are the source ring's cosmetic pieces, NOT extra hits.
+ULT_PAINTERS['trieu-cot-ngu-trieu']=(()=>{
+ const RELEASE=2010,HIT=2410,END=4032,TAU=Math.PI*2;
+ const clamp=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x);},mix=(a,b,t)=>a+(b-a)*t;
+ const env=(t,i,f,o,e)=>sm((t-i)/Math.max(1,f-i))*(1-sm((t-o)/Math.max(1,e-o)));
+ const phase=(t,n,ms=80,off=0)=>((Math.floor(t/ms)+off)%n+n)%n;
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+ function slots(A){return A.hitPlan.flatMap(p=>p.targets.map(id=>{const s=A.L.find(u=>u.id===id);return s?{...s,at:p.at}:null;})).filter(Boolean);}
+ const center=(A,L)=>L.length?{x:L.reduce((n,s)=>n+s.x,0)/L.length,y:L.reduce((n,s)=>n+s.y,0)/L.length}:A.P('foes',0,0);
+ const last=L=>L.length?Math.max(...L.map(s=>s.at)):HIT;
+ // Concept source atlas anchors at centre. Physical widths expressed in native body units
+ // rather than screenshot coordinates; this preserves both mirrored and landscape placements.
+ const art=(A,key,frame,x,y,h,a,o={})=>{if(a>.004&&h>0)A.spr('tc-'+key,frame,x,y,h,{a:clamp(a),...o});};
+ function undertow(A,L){
+  const t=A.age,H=A.H,C=center(A,L),b=env(t,1660,2180,last(L)+530,END-80);if(b<=.004)return;
+  const spanX=Math.max(.9,(Math.max(...L.map(s=>s.x))-Math.min(...L.map(s=>s.x)))/H),spanY=Math.max(.6,(Math.max(...L.map(s=>s.y))-Math.min(...L.map(s=>s.y)))/H);
+  const q=sm((t-1750)/710),size=Math.min(3.5,Math.max(1.85,spanY+.52));
+  art(A,'pool',phase(t,6,85),C.x,C.y+.16*H,size,b*.60,{sx:Math.max(.52,Math.min(.84,(spanX+1.25)/size)),sy:.84});
+  for(const [i,s] of L.entries()){
+   const a=env(t,s.at-580,s.at-150,s.at+280,s.at+1040);
+   art(A,'pool',phase(t,6,82,i),s.x,s.y+.14*s.h,.64*s.h/H,a*.74,{sx:1.12});
+  }
+  for(const v of A.ringPieces){
+   const a=env(t,v.start,v.start+130,v.end,v.end+730),p=clamp((t-v.start)/(v.end-v.start)),z=.20*p+.80*p*p;
+   art(A,'pool',phase(t,6,85),mix(v.x0,v.x,z),mix(v.y0,v.y,z)+.07*H,(.54+.25*q)*v.size/.47,a*.74,{sx:1.18});
+  }
+ }
+ function charge(A){
+  const t=A.age,H=A.H,C=A.P('home',0,0),q=sm((t-1110)/900),a=env(t,1110,1570,2010,2190);
+  art(A,'pool',phase(t,6,85),C.x+.05*H,C.y+.04*H,.46+.12*q,a*.90,{sx:1.40});
+  art(A,'owner-wave',Math.min(9,Math.floor(q*10)),C.x+.10*H,C.y-(.57+.22*q)*H,1.10+.45*q,a*.73,{sx:.90});
+ }
+ function sweep(A,L){
+  const t=A.age,H=A.H,C=center(A,L),home=A.P('home',0,0),lo=Math.min(...L.map(s=>s.y)),hi=Math.max(...L.map(s=>s.y));
+  for(let i=0;i<3;i++){
+   const d=t-(1850+i*34),p=clamp(d/500),a=env(d,0,45,305,500);
+   const y=(L.length===1?C.y+(i-1)*.38*H:mix(lo,hi,i/2))-.62*H,x=mix(home.x,Math.max(...L.map(s=>s.x))+.52*H,.18*p+.82*p*p);
+   art(A,'owner-wave',Math.min(9,Math.floor(p*10)),x,y,1.50+.30*p,a*.78,{flip:true});
+  }
+ }
+ function swell(A,v,j,C){
+  const t=A.age,H=A.H,p=clamp((t-v.start+170)/(v.end-v.start+170)),q=.12*p+.88*p*p;
+  const a=env(t,v.start-170,v.start+85,v.end,v.end+570);
+  if(a<=.004)return;
+  const x=mix(v.x0,v.x,q),y=mix(v.y0,v.y,q),h=(2.18+.80*p)*v.size/.47*(A.wide?.90:1);
+  // Each thick material curl has a darker underbelly, foam lip and owner wreck silhouette.
+  // Paint the tall wave behind actual actors, never an opaque foreground sheet over faces.
+  const direction=Math.atan2(v.y-v.y0,v.x-v.x0);const rot=Math.max(-24,Math.min(24,Math.sin(direction)*16+5*Math.sin(j*1.5)*(1-p)));
+  art(A,'mist',phase(t,6,85,j),x,y-.43*h*H,h*.88,a*.43,{sx:1.04,rot});
+  art(A,'swell',phase(t,6,76,j),x,y-.48*h*H,h*1.16,a*.85,{flip:v.mirror,rot});
+  art(A,'owner-wave',Math.min(9,Math.floor(p*10)),x,y-.48*h*H,h,a*.99,{flip:v.mirror,rot});
+  // Actual owner fish contour, a decorative object moving with the wave rather than new summon.
+  if(p>.12&&p<.95)art(A,'owner-fish',0,x+(v.mirror?-.23:.23)*h*H,y-.51*h*H,.63*h,a*.91,{flip:v.mirror,rot:rot+4*Math.sin(t*.014+j)});
+ }
+ function mainWave(A,L){
+  const t=A.age,H=A.H,C=center(A,L),z=last(L),d=t-HIT;
+  if(t<1330||t>END-100)return;
+  // The central wreck wave is the signature, not a purple halo. It rises behind
+  // the enemy formation from high dark water, bends as the first outer stage lands,
+  // and holds the fish/ship crest during the later inward stage. Source frames only.
+  const gather=sm((t-1330)/670),crash=sm((t-HIT+30)/470),fall=sm((t-z-130)/680);
+  const a=env(t,1330,1800,z+260,END-100),h=(2.55+2.33*gather-1.09*crash-.61*fall)*(A.wide?.87:1);
+  const x=Math.max(A.view[0]+.85*H,Math.min(A.view[1]-1.05*H,C.x-.42*H)),y=C.y-(.87*h-.64*crash)*H;
+  const f=t<HIT?Math.max(2,Math.min(8,Math.floor(2+gather*7))):t<z+70?8:9;
+  // Contrast the pale-lilac foam over the heavy opaque dark-blue-violet underbelly.
+  // Owner wreck curl retains the fish spine and jagged mast (same pixels as concept).
+  art(A,'mist',phase(t,6,105),x-.12*H,y+.20*h*H,h*.91,a*.49,{sx:1.13});
+  art(A,'swell',phase(t,6,75),x-.05*H,y+.13*h*H,h*1.09,a*.91,{sx:1.25,rot:-7+11*crash});
+  art(A,'owner-wave',f,x,y+.11*h*H,h,a*.99,{sx:1.16,rot:-7+11*crash});
+  // Source skeletal fish larger than the tiny detail inside wave, riding the foam.
+  // It is silhouette material, not a new summoned actor or a new attack.
+  art(A,'owner-fish',0,x+.38*h*H,y+.01*h*H,h*.41,a*.94,{rot:-19+26*crash});
+  // A wide, low owner-painted sheet collapses with spray across the actual first
+  // and last native stages; the high crest persists through convergence.
+  if(d>=0&&d<1250){
+   const p=sm(d/520),b=env(d,0,32,440,1250),hh=2.72+.40*p;
+   art(A,'owner-crash',Math.min(10,Math.floor(d/100)),x,C.y-.25*hh*H,hh,b*.92,{sx:1.03,sy:.84});
+  }
+ }
+ function targetRise(A,s,j){
+  const t=A.age-s.at-60,H=A.H,q=sm((t+200)/200),a=env(t,-200,-120,330,590);
+  if(a>.004){
+   const h=(1.45+.69*q)*s.h/H;
+   art(A,'mist',phase(A.age,6,80,j),s.x,s.y-.18*s.h,.76*s.h/H,a*.49,{sx:1.08});
+   art(A,'owner-hand',Math.max(0,Math.min(5,Math.floor((t+200)/100))),s.x+(j%2?-.16:.16)*s.h,s.y-.47*h*H+.46*s.h*(1-q),h,a*.98,{flip:!!(j%2)});
+  }
+  // Native original 3-second linger survives after acting. This low short-lived
+  // "wet bones" reflection only complements it while the water drains.
+  const d=A.age-s.at-300,b=env(d,0,100,400,950);
+  art(A,'owner-bones',phase(d,2,120),s.x,s.y+.09*s.h,.52*s.h/H,b*.45,{sy:.76});
+ }
+ function spray(A,s,j,front){
+  if(reduced())return;
+  const d=A.age-s.at,H=A.H;if(d<0||d>1000)return;
+  const count=A.low?(front?9:12):(front?19:27);
+  for(let i=0;i<count;i++){
+   const r=k=>A.r(j*113+i+300*Number(front),k+77),u=(d-r(1)*85)/1000,life=.55+.46*r(2);if(u<0||u>life)continue;
+   const q=u/life,theta=r(3)*TAU,rad=s.h*(.13+1.08*q)*(.49+r(4)),x=s.x+Math.cos(theta)*rad,y=s.y+Math.sin(theta)*rad*.34-s.h*(.24+.82*r(5))*Math.sin(q*Math.PI);
+   if(front&&y<s.y-.30*s.h)continue;
+   const z=(.07+.14*r(6))*s.h/H,a=(1-sm((q-.48)/.52))*.91;
+   art(A,i%5?'spray':'bonechip',i%8,x,y,z,a,{rot:(theta+q*(i%5?2:8))*180/Math.PI});
+  }
+ }
+ return {
+  floor(A){
+   const L=slots(A);if(!L.length)return;undertow(A,L);
+   const C=center(A,L),a=env(A.age,910,1930,3110,3510),H=A.H;
+   // Mist breaks the sea-dark grade into five natural patches instead of a rectangular panel.
+   if(a>.004)for(let j=0;j<3;j++)art(A,'mist',phase(A.age,6,106,j),C.x+(j%2?1:-1)*(.56+.10*j)*H,C.y+(j-1)*1.10*H,1.60+.22*(j%3),a*(j<2?.29:.22),{sx:1.0,rot:j%2?-7:5});
+   for(const [j,s] of L.entries()){spray(A,s,j,false);}
+  },
+  mid(A){
+   const L=slots(A);if(!L.length)return;charge(A);sweep(A,L);
+   const C=center(A,L),P=[...A.ringPieces].sort((a,b)=>a.y0-b.y0);
+   for(const [j,v] of P.entries())if(v.y0<C.y)swell(A,v,j,C);
+   mainWave(A,L);
+   for(const [j,v] of P.entries())if(v.y0>=C.y)swell(A,v,j,C);
+   for(const [j,s] of L.entries())targetRise(A,s,j);
+  },
+  over(A){
+   const L=slots(A);if(!L.length)return;
+   for(const [j,s] of L.entries()){
+    const d=A.age-s.at,q=sm(d/640),a=env(d,0,25,400,970);
+    art(A,'mist',phase(d,6,80,j),s.x,s.y+.08*s.h,.45*s.h/A.H,a*.48,{sx:1.35+.55*q,sy:.68});
+    spray(A,s,j,true);
+   }
+  }
+ };
+})();
