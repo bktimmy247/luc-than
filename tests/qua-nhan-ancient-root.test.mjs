@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),json=p=>JSON.parse(read(p));
 const h=json('assets/characters/qua-nhan-khong-mat/hero.json'),u=h.battle.actions.ultimate,v=json('assets/vfx/qua-nhan-khong-mat/provenance.json');
-const body=json('assets/characters/qua-nhan-khong-mat/runtime-meta.json').clips.ultimate,NEW=['vfx-ancient-root','vfx-ancient-bed','vfx-ancient-shoot','vfx-ancient-leaf','vfx-ancient-seed','vfx-ancient-mist'];
+const body=json('assets/characters/qua-nhan-khong-mat/runtime-meta.json').clips.ultimate,NEW=['vfx-ancient-root','vfx-ancient-bed','vfx-ancient-shoot','vfx-ancient-leaf','vfx-ancient-seed','vfx-ancient-mist','vfx-ancient-earth','vfx-ancient-wave'];
 const code=read('src/runtime/authored-hero.js'),sha=b=>createHash('sha256').update(b).digest('hex');
 test('original stage plan, native clock, ATK, fruit tree source and SFX stay exactly intact',()=>{
  assert.deepEqual([u.release,...u.hits,u.vfxEnd,u.recovery],[1210,1610,3370,4032]);assert.equal(h.battle.tempo.ultimate,1.2);
@@ -17,7 +17,7 @@ test('original stage plan, native clock, ATK, fruit tree source and SFX stay exa
  assert.match(code,/e.resolveAuthoredImpact\(actor.id,cast.castId,H.id,step.index\)/);assert.match(code,/authoredRhythmPlan\(spec,info.stagePlan\)/);
  for(const k of NEW)assert.ok(read('battle.html').includes(v.clips[k].file),'folded source includes '+k);
 });
-test('six actual hashed RGBA atlases and old body/VFX/scratch fit decoded budget',async()=>{
+test('eight actual hashed RGBA atlases and old body/VFX/scratch fit decoded budget',async()=>{
  let bytes=body.pages.reduce((n,p)=>n+p.atlasWidth*p.atlasHeight*4,0)+360*307*4;
  const sharp=(await import('sharp')).default;
  for(const k of [...NEW,'vfx-basic','vfx-ultimate']){
@@ -44,7 +44,7 @@ function sandbox({team=1,n=6,mobile=true,skip=false,reduced=false,low=false}={})
 for(const team of [1,2])for(const n of [1,2,6])for(const mobile of [true,false])test('real root anchors, crop and bounded layers '+team+'/'+n+'/'+mobile,()=>{
  const q=sandbox({team,n,mobile}),before=JSON.stringify(q.units),plan=JSON.stringify(q.info.stagePlan);let peak=0;
  for(let age=0;age<=4100;age+=20){const j=q.calls.length;q.sb.drawAuthoredAncientGrove(q.ctx,q.info,age,'under');q.sb.drawAuthoredAncientGrove(q.ctx,q.info,age,'over');assert.equal(q.depth(),0);peak=Math.max(peak,q.calls.length-j);}
- assert.ok(peak>6&&peak<170,'bounded draw calls '+peak);assert.ok(q.calls.some(x=>x[0]==='vfx-ancient-root')||n===1);assert.ok(q.calls.some(x=>x[0]==='vfx-ancient-leaf'));assert.ok(q.calls.some(x=>x[0]==='tree-original'&&x[1]<=3));assert.ok(q.calls.some(x=>x[0]==='tree-original'&&x[1]>=15&&x[1]<=18));assert.equal(JSON.stringify(q.units),before);assert.equal(JSON.stringify(q.info.stagePlan),plan,'never mutates native plan');
+ assert.ok(peak>6&&peak<170,'bounded draw calls '+peak);assert.ok(q.calls.some(x=>x[0]==='vfx-ancient-root')||n===1);assert.ok(q.calls.some(x=>x[0]==='vfx-ancient-leaf'));assert.ok(q.calls.some(x=>x[0]==='vfx-ancient-earth'));assert.ok(q.calls.some(x=>x[0]==='vfx-ancient-wave'));assert.ok(q.calls.some(x=>x[0]==='tree-original'&&x[1]<=3));assert.ok(q.calls.some(x=>x[0]==='tree-original'&&x[1]>=15&&x[1]<=18));assert.equal(JSON.stringify(q.units),before);assert.equal(JSON.stringify(q.info.stagePlan),plan,'never mutates native plan');
 });
 test('skip/basic/missing atlas no-op; reduced motion static tree without flying leaves',()=>{
  for(const opt of [{skip:true},{},{reduced:true}]){const q=sandbox(opt);if(!opt.skip&&!opt.reduced)q.info.kind='basic';for(let age=400;age<4032;age+=100){q.sb.drawAuthoredAncientGrove(q.ctx,q.info,age,'under');q.sb.drawAuthoredAncientGrove(q.ctx,q.info,age,'over');}if(!opt.reduced)assert.equal(q.calls.length,0);else{assert.ok(q.calls.some(x=>x[0]==='tree-original'));assert.ok(q.calls.filter(x=>x[0]==='tree-original').every(x=>x[1]===17));assert.ok(!q.calls.some(x=>x[0]==='vfx-ancient-leaf'||x[0]==='vfx-ancient-seed'));}}

@@ -72,6 +72,8 @@ for(const cfg of cases){
   assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('me','basic')"),true);await sleep(500);
   // Separate shield case: native opposing Thạch Thai Mẫu ultimate creates real shield layers before the AOE.
   if(cfg.shield){assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('foe1','ultimate')"),true);await sleep(500);}
+  // The previous real basic's native action-total receipt has a 1.8-second timer. Let it expire naturally, before the QA clock freezes.
+  await p.wait("document.getElementById('actionTotal')?.hidden===true",10000);row.previousReceiptHidden=await p.evaluate("document.getElementById('actionTotal')?.hidden===true");assert.equal(row.previousReceiptHidden,true,'native preceding receipt expired without UI edit');
   row.before=await p.evaluate(snapExpr);
   if(cfg.shield)assert.ok(row.before.filter(x=>x.id.startsWith('foe')).every(x=>x.shield>0),'actual enemy team received native shield');
   assert.ok(row.before.some(x=>!x.id.startsWith('foe')&&x.hp<x.maxHp),'native opposing strike injured team before heal');
@@ -96,6 +98,8 @@ for(const cfg of cases){
     const mark=wanted.shift();const name='age-'+mark+'.jpg';const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:88});writeFileSync(join(dir,name),Buffer.from(im.data,'base64'));stills.push({mark,actual:q.age,file:name});
     if(mark===2100&&label==='candidate'){
      row.visualTree=await p.evaluate('window.__HV_QN_ANCIENT_QA(true)?.source??null');
+     row.assetsAtPeak=await p.evaluate(`(()=>{const c=__HV_NATIVE_ATLAS_CACHE?.inspect?.();return {entries:(c?.entries||[]).filter(e=>/qua-nhan-khong-mat.*vfx-ancient/.test(e.key)),bytes:c?.bytes,maxBytes:c?.maxBytes};})()`);
+     assert.equal(row.assetsAtPeak.entries.length,8,'all eight scoped atlases visible at actual peak');assert.ok(row.assetsAtPeak.entries.every(e=>!e.loading),'all eight decoded by peak');assert.ok(row.assetsAtPeak.bytes<=row.assetsAtPeak.maxBytes,'peak native cache cap');
     }
    }
    if(q.done){assert.ok(q.done>0,'native action failed');done=done||n;if(n>=done+12)break;}
@@ -122,7 +126,8 @@ for(const cfg of cases){
   assert.ok(row.after.filter(a=>!a.id.startsWith('foe')).every(a=>a.statuses.some(s=>s.type==='lifesteal'&&Math.abs(s.power-.15)<.001)),'native 15% lifesteal buff');
   assert.ok(hpd.some(([id,d])=>!id.startsWith('foe')&&d>0),'real injured ally healed');
   row.assets=await p.evaluate(`(()=>{const c=__HV_NATIVE_ATLAS_CACHE?.inspect?.();return {entries:(c?.entries||[]).filter(e=>/qua-nhan-khong-mat.*vfx-ancient/.test(e.key)),bytes:c?.bytes,maxBytes:c?.maxBytes};})()`);
-  if(label==='candidate'){assert.equal(row.assets.entries.length,6,'six scoped painted root/leaf atlases loaded');assert.ok(row.assets.entries.every(e=>!e.loading&&!e.active),'all scoped atlas leases released');assert.ok(row.assets.bytes<=row.assets.maxBytes,'native cache under cap');}
+  if(label==='candidate'){assert.ok(row.assetsAtPeak?.entries?.length===8,'all eight actually loaded at peak');assert.ok(row.assets.entries.every(e=>!e.loading&&!e.active),'remaining scoped atlas leases released; normal post-cast eviction permitted');assert.ok(row.assets.bytes<=row.assets.maxBytes,'native cache under cap');}
+  if(label==='candidate'&&process.env.HV_QN_EMIT_VIDEO==='1'&&cfg.name==='enemy-x3-mobile2'){const im=join(dir,'mobile320-age-2100.jpg');copyFileSync(join(dir,'age-2100.jpg'),im);emitFile(im);}
   row.exceptions=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,8);
   row.missing=br.requestLog.filter(e=>/qua-nhan-khong-mat.*\.(?:webp|wav)$/.test(e.url));assert.equal(row.exceptions.length,0,'runtime errors');assert.equal(row.missing.length,0,'missing owned files');
   console.log('QN_CASE',cfg.name,JSON.stringify({hpDelta:row.hpDelta,cueGap:row.cueGap,targets:row.targets,doneFromActive:row.doneFromActive,video:row.video?.info,exceptions:row.exceptions}));

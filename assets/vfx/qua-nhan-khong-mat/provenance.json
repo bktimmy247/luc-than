@@ -119,7 +119,7 @@
       "bytes": 53374
     },
     "vfx-ancient-root": {
-      "file": "vfx-ancient-root-6a1090fc.webp",
+      "file": "vfx-ancient-root-5bd9267a.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
@@ -132,12 +132,12 @@
       "pivot": 9,
       "foot": 57,
       "role": "growable branching dark bark strips, native target anchored",
-      "sha256": "6a1090fc1847eca4bf0e2e4b72ae305e98ccfcecd16b38cae222e4b1f4453ba8",
-      "bytes": 39316,
+      "sha256": "5bd9267ac3423dd81be7312cee9f61a049a99c54c7c51610d39523cc1efae143",
+      "bytes": 50410,
       "generator": "scripts/hero/paint-qua-nhan-ancient-root.py: original fixed-seed raster RGBA"
     },
     "vfx-ancient-bed": {
-      "file": "vfx-ancient-bed-3cbe50e2.webp",
+      "file": "vfx-ancient-bed-31b9aed6.webp",
       "frames": 3,
       "cols": 3,
       "rows": 1,
@@ -150,8 +150,8 @@
       "pivot": 160,
       "foot": 70,
       "role": "rootbed moss and soil with tinted sap",
-      "sha256": "3cbe50e2067c3c25be0d1db58fd355ac8660092b6f80ed08387e66b56ff201f1",
-      "bytes": 107348,
+      "sha256": "31b9aed61752c50e172f051e0068e737484cf012c4e0dd00c597e7ea2b3e1cf7",
+      "bytes": 114958,
       "generator": "scripts/hero/paint-qua-nhan-ancient-root.py: original fixed-seed raster RGBA"
     },
     "vfx-ancient-shoot": {
@@ -224,6 +224,42 @@
       "role": "soft forest floor atmosphere",
       "sha256": "ab8b1d11d86796d43f0318938ecb9e3777225ac3f2f9e6441817f50db60ba1f1",
       "bytes": 285948,
+      "generator": "scripts/hero/paint-qua-nhan-ancient-root.py: original fixed-seed raster RGBA"
+    },
+    "vfx-ancient-earth": {
+      "file": "vfx-ancient-earth-9db0ec4e.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 78,
+      "cellH": 76,
+      "atlasWidth": 312,
+      "atlasHeight": 152,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 39,
+      "foot": 39,
+      "role": "eight textured soil chunks with bark/moss planes",
+      "sha256": "9db0ec4eb681189ab6b79491ab1e21c4a5c5555512a32f9ce51ca688b799e365",
+      "bytes": 18628,
+      "generator": "scripts/hero/paint-qua-nhan-ancient-root.py: original fixed-seed raster RGBA"
+    },
+    "vfx-ancient-wave": {
+      "file": "vfx-ancient-wave-a45a191e.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 276,
+      "cellH": 114,
+      "atlasWidth": 828,
+      "atlasHeight": 228,
+      "frameMs": 75,
+      "blend": "source-over",
+      "pivot": 76,
+      "foot": 58,
+      "role": "directional raised earth crest with ploughed roots and moss",
+      "sha256": "a45a191efea82f0bbf0172f9128017ad9c81af52e5af720dac4b4b21ff32dfde",
+      "bytes": 136988,
       "generator": "scripts/hero/paint-qua-nhan-ancient-root.py: original fixed-seed raster RGBA"
     }
   },

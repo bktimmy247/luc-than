@@ -1816,10 +1816,10 @@ function authoredCinematicLevel(c,age){
 }
 // Quả Nhân Không Mặt: mầm → cổ thụ, rễ thật chạy sát đất, lá hồi xuân.
 // Preserve the original authored tree atlas, all stage plan clocks, hit resolutions and native SFX.
-// The six small additions change presentation ONLY, and replace the old repeated over-body tree copies.
-var AUTHORED_ANCIENT_CLIPS=['vfx-ancient-root','vfx-ancient-bed','vfx-ancient-shoot','vfx-ancient-leaf','vfx-ancient-seed','vfx-ancient-mist'];
+// The eight small additions change presentation ONLY, and replace the old repeated over-body tree copies.
+var AUTHORED_ANCIENT_CLIPS=['vfx-ancient-root','vfx-ancient-bed','vfx-ancient-shoot','vfx-ancient-leaf','vfx-ancient-seed','vfx-ancient-mist','vfx-ancient-earth','vfx-ancient-wave'];
 function authoredAncientReady(def,kind){return kind==='ultimate'&&def?.slug==='qua-nhan-khong-mat'&&AUTHORED_ANCIENT_CLIPS.every(k=>def.clips?.[k]);}
-function authoredAncientWash(info,wa){return authoredAncientReady(info.def,info.kind)?{...wa,ground:.18,tint:.08,edge:.08}:wa;}
+function authoredAncientWash(info,wa){return authoredAncientReady(info.def,info.kind)?{...wa,color:'#a99a70',ground:.006,tint:.009,edge:.015}:wa;}
 var authoredAncientTreeScratch=null;
 // Source is the owner's actual fruit tree. No new image of that character or protected material.
 // Frames 19–20 have star-white/gold explosions; hold the ripe tree before the falling fruit instead.
@@ -1833,7 +1833,7 @@ function drawAuthoredAncientTreeSource(ctx,def,frame,x,y,height,alpha,mirror){
  if(!S){const cv=document.createElement('canvas');cv.width=c.cellW;cv.height=c.cellH;S=authoredAncientTreeScratch={cv,frame:-1};}
  if(S.frame!==frame){const w=c.cellW,hh=c.cellH,g=S.cv.getContext('2d');if(!g)return;
   g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,hh);g.drawImage(im,local%page.cols*w,Math.floor(local/page.cols)*hh,w,hh,0,0,w,hh);
-  g.globalCompositeOperation='source-atop';g.fillStyle='#8b946f';g.globalAlpha=.31;g.fillRect(0,0,w,hh);
+  g.globalCompositeOperation='source-atop';g.fillStyle='#9b8058';g.globalAlpha=.23;g.fillRect(0,0,w,hh);
   g.globalCompositeOperation='destination-in';g.globalAlpha=1;
   for(const [dx,dy] of [[w,0],[0,hh]]){const gr=g.createLinearGradient(0,0,dx,dy);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.018,'rgba(0,0,0,0)');gr.addColorStop(.075,'#000');gr.addColorStop(.925,'#000');gr.addColorStop(.982,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,hh);}
   g.globalCompositeOperation='source-over';S.frame=frame;
@@ -1850,22 +1850,27 @@ function drawAuthoredAncientGrove(ctx,info,age,plane){
  const h=Math.max(45,Math.min(250,plan.h)),f=authoredFacing(actor),P=plan.hits.filter(H=>Number.isFinite(H.x+H.y+H.at)),home=t=>[Number(t.homeAnchor?.x??t.x),Number(t.homeAnchor?.y??t.y)];if(!P.length)return;
  const xs=P.map(H=>H.x),ys=P.map(H=>H.y),cx=plan.origin.x,cy=plan.origin.y;
  let box={left:0,right:WORLD.width,top:0,bottom:WORLD.height};if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize(),b=battleWorldCropForViewport(v.width,v.height);if(b&&Number.isFinite(b.left+b.right)&&b.right>b.left)box={left:b.left,right:b.right,top:Number.isFinite(b.top)?b.top:0,bottom:Number.isFinite(b.bottom)?b.bottom:WORLD.height};}
- const ry=clamp(cy+.38*h,box.top+1.18*h,box.bottom-.13*h),treeH=Math.max(h*.9,Math.min(h*3.60,(box.right-box.left)*.64/(360/307),(ry-box.top+.10*h)/.94)),treeW=treeH*360/307,
-       margin=Math.min(treeW*.43,(box.right-box.left)*.45),rx=clamp(cx+f*h*.08,box.left+margin,box.right-margin);
+ // His body is the ancient tree's real origin (lore: branches burst from the raised arms).
+ // A huge protective tree echo stands BEHIND the caster. Root lanes carry the attack to the actual targets.
+ const [actorHomeX,actorHomeY]=home(actor),ax=Number.isFinite(actorHomeX)?actorHomeX:actor.x,ay=Number.isFinite(actorHomeY)?actorHomeY:actor.y;
+ const ry=clamp(ay+.08*h,box.top+1.30*h,box.bottom-.12*h),treeH=Math.max(h*1.6,Math.min(h*4.8,(box.right-box.left)*1.02/(360/307),(ry-box.top+.16*h)/.91)),treeW=treeH*360/307,
+       margin=Math.min(treeW*.26,(box.right-box.left)*.35),rx=clamp(ax-f*h*.06,box.left+margin,box.right-margin);
  const spr=(key,frame,x,y,height,a=1,rot=0,mirror=false,sx=1,sy=1)=>{key='vfx-ancient-'+key;const c=def.clips[key];if(!c||height<1||a<=.005||![x,y,height,a,rot,sx,sy].every(Number.isFinite))return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);authoredSprite(ctx,def,key,clamp(Math.floor(frame),0,c.frames-1),0,0,height/c.cellH,mirror,{alpha:clamp(a)});ctx.restore();};
  const haze=(x,y,height,a,phase=0)=>{const fr=reduced?0:((age/95+phase)%8+8)%8,i=Math.floor(fr),p=fr-i;spr('mist',i,x,y,height,a*(1-p));if(p>.01)spr('mist',(i+1)%8,x,y,height,a*p);};
  const on=fade(release-720,release-340,last+780,end-120),leafFall=fade(hit-30,hit+140,last+500,end-100);
  const allies=typeof units==='undefined'?[]:units.filter(t=>t&&t.team===actor.team&&t.hp>0);
  if(plane==='under'){
-  // One huge ancient tree (real source, never repeated on every face) is grounded behind enemy bodies.
-  if(on>.005){spr('bed',0,rx,ry+.025*h,.77*h,on*.92,0,f<0,1.14,1);haze(rx,ry-.06*h,.56*h,on*.60);}
+  // One huge ancient tree (real source, never repeated on every face) is grounded behind the actual caster.
+  if(on>.005){spr('bed',0,rx,ry+.025*h,1.02*h,on*.96,0,f<0,1.17,1);haze(rx,ry-.06*h,.54*h,on*.38);}
   for(const H of P){
    const q=smooth(Math.max(release-240,H.at-570),H.at),a=fade(Math.max(release-270,H.at-590),H.at-100,H.at+1050,end-130);
    if(q<=.005||a<=.005)continue;
    const dx=H.x-rx,dy=H.y+.06*h-ry,d=Math.hypot(dx,dy),c=def.clips['vfx-ancient-root'];
-   if(d>.19*h){const height=.50*h,len=height*c.cellW/c.cellH;const sc=clamp(d/(len*.93),.17,3.0);spr('root',reduced?5:q*5,rx,ry,height,a*.98,Math.atan2(dy,dx),false,sc,1);}
+   if(d>.19*h){const height=.69*h,len=height*c.cellW/c.cellH;const sc=clamp(d/(len*.93),.17,6.0);spr('root',reduced?5:q*5,rx,ry,height,a*.98,Math.atan2(dy,dx),false,sc,1);}
    const landed=fade(H.at-150,H.at+75,H.at+950,end-110),growth=smooth(H.at-120,H.at+320);
-   if(landed>.005){spr('bed',H.i%3,H.x,H.y+.12*h,.43*h,landed*.85,0,(H.i%2===1)!==(f<0));haze(H.x,H.y+.07*h,.29*h,landed*.39,H.i);spr('shoot',reduced?5:growth*5,H.x-f*.23*h,H.y+.04*h,.86*h,landed*.91,0,(H.i%2===0)!==(f<0));}
+   if(landed>.005){spr('bed',H.i%3,H.x,H.y+.12*h,.48*h,landed*.83,0,(H.i%2===1)!==(f<0));haze(H.x,H.y+.07*h,.31*h,landed*.27,H.i);spr('shoot',reduced?5:growth*5,H.x-f*.30*h,H.y+.04*h,1.04*h,landed*.94,0,(H.i%2===0)!==(f<0));}
+   const crest=fade(H.at-105,H.at+55,H.at+230,H.at+560),wq=smooth(H.at-105,H.at+440);
+   if(!reduced&&crest>.005)spr('wave',wq*5,H.x,H.y+.04*h,(.40+.20*wq)*h,crest*.91,Math.atan2(dy,dx),false,1.05,1);
   }
   // The old clip used impactFrame 18 and skipped its seed/early growth at release.
   // Play real frames 0→9 during visible prep, 9→18 at native contact, then hold the fruit canopy through staged hits.
@@ -1890,6 +1895,14 @@ function drawAuthoredAncientGrove(ctx,info,age,plane){
   for(let j=0;j<n;j++){const b=hit-80+rnd(j,10)*350,life=1100+rnd(j,11)*650,p=(age-b)/life;if(p<0||p>=1)continue;const an=j*2.399+(age-hit)*.0021*f,dep=Math.sin(an);if((dep>=0)!==(plane==='over'))continue;const r=.62+.40*rnd(j,12),x=clamp(rx+Math.cos(an)*rx0*r,box.left+h*.04,box.right-h*.04),y=clamp(ry+dep*ry0*r-treeH*(.56+.12*rnd(j,13))*(1-p)+h*.18*p,box.top+h*.05,box.bottom-h*.04),a=Math.min(1,p*12)*(1-smooth(.77,1,p))*leafFall;spr('leaf',j%8,x,y,h*(.10+.095*rnd(j,14))*(plane==='over'?1.12:.84),a,an+p*2,j%2===0);}
  }
  if(plane!=='over'||reduced)return;
+ // The root really pushes the earth from the caster's lane. A dark, textured soil
+ // crest sits behind the feet; these chunks arc out directionally at the native contact.
+ for(const H of P)for(let j=0;j<(low?3:6);j++){
+  const b=H.at+j*15,life=650+rnd(j+H.i*11,53)*310,p=(age-b)/life;if(p<0||p>=1)continue;
+  const dx=H.x-rx,dy=H.y-ry,d=Math.max(1,Math.hypot(dx,dy)),ux=dx/d,uy=dy/d,z=1-(1-p)**2.6,side=(rnd(j+H.i*11,54)-.5)*.65,
+        travel=(.34+.47*rnd(j+H.i*11,55))*h*z,xx=H.x+ux*travel-uy*side*h*z,yy=H.y+uy*travel+ux*side*h*z-h*(.26+.35*rnd(j+H.i*11,56))*4*p*(1-p);
+  spr('earth',(j+H.i)%8,xx,yy,h*(.11+.10*rnd(j+H.i*11,57))*(1-.12*p),fade(0,.12,.79,1,p),p*4+side*3,j%2===0);
+ }
  // Every contact is taken from native H.at, not six arbitrary fake damage hits.
  for(const H of P)for(let j=0;j<(low?4:7);j++){
   const b=H.at+j*14,life=560+rnd(j+H.i*7,20)*340,p=(age-b)/life;if(p<0||p>=1)continue;const an=rnd(j+H.i*7,21)*2*Math.PI,d=h*(.26+.43*rnd(j+H.i*7,22)),q=1-(1-p)**2.7;
@@ -1916,7 +1929,7 @@ function drawAuthoredCinematic(ctx,time){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
-  if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  if(dl>0){const ancient=typeof authoredAncientReady==='function'&&authoredAncientReady(info.def,info.kind);ctx.save();ctx.globalAlpha=Math.min(1,dl*(ancient?.22:(Number(cin.dim.alpha)||.7)));ctx.fillStyle=ancient?'#151b12':(cin.dim.color||'#000');ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
   if(typeof drawAuthoredAncientGrove==='function')drawAuthoredAncientGrove(ctx,info,age,'under');
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,typeof authoredAncientWash==='function'?authoredAncientWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age));
@@ -1931,7 +1944,7 @@ function drawAuthoredCinematic(ctx,time){
   }
   const zl=authoredCinematicLevel(cin.zoom,age);
   if(zl>0&&typeof cameraZoom!=='undefined'&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){
-   const list=(cin.zoom.focus==='enemies'?info.targets.map(getUnit):[info.actor]).filter(Boolean);
+   const ancient=typeof authoredAncientReady==='function'&&authoredAncientReady(info.def,info.kind);const list=(ancient?[info.actor,...info.targets.map(getUnit)]:cin.zoom.focus==='enemies'?info.targets.map(getUnit):[info.actor]).filter(Boolean);
    if(list.length){cameraFocus={x:list.reduce((n,u)=>n+u.x,0)/list.length,y:list.reduce((n,u)=>n+u.y,0)/list.length-42};}
    cameraZoom=Math.max(cameraZoom,zl*(Number(cin.zoom.amount)||.08));
   }
