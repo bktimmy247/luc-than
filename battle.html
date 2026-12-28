@@ -9475,7 +9475,7 @@ function drawAuthoredCinematic(ctx,time){
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
-  if(cin.strike&&!info.nightbloomActive)drawAuthoredFlourishStrikes(ctx,info,age,'under');
+  if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
@@ -10401,7 +10401,7 @@ function authoredFlourishFrame(fr,age,fm){
 }
 // Beat 1 (world space, with the ulti VFX): the hero's own wave or blade crosses the field.
 function drawAuthoredFlourishSweep(ctx,info,sw,age){
- if(authoredFlourishSkip())return;
+ if(authoredFlourishSkip()||info.nightbloomActive)return; // decoded nightbloom owns these pixels only
  const from=Number(sw.from)||0,to=Math.max(from+1,Number(sw.to)||from+400);if(age<from-1||age>to+260)return;
  const def=info.def,c=def.clips[sw.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
  const u=info.actor;if(!u)return;const dir=authoredFlourishFoe(u)?-1:1,victims=(info.targets||[]).map(getUnit).filter(Boolean);if(!victims.length)return;
@@ -10520,7 +10520,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
- if(authoredFlourishSkip())return;
+ if(authoredFlourishSkip()||info.nightbloomActive)return; // decoded nightbloom owns these pixels only
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
@@ -11201,8 +11201,8 @@ function drawAuthoredHeroVfx(ctx,time){
  for(const info of authoredActions){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
-  if(spec.cinematic?.sweep&&!info.nightbloomActive)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
-  if(spec.cinematic?.strike&&!info.nightbloomActive)drawAuthoredFlourishStrikes(ctx,info,age,'over');
+  if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
+  if(spec.cinematic?.strike)drawAuthoredFlourishStrikes(ctx,info,age,'over');
   if(spec.flutter||spec.cocoon)drawAuthoredButterflies(ctx,info,age);
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
