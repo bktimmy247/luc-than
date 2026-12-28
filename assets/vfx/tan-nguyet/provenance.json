@@ -75,6 +75,24 @@
       "keying": "tranh vẽ trên Flow, độ sáng trên nền đen làm độ đục, đỉnh sáng hạ về oải hương",
       "sha256": "a8e1ad763596e5d3f6b95ee62700d34b90fa45d56692162e049b8208296bff6a",
       "bytes": 173140
+    },
+    "vfx-ult-bui": {
+      "file": "vfx-ult-bui-b0ed06be.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 400,
+      "cellH": 180,
+      "atlasWidth": 1600,
+      "atlasHeight": 360,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 200,
+      "foot": 155,
+      "role": "bụi trăng lắng xuống (bài tập)",
+      "keying": "vẽ bằng numpy",
+      "sha256": "b0ed06bef10d26941b41d0be94af217e27ea9d58da881ebe16a3403ee153f831",
+      "bytes": 86344
     }
   },
   "sfx": {
