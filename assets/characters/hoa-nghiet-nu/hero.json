@@ -121,6 +121,15 @@
           {
             "cue": "hoa-nghiet-nu-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "hoa-nghiet-nu-ultimate-thorn-snap",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "hoa-nghiet-nu-ultimate-sap",
+            "at": "hit"
           }
         ],
         "area": {
@@ -267,6 +276,24 @@
             "at": 0,
             "mirror": "alt",
             "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hoa ăn thịt mọc lên sau lưng từng địch, rễ đỏ bung ra đúng cú trúng"
+          },
+          "backdrop": {
+            "theme": "nightbloom",
+            "art": [
+              "vfx-nb-grove",
+              "vfx-nb-root",
+              "vfx-nb-floor",
+              "vfx-nb-bloom",
+              "vfx-nb-heal",
+              "vfx-nb-petal"
+            ],
+            "from": 1030,
+            "full": 1900,
+            "to": 3620,
+            "out": 412,
+            "alpha": 1,
+            "ground": 1,
+            "source": "Dot 28/12/2026: original thorn-garden and owner-derived carnivorous flower, stagePlan contact times and true allied heal/lifesteal; visual-only, no change to stage/kit/hits/clock/body/old SFX."
           }
         }
       }
@@ -284,7 +311,9 @@
     "hoa-nghiet-nu-ultimate": "hoa-nghiet-nu/ultimate.wav",
     "hoa-nghiet-nu-ultimate-vfx": "hoa-nghiet-nu/ultimate-vfx.wav",
     "hoa-nghiet-nu-ultimate-hit": "hoa-nghiet-nu/ultimate-hit.wav",
-    "hoa-nghiet-nu-hit": "hoa-nghiet-nu/hit.wav"
+    "hoa-nghiet-nu-hit": "hoa-nghiet-nu/hit.wav",
+    "hoa-nghiet-nu-ultimate-thorn-snap": "hoa-nghiet-nu/thorn-snap.wav",
+    "hoa-nghiet-nu-ultimate-sap": "hoa-nghiet-nu/sap.wav"
   },
   "surfaces": [
     "roster",

@@ -2089,8 +2089,158 @@ function authoredInkFling(k,over){
    authoredBackdropSprite(k,'vfx-bd-splash',cell,gx,gy,S*1.1*(.5+.5*st),S*1.1*SQ*.55*(.5+.5*st),(R(10)-.5)*.6,lv*go*.85*st,'source-over');
   }}
 }
+// Hoa Nghiệt Nữ — her native umbrella calls a carnivorous thorn garden;
+// three root lanes sweep the formation, then real allied heal/lifesteal glows jade.
+// Read the existing stagePlan contact times. This painter changes pixels only.
+const AUTHORED_NIGHTBLOOM_ART=Object.freeze(['grove','root','floor','bloom','heal','petal'].map(k=>'vfx-nb-'+k));
+const nightbloomSm=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+function authoredNightbloomCell(k,key,frame,x,y,w,h,alpha,rot=0,mirror=false,foot=false){
+ if(!(alpha>.003&&w>0&&h>0))return;
+ const name='vfx-nb-'+key,c=k.def.clips[name],im=k.images[name];if(!c||!im)return;
+ const f=Math.max(0,Math.min(c.frames-1,Math.floor(frame))),cols=c.pages[0].cols||c.cols||1;
+ const g=k.ctx;g.save();g.translate(x,y);if(rot)g.rotate(rot);if(mirror)g.scale(-1,1);
+ g.globalAlpha=Math.min(1,alpha);g.globalCompositeOperation='source-over';
+ g.drawImage(im,f%cols*c.cellW,Math.floor(f/cols)*c.cellH,c.cellW,c.cellH,-w/2,-h*(foot?.90:.5),w,h);g.restore();
+}
+function authoredNightbloomCycle(k,key,phase,x,y,w,h,alpha,rot=0,mirror=false,foot=false){
+ const n=k.def.clips['vfx-nb-'+key].frames,p=((phase%n)+n)%n,f=Math.floor(p),u=p-f;
+ authoredNightbloomCell(k,key,f,x,y,w,h,alpha*(1-u),rot,mirror,foot);
+ authoredNightbloomCell(k,key,(f+1)%n,x,y,w,h,alpha*u,rot,mirror,foot);
+}
+function authoredNightbloomTargets(k){
+ // Never invent hit times. Original area.stageVariant 'trail' schedules a
+ // single contact per actual unit and supplies its saved geometry. Empty
+ // locations may carry scenery, but never hit reactions or heal labels.
+ const P=k.info.stagePlan;
+ return P?.hits?.length?P.hits.map((t,i)=>({id:t.id,x:t.x,y:t.y,h:t.h,at:t.at,i})):k.foeUnits.map((t,i)=>({id:t.id,x:t.x,y:t.y,h:authoredBodyHeight(t),at:k.hit,i}));
+}
+function authoredNightbloomFront(k,targets){
+ if(!targets.length)return null;
+ const dir=k.fx>=k.ax?1:-1,first=targets.reduce((a,b)=>a.at<=b.at?a:b),last=targets.reduce((a,b)=>a.at>=b.at?a:b);
+ const xs=targets.map(t=>t.x*dir),front=Math.min(...xs)*dir,back=Math.max(...xs)*dir;
+ const start=k.ax+dir*k.body*.20,release=k.release,end=last.at;
+ let x=start;
+ if(k.age<first.at){const p=nightbloomSm((k.age-release)/Math.max(1,first.at-release));x=start+(front-start)*p;}
+ else {const p=nightbloomSm((k.age-first.at)/Math.max(1,end-first.at));x=front+(back-front)*p+dir*.32*k.body*p;}
+ return {x,start,dir,first:first.at,last:end};
+}
+function authoredNightbloomUnder(k){
+ const {age,body:H,crop,lv,reduced}=k;if(!k.foeUnits.length)return;
+ const T=authoredNightbloomTargets(k),F=authoredNightbloomFront(k,T),first=F.first,last=F.last;
+ const on=nightbloomSm((age-k.from)/550),finalFade=1-nightbloomSm((age-(last+650))/740),sweep=nightbloomSm((age-k.release)/140)*finalFade;
+ authoredBackdropGrade(k,[.56,.36,.45],lv*.51);
+ // A deep, hostile thorn canopy arches around the OPEN combat-name zone,
+ // leaving the native umbrella body visible and turning red only at impact.
+ const top=Math.min(...T.map(t=>t.y-t.h)),gx=(k.ax+k.fx)*.5,gy=Math.max(crop.top+H*.56,top-H*.98);
+ const span=Math.min(crop.width*1.13,7.8*H),canopy=lv*on*(.61+.31*nightbloomSm((age-k.release)/350));
+ authoredNightbloomCycle(k,'grove',reduced?1:age*.0018,gx,gy,span,H*2.25,canopy);
+ const charge=nightbloomSm((age-(k.release-910))/530)*(1-nightbloomSm((age-k.release)/240));
+ if(charge>.01){
+  authoredNightbloomCycle(k,'floor',reduced?0:age*.006,k.ax,k.ay+H*.02,H*(1.22+.36*charge),H*.62,lv*charge*.94);
+  // The original umbrella is still in the actual hero body animation. A
+  // sinister giant closed bud rises directly behind the caster as it charges.
+  const s=H*(1.28+.56*charge);authoredNightbloomCell(k,'bloom',Math.min(3,charge*4),k.ax-F.dir*H*.35,k.ay-H*.11,s*1.68,s,lv*charge*.89,0,F.dir<0,true);
+ }
+ // At release a grounded root train grows toward the live stage-plan front.
+ // Three rows branch from the caster, the front reaches each target's real
+ // contact rather than using six fake simultaneous hits.
+ const rows=[...new Set(T.map(t=>t.y))].sort((a,b)=>a-b);
+ if(age>=k.release&&age<last+520){
+  const w=Math.max(H*.18,Math.abs(F.x-F.start)),center=(F.start+F.x)*.5;
+  for(const [j,y] of rows.entries()){
+   const grow=nightbloomSm((age-k.release)/Math.max(1,first-k.release));
+   authoredNightbloomCell(k,'root',(j+Math.floor((reduced?0:age)*.004))%4,center,y-H*.015,w+H*.22,H*(.36+.24*grow),lv*sweep*(.81+(j===rows.length-1)*.17),0,F.dir<0);
+  }
+ }
+ // The owner's distinct huge carnivorous flower travels just behind the
+ // front, in the back plane. The jaws snap open at each native column's
+ // contact, then erupt red sap into the rootbed. Its head remains visible
+ // above heroes without covering the characters themselves.
+ const dt=age-first,p=nightbloomSm((dt+380)/380);
+ if(!reduced&&dt>=-380&&age<last+780){
+  const q=age-last,end=1-nightbloomSm((q-235)/545),s=H*(1.98+.46*p);
+  const fr=dt<0?Math.min(3,Math.floor((dt+380)/98)):dt<125?4:q< -100?5:q<105?4:q<285?6:q<440?7:q<590?8:9;
+  const cy=T.reduce((n,t)=>n+t.y,0)/T.length;
+  const xx=Math.max(crop.left+H*.83,Math.min(crop.right-H*.83,F.x-F.dir*.16*H));
+  authoredNightbloomCell(k,'bloom',fr,xx,cy-H*.23,s*1.68,s,lv*p*end*.95,0,F.dir<0,true);
+ }
+ // Pollen and red petals drift in the far woodland before the root sweep.
+ // Tiny individually moving pieces occupy different depths, not a flat red veil.
+ if(!reduced&&age<last+580){
+  for(let j=0;j<21;j++){
+   const R=v=>authoredBackdropRand(778+j,v),p=((age-k.from)/(980+R(1)*720)+R(2))%1;
+   const x=crop.left+crop.width*(.09+.81*R(3)) + H*.16*Math.sin(p*6+j);
+   const y=gy-H*.62+(H*1.65+R(4)*H*.55)*p;
+   const s=H*(.045+.06*R(5));
+   authoredNightbloomCell(k,'petal',j%4,x,y,s,s,lv*on*Math.sin(p*Math.PI)*.62,R(6)*6+p*3);
+  }
+ }
+ for(const t of T){
+  const dt=age-t.at,open=nightbloomSm((dt+395)/270),decay=1-nightbloomSm((dt-450)/660);
+  if(dt< -395||dt>1110)continue;
+  const a=lv*open*decay;
+  authoredNightbloomCycle(k,'floor',reduced?3:age*.004+t.i*.8,t.x,t.y+t.h*.04,t.h*(1.48+.36*nightbloomSm(dt/190)),t.h*.78,a*.98);
+  // Smaller carnivorous buds are a trail left by the passing grand bloom;
+  // use the original toothy flower artwork, rising behind each actual foe.
+  const s=t.h*(1.19+.42*open)*(t.i%2?.98:.83),fr=dt<0?Math.min(3,Math.floor((dt+395)/100)):Math.min(9,4+Math.floor(dt/130));
+  authoredNightbloomCell(k,'bloom',fr,t.x-F.dir*.27*t.h,t.y,s*1.68,s,a*.91,0,F.dir<0,true);
+ }
+ // Real native allied effects apply once on the first target contact. Visually
+ // green-gold sap rises on the allied side ON THAT marker, not after the last
+ // victim or as a decorative pre-heal. It also signals the existing lifesteal.
+ if(age>=first&&age<first+1040){
+  const dt=age-first,q=nightbloomSm(dt/105)*(1-nightbloomSm((dt-550)/490));
+  for(const [j,t] of k.allies.entries()){
+   const h=authoredBodyHeight(t);
+   authoredNightbloomCycle(k,'heal',reduced?2:dt*.006+j*.85,t.x,t.y+h*.065,h*1.23,h*.76,lv*q*.85,0,false,true);
+  }
+ }
+}
+function authoredNightbloomOver(k){
+ const {age,body:H,lv,reduced}=k;if(!k.foeUnits.length||reduced)return;
+ const T=authoredNightbloomTargets(k),F=authoredNightbloomFront(k,T),first=F.first,last=F.last;
+ // One signature MONSTROUS FLOWER behind the combat bodies; its jaws
+ // rise clearly above the central foe, rather than hiding faces or HP.
+ // Foreground thorn tips only, short and low. Main lanes are beneath actors.
+ if(age>=k.release&&age<last+440){
+  const alpha=lv*nightbloomSm((age-k.release)/120)*(1-nightbloomSm((age-last-150)/290));
+  const rows=[...new Set(T.map(t=>t.y))].sort((a,b)=>a-b);
+  for(const [j,y] of rows.entries())authoredNightbloomCell(k,'root',(j+Math.floor(age*.004))%4,F.x-F.dir*.22*H,y+H*.07,H*(1.31+.20*j),H*.55,alpha*.94,Math.sin(j*2)*.12,F.dir<0);
+ }
+ // Contact petals eject from the ground with momentum; first hit precisely
+ // linked to actual native hit per target, no false damage/ticks.
+ for(const t of T){
+  const d=age-t.at;
+  if(d<0||d>870)continue;
+  for(let j=0;j<10;j++){
+   const R=v=>authoredBackdropRand(414+t.i*91+j,v),p=d/(520+R(3)*350);if(p>=1)continue;
+   const r=(1-(1-p)**2)*t.h*(.37+R(1)*.84),a=R(2)*Math.PI*2;
+   const x=t.x+Math.cos(a)*r+F.dir*t.h*.35*p,y=t.y+Math.sin(a)*r*.36-t.h*(.32+.58*R(4))*4*p*(1-p);
+   const s=t.h*(.063+.094*R(5));
+   authoredNightbloomCell(k,'petal',j%4,x,y,s*(.8+.2*Math.cos(p*9+j)),s,lv*(1-p)**.72,R(6)*6.28+p*5);
+  }
+ }
+ // Returning green leaves trail across to the allied formation on actual
+ // healing, in addition to the real engine's floating HP / lifesteal marks.
+ if(age>=first&&age<first+830){
+  const d=age-first;
+  for(const [j,t] of k.allies.entries()){
+   const h=authoredBodyHeight(t),p=d/(480+j%3*75);
+   if(p<1){
+    for(let z=0;z<3;z++){
+     const zz=Math.min(1,Math.max(0,p-z*.085)),x=k.fx+(t.x-k.fx)*zz,y=k.fy+(t.y-k.fy)*zz-H*(.3+.26*z)*Math.sin(zz*Math.PI);
+     const s=h*(.075+.022*z);authoredNightbloomCell(k,'petal',4+z%2,x,y,s,s,lv*(1-p)*.91,zz*6.28+z);
+    }
+   }
+   const q=nightbloomSm(d/155)*(1-nightbloomSm((d-520)/310));
+   if(q>.01)authoredNightbloomCycle(k,'heal',d*.008+j,t.x,t.y+h*.06,h*.98,h*.67,lv*q*.48,0,false,true);
+  }
+ }
+}
+AUTHORED_BACKDROPS['nightbloom']=authoredNightbloomUnder;
+
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'nightbloom':authoredNightbloomOver};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2100,6 +2250,16 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
  const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
+ if(bd.theme==='nightbloom'){
+  // Own render only when all decoded art is ready. Otherwise the original
+  // area.stage, sweep, strike, linger and effects are unmodified fallback.
+  const images={};for(const key of AUTHORED_NIGHTBLOOM_ART)images[key]=authoredBackdropImg(info.def,key);
+  info.nightbloomActive=AUTHORED_NIGHTBLOOM_ART.every(key=>!!images[key]);if(!info.nightbloomActive)return;
+  const vp=typeof battleViewportSize==='function'?battleViewportSize():{width:W,height:H};
+  const crop=typeof battleWorldCropForViewport==='function'?battleWorldCropForViewport(vp.width,vp.height):{left:0,right:W,top:0,bottom:H,width:W,height:H};
+  const allies=(typeof units==='undefined'?[]:units).filter(u=>u&&u.team===info.actor?.team&&u.hp>0);
+  Object.assign(k,{images,info,crop,foeUnits:foes,allies,body:Math.max(42,...foes.map(authoredBodyHeight)),reduced,age,t:reduced?0:age,release:Number(info.spec.release)||0});
+ }
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
@@ -2598,7 +2758,7 @@ function authoredFlourishFrame(fr,age,fm){
 }
 // Beat 1 (world space, with the ulti VFX): the hero's own wave or blade crosses the field.
 function drawAuthoredFlourishSweep(ctx,info,sw,age){
- if(authoredFlourishSkip())return;
+ if(authoredFlourishSkip()||info.nightbloomActive)return; // decoded nightbloom owns these pixels only
  const from=Number(sw.from)||0,to=Math.max(from+1,Number(sw.to)||from+400);if(age<from-1||age>to+260)return;
  const def=info.def,c=def.clips[sw.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
  const u=info.actor;if(!u)return;const dir=authoredFlourishFoe(u)?-1:1,victims=(info.targets||[]).map(getUnit).filter(Boolean);if(!victims.length)return;
@@ -2717,7 +2877,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
- if(authoredFlourishSkip())return;
+ if(authoredFlourishSkip()||info.nightbloomActive)return; // decoded nightbloom owns these pixels only
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
@@ -3490,7 +3650,7 @@ function drawAuthoredHeroVfx(ctx,time){
   else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length){
    // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
    if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
-   drawAuthoredStage(ctx,info,age);
+   if(!info.nightbloomActive)drawAuthoredStage(ctx,info,age);
   }
   else if(spec.area?.drop&&info.plan){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0;
    for(let i=0;i<spec.hits.length;i++){const local=age-spec.hits[i];if(!c||local<-dms||local>(c.frames-land)*fm)continue;
