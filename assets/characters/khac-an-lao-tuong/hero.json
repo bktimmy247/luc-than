@@ -158,6 +158,25 @@
             "to": 3922,
             "out": 400
           },
+          "backdrop": {
+            "theme": "jade-seal-pressure-v8",
+            "from": 1722,
+            "full": 2822,
+            "to": 3770,
+            "out": 262,
+            "alpha": 0.96,
+            "ground": 1,
+            "art": [
+              "vfx-ka-seal",
+              "vfx-ka-portal",
+              "vfx-ka-contact",
+              "vfx-ka-dust",
+              "vfx-ka-press",
+              "vfx-ka-shard",
+              "vfx-ka-imprint"
+            ],
+            "source": "Native integration of existing Thiên Ngọc Trấn concept; exact owner frame 11 seal, source contact and impression. Native waves group plan, no extra hit or stun; native gold secondary preserved."
+          },
           "zoom": {
             "from": 3192,
             "full": 3222,
