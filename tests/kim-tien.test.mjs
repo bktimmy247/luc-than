@@ -57,8 +57,10 @@ test('no white flash, and the basic attack stays smaller than the ultimate',()=>
 test('he does not run back: the figure over there fades while he fades in at home, and no frame is empty',()=>{
  const A=acts.ultimate.acting,k=A.keys,i=k.findIndex(q=>q.ref==='home'&&q.at>acts.ultimate.hits.at(-1)),c=A.clones[0].keys;
  const from=k[i].at,to=k[i+1].at;assert.equal(k[i].ease,'step');assert.equal(k[i].a,0);assert.equal(k[i+1].a,1);
- // same eased clock on both, so the two figures always add up to one
- assert.deepEqual(c.slice(1).map(q=>q.a),[1,0]);assert.equal(c[0].a,0);assert.ok(Math.abs(c[1].at-from)<=1);assert.equal(c[2].at,to);assert.equal(c[2].ease,k[i+1].ease);
+ // the ease of a key is handed down to the next one ('step' would turn the fade into a hard cut), so the real pose code is asked
+ const src=read('src/runtime/authored-hero.js'),pose=vm.runInNewContext(/var AUTHORED_ACTING_EASE=.*/.exec(src)[0]+/\nfunction authoredActingPose\([\s\S]*?\n\}/.exec(src)[0]+';authoredActingPose',{authoredActingPoint:()=>({x:0,y:0})});
+ let mid=0;for(let t=from-20;t<=to+20;t+=8){const here=pose({k:1},k,t).a,there=pose({k:1},c,t).a;assert.ok(Math.abs(here+there-1)<.02||t<from,`${t}: ${here}+${there}`);if(here>.15&&there>.15)mid++;}assert.ok(mid>=10,'a real cross-fade, not a cut');
+ assert.deepEqual(c.slice(1).map(q=>q.a),[1,0]);assert.equal(c[0].a,0);assert.ok(Math.abs(c[1].at-from)<=1);assert.equal(c[2].at,to);
  assert.equal(A.frames.findLast(q=>q[0]<=from)[1],0,'he stands at home in his ready pose');
  // and the fading figure is the very pose he held over there
  const held={};for(const q of k.slice(0,i))for(const n of ['ref','dx','dy','s'])if(q[n]!=null)held[n]=q[n];for(const n of ['ref','dx','dy'])assert.equal(c[0][n],held[n],n);assert.equal(c[0].s,held.s??1);
