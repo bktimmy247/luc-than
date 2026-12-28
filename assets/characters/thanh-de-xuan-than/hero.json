@@ -222,6 +222,20 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "springWallV8": {
+            "from": 550,
+            "full": 1450,
+            "to": 3210,
+            "out": 400,
+            "alpha": 0.97,
+            "art": [
+              "vfx-td-owner-tree",
+              "vfx-td-bamboo",
+              "vfx-td-leaf",
+              "vfx-td-pollen"
+            ],
+            "source": "Native integration of Tam Lộ Xuân Mộc concept: source flowering tree, three moving woody lanes follow native wall stages, leaves and pollen on true contacts. Original spring backdrop unchanged; no extra heal, hit, or cue."
           }
         }
       }
