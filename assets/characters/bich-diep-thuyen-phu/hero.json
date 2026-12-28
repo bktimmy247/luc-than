@@ -55,7 +55,7 @@
   "battle": {
     "tempo": {
       "basic": 1,
-      "ultimate": 1.2
+      "ultimate": 1
     },
     "actions": {
       "basic": {
@@ -123,120 +123,156 @@
             "at": "hit"
           }
         ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "stage": {
-            "mode": "wave",
-            "impactFrame": 16
-          },
-          "stageVariant": {
-            "kind": "ranks",
-            "n": 2,
-            "size": [
-              1,
-              0.8
-            ],
-            "delay": 200,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai đợt sóng nối nhau, đợt sau nhỏ hơn"
-          }
-        },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 1210, impact on hit 0 (1610)",
-          "dim": {
-            "color": "#02060e",
-            "alpha": 0.4,
-            "from": 610,
-            "full": 1210,
-            "to": 2310,
-            "out": 400
-          },
-          "zoom": {
-            "from": 1580,
-            "full": 1610,
-            "to": 1870,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 1610,
-            "ms": 6,
-            "factor": 0.06
-          },
+          "source": "bản nháp tập nâng ulti, giữ ý của ulti cũ; không chớp trắng",
           "impact": {
             "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#d8f0ff",
-            "shake": 8,
+            "flash": 0,
+            "shake": 0,
             "shakeMs": 420
           },
           "feel": {
-            "charge": {
-              "from": 310,
-              "to": 1210,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 110,
-              "full": 1130,
-              "to": 1610,
-              "out": 260,
-              "amount": 0.05
-            },
+            "hit": 0,
             "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#7fd0ff"
-            },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
+              "flash": 0,
+              "flashMs": 180,
+              "knock": 0,
+              "lift": 0,
+              "delay": 0,
+              "knockMs": 1,
+              "recoverMs": 1
             }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              2,
+          }
+        },
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "painter": "bich-diep-thuyen-phu",
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 4032
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              224,
+              1
+            ],
+            [
+              448,
+              2
+            ],
+            [
+              672,
               3
             ],
-            "from": 1080,
-            "to": 1600,
-            "size": 1.9,
-            "lanes": 3,
-            "trail": 2,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; nhịp 1: con sóng đánh thường của tướng quét qua từng hàng địch"
+            [
+              896,
+              4
+            ],
+            [
+              1120,
+              5
+            ],
+            [
+              1344,
+              6
+            ],
+            [
+              1568,
+              7
+            ],
+            [
+              1792,
+              8
+            ],
+            [
+              2016,
+              9
+            ],
+            [
+              2240,
+              10
+            ],
+            [
+              2464,
+              11
+            ],
+            [
+              2688,
+              12
+            ],
+            [
+              2912,
+              13
+            ],
+            [
+              3136,
+              14
+            ],
+            [
+              3360,
+              15
+            ],
+            [
+              3584,
+              16
+            ],
+            [
+              3808,
+              17
+            ]
+          ],
+          "front": {
+            "from": 960,
+            "to": 3300,
+            "hud": [
+              1530,
+              2960
+            ],
+            "clear": {
+              "from": 160,
+              "to": 1560,
+              "ms": 280,
+              "rx": 9,
+              "ry": 9
+            }
           },
-          "wash": {
-            "color": "#2f9dff",
-            "from": 900,
-            "full": 1500,
-            "to": 3000,
-            "out": 500,
-            "ground": 0.4,
-            "tint": 0.3,
-            "edge": 0.45,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu hệ thủy"
-          }
+          "shakes": [
+            {
+              "at": 1605,
+              "ms": 420,
+              "amp": 9
+            }
+          ],
+          "grades": [
+            {
+              "color": "#03101a",
+              "alpha": 0.86,
+              "from": 60,
+              "full": 620,
+              "to": 2310,
+              "out": 800
+            }
+          ],
+          "bytes": {
+            "vfx-ult-chinhsau": "chinh",
+            "vfx-ult-chinhtruoc": "chinh",
+            "vfx-ult-chinhtan": "chinh"
+          },
+          "palettes": {
+            "chinh": "000000000d2e261112606cffc3d0cfff08303bc163a6a3ff051e26ff104d1e82041f26e2b16a21ffc2cfcd8d0e422b6d804215ff2a8233ff0e4f5aff25939dddc9904549175f25eb55290eff200f06ff5e9c99efc1d2ce6487bec1b8349090f2abd2d2ff072d11ff041f28f30b3e49ff115121ae0d1d1636c2d3d2d0306062e7208690b80318199d14636eb2201006c80e4d59cfbbcecd4190c0c7ff262a24ff3896399a52858dff135823ff1c818dff825828ff11511fd3c1d0ce9c59babdff156a76ff083540f12ea5aff32a15085ea45d1cff1a7c87f439656bff4d402affa5652633206f2ce90c3f189d0b3b16d167b84eff66765cd50f5763ff0c4652ff0d4127522e8634d3b7cecd4d1865288d95c2c4e34a9b9d940a231c22cd8e39ff10545fe3c3d1cfbf6eada6d248230cff135521e309372f42438e91b3b2cdcc36218d98ff684c2aff211107a4419c3dffc486357a5b8c93ff09331791021117f33e95996a0d4319ff439b9bf61a6c7696c1d9daff176227ffc3d0cfab020d13d18a4d195e1c6c2bff062c37f217717bd12747400a4fb2b7f45c654dc2554d34e7c2d0cee30b3c47862c8132e9062b35e1279da8f1c3d0ce7e136974f2c4c5c5ff0524235b104f1fc4051f1d6e2d8385f5479f3ecf1c6e2b761f742d9c276166ffb5cccb2ab8ccca1c764f27a44c604cffa68d56ff0a3c47d215616c6c093d49f28ab3b6ff5a36188f042028cf74c2c1ff438d8dd20e4853de07303aff11100e8b4dbcc2f4093615bd26403dff653412ff3b8687ff18747fff03161dff072c37d2746846ffc3d0cef4d79e47ff3ea4aaff2c98a1c0957038ff549d9cff51a944ff371c0cff60b54899041519b81257229c0d48539e7aa8aaff297175ff22828ae232696bd10a3640ff9fc6caff19727ce08c4f1c48093944e3338f38ff25772fcebaccca590d5461f2bd7c2cff072d379c0a3915ff05252eff072a34ff874d1a76354139c216737df22195a0f20b4450f2104e1eff1d565cff8c4b17ff85c1c37e062b34b04fb2b6db8aa09bf7216d6721379499812d83703e2c8185d1743c14ff1460675419170f49375049d28ed0cbff227730ff6cb3b1f00e4b56bc201107e8398f38b8248189a3b7813d6169999bffafe3d7ff196255334c8b8ee71b8591f20c4c58f20f5e6bf2042630f1196528d30a211e2c0729217f76bdbf993a923961aa7838a9251c13ff8bcd59ff0c2d271a449b3de61c6829c0437779e52d555bff6db3b1ff145d67d154b0b3b83f7477ff156771830f471cee5d8d84c13c963a7fa1c1bc11b2dbd3ef021017e16c857dff1e8e9af113616de00f535eab9a5419ff333329e798c5c1f53d969952204a51ff083641ff4c7b82ff2c170a7668b8ba70c3cfcd70572c0f320c3d18e42c96a0ff412f1dff83bfbad257a19ed11b6c76bf"
+          },
+          "sprites": [
+            "vfx-ult-manh"
+          ]
         }
       }
     },

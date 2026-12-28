@@ -2,6 +2,7 @@
   "defaults": { "basic": 700, "skill": 1200, "ultimate": 1800 },
   "lead": { "basic": { "frameMs": 70, "holdFrames": 2, "holdFrameMs": 130 } },
   "heroes": {
+    "bich_diep_thuyen_phu": { "ultimate": "original" },
     "hoa-tinh-lan": { "basic": 1500, "ultimate": "original" },
     "lang-chan": { "basic": 1500 },
     "tho-a": { "basic": 1500, "ultimate": "original" },
@@ -64,7 +65,7 @@
     "can-hon-phan-quan": { "basic": "original", "lead": "original" },
     "bach-nhan-dong-nhan": { "basic": "original", "lead": "original" },
     "huong-hoa-vo-dau-tang": { "basic": "original", "lead": "original" },
-    "bich-diep-thuyen-phu": { "basic": "original", "lead": "original" },
+    "bich-diep-thuyen-phu": { "basic": "original", "lead": "original", "ultimate": "original" },
     "hai-nhan-dong-tu": { "basic": "original", "lead": "original" },
     "dang-lung-ngu-nu": { "basic": "original", "lead": "original" },
     "kinh-ho-yeu": { "basic": "original", "lead": "original" },
