@@ -118,6 +118,162 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "99ceb7690e2eee556f48c0b51ebe99e21715d66de4640fc3615a925d914453ba",
       "bytes": 39866
+    },
+    "vfx-ult-chinhsau": {
+      "frames": 12,
+      "cellW": 587,
+      "cellH": 1105,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 293.75,
+      "foot": 847.5,
+      "role": "sóng chính, lớp sau, một vòng khép kín",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-chinhsau-0-531816ef.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "531816ef6258919189619b3da13e64f2165a0e63e2f490b6142c78ac56171b6e",
+          "bytes": 122122
+        },
+        {
+          "file": "vfx-ult-chinhsau-1-1d722058.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "1d7220584aac1820277b799eb98cd31f9291826b25e767d8074b25f327f5819a",
+          "bytes": 107174
+        },
+        {
+          "file": "vfx-ult-chinhsau-2-f40a56f9.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "f40a56f9334a56fcb5e96de1858463ffcfa70ece938d793a77f422b759011c54",
+          "bytes": 155196
+        }
+      ]
+    },
+    "vfx-ult-chinhtruoc": {
+      "frames": 12,
+      "cellW": 587,
+      "cellH": 1105,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 293.75,
+      "foot": 847.5,
+      "role": "sóng chính, lớp trước, một vòng khép kín",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-chinhtruoc-0-5b8a68f9.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "5b8a68f94b309d9615bca917b3b48e8a177202f9e222ade94a80942d983aa477",
+          "bytes": 134884
+        },
+        {
+          "file": "vfx-ult-chinhtruoc-1-097ce2fb.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "097ce2fb57cbfc1cd6b4aa6673f488a0bcd0b04095bda3b1325834fb3ec28b46",
+          "bytes": 140778
+        },
+        {
+          "file": "vfx-ult-chinhtruoc-2-840b7b5e.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "840b7b5e641783d01d8fdd98e196b8ab482ab2798daf3b1cfba7a5c0958485a1",
+          "bytes": 104890
+        }
+      ]
+    },
+    "vfx-ult-chinhtan": {
+      "frames": 9,
+      "cellW": 587,
+      "cellH": 1105,
+      "frameMs": 56,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 293.75,
+      "foot": 847.5,
+      "role": "sóng bung ra rồi tan",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-chinhtan-0-0268840e.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "0268840ed353c9316e5f43507ed0167ca91e04bd49357b9d1d1bc55f762a348c",
+          "bytes": 176488
+        },
+        {
+          "file": "vfx-ult-chinhtan-1-fcb31abd.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "fcb31abd58519f57bcef8104bc58d5b0d9a3fffb79e37094c9e665b6da56b3ae",
+          "bytes": 176940
+        },
+        {
+          "file": "vfx-ult-chinhtan-2-d643a491.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 587,
+          "atlasHeight": 1105,
+          "sha256": "d643a491d550590e7cd9f205af5fc3f6cc51e0faac52dd24f746451860881f1f",
+          "bytes": 33870
+        }
+      ]
+    },
+    "vfx-ult-manh": {
+      "frames": 3,
+      "cellW": 200,
+      "cellH": 120,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 3,
+      "pivot": 100,
+      "foot": 60,
+      "role": "mảnh dư âm",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-manh-0-2e7fe8ea.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 600,
+          "atlasHeight": 120,
+          "sha256": "2e7fe8ea3c8aafe283c892943ee2c907ca83f4d5cf2762cd5101f7a31a696cc7",
+          "bytes": 7164
+        }
+      ]
     }
   },
   "sfx": {
