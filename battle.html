@@ -9472,7 +9472,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!info.goldAbacusActive&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),info);
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -10305,7 +10305,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash&&!info.goldAbacusActive)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H,info);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -10394,15 +10394,15 @@ function drawAuthoredFlourishSweep(ctx,info,sw,age){
  });
 }
 // Element colour over the arena (world space, before units).
-function drawAuthoredFlourishWashGround(ctx,wa,lv){
- if(lv<=0)return;ctx.save();
+function drawAuthoredFlourishWashGround(ctx,wa,lv,info){
+ if(lv<=0||info?.goldAbacusActive)return;ctx.save();
  ctx.globalCompositeOperation='color';ctx.globalAlpha=lv*(Number(wa.ground)||.45);ctx.fillStyle=wa.color||'#7fd0ff';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);
  ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=lv*(Number(wa.ground)||.45)*.9;ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);
  ctx.restore();
 }
 // Over everything (screen space): light tint on units and VFX, glowing edges in the element colour.
-function drawAuthoredFlourishWashTop(ctx,wa,lv,W,H){
- if(lv<=0)return;const col=wa.color||'#7fd0ff';
+function drawAuthoredFlourishWashTop(ctx,wa,lv,W,H,info){
+ if(lv<=0||info?.goldAbacusActive)return;const col=wa.color||'#7fd0ff';
  ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=lv*(Number(wa.tint)||.35);ctx.fillStyle=col;ctx.fillRect(0,0,W,H);
  const e=wa.edge==null?.5:Number(wa.edge)||0;if(e>0){const R=Math.hypot(W,H)*.5,g=ctx.createRadialGradient(W/2,H*.52,R*.42,W/2,H*.52,R);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,col);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=lv*e*.55;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}

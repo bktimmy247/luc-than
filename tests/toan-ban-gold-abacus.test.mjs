@@ -79,4 +79,10 @@ test('folded source names all six exact assets and native added nonmusical cues;
  authoredActions.add({spec:u,goldAbacusActive:true,battleId:3,start:100});assert.equal(g.ultActing.numbersOnTop(),true);state.battleId=4;assert.equal(g.ultActing.numbersOnTop(),false);
 });
 
-test('legacy warm wash falls back only while new artwork unavailable; active gold-abacus avoids broad yellow screen wash',()=>{assert.match(runtime,/if\(cin\.wash&&!info\.goldAbacusActive&&!authoredFlourishSkip\(\)\)drawAuthoredFlourishWashGround/);assert.match(runtime,/if\(cin\.wash&&!info\.goldAbacusActive\)drawAuthoredFlourishWashTop/);assert.match(runtime,/if\(!info\.goldAbacusActive\)return;/);});
+test('legacy warm wash falls back only while new artwork unavailable; active gold-abacus avoids broad yellow screen wash',()=>{
+ const ctx={save(){},restore(){},fillRect(){this.ops++},ops:0,createRadialGradient(){return{addColorStop(){}}}},s=vm.createContext({WORLD:{width:1600,height:870},Math});
+ const a=runtime.indexOf('function drawAuthoredFlourishWashGround('),b=runtime.indexOf('// Screen-crossing slash streaks',a);vm.runInContext(runtime.slice(a,b),s);
+ for(const info of [undefined,{}, {goldAbacusActive:false}]){ctx.ops=0;s.drawAuthoredFlourishWashGround(ctx,{color:'#ab863f'},.8,info);s.drawAuthoredFlourishWashTop(ctx,{color:'#ab863f'},.8,1280,800,info);assert.ok(ctx.ops>0);}
+ ctx.ops=0;s.drawAuthoredFlourishWashGround(ctx,{color:'#ab863f'},.8,{goldAbacusActive:true});s.drawAuthoredFlourishWashTop(ctx,{color:'#ab863f'},.8,1280,800,{goldAbacusActive:true});assert.equal(ctx.ops,0);
+ assert.match(runtime,/if\(cin.wash&&!authoredFlourishSkip\(\)\)drawAuthoredFlourishWashGround/);
+});
