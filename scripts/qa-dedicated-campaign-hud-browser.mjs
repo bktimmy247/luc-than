@@ -1,8 +1,11 @@
 // Real disposable local guest; dedicated campaign HUD and native battle/actions.
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {startBrowser,waitBootReady,enterCampaignScene} from './qa-battle-readiness-browser.mjs';
 const compat=process.argv.includes('--compat');
+// #712 is now merged. Both viewport suites must exercise the installed guard.
+const guardInstalled=readFileSync(resolve('dist/battle.html'),'utf8').includes('HV_PAID_CAMPAIGN_EXIT_V1')&&readFileSync(resolve('dist/index.html'),'utf8').includes('HV_CAMPAIGN_EXIT_COST_V1');
+if(!guardInstalled)throw Error('Approved paid campaign exit guard missing from built game');
 const out=resolve(process.env.HV_HUD_OUT||'evidence/dedicated-campaign-hud');mkdirSync(out,{recursive:true});
 writeFileSync(resolve('dist/qa-hud-reset.html'),'<!doctype html><script>localStorage.clear();sessionStorage.clear();document.documentElement.dataset.reset="1";</script>');
 const browser=await startBrowser(),runs=[];
@@ -121,7 +124,7 @@ async function backCase(w,h,direct){
   await style(page,true,direct);row.layout=await hud(page,true);checkActive(row.baseline,row.layout);await shot(page,name+'-after');
   await speedCycle(page,row,true);
   const accepted=await page.evaluate(winSnap);await tapBack(page,direct);
-  if(compat){
+  if(guardInstalled){
    row.prompt=await waitPrompt(page);await shot(page,name+'-prompt');
    await tap(page,'#hvCampaignExitDialog [data-exit-action="stay"]');
    await page.wait('!'+bw+'.document.querySelector("#hvCampaignExitDialog[open]")',10000);
@@ -131,7 +134,7 @@ async function backCase(w,h,direct){
   const target=direct?'campaign':'hub';
   await returnedUi(page,row,target);
   expect(row.after.stamina===row.before.stamina-6&&unchanged(row.after,row.before),'Back charged twice, awarded or advanced');
-  if(!direct){if(compat)expect(row.after.exits.length===1&&row.after.exits[0].payload.target==='hub','wrong/duplicate approved host exit');else expect(row.after.exits.length===0,'host Back unexpectedly emitted separate event');}
+  if(!direct)expect(row.after.exits.length===1&&row.after.exits[0].payload.target==='hub','wrong/duplicate approved host exit');
   await reload(page,row);
  }catch(e){row.error=String(e.stack||e);try{await shot(page,name+'-ERROR')}catch{}}
  finally{await page.close().catch(()=>{})}
@@ -175,5 +178,5 @@ try{
   for(const [w,h] of [[320,568],[320,740],[390,844],[1280,800]])for(const direct of [false,true])await backCase(w,h,direct);
   await outcomeCase(320,740,false,true);await outcomeCase(320,568,true,false);await training();
  }
-}finally{writeFileSync(join(out,'report.json'),JSON.stringify({revision:process.env.GITHUB_SHA||'local',compat,runs,physicalIphone:'NOT_RUN',baseline:'same live battle, compact HUD presentation disabled and original direct exit hidden'},null,2));await browser.close();}
+}finally{writeFileSync(join(out,'report.json'),JSON.stringify({revision:process.env.GITHUB_SHA||'local',compat,guardInstalled,runs,physicalIphone:'NOT_RUN',baseline:'same live battle, compact HUD presentation disabled and original direct exit hidden'},null,2));await browser.close();}
 console.log('HV_HUD_REPORT:'+JSON.stringify(runs));if(runs.some(r=>r.error)||runs.length!==(compat?7:11))process.exitCode=1;
