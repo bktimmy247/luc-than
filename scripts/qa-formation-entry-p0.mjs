@@ -1,3 +1,4 @@
+import {confirmCampaignExit} from './qa-campaign-exit-helpers.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { startBrowser, waitBootReady, enterCampaignScene } from './qa-battle-readiness-browser.mjs';
@@ -40,11 +41,13 @@ async function launchBattle(page,run,name,cycle){
 async function returnFromBattle(page,snapshot){
   if(snapshot?.transport==='top-level'){
     await page.click('button[data-ref-nav="hub"]');
+    await confirmCampaignExit(page);
     await page.wait("location.pathname.endsWith('/index.html') || location.pathname==='/'",30000);
     await ensureHost(page);
     return;
   }
   await page.click('#hvHubBackChip');
+  await confirmCampaignExit(page);
   await page.wait('!document.getElementById("hvBattleOverlay").classList.contains("is-open")',30000);
   await ensureHost(page);
 }

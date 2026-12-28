@@ -1,0 +1,21 @@
+<style id="hv-campaign-exit-host-dim">
+body.hv-campaign-exit-open #hvHubBackChip{opacity:.48!important;pointer-events:none!important}
+</style>
+<script id="hv-campaign-exit-host">(()=>{
+  // Only the existing host Back/Escape owners call this bridge. Other modes and result
+  // actions continue through their existing owner; the frame owns the shared decision.
+  window.HonVietCampaignExitHost=Object.freeze({
+    request(target='hub',trigger=null,escape=false){
+      if(typeof ST==='undefined'||ST.mode!=='campaign'||!window.HonVietMetaBridge?.isActive?.())return false;
+      const frame=document.getElementById('hvBattleFrame');
+      let w,s;try{w=frame?.contentWindow;s=w?.__HON_VIET__?.getState?.();}catch(_){}
+      if(s && !['intro','battle'].includes(s.mode))return false;
+      if(typeof w?.HonVietCampaignExitRequest==='function'){
+        return w.HonVietCampaignExitRequest(target,escape,trigger);
+      }
+      // A paid frame that is not ready yet must not be silently aborted.
+      if(typeof toast==='function')toast('Trận đang tải. Anh đợi một chút.');
+      return true;
+    }
+  });
+})();</script>
