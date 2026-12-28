@@ -1,3 +1,4 @@
+import {confirmCampaignExit} from './qa-campaign-exit-helpers.mjs';
 // Exercise the host/iframe lifetime with real built assets and production handlers.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -51,6 +52,7 @@ try {
         await page.screenshot(join(out, name + '-' + cycle + '-battle.png'));
         run.entries.push(entry);
         await page.click('#hvHubBackChip');
+        await confirmCampaignExit(page);
         await page.wait('!document.getElementById("hvBattleOverlay").classList.contains("is-open") && !' + owner + '.suspended');
         await page.wait("HonVietAudio.context().state==='running' && !!HonVietAudio.music()");
         entry.afterClose = await page.evaluate(`({cache:${owner}.inspect(),frameSrc:document.getElementById('hvBattleFrame').getAttribute('src'),

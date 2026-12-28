@@ -8,9 +8,9 @@ import vm from 'node:vm';
 // Data checks (additive only, the hero's own frames, inside the ulti), then a dry run of every block over its window.
 const runtime=readFileSync('src/runtime/authored-hero.js','utf8');
 // Lăng Tiêu and Tịnh Mặc left this list on 23/12/2026: the owner picked staged ultimates for them (tests/ult-scene.test.mjs).
+// Thiết Phiến Kê Nữ left it on 28/12/2026 for a staged one (tests/thiet-phien-ke-nu.test.mjs).
 const HEROES={
  'bich-diep-thuyen-phu':['sweep','wash'],
- 'thiet-phien-ke-nu':['sweep','wash','linger'],
  'lang-chan':['wash','linger'],
  'nguyet-diep':['slashes','wash','linger'], // linger added in ulti round 4 (owner 17/12/2026 "Làm cả 5")
  'qua-nhan-khong-mat':['wash'],
@@ -24,7 +24,6 @@ const pack=slug=>JSON.parse(readFileSync(hero(slug).vfxMeta,'utf8'));
 // Update a fingerprint only for an intentional, reviewed edit to those existing fields.
 const PRE_REF17_ULTIMATE={
  'bich-diep-thuyen-phu': '41839db24bcf23d14b796ac3ee4cc3ee46a594a247321b333a392a2ecd9fa4bd',
- 'thiet-phien-ke-nu': '940577e01b3abab4bf62d52d68759c24bbbd5b0c4d5d13a0ee19816f9527db09',
  'lang-chan': 'bfe023bafde6e3cee4f3745dff935162aaca76e37ad26b7e58838855fcb8a248',
  'nguyet-diep': '0a647137305b3ce82e57fff5bf12b75c22d5f066fe52f9d53004d93418cca3e9',
  'qua-nhan-khong-mat': 'c2693c5568c08dee156e7363996762ca9f4c85fccd00f6566a6d31fd533dc8c2'
@@ -218,7 +217,7 @@ test('the screen slashes are thin, hard-edged blades, not a blown-up blur',()=>{
 });
 
 test('the lingering fire keeps burning after the ulti lets go of its atlas page',()=>{
- for(const slug of ['thiet-phien-ke-nu','lang-chan']){
+ for(const slug of ['nguyet-diep','lang-chan']){
   const u=hero(slug).battle.actions.ultimate,li=u.cinematic.linger,now={t:1000},{s}=scope({now});
   const info={start:1000,actor:{x:300,y:520,team:0},targets:['e1','e2'],spec:u,def:defOf(slug)};
   s.authoredFlourishLingerPush(info,li,u.hits[li.hit||0]);

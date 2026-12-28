@@ -1,3 +1,4 @@
+import {confirmCampaignExit} from './qa-campaign-exit-helpers.mjs';
 // Production shell -> guest -> Chinh Chien -> formation -> iframe.
 // All roster changes use visible controls in a fresh local guest save.
 import { startBrowser } from './qa-battle-readiness-browser.mjs';
@@ -61,6 +62,7 @@ try{
     battle.ok=wanted.every(key=>(battle.final.paints?.[key]||0)>0)&&battle.final.state.actionCount>=3&&battle.final.parentAudio.some(e=>e.state==='running'&&e.peak>0)&&battle.final.events?.some(e=>e.type==='sfx:played')&&battle.final.hostBgm&&!battle.final.hostBgm.paused&&battle.final.cache?.entries?.some(e=>e.src.includes('linh-dong')&&e.src.endsWith('idle-atlas.webp')&&e.state==='ready'&&e.pins>0);
     if(!battle.ok)throw new Error('Host battle '+pass+' missing action/VFX/shared-audio coverage');
     await click('[data-ref-nav="hub"]',true);
+    await confirmCampaignExit(page);
     await page.wait('!document.getElementById("hvBattleOverlay")?.classList.contains("is-open")',10000);
     await take('return-hub-'+pass);
   }

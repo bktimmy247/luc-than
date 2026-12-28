@@ -1,0 +1,92 @@
+<script id="hv-campaign-exit-js">(()=>{
+  let dialog=null,pending=null,timer=0,committedSession='';
+  const active=ctx=>{
+    if(!ctx)return false;
+    try{const live=ctx.read();return live?.valid===true&&live.sessionId===ctx.sessionId&&['intro','battle'].includes(live.mode);}
+    catch(_){return false;}
+  };
+  function dimParent(value){
+    try{if(parent!==window){const classes=parent.document.body.classList;if(classes.contains('hv-campaign-exit-open')!==value)classes.toggle('hv-campaign-exit-open',value);}}catch(_){}
+  }
+  function restoreFocus(trigger){
+    try{if(trigger?.isConnected&&trigger.getClientRects().length)trigger.focus({preventScroll:true});}catch(_){}
+  }
+  function close(restore=false){
+    const old=pending;pending=null;
+    if(timer){clearInterval(timer);timer=0;}
+    if(dialog?.open){try{dialog.close();}catch(_){dialog.removeAttribute('open');}}
+    dialog?.classList.remove('hv-exit-fallback');
+    dimParent(false);
+    if(restore&&active(old))restoreFocus(old.trigger);
+  }
+  function cancelIfOpen(){
+    if(!pending||!dialog?.open)return false;
+    if(!pending.busy)close(true);
+    return true;
+  }
+  function confirm(){
+    const ctx=pending;
+    if(!ctx||ctx.busy)return;
+    if(!active(ctx)){close(false);return;}
+    ctx.busy=true;
+    const stay=dialog.querySelector('[data-exit-action="stay"]'),leave=dialog.querySelector('[data-exit-action="leave"]'),error=dialog.querySelector('.hv-exit-error');
+    stay.disabled=leave.disabled=true;error.textContent='';
+    try{
+      // One accepted callback, after a fresh same-session/active-state check.
+      if(ctx.commit()===false)throw Error('Exit declined');
+      committedSession=ctx.sessionId;
+      close(false);
+    }catch(_){
+      if(pending===ctx&&active(ctx)){
+        ctx.busy=false;stay.disabled=leave.disabled=false;
+        error.textContent='Chưa rời trận được. Anh thử lại hoặc ở lại.';
+        stay.focus({preventScroll:true});
+      }else close(false);
+    }
+  }
+  function ensure(){
+    if(dialog)return dialog;
+    dialog=document.createElement('dialog');dialog.id='hvCampaignExitDialog';
+    dialog.setAttribute('aria-labelledby','hvCampaignExitTitle');
+    dialog.setAttribute('aria-describedby','hvCampaignExitCopy');
+    dialog.setAttribute('aria-modal','true');
+    dialog.innerHTML=`<section class="hv-exit-panel"><h2 id="hvCampaignExitTitle">Rời trận?</h2><div class="hv-exit-icon"><img src="assets/items/materials/hoat-luc.png" alt="Hoạt Lực"></div><p class="hv-exit-copy" id="hvCampaignExitCopy">Đã dùng <strong data-exit-cost></strong> Hoạt Lực.<br>Rời trận sẽ không nhận thưởng.</p><p class="hv-exit-error" role="status"></p><div class="hv-exit-actions"><button type="button" data-exit-action="stay" autofocus><span>Ở lại</span></button><button type="button" data-exit-action="leave"><span>Rời trận</span></button></div></section>`;
+    dialog.querySelector('[data-exit-action="stay"]').addEventListener('click',cancelIfOpen);
+    dialog.querySelector('[data-exit-action="leave"]').addEventListener('click',confirm);
+    dialog.addEventListener('cancel',event=>{event.preventDefault();cancelIfOpen();});
+    dialog.addEventListener('keydown',event=>{
+      if(event.key!=='Tab')return;
+      const buttons=[...dialog.querySelectorAll('button:not(:disabled)')];
+      if(!buttons.length){event.preventDefault();return;}
+      const index=buttons.indexOf(document.activeElement);
+      if((!event.shiftKey&&index===buttons.length-1)||(event.shiftKey&&index<=0)||index<0){
+        event.preventDefault();buttons[event.shiftKey?buttons.length-1:0].focus({preventScroll:true});
+      }
+    });
+    // Native close events queue asynchronously. A previous cancelled prompt may
+    // dispatch after a new prompt has already reopened; it must not cancel that request.
+    dialog.addEventListener('close',()=>{if(pending&&!dialog.open)close(false);});
+    document.body.append(dialog);
+    return dialog;
+  }
+  function request(ctx){
+    if(!active(ctx))return false;
+    if(committedSession===ctx.sessionId||pending)return true;
+    const d=ensure();pending={...ctx,busy:false};
+    d.querySelector('[data-exit-cost]').textContent=String(ctx.cost);
+    d.querySelector('.hv-exit-error').textContent='';
+    for(const button of d.querySelectorAll('button'))button.disabled=false;
+    try{
+      if(typeof d.showModal==='function')d.showModal();
+      else{d.classList.add('hv-exit-fallback');d.setAttribute('open','');}
+    }catch(_){d.classList.add('hv-exit-fallback');d.setAttribute('open','');}
+    dimParent(true);
+    d.querySelector('[data-exit-action="stay"]').focus({preventScroll:true});
+    // Pure UI observation, not a combat pause. If the real result arrives, the stale
+    // exit request disappears; confirmation always rechecks synchronously as well.
+    timer=setInterval(()=>{if(!active(pending))close(false);},60);
+    return true;
+  }
+  window.HonVietCampaignExitPrompt=Object.freeze({request,cancelIfOpen});
+  window.addEventListener('pagehide',()=>close(false),{once:true});
+})();</script>

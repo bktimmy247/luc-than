@@ -44,6 +44,7 @@
     return overlayOpen() || endOpen() || gearInner();
   }
   function sync() {
+    if (!overlayOpen() && document.body.classList.contains('hv-campaign-exit-open')) document.body.classList.remove('hv-campaign-exit-open');
     chip.classList.toggle('is-on', needed());
   }
   function hideBattleOverlay() {
@@ -68,6 +69,7 @@
   }
   function goHub() {
     if (overlayOpen()) {
+      if (window.HonVietCampaignExitHost?.request('hub',chip,false)) return;
       abortBattleToHub();
       if (typeof navTo === 'function') navTo('hub');
       sync();

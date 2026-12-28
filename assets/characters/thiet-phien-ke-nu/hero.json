@@ -55,7 +55,7 @@
   "battle": {
     "tempo": {
       "basic": 1,
-      "ultimate": 1.2
+      "ultimate": 1
     },
     "actions": {
       "basic": {
@@ -100,12 +100,15 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2240,
+        "release": 300,
         "hits": [
-          2640
+          1500,
+          2250,
+          2860,
+          3580
         ],
-        "vfxEnd": 4032,
-        "recovery": 4032,
+        "vfxEnd": 4420,
+        "recovery": 4440,
         "sfx": [
           {
             "cue": "thiet-phien-ke-nu-ultimate",
@@ -114,139 +117,342 @@
           },
           {
             "cue": "thiet-phien-ke-nu-ultimate-vfx",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "hit": 0,
+            "lead": 480
+          },
+          {
+            "cue": "thiet-phien-ke-nu-ultimate-vfx",
+            "at": "hit",
+            "hit": 1,
+            "lead": 560
+          },
+          {
+            "cue": "thiet-phien-ke-nu-ultimate-vfx",
+            "at": "hit",
+            "hit": 1,
+            "lead": 60
           },
           {
             "cue": "thiet-phien-ke-nu-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 2
+          },
+          {
+            "cue": "thiet-phien-ke-nu-ultimate-hit",
+            "at": "hit",
+            "hit": 3
           }
         ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "stage": {
-            "mode": "wave",
-            "impactFrame": 17
-          },
-          "stageVariant": {
-            "kind": "cross",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai lốc quạt lửa lao vào từ hai phía rồi cắt chéo nhau giữa sân"
-          }
-        },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2240, impact on hit 0 (2640)",
-          "dim": {
-            "color": "#0c0a04",
-            "alpha": 0.4,
-            "from": 1640,
-            "full": 2240,
-            "to": 3340,
-            "out": 400
-          },
-          "zoom": {
-            "from": 2610,
-            "full": 2640,
-            "to": 2900,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
+          "source": "chủ dự án 28/12/2026: \"a vẫn thích cái concept lốc của ulti cũ e nâng cấp chứ ko làm mới kiểu cận chiến như thế\" (cơn lốc lông lửa của ulti cũ, làm khổng lồ và cuốn địch bay vòng); không chớp trắng",
+          "impact": {
+            "hit": 2,
+            "flash": 0,
+            "shake": 0,
+            "shakeMs": 460
           },
           "slowmo": {
-            "at": 2640,
-            "ms": 6,
+            "at": 2950,
+            "ms": 7,
             "factor": 0.06
           },
-          "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#fff6d8",
-            "shake": 8,
-            "shakeMs": 420
-          },
           "feel": {
-            "charge": {
-              "from": 1340,
-              "to": 2240,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 1140,
-              "full": 2160,
-              "to": 2640,
-              "out": 260,
-              "amount": 0.05
-            },
+            "hit": 2,
             "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#ffe08a"
-            },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
+              "flash": 0,
+              "flashMs": 180,
+              "knock": 0,
+              "lift": 0,
+              "delay": 0,
+              "knockMs": 1,
+              "recoverMs": 1,
+              "color": "#c8401e"
             }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              2,
-              4
+          }
+        },
+        "holdLastMs": 420,
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "painter": "loc-lua",
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 260,
+              "sy": 0.94
+            },
+            {
+              "at": 480,
+              "dy": -0.1,
+              "s": 1.04,
+              "sy": 1
+            },
+            {
+              "at": 980,
+              "dy": -0.14
+            },
+            {
+              "at": 1060,
+              "dx": 0.07,
+              "dy": 0,
+              "rot": 5,
+              "ease": "out"
+            },
+            {
+              "at": 1400,
+              "dx": 0.03,
+              "rot": 0
+            },
+            {
+              "at": 1760,
+              "dx": 0,
+              "dy": -0.06
+            },
+            {
+              "at": 2660,
+              "dy": -0.1
+            },
+            {
+              "at": 2780,
+              "dy": 0,
+              "sy": 0.93
+            },
+            {
+              "at": 2870,
+              "dx": 0.08,
+              "sy": 1.05,
+              "rot": 5,
+              "ease": "out"
+            },
+            {
+              "at": 3300,
+              "dx": 0,
+              "sy": 1,
+              "rot": 0
+            },
+            {
+              "at": 3570,
+              "dx": 0.04,
+              "rot": 3
+            },
+            {
+              "at": 3900,
+              "dx": 0,
+              "rot": 0,
+              "s": 1
+            },
+            {
+              "at": 4400
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
             ],
-            "from": 2100,
-            "to": 2630,
-            "size": 1.7,
-            "lanes": 3,
-            "trail": 2,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; nhịp 1: quạt lông lửa đánh thường của tướng quét qua từng hàng địch"
-          },
-          "wash": {
-            "color": "#ff6a1e",
-            "from": 1900,
-            "full": 2500,
-            "to": 3900,
-            "out": 500,
-            "ground": 0.4,
-            "tint": 0.3,
-            "edge": 0.45,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu hệ hỏa"
-          },
-          "linger": {
-            "clip": "vfx-ultimate",
-            "frames": [
-              21,
-              23
-            ],
-            "band": [
-              0.4,
+            [
+              160,
               1
             ],
-            "hit": 0,
-            "delay": 300,
-            "ms": 3400,
-            "size": 2,
-            "drop": 0.12,
-            "alpha": 0.9,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; lá lửa văng ra lúc nổ của ulti còn cháy rải quanh chân địch vài nhịp rồi tắt"
+            [
+              250,
+              2
+            ],
+            [
+              330,
+              8
+            ],
+            [
+              396,
+              9
+            ],
+            [
+              462,
+              10
+            ],
+            [
+              528,
+              11
+            ],
+            [
+              594,
+              3
+            ],
+            [
+              660,
+              5
+            ],
+            [
+              726,
+              6
+            ],
+            [
+              792,
+              8
+            ],
+            [
+              858,
+              9
+            ],
+            [
+              924,
+              10
+            ],
+            [
+              1000,
+              12
+            ],
+            [
+              1110,
+              13
+            ],
+            [
+              1400,
+              16
+            ],
+            [
+              1660,
+              3
+            ],
+            [
+              1760,
+              5
+            ],
+            [
+              1860,
+              6
+            ],
+            [
+              1960,
+              8
+            ],
+            [
+              2060,
+              9
+            ],
+            [
+              2160,
+              10
+            ],
+            [
+              2260,
+              11
+            ],
+            [
+              2360,
+              3
+            ],
+            [
+              2460,
+              5
+            ],
+            [
+              2560,
+              6
+            ],
+            [
+              2680,
+              12
+            ],
+            [
+              2850,
+              13
+            ],
+            [
+              2960,
+              16
+            ],
+            [
+              3420,
+              2
+            ],
+            [
+              3560,
+              13
+            ],
+            [
+              3700,
+              16
+            ],
+            [
+              4120,
+              1
+            ],
+            [
+              4300,
+              0
+            ]
+          ],
+          "front": {
+            "from": 960,
+            "to": 4400,
+            "hud": [
+              1420,
+              4060
+            ],
+            "clear": {
+              "from": 160,
+              "to": 3560,
+              "ms": 280,
+              "rx": 9,
+              "ry": 9
+            }
+          },
+          "bytes": {
+            "vfx-ult-locsau": "loc",
+            "vfx-ult-loctruoc": "loc",
+            "vfx-ult-locbung": "loc"
+          },
+          "sprites": [
+            "vfx-ult-vet",
+            "vfx-ult-longvu"
+          ],
+          "cam": [
+            {
+              "at": 0
+            },
+            {
+              "at": 4300,
+              "z": 1
+            }
+          ],
+          "shakes": [
+            {
+              "at": 1495,
+              "ms": 170,
+              "amp": 5
+            },
+            {
+              "at": 2240,
+              "ms": 260,
+              "amp": 4
+            },
+            {
+              "at": 2855,
+              "ms": 420,
+              "amp": 10
+            },
+            {
+              "at": 3575,
+              "ms": 420,
+              "amp": 6
+            }
+          ],
+          "grades": [
+            {
+              "color": "#120503",
+              "alpha": 0.9,
+              "from": 60,
+              "full": 620,
+              "to": 3240,
+              "out": 800
+            }
+          ],
+          "palettes": {
+            "loc": "00000000b5370eff9d220b5a1e0405edbe8841f6661a07ffe37d21b64c190c145d1308936b290cdcf9c155ffd84911ffef4911be530a09bda1c59942a11b0cff2e614bba2d0705ff68a583bdec821bffc34411ff69110aebde7b22901f050562a51b0cbdf8e088ff74260b7e8a1c0bee100404a9fadb7dc133080694c13e1135862f0cff330707eb4f0c07ff0b0202ffcb7529ffe86c1dffd46f1eeab8230dff85250c33b2cca35ff58b27ffaf270ca0bc4710c3c15311d9550c09ebcc5416ffc6340dff5f15087bb9d9b293370905ff681c095ac5dfb8be305f4aea7b2309ffdd7818ffa9350d6ae69e35ffedb34ed58e643798240605ffab2a0dec6f431bff5d3414ff547c6028a1270bfff0c767ffe94b11ff5c1606ff440d06598a5723ffbf3f0e91f9cc66870c0203ebf7d573dcfce78bdba96427d7671608c6dd3c0ebefac85b74711109ffce6319ffab450dd992210b93480e06ff951a0bff4c1007c82a0507ebe7aa49ffefad4660280506bd17392cba1b04047f9f220cdb300e081f36695246c42e0dbf1a392c95100505bf6b2309fff39026dab54d1b155c1407f594260bffa63d0ea8fcec91fffb6719ff6d1f0b25ea9331371f3d2fdb711a08fffa8722bf0c0203d9f5d676b0ad440fff821e0aa5250506d9e0bb66ffe23b0fffd23b0eff4c7e64dee58929a1ed671ac2fc7a20ffeca03d4bb96a25ff5c1309687c2c0ded8a160bff407b60bfe0832bff53110733521306ff7e140aff120303ffd23e0f59dbb86618410a06ff370907db682d0ebffab73dff5c240affbf2b0dff501b07ff681209dcfbce5fff3d0c06a3440a08eae78425eb7c4b1fda8f330cd83b725986b9310ef09b200b7b29180dffd84b137df7a935ff0e040494d36b1adabb441526649b7b95865425b95e997a5f9ac09dddfa9534ff1b050570fb5413ff441a0af175170aed8a3c129ab85313e9edb653ff23503e5c1a110e40f4ac3db49b4715ffab541bff7d150abee69129ffa77135f19d390dffd6a550ff8a1f0affe7822479bd300ddbd6923bffa63b0de7e35916ffc8873bdeba4f11ff6a190a4d1b060550854f247e9c220cebc05d18ff642c140bda792bfff49d2affa6cfa8b9ac1f0cffcfcc882a83190ae1ad2c0cfff04c12a8874316ff5e1807d69f310dc4a05b26533a0a06f5609778eae97f1bd9640d0abd590d08ffa5c8a478472711fff6c155dfd8731f5f1e08072ff9af38dc1f4233773a0a06c2b15a1bc1120304eb440d067d861b0bd2f2d57dffb3200dbe611808a15f0d0aeb5a1907e5c35713a9de41109b88280cc6e35616e63d1206ff611a09406d2e0cffd22d0eff4b0d07f6793811ff95180bbd531208b1e2c778ff651009ff1a0504fff6b249ffe6a949a567a382aabe310e7cd26d1afff64210ffd83d10deb53e1048efa63acd510e08dc"
           }
         }
       }
