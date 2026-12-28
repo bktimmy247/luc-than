@@ -1,0 +1,40 @@
+name: Campaign paid exit confirmation QA
+on:
+  pull_request:
+    paths:
+      - 'scripts/campaign-exit-confirm-v1.mjs'
+      - 'scripts/build-static.mjs'
+      - 'src/ui/hub-back-runtime.js'
+      - 'src/ui/folded/hub-back-v1-body.html'
+      - 'src/ui/folded/campaign-exit-confirm-*.html'
+      - 'scripts/qa-campaign-exit-*.mjs'
+      - 'tests/campaign-paid-exit-confirm.test.mjs'
+      - '.github/workflows/campaign-paid-exit-confirm-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: campaign-paid-exit-confirm-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  real-guest-exits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/campaign-paid-exit-confirm.test.mjs
+      - run: npm run build
+      - name: Real Chinh Chiến paid-exit, route and result QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-campaign-exit-confirm-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: campaign-paid-exit-confirm-evidence
+          path: evidence/campaign-exit-confirm/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
