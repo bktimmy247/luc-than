@@ -77,14 +77,14 @@ async function one(c){
    const q=JSON.parse(await page.evaluate('(async()=>{await __FC.step('+STEP+');const Q=__HV_AUTHORED_QA(),a=Q.actions.find(x=>x.actor==="qa-actor");return JSON.stringify([performance.now(),window.__done,window.__forced,a?.age??-1,a?.targets??null,__HON_VIET__.getUnits().filter(x=>x.id.startsWith("qa-foe")).sort((a,b)=>a.id.localeCompare(b.id)).map(x=>x.hp)]);})()',true));
    const wall=Math.round(q[0]-t0),age=q[3],hps=q[5],key=hps.join(',');
    if(firstRelease==null&&age>=2440)firstRelease=wall;
-   if(key!==prior){prior=key;hp.push({wall,age,hps});if(firstHit==null)firstHit=wall;}
+   if(done==null&&key!==prior){prior=key;hp.push({wall,age,hps});if(firstHit==null)firstHit=wall;}
    if(age>=0)meta.push([wall,age,q[4]]);
    if(c.primary&&i%2===0)await grab(frameFile());
    for(const m of marks)if(age>=m&&!seen.has(m)){seen.add(m);const name='age-'+m+'.jpg';await grab(join(dir,name));row.screens.push({name,actual:age,wall});}
-   if(q[1]){if(q[1]<0||q[2]!==true)throw Error('native force failed '+JSON.stringify(q));done=Math.round(q[1]-t0);post++;if(post>=36)break;}
+   if(q[1]){if(q[1]<0||q[2]!==true)throw Error('native force failed '+JSON.stringify(q));if(done==null){done=Math.round(q[1]-t0);row.after=await units();}post++;if(post>=(c.primary?36:1))break;}
   }
   row.hpChanges=hp;row.releaseWall=firstRelease;row.hitWall=firstHit;row.doneWall=done;row.meta=meta;
-  row.after=await units();row.cues=JSON.parse(await page.evaluate('JSON.stringify(window.__cues||[])')).map(([t,cue])=>[Math.round(t-t0),cue]);
+  row.after??=await units();row.cues=JSON.parse(await page.evaluate('JSON.stringify(window.__cues||[])')).map(([t,cue])=>[Math.round(t-t0),cue]);
   row.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);
   row.unpainted=await page.evaluate('window.__HV_AUTHORED_UNPAINTED||0');
   assert.ok(done!=null&&firstRelease!=null&&firstHit!=null,'native release/hit/finish missing');
