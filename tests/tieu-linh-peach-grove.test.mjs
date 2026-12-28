@@ -81,3 +81,13 @@ test('skip/basic/missing art no-op, reduced motion no flying petals',()=>{
  }
  const q=sandbox();q.info.def={slug:'tieu-linh',clips:{}};q.g.drawAuthoredPeachGrove(q.ctx,q.info,3300,'under');assert.equal(q.calls.length,0);
 });
+
+test('legacy visual polish is gated to the new Tiểu Linh ultimate, preserving other heroes and ordinary attacks',()=>{
+ const q=sandbox(),wa={color:'#e890b8',ground:.24,tint:.15,edge:.30};
+ assert.equal(q.g.authoredPeachWash(q.info,wa).edge,.045);assert.deepEqual(wa,{color:'#e890b8',ground:.24,tint:.15,edge:.3});
+ for(const i of [{...q.info,kind:'basic'},{...q.info,def:{...q.info.def,slug:'lang-nguyet'}},{...q.info,def:{slug:'tieu-linh',clips:{}}}])assert.equal(q.g.authoredPeachWash(i,wa),wa);
+ assert.match(code,/flash:\(typeof authoredPeachReady==='function'&&authoredPeachReady\(info.def,info.kind\)\)\?0:\(Number\(v.flash\)\|\|0\)/);
+ assert.match(code,/g.globalCompositeOperation='destination-in';g.globalAlpha=1;/);
+ assert.match(code,/drawAuthoredPeachSeal\(ctx,info,age,cx,cy\+\.13\*h,sealH,sealAlpha\*\.70,f<0\)/);
+ assert.match(code,/spec.area&&age>=spec.release&&age<=spec.vfxEnd&&!authoredPeachReady\(def,info.kind\)/);
+});

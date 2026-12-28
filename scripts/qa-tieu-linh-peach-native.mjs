@@ -22,10 +22,11 @@ const cases=[
  {name:'player-x1-mobile6',side:'player',speed:1,n:6,w:390,h:844,dpr:1.4,clip:true},
  {name:'enemy-x3-mobile2',side:'enemy',speed:3,n:2,w:320,h:568,dpr:1.4},
  {name:'player-x3-landscape2',side:'player',speed:3,n:2,w:960,h:540,dpr:1},
- {name:'enemy-x1-landscape6',side:'enemy',speed:1,n:6,w:960,h:540,dpr:1}
+ {name:'enemy-x1-landscape6',side:'enemy',speed:1,n:6,w:960,h:540,dpr:1},
+ {name:'player-x1-shield2',side:'player',speed:1,n:2,w:390,h:844,dpr:1,shield:true}
 ];
 const br=await startBrowser();const results=[];
-const snapExpr=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,energy:x.energy,shield:x.shield||0,x:x.x,y:x.y,statuses:(x.statuses||[]).map(s=>({type:s.type,turns:s.turns??s.duration??null,power:s.power??s.value??null,stacks:s.stacks??null})).sort((a,b)=>a.type.localeCompare(b.type))})).sort((a,b)=>a.id.localeCompare(b.id))`;
+const snapExpr=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,energy:x.energy,shield:x.shield||0,x:x.x,y:x.y,statuses:(x.statuses||[]).map(s=>({type:s.type,turns:s.turns??s.duration??null,power:s.power??s.value??null,stacks:s.stacks??null,shieldRemaining:s.shieldRemaining??null,sourceId:s.sourceId??null})).sort((a,b)=>a.type.localeCompare(b.type))})).sort((a,b)=>a.id.localeCompare(b.id))`;
 const WAV={'tieu-linh-ultimate':'assets/audio/sfx/tieu-linh/ultimate.wav','tieu-linh-ultimate-vfx':'assets/audio/sfx/tieu-linh/ultimate-vfx.wav','tieu-linh-ultimate-hit':'assets/audio/sfx/tieu-linh/ultimate-hit.wav','tieu-linh-passive':'assets/audio/sfx/tieu-linh/passive.wav'};
 function emitFile(path){const b=readFileSync(path),sha=createHash('sha256').update(b).digest('hex'),chunk=18000,total=Math.ceil(b.length/chunk),name=path.split('/').at(-1);console.log('HV_TL_FILE_META:'+JSON.stringify({name,size:b.length,sha,total}));for(let i=0;i<total;i++)console.log('HV_TL_FILE:'+name+':'+i+':'+b.subarray(i*chunk,(i+1)*chunk).toString('base64'));}
 function encode(dir,name,count,cues,t0){
@@ -52,7 +53,7 @@ for(const cfg of cases){
   const foe=cfg.side==='player'?'enemy':'player',session='peach-'+label+'-'+cfg.name;
   const roster={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,combatSeed:'peach-qa-'+cfg.name,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
    heroes:[unit('me','tieu_linh',cfg.side,1,400),unit('pal0','khac_an_lao_tuong',cfg.side,0,83),unit('pal1','lang_nguyet',cfg.side,5,82),
-    ...source.slice(0,cfg.n).map((s,i)=>unit('foe'+i,s,foe,cfg.n===2?[1,4][i]:i,10-i,i===0?22000:2200))]};
+    ...source.slice(0,cfg.n).map((s,i)=>unit('foe'+i,cfg.shield&&i===1?'thach_thai_mau':s,foe,cfg.n===2?[1,4][i]:i,10-i,i===0?22000:2200))]};
   // Only the disposable QA fixture uses a seeded randomness stream; no runtime data edits.
   await p.send('Page.addScriptToEvaluateOnNewDocument',{source:'(()=>{globalThis.__HV_TURN_HOLD=true;let z=481723;Math.random=()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296);})();'+FC});
   await p.send('Page.navigate',{url:br.origin+'/__blank'});await sleep(250);
@@ -66,7 +67,10 @@ for(const cfg of cases){
   // Prepare via real authored basic actions, not edited HP/statuses.
   assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('foe0','basic')"),true);await sleep(500);
   assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('me','basic')"),true);await sleep(500);
+  // Separate shield case: native opposing Thạch Thai Mẫu ultimate creates real shield layers AFTER poison is applied.
+  if(cfg.shield){assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('foe1','ultimate')"),true);await sleep(500);}
   row.before=await p.evaluate(snapExpr);
+  if(cfg.shield)assert.ok(row.before.some(x=>x.id.startsWith('foe')&&x.shield>0&&x.statuses.some(s=>s.type==='poison')),'actual poisoned target received native shield');
   assert.ok(row.before.some(x=>x.id.startsWith('foe')&&x.statuses.some(s=>s.type==='poison')),'native Tiểu Linh basic must apply poison');
   for(let q=0;q<4&&String(await p.evaluate('__HON_VIET__.getState().speed'))!==String(cfg.speed);q++)await p.evaluate("document.getElementById('speedButton')?.click()");
   assert.equal(String(await p.evaluate('__HON_VIET__.getState().speed')),String(cfg.speed));
@@ -74,18 +78,22 @@ for(const cfg of cases){
   await p.evaluate(`(()=>{window.__cues=[];const S=window.HonVietSfx;if(S&&S.play){const base=S.play.bind(S);const w=(c,o)=>{__cues.push([performance.now(),c]);return base(c,o)};try{S.play=w}catch(e){}if(S.play!==w)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==='play'?w:typeof t[k]==='function'?t[k].bind(t):t[k]});}__FC.freeze();})()`);
   for(let i=0;i<4;i++)await p.evaluate(`__FC.step(${STEP})`);
   const wall0=await p.evaluate(`(()=>{const t=performance.now();window.__castDone=0;__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>window.__castDone=ok?performance.now():-1,e=>{window.__castDone=-1;__cues.push([performance.now(),'ERR '+e]);});return t;})()`);
-  let active=null,n=0,done=0,frames=0,t0=null;const wanted=[1800,2440,2850,3140,3370,3800,4500,5500],stills=[],hpSteps=[],ages=[];
+  let active=null,n=0,done=0,frames=0,t0=null;const wanted=[1800,2440,2850,3140,3370,3800,4500,5500],stills=[],hpSteps=[],ages=[],flashSamples=[];
   if(cfg.clip){mkdirSync(join(dir,'frames'),{recursive:true});const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:82});writeFileSync(join(dir,'frame-before.jpg'),Buffer.from(im.data,'base64'));}
   for(;n<480;n++){
-   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[]});})()`));
+   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],flash:a?.age>=3140&&a?.age<3400?Math.max(0,...a.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0)):null});})()`));
    if(q.age!=null&&active==null){active=q.t;t0=q.t;row.targets=q.a;}
    const k=JSON.stringify(q.hp);if(hpSteps.at(-1)?.hp!==k)hpSteps.push({wall:Math.round(q.t-wall0),age:q.age,hp:k});
+   if(q.flash!=null)flashSamples.push(q.flash);
    if(active!==null){
     ages.push([Math.round(q.t-active),q.age]);
     if(cfg.clip){const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:80});writeFileSync(join(dir,'frames','f'+String(frames).padStart(5,'0')+'.jpg'),Buffer.from(im.data,'base64'));frames++;}
    }
    if(wanted.length&&q.age!=null&&q.age>=wanted[0]){
     const mark=wanted.shift();const name='age-'+mark+'.jpg';const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:88});writeFileSync(join(dir,name),Buffer.from(im.data,'base64'));stills.push({mark,actual:q.age,file:name});
+    if(mark===3800&&label==='candidate'){
+   row.visualSeal=await p.evaluate(`(()=>{const s=authoredPeachSealScratch;if(!s)return null;const {width:w,height:h}=s.cv,d=s.cv.getContext('2d').getImageData(0,0,w,h).data;let edgeMax=0,white=0,painted=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,a=d[i+3];if(x===0||x===w-1||y===0||y===h-1)edgeMax=Math.max(edgeMax,a);if(a>=128)painted++;if(a>=128&&Math.min(d[i],d[i+1],d[i+2])>220)white++;}return {w,h,edgeMax,white,painted,frame:s.frame};})()`);
+    }
    }
    if(q.done){assert.ok(q.done>0,'native action failed');done=done||n;if(n>=done+12)break;}
   }
@@ -95,6 +103,12 @@ for(const cfg of cases){
   row.cues=await p.evaluate('window.__cues');row.releaseCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate')?.[0]??null;row.hitCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate-hit')?.[0]??null;row.cueGap=row.releaseCue!=null&&row.hitCue!=null?Math.round(row.hitCue-row.releaseCue):null;
   const hpd=row.before.map(a=>{const b=row.after.find(x=>x.id===a.id);return [a.id,b.hp-a.hp]});row.hpDelta=hpd;
   row.shieldDelta=row.before.map(a=>[a.id,row.after.find(b=>b.id===a.id).shield-a.shield]);
+  row.victimFlashPeak=Math.max(0,...flashSamples);assert.ok(flashSamples.length>0,'native flash window sampled');
+  if(label==='candidate'){
+   assert.equal(row.victimFlashPeak,0,'Tiểu Linh new victim flash is disabled, original knock retained');
+   assert.ok(row.visualSeal,'real feathered source drawn at age 3800');assert.ok(row.visualSeal.painted>500,'actual seal pixels at peak');assert.equal(row.visualSeal.edgeMax,0,'zero alpha on all four real source edges');assert.equal(row.visualSeal.white,0,'no bright white legacy cloud pixels');
+  }
+  if(cfg.shield)assert.ok(row.before.some(a=>a.id.startsWith('foe')&&a.statuses.some(s=>s.type==='poison')&&row.shieldDelta.some(([id,d])=>id===a.id&&d<0)),'real native shield absorbed the poison burst');
   if(cfg.clip){
    const shot=await p.send('Page.captureScreenshot',{format:'jpeg',quality:85});writeFileSync(join(dir,'aftermath.jpg'),Buffer.from(shot.data,'base64'));
    row.video=encode(dir,cfg.name,frames,row.cues,t0);rmSync(join(dir,'frames'),{recursive:true,force:true});

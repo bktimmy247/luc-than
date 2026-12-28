@@ -9457,12 +9457,38 @@ function authoredCinematicLevel(c,age){
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
 }
 // Tiểu Linh: Loạn Thế Hồi Xuân Trận, additive peach grove (owner 28/12/2026 overnight review).
-// The authored ring, pink/jade smoke, body, ordinary attack, original SFX and timing stay exactly as before.
-// These five small painted atlases only dress the real target/ally positions. No engine or HP calls.
+// Original ring/cloud source and body/ATK/SFX/timing stay intact. The legacy ring is feathered and placed
+// behind the units, and repeated legacy flourishes yield to the new grove. No engine or HP calls.
 var AUTHORED_PEACH_CLIPS=['vfx-peach-tree','vfx-peach-petal','vfx-peach-bloom','vfx-peach-mist','vfx-peach-floor'];
 function authoredPeachReady(def,kind){
  return kind==='ultimate'&&def?.slug==='tieu-linh'&&AUTHORED_PEACH_CLIPS.every(k=>def.clips?.[k]);
 }
+// One reusable 376x202 cell (0.29 MiB). The original ring/cloud has real opaque pixels on the cell edge.
+// A soft four-sided source alpha mask removes that seam before magnification. Never modify the original atlas.
+var authoredPeachSealScratch=null;
+function drawAuthoredPeachSeal(ctx,info,age,x,y,h,alpha,mirror){
+ if(typeof document==='undefined'||!document.createElement||age<info.spec.release||age>info.spec.vfxEnd||alpha<=.005)return;
+ const def=info.def,c=def.clips['vfx-ultimate'];if(!c)return;
+ const dur=c.frames*(c.frameMs||90),localAge=(age-info.spec.release)%dur;
+ const frame=authoredHoldFrame(def,'vfx-ultimate',Math.min(c.frames-1,Math.floor(localAge/(c.frameMs||90))));
+ const pi=Math.floor(frame/c.pageFrames),page=c.pages[pi],local=frame-pi*c.pageFrames,im=authoredPage(def,'vfx-ultimate',pi,page,c);
+ if(!authoredReady(im))return;
+ let S=authoredPeachSealScratch;
+ if(!S){const cv=document.createElement('canvas');cv.width=c.cellW;cv.height=c.cellH;S=authoredPeachSealScratch={cv,frame:-1};}
+ if(S.frame!==frame){
+  const g=S.cv.getContext('2d'),w=c.cellW,hh=c.cellH;if(!g)return;
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,hh);
+  g.drawImage(im,local%page.cols*w,Math.floor(local/page.cols)*hh,w,hh,0,0,w,hh);
+  // Damp milk-white clouds; muted warm jade/pink keeps their brushwork instead of a flat neon silhouette.
+  g.globalCompositeOperation='source-atop';g.globalAlpha=.31;g.fillStyle='#a18a76';g.fillRect(0,0,w,hh);
+  g.globalCompositeOperation='destination-in';g.globalAlpha=1;
+  for(const [dx,dy] of [[w,0],[0,hh]]){const gr=g.createLinearGradient(0,0,dx,dy);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.018,'rgba(0,0,0,0)');gr.addColorStop(.15,'#000');gr.addColorStop(.85,'#000');gr.addColorStop(.982,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,hh);}
+  g.globalCompositeOperation='source-over';S.frame=frame;
+ }
+ const sc=h/c.cellH;ctx.save();ctx.translate(x,y);ctx.scale(mirror?-sc:sc,sc);ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=alpha;
+ ctx.drawImage(S.cv,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();
+}
+function authoredPeachWash(info,wa){return authoredPeachReady(info.def,info.kind)?{...wa,ground:.10,tint:.055,edge:.045}:wa;}
 function drawAuthoredPeachGrove(ctx,info,age,layer){
  if(!authoredPeachReady(info.def,info.kind)||authoredFlourishSkip()||!Number.isFinite(age)||age<1580||age>=info.spec.recovery)return;
  const def=info.def,actor=info.actor,hit=info.spec.hits[0],release=info.spec.release,end=info.spec.recovery;
@@ -9512,33 +9538,36 @@ function drawAuthoredPeachGrove(ctx,info,age,layer){
  if(layer==='under'){
   // Shadows create a single cohesive forest volume rather than six separate rings.
   const shade=fade(release-900,release-170,hit+1250,end-300);
-  if(shade>.005){ctx.save();ctx.globalAlpha*=shade*.35;ctx.fillStyle='#160d1a';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
-  for(const [i,p] of P.entries())spr('floor',i%3,p[0],p[1]+.07*h,.53*h,on*.82,0,f<0,1.1,1);
+  if(shade>.005){ctx.save();ctx.globalAlpha*=shade*.16;ctx.fillStyle='#160d1a';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  // The wide mark remains readable between tree roots, on the enemy floor. Fit to its own half.
+  const sealH=Math.min(h*1.26,(box.right-box.left)*.35/1.86),sealAlpha=fade(release,release+170,end-1350,info.spec.vfxEnd);
+  drawAuthoredPeachSeal(ctx,info,age,cx,cy+.13*h,sealH,sealAlpha*.70,f<0);
+  for(const [i,p] of P.entries())spr('floor',i%3,p[0],p[1]+.07*h,.53*h,on*.76,0,f<0,1.1,1);
   for(const [i,s] of trees.entries()){
    const v=smooth(s.b,s.b+Math.max(350,hit-s.b+180)),a=fade(s.b,s.b+160,hit+1150,end-130);
    if(a<=.005)continue;
    spr('floor',s.variant,s.x,s.y+.03*h,.54*h,a*.91,0,s.mirror,1.02,1);
-   haze(age/95+i*3,s.x,s.y-.10*h,.42*h,a*.58);
+   haze(age/95+i*3,s.x,s.y-.10*h,.42*h,a*.35);
    // Growth sequence is one-way: do not loop a sprouting tree.
    const frame=reduced?5:clamp(v*5,0,5),i0=Math.floor(frame),t=frame-i0;
    spr('tree',s.variant*6+i0,s.x,s.y,s.height,a*(1-t),0,s.mirror);
    if(i0<5&&t>.01)spr('tree',s.variant*6+i0+1,s.x,s.y,s.height,a*t,0,s.mirror);
   }
   // Heavy bloom opens at the center of the original gold spell seal;
-  // the actual hero art, original ring and source flash remain untouched.
+  // the actual hero art stays readable above the original feathered seal.
   const g=fade(hit-140,hit+65,hit+310,hit+860);
-  if(g>.005)spr('bloom',reduced?7:clamp((age-hit+150)/380*7,0,7),cx,cy-.13*h,(.66+.79*ease((age-hit+150)/450))*h,g*.72,.18*f,false,1.50,.48);
-  for(const [i,p] of P.entries())haze(age/88+i*4,p[0],p[1]-.14*h,.37*h,on*.49);
+  if(g>.005)spr('bloom',reduced?7:clamp((age-hit+150)/380*7,0,7),cx,cy-.13*h,(.66+.79*ease((age-hit+150)/450))*h,g*.64,.18*f,false,1.50,.48);
+  for(const [i,p] of P.entries())haze(age/88+i*4,p[0],p[1]-.14*h,.37*h,on*.28);
   // The healing side stays visible: a jade-pink breath at allies' feet,
   // never new health text or an extra heal. Original game owns settlement.
   const allies=typeof units==='undefined'?[]:units.filter(t=>t&&t.hp>0&&t.team===actor.team);
   const heal=fade(hit-40,hit+130,hit+820,hit+1450);
-  if(heal>.005)for(const [i,t] of allies.entries()){const [x,y]=home(t);spr('floor',i%3,x,y,.39*h,heal*.68,0,f<0);haze(age/100+i*2,x,y-.09*h,.29*h,heal*.54);}
+  if(heal>.005)for(const [i,t] of allies.entries()){const [x,y]=home(t);spr('floor',i%3,x,y,.39*h,heal*.68,0,f<0);haze(age/100+i*2,x,y-.09*h,.29*h,heal*.30);}
   return;
  }
  if(layer!=='over')return;
  // A few foreground folds at the base of the trees (never obscure enemy faces).
- for(const [i,s] of trees.entries())haze(age/86+i*3,s.x,s.y-.03*h,.30*h,on*.48,.92);
+ for(const [i,s] of trees.entries())haze(age/86+i*3,s.x,s.y-.03*h,.27*h,on*.23,.92);
  // A curved charge trail issues from the real caster and reaches the enemy side;
  // 0.4-second release-to-hit keeps the existing real damage marker.
  if(!reduced){
@@ -9556,7 +9585,7 @@ function drawAuthoredPeachGrove(ctx,info,age,layer){
  // feet. The slightly staggered *visual* petals do not produce additional hits.
  for(const [i,p] of P.entries()){
   const lag=reduced?0:i*18,k0=hit-28+lag,k1=hit+540+lag,g=fade(k0,k0+95,k0+240,k1);
-  if(g>.005)spr('bloom',reduced?7:clamp((age-k0)/260*7,0,7),p[0],p[1]-.09*h,(.37+.37*ease((age-k0)/340))*h,g*.84,(i*.55)*f,f<0,1,.74);
+  if(g>.005)spr('bloom',reduced?7:clamp((age-k0)/260*7,0,7),p[0],p[1]-.09*h,(.34+.30*ease((age-k0)/340))*h,g*.70,(i*.55)*f,f<0,1,.74);
  }
  if(reduced)return;
  // Contact is followed by a clear outward spray and gravity-like falling petals.
@@ -9601,10 +9630,10 @@ function drawAuthoredCinematic(ctx,time){
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
   drawAuthoredPeachGrove(ctx,info,age,'under');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
-  if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,authoredPeachWash(info,cin.wash),authoredCinematicLevel(cin.wash,age));
+  if(cin.linger&&!authoredPeachReady(info.def,info.kind))authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
-  if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
+  if(cin.strike&&!authoredPeachReady(info.def,info.kind))drawAuthoredFlourishStrikes(ctx,info,age,'under');
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
@@ -10304,7 +10333,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,authoredPeachWash(info,cin.wash),authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -10566,7 +10595,7 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:(typeof authoredPeachReady==='function'&&authoredPeachReady(info.def,info.kind))?0:(Number(v.flash)||0),flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
@@ -11170,8 +11199,8 @@ function drawAuthoredHeroVfx(ctx,time){
  for(const info of authoredActions){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
-  if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
-  if(spec.cinematic?.strike)drawAuthoredFlourishStrikes(ctx,info,age,'over');
+  if(spec.cinematic?.sweep&&!authoredPeachReady(def,info.kind))drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
+  if(spec.cinematic?.strike&&!authoredPeachReady(def,info.kind))drawAuthoredFlourishStrikes(ctx,info,age,'over');
   if(spec.flutter||spec.cocoon)drawAuthoredButterflies(ctx,info,age);
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
@@ -11326,7 +11355,7 @@ function drawAuthoredHeroVfx(ctx,time){
     }
    }
   }
-  else if(spec.area&&age>=spec.release&&age<=spec.vfxEnd){
+  else if(spec.area&&age>=spec.release&&age<=spec.vfxEnd&&!authoredPeachReady(def,info.kind)){
    const a=spec.area;
    if(a.single&&victims.length){
     // One storm for the whole enemy team (owner 2026-10-24: "chỉ cần 1 vfx để phủ chung cả team địch"), centred on
