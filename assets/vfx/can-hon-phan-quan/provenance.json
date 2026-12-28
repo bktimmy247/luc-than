@@ -194,6 +194,42 @@
       "sha256": "875031af05928762fdbbfc125b9375e93fe17ab40dec6ec2f6be6a93f7f25351",
       "bytes": 12480,
       "generator": "scripts/hero/build-can-hon-judgement.py"
+    },
+    "vfx-judgement-balance": {
+      "file": "vfx-judgement-balance-c1f11e0d.webp",
+      "frames": 13,
+      "cols": 4,
+      "rows": 4,
+      "cellW": 224,
+      "cellH": 176,
+      "atlasWidth": 896,
+      "atlasHeight": 704,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pivot": 112,
+      "foot": 88,
+      "role": "Original sculpted skull balance, source frames 6–18, alpha-cropped and material grade for readable rear scale",
+      "generator": "scripts/hero/build-can-hon-judgement.py",
+      "keying": "Alpha preserved from owner original; fixed crop (86,9,368,231), no altered geometry, luminance-based metal polish, transparent two-pixel border; no near-white",
+      "sourceClip": "vfx-ultimate-66a16e2c.webp",
+      "sourceSha256": "66a16e2c70c65abc5d939d27e698698ff64bac1dfabfc0b494d56b893ea2d810",
+      "sourceFrames": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "sha256": "c1f11e0d6815735019ef520a7cf13aa418046a58565e7c0ef25e53ed01799877",
+      "bytes": 549496
     }
   },
   "sfx": {

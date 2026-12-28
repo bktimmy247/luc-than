@@ -280,7 +280,8 @@
               "vfx-judgement-veil",
               "vfx-judgement-floor",
               "vfx-judgement-soul",
-              "vfx-judgement-shard"
+              "vfx-judgement-shard",
+              "vfx-judgement-balance"
             ],
             "alpha": 1,
             "lead": 1230,

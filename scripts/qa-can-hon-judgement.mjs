@@ -89,8 +89,8 @@ async function one(c){
    if(q[1]){if(q[1]<0||q[2]!==true)throw Error('native force failed '+JSON.stringify(q));if(done==null){done=Math.round(q[1]-t0);row.after=await units();}post++;if(post>=(c.primary?36:1))break;}
   }
   row.hpChanges=hp;row.releaseWall=firstRelease;row.hitWall=firstHit;row.doneWall=done;row.meta=meta;
-  row.judgement=paints.reduce((m,p)=>({active:m.active||p.active,legacy:m.legacy||p.legacy,rear:Math.max(m.rear,p.rear),front:Math.max(m.front,p.front)}),{active:false,legacy:false,rear:0,front:0});
-  if(label==='after'){assert.equal(row.judgement.active,true,'new material painter never selected after native preflight');assert.equal(row.judgement.legacy,false,'legacy flat overlay must not stack with new painter');assert.ok(row.judgement.rear>10&&row.judgement.front>10,'new material scene needs actual under/over paint calls');}
+  row.judgement=paints.reduce((m,p)=>({active:m.active||p.active,legacy:m.legacy||p.legacy,rear:Math.max(m.rear,p.rear),front:Math.max(m.front,p.front),balance:Math.max(m.balance,p.balance||0)}),{active:false,legacy:false,rear:0,front:0,balance:0});
+  if(label==='after'){assert.equal(row.judgement.active,true,'new material painter never selected after native preflight');assert.equal(row.judgement.legacy,false,'legacy flat overlay must not stack with new painter');assert.ok(row.judgement.rear>10&&row.judgement.front>10,'new material scene needs actual under/over paint calls');assert.ok(row.judgement.balance>8,'full-size original skull scale must actually paint during windup');}
   row.after??=await units();row.cues=JSON.parse(await page.evaluate('JSON.stringify(window.__cues||[])')).map(([t,cue])=>[Math.round(t-t0),cue]);
   row.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);
   row.unpainted=await page.evaluate('window.__HV_AUTHORED_UNPAINTED||0');

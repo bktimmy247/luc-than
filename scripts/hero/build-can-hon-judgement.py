@@ -108,6 +108,33 @@ SPECS={
  "vfx-judgement-soul":(soul,6,3,46,(120,150),"Translucent foreground soul plume, torn rim"),
  "vfx-judgement-shard":(shard,6,3,56,(68,68),"Small textured spectral metal fragments"),
 }
+def bake_balance():
+    p=Path(__file__).resolve().parents[2]/'assets/vfx/can-hon-phan-quan/vfx-ultimate-66a16e2c.webp'; data=p.read_bytes(); assert hashlib.sha256(data).hexdigest()=='66a16e2c70c65abc5d939d27e698698ff64bac1dfabfc0b494d56b893ea2d810'
+    src=Image.open(io.BytesIO(data)).convert('RGBA');cw,ch=224,176;atlas=Image.new('RGBA',(cw*4,ch*4));preview=Image.new('RGB',(cw*5,ch),(16,9,23))
+    for k,f in enumerate(range(6,19)):
+        cell=src.crop(((f%8)*456+86,(f//8)*256+9,(f%8)*456+368,(f//8)*256+231)).resize((cw-4,ch-4),Image.Resampling.LANCZOS)
+        # Material grade only: keep owner's alpha, geometry and relative texture. Lift narrow metal tones,
+        # use source luminance to warm steel skull/engraved brass; purple fire and vortex remain purple.
+        pix=np.asarray(cell).astype(np.float32);rgb=pix[:,:,:3]/255;alpha=pix[:,:,3]
+        m=rgb.max(axis=-1);mn=rgb.min(axis=-1);sat=(m-mn)/(m+.04);lum=rgb[:,:,0]*.24+rgb[:,:,1]*.62+rgb[:,:,2]*.14
+        neutral=np.clip((.40-sat)/.28,0,1)*np.clip(lum*6,0,1)
+        warm=np.clip((rgb[:,:,0]-rgb[:,:,2]+.04)*5,0,1)*np.clip(lum*2.7,0,1)
+        metal=np.maximum(neutral,warm)*np.clip((.62-lum)*4,0,1)*np.clip((m-.045)*7,0,1)
+        # gamma-lift but preserve black depth, local RGB variation and source lighting.
+        lifted=np.power(np.clip(rgb,0,1),.72)*.93
+        br=np.power(np.clip(lum,0,1),.63)
+        bronze=br[:,:,None]*np.array([1.17,.98,.67])+np.array([.10,.045,.006])*br[:,:,None]
+        weight=(metal*.66)[:,:,None]
+        out=np.clip(lifted*(1-weight)+bronze*weight,0,.78)
+        pix[:,:,:3]=out*255
+        pix[alpha==0,:3]=0
+        framed=Image.new('RGBA',(cw,ch));framed.paste(Image.fromarray(pix.astype(np.uint8),'RGBA'),(2,2));atlas.paste(framed,(k%4*cw,k//4*ch))
+        if k in [1,3,6,10,12]: preview.paste(framed,([1,3,6,10,12].index(k)*cw,0),framed)
+    buf=io.BytesIO();atlas.save(buf,format='WEBP',lossless=True,method=6);b=buf.getvalue()
+    meta={"file":"vfx-judgement-balance-"+hashlib.sha256(b).hexdigest()[:8]+".webp","frames":13,"cols":4,"rows":4,"cellW":224,"cellH":176,"atlasWidth":896,"atlasHeight":704,"frameMs":65,"blend":"source-over","pivot":112,"foot":88,"role":"Original sculpted skull balance, source frames 6–18, alpha-cropped and material grade for readable rear scale","generator":"scripts/hero/build-can-hon-judgement.py","keying":"Alpha preserved from owner original; fixed crop (86,9,368,231), no altered geometry, luminance-based metal polish, transparent two-pixel border; no near-white","sourceClip":"vfx-ultimate-66a16e2c.webp","sourceSha256":"66a16e2c70c65abc5d939d27e698698ff64bac1dfabfc0b494d56b893ea2d810","sourceFrames":[6,7,8,9,10,11,12,13,14,15,16,17,18],"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b)}
+    assert hashlib.sha256(b).hexdigest()=='c1f11e0d6815735019ef520a7cf13aa418046a58565e7c0ef25e53ed01799877'
+    return meta,b
+
 def bake(only=None):
     result={}; previews=[]
     for key,(paint,n,cols,ms,pivot,role) in SPECS.items():
@@ -128,10 +155,12 @@ def bake(only=None):
         assert meta["atlasWidth"]*meta["atlasHeight"]*4<=12*2**20
         result[key]=(meta,raw)
         previews.append(imgs[1])
+    if only in (None,'vfx-judgement-balance'):
+        result['vfx-judgement-balance']=bake_balance()
     return result,previews
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("out",nargs="?");p.add_argument("--stdout",action="store_true");p.add_argument("--preview",action="store_true");p.add_argument("--only",choices=tuple(SPECS));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("out",nargs="?");p.add_argument("--stdout",action="store_true");p.add_argument("--preview",action="store_true");p.add_argument("--only",choices=tuple(SPECS)+('vfx-judgement-balance',));a=p.parse_args()
     result,previews=bake(a.only)
     if a.preview:
         if a.only: p.error("--preview uses the full set")

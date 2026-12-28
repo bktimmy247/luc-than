@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import vm f
 import {createHash} from 'node:crypto';import {readFileSync} from 'node:fs';import sharp from 'sharp';
 const read=p=>readFileSync(p,'utf8'),json=p=>JSON.parse(read(p)),slug='can-hon-phan-quan';
 const hero=json('assets/characters/'+slug+'/hero.json'),u=hero.battle.actions.ultimate,pack=json(hero.vfxMeta),runtime=read('src/runtime/authored-hero.js'),battle=read('battle.html');
-const sp=u.cinematic.spectacle,ART=['vfx-judgement-veil','vfx-judgement-floor','vfx-judgement-soul','vfx-judgement-shard'];
+const sp=u.cinematic.spectacle,ART=['vfx-judgement-veil','vfx-judgement-floor','vfx-judgement-soul','vfx-judgement-shard','vfx-judgement-balance'];
 test('only cinematic.spectacle is added to the pristine hero; clock, damage, kit, hit and sfx unchanged',()=>{
  const before=structuredClone(hero);delete before.battle.actions.ultimate.cinematic.spectacle;
  assert.equal(createHash('sha256').update(JSON.stringify(before)).digest('hex'),'571d83eb26c5bfedefa9a81e13af99e4aca5c36a4743ec39a94751ad2388212a');
@@ -29,7 +29,8 @@ test('hashed new atlas cells are all nonempty, no near-white, true transparent e
     if(x===0||y===0||x===c.cellW-1||y===c.cellH-1)assert.equal(a,0,key+' hard edge');
    }assert.ok(visible>50,key+' empty cell '+n);}
  }
- assert.ok(bytes<=7*2**20,'new atmosphere decode budget');
+ assert.ok(bytes<=9*2**20,'new atmosphere plus cropped material balance decode budget');
+ assert.equal(pack.clips['vfx-judgement-balance'].sourceSha256,'66a16e2c70c65abc5d939d27e698698ff64bac1dfabfc0b494d56b893ea2d810');
  const orig=pack.clips['vfx-ultimate'];assert.equal(orig.file,'vfx-ultimate-66a16e2c.webp');
  const body=json('assets/characters/'+slug+'/runtime-meta.json').clips.ultimate;
  bytes+=orig.atlasWidth*orig.atlasHeight*4+pack.clips['vfx-basic'].atlasWidth*pack.clips['vfx-basic'].atlasHeight*4+body.pages.reduce((s,p)=>s+p.atlasWidth*p.atlasHeight*4,0);
@@ -65,7 +66,7 @@ test('one native balance behind selected target, compressed hit rupture in front
    const r=recorder();scope.drawAuthoredSpectacle(r.ctx,info,sp,age,under);
    assert.equal(r.stack.length,0);assert.ok(r.ops.length<60);
    if(age<1610||age>4032)assert.equal(r.ops.length,0);
-   const main=r.ops.filter(o=>o.key==='vfx-ultimate');assert.ok(main.length<=1);
+   const main=r.ops.filter(o=>o.key==='vfx-ultimate'||o.key==='vfx-judgement-balance');assert.ok(main.length<=1);
    if(under&&main.length){assert.ok(age<2840);rear++;}
    if(!under&&main.length){assert.ok(age>=2840&&age<3230);front++;}
   }
