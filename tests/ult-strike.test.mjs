@@ -53,6 +53,15 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Later exact named physical jade-seal addition; every prior field is still checked by the same deep equality,
+    // and the independent full-owner SHA in khac-an-jade-v8.test.mjs guards the entire original hero.
+    if (slug === 'khac-an-lao-tuong' && !w.cinematic.backdrop && u.cinematic.backdrop?.theme === 'jade-seal-pressure-v8') {
+      const backdrop=u.cinematic.backdrop;
+      assert.equal(backdrop.from,1722,slug);assert.equal(backdrop.to+backdrop.out,u.vfxEnd,slug);
+      assert.deepEqual(backdrop.art,['vfx-ka-seal','vfx-ka-portal','vfx-ka-contact','vfx-ka-dust','vfx-ka-press','vfx-ka-shard','vfx-ka-imprint'],slug);
+      delete u.cinematic.backdrop;
+    }
+
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

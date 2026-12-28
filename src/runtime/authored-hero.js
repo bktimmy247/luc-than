@@ -1300,14 +1300,14 @@ function authoredStagePieceAt(plan,s,age,rel,fm,frames){
 function drawAuthoredStagePieces(ctx,info,age,plan,col,drawClipAt){
  const spec=info.spec,def=info.def,c=def.clips[spec.area.vfx],fm=Number(c?.frameMs)||60,frames=Number(c?.frames)||1,rel=Number(spec.release)||0,h=plan.h;
  // a late piece fades out before the action ends instead of being cut mid-clip
- const tail=Math.max(Number(spec.recovery)||0,Number(spec.vfxEnd)||0),fadeOut=Math.max(0,Math.min(1,(tail-age)/260));if(!(fadeOut>0))return;
+ const tail=Math.max(Number(spec.recovery)||0,Number(spec.vfxEnd)||0),fadeOut=Math.max(0,Math.min(1,(tail-age)/260)),jadePress=spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8';if(!(fadeOut>0))return;
  const vis=[];
  for(const s of plan.spawns){
   // ground marks first: falling shadow, landing ring + glow
   if(s.shadow&&s.move&&s.move.kind==='fall'&&age<s.t&&age>=s.t-s.move.ms){const q=1-(s.t-age)/s.move.ms;
    ctx.save();ctx.globalAlpha=.34*q;ctx.fillStyle='rgba(10,6,4,1)';ctx.translate(s.x,s.y);ctx.scale(1,.3);ctx.beginPath();ctx.arc(0,0,h*(.25+.55*q)*Math.min(1.6,s.size+.2),0,Math.PI*2);ctx.fill();ctx.restore();}
-  if(s.ring&&age>=s.t&&age<=s.t+520){const p=(age-s.t)/520;authoredStageRing(ctx,s.x,s.y,h*(.35+1.05*Math.pow(p,.6))*Math.min(1.5,s.size+.25),col,(1-p)*.8,h*Math.min(1,s.size+.2));
-   if(p<.6)authoredStageGlow(ctx,s.x,s.y,h*.75*Math.min(1.5,s.size+.3),col,Math.sin(Math.PI*p/.6)*.7,.36);}
+  if(s.ring&&age>=s.t&&age<=s.t+520){const p=(age-s.t)/520;authoredStageRing(ctx,s.x,s.y,h*(.35+1.05*Math.pow(p,.6))*Math.min(1.5,s.size+.25),col,(1-p)*.8*(jadePress?.42:1),h*Math.min(1,s.size+.2));
+   if(p<.6)authoredStageGlow(ctx,s.x,s.y,h*.75*Math.min(1.5,s.size+.3),col,Math.sin(Math.PI*p/.6)*.7*(jadePress?.42:1),.36);}
   const P=authoredStagePieceAt(plan,s,age,rel,fm,frames);if(P){P.alpha*=fadeOut;vis.push({s,P});}
  }
  if(plan.aftershock){const p=(age-plan.hit0-220)/700;if(p>0&&p<1){const O=plan.origin;authoredStageRing(ctx,O.x,O.y,h*(1.2+3.4*Math.pow(p,.7)),col,(1-p)*.7,h*1.2);}}
@@ -1343,6 +1343,11 @@ function drawAuthoredStage(ctx,info,age){
  // area.stageVariant: several pieces of the same clip, each on its own clock (bloom only on the main piece).
  const V=plan.spawns?plan.carry||{}:null;
  const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
+  if(spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8'){
+   const a=(alpha==null?1:alpha)*.18;
+   if(a>.003)drawAuthoredVfxClip(ctx,def,spec.area.vfx,ca,x,y+h*.14,size*.67,{mirror:flip?!mirror:mirror,alpha:a});
+   return;
+  }
   drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y,size,{mirror:flip?!mirror:mirror,alpha});
   if(bl&&main){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(Number(bl.alpha)||.3)*(alpha==null?1:alpha);const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y+(bs-1)*size*.25,size*bs,{mirror:flip?!mirror:mirror});ctx.restore();}
  };
@@ -1829,7 +1834,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='jade-seal-pressure-v8'?.70:1));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -1891,7 +1896,78 @@ function authoredBackdropSmoke(k,a0,a1,speed){
 function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
 // ground cells are baked around world (1150,560); move them under the real foes
 function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+// Khắc Ấn Lão Tượng: this is the existing Thiên Ngọc Trấn physical concept on the REAL stage waves plan.
+// The original owner-carved seal body and separated impact pixels are baked, the fall accelerates and stops
+// at each actual native spawn. The plan controls placement, size and landing, never the new decoration.
+function authoredJadeSealPose(k,s){
+ const h=k.stage?.h||100,rect=k.rect||{l:0,t:0,r:k.W,b:k.H};
+ const dir=k.stage?.dir||(k.fx>=k.ax?1:-1),mid=((k.homeX??k.ax)+k.fx)*.5;
+ const field={l:dir>0?Math.max(rect.l,mid):rect.l,r:dir>0?rect.r:Math.min(rect.r,mid)},fw=Math.max(h*.55,field.r-field.l);
+ const ratio=k.def.clips['vfx-ka-seal'].cellW/k.def.clips['vfx-ka-seal'].cellH;
+ const size=Math.min(h*2.85*(s.size||.75),fw*.90/ratio,(rect.r-rect.l)*.66);
+ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),x));
+ const x=clamp(s.x,field.l+size*ratio*.5,field.r-size*ratio*.5),foot=clamp(s.y+h*.19,rect.t+size*.48,rect.b-h*.13);
+ const floorY=foot-size*.46,fall=Math.max(120,Number(s.move?.ms)||300);
+ const p=Math.max(0,Math.min(1,(k.age-(s.t-fall))/fall));
+ const sky=Math.min(floorY-h*1.48,rect.t+size*.33),fallY=sky+(floorY-sky)*p*p;
+ return {x,foot,size,w:size*ratio,y:p<1?fallY:floorY,p,fall,field,fw};
+}
+function drawAuthoredJadeSealPressureV8(k,over){
+ const {age,hit,fx,fy,lv,reduced,stage}=k,h=stage?.h||100,opacity=k.a*lv;
+ const end=4032,spawns=stage?.spawns||[],impacts=stage?.hits||[];
+ if(!over){
+  authoredBackdropGrade(k,[.29,.43,.38],lv*.50);
+  // Anticipatory jade halo remains source art; no new strike before the native stage plan.
+  const charge=authoredBackdropSm((age-k.from)/Math.max(1,k.full-k.from));
+  if(age<k.full&&charge>0){
+   authoredBackdropSprite(k,'vfx-ka-portal',Math.floor(k.t/110)%6,k.ax,k.ay-h*.53,h*.96,h*1.14,0,opacity*charge*.43);
+  }
+ }
+ for(const [i,s] of spawns.entries()){
+  const P=authoredJadeSealPose(k,s),dt=age-s.t;if(dt< -P.fall||age>=end)continue;
+  const fade=1-authoredBackdropSm((age-3770)/262);
+  if(!over){
+   if(dt<0){
+    // Weight increases visibly until the stamp makes contact; a quiet source glyph telegraphs the landing footprint.
+    authoredBackdropSprite(k,'vfx-ka-portal',Math.min(5,Math.floor(P.p*6)),P.x,P.foot-h*.30,P.w*.61,h*.94,0,opacity*P.p*.42);
+   }else{
+    const e=authoredBackdropSm(dt/380),sz=P.w*(.76+.43*e);
+    authoredBackdropSprite(k,'vfx-ka-press',Math.min(5,Math.floor(dt/65)),P.x,P.foot,Math.min(P.fw*.97,sz),P.size*(.28+.13*e),0,opacity*fade*.89);
+    if(dt<420){
+     const p=dt/420,a=(1-authoredBackdropSm(p))*.85;
+     authoredBackdropSprite(k,'vfx-ka-contact',Math.min(6,Math.floor(dt/62)),P.x,P.foot-h*.06,Math.min(P.fw,P.w*(1.3+.58*p)),P.size*.43,0,opacity*a);
+     authoredBackdropSprite(k,'vfx-ka-dust',Math.min(5,Math.floor(dt/70)),P.x,P.foot-h*.13,Math.min(P.fw*.98,P.w*(.88+.82*authoredBackdropSm(p))),P.size*(.23+.13*p),0,opacity*a*.86);
+    }
+   }
+   // Real physical seal is fully legible behind target sprites and remains for the successive waves.
+   if(dt<660){
+    const alpha=dt<0?Math.max(.25,authoredBackdropSm(P.p*2)):1-authoredBackdropSm((dt-280)/380);
+    authoredBackdropSprite(k,'vfx-ka-seal',0,P.x,P.y,P.w,P.size,0,Math.min(1,opacity*fade*alpha*1.14));
+   }
+  }else if(!reduced&&dt>=0&&dt<260){
+   const p=dt/260,a=authoredBackdropSm(p/.11)*(1-authoredBackdropSm(p));
+   authoredBackdropSprite(k,'vfx-ka-dust',Math.min(5,Math.floor(p*6)),P.x,P.foot+h*.08,Math.min(P.fw*.91,P.w*(.85+.64*p)),h*(.24+.19*p),0,opacity*a*.74);
+  }
+ }
+ for(const [i,q] of impacts.entries()){
+  const dt=age-q.at;if(dt<0||age>=end)continue;const bh=q.h||h;
+  if(!over){
+   // The original red-gold footprint sits under the true struck unit; native lingering flourish remains untouched.
+   const f=1-authoredBackdropSm((age-3850)/182);
+   authoredBackdropSprite(k,'vfx-ka-imprint',Math.min(2,Math.floor(dt/120)),q.x,q.y+bh*.10,bh*.94,bh*.29,0,opacity*f*.74);
+  }else if(!reduced&&dt<520){
+   const p=dt/520,e=1-Math.pow(1-p,2);
+   for(let j=0;j<5;j++){
+    const seed=i*5+j,r=authoredBackdropRand(seed,9),v=authoredBackdropRand(seed,27),sign=j%2?1:-1;
+    const z=bh*(.10+.13*r)*(1-.41*p);
+    const x=q.x+sign*bh*(.08+(.35+.68*r)*e),y=q.y-bh*(.07+(.27+.59*v)*Math.sin(Math.PI*p))+bh*.11*p;
+    authoredBackdropSprite(k,'vfx-ka-shard',seed%8,x,y,z,z,sign*(p*3.2+r),opacity*(1-authoredBackdropSm(p))*.91);
+   }
+  }
+ }
+}
 const AUTHORED_BACKDROPS={
+ 'jade-seal-pressure-v8'(k){drawAuthoredJadeSealPressureV8(k,false);},
  rockfall(k){ // Thạch Thai Mẫu: dust storm, boulders crash onto the foes, the ground splits and glows
   const {ctx,t,lv,hit,age,fx,fy}=k,after=age-hit;
   authoredBackdropGrade(k,[.5,.38,.3],lv);
@@ -2090,7 +2166,7 @@ function authoredInkFling(k,over){
   }}
 }
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'jade-seal-pressure-v8':k=>drawAuthoredJadeSealPressureV8(k,true)};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2098,7 +2174,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,homeX:info.actor?.homeAnchor?.x??info.actor?.baseX??info.actor?.x,rect:bd.theme==='jade-seal-pressure-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
@@ -2532,7 +2608,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='jade-seal-pressure-v8'?.58:1),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2722,7 +2798,8 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
  list.forEach((st,i)=>{
-  if((st.layer==='under')!==(layer==='under'))return;
+  const jadePress=spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8';
+  if((jadePress||st.layer==='under')!==(layer==='under'))return;
   const c=info.def.clips[st.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
   let P=info.strikePlans[i];
   if(!P){
@@ -2741,6 +2818,7 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
    const p=Math.max(0,Math.min(1,(age-(pc.T-eMs))/eMs)),e=p*p*(3-2*p);
    const x=pc.x;let yc=pc.y-pc.size*.5-(Number(st.lift)||0)*pc.h,S=pc.size,a=(Number(st.alpha)||1)*(age>end?Math.max(0,1-(age-end)/fade):1);
    const mir=base!==!!pc.flip;
+   if(jadePress){S*=.83;a*=.83;yc+=pc.size*.14;}
    ctx.save();
    if(!reduced&&age<pc.T){
     if(entry==='fall'){yc-=(Number(st.from)||2.2)*S*(1-p*p);a*=Math.min(1,p*3);}
