@@ -63,3 +63,16 @@ test('queued native close from a previous Stay never cancels a newly reopened pr
  h.api.request(h.ctx('a','team'));h.dispatchClose();assert.equal(h.d.open,true);
  h.click('leave');assert.equal(h.commits,1);assert.equal(h.d.open,false);
 });
+
+
+test('free referenceSimple skill-test exits stay legacy; explicit paid campaign validates lease and prompts',()=>{
+ const source=patchCampaignExitBattle(read('battle.html')),start=source.indexOf('  function requestPaidCampaignExit('),end=source.indexOf('\n  window.HonVietCampaignExitRequest',start);
+ const config={referenceSimple:true,qaMode:true,sessionId:'a'},win={};let lease=null,requests=0,status=0;
+ const c=vm.createContext({EMBEDDED:true,EMBED_CONFIG:config,state:{mode:'battle'},window:win,parent:win,sessionStorage:{getItem:()=>lease?JSON.stringify(lease):null},setStatus:()=>status++});
+ win.HonVietCampaignExitPrompt={request:()=>{requests++;return true}};
+ vm.runInContext(source.slice(start,end),c);
+ assert.equal(vm.runInContext("requestPaidCampaignExit('hub',()=>{},null)",c),false);
+ assert.equal(status,0);assert.equal(requests,0);
+ config.campaignEntryCost=6;assert.equal(vm.runInContext("requestPaidCampaignExit('hub',()=>{},null)",c),true);assert.equal(status,1);assert.equal(requests,0);
+ lease={sessionId:'a',mode:'campaign'};assert.equal(vm.runInContext("requestPaidCampaignExit('hub',()=>{},null)",c),true);assert.equal(requests,1);
+});

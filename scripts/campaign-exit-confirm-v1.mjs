@@ -27,6 +27,9 @@ export function patchCampaignExitBattle(html){
   function requestPaidCampaignExit(target,commit,trigger){
     if(!EMBEDDED || EMBED_CONFIG.referenceSimple!==true || !['intro','battle'].includes(state.mode))return false;
     const sessionId=String(EMBED_CONFIG.sessionId||''),cost=Number(EMBED_CONFIG.campaignEntryCost);
+    // Generic referenceSimple is also used by free skill-test/recording embeds.
+    // Only an explicit positive accepted campaign cost activates this guard.
+    if(!Number.isInteger(cost)||cost<=0)return false;
     const read=()=>{
       let lease=null,hostSession=null;
       try{lease=JSON.parse(sessionStorage.getItem('hvBattleHostLease')||'null');}catch(_){}
