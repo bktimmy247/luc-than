@@ -105,6 +105,9 @@ Nếu làm mẫu cận chiến:
 | mép nổ **cắt thẳng đứng** | trang chỉ rộng bằng màn | vẽ trang rộng hơn, mép tan dần |
 | iPhone **mất hình** đúng lúc nổ | máy bỏ hình lâu không vẽ | gọi `A.sheet(tên)` ở mọi khung từ đầu chiêu |
 | màn ngang hiệu ứng **không ra từ tướng** | tướng đứng xa hơn trong tranh dọc | cộng `off(A)` vào mọi điểm sinh ra từ tướng |
+| ulti sóng, thuyền, kiếm… nhìn vẫn ra **cái lốc** | để nguyên hàm `quay` và khung 12 hình khép kín của mẫu, chỉ thay hình bên trong | chỉ vật thật sự xoay mới dùng `quay`. Vật lao tới thì vẽ 8–12 khung chạy **một lượt** theo thời gian, như clip `chinhtan`: `A.spr(tên,(t-mốc)/60,x,y,cỡ)`, và cho `x` đi từ tướng sang địch |
+| hiệu ứng chỉ chạm **một hàng địch** mà cả sáu người mất máu | một vật đặt giữa sân | mỗi hàng có phần của nó, hoặc vật đủ cao để trùm cả ba hàng; ở màn ngang phải phóng to theo sân |
+| địch thành **khối tối** suốt hơn nửa giây | lớp ám sau cú chạm để đậm tới 1 | sau cú chạm tối đa .5 và nhả hết trong 400 ms |
 | nhịp trong ảnh lệch nhịp trong dữ liệu | game còn co giãn thời gian | `tempo.ultimate` là 1 và `"ultimate": "original"` trong `vfx-timing.json` |
 
 ## 6. Công cụ

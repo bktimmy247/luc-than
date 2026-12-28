@@ -76,7 +76,7 @@ python scripts/vfx/ghep_nhip.py so-sanh.jpg "Ulti cũ=truoc:300,900,1300,1610,19
    - **khối**: lốc có một thân liền phía sau các nét (hàm `than`), khuôn chỉ có nét rời;
    - **vật nhận ra được**: lốc có lông vũ; tướng của bạn có gì? Với Bích Diệp là mũi thuyền, bọt sóng, lá;
    - **màu đối**: lốc đỏ có vòng lá xanh ở chân.
-4. Sửa cảnh: đường đi của vật phải theo ulti cũ, đừng để nguyên đường của mẫu. Đổi `TOI` và màu trong `floor` theo hệ của tướng.
+4. Sửa cảnh: đường đi của vật phải theo ulti cũ, đừng để nguyên đường của mẫu. Ulti cũ không xoay thì bản nâng cũng **không xoay**: bỏ hàm `quay`, vẽ khung chạy một lượt (xem bảng lỗi ở mục 5 của bài học). Vòng lá ở chân là của cơn lốc, đừng bê sang tướng khác. Đổi `TOI` và màu trong `floor` theo hệ của tướng.
 5. Tướng có hồi máu hoặc buff trong ulti thì đội nhà phải hiện lại **ngay ở cú chạm**, để thấy ai được hồi. Bích Diệp có hồi máu, nên lưu `chieu.json` như dưới và thêm nó vào cuối lệnh `gan.mjs`:
 
    ```json
@@ -92,7 +92,9 @@ node scripts/hero/resync-authored-runtime.mjs --check
 node scripts/build/hero-doctor.mjs
 node scripts/qa-atk-ba-tuong.mjs sau bich_diep_thuyen_phu:player:1:ultimate
 node --test tests/bich-diep-thuyen-phu.test.mjs
+node --test tests/vfx-clock.test.mjs tests/ref17-flourish.test.mjs tests/ult-painted-scene.test.mjs tests/ult-rhythm.test.mjs tests/ult-scene.test.mjs
 ```
+- Sau khi đẩy PR, mở mục Checks, đọc **tên** từng test trượt rồi so với bảng dưới. `vfx-clock` phải qua hết.
 - Máu hai mục tiêu cuối `meta.json` phải là `87185,86737`, đúng bằng ulti cũ. Bản cũ trừ hai lần cách nhau, bản nâng trừ cùng lúc: tổng không đổi là được.
 - Chụp thêm `ngang ta` và `doc dich`.
 - Sáu test sau **sẽ trượt và đó là đúng**, vì chúng giữ danh sách tướng đang dùng kiểu ulti nào. Ghi vào bài nộp, đừng sửa test khi chủ game chưa duyệt ảnh:
@@ -108,6 +110,7 @@ Trượt test nào khác là lỗi thật. Riêng ngân sách ảnh: thêm tạm
 
 ## Đạt khi
 - [ ] Người xem gọi đúng tên ulti cũ.
+- [ ] Đặt cạnh ulti cũ ở cùng mốc, bản nâng không nhỏ hơn, không tối hơn ở cú chạm và không mất hàng địch nào.
 - [ ] Danh sách kiểm ở mục 7 của bài học qua hết.
 - [ ] Vật chính là hình tự vẽ, không phải lốc mẫu hay khuôn trống đổi màu.
 - [ ] Địch bị cuốn hoặc bị hất rõ ràng, lệch nhịp từng người.
