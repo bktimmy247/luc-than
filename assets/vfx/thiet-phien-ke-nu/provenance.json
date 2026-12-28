@@ -118,6 +118,206 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "b5b918a6493c6b72e96dec4c38d66ed3302afed143f59c48e5a3b34fc47b12ec",
       "bytes": 90678
+    },
+    "vfx-ult-locsau": {
+      "frames": 12,
+      "cellW": 587,
+      "cellH": 1105,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 293.75,
+      "foot": 1012.5,
+      "role": "cơn lốc lông lửa, mặt trong phía sau, một vòng quay khép kín",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-locsau-0-a2b69e15.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "a2b69e155e2dd9b952b03c88dd52efcf769e1d5ca64e8ceec18f1e4c7121e835",
+          "bytes": 392162
+        },
+        {
+          "file": "vfx-ult-locsau-1-459aa91b.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "459aa91b0f7b2293a450247f3b585f407aa6933cda61ad157eabd52ee7eef1a9",
+          "bytes": 396940
+        },
+        {
+          "file": "vfx-ult-locsau-2-c3e967b1.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "c3e967b1d5e483c7aedfca75cfc341e2813f2b98696153c6b0aa2423f089fca5",
+          "bytes": 387346
+        }
+      ]
+    },
+    "vfx-ult-loctruoc": {
+      "frames": 12,
+      "cellW": 587,
+      "cellH": 1105,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 4,
+      "pivot": 293.75,
+      "foot": 1012.5,
+      "role": "cơn lốc lông lửa, mặt trước, một vòng quay khép kín",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-loctruoc-0-efefc81b.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "efefc81b3cf84f13a6fa78737af50ecfeace30c2d7207812ac04e2d0ab2ad356",
+          "bytes": 432894
+        },
+        {
+          "file": "vfx-ult-loctruoc-1-e803c8b5.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "e803c8b53cb121eacd8883f22c7373751748159ea49a202cadf1ec409b2dc70c",
+          "bytes": 424442
+        },
+        {
+          "file": "vfx-ult-loctruoc-2-673abf6c.webp",
+          "cols": 4,
+          "rows": 1,
+          "frames": 4,
+          "atlasWidth": 2348,
+          "atlasHeight": 1105,
+          "sha256": "673abf6c39ead90eba9415bf22a5617ccc46df9e8d2a8880781fc1351bc4ea9c",
+          "bytes": 418096
+        }
+      ]
+    },
+    "vfx-ult-locbung": {
+      "frames": 9,
+      "cellW": 950,
+      "cellH": 1262,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 2,
+      "pivot": 475.0,
+      "foot": 1193.75,
+      "role": "cơn lốc bung vòng ra khắp sân",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-locbung-0-ba1e2396.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1900,
+          "atlasHeight": 1262,
+          "sha256": "ba1e2396c6f3b0bf93172e7bc32899a0c65cf71cd7c2626d26278a971da7eafa",
+          "bytes": 287930
+        },
+        {
+          "file": "vfx-ult-locbung-1-0b081217.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1900,
+          "atlasHeight": 1262,
+          "sha256": "0b08121741c186f0b9d46f867b1abaf4963ba3bf6bffe3c47fa9587a84ed310a",
+          "bytes": 437880
+        },
+        {
+          "file": "vfx-ult-locbung-2-e0993526.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1900,
+          "atlasHeight": 1262,
+          "sha256": "e0993526a0f58322c707a0451802c7d67ccafad96954edf55c158deae6422339",
+          "bytes": 525372
+        },
+        {
+          "file": "vfx-ult-locbung-3-8a8d9e60.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1900,
+          "atlasHeight": 1262,
+          "sha256": "8a8d9e6066ee5869ef2109b35029216dc229a7f9e6cd0b3f6bb0fbd5c806ba6d",
+          "bytes": 379804
+        },
+        {
+          "file": "vfx-ult-locbung-4-10ec016c.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 950,
+          "atlasHeight": 1262,
+          "sha256": "10ec016cb8a1d2ea18803aa3ee02518d632fb9b718894a68d71ff902a6bbf89e",
+          "bytes": 120050
+        }
+      ]
+    },
+    "vfx-ult-vet": {
+      "frames": 5,
+      "cellW": 280,
+      "cellH": 180,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 5,
+      "pivot": 150,
+      "foot": 90,
+      "role": "vết gió lửa cắt ngang một địch",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-vet-0-11a256af.webp",
+          "cols": 5,
+          "rows": 1,
+          "frames": 5,
+          "atlasWidth": 1400,
+          "atlasHeight": 180,
+          "sha256": "11a256af90c06bb66600dd9a4bc65371449cbbf46663812018b1428f01f09865",
+          "bytes": 28344
+        }
+      ]
+    },
+    "vfx-ult-longvu": {
+      "frames": 3,
+      "cellW": 640,
+      "cellH": 240,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 3,
+      "pivot": 320,
+      "foot": 120,
+      "role": "lông vũ đỏ cam cỡ lớn",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-longvu-0-d4355653.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 1920,
+          "atlasHeight": 240,
+          "sha256": "d4355653063b146394a458954754ccbb5c7996dc64bfd9f3c2a17e3664ead862",
+          "bytes": 35266
+        }
+      ]
     }
   },
   "sfx": {
