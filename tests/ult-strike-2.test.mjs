@@ -52,6 +52,16 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Owner's later overnight mushroom-forest preview is an independently tested, named additive backdrop.
+    // The exact hero JSON hash in nam-doc-grove-v8.test.mjs still guards every pre-existing field, including the strikes.
+    if (slug === 'nam-doc-tieu-vu' && !w.cinematic.backdrop && u.cinematic.backdrop?.theme === 'fungus-grove-v8') {
+      const backdrop = u.cinematic.backdrop;
+      assert.equal(backdrop.from, u.cinematic.dim.from, slug);
+      assert.equal(backdrop.to + backdrop.out, u.vfxEnd, slug);
+      assert.deepEqual(backdrop.art, ['vfx-bd-fungus-ground','vfx-bd-fungus-bodies','vfx-bd-fungus-cloud','vfx-bd-fungus-moss','vfx-bd-fungus-flakes'], slug);
+      delete u.cinematic.backdrop;
+    }
+
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

@@ -56,7 +56,7 @@ test('grove paints bounded varied bodies under, material fallout only on actual 
    let depth=0,descent=false,dx=0,dy=0;const draws=[];
    const ctx={save(){depth++},restore(){depth--},translate(x,y){assert.ok([x,y].every(Number.isFinite));dx=x;dy=y},rotate(x){assert.ok(Number.isFinite(x))},fillRect(){},drawImage(im,sx,sy,sw,sh,...dst){assert.ok([sx,sy,sw,sh,...dst].every(Number.isFinite));assert.ok(sx>=0&&sy>=0&&sx+sw<=im.atlasWidth&&sy+sh<=im.atlasHeight);assert.ok(dst[2]>0&&dst[3]>0);draws.push({key:im.key,cell:sx/sw,dx,dy,w:dst[2],h:dst[3]});if(im.key==='vfx-bd-fungus-bodies'){assert.ok(!descent,'whole caps only behind units');assert.ok(dx-dst[2]/2>=769.5&&dx+dst[2]/2<=1395.5)}}};
    s.drawAuthoredBackdrop(ctx,info,b,age,false);descent=true;s.drawAuthoredBackdrop(ctx,info,b,age,true);
-   assert.equal(depth,0);assert.ok(draws.length<=70);
+   assert.equal(depth,0);assert.ok(draws.length<=76);
    if(skipping||age<=b.from||age>=b.to+b.out)assert.equal(draws.length,0);
    if(reduced||age<2680)assert.ok(!draws.some(x=>x.key==='vfx-bd-fungus-flakes'));
    const caps=draws.filter(x=>x.key==='vfx-bd-fungus-bodies');many=Math.max(many,caps.length);unique=Math.max(unique,new Set(caps.map(x=>x.dx+','+x.dy)).size);
@@ -77,7 +77,7 @@ test('rear forest and native mushroom detail remain within the target side on mi
   const orig=JSON.stringify(info);let native=0,bodyMax=0;
   const s=vm.createContext({Math,Number,WORLD:{width:1600,height:870},TEAM_ENEMY:'enemy',REDUCED_MOTION:false,getUnit:i=>units[i],__hvIsSkipping:()=>false,authoredVisibleWorldRect:()=>rx,authoredPage:(def,key)=>({...def.clips[key],key}),authoredReady:()=>true,
    authoredStagePieceAt:(plan,p,age)=>age>=p.t-200?{x:p.x,yd:p.y-40,size:230*p.size,alpha:.7}:null,
-   drawAuthoredVfxClip:(ctx,def,key,age,x,y,size,opt)=>{assert.equal(key,'vfx-ultimate');assert.ok([age,x,y,size,opt.alpha].every(Number.isFinite));assert.ok(opt.alpha<=.67);native++}});
+   drawAuthoredVfxClip:(ctx,def,key,age,x,y,size,opt)=>{assert.equal(key,'vfx-ultimate');assert.ok([age,x,y,size,opt.alpha].every(Number.isFinite));assert.ok(opt.alpha<=.82);native++}});
   vm.runInContext(r.slice(a,z)+'\n'+r.slice(c,d),s);
   for(let age=2250;age<4032;age+=47){
    let dx=0;const ctx={save(){},restore(){},translate(x){dx=x},rotate(){},fillRect(){},drawImage(im,sx,sy,sw,sh,...dest){

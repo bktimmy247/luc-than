@@ -32,14 +32,14 @@ def ground(i):
     cracks=S(veins)*( .55+.3*np.sin(r*33+theta*7+n*3)**2)
     damp=S(.10+.54*n+.22*micro);leaf=S((micro-n+.06)*2)
     spot=S(.25+.5*np.sin(theta*5+n*7)**2)*np.exp(-((r-.55)/.36)**2)
-    rgb=np.stack([12+36*damp+70*cracks+8*spot,18+64*damp+103*cracks+20*spot,12+43*damp+19*cracks+2*spot],-1)
-    return rgba(rgb,edge*(.78+.15*leaf),x,y)
+    rgb=np.stack([8+22*damp+100*cracks+7*spot,15+36*damp+132*cracks+12*spot,10+24*damp+26*cracks+3*spot],-1)
+    return rgba(rgb,edge*(.88+.12*leaf),x,y)
 def mushroom(i):
     w,h=256,288;xx,yy=coords(w,h);x=xx;y=(yy+1)/2
     r=np.random.default_rng(362+i)
-    capW=[.69,.67,.77,.59,.74,.64][i];cy=[.39,.45,.37,.49,.44,.42][i];ry=[.24,.20,.23,.19,.18,.21][i]
+    capW=[.74,.71,.78,.63,.77,.71][i];cy=[.39,.46,.36,.51,.43,.42][i];ry=[.27,.22,.24,.20,.26,.22][i]
     twist=[-.09,.11,.03,-.12,.075,.01][i];base=.87
-    n=noise(91+i,x*3,y*7);fine=noise(180+i,x*8,y*11);tex=28*(n-.5)+19*(fine-.5)
+    n=noise(91+i,x*3,y*7);fine=noise(180+i,x*8,y*11);tex=36*(n-.5)+25*(fine-.5);gy,gx=np.gradient(n);bump=18*np.tanh((gx+gy)*25)
     out=Image.new('RGBA',(w,h))
     # Root contact, damp green moss at the feet.
     rad=np.hypot(x/.61,(y-base)/.065);a=np.exp(-rad**2)*.66
@@ -50,16 +50,16 @@ def mushroom(i):
     edge=S((1-np.abs(local))/.13)*S((y-cy+.03)/.045)*S((base-y)/.03)
     shade=S(np.sqrt(S(1-local**2))*.72+.27*(1-local)+.06)
     striae=.5+.5*np.sin((x-stemx)*123+q*8+n*3)
-    r1=25+84*shade+tex+striae*15;g1=24+65*shade+tex+striae*9;b1=29+66*shade+tex+striae*12
+    r1=47+111*shade+tex+striae*22+bump;g1=29+77*shade+tex*.75+striae*14+bump*.5;b1=21+47*shade+tex*.45+striae*9
     out.alpha_composite(layer(np.stack([r1,g1,b1],-1),edge,xx,yy))
     # underside: ellipse projected downward; ribs converge at centre, cap overlaps upper half.
-    u=(x-twist*.21)/capW;circle=S(1-u*u);bottom=cy+.072*np.sqrt(circle)
-    top=cy-.055*np.sqrt(circle)
+    u=(x-twist*.21)/capW;circle=S(1-u*u);bottom=cy+.096*np.sqrt(circle)
+    top=cy-.070*np.sqrt(circle)
     gillA=S((1-abs(u))/.05)*S((y-top)/.014)*S((bottom-y)/.014)
     phi=np.arctan2((y-cy)*12,u);ribs=(.5+.5*np.cos(phi*32+fine*2))**6
     rim=np.exp(-((y-bottom+.013)/.012)**2)
     gl=S(.3+.4*circle+.22*n)
-    grgb=np.stack([24+37*gl+40*ribs+29*rim,20+30*gl+32*ribs+61*rim,36+46*gl+38*ribs+14*rim],-1)
+    grgb=np.stack([29+46*gl+68*ribs+42*rim,17+35*gl+42*ribs+58*rim,28+35*gl+24*ribs+12*rim],-1)
     out.alpha_composite(layer(grgb,gillA,xx,yy))
     # Rounded velvety purple cap: light gradient from upper-left, cool rim along lower edge.
     top=cy-ry*np.sqrt(circle)+.013*np.sin(u*18+i)*circle
@@ -71,20 +71,20 @@ def mushroom(i):
     lower=np.exp(-((vy-.87)/.075)**2)*.55
     coarse=S((n-.39)*1.8); fleck=S((fine-.57)*3.3)
     # Pigment varieties remain related to the original plum and moss-green mushrooms.
-    pigment=[(34,16,61),(45,17,69),(32,22,66),(46,23,68),(38,22,66),(42,20,68)][i]
-    R=pigment[0]+67*normal+47*gloss+28*lower+tex+33*fleck
-    G=pigment[1]+32*normal+48*gloss+22*lower+tex*.62+22*fleck
-    B=pigment[2]+79*normal+57*gloss+38*lower+tex+39*fleck
+    pigment=[(52,26,96),(67,27,94),(46,27,84),(67,30,93),(57,25,98),(60,28,84)][i]
+    R=pigment[0]+77*normal+49*gloss+32*lower+tex+34*fleck+bump
+    G=pigment[1]+39*normal+43*gloss+27*lower+tex*.62+22*fleck+bump*.7
+    B=pigment[2]+80*normal+46*gloss+37*lower+tex+39*fleck+bump
     # Small raised pale-green lichen scales grown into the cap, not pure glow.
-    for j in range(19):
-        sx=r.uniform(-capW*.8,capW*.8)+twist*.21;sy=r.uniform(cy-ry*.78,cy-.025);sz=r.uniform(.014,.033)
+    for j in range(32):
+        sx=r.uniform(-capW*.8,capW*.8)+twist*.21;sy=r.uniform(cy-ry*.78,cy-.025);sz=r.uniform(.011,.034)
         rr=np.hypot((x-sx)/sz,(y-sy)/(sz*.65))
-        sc=S((1-rr)/.24)*S(1-vy*.8)*.73;edgeSc=np.exp(-((rr-.82)/.19)**2)*.3
-        R+=sc*49-edgeSc*20;G+=sc*76-edgeSc*17;B+=sc*31-edgeSc*20
+        sc=S((1-rr)/.22)*S(1-vy*.65)*.88;edgeSc=np.exp(-((rr-1.04)/.20)**2)*.44;shine=np.exp(-(((x-sx+sz*.17)/(sz*.38))**2+((y-sy+sz*.12)/(sz*.24))**2))
+        R+=sc*103-edgeSc*31+shine*39;G+=sc*103-edgeSc*27+shine*40;B+=sc*11-edgeSc*28+shine*5
     out.alpha_composite(layer(np.stack([R,G,B],-1),aa,xx,yy))
     # Thin light of the gill rim, warm olive near base, dark occlusion on cap elsewhere.
     rim2=np.exp(-((y-low+.006)/.010)**2)*S((1-abs(u))/.13)
-    out.alpha_composite(layer(np.stack([80+44*n,77+53*n,48+31*n],-1),rim2*.40,xx,yy))
+    out.alpha_composite(layer(np.stack([105+58*n,87+52*n,35+21*n],-1),rim2*.57,xx,yy))
     return out
 def cloud(i):
     w,h=400,236;x,y=coords(w,h);p=(i+1)/4
@@ -94,10 +94,10 @@ def cloud(i):
         X=(x-cx*(.6+.4*p))/(sx*(.67+.33*p));Y=(y-cy+.05*p)/(sy*(.72+.28*p));r=np.hypot(X,Y)
         puff=S((1.04-r+.25*(n-.5))/.60)
         density=1-(1-density)*(1-puff*(.60+.22*m))
-    flow=S(density*(.61+.6*n));light=S(.29+.48*n+.16*(m-n))
+    density=S(density*1.30);flow=S(density*(.68+.64*n));light=S(.25+.58*n+.24*(m-n))
     rim=S((density-flow+.11)*2.4)
-    R=25+81*flow+32*light+18*rim;G=30+102*flow+42*light+33*rim;B=12+44*flow+16*light+11*rim
-    alpha=S(density*.76+flow*.12)*(.77+.23*p)
+    R=23+104*flow+48*light+29*rim;G=27+112*flow+52*light+35*rim;B=10+48*flow+18*light+11*rim
+    alpha=S(density*.90+flow*.19)*(.84+.16*p)
     return rgba(np.stack([R,G,B],-1),alpha,x,y)
 def moss(i):
     w,h=280,144;x,y=coords(w,h);n=noise(1720+i,x*3,y*3);m=noise(121+i,x*7,y*5)

@@ -121,7 +121,7 @@
       "bytes": 57508
     },
     "vfx-bd-fungus-ground": {
-      "file": "vfx-bd-fungus-ground-2f45069a.webp",
+      "file": "vfx-bd-fungus-ground-d3d4e552.webp",
       "frames": 4,
       "cols": 2,
       "rows": 2,
@@ -135,11 +135,11 @@
       "foot": 195.0,
       "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
       "role": "Lớp đất ẩm và mạng sợi nấm lan theo từng nhịp.",
-      "sha256": "2f45069a3b7d309a4fe92defcbbebb26bef31a2d00d2a388f023eb012957a9ec",
-      "bytes": 363772
+      "sha256": "d3d4e552e983a8aeeca4a1e9d322217172708b3e587dc99ba4c2498f38efb9fd",
+      "bytes": 338774
     },
     "vfx-bd-fungus-bodies": {
-      "file": "vfx-bd-fungus-bodies-a35bc0f1.webp",
+      "file": "vfx-bd-fungus-bodies-ff929b4e.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
@@ -153,11 +153,11 @@
       "foot": 144.0,
       "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
       "role": "Thân nấm và mũ tím đa diện tự nhiên, chiếu sáng mềm, chân và gân nấm có chiều sâu.",
-      "sha256": "a35bc0f182d9a1f98a6294152aa1664b0088551ab758608f02abbdc40bc2d653",
-      "bytes": 215840
+      "sha256": "ff929b4efab4a4122e83c95838710d1797786ad9c9f3c782dfd41c29eb959d04",
+      "bytes": 272596
     },
     "vfx-bd-fungus-cloud": {
-      "file": "vfx-bd-fungus-cloud-4f024f23.webp",
+      "file": "vfx-bd-fungus-cloud-2f08fdc5.webp",
       "frames": 4,
       "cols": 2,
       "rows": 2,
@@ -171,8 +171,8 @@
       "foot": 118.0,
       "generator": "scripts/hero/build-nam-doc-rung-nam-v8.py (seed-painted original material)",
       "role": "Khối bào tử vàng lục mềm, có lớp tối và sáng.",
-      "sha256": "4f024f230d83b17515c7ec18cefd4b36eb32df1743240ac5851e49913cf2e884",
-      "bytes": 90960
+      "sha256": "2f08fdc5ca7b0ee22d5712d6a81ca16c46e70aca2e108c13b8a33650319f3106",
+      "bytes": 95894
     },
     "vfx-bd-fungus-moss": {
       "file": "vfx-bd-fungus-moss-a44f8f34.webp",
