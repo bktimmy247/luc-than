@@ -12,6 +12,7 @@ const timing=r=>{
 for(const [name] of orig.matrix){
  const x=read(a,name+'/meta.json'),y=read(b,name+'/meta.json');assert.equal(x.hps.length,7);assert.equal(y.hps.length,7);
  assert.deepEqual(x.hps.map(r=>r.hp),y.hps.map(r=>r.hp),name+' exact real HP after every native tick');
+ assert.deepEqual(x.initial,y.initial,name+' exact initial HP/energy/shield/status snapshot');
  assert.deepEqual(x.final,y.final,name+' exact final HP/energy/shield/status snapshot');
  const A=timing(x),B=timing(y);assert.deepEqual(A.cues.map(c=>c.slice(1)),B.cues.map(c=>c.slice(1)));
  for(const key of ['lead','done'])assert.ok(Math.abs(A[key]-B[key])<=34,name+' native '+key);
