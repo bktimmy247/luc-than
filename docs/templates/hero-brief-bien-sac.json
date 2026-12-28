@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026, tạo hình chọn 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở BIEN_SAC trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "bien_sac",
+  "slug": "bien-sac",
+  "name": "Biến Sắc Quái Khách",
+  "fullName": "Biến Sắc Quái Khách - Áo Mượn Trăm Màu",
+  "he": "moc",
+  "faction": "an_ba_dao",
+  "archetype": "assassin",
+  "rarity": "ssr",
+  "color": "#c8489c",
+  "role": "Sát thủ cướp hiệu ứng",
+  "weapon": "Song đao",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Kẻ lạ mặt da đổi màu như tắc kè, chẳng ai biết màu thật của hắn. Thứ gì đẹp đẽ trên người kẻ khác, hắn mượn, và chưa từng trả.",
+  "voice": {
+    "lobby": "Áo đẹp đấy! Cho ta mượn nhé… mượn rồi, ta không trả đâu!",
+    "ultimate": "Màu của ngươi, ta lấy!"
+  },
+  "stats": {
+    "hp": 1160,
+    "mp": 60,
+    "atk": 174,
+    "def": 62,
+    "spd": 112
+  },
+  "kit": {
+    "passive": {
+      "name": "Áo Mượn Đủ Màu",
+      "desc": "Mỗi hiệu ứng có lợi trên người tăng 8% Công, tối đa 4 cái. Hiệu ứng cướp được giữ ít nhất 2 hiệp. Khiên và máu cộng thêm không cướp được."
+    },
+    "basic": {
+      "name": "Lưỡi Cuốn Đoạt Y",
+      "power": 1.1,
+      "target": "enemy",
+      "hits": 2,
+      "desc": "Áp sát kẻ địch mang nhiều hiệu ứng có lợi nhất, chém hai nhát tổng 110% Công. Nhát sau lột một hiệu ứng có lợi, ưu tiên cái còn lâu nhất, khoác lên mình. Nếu địch không có gì để lột, hắn tan vào nền, không ai nhắm được tới lượt sau của hắn (2 hiệp một lần)."
+    },
+    "ultimate": {
+      "name": "Thiên Sắc Quy Không",
+      "power": 2,
+      "target": "enemy",
+      "hits": 6,
+      "desc": "Tan vào nền rồi rạch năm nhát từ năm phía vào một kẻ địch, lột sạch mọi hiệu ứng có lợi còn hạn khoác lên mình. Màu rút được nuôi đầy một con tắc kè khổng lồ, rồi cú quất đuôi của nó làm mọi màu nổ tung. Tổng sát thương bằng 200% Công nhân số địch còn sống, ít nhất 280%."
+    }
+  }
+}

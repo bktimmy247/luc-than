@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_phong_dien",
+  "aliases": [
+    "phong-dien",
+    "hero_splus_phong_dien",
+    "phong_dien"
+  ],
+  "referenceBodyHeight": 208,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 208,
+      "footX": 160,
+      "footY": 212
+    },
+    "run": {
+      "bodyHeight": 208,
+      "footX": 160,
+      "footY": 223
+    },
+    "basic": {
+      "bodyHeight": 208,
+      "footX": 236,
+      "footY": 223
+    },
+    "ultimate": {
+      "bodyHeight": 208,
+      "footX": 252,
+      "footY": 288
+    },
+    "hit": {
+      "bodyHeight": 208,
+      "footX": 160,
+      "footY": 223
+    },
+    "fall-die": {
+      "bodyHeight": 208,
+      "footX": 165,
+      "footY": 223
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261227-173355: one shared scale for every state; body 415px / foot line 424px measured from idle alpha at full cell, x0.5."
+}

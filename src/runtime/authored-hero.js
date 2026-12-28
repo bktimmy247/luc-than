@@ -107,7 +107,7 @@ function warmAuthoredBattle(){
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
- for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
+ for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),...Object.values(d.battle?.form?.clips||{}),d.battle?.healBloom?.vfx,d.battle?.healBloom?.front,d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
  if(typeof ultActing!=='undefined')ultActing.warm(defs);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
@@ -700,6 +700,24 @@ function drawAuthoredDashLayer(ctx){
   ctx.restore();
  }
 }
+// One idle cell per hero on the field (a small canvas of its own, renewed about twice a second).
+var authoredSpares=new Map();
+function authoredSpareKeep(def,frame,u,time){
+ if(typeof document==='undefined'||!document.createElement)return;
+ const old=authoredSpares.get(u.id);if(old&&old.def===def&&time>=old.at&&time-old.at<450)return;
+ const c=def.clips.idle,i=Math.floor(frame/c.pageFrames),page=c.pages[i],local=frame-i*c.pageFrames,im=authoredPage(def,'idle',i,page,c);if(!authoredReady(im))return;
+ try{
+  const cv=old&&old.def===def?old.cv:document.createElement('canvas');if(cv.width!==c.cellW||cv.height!==c.cellH){cv.width=c.cellW;cv.height=c.cellH;}
+  const g=cv.getContext('2d');if(!g)return;
+  g.clearRect(0,0,c.cellW,c.cellH);g.drawImage(im,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
+  authoredSpares.set(u.id,{def,cv,at:time});
+ }catch(_){}
+}
+function authoredSpareDraw(ctx,def,u,scale,mirror){
+ const k=authoredSpares.get(u.id);if(!k||k.def!==def||u.hp<=0)return false;
+ const c=def.clips.idle;window.__HV_AUTHORED_SPARED=(window.__HV_AUTHORED_SPARED||0)+1;
+ ctx.save();ctx.translate(u.x,u.y);ctx.scale(mirror?-scale:scale,scale);ctx.drawImage(k.cv,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();return true;
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
@@ -713,7 +731,7 @@ function drawAuthoredHero(ctx,u,time){
  // Painted basic scenes: the victim's back layer goes under him; the caster's body follows the scene.
  if(typeof drawAuthoredSceneBack==='function'&&authoredActions.size)drawAuthoredSceneBack(ctx,u);
  if(m?.scenic&&authoredSceneLive(m.scenic)&&m.scenic.scenic.age!=null){const sc=m.scenic.scenic;if(!sc.far){authoredSceneLayer(ctx,m.scenic,'mid');drawAuthoredSceneBody(ctx,m.scenic);}if(u.hp>0)drawUnitHud(ctx,Object.assign(Object.create(u),{y:u.y-Math.min(sc.lift||0,authoredBodyHeight(u)*.35)}),time,1);return;}
- const kind=m?m.kind:'idle';
+ let kind=m?m.kind:'idle';
  // Idle frames run on the roster's shared idle rhythm (idle-sway.js); actions keep their own clock.
  const idleTime=typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,time,idle.durationMs):time;
  const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames;
@@ -774,6 +792,7 @@ function drawAuthoredHero(ctx,u,time){
  // Cú lướt (see authoredDashTransform): stretch/lean on the dash, squash-and-spring on the stop, around the foot.
  const dsh=!pnActive&&authoredDashPose.size?authoredDashTransform(u,performance.now(),def.clips[kind]?kind:'idle',frame):null;
  if(dsh){ctx.save();ctx.translate(u.x,u.y);ctx.transform(1,0,dsh.sk,1,0,0);ctx.scale(dsh.sx,dsh.sy);ctx.translate(-u.x,-u.y);}
+ if(typeof authoredFormClip==='function')kind=authoredFormClip(u,def,def.clips[kind]?kind:'idle');
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
  if(dsh){if(dsh.flash>0.01&&painted)authoredDashFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,dsh.flash,dsh.col);ctx.restore();}
  if(pnActive)ctx.restore();
@@ -783,6 +802,10 @@ function drawAuthoredHero(ctx,u,time){
  if(bp)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(idleTime*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
+ // The page cache may evict a page that is on screen when an action needs room, and it takes a few frames to come
+ // back: hold the last idle cell meanwhile, so nobody blinks out of the field.
+ if(painted){if(kind==='idle')authoredSpareKeep(def,frame,u,time);}
+ else painted=authoredSpareDraw(ctx,def,u,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
  // is still decoding the slot shows only its HUD; pages are small enough to arrive in <1 s.
  if(!painted)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;
@@ -876,7 +899,11 @@ function authoredHeroEvent(event){
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
  for(const def of new Set([authoredDef(source),authoredDef(target)].filter(Boolean))){
   const spec=def.battle.events?.[event.type];
-  if(spec&&target){authoredBursts.push({def,spec,type:event.type,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
+  if(spec&&target){
+   // One event landing on a whole team in the same beat is one sound, not one copy per body.
+   const now=performance.now(),heard=authoredBursts.some(b=>b.spec===spec&&b.type===event.type&&now-b.start<60);
+   authoredBursts.push({def,spec,type:event.type,target,start:now,speed:authoredSpeed(),battleId:state.battleId});if(!heard)authoredPlay(spec.sfx,null,authoredSpeed());
+  }
  }
  if((event.type==='damage'||event.type==='shieldAbsorb')&&typeof authoredLegacyBasicHit==='function')authoredLegacyBasicHit(event,source,target);
  if(!isAuthoredHero(target))return;
@@ -3983,8 +4010,14 @@ function authoredSceneImpact(info,hit){
  const j=(Number(p.s.shake)||0)*(hit?.6:1),cv=j&&!authoredFeelReduced()&&!authoredFlourishSkip()?document.querySelector('canvas'):null;
  if(cv&&cv.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${(p.dir*j*.45).toFixed(1)}px,${j}px)`},{transform:`translate(${(-p.dir*j*.3).toFixed(1)}px,${(-j*.5).toFixed(1)}px)`},{transform:`translate(0px,${(j*.22).toFixed(1)}px)`},{transform:'translate(0,0)'}],{duration:260,easing:'ease-out'});
 }
+/** Clip of a hero whose looks change for good during the battle: hero.json battle.form {memory,clips} (Âm Dương Song Đồng once his gold lantern is out). */
+function authoredFormClip(u,def,key){
+ const F=def.battle.form,to=F&&F.clips[key];if(!to||!def.clips[to]||typeof splusCombat!=='function')return key;
+ return splusCombat()?.unit(u.id)?.splus?.memory?.[F.memory]&&authoredReady(authoredPage(def,to,0))?to:key;
+}
 async function performAuthoredAction(actor,action,target,e,battleId){
- const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];
+ // hero.json battle.forms["<kind>_<form>"]: another staging of the same skill while the engine names a form (Âm Dương Song Đồng)
+ const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',form=def.battle.forms&&e?.actionForm?.(actor.id,kind),spec=(form&&def.battle.forms[kind+'_'+form])||def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
  const info={actor,def,spec,kind,battleId,speed,start:0,targets:[],abort:new AbortController()};
  const current=()=>state.battleId===battleId&&!info.abort.signal.aborted;
@@ -4121,7 +4154,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // each victim's stage hit and fades out after the action; it draws only, damage stays the domain's.
   if(kind==='ultimate'&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
-  const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
+  const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Ultimate name banner (see drawAuthoredBanner): stacks the skill name over the battlefield like the reference
   // clip the owner sent - brush-ish calligraphy, off-white strong glow, no panel, fading out by itself.
@@ -4130,7 +4163,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // A cinematic cut-in that writes the skill name itself (drawAuthoredUltCutin) replaces the banner; one with
   // text:false keeps the usual running banner.
   if(kind==='ultimate'&&typeof authorBanner==='function'&&!(spec.cinematic?.cutin&&spec.cinematic.cutin.text!==false)){
-   const skillName=(def.kit&&def.kit.ultimate&&def.kit.ultimate.name)||title;
+   const skillName=spec.name||(def.kit&&def.kit.ultimate&&def.kit.ultimate.name)||title;
    // release is measured in action time; the banner clock runs in real time, so divide by the playing speed or the
    // name lands after the hit instead of on it.
    if(skillName)authorBanner(skillName,info.start+spec.release/Math.max(0.2,speed),speed);
@@ -5268,7 +5301,7 @@ function drawAuthoredActingLayers(ctx,info,age,z){
 }
 function drawAuthoredActingBody(ctx,u,def,m,age,time){
  const info=m.acting,p=info.acting,st=p.st,sizeOf=key=>authoredScale(u)*authoredClipFix(def,key)*def.clips[key].cellH,scaleH=sizeOf(m.kind);
- const body=(t,mi,tint)=>{const key=authoredActingClip(st,t,m.kind);return authoredActingClipAt(ctx,def,key,authoredActingFrame(st,t),sizeOf(key),mi,tint);};
+ const body=(t,mi,tint)=>{const key=authoredActingClip(st,t,m.kind);return authoredActingClipAt(ctx,def,authoredFormClip(u,def,key),authoredActingFrame(st,t),sizeOf(key),mi,tint);};
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
  drawAuthoredActingLayers(ctx,info,age,'mid');
  for(const c of st.clones||[]){const q=authoredActingPose(p,c.keys,age);if(q&&q.a>.01){
@@ -5698,6 +5731,11 @@ function drawAuthoredStrings(ctx,time,floor){
 // perch.floor (Kỳ Nương's chess pieces): the clip lies on the unit's square, under every hero, and does not follow a lunge.
 /** perch.byStacks: n (Tuyết Vô Ngân's cuts): the clip holds n frames per stack; [first frame, how many] for this many stacks, or null. */
 function authoredPerchCells(P,stacks,clip){const n=Number(P.byStacks)||0;if(!n||!clip)return null;const top=Math.max(1,Math.floor(clip.frames/n));return [(Math.min(top,Math.max(1,Number(stacks)||1))-1)*n,n];}
+/** Phong Diên's kite is never drawn twice. perch.leavesAt: from this ms of its hero's own staged ultimate the scene draws it; perch.leavesOn: while the clip of that event plays on a foe, the kite is down there. */
+function authoredPerchAway(u,P,time){
+ for(const i of authoredActions||[])if(P.leavesAt&&i.actor?.id===u.id&&i.acting?.st?.scene&&i.start&&(time-i.start)*(i.speed||1)>=P.leavesAt)return true;
+ return !!P.leavesOn&&authoredBursts.some(b=>b.type===P.leavesOn&&b.battleId===state.battleId&&b.target?.team!==u.team);
+}
 /** Butterflies sitting on shoulders. Resting wings open and close slowly; the body under it moves, the butterfly follows. */
 function drawAuthoredPerches(ctx,time,floor){
  for(const u of (typeof units==='undefined'?[]:units)){
@@ -5705,6 +5743,7 @@ function drawAuthoredPerches(ctx,time,floor){
   for(const s of u.statuses||[]){
    const def=authoredDef(getUnit(s.sourceId)),P=def?.battle?.perch;if(!P||P.status!==s.type||!!P.floor!==!!floor)continue;
    if(typeof isCombatFocusUnitVisible==='function'&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))continue;
+   if((P.leavesAt||P.leavesOn)&&authoredPerchAway(u,P,time))break;
    if(floor&&typeof ultActing!=='undefined'&&ultActing.away(u,time))break; // the ring scene has taken this foe off its square
    if(floor){const h=authoredBodyHeight(u),o=u.homeAnchor||u;authoredButterfly(ctx,def,P.vfx,time+u.slot*173,{x:o.x,y:o.y+(Number(P.dy)||0)*h},h*(Number(P.scale)||.5),false,null,Number(P.slow)||1);break;}
    const h=authoredBodyHeight(u),k=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,time):null,at=authoredSpot(u,P.at||[-.2,.8]);

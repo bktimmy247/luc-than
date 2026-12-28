@@ -5,6 +5,7 @@
 //            object with its own flight path (whale, tombstone, wheel, phoenix flame)
 //            tall:n stretches it upward from its foot where the enemy rows stand further apart (portrait phones), n = 1 / the
 //            row gap it was painted for
+//            wide:n scales it on the landscape field, where bodies are drawn larger (Biến Sắc's chameleon)
 //   parts    [{at,ms,n,ref,kind:'dot'|'streak'|'drop'|'shard'|'sprite',...}] particles, position fixed by index (no RNG)
 //   ribbons  trails behind a key track; chains: links between two key tracks
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
@@ -38,7 +39,8 @@
 //   the track (0 feet, .45 waist), g its shadow on the ground, fall the streak behind a dropping body. Key times of the
 //   others are shifted by lag ms per foe, counted back from the last one, between lagFrom and lagTo. Anchors for them:
 //   'own' their square, 'mate' the second foe's square, 'seat' their place in the pile, 'ring' the middle without gaps.
-//   wideStage scales the 'stage' box on the landscape field, where bodies are drawn larger.
+//   wideStage scales the 'stage' box on the landscape field, where bodies are drawn larger; wideRise its heights there,
+//   where the rows stand closer and the top bar is near (Âm Dương Song Đồng 27/12/2026).
 //   front.clear hides the bystanders whose square lies inside a ring (Dế Vương Thiết Cước 27/12/2026).
 //   Props {victims:'back'|'front'} paint the ones behind and in front of the caster. A boss is never lifted, it only shakes.
 var ultActing=(()=>{
@@ -78,7 +80,7 @@ var ultActing=(()=>{
  /** Base point of a stage anchor, with the offset factors that belong to it; undefined for 'home' and 'target'. */
  function base(p,ref){
   if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
-  if(ref==='stage')return {o:p.stage,kx:1,ky:1};
+  if(ref==='stage')return {o:p.stage,kx:1,ky:p.stage.wide&&p.st?.wideRise||1};
   if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
   if(ref==='ring')return {o:p.foes,kx:1,ky:1};
   if(ref==='own'||ref==='mate'||ref==='seat')return {o:p[ref]||p.foes,kx:1,ky:1};
@@ -480,7 +482,7 @@ var ultActing=(()=>{
   const c=def.clips[P.vfx];if(!c||missing(p,P.keys[0].ref))return;
   const paint=(t,am,tint)=>{
    if(P.until!=null&&t>P.until)return;p.at=t;const q=authoredActingPose(p,P.keys,t);p.at=null;if(!q||q.a*am<=.01)return;
-   const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
+   const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(P.wide&&p.stage.wide?P.wide:1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
    ctx.save();
    if(P.above){const o=authoredActingPoint(p,P.above[0],0,P.above[1],false);ctx.beginPath();ctx.rect(-2000,-2000,6000,2000+o.y);ctx.clip();}
    if(P.below){const o=authoredActingPoint(p,P.below[0],0,P.below[1],false);ctx.beginPath();ctx.rect(-2000,o.y,6000,3000);ctx.clip();}
