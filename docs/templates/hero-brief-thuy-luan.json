@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng, bộ chiêu và tạo hình chủ dự án duyệt 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở THUY_LUAN trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "thuy_luan",
+  "slug": "thuy-luan",
+  "name": "Thủy Luân",
+  "fullName": "Thủy Luân Sơn Nữ",
+  "he": "thuy",
+  "faction": "an_ba_dao",
+  "archetype": "healer",
+  "rarity": "ssr",
+  "color": "#4aa3e8",
+  "role": "Hồi máu",
+  "weapon": "Gáo múc nước cán dài",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Cô gái giữ guồng nước đầu bản. Theo cô, trong một đội không ai được khát khi người khác đang đầy.",
+  "voice": {
+    "lobby": "Một người đầy, một người vơi à? Đưa gáo đây! Nước của bản ta, ai cũng phải có phần!",
+    "ultimate": "Nước lên! Chia đều!"
+  },
+  "stats": {
+    "hp": 1350,
+    "mp": 60,
+    "atk": 160,
+    "def": 78,
+    "spd": 105
+  },
+  "kit": {
+    "passive": {
+      "name": "Nước Chảy Chỗ Trũng",
+      "desc": "Đầu mỗi hiệp, nếu người khỏe nhất và người yếu nhất trong đội chênh nhau hơn 30% máu thì người yếu nhất được hồi 50% Công."
+    },
+    "basic": {
+      "name": "Múc Đầy Đổ Vơi",
+      "power": 1.3,
+      "target": "ally",
+      "hits": 1,
+      "desc": "Múc 8% máu tối đa của đồng đội khỏe nhất (còn trên 50% máu) rồi đổ gấp đôi lượng đó cho đồng đội ít % máu nhất, nhiều nhất 170% Công. Không múc được ai thì guồng tự hồi 100% Công. Máu bị múc không phải sát thương. Không đánh địch."
+    },
+    "ultimate": {
+      "name": "Bình Thủy Tương Phùng",
+      "power": 0.7,
+      "target": "aoe_ally",
+      "hits": 2,
+      "desc": "Dựng guồng nước, đưa % máu của cả đội về mức trung bình, không ai mất quá 20% máu tối đa. Sau đó cả đội được hồi thêm 100% Công. Không gây sát thương."
+    }
+  }
+}
