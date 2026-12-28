@@ -1,4 +1,4 @@
-"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Hồng Tuyến, Nê Pháo, Thủy Luân, Phong Diên, Biến Sắc Quái Khách, Phu Trạm và cú vung sáo của Thanh Ngưu.
+"""Tiếng đòn đánh thường của các tướng dùng khối `act` (Kỳ Nương, Huyền Cầm, Tuyết Vô Ngân), cả bộ tiếng của Cự Lực, Tàn Nguyệt, Dế Vương, Lãng Thạch, Bách Túc Miêu Nương, Hồi Khắc Tiên Sinh, Hồng Tuyến, Nê Pháo, Thủy Luân, Phong Diên, Biến Sắc Quái Khách, Phu Trạm, Lân Vũ và cú vung sáo của Thanh Ngưu.
 python3 scripts/hero/act-sfx.py [tướng…]   (numpy, ffmpeg; dùng bộ trộn của scripts/hero/atk-scene/sfx.py)
 Chỉ dùng tiếng game đã có và lớp tự tổng hợp, không tải thêm gì. Cú chạm nằm ngay đầu file để nổ đúng lúc trừ máu.
 `atk`, `atk-hit` là tệp mới vì tuyệt kỹ của Huyền Cầm và Tuyết Vô Ngân đang dùng tiếng `basic`, `basic-hit` cũ.
@@ -308,6 +308,28 @@ J={
  'ultimate-line-2':(.9,-13.5,.88,.7,[(0,1.,'sweep',dict(d=.25,lo=210,hi=5000,pk=.5)),(.1,1.,'boom',dict(f0=142,f1=52,d=.4,r=.12)),(.12,.6,'crack',dict(d=.46,n=32,lo=1000,hi=6900,r=.16))]),
  'ultimate-line-3':(1.9,-10.5,.95,1.,[(0,1.,'sweep',dict(d=.22,lo=170,hi=6200,pk=.6)),(.1,1.5,'boom',dict(f0=150,f1=32,d=1.1,r=.3)),(.1,.6,'px:supernatural-explosion-104295',dict(d=.7,out=.3)),(.12,.9,'air',dict(d=.8,lo=90,hi=2100,pk=.12,pw=1.4)),(.2,.6,'crack',dict(d=1.2,n=80,lo=800,hi=6000,r=.4))]),
  'hit':(.4,-17,.7,.35,[(0,1.,'boom',dict(f0=150,f1=72,d=.2,r=.06)),(0,.7,'knock',dict(f=228,r=.03)),(.02,.4,'crack',dict(d=.16,n=10,lo=1200,hi=4600,r=.05))]),
+},
+# Lân Vũ: trống hội, chập chõa, pháo giấy. Trống là da trâu căng (trầm, tắt nhanh), chập chõa là hai mép đồng miết vào nhau.
+'lan-vu':{
+ # lân há miệng: hai tiếng tang trống dồn, lụa vung
+ 'basic':(.62,-17,.74,.45,[(0,.8,'knock',dict(f=330,r=.03)),(.1,.95,'knock',dict(f=300,r=.035)),(.1,.6,'boom',dict(f0=150,f1=92,d=.16,r=.05)),(.18,.9,'sweep',dict(d=.24,lo=260,hi=3000,pk=.65)),(.18,.5,'air',dict(d=.26,lo=140,hi=1300,pk=.6))]),
+ # hàm gỗ sập lại: gỗ đanh, mặt trống nặng, chập chõa cụt
+ 'basic-hit':(1.05,-13,.88,.7,[(0,1.2,'knock',dict(f=236,r=.05,n=2,gap=.055)),(0,1.2,'boom',dict(f0=176,f1=66,d=.4,r=.13)),(.0,.45,'ring',dict(f=1240,d=.6,r=.13)),(0,.35,'ring',dict(f=1730,d=.5,r=.1)),(.02,.4,'crack',dict(d=.3,n=18,lo=1200,hi=6800,r=.08))]),
+ # ực một cái: hơi hút vào, bụng rỗng dội trầm
+ 'gulp':(.7,-17,.7,.5,[(0,.9,'sweep',dict(d=.22,lo=2600,hi=240,pk=.8)),(.17,1.,'bubble',dict(d=.22,n=4,f0=130,f1=230)),(.2,1.,'boom',dict(f0=120,f1=58,d=.34,r=.11)),(.2,.3,'knock',dict(f=210,r=.05))]),
+ # nhả ra: tràng pháo nổ giòn, giấy bay
+ 'spit':(1.25,-13,.9,.7,[(0,1.,'boom',dict(f0=182,f1=58,d=.35,r=.1)),*[(x,.95-.05*i,'knock',dict(f=520+70*(i%3),r=.018)) for i,x in enumerate((0,.07,.13,.2,.26,.35,.43))],(0,.8,'crack',dict(d=.62,n=46,lo=1600,hi=9000,r=.24)),(.3,.3,'gust',dict(d=.8,lo=600,hi=3800,f=11))]),
+ # vào sới: trống dồn nhanh dần rồi chân bật khỏi đất
+ 'ultimate':(1.05,-14.5,.86,.8,[*[(x,.55+.09*i,'boom',dict(f0=168,f1=88,d=.2,r=.07)) for i,x in enumerate((0,.11,.21,.3,.38,.45))],*[(x,.4+.06*i,'knock',dict(f=250,r=.03)) for i,x in enumerate((0,.11,.21,.3,.38,.45))],(.36,1.,'sweep',dict(d=.36,lo=200,hi=3200,pk=.6)),(.38,.35,'ring',dict(f=1180,d=.6,r=.2))]),
+ # ba dáng tiếng cho sáu lần đáp: cắc, tùng, cheng, để không nghe lặp
+ 'ultimate-hop-1':(.55,-14.5,.86,.6,[(0,1.,'knock',dict(f=360,r=.03)),(0,1.1,'boom',dict(f0=170,f1=80,d=.26,r=.08)),(.02,.7,'crack',dict(d=.24,n=14,lo=1500,hi=8200,r=.07)),(.08,.6,'sweep',dict(d=.2,lo=300,hi=2600,pk=.6))]),
+ 'ultimate-hop-2':(.6,-14,.87,.7,[(0,1.3,'boom',dict(f0=156,f1=64,d=.36,r=.12)),(0,.6,'knock',dict(f=196,r=.05)),(.03,.6,'knock',dict(f=600,r=.016)),(.03,.6,'crack',dict(d=.3,n=18,lo=1800,hi=8800,r=.09)),(.09,.5,'sweep',dict(d=.2,lo=360,hi=3000,pk=.6))]),
+ 'ultimate-hop-3':(.75,-14,.86,.9,[(0,.6,'ring',dict(f=1180,d=.7,r=.24)),(0,.45,'ring',dict(f=1630,d=.6,r=.18)),(0,.9,'boom',dict(f0=164,f1=72,d=.28,r=.09)),(0,.5,'crack',dict(d=.4,n=22,lo=3200,hi=10500,r=.12)),(.1,.5,'sweep',dict(d=.22,lo=400,hi=3600,pk=.6))]),
+ # vọt lên: hơi dâng, chập chõa miết nhỏ dần thành to, rồi lặng một nhịp
+ 'ultimate-rise':(.95,-16,.8,.9,[(0,1.,'sweep',dict(d=.62,lo=220,hi=4200,pk=.8)),(.05,.7,'air',dict(d=.6,lo=1800,hi=8600,pk=.85,pw=2.2)),(.0,.7,'boom',dict(f0=150,f1=84,d=.24,r=.08)),*[(.12+.09*i,.3+.07*i,'knock',dict(f=280,r=.025)) for i in range(5)]]),
+ # bổ xuống: trống cái, đất dội, chập chõa mở hết, rồi dây pháo nổ chạy dài từ trái sang phải
+ 'ultimate-hit':(2.5,-10.5,.95,1.,[(0,1.6,'boom',dict(f0=158,f1=34,d=1.1,r=.3)),(0,.8,'knock',dict(f=150,r=.08)),(0,.55,'px:supernatural-explosion-104295',dict(d=.8,out=.4)),(.01,.5,'ring',dict(f=1090,d=1.4,r=.5)),(.01,.38,'ring',dict(f=1540,d=1.2,r=.4)),(.02,.6,'crack',dict(d=.7,n=60,lo=500,hi=5200,r=.2)),*[(.07+.052*i+.011*(i%3),.62+.12*((i*7)%4)/3,'knock',dict(f=480+90*((i*5)%4),r=.016)) for i in range(15)],*[(.09+.104*i,.5,'crack',dict(d=.2,n=16,lo=1800,hi=9400,r=.06)) for i in range(7)],(.9,.35,'gust',dict(d=1.3,lo=500,hi=3400,f=8))]),
+ 'hit':(.4,-17,.7,.4,[(0,1.,'boom',dict(f0=158,f1=80,d=.2,r=.06)),(0,.6,'knock',dict(f=310,r=.03)),(.01,.3,'ring',dict(f=1320,d=.25,r=.05))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

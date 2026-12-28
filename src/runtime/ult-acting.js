@@ -16,7 +16,8 @@
 //            [{at,ms,text:[line,...],ref,dx,dy,s,col,edge}] stamped over the field, nobody says them
 // Anchors besides 'home' and 'target': 'foes' is the centre of the enemy formation (offsets follow the real column and
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
-// anchored to an empty slot is not drawn; 'prey' is that singled-out foe, 'rider0'/'rider1' the two foes trading squares (live). 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
+// anchored to an empty slot is not drawn; 'prey' is that singled-out foe, 'rider0'/'rider1' the two foes trading squares (live), 'hop0'..'hop5' the foe of that landing and
+// 'mid0'.. the point halfway to the next one (hitTargets 'leap', hopTrack {keys from each landing}: Lân Vũ). 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
 // effects painted over (almost) the whole phone screen.
 // Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
@@ -84,6 +85,10 @@ var ultActing=(()=>{
   if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
   if(ref==='ring')return {o:p.foes,kx:1,ky:1};
   if(ref==='own'||ref==='mate'||ref==='seat')return {o:p[ref]||p.foes,kx:1,ky:1};
+  if(typeof ref==='string'&&/^(hop|mid)\d$/.test(ref)&&p.hops?.length){
+   const L=p.hopSpots||(p.hopSpots=p.hops.map(q=>{const u=getUnit(q.id);return u?{x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y}:p.foes;})),i=Number(ref[3])%L.length,a=L[i],b=L[Math.min(L.length-1,i+1)];
+   return {o:ref[0]==='h'?a:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},kx:1,ky:1};
+  }
   if(ref==='rider0'||ref==='rider1')return {o:p.riderAt?.(Number(ref[5]),p.at??ageOf(current(),stamp))||p.foes,kx:1,ky:1};
   if(typeof ref==='string'&&ref.startsWith('foe'))return {o:p.foe[Number(ref.slice(3))]||p.foes,kx:1,ky:1};
  }
@@ -104,6 +109,8 @@ var ultActing=(()=>{
   const squash=(x,y)=>{o.sx=(o.sx||1)*x;o.sy=(o.sy||1)*y;o.sk=o.sk||0;},keys=st.victims?st.victims[(Number(u.slot)||0)%3]:st.victim;
   const v=keys&&track(keys,age,TRACK);
   if(v){o.dx+=v.dx*h*p.f;o.dy+=v.dy*h;o.rot=(o.rot||0)+v.rot*p.f;squash(v.sx,v.sy);}
+  // Lân Vũ: whoever he lands on buckles under his foot, once per landing
+  if(st.hopTrack)for(const q of p.hops||[]){if(q.id!==u.id)continue;const s=track(st.hopTrack,ageOf(i,time)-q.at,TRACK);if(s&&ageOf(i,time)-q.at<(st.hopMs||320)){o.dx+=s.dx*h*p.f;o.dy+=s.dy*h;o.rot=(o.rot||0)+s.rot*p.f;squash(s.sx,s.sy);}}
   const w=st.preyTrack&&u.id===p.preyId&&track(st.preyTrack,ageOf(i,time),TRACK);
   if(w){o.dx+=w.dx*h*p.f;o.dy+=w.dy*h;o.rot=(o.rot||0)+w.rot*p.f;squash(w.sx,w.sy);}
   const burn=st.vtint&&track(st.vtint.keys,age,{a:0});

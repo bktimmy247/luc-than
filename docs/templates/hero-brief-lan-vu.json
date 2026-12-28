@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở LAN_VU trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "lan_vu",
+  "slug": "lan-vu",
+  "name": "Lân Vũ",
+  "fullName": "Lân Vũ",
+  "he": "tho",
+  "faction": "an_ba_dao",
+  "archetype": "duelist",
+  "rarity": "ssr",
+  "color": "#f0b03a",
+  "role": "Đấu sĩ",
+  "weapon": "Đầu lân",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Chàng trai múa lân đi khắp hội làng. Đánh càng đau, lân càng no, no rồi thì lân nhả.",
+  "voice": {
+    "lobby": "Tùng tùng cheng! Cứ đánh mạnh vào, lân của ta đang đói đây!",
+    "ultimate": "Lân xuất sới!"
+  },
+  "stats": {
+    "hp": 1420,
+    "mp": 60,
+    "atk": 200,
+    "def": 80,
+    "spd": 102
+  },
+  "kit": {
+    "passive": {
+      "name": "Lân Há Miệng",
+      "desc": "Mỗi hiệp, đòn đánh đầu tiên trúng Lân Vũ bị đầu lân nuốt 50% sát thương, nhiều nhất bằng 100% Công, rồi cất vào [Nuốt Đòn]. Bụng lân chứa nhiều nhất 150% Công."
+    },
+    "basic": {
+      "name": "Lân Ngoạm",
+      "power": 1.1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Đẩy đầu lân ngoạm địch đối diện, gây 110% Công. Đang có [Nuốt Đòn] thì nhả hết phần đã nuốt vào kẻ đó."
+    },
+    "ultimate": {
+      "name": "Lân Xuất Sới",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 7,
+      "desc": "Nhảy 6 cú trên lưng cả đội địch rồi bổ đầu lân xuống giữa đội hình, gây tổng 200% Công lên mỗi địch. Cú cuối nhả hết [Nuốt Đòn], chia đều cho các địch còn đứng."
+    }
+  }
+}
