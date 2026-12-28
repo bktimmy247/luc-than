@@ -121,3 +121,13 @@ test('folded battle runtime and native SFX map contain this exact opt-in layer',
  for(const k of keys)assert.ok(html.includes(clips[k].file));
  for(const k of ['khiet-dan-ultimate-night-crack','khiet-dan-ultimate-night-finale'])assert.ok(sfx.includes(k));
 });
+
+test('native floaters stay above the meteor shower only while the new visual owner is active',()=>{
+ const state={battleId:3},authoredActions=new Set(),g=vm.createContext({state,authoredActions,REDUCED_MOTION:false,__hvIsSkipping:()=>false});
+ vm.runInContext(readFileSync('src/runtime/ult-acting.js','utf8'),g);
+ assert.equal(g.ultActing.numbersOnTop(),false);
+ const i={spec:u,nightMeteorActive:true,battleId:3,start:100};authoredActions.add(i);assert.equal(g.ultActing.numbersOnTop(),true);
+ i.nightMeteorActive=false;assert.equal(g.ultActing.numbersOnTop(),false);
+ i.nightMeteorActive=true;i.battleId=2;assert.equal(g.ultActing.numbersOnTop(),false);
+ i.battleId=3;i.spec={cinematic:{backdrop:{theme:'other'}}};assert.equal(g.ultActing.numbersOnTop(),false);
+});

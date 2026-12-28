@@ -45,7 +45,7 @@ try{
   }
   if(record){const img=await page.send('Page.captureScreenshot',{format:'jpeg',quality:84});writeFileSync(join(out,'f'+String(frames.length).padStart(4,'0')+'.jpg'),Buffer.from(img.data,'base64'));frames.push({wall,age:r.age,hp:r.hp});}
   if(r.done&&!doneFrame){doneFrame=n+1;doneWall=Math.round(r.done-t0);final=r.final;}
-  if(doneFrame&&n>=doneFrame+(record?27:2))break;
+  if(doneFrame&&n>=doneFrame+(record?42:2))break;
  }
  const err=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description?.slice(0,300));
  const cues=await page.evaluate('__cues'),profile=await page.evaluate('({userAgent:navigator.userAgent,deviceMemory:navigator.deviceMemory||null})'),paints=await page.evaluate('__nightPaints'),proof=await page.evaluate('(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.actor==="me")'),failRequests=br.requestLog.filter(r=>r.status>=400&&/\/khiet-dan\//.test(r.url));

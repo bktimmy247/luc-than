@@ -6,6 +6,7 @@ on:
       - 'assets/vfx/khiet-dan/**'
       - 'assets/audio/sfx/khiet-dan/**'
       - 'scripts/qa-khiet-dan-night-*.mjs'
+      - 'scripts/mux-khiet-dan-night.mjs'
       - 'scripts/hero/build-khiet-dan-night-meteor.py'
       - 'tests/khiet-dan-night-meteor.test.mjs'
       - '.github/workflows/khiet-dan-night-meteor-qa.yml'
@@ -41,6 +42,21 @@ jobs:
           HV_KD_REVISION="$(git rev-parse HEAD)" HV_KD_CANDIDATE=1 node scripts/qa-khiet-dan-night-suite.mjs . evidence/kd-after
       - name: Verify unchanged actual six-hit HP, cadence and final statuses
         run: node scripts/qa-khiet-dan-night-compare.mjs evidence/kd-before evidence/kd-after evidence/kd-compare.json
+      - name: Encode the actual 60fps recording with native cue-aligned SFX
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version | head -1
+          node scripts/mux-khiet-dan-night.mjs evidence/kd-after/390-player-x1
+      - name: Preserve portable video bytes and representative stills
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='evidence/kd-after/390-player-x1/',p=root+'khiet-dan-night-in-game.mp4',b=readFileSync(p),s=b.toString('base64');
+          console.log('HV_KD_VIDEO_META:'+JSON.stringify({bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),chunks:Math.ceil(s.length/24000)}));
+          for(let i=0;i<s.length;i+=24000)console.log('HV_KD_VIDEO64:'+String(i/24000).padStart(4,'0')+':'+s.slice(i,i+24000));
+          for(const n of ['2700','2890','3100','4500','5400','5540','5750'])console.log('HV_KD_STILL64:'+n+':'+readFileSync(root+n+'.jpg').toString('base64'));
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,6 +65,8 @@ jobs:
             evidence/kd-before/
             evidence/kd-after/
             evidence/kd-compare.json
+            !evidence/kd-after/390-player-x1/f*.jpg
+            !evidence/kd-after/390-player-x1/*.wav
           retention-days: 7
           compression-level: 0
           if-no-files-found: warn

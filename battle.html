@@ -13899,8 +13899,14 @@ var ultActing=(()=>{
   const X=ULT_PAINTERS[p.st.painter],S=p.stage,k=S.h/STAGE.unit;if(!X?.[z])return;
   ctx.save();ctx.translate(S.x,S.y);ctx.scale(k*p.f,k);ctx.translate(-FIELD.x,-FIELD.y);X[z](painterApi(ctx,p,info,age));ctx.restore();
  }
- /** Numbers go above a scene that paints the struck foes itself (`painter` or `front`): it fills the screen between them. */
- const numbersOnTop=()=>{const st=current()?.acting.st;return !!(st&&(st.painter||st.front));};
+ /** Numbers go above a painted scene or Khiết Đan's active night-meteor
+  * two-pass layer, never duplicated and never hidden behind a full-body meteor. */
+ const numbersOnTop=()=>{
+  const st=current()?.acting.st;if(st&&(st.painter||st.front))return true;
+  if(typeof authoredActions==='undefined'||!authoredActions)return false;
+  for(const i of authoredActions)if(i.nightMeteorActive&&i.spec?.cinematic?.backdrop?.theme==='night-meteor'&&i.start&&i.battleId===state.battleId&&!skipping())return true;
+  return false;
+ };
  // ---- struck foes inside the effect --------------------------------------------------------------------------------
  /** The staged ultimate that paints `u` itself right now, or null (the roster paints it). */
  function taken(u,time){
