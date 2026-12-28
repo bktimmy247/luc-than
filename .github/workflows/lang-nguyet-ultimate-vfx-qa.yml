@@ -46,11 +46,6 @@ jobs:
           HV_LANG_REVISION="$(git rev-parse HEAD)" node scripts/qa-lang-nguyet-vfx-suite.mjs . evidence/lang-wind-after
       - name: Exact before/after HP and native source-clock wall cadence
         run: node scripts/qa-lang-nguyet-vfx-compare.mjs evidence/lang-wind-before evidence/lang-wind-after evidence/lang-wind-compare.json
-      - name: Continuous actual native x1 video and SFX
-        run: |
-          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          HV_LANG_REVISION="$(git rev-parse HEAD)" node scripts/record-lang-nguyet.mjs . evidence/record
-          node --input-type=module -e 'import{readFileSync}from"node:fs";import assert from"node:assert/strict";const x=JSON.parse(readFileSync("evidence/record/meta.json")),y=JSON.parse(readFileSync("evidence/lang-wind-before/stills/390-player-x1/meta.json"));assert.deepEqual(x.hps.at(-1)[1],y.hps.at(-1)[1]);'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -59,10 +54,59 @@ jobs:
             evidence/lang-wind-before/
             evidence/lang-wind-after/
             evidence/lang-wind-compare.json
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+  record-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - name: Install FFmpeg on isolated QA runner if absent
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -1
+      - name: Continuous actual native x1 video and SFX
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_LANG_REVISION="$(git rev-parse HEAD)" node scripts/record-lang-nguyet.mjs . evidence/record
+          node --input-type=module -e 'import{readFileSync}from"node:fs";import assert from"node:assert/strict";const x=JSON.parse(readFileSync("evidence/record/meta.json"));assert.equal(x.hps.at(-1)[1],"86614,86670,86488,86448,84981,86447");'
+      - name: Portable QA footage receipt
+        run: |
+          python3 - <<'PYCODE'
+          import pathlib,hashlib,base64
+          p=pathlib.Path("evidence/record/lang-nguyet-v8-in-game.mp4")
+          data=p.read_bytes()
+          assert 0<len(data)<=5*1024*1024
+          print("HV_V8_VIDEO_META:"+str(len(data))+":"+hashlib.sha256(data).hexdigest())
+          for k in range(0,len(data),18000):
+              print("HV_V8_VIDEO:%06d:"%(k//18000)+base64.b64encode(data[k:k+18000]).decode())
+          for name in ["4110.jpg","4510.jpg","4700.jpg","5970.jpg"]:
+              img=pathlib.Path("evidence/record",name).read_bytes()
+              print("HV_V8_STILL_META:"+name+":"+str(len(img))+":"+hashlib.sha256(img).hexdigest())
+              for k in range(0,len(img),18000):
+                  print("HV_V8_STILL:"+name+":%06d:"%(k//18000)+base64.b64encode(img[k:k+18000]).decode())
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lang-nguyet-v8-native-recording
+          path: |
             evidence/record/lang-nguyet-v8-in-game.mp4
             evidence/record/video-report.json
             evidence/record/meta.json
+            evidence/record/4110.jpg
             evidence/record/4510.jpg
+            evidence/record/4700.jpg
+            evidence/record/5970.jpg
           retention-days: 7
           compression-level: 0
           if-no-files-found: warn
