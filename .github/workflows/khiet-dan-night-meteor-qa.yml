@@ -1,0 +1,54 @@
+name: Khiết Đan night meteor QA
+on:
+  pull_request:
+    paths:
+      - 'assets/characters/khiet-dan/hero.json'
+      - 'assets/vfx/khiet-dan/**'
+      - 'assets/audio/sfx/khiet-dan/**'
+      - 'scripts/qa-khiet-dan-night-*.mjs'
+      - 'scripts/hero/build-khiet-dan-night-meteor.py'
+      - 'tests/khiet-dan-night-meteor.test.mjs'
+      - '.github/workflows/khiet-dan-night-meteor-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: khiet-dan-night-meteor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ultimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/khiet-dan.test.mjs tests/khiet-dan-vfx-edge-regression.test.mjs tests/khiet-dan-night-meteor.test.mjs tests/ult-strike-4.test.mjs
+      - run: npm run build
+      - name: Build immutable original main
+        run: |
+          git fetch --no-tags --depth=1 origin 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          git worktree add --detach "$RUNNER_TEMP/kd-original" 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          cp scripts/qa-khiet-dan-night-cast.mjs "$RUNNER_TEMP/kd-original/scripts/"
+          cd "$RUNNER_TEMP/kd-original"
+          npm ci
+          npm run build
+      - name: Original and new actual browser casts, source-time screenshots, candidate 60 fps
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_KD_REVISION=25a143d51c3a3655dc01a8f9338b3d7634fffc70 node scripts/qa-khiet-dan-night-suite.mjs "$RUNNER_TEMP/kd-original" evidence/kd-before
+          HV_KD_REVISION="$(git rev-parse HEAD)" HV_KD_CANDIDATE=1 node scripts/qa-khiet-dan-night-suite.mjs . evidence/kd-after
+      - name: Verify unchanged actual six-hit HP, cadence and final statuses
+        run: node scripts/qa-khiet-dan-night-compare.mjs evidence/kd-before evidence/kd-after evidence/kd-compare.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: khiet-dan-night-evidence
+          path: |
+            evidence/kd-before/
+            evidence/kd-after/
+            evidence/kd-compare.json
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
