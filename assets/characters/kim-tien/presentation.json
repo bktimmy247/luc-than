@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_kim_tien",
+  "aliases": [
+    "kim-tien",
+    "hero_splus_kim_tien",
+    "kim_tien"
+  ],
+  "referenceBodyHeight": 195,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 195,
+      "footX": 137,
+      "footY": 223
+    },
+    "run": {
+      "bodyHeight": 195,
+      "footX": 150,
+      "footY": 231
+    },
+    "basic": {
+      "bodyHeight": 195,
+      "footX": 288,
+      "footY": 283
+    },
+    "ultimate": {
+      "bodyHeight": 195,
+      "footX": 250,
+      "footY": 328
+    },
+    "hit": {
+      "bodyHeight": 195,
+      "footX": 150,
+      "footY": 223
+    },
+    "fall-die": {
+      "bodyHeight": 195,
+      "footX": 253,
+      "footY": 276
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261228-034921: one shared scale for every state; body 389px / foot line 446px measured from idle alpha at full cell, x0.5."
+}
