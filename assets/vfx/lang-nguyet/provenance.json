@@ -100,6 +100,342 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "9323d49da65f370cfae2b1456cb5dbd4f1606803ce98ac045ac7d2f16fbadde7",
       "bytes": 993584
+    },
+    "vfx-ult-v8-rear0": {
+      "frames": 8,
+      "cellW": 208,
+      "cellH": 252,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 104.0,
+      "foot": 249,
+      "role": "V8 independent asymmetric twisted core, visible rear and front surfaces",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-rear0-0-d78c6213.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 832,
+          "atlasHeight": 504,
+          "sha256": "d78c621363d30e8dabaff4cebeed20db501580e169d0a15e301ec2f51f3fea61",
+          "bytes": 437816
+        }
+      ]
+    },
+    "vfx-ult-v8-front0": {
+      "frames": 8,
+      "cellW": 208,
+      "cellH": 252,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 104.0,
+      "foot": 249,
+      "role": "V8 independent asymmetric twisted core, visible rear and front surfaces",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-front0-0-38824bc3.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 832,
+          "atlasHeight": 504,
+          "sha256": "38824bc3ee7b4eadfd99a0fb1485165f42edbd371cdfeb9b64f860c41fd78df1",
+          "bytes": 480640
+        }
+      ]
+    },
+    "vfx-ult-v8-rear1": {
+      "frames": 8,
+      "cellW": 208,
+      "cellH": 252,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 104.0,
+      "foot": 249,
+      "role": "V8 independent asymmetric twisted core, visible rear and front surfaces",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-rear1-0-98031112.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 832,
+          "atlasHeight": 504,
+          "sha256": "9803111263b1713a7550838f30747fd86b3ad74563eb2fa9996736fc718e6ec8",
+          "bytes": 437066
+        }
+      ]
+    },
+    "vfx-ult-v8-front1": {
+      "frames": 8,
+      "cellW": 208,
+      "cellH": 252,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 104.0,
+      "foot": 249,
+      "role": "V8 independent asymmetric twisted core, visible rear and front surfaces",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-front1-0-8251660d.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 832,
+          "atlasHeight": 504,
+          "sha256": "8251660dbbd324346eecf1f46e1e65395506b3abfad367475133f6a1eb900954",
+          "bytes": 490446
+        }
+      ]
+    },
+    "vfx-ult-v8-rear2": {
+      "frames": 8,
+      "cellW": 208,
+      "cellH": 252,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 104.0,
+      "foot": 249,
+      "role": "V8 independent asymmetric twisted core, visible rear and front surfaces",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-rear2-0-db1a3145.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 832,
+          "atlasHeight": 504,
+          "sha256": "db1a31452c35372a536c328e7296990bc9928f2d78947a9e5d77367a5db1f38d",
+          "bytes": 434992
+        }
+      ]
+    },
+    "vfx-ult-v8-front2": {
+      "frames": 8,
+      "cellW": 208,
+      "cellH": 252,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 104.0,
+      "foot": 249,
+      "role": "V8 independent asymmetric twisted core, visible rear and front surfaces",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-front2-0-0430b718.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 832,
+          "atlasHeight": 504,
+          "sha256": "0430b71852917998372c6236a89a7562d3d0d51d44910a48458f545bb9872ac5",
+          "bytes": 482546
+        }
+      ]
+    },
+    "vfx-ult-v8-eye": {
+      "frames": 12,
+      "cellW": 380,
+      "cellH": 175,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 12,
+      "pivot": 190.0,
+      "foot": 87.5,
+      "role": "V8 full-scale storm eye; coherent cloud wall",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-eye-0-2e0f4b65.webp",
+          "cols": 4,
+          "rows": 3,
+          "frames": 12,
+          "atlasWidth": 1520,
+          "atlasHeight": 525,
+          "sha256": "2e0f4b6549d5e21cdbe62316d42165a4b7a55c33959e44a6edd2204aa91b5398",
+          "bytes": 1093226
+        }
+      ]
+    },
+    "vfx-ult-v8-ground": {
+      "frames": 8,
+      "cellW": 300,
+      "cellH": 117,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 150.0,
+      "foot": 58.5,
+      "role": "V8 irregular pressure ring; root and impact",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-ground-0-ca944391.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 1200,
+          "atlasHeight": 234,
+          "sha256": "ca94439140fcec45dbe57c502b333e16aee2ab8cea4239ef1d8d78bbd522096f",
+          "bytes": 336008
+        }
+      ]
+    },
+    "vfx-ult-v8-cloud": {
+      "frames": 8,
+      "cellW": 264,
+      "cellH": 98,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 8,
+      "pivot": 132.0,
+      "foot": 49.0,
+      "role": "V8 rolling atmospheric bank and impact dust",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-cloud-0-bdcafc4c.webp",
+          "cols": 4,
+          "rows": 2,
+          "frames": 8,
+          "atlasWidth": 1056,
+          "atlasHeight": 196,
+          "sha256": "bdcafc4c4fd7e18499c8a5eeba6757e25f46d14773350a82ee2a7a7e8f77b941",
+          "bytes": 255072
+        }
+      ]
+    },
+    "vfx-ult-v8-plume": {
+      "frames": 6,
+      "cellW": 180,
+      "cellH": 218,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 90.0,
+      "foot": 109.0,
+      "role": "V8 dense vertical impact plume",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-plume-0-0ee6cd76.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 540,
+          "atlasHeight": 436,
+          "sha256": "0ee6cd7669446792c1310af833ae404166b95e406539e15bc08d1075c42cf3e3",
+          "bytes": 258212
+        }
+      ]
+    },
+    "vfx-ult-v8-rock": {
+      "frames": 12,
+      "cellW": 74,
+      "cellH": 58,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 12,
+      "pivot": 37.0,
+      "foot": 29.0,
+      "role": "V8 actual arena-stone textured rubble",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-rock-0-e248f5aa.webp",
+          "cols": 4,
+          "rows": 3,
+          "frames": 12,
+          "atlasWidth": 296,
+          "atlasHeight": 174,
+          "sha256": "e248f5aa5c4bb5afa11bf3ae279ea8de3262af9ccd0845fbc4488de230d7c902",
+          "bytes": 31140
+        }
+      ]
+    },
+    "vfx-ult-v8-arrow": {
+      "frames": 1,
+      "cellW": 179,
+      "cellH": 69,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pageFrames": 1,
+      "pivot": 178,
+      "foot": 34.5,
+      "role": "V8 native owner arrow canonical right-facing, tip anchor",
+      "keying": "V8 native straight RGBA, feathered edges, no white pixels",
+      "pages": [
+        {
+          "file": "vfx-ult-v8-arrow-0-0c79059a.webp",
+          "cols": 1,
+          "rows": 1,
+          "frames": 1,
+          "atlasWidth": 179,
+          "atlasHeight": 69,
+          "sha256": "0c79059a7424639b8d705204038b4fc0ad6b246549aadd48066561e6735f0204",
+          "bytes": 16278
+        }
+      ]
+    },
+    "vfx-ult-leaf": {
+      "frames": 6,
+      "cellW": 162,
+      "cellH": 65,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pageFrames": 6,
+      "pivot": 81,
+      "foot": 32.5,
+      "role": "organic carved leaf plates",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-leaf-0-07016e94.webp",
+          "cols": 2,
+          "rows": 3,
+          "frames": 6,
+          "atlasWidth": 324,
+          "atlasHeight": 195,
+          "sha256": "07016e94b696ca1017d4cbbc76a4ddee10ec96a93135ca03f9c82a0073f55e87",
+          "bytes": 72522
+        }
+      ]
+    },
+    "vfx-ult-contact": {
+      "frames": 3,
+      "cellW": 166,
+      "cellH": 146,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pageFrames": 3,
+      "pivot": 80.606,
+      "foot": 77.813,
+      "role": "localized actual target jade contact",
+      "keying": "dựng ngoài game, nền trong suốt sẵn",
+      "pages": [
+        {
+          "file": "vfx-ult-contact-0-b396e7dd.webp",
+          "cols": 1,
+          "rows": 3,
+          "frames": 3,
+          "atlasWidth": 166,
+          "atlasHeight": 438,
+          "sha256": "b396e7dd03f840b49a5239e92139758adfcc03ffde810190db1e6961ec93b564",
+          "bytes": 18218
+        }
+      ]
     }
   },
   "sfx": {
@@ -189,6 +525,23 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    },
+    "lang-nguyet-ultimate-v8-earth": {
+      "file": "lang-nguyet/v8-earth-break.wav",
+      "source": "owner-approved V8 original synthesis (no music), impact section t2.72–3.40; volume 40% under preserved native cue",
+      "sha256": "0d4c463cde0a8d668b62e77bdb4efb4db51070d15ee612c3a60ea454a843c81f",
+      "durationMs": 680,
+      "sampleRate": 44100,
+      "channels": 1
     }
+  },
+  "upgrade": {
+    "ownerApproved": "2026-12-28 22:08 ICT: V8 Tâm Bão Giáng Lâm, approved complete demo",
+    "source": "V8 source archive v8_art.py / v8.py, originally approved demo; exact texture functions and native rock/arrow art, canvas staging only",
+    "demoArtworkSha256": "b3ff97ebb2162f41be3675581d4031bb2ccb5d6dd9c5273641b4feeab5d2496f",
+    "demoSourceSha256": "2c9ceadd895a1aa1a75513fd1ccd08e5f3275608ea055b5943dad08e9953485a",
+    "decodedSceneMiB": 16.162593841552734,
+    "sceneTiming": "raw release 4110, one native hit 4510, recovery 6000; existing vfx timing 2200 and slowmo unchanged. Map visual demo phase onto native clock, no pre-hit damage.",
+    "encoding": "lossless RGBA WebP, feathered transparent edges, 8 coherent phases for each of three independent rear/front funnels; original game sprites and terrain, no white flashes"
   }
 }

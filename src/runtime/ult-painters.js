@@ -407,5 +407,180 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua};
+ // <<< lang-nguyet-v8 (owner approved Tâm Bão Giáng Lâm, 28/12/2026 22:08 ICT)
+ // Only the painter's visual phase is remapped. The action clock, one real hit,
+ // cast release, recovery, status, total damage and native SFX are not rewritten.
+ const langNguyetV8=(()=>{
+  const CSS=1/.92414,PI=Math.PI,TAU=2*PI,clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,k)=>a+(b-a)*k;
+  const smooth=(a,b,t)=>{const q=clamp((t-a)/(b-a));return q*q*(3-2*q);};
+  const ease=(a,b,t)=>1-(1-clamp((t-a)/(b-a)))**3;
+  const envelope=(t,a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t));
+  const V=[[244,400,.57,.92,.88,.97,1.02,.13],[338,550,.61,.87,.90,1.20,1.28,.41],[217,692,.67,1.06,.83,1.37,1.19,.78]];
+  // Approved V8 demo .54–4.18s remapped into native source clock. Real release
+  // remains 4110; final arrow contact is exactly 4510 (demo t=2.72).
+  const MAP=[[0,0],[600,.18],[1350,.54],[2100,.87],[3000,1.30],[4110,2.18],[4510,2.72],[6000,4.18]];
+  const phase=age=>{for(let i=1;i<MAP.length;i++)if(age<=MAP[i][0]){const [a,x]=MAP[i-1],[b,y]=MAP[i];return mix(x,y,clamp((age-a)/(b-a)));}return 4.18;};
+  const FRAME={eye:12,ground:8,cloud:8,plume:6,rock:12,arrow:1,leaf:6,contact:3};
+  const ratio={eye:380/175,ground:300/117,cloud:264/98,plume:180/218,rock:74/58,arrow:179/69,leaf:162/65,contact:166/146,rear:208/252,front:208/252};
+  const keyOf=key=>key==='leaf'||key==='contact'?key:'v8-'+key;
+  const isReduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+  const xy=(A,x,y)=>[A.X(x),A.Y(y)];
+  const cur=(A,s)=>({x:(s.x-A.X(0))/CSS,y:(s.y-A.Y(0))/CSS});
+  // Every texture uses real alpha and an explicit content anchor. Rear and
+  // front of each independent funnel share their phase and footprint.
+  const sprite=(A,key,fr,x,y,w,h,a,rot=0)=>{
+   if(!(w>0&&h>0&&a>.004))return;
+   const r=ratio[key]||ratio[key.replace(/[0-2]$/,'')],n=FRAME[key]||8;
+   A.spr(keyOf(key),((Math.floor(fr)%n)+n)%n,A.X(x),A.Y(y),h*CSS/A.H,{a:clamp(a),sx:w/(h*r),rot});
+  };
+  const cycle=(A,key,t,x,y,w,h,a,phaseOff=0,spd=1)=>{
+   const n=FRAME[key]||8,q=((t*20*spd+phaseOff*48)*n/48%n+n)%n,i=Math.floor(q),f=q-i;
+   if(isReduced())return sprite(A,key,0,x,y,w,h,a);
+   sprite(A,key,i,x,y,w,h,a*Math.min(1,1.6*(1-f)));
+   sprite(A,key,(i+1)%n,x,y,w,h,a*Math.min(1,1.6*f));
+  };
+  // One context-independent normalized field, mirrored by the stage owner
+  // when the caster is on the right. On wider viewports the center remains
+  // the real enemy formation, never an independent full-screen overlay.
+  const lobe=(t,i)=>{
+   const [bx,by,bs,bw,bh,start,spd,p]=V[i],join=smooth(2.36,2.61,t),grow=smooth(start,start+.32,t),
+     sc=bs*(.40+.60*grow)*(1-.34*join);
+   return {i,x:mix(bx,282,join)+(isReduced()?0:5*Math.sin(t*7+i)*grow*(1-join)),y:mix(by,604,join),w:sc*390*bw*(1+.08*Math.sin(t*8+p)),h:sc*528*bh,a:envelope(t,start,start+.17,2.36,2.69),p,spd:spd*(1+.6*join)};
+  };
+  const eye=(A,t)=>{
+   const a=envelope(t,.87,1.20,2.67,3.10);if(a<=.004)return;
+   const g=smooth(.87,1.48,t),c=smooth(2.33,2.65,t),x=235+36*c,y=175+40*c,w=340+265*g-155*c,h=166+46*g-35*c;
+   cycle(A,'cloud',t,190,157,620,250,a*.86,.19);
+   cycle(A,'cloud',t,40,255,286,260,a*.57,.35);
+   cycle(A,'cloud',t,371,234,300,270,a*.62,.63);
+   A.dot(A.X(x),A.Y(y),122*CSS,'#10704f',a*.48,'source-over');
+   cycle(A,'eye',t,x,y,w,h,a,0,1.25);
+   cycle(A,'eye',t,x,y+16,w*.70,h*.68,a*.78,.375,1.25);
+   A.dot(A.X(x),A.Y(y),53*CSS,'#030f13',a*.82,'source-over');
+  };
+  const pose=(A,s,t)=>{
+   const h=cur(A,s),row=s.row,col=s.col,i=row*2+col,start=V[row][5],lift=smooth(start+.12,start+.69,t),slam=2.72+i*.047,
+    fall=clamp((t-(slam-.29))/.29),u=envelope(t,1.25+row*.16,1.85+row*.1,2.42,slam),theta=t*6.7+i*1.77;
+   if(isReduced())return {...h,rot:0,sx:1,sy:1};
+   if(t<slam){const a=lift*(1-fall**3);return {x:Math.min(327,Math.max(175,h.x+a*(17*Math.sin(theta)+7*Math.sin(theta*2))+u*12*Math.sin(t*7+i))),
+    y:h.y-a*(26+13*col+9*Math.cos(theta))-u*(18+9*col),rot:a*(24*Math.sin(theta)+(i%2?-13:13))+u*12*Math.sin(t*6+i),sx:1,sy:1};}
+   const bounce=t<slam+.23?Math.sin(PI*clamp((t-slam)/.23))*Math.exp(-(t-slam)*4)*12:0,
+     squash=.18*envelope(t,slam,slam+.035,slam+.10,slam+.23);
+   return {x:h.x,y:h.y-bounce,rot:(i%2?-4:4)*envelope(t,slam,slam+.03,slam+.12,slam+.25),sx:1+squash*.35,sy:1-squash};
+  };
+  // No new damage API. Before real HIT these are pressure blades only, and
+  // after HIT the contact is additional visual feedback, never another hit.
+  const arrow=(A,x,y,L,an,a,tail=0)=>{
+   if(a<=.004)return;const c=A.ctx,ux=Math.cos(an),uy=Math.sin(an),nx=-uy,ny=ux,
+    p=(b,d)=>[A.X(x-ux*b+nx*d),A.Y(y-uy*b+ny*d)];
+   const polygon=(pts,col,op)=>{c.save();c.globalAlpha*=clamp(a*op);c.fillStyle=col;c.beginPath();pts.forEach((q,i)=>{const v=p(...q);i?c.lineTo(...v):c.moveTo(...v);});c.closePath();c.fill();c.restore();};
+   if(tail>0){for(const [wid,col,op] of [[.15,'#0c483a',.37],[.065,'#29a783',.67],[.023,'#a7e8b7',.81]])polygon([[L*tail,0],[L*.46,L*wid],[L*.06,0],[L*.46,-L*wid]],col,op);}
+   sprite(A,'arrow',0,x,y,L,L/ratio.arrow,a,an*180/PI);
+   polygon([[0,0],[L*.24,L*.075],[L*.18,L*.014],[L*.81,L*.014],[L*.81,-L*.014],[L*.18,-L*.014],[L*.24,-L*.075]],'#47c497',.8);
+   polygon([[0,0],[L*.19,L*.035],[L*.14,0],[L*.19,-L*.035]],'#aee7c1',.96);
+  };
+  const flight=(A,t,hit,x,y,an,L,dur,dist,embed=.16)=>{
+   const age=t-hit;if(age< -dur||age>embed)return;
+   if(age<0){const q=clamp(1+age/dur),p=.63*q+.37*q*q,off=dist*(1-p),vel=dist/dur*(.63+.74*q);
+    arrow(A,x-Math.cos(an)*off,y-Math.sin(an)*off,L,an,1,1+Math.min(2.7,vel/1250));}
+   else arrow(A,x,y,L,an,1-smooth(.045,embed,age));
+  };
+  const preRain=(A,s,t)=>{
+   const n=s.row*2+s.col;
+   for(let wave=0;wave<3;wave++){
+    const hit=1.30+wave*.355+n*.032,an=PI/2+((n+wave)%3===0?0:(n+wave)%3===1?-.50:.49),P=pose(A,s,hit);
+    flight(A,t,hit,P.x,P.y-28,an,90+12*((n+wave)%3),.135+.012*(n%2),310+35*(n%3),.12);
+   }
+  };
+  const unit=A=>{const t=phase(A.age);return A.L.map(s=>[s,pose(A,s,t)]).sort((a,b)=>a[1].y-b[1].y);};
+  const rubble=(A,t,w)=>{
+   for(let j=0;j<(A.low?8:15);j++){const theta=t*(5.2+w.i*.8)+j*2.399,z=((j*.131+t*.83)%1+1)%1,r=w.w*(.09+.37*z),x=w.x+r*Math.cos(theta),y=w.y-w.h*z+r*.17*Math.sin(theta);
+    if(j%5===0){const sz=7+13*(1-z);sprite(A,'rock',(j+w.i)%12,x,y,sz,sz/ratio.rock,w.a*.79,theta*180/PI+j*31);}
+    else if(j%4===0){const sz=12+13*z;sprite(A,'leaf',j%6,x,y,sz,sz/ratio.leaf,w.a*.90,theta*180/PI);}
+    else A.dot(A.X(x),A.Y(y),1.0*CSS,'#9fa75c',.55*w.a,'source-over');
+   }
+  };
+  const crack=(A,t)=>{
+   const d=t-2.72;if(d<0||d>1.23)return;const k=ease(0,.48,d),a=1-smooth(.55,1.23,d),x=280,y=641,c=A.ctx;
+   for(let j=0;j<11;j++){const theta=j*TAU/11+(A.r(j,101)-.5)*.32,ln=83+125*A.r(j,102),count=Math.max(2,Math.round(1+8*k));
+    const pts=[[x,y]];for(let i=1;i<count;i++){const dist=ln*i/8,an=theta+(A.r(j*9+i,103)-.5)*.28;pts.push([x+Math.cos(an)*dist,y+Math.sin(an)*dist*.43]);}
+    for(const [width,col,op] of [[5,'#0a1312',.92],[1.1,'#4c5848',.66],[1.1,'#cc9c41',.70*(1-smooth(.12,.29,d))]]){if(op<=.005)continue;c.save();c.globalAlpha*=a*op;c.strokeStyle=col;c.lineWidth=width*CSS;c.beginPath();pts.forEach(([px,py],i)=>i?c.lineTo(A.X(px),A.Y(py)):c.moveTo(A.X(px),A.Y(py)));c.stroke();c.restore();}
+   }
+   const hit=envelope(t,2.72,2.755,2.82,3.02);
+   A.dot(A.X(x),A.Y(y-20),122*CSS,'#94c451',hit*.80,'source-over');
+   A.dot(A.X(x),A.Y(y-8),62*CSS,'#dbaa3e',hit*.80,'source-over');
+  };
+  const impact=(A,t)=>{
+   const d=t-2.72;if(d<0||d>1.23)return;const x=280,y=641,a=1-smooth(.55,1.23,d);
+   for(let j=0;j<3;j++){const dt=d-.04*j;if(dt<0||dt>.83)continue;const q=ease(0,.83,dt),op=(1-q)**.46;
+    cycle(A,'ground',t,x,y,115+505*q,48+190*q,op,j*.25,1.4);
+    cycle(A,'cloud',t,x+(j-1)*44,y+24+40*q,120+310*q,40+85*q,op*.73,j*.27);
+   }
+   for(let j=0;j<(A.low?35:80);j++){const theta=A.r(j,111)*TAU,dist=35+185*A.r(j,112),height=20+110*A.r(j,113),sz=1.5+6.5*A.r(j,114),u=A.r(j,115),q=clamp((d-u*.035)/.82);
+    if(d<u*.035)continue;const rr=dist*(.13+.87*q),xx=x+Math.cos(theta)*rr,yy=y+Math.sin(theta)*rr*.43-height*4*q*(1-q),opacity=a*(1-smooth(.52,1,q)),rad=sz*(1+.2*q);
+    if(j%3===0)sprite(A,'rock',j%12,xx,yy,rad*3,rad*3/ratio.rock,opacity,t*160+j*71);
+    else A.dot(A.X(xx),A.Y(yy),rad*.42*CSS,'#4e6149',opacity*.87,'source-over');
+   }
+   if(d<.43){const life=envelope(t,2.72,2.755,2.83,3.15),g=ease(0,.39,d);
+    cycle(A,'plume',t,x,y-67-57*g,122+102*g,145+80*g,life*.67,0,2.4);
+    cycle(A,'cloud',t,x,y-115*g,95+185*g,67+67*g,life*.85,.31);
+    A.dot(A.X(x),A.Y(y-21),58*CSS,'#cab14f',life*.68,'source-over');
+    sprite(A,'contact',Math.min(2,d/.085),x,y-24,108+48*g,(108+48*g)/ratio.contact,life*.78);
+   }
+  };
+  const merged=(A,t,front)=>{
+   const a=envelope(t,2.36,2.64,2.76,3.00),g=smooth(2.34,2.62,t);if(a<=.004)return;
+   const w=220+125*g,h=310+125*g,foot=651;
+   cycle(A,front?'front2':'rear2',t,279,foot,w,h,a*(front?.72:1),.19,1.9);
+   if(!front)cycle(A,'eye',t,279,foot-h+20,w*1.19,h*.30,a*.84,.2,1.9);
+  };
+  return {
+   floor(A){const t=phase(A.age);const b=A.P('home',.18,-.56),ch=envelope(t,.24,.65,.71,.89);
+    A.dot(b.x,b.y,.85*A.H,'#154f46',.38*ch,'source-over');
+    for(let i=0;i<3;i++){const w=lobe(t,i);if(w.a<=.004)continue;
+     A.dot(A.X(w.x),A.Y(w.y-15),90*CSS,'#0e352a',w.a*.92,'source-over');
+     cycle(A,'cloud',t,w.x,w.y,w.w*1.28,66,w.a*.79,w.p,w.spd);cycle(A,'ground',t,w.x,w.y,w.w*1.12,51,w.a*.92,w.p,w.spd);
+    }
+    crack(A,t);
+   },
+   mid(A){const t=phase(A.age);eye(A,t);for(let i=0;i<3;i++){const w=lobe(t,i);if(w.a<=.004)continue;
+    cycle(A,'rear'+i,t,w.x,w.y,w.w,w.h,w.a,w.p,w.spd);
+    cycle(A,'eye',t,w.x,w.y-w.h,w.w*1.07,w.h*.23,w.a*.68,w.p,w.spd);
+   }
+    merged(A,t,false);
+    if(A.age>=2400&&A.age<5700&&!isReduced())for(const [s,p] of unit(A)){const boss=!!(s.u?.huntForm||s.u?.sourceId==='huntboss'),r=boss?cur(A,s):p;A.unit(s.n,A.X(r.x),A.Y(r.y),{rot:boss?0:p.rot,sx:p.sx,sy:p.sy});}
+   },
+   over(A){const t=phase(A.age),ch=envelope(t,.24,.65,.71,.89),b=A.P('home',.18,-.56),bx=(b.x-A.X(0))/CSS,by=(b.y-A.Y(0))/CSS;
+    if(ch>.004&&!isReduced())arrow(A,bx+18,by,45+42*ch,-.13,ch,.7);
+    // Real native bow release, not a timing override.
+    if(A.age>=4110&&A.age<4310&&!isReduced()){
+     const q=clamp((A.age-4110)/200),x=mix(bx,235,q),y=mix(by,175,q)-38*Math.sin(q*PI),an=Math.atan2(175-by-38*PI*Math.cos(q*PI),235-bx);
+     arrow(A,x,y,68,an,1-smooth(.84,1,q),1.8);
+    }
+    for(let i=0;i<3;i++){const w=lobe(t,i);if(w.a<=.004)continue;
+     cycle(A,'front'+i,t,w.x,w.y,w.w,w.h,w.a*.82,w.p,w.spd);cycle(A,'cloud',t,w.x,w.y-7,w.w*1.05,49,w.a*.56,w.p+.21,w.spd);
+     if(!isReduced())rubble(A,t,w);
+    }
+    merged(A,t,true);
+    if(!isReduced())for(const s of A.L)preRain(A,s,t);
+    // The monumental arrow ends exactly at the native one-hit marker 4510.
+    if(!isReduced())flight(A,t,2.72,280,641,PI/2,220,.17,420,.16);
+    // Real targets, once. Additional visual pressure only; all HP/damage
+    // popups remain owned by the combat settlement at 4510.
+    for(const s of A.L){const n=s.row*2+s.col,hit=2.72+n*.047,d=t-hit,h=cur(A,s),p=pose(A,s,t),an=PI/2+(n%3===0?0:n%3===1?-.50:.49);
+     if(!isReduced())flight(A,t,hit,h.x,h.y-18,an,86,.125,235,.16);
+     if(d>=0&&d<.48){const q=d/.48,a=(1-q)**1.38,sz=92+30*q;
+      sprite(A,'contact',Math.min(2,d/.085),p.x,p.y-28,sz,sz/ratio.contact,a);
+      cycle(A,'ground',t,h.x,h.y,100+45*q,43+14*q,a*.64,n*.12);
+     }
+    }
+    impact(A,t);
+    const a=envelope(t,1.11,1.48,2.98,3.75);
+    cycle(A,'cloud',t,390,699,168,260,a*.61,.2,1.7);cycle(A,'cloud',t,0,690,150,230,a*.38,.43,1.7);cycle(A,'cloud',t,350,271,150,180,a*.27,.73,1.7);
+    const after=envelope(t,2.87,3.02,3.20,4.18);if(after>.004&&!isReduced())for(let j=0;j<(A.low?9:18);j++){const q=(A.r(j,121)+t*.17)%1,x=40+312*A.r(j,122)+Math.sin(t*2+j)*18,y=365+392*q,w=9+15*A.r(j,123);sprite(A,'leaf',j%6,x,y,w,w/ratio.leaf,after*.62,t*90+j*27);}
+   }
+  };
+ })();
+ // >>> lang-nguyet-v8
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua,'lang-nguyet-v8':langNguyetV8};
 })();
