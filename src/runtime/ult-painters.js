@@ -407,5 +407,335 @@ var ULT_PAINTERS=(()=>{
    }
   };
  })();
- return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua};
+ // <<< lang-nguyet-v8 (owner approved Tâm Bão Giáng Lâm, 28/12/2026 22:08 ICT)
+ // Only the painter's visual phase is remapped. The action clock, one real hit,
+ // cast release, recovery, status, total damage and native SFX are not rewritten.
+ const langNguyetV8=(()=>{
+  const CSS=1/.92414,PI=Math.PI,TAU=2*PI,clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,k)=>a+(b-a)*k;
+  const smooth=(a,b,t)=>{const q=clamp((t-a)/(b-a));return q*q*(3-2*q);};
+  const ease=(a,b,t)=>1-(1-clamp((t-a)/(b-a)))**3;
+  const envelope=(t,a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t));
+  const V=[[244,400,.57,.92,.88,.97,1.02,.13],[338,550,.61,.87,.90,1.20,1.28,.41],[217,692,.67,1.06,.83,1.37,1.19,.78]];
+  // Approved V8 demo .54–4.18s remapped into native source clock. Real release
+  // remains 4110; final arrow contact is exactly 4510 (demo t=2.72).
+  const MAP=[[0,0],[600,.18],[1350,.54],[2100,.87],[3000,1.30],[4110,2.18],[4510,2.72],[6000,4.18]];
+  const phase=age=>{for(let i=1;i<MAP.length;i++)if(age<=MAP[i][0]){const [a,x]=MAP[i-1],[b,y]=MAP[i];return mix(x,y,clamp((age-a)/(b-a)));}return 4.18;};
+  const FRAME={eye:12,ground:8,cloud:8,plume:6,rock:12,arrow:1,leaf:6,contact:3};
+  const ratio={eye:380/175,ground:300/117,cloud:264/98,plume:180/218,rock:74/58,arrow:179/69,leaf:162/65,contact:166/146,rear:208/252,front:208/252};
+  const keyOf=key=>key==='leaf'||key==='contact'?key:'v8-'+key;
+  const isReduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+  const xy=(A,x,y)=>[A.X(x),A.Y(y)];
+  const cur=(A,s)=>({x:(s.x-A.X(0))/CSS,y:(s.y-A.Y(0))/CSS});
+  // Every texture uses real alpha and an explicit content anchor. Rear and
+  // front of each independent funnel share their phase and footprint.
+  const sprite=(A,key,fr,x,y,w,h,a,rot=0)=>{
+   if(!(w>0&&h>0&&a>.004))return;
+   const r=ratio[key]||ratio[key.replace(/[0-2]$/,'')],n=FRAME[key]||8;
+   A.spr(keyOf(key),((Math.floor(fr)%n)+n)%n,A.X(x),A.Y(y),h*CSS/A.H,{a:clamp(a),sx:w/(h*r),rot});
+  };
+  const cycle=(A,key,t,x,y,w,h,a,phaseOff=0,spd=1)=>{
+   const n=FRAME[key]||8,q=((t*20*spd+phaseOff*48)*n/48%n+n)%n,i=Math.floor(q),f=q-i;
+   if(isReduced())return sprite(A,key,0,x,y,w,h,a);
+   sprite(A,key,i,x,y,w,h,a*Math.min(1,1.6*(1-f)));
+   sprite(A,key,(i+1)%n,x,y,w,h,a*Math.min(1,1.6*f));
+  };
+  // One context-independent normalized field, mirrored by the stage owner
+  // when the caster is on the right. On wider viewports the center remains
+  // the real enemy formation, never an independent full-screen overlay.
+  const lobe=(t,i)=>{
+   const [bx,by,bs,bw,bh,start,spd,p]=V[i],join=smooth(2.36,2.61,t),grow=smooth(start,start+.32,t),
+     sc=bs*(.40+.60*grow)*(1-.34*join);
+   return {i,x:mix(bx,282,join)+(isReduced()?0:5*Math.sin(t*7+i)*grow*(1-join)),y:mix(by,604,join),w:sc*390*bw*(1+.08*Math.sin(t*8+p)),h:sc*528*bh,a:envelope(t,start,start+.17,2.36,2.69),p,spd:spd*(1+.6*join)};
+  };
+  const eye=(A,t)=>{
+   const a=envelope(t,.87,1.20,2.67,3.10);if(a<=.004)return;
+   const g=smooth(.87,1.48,t),c=smooth(2.33,2.65,t),x=235+36*c,y=175+40*c,w=340+265*g-155*c,h=166+46*g-35*c;
+   cycle(A,'cloud',t,190,157,620,250,a*.86,.19);
+   cycle(A,'cloud',t,40,255,286,260,a*.57,.35);
+   cycle(A,'cloud',t,371,234,300,270,a*.62,.63);
+   A.dot(A.X(x),A.Y(y),122*CSS,'#10704f',a*.48,'source-over');
+   cycle(A,'eye',t,x,y,w,h,a,0,1.25);
+   cycle(A,'eye',t,x,y+16,w*.70,h*.68,a*.78,.375,1.25);
+   A.dot(A.X(x),A.Y(y),53*CSS,'#030f13',a*.82,'source-over');
+  };
+  const pose=(A,s,t)=>{
+   const h=cur(A,s),row=s.row,col=s.col,i=row*2+col,start=V[row][5],lift=smooth(start+.12,start+.69,t),slam=2.72+i*.047,
+    fall=clamp((t-(slam-.29))/.29),u=envelope(t,1.25+row*.16,1.85+row*.1,2.42,slam),theta=t*6.7+i*1.77;
+   if(isReduced())return {...h,rot:0,sx:1,sy:1};
+   if(t<slam){const a=lift*(1-fall**3);return {x:Math.min(327,Math.max(175,h.x+a*(17*Math.sin(theta)+7*Math.sin(theta*2))+u*12*Math.sin(t*7+i))),
+    y:h.y-a*(26+13*col+9*Math.cos(theta))-u*(18+9*col),rot:a*(24*Math.sin(theta)+(i%2?-13:13))+u*12*Math.sin(t*6+i),sx:1,sy:1};}
+   const bounce=t<slam+.23?Math.sin(PI*clamp((t-slam)/.23))*Math.exp(-(t-slam)*4)*12:0,
+     squash=.18*envelope(t,slam,slam+.035,slam+.10,slam+.23);
+   return {x:h.x,y:h.y-bounce,rot:(i%2?-4:4)*envelope(t,slam,slam+.03,slam+.12,slam+.25),sx:1+squash*.35,sy:1-squash};
+  };
+  // No new damage API. Before real HIT these are pressure blades only, and
+  // after HIT the contact is additional visual feedback, never another hit.
+  const arrow=(A,x,y,L,an,a,tail=0)=>{
+   if(a<=.004)return;const c=A.ctx,ux=Math.cos(an),uy=Math.sin(an),nx=-uy,ny=ux,
+    p=(b,d)=>[A.X(x-ux*b+nx*d),A.Y(y-uy*b+ny*d)];
+   const polygon=(pts,col,op)=>{c.save();c.globalAlpha*=clamp(a*op);c.fillStyle=col;c.beginPath();pts.forEach((q,i)=>{const v=p(...q);i?c.lineTo(...v):c.moveTo(...v);});c.closePath();c.fill();c.restore();};
+   if(tail>0){for(const [wid,col,op] of [[.15,'#0c483a',.37],[.065,'#29a783',.67],[.023,'#a7e8b7',.81]])polygon([[L*tail,0],[L*.46,L*wid],[L*.06,0],[L*.46,-L*wid]],col,op);}
+   sprite(A,'arrow',0,x,y,L,L/ratio.arrow,a,an*180/PI);
+   polygon([[0,0],[L*.24,L*.075],[L*.18,L*.014],[L*.81,L*.014],[L*.81,-L*.014],[L*.18,-L*.014],[L*.24,-L*.075]],'#47c497',.8);
+   polygon([[0,0],[L*.19,L*.035],[L*.14,0],[L*.19,-L*.035]],'#aee7c1',.96);
+  };
+  const flight=(A,t,hit,x,y,an,L,dur,dist,embed=.16)=>{
+   const age=t-hit;if(age< -dur||age>embed)return;
+   if(age<0){const q=clamp(1+age/dur),p=.63*q+.37*q*q,off=dist*(1-p),vel=dist/dur*(.63+.74*q);
+    arrow(A,x-Math.cos(an)*off,y-Math.sin(an)*off,L,an,1,1+Math.min(2.7,vel/1250));}
+   else arrow(A,x,y,L,an,1-smooth(.045,embed,age));
+  };
+  const preRain=(A,s,t)=>{
+   const n=s.row*2+s.col;
+   for(let wave=0;wave<3;wave++){
+    const hit=1.30+wave*.355+n*.032,an=PI/2+((n+wave)%3===0?0:(n+wave)%3===1?-.50:.49),P=pose(A,s,hit);
+    flight(A,t,hit,P.x,P.y-28,an,90+12*((n+wave)%3),.135+.012*(n%2),310+35*(n%3),.12);
+   }
+  };
+  const unit=A=>{const t=phase(A.age);return A.L.map(s=>[s,pose(A,s,t)]).sort((a,b)=>a[1].y-b[1].y);};
+  const rubble=(A,t,w)=>{
+   for(let j=0;j<(A.low?8:15);j++){const theta=t*(5.2+w.i*.8)+j*2.399,z=((j*.131+t*.83)%1+1)%1,r=w.w*(.09+.37*z),x=w.x+r*Math.cos(theta),y=w.y-w.h*z+r*.17*Math.sin(theta);
+    if(j%5===0){const sz=7+13*(1-z);sprite(A,'rock',(j+w.i)%12,x,y,sz,sz/ratio.rock,w.a*.79,theta*180/PI+j*31);}
+    else if(j%4===0){const sz=12+13*z;sprite(A,'leaf',j%6,x,y,sz,sz/ratio.leaf,w.a*.90,theta*180/PI);}
+    else A.dot(A.X(x),A.Y(y),1.0*CSS,'#9fa75c',.55*w.a,'source-over');
+   }
+  };
+  const crack=(A,t)=>{
+   const d=t-2.72;if(d<0||d>1.23)return;const k=ease(0,.48,d),a=1-smooth(.55,1.23,d),x=280,y=641,c=A.ctx;
+   for(let j=0;j<11;j++){const theta=j*TAU/11+(A.r(j,101)-.5)*.32,ln=83+125*A.r(j,102),count=Math.max(2,Math.round(1+8*k));
+    const pts=[[x,y]];for(let i=1;i<count;i++){const dist=ln*i/8,an=theta+(A.r(j*9+i,103)-.5)*.28;pts.push([x+Math.cos(an)*dist,y+Math.sin(an)*dist*.43]);}
+    for(const [width,col,op] of [[5,'#0a1312',.92],[1.1,'#4c5848',.66],[1.1,'#cc9c41',.70*(1-smooth(.12,.29,d))]]){if(op<=.005)continue;c.save();c.globalAlpha*=a*op;c.strokeStyle=col;c.lineWidth=width*CSS;c.beginPath();pts.forEach(([px,py],i)=>i?c.lineTo(A.X(px),A.Y(py)):c.moveTo(A.X(px),A.Y(py)));c.stroke();c.restore();}
+   }
+   const hit=envelope(t,2.72,2.755,2.82,3.02);
+   A.dot(A.X(x),A.Y(y-20),122*CSS,'#94c451',hit*.80,'source-over');
+   A.dot(A.X(x),A.Y(y-8),62*CSS,'#dbaa3e',hit*.80,'source-over');
+  };
+  const impact=(A,t)=>{
+   const d=t-2.72;if(d<0||d>1.23)return;const x=280,y=641,a=1-smooth(.55,1.23,d);
+   for(let j=0;j<3;j++){const dt=d-.04*j;if(dt<0||dt>.83)continue;const q=ease(0,.83,dt),op=(1-q)**.46;
+    cycle(A,'ground',t,x,y,115+505*q,48+190*q,op,j*.25,1.4);
+    cycle(A,'cloud',t,x+(j-1)*44,y+24+40*q,120+310*q,40+85*q,op*.73,j*.27);
+   }
+   for(let j=0;j<(A.low?35:80);j++){const theta=A.r(j,111)*TAU,dist=35+185*A.r(j,112),height=20+110*A.r(j,113),sz=1.5+6.5*A.r(j,114),u=A.r(j,115),q=clamp((d-u*.035)/.82);
+    if(d<u*.035)continue;const rr=dist*(.13+.87*q),xx=x+Math.cos(theta)*rr,yy=y+Math.sin(theta)*rr*.43-height*4*q*(1-q),opacity=a*(1-smooth(.52,1,q)),rad=sz*(1+.2*q);
+    if(j%3===0)sprite(A,'rock',j%12,xx,yy,rad*3,rad*3/ratio.rock,opacity,t*160+j*71);
+    else A.dot(A.X(xx),A.Y(yy),rad*.42*CSS,'#4e6149',opacity*.87,'source-over');
+   }
+   if(d<.43){const life=envelope(t,2.72,2.755,2.83,3.15),g=ease(0,.39,d);
+    cycle(A,'plume',t,x,y-67-57*g,122+102*g,145+80*g,life*.67,0,2.4);
+    cycle(A,'cloud',t,x,y-115*g,95+185*g,67+67*g,life*.85,.31);
+    A.dot(A.X(x),A.Y(y-21),58*CSS,'#cab14f',life*.68,'source-over');
+    sprite(A,'contact',Math.min(2,d/.085),x,y-24,108+48*g,(108+48*g)/ratio.contact,life*.78);
+   }
+  };
+  const merged=(A,t,front)=>{
+   const a=envelope(t,2.36,2.64,2.76,3.00),g=smooth(2.34,2.62,t);if(a<=.004)return;
+   const w=220+125*g,h=310+125*g,foot=651;
+   cycle(A,front?'front2':'rear2',t,279,foot,w,h,a*(front?.72:1),.19,1.9);
+   if(!front)cycle(A,'eye',t,279,foot-h+20,w*1.19,h*.30,a*.84,.2,1.9);
+  };
+  return {
+   floor(A){const t=phase(A.age);const b=A.P('home',.18,-.56),ch=envelope(t,.24,.65,.71,.89);
+    A.dot(b.x,b.y,.85*A.H,'#154f46',.38*ch,'source-over');
+    for(let i=0;i<3;i++){const w=lobe(t,i);if(w.a<=.004)continue;
+     A.dot(A.X(w.x),A.Y(w.y-15),90*CSS,'#0e352a',w.a*.92,'source-over');
+     cycle(A,'cloud',t,w.x,w.y,w.w*1.28,66,w.a*.79,w.p,w.spd);cycle(A,'ground',t,w.x,w.y,w.w*1.12,51,w.a*.92,w.p,w.spd);
+    }
+    crack(A,t);
+   },
+   mid(A){const t=phase(A.age);eye(A,t);for(let i=0;i<3;i++){const w=lobe(t,i);if(w.a<=.004)continue;
+    cycle(A,'rear'+i,t,w.x,w.y,w.w,w.h,w.a,w.p,w.spd);
+    cycle(A,'eye',t,w.x,w.y-w.h,w.w*1.07,w.h*.23,w.a*.68,w.p,w.spd);
+   }
+    merged(A,t,false);
+    if(A.age>=2400&&A.age<5700&&!isReduced())for(const [s,p] of unit(A)){const boss=!!(s.u?.huntForm||s.u?.sourceId==='huntboss'),r=boss?cur(A,s):p;A.unit(s.n,A.X(r.x),A.Y(r.y),{rot:boss?0:p.rot,sx:p.sx,sy:p.sy});}
+   },
+   over(A){const t=phase(A.age),ch=envelope(t,.24,.65,.71,.89),b=A.P('home',.18,-.56),bx=(b.x-A.X(0))/CSS,by=(b.y-A.Y(0))/CSS;
+    if(ch>.004&&!isReduced())arrow(A,bx+18,by,45+42*ch,-.13,ch,.7);
+    // Real native bow release, not a timing override.
+    if(A.age>=4110&&A.age<4310&&!isReduced()){
+     const q=clamp((A.age-4110)/200),x=mix(bx,235,q),y=mix(by,175,q)-38*Math.sin(q*PI),an=Math.atan2(175-by-38*PI*Math.cos(q*PI),235-bx);
+     arrow(A,x,y,68,an,1-smooth(.84,1,q),1.8);
+    }
+    for(let i=0;i<3;i++){const w=lobe(t,i);if(w.a<=.004)continue;
+     cycle(A,'front'+i,t,w.x,w.y,w.w,w.h,w.a*.82,w.p,w.spd);cycle(A,'cloud',t,w.x,w.y-7,w.w*1.05,49,w.a*.56,w.p+.21,w.spd);
+     if(!isReduced())rubble(A,t,w);
+    }
+    merged(A,t,true);
+    if(!isReduced())for(const s of A.L)preRain(A,s,t);
+    // The monumental arrow ends exactly at the native one-hit marker 4510.
+    if(!isReduced())flight(A,t,2.72,280,641,PI/2,220,.17,420,.16);
+    // Real targets, once. Additional visual pressure only; all HP/damage
+    // popups remain owned by the combat settlement at 4510.
+    for(const s of A.L){const n=s.row*2+s.col,hit=2.72+n*.047,d=t-hit,h=cur(A,s),p=pose(A,s,t),an=PI/2+(n%3===0?0:n%3===1?-.50:.49);
+     if(!isReduced())flight(A,t,hit,h.x,h.y-18,an,86,.125,235,.16);
+     if(d>=0&&d<.48){const q=d/.48,a=(1-q)**1.38,sz=92+30*q;
+      sprite(A,'contact',Math.min(2,d/.085),p.x,p.y-28,sz,sz/ratio.contact,a);
+      cycle(A,'ground',t,h.x,h.y,100+45*q,43+14*q,a*.64,n*.12);
+     }
+    }
+    impact(A,t);
+    const a=envelope(t,1.11,1.48,2.98,3.75);
+    cycle(A,'cloud',t,390,699,168,260,a*.61,.2,1.7);cycle(A,'cloud',t,0,690,150,230,a*.38,.43,1.7);cycle(A,'cloud',t,350,271,150,180,a*.27,.73,1.7);
+    const after=envelope(t,2.87,3.02,3.20,4.18);if(after>.004&&!isReduced())for(let j=0;j<(A.low?9:18);j++){const q=(A.r(j,121)+t*.17)%1,x=40+312*A.r(j,122)+Math.sin(t*2+j)*18,y=365+392*q,w=9+15*A.r(j,123);sprite(A,'leaf',j%6,x,y,w,w/ratio.leaf,after*.62,t*90+j*27);}
+   }
+  };
+ })();
+ // >>> lang-nguyet-v8
+ return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua,'lang-nguyet-v8':langNguyetV8};
+})();
+
+// Nguyệt Diệp – Nhân Kiếm Hợp Nhất (owner 28/12/2026 overnight VFX review).
+// The antique sword is cropped from her own vfx-ultimate frame 0. Nothing here touches combat.
+// Three native waves. Each sword inherits the engine's occupied-slot plan; no particles or blades on empty slots.
+// Purple-black / gold lunar mirror, jade water, and final pulse over the *living* allies. Preserve exact body motion.
+ULT_PAINTERS['nguyet-diep-kiem-tran']=(()=>{
+ const T0=2620,LAST=5840,END=6500,PI=Math.PI,TAU=PI*2;
+ const clamp=v=>Math.max(0,Math.min(1,v)),mix=(a,b,p)=>a+(b-a)*p,sm=x=>x*x*(3-2*x);
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ const phase=(A,ms=84,offset=0,n=12)=>(Math.floor(A.age/ms+offset)%n+n)%n;
+ const env=(A,a,b,d,e)=>A.k(a,b)*(1-A.k(d,e));
+ const find=(A,ids)=>ids.map(id=>A.L.find(s=>s.id===id)).filter(Boolean);
+ const beats=A=>A.hitPlan.flatMap((b,i)=>find(A,b.targets).map(s=>({s,i,at:b.at,w:b.index})));
+ const dim=(A,beat)=>{const {w}=beat;return [.84,.93,1][w]||1;};
+ const center=A=>A.L.length?{x:A.L.reduce((n,s)=>n+s.x,0)/A.L.length,y:A.L.reduce((n,s)=>n+s.y,0)/A.L.length,top:Math.min(...A.L.map(s=>s.y))}:A.P('foes',0,0);
+ // Rotation of a downward-pointing sprite, positive x means forward on the native side.
+ const ray=(A,{s,i,at,w})=>{
+  const h=Math.min(1.6*A.H,Math.max(.80*A.H,s.h)),ang=(w===0?((i%3)-1)*.12:w===1?((i%2)?-.43:.34):((i%2)?.40:-.32));
+  // The blade strikes beside the centre of the body; the tip meets the enemy's feet, never crosses their square.
+  const x=s.x+(i%2?.14:-.14)*h,y=s.y-.045*h,dy=Math.cos(ang),dx=Math.sin(ang);
+  const dist=Math.max(.9*h,Math.min(h*3.9,(y-A.Y(70))/dy)),ms=[345,313,292][w]||292;
+  return {x,y,h,dx,dy,dist,ms,rot:-ang*180/PI,L:h*[3.05,3.30,3.66][w],at,w,i};
+ };
+ // Atlas blending, no browser filters and no synthetic white frame. Two neighbouring frames cross-dissolve cyclically.
+ const cycle=(A,key,x,y,h,a,ms=84,off=0,o={})=>{
+  if(a<=.004)return;
+  if(reduced()){A.spr(key,0,x,y,h,{...o,a});return;}
+  const q=A.age/ms+off,f=((Math.floor(q)%12)+12)%12,k=q-Math.floor(q);
+  A.spr(key,f,x,y,h,{...o,a:a*(1-k)});
+  A.spr(key,(f+1)%12,x,y,h,{...o,a:a*k});
+ };
+ const portal=(A,b,x,y,a,small=true)=>{
+  cycle(A,'nd-gate',x,y,(small?.36:1.30)*b.h/A.H,a,74,b.i*1.71+b.w,{rot:small?b.rot*.22:0});
+ };
+ // Thick acceleration wake (one sword only; no ghost blades), tip fixed after contact.
+ function sword(A,bt){
+  const b=ray(A,bt),d=A.age-b.at,k=dim(A,bt);
+  if(d< -b.ms || d>214)return;
+  const still=reduced();if(still&&d< -45)return;
+  const q=clamp(1+d/b.ms),p=still?1:.38*q+.62*q*q,s=d<0?b.dist*(1-p):0,x=b.x-b.dx*s,y=b.y-b.dy*s;
+  const fade=d<0?Math.min(1,q*5):1-sm(clamp((d-85)/129)),a=fade*(.96-.04*b.w);
+  // During travel our tail points exactly opposite the displacement. After impact it collapses into the floor pulse.
+  if(!still&&d<0){const speed=.38+1.24*q,len=b.L*(1.30+.62*speed),tipY=y-b.dy*.08*b.h,tipX=x-b.dx*.08*b.h;
+   A.spr('nd-wake',phase(A,33,b.i,8),tipX,tipY,len/A.H,{rot:b.rot,sx:1.67,a:a*.93});
+   A.spr('nd-wake',phase(A,41,b.i+3,8),tipX,tipY,(len*1.44)/A.H,{rot:b.rot,sx:.62,a:a*.80});
+   A.dot(x-b.dx*.50*b.h,y-b.dy*.50*b.h,.60*b.h,'#176a61',a*.34,'source-over');
+   // Smaller dense streaks hug the blade edge, and the widest pressure sleeve trails the weapon.
+   const sx0=x-b.dx*.72*b.h,sy0=y-b.dy*.72*b.h;
+   A.spr('nd-wake',phase(A,28,b.i+2,8),sx0,sy0,(len*.84)/A.H,{rot:b.rot,sx:2.0,a:a*.48});
+  }
+  if(!still&&d>=0&&d<112)A.spr('nd-wake',phase(A,29,b.i,8),x,y,b.L/A.H,{rot:b.rot,sx:1.18,a:a*.38*(1-d/112)});
+  A.spr('nd-sword',0,x,y,b.L/A.H,{rot:b.rot,sx:[1.32,1.47,1.62][b.w],a});
+ }
+ function impactFloor(A,bt){
+  const b=ray(A,bt),d=A.age-b.at,k=dim(A,bt);if(d<0||d>620)return;
+  const t=clamp(d/620),a=(1-sm(t))*k,r=.68+2.02*(1-(1-t)**2);
+  // broad water pressure circles radiate over the marked ground, not detached ring on a white fill
+  A.spr('nd-pressure',Math.min(11,Math.floor(12*t)),b.x,b.y,(.93+.89*r)*b.h/A.H,{a:a*.98,sx:1.23});
+  cycle(A,'nd-pool',b.x,b.y+.02*b.h,r*.54*b.h/A.H,a*.82,50,b.i*2,{rot:b.rot*.14});
+  if(!reduced())A.spr('nd-pressure',Math.min(11,Math.floor(12*t)),b.x,b.y+.03*b.h,(1.25+.65*r)*b.h/A.H,{a:a*.45,sx:1.53,sy:.66});
+  A.dot(b.x,b.y-.1*b.h,(.59+.50*t)*b.h,'#2d9e7b',a*.37,'source-over');
+ }
+ function impactOver(A,bt){
+  const b=ray(A,bt),d=A.age-b.at,k=dim(A,bt);if(d<0||d>470)return;
+  const t=clamp(d/470),a=(1-t)**.86*k;
+  A.spr('nd-pressure',Math.min(11,Math.floor(12*t)),b.x,b.y-.04*b.h,b.h/A.H*(1.12+.72*t),{a:a*.98,sx:.88});
+  if(reduced())return;
+  // The tall eruption peaks just after the actual sword touches, then the horizontal skirt breaks apart.
+  const jump=clamp(d/260),ja=env(A,b.at,b.at+35,b.at+140,b.at+385)*k;
+  A.spr('nd-pressure',Math.min(11,Math.floor(12*jump)),b.x,b.y,b.h/A.H*(1.18+.56*jump),{a:ja*.85,sx:.60,sy:1.42});
+  // Twelve uneven jade splinters fly in perspective and fall. Source age only: no random engine state.
+  const n=A.low?8:(b.w===2?24:15);
+  for(let j=0;j<n;j++){const n0=b.i*37+j,r=s=>A.r(n0,s),birth=r(3)*35,v=(d-birth)/1000;
+   if(v<0||v>.44)continue;
+   const a0=TAU*r(5),speed=(1.3+2.45*r(7))*b.h,ox=Math.cos(a0)*speed*v,oy=Math.sin(a0)*speed*v*.31-b.h*((1.1+3.5*r(6))*v-4.3*v*v);
+   const size=(.072+.20*r(4))*b.h/A.H,live=Math.max(0,1-v/.44)*k;
+   A.spr('nd-shard',Math.floor(r(9)*8),b.x+ox,b.y+oy,size,{a:live,rot:r(8)*360+v*430});
+  }
+  // tiny coloured droplets along the same burst, with broad motes nearest the collision
+  const N=A.low?10:(b.w===2?32:22);
+  for(let j=0;j<N;j++){const q=b.i*71+j,t=(d-A.r(q,2)*24)/1000;if(t<=0||t>.36)continue;
+   const a0=A.r(q,4)*TAU,w=(.5+2.1*A.r(q,3))*b.h,h=(.8+2.6*A.r(q,5))*b.h;
+   const x=b.x+Math.cos(a0)*w*t,y=b.y+Math.sin(a0)*w*t*.3-h*t+3*b.h*t*t;
+   A.dot(x,y,(.018+.044*A.r(q,6))*b.h,j%5?'#51c88b':'#dab86b',Math.pow(1-t/.36,.8)*k,'source-over');
+  }
+ }
+ function heal(A,z){
+  // Native finishAuthoredCast follows the last slot; the visual pulse uses that actual last occupied beat
+  // rather than pretending the empty tail slots dealt damage. Engine still finishes at its original native time.
+  const t=A.age-LAST;if(t<0||t>END-LAST)return;
+  const a=env(A,LAST,LAST+85,END-250,END);if(a<=.01)return;
+  for(const s of A.friends()){
+   if(z==='floor'){
+    cycle(A,'nd-gate',s.x,s.y+.018*s.h,(.46+.16*A.k(LAST,LAST+230))*s.h/A.H,a*.89,48,2,{sy:.77});
+    A.dot(s.x,s.y-.43*s.h,s.h*.57,'#4b9f67',a*.36,'source-over');
+   }else if(!reduced()){
+    for(let j=0;j<(A.low?5:10);j++){const u=(t/640+j*.131)%1,ang=j*2.4+t*.0026,x=s.x+Math.cos(ang)*s.h*(.36-.20*u),y=s.y-u*s.h*.89;
+     A.dot(x,y,(.023+.018*(1-u))*s.h,j%3===0?'#dbbd72':'#83d8a1',a*Math.sin(u*PI), 'source-over');}
+   }
+  }
+ }
+ return {
+  floor(A){
+   const p=A.P('home',0,0),A0=env(A,350,860,2540,2920);
+   // A grounded bronze/jade mirror in front of the Nộ gathering pose, without moving the original caster.
+   cycle(A,'nd-gate',p.x,p.y+.07*A.H,1.06,A0*.84,76,1,{sy:.70,rot:0});
+   A.dot(p.x,p.y-.42*A.H,.73*A.H,'#146254',A0*.48,'source-over');
+   // A seal lives under every actual enemy; old slot gaps never receive fake swords or fake hit markers.
+   const B=env(A,1910,2630,6080,END);
+   for(const s of A.L){
+    const p0=.64+.17*Math.sin(A.age*.003+s.n*1.6);
+    cycle(A,'nd-pool',s.x,s.y+.03*s.h,.68*s.h/A.H,B*p0*.82,83,s.n*1.7);
+    cycle(A,'nd-mist',s.x,s.y-.07*s.h,.47*s.h/A.H,B*.60,113,s.n,{sx:1.40});
+   }
+   // Contact pads in the exact native order (3 rows, reversed on the back row).
+   for(const b of beats(A))impactFloor(A,b);
+   // LAST is the 18th native marker. A final jade shock follows the last native sword, not an extra hit.
+   if(A.age>=LAST&&A.age<END){const o=center(A),d=(A.age-LAST)/(END-LAST),b=(1-sm(clamp(d)));
+    A.spr('nd-pressure',Math.min(11,Math.floor(d*12)),o.x,o.y+.03*A.H,2.15+1.72*d,{a:b*.96,sx:1.34});
+   }
+   heal(A,'floor');
+  },
+  mid(A){
+   if(!A.L.length)return;const o=center(A),t=A.age,H=A.H,B=env(A,1380,2520,5840,6330);
+   const wave=t>=4650?2:t>=3650?1:0,w=1.66+.22*A.k(1500,2620)+.10*wave,y=Math.max(A.Y(128),o.top-1.18*H);
+   // A distant carved crescent sits above the marked ground, with dark stone and embossed jade-metal ridges.
+   // The six engraved sword seals belong to the moon formation, not six extra hits.
+   cycle(A,'nd-mist',o.x,y-.36*H,1.25,B*.62,92,5,{sx:1.40});
+   A.dot(o.x,y,1.15*H,'#0c313b',B*.55,'source-over');
+   A.spr('nd-moon',reduced()?0:phase(A,126,0,4),o.x,y,w,{a:B*.99,sx:1.20,rot:wave===2?3:0});
+   const pulse=[T0,3970-250,4990-250].reduce((v,b)=>Math.max(v,env(A,b-100,b+80,b+170,b+380)),0);
+   if(pulse>0){
+    cycle(A,'nd-gate',o.x,y+.53*H,1.22+.30*pulse,pulse*B*.70,43,3,{rot:2,sx:1.30,sy:.65});
+    A.dot(o.x,y,.92*H,'#59ae65',pulse*.38,'source-over');
+   }
+   // Anticipatory shafts descend toward the individual slots, but the portal is not a hit in itself.
+   for(const bt of beats(A)){const b=ray(A,bt),a=env(A,b.at-b.ms-110,b.at-b.ms+35,b.at-b.ms+120,b.at-38);if(a>.004){
+     const x=b.x-b.dx*b.dist,y=b.y-b.dy*b.dist;
+     portal(A,b,x,Math.max(A.Y(35),y-.22*b.h),a*.96);
+    }}
+  },
+  over(A){
+   // Blades and their pressure splashes always above the rear mist and behind the combat floaters.
+   const L=beats(A);
+   for(const b of L)sword(A,b);
+   for(const b of L)impactOver(A,b);
+   if(A.age>=LAST&&A.age<END){
+    const o=center(A),d=clamp((A.age-LAST)/(END-LAST)),a=(1-sm(d));
+    cycle(A,'nd-mist',o.x,o.y+.28*A.H,1.22+a*.24,a*.68,61,1,{sx:1.40});
+    A.spr('nd-pressure',Math.min(11,Math.floor(12*d)),o.x,o.y+.08*A.H,1.68+1.18*d,{a:a*.88,sx:1.30,sy:.58});
+   }
+   heal(A,'over');
+  }
+ };
 })();

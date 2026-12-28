@@ -1,0 +1,83 @@
+name: Nguyet Diep native ultimate QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: nguyet-diep-kiem-tran-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'dot/nguyet-diep-ulti-v8'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'before' && '25a143d51c3a3655dc01a8f9338b3d7634fffc70' || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact native source
+        working-directory: target
+        run: npm install && npm run build
+      - name: FFmpeg for review capture
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
+      - name: Native game cases and actual mobile capture
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../review/scripts/qa-nguyet-diep-kiem-tran.mjs ${{ matrix.side }}
+      - name: Record exact MP4 bytes in recoverable artifact
+        if: always()
+        working-directory: target
+        run: |
+          find evidence/nguyet-diep-kiem-tran -maxdepth 2 -type f | head -40
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import hashlib,base64
+          for p in Path("evidence/nguyet-diep-kiem-tran").glob("*/*.mp4"):
+              b=p.read_bytes()
+              assert len(b)<=5*1024*1024
+              print("HV_ND_VIDEO_META:%s:%d:%s"%(p.name,len(b),hashlib.sha256(b).hexdigest()))
+              for i in range(0,len(b),18000):
+                  print("HV_ND_VIDEO:%s:%06d:%s"%(p.name,i//18000,base64.b64encode(b[i:i+18000]).decode("ascii")))
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nguyet-diep-native-${{ matrix.side }}
+          path: target/evidence/nguyet-diep-kiem-tran/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/nguyet-diep-ulti-v8'
+    needs: record
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nguyet-diep-native-*
+          path: evidence/nd-qa
+      - name: Compare exact before and after native outcomes
+        run: node scripts/qa-nguyet-diep-compare.mjs evidence/nd-qa/nguyet-diep-native-before/before/report.json evidence/nd-qa/nguyet-diep-native-after/after/report.json

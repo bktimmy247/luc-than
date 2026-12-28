@@ -3,7 +3,8 @@
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
     "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
     "ultimate": "Nhật Thực Trảm (chủ dự án chọn qua video 23/12/2026): cắt, chỉnh màu từ clip vfx-basic/vfx-ultimate/thân của chính tướng này; vòng chấn động, bụi, vết nứt, vệt chém vẽ bằng mã (numpy)",
-    "ultimateSfx": "trộn từ: _pixabay/supernatural-explosion-104295, huyet-anh/ultimate-cross, xich-nhat-dao-dong/basic, xich-nhat-dao-dong/basic-hit, xich-nhat-dao-dong/passive, xich-nhat-dao-dong/ultimate, xich-nhat-dao-dong/ultimate-hit, xich-nhat-dao-dong/ultimate-vfx"
+    "ultimateSfx": "trộn từ: _pixabay/supernatural-explosion-104295, huyet-anh/ultimate-cross, xich-nhat-dao-dong/basic, xich-nhat-dao-dong/basic-hit, xich-nhat-dao-dong/passive, xich-nhat-dao-dong/ultimate, xich-nhat-dao-dong/ultimate-hit, xich-nhat-dao-dong/ultimate-vfx",
+    "v8Atmosphere": "Original offline numpy/Pillow material, scripts/hero/build-xich-nhat-atmosphere.py; added only, original eclipse, body and SFX unchanged. Seeded turbulence + native prop timeline."
   },
   "clips": {
     "vfx-basic": {
@@ -241,6 +242,57 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "e18a8a892114791fc556ba50cb17ac590684df6ea56a97dcbfeed9471142920b",
       "bytes": 85684
+    },
+    "vfx-ult-v8-corona": {
+      "file": "vfx-ult-v8-corona-b37bad71.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 320,
+      "cellH": 320,
+      "atlasWidth": 640,
+      "atlasHeight": 640,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 160.0,
+      "foot": 160.0,
+      "role": "Bổ sung: quầng nhật thực có vật chất và dòng lửa cong quanh đĩa nguyên bản.",
+      "sha256": "b37bad71639468c04492658104dc39544d51a3ab2fd337eb931dab2ea5034d15",
+      "bytes": 194014
+    },
+    "vfx-ult-v8-ashsky": {
+      "file": "vfx-ult-v8-ashsky-ac9741e1.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 420,
+      "cellH": 260,
+      "atlasWidth": 1260,
+      "atlasHeight": 260,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 210.0,
+      "foot": 130.0,
+      "role": "Bổ sung: mây tro nhiều tầng đỏ, phía sau nhân vật.",
+      "sha256": "ac9741e11bd6bf067025c87523912fbaf29809d104d77de3b61e4dc366a6fc87",
+      "bytes": 287494
+    },
+    "vfx-ult-v8-pressure": {
+      "file": "vfx-ult-v8-pressure-397c43ab.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 384,
+      "cellH": 160,
+      "atlasWidth": 768,
+      "atlasHeight": 320,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 192.0,
+      "foot": 80.0,
+      "role": "Bổ sung: sóng ép mặt đất, viền dung nham, nền than đỏ; xoá dần sau hit.",
+      "sha256": "397c43abd1fd5804f64d343ca6a72e424d04fd45abe72e72b5fdda4b5daffc00",
+      "bytes": 162956
     }
   },
   "sfx": {
