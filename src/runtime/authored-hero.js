@@ -2123,8 +2123,8 @@ function authoredNightMeteorPlan(k){
    const volley=[-.62,.57,j%2?-.72:.72,-.44,.82,-.69][wave]||.48;
    const slope=(large?.91:Math.abs(volley)+.18*(R(4)-.5))*Math.sign(volley)*dir;
    const sx=ex-(ey-sy)*slope;
-   const len=h*(large?3.9:extra?.87+R(7)*.28:1.36+R(7)*.74+(finale?.37:0));
-   flights.push({slot:j%slots.length,wave,extra,large,launch,land,sx,sy,ex,ey,len,h,width:len*(large?.48:.39+.12*R(8)),variant:(j+wave*3)%4,tilt:Math.atan2(ey-sy,ex-sx)-Math.PI/2});
+   const len=h*(large?4.55:extra?.98+R(7)*.32:1.66+R(7)*.71+(finale?.43:0));
+   flights.push({slot:j%slots.length,wave,extra,large,launch,land,sx,sy,ex,ey,len,h,width:len*(large?.47:.43+.10*R(8)),variant:(j+wave*3)%4,tilt:Math.atan2(ey-sy,ex-sx)-Math.PI/2});
   }
  }
  return {flights,skyY:ySky,maxH,slots};
@@ -2153,9 +2153,18 @@ function authoredNightMeteorUnder(k){
  const pressure=latest<0?0:Math.exp(-(age-k.hits[latest])/115),anticip=age<last?nightMeteorSm((age-last+156)/156)*(1-pressure):0;
  // The moonless blue grade is underneath every actor; no flat flash over the canvas.
  authoredBackdropGrade(k,[.21,.31,.61],lv*(.78+.16*anticip));
- const avgY=plan.skyY-H*.26,span=Math.max(3.7*H,Math.min(crop.width* .94,6.6*H));
- authoredNightMeteorCycle(k,'sky',k.reduced?2:age*.0038,fx,avgY,span,H*1.84,lv*.92*on*(1-.30*anticip));
- authoredNightMeteorCycle(k,'sky',k.reduced?3:age*.0024+3,fx+(k.fx>=k.ax?1:-1)*.22*H,avgY+H*.34,span*1.17,H*1.70,lv*.48*on);
+ // A single huge frozen celestial gate in the sky, behind the battle
+ // title and bodies. Distinct from Lăng Nguyệt's vortices: an elliptical,
+ // fractured blue ice/space caustic with an open starlit dark centre.
+ const gateX=Math.max(crop.left+crop.width*.32,Math.min(crop.right-crop.width*.32,.60*fx+.40*k.ax));
+ const gateY=Math.max(crop.top+H*.62,plan.skyY-H*.19),span=Math.min(crop.width*.96,5.9*H);
+ const gatePulse=.86+.17*pressure+.19*anticip;
+ authoredNightMeteorCell(k,'cloud',1,gateX,gateY,span*1.12,H*1.87,lv*.61*on);
+ authoredNightMeteorCycle(k,'sky',k.reduced?2:age*.0028,gateX,gateY,span*gatePulse,H*2.15*gatePulse,lv*on*(.81+.19*pressure));
+ if(age>last-260&&age<last+340){
+  const p=nightMeteorSm((age-last+260)/600);
+  authoredNightMeteorCycle(k,'sky',k.reduced?3:age*.0021+2,gateX,gateY+H*.05,span*(.88+.36*p),H*(1.91+.41*p),lv*(1-p)*.45);
+ }
  // Tension gathers around the existing caster, then rises towards the canopy on release.
  const gather=nightMeteorSm((age-(k.release-800))/500)*(1-nightMeteorSm((age-k.release)/220));
  if(gather>.01)authoredNightMeteorCycle(k,'pool',k.reduced?0:age*.008,k.ax,k.ay+.03*H,H*1.13,H*.45,lv*gather*.80);
@@ -2181,20 +2190,21 @@ function authoredNightMeteorUnder(k){
   const p=(age-f.launch)/Math.max(1,f.land-f.launch),q=.30*p+.70*p*p;
   const x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
   const near=nightMeteorSm((p-.79)/.21),alpha=lv*nightMeteorSm(p*6)*(f.extra?.62:1);
-  authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*(1-.75*near),f.tilt,true);
+  authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*(1-.54*near),f.tilt,true);
  }
  // Final pressure front travels laterally across the opposing formation at
  // ankle height; broad but never a full-screen wash. Different row feet keep
  // their own residual pools independently of this purely visual shock.
  const t=age-last;
  if(t>=0&&t<470){
-  const p=nightMeteorSm(t/470),a=lv*(1-p)*.72;
+  const p=nightMeteorSm(t/470),a=lv*(1-p)*.86;
   const midX=plan.slots.reduce((n,q)=>n+q.x,0)/plan.slots.length;
   const footYs=[...new Set(plan.slots.map(q=>q.y))].sort((a,b)=>a-b);
   for(const [i,y] of footYs.entries()){
    const r=p*(1+.12*i);
-   authoredNightMeteorCell(k,'pool',(i*2+6)%8,midX,y+H*.04,H*(2.1+2.8*r),H*(.48+.38*r),a);
-   authoredNightMeteorCell(k,'cloud',i%3,midX+(k.fx>=k.ax?1:-1)*H*.5*r,y+H*.12,H*(2.4+1.7*r),H*.44,a*.55);
+   authoredNightMeteorCell(k,'pool',(i*2+6)%8,midX,y+H*.04,H*(2.35+3.15*r),H*(.58+.40*r),a);
+   authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(t/59)),midX,y+.06*H,H*(2.7+3.4*r),H*(.43+.22*r),a*.56);
+   authoredNightMeteorCell(k,'cloud',i%3,midX+(k.fx>=k.ax?1:-1)*H*.5*r,y+H*.12,H*(2.9+2.10*r),H*.47,a*.70);
   }
  }
  // Far ice mist travels over the opponent side in three low banks; caster remains readable.
@@ -2215,13 +2225,13 @@ function authoredNightMeteorOver(k){
   if(d<0&&!k.reduced){
    // Tip, not the middle of the image, is positioned on the trajectory. A tapered
    // transparent tail points opposite velocity, and the last frames accelerate down.
-   authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*near*.83,f.tilt,true);
+   authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*near*.89,f.tilt,true);
   }else if(d>=0){
-   const t=Math.max(0,d),z=Math.min(1,t/390),size=f.h*(f.large?3.55:f.extra?.85:1.53)*(1+.54*nightMeteorSm(z));
-   if(t<65&&!k.reduced)authoredNightMeteorCell(k,'meteor',f.variant,f.ex,f.ey,f.width,f.len,lv*(1-t/65)*.70,f.tilt,true);
+   const t=Math.max(0,d),z=Math.min(1,t/390),size=f.h*(f.large?4.35:f.extra?.95:1.72)*(1+.55*nightMeteorSm(z));
+   if(t<82&&!k.reduced)authoredNightMeteorCell(k,'meteor',f.variant,f.ex,f.ey,f.width,f.len,lv*(1-t/82)*.76,f.tilt,true);
    // Bloom rises from the planted point, coloured cyan; fades after the hit
    // rather than covering the target's face throughout the cast.
-   if(t<390)authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(t/52)),f.ex,f.ey-size*.095,size,size*.43,lv*(1-z*z)*(f.extra?.38:f.large?.80:.76));
+   if(t<390)authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(t/52)),f.ex,f.ey-size*.095,size,size*.47,lv*(1-z*z)*(f.extra?.42:f.large?.92:.82));
    if(!k.reduced&&!f.extra&&t<430){
     const n=f.large?13:5;
     for(let j=0;j<n;j++){

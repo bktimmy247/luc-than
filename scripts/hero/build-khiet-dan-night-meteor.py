@@ -34,37 +34,46 @@ def paint(rgb,a):
     rgb[a==0]=0
     return Image.fromarray(np.dstack((rgb,a)),'RGBA')
 def nebula(p):
-    w,h=600,272;u,v=xy(w,h);x=(u-.50)/.5;y=(v-.52)/.5;q=p*TAU/6
+    w,h=600,272;u,v=xy(w,h);x=(u-.50)/.5;y=(v-.48)/.5;q=p*TAU/6
     n=noise(w,h,2451);f=noise(w,h,89);detail=noise(w,h,157,((21,.5),(49,.3),(101,.2)))
-    # Layered star-cloud arc with dark folds. Its arc opens low in the sky and has no vortex eye.
-    wave=.13*np.sin(x*5.5+q)+.09*np.sin(x*2.2-.43*q)
-    r=np.sqrt((x*.94)**2+((y-wave-.25)*.88)**2)
-    bands=np.exp(-((y+.12+.23*x*x-wave)/.23)**2)
-    fine=np.exp(-((y+.32+.28*x*x-wave-.06*(n-.5))/.055)**2)
-    bank=sat((n-.19)*2.8)*np.exp(-((y+.08+.24*x*x-wave)/.33)**2)
-    fold=np.exp(-((y+.40+.23*x*x-wave-.17*(n-.5))/.11)**2)*sat((f-.26)*2.1)
-    base=np.exp(-((y+.01+.19*x*x-wave)/.51)**2)*sat((n-.23)*2.1)
-    # Light curtains radiate from cold stars, broken by rolling clouds.
-    curtains=np.exp(-((y+.22)/.52)**2)*(.5+.5*np.sin(x*28+q+f*7))**5
-    a=sat(bank*.95+bands*.40+fine*.46+fold*.48+base*.60+curtains*.17)*(1-smooth((r-.66)/.39))
-    light=sat((n-.28)*2.25)*(.55+.45*bands)
-    rgb=np.stack((8+48*light+36*fine+19*detail+28*fold,18+101*light+86*fine+39*fold,51+168*light+45*fine+35*fold),axis=-1)
-    canvas=paint(rgb,a)
-    # Sparse tiny stars and glints baked in the sky; asymmetric, not a flat dotted ring.
-    stars=Image.new('RGBA',(w,h));d=ImageDraw.Draw(stars)
-    rng=np.random.default_rng(212)
-    for i in range(90):
+    # Frozen celestial gate: a massive irregular elliptical ice fracture in
+    # the night sky. The open centre is dark and deep; blue pressure arcs and
+    # refracted light converge around the rim. No rotating tornado body.
+    # Phase variation is deliberately slight, preserving a stable silhouette.
+    rad=np.sqrt((x/.93)**2+(y/.71)**2)
+    th=np.arctan2(y/.71,x/.93)
+    r=rad+.03*np.sin(th*11+q)+.025*np.sin(th*19-q*.75)+.075*(n-.5)
+    mantle=np.exp(-((r-.73)/.235)**2)*sat((n-.14)*2.05)
+    rim=np.exp(-((r-.71)/.047)**2)*(.55+.45*sat((f-.25)*2.1))
+    frost=np.exp(-((r-.78-.035*np.sin(th*9+q))/.095)**2)*sat((detail-.22)*2.5)
+    deep=np.exp(-((r-.47)/.29)**2)*sat((f-.18)*1.8)
+    inner=np.exp(-((r-.57-.018*np.sin(th*7-q))/.038)**2)*sat((n-.23)*2.8)
+    outer=np.exp(-((r-.87-.037*np.sin(th*8+q))/.055)**2)*sat((n-.22)*2.8)
+    # broken concentric glacial pressure ridges, dense azure glow in the frost
+    caust=(.5+.5*np.sin(th*21+r*24+f*8+q))**8
+    chips=np.exp(-((r-.74)/.17)**2)*caust*sat((detail-.27)*2.2)
+    trough=smooth((.63-r)/.23)*(.47+.34*n)
+    # Light rays flow away from the ring. The asymmetrical blurred shoulders
+    # disappear into the canvas margin, so no rectangular sky tile appears.
+    rays=(.5+.5*np.sin(th*13+f*4+q*.8))**5*np.exp(-((r-.80)/.18)**2)*smooth((y+.69)/.35)
+    A=sat(mantle*.65+rim*.86+frost*.55+deep*.48+inner*.53+outer*.54+chips*.71+trough*.79+rays*.40)*(1-smooth((rad-.88)/.18))
+    L=sat(.15+.20*n+.59*rim+.47*frost+.21*inner+.40*outer+.46*chips+.25*rays)
+    rgb=np.stack((5+94*L+13*frost,14+156*L+26*rim,38+201*L),-1)
+    rgb*=1-.62*trough[...,None]
+    canvas=paint(rgb,A)
+    stars=Image.new('RGBA',(w,h));d=ImageDraw.Draw(stars);rng=np.random.default_rng(212)
+    for i in range(117):
         xx=rng.integers(28,w-28);yy=rng.integers(25,h-28)
         z=((xx-w/2)/(w*.47))**2+((yy-h*.5)/(h*.46))**2
         if z>.94:continue
-        tw=.57+.43*math.sin(q+i*1.618)**2
-        k=float((1-z)**.55*tw);s=.65+(i%11==0)*1.05
-        d.ellipse((xx-s,yy-s,xx+s,yy+s),fill=(137,195,238,int(180*k)))
+        tw=.57+.43*math.sin(q+i*1.618)**2;k=float((1-z)**.55*tw)
+        s=.55+(i%11==0)*1.16
+        d.ellipse((xx-s,yy-s,xx+s,yy+s),fill=(117,181,235,int(170*k)))
         if i%17==0:
             d.line((xx-4,yy,xx+4,yy),fill=(113,183,232,int(105*k)),width=1)
             d.line((xx,yy-5,xx,yy+5),fill=(124,194,238,int(100*k)),width=1)
     canvas.alpha_composite(stars)
-    return matte(canvas,15)
+    return matte(canvas,12)
 def meteor(i):
     w,h=216,432;u,v=xy(w,h);x=(u-.5)/.5;yy=v
     n=noise(w,h,144+i);fine=noise(w,h,884+i,((22,.45),(69,.35),(165,.2)))
@@ -98,30 +107,30 @@ def meteor(i):
     bodyColor=np.stack((8+42*light+57*frost+76*rimLight+29*vein-17*pits,
                         23+82*light+94*frost+88*rimLight+56*vein-25*pits,
                         48+130*light+74*frost+38*rimLight+61*vein-32*pits),-1)
-    bodyColor*= (1-.42*vein[...,None]*smooth((.52-light)/.31)[...,None])
+    bodyColor*= (1-.62*vein[...,None]*smooth((.56-light)/.35)[...,None])
     # Trailing pressure cone: fragmented curved ribbons run along velocity,
     # taper behind the heavy head and split into smoky side wisps. The clear
     # negative spaces keep the direction readable between multiple bodies.
     v1=sat((yy-.035)/(gy-.035));bend=.16*np.sin(yy*6+i*.98)*(1-v1)+.09*np.sin(yy*12+i)
     xx=x-bend
-    width=.034+(rx+.25)*v1**1.72
+    width=.052+(rx+.36)*v1**1.62
     outer=np.exp(-(np.abs(xx)/np.maximum(.025,width))**2.15)*smooth((yy-.02)/.13)*smooth((gy+.1-yy)/.13)
     stria=.35+.65*(.5+.5*np.sin(xx*49+(yy**.72)*18+n*7+i))**5
     knot=.52+.48*(.5+.5*np.sin(yy*35+coarse*7+i))**2
-    den=outer*sat(.20+.69*n+.35*stria)*knot
-    jet=np.exp(-((xx-.043*np.sin(yy*14+i))/(.024+.13*v1**1.2))**2)*outer
-    torn=np.exp(-((np.abs(xx)-width*.76-.065*(coarse-.5))/(.037+.065*v1))**2)*outer
+    den=outer*sat(.42+.88*n+.38*stria)*(.72+.28*knot)
+    jet=np.exp(-((xx-.043*np.sin(yy*14+i))/(.032+.19*v1**1.17))**2)*outer
+    torn=np.exp(-((np.abs(xx)-width*.76-.065*(coarse-.5))/(.042+.10*v1))**2)*outer
     drift=np.exp(-((np.abs(xx)-width*1.32-.065*np.sin(yy*25+i))/.065)**2)*smooth((yy-.19)/.24)*smooth((.86-yy)/.17)*sat((fine-.33)*1.9)
-    luminous=sat(.23+.39*n+.38*stria+.26*jet)
-    im=paint(np.stack((9+71*luminous,31+141*luminous,95+151*luminous),-1),den*.84)
-    im.alpha_composite(paint(np.stack((18+55*fine+35*jet,43+132*fine+44*jet,126+102*fine),-1),sat(jet*.72+torn*.75+drift*.26)))
+    luminous=sat(.27+.50*n+.43*stria+.37*jet)
+    im=paint(np.stack((10+108*luminous,30+174*luminous,86+169*luminous),-1),den*.96)
+    im.alpha_composite(paint(np.stack((20+82*fine+44*jet,50+154*fine+50*jet,118+123*fine),-1),sat(jet*.91+torn*.86+drift*.43)))
     # Plasma bow shock hugs the head and fans backward, leaving a broken
     # blue/cyan rim, not a continuously glowing vertical beam.
     R=np.sqrt((dx/(1.26+.13*np.sin(th*5+i)))**2+(dy/1.18)**2)
-    hot=np.exp(-((R-1.08)/.11)**2)*sat((fine-.19)*2.05)
+    hot=np.exp(-((R-1.08)/.14)**2)*sat((fine-.19)*2.05)
     mantle=np.exp(-((R-1.24)/.37)**2)*sat((coarse-.24)*2.3)*smooth((1.35-dy)/.6)
     L=sat(.24+.69*hot+.44*fine)
-    im.alpha_composite(paint(np.stack((17+89*L,56+143*L,127+111*L),-1),sat(hot*.89+mantle*.43)))
+    im.alpha_composite(paint(np.stack((17+89*L,56+143*L,127+111*L),-1),sat(hot*.96+mantle*.65)))
     im.alpha_composite(paint(bodyColor,rock*.99))
     # Rough luminous erosion at the leading lower edge and tiny crystalline
     # chips trailing away. Pixel noise and crack branches persist at game size.
@@ -141,17 +150,17 @@ def pool(p):
     q=TAU*p/8;r=np.sqrt(x*x+y*y);th=np.arctan2(y,x)
     n=noise(w,h,2793);f=noise(w,h,4174,((13,.4),(27,.3),(53,.20),(101,.10)))
     # Flattened glacial ripples with jagged crust and darker body.
-    rr=r+.032*np.sin(th*13+q)+.02*(n-.5)
+    rr=r+.044*np.sin(th*13+q)+.023*np.sin(th*19-q*.5)+.055*(n-.5)
     edge=np.exp(-((rr-.72)/.042)**2);inner=np.exp(-((rr-.44-.018*np.sin(th*5-q))/.063)**2)
     crust=np.exp(-((rr-.60)/.12)**2)*sat((n-.29)*2.2)*(.55+.45*np.sin(th*7+q)**2)
-    body=np.exp(-(r/.58)**2)*(.19+.37*n)
+    body=np.exp(-(r/.58)**2)*(.18+.42*n)
     rip=.08*(.5+.5*np.sin(r*42-th*3+q))**6*(1-r*smooth(r))
-    a=sat(edge*.83+inner*.32+crust*.63+body+rip)*smooth((.98-r)/.14)
+    a=sat(edge*.91+inner*.44+crust*.72+body+rip)*smooth((.98-r)/.14)
     # Fine frozen water caustics; the internal surface is broken, layered blue glass.
     caust=(.5+.5*np.sin(12*x+6*y+16*n+q))**7*(.5+.5*np.sin(9*x-8*y+13*f-q))**2
     caust*=smooth((.66-r)/.17)
-    a=sat(a+caust*.29)
-    L=sat(.13+edge*.66+inner*.34+crust*.45+f*.18+caust*.52)
+    a=sat(a+caust*.44)
+    L=sat(.11+edge*.73+inner*.38+crust*.46+f*.22+caust*.70)
     rgb=np.stack((8+96*L,27+141*L,60+171*L),-1)
     im=paint(rgb,a)
     # broken ice etched radial slivers close to outer lip, not crosshair lines.
@@ -233,7 +242,7 @@ def make_sheet(clip,frames,cols,role):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--preview',type=Path);args=p.parse_args()
     groups=[
-      ('vfx-bd-night-sky',[nebula(i) for i in range(6)],3,'distant midnight nebula / torn azure cloud banks'),
+      ('vfx-bd-night-sky',[nebula(i) for i in range(6)],3,'frozen celestial gate, fractured elliptical rim and star-cloud pressure'),
       ('vfx-bd-night-meteor',[meteor(i) for i in range(4)],2,'irregular eroded ice-meteor rock, fractured frost crust, dense tapered ion-tail, tip at y=.91'),
       ('vfx-bd-night-pool',[pool(i) for i in range(8)],4,'rippled glacial ground pools, foot anchor'),
       ('vfx-bd-night-cloud',[cloud(i) for i in range(3)],3,'cold dust and foreground drifting snow bank'),
