@@ -44,7 +44,7 @@ def tree(i):
  # Keep same owner pink blossom and turquoise carved branches, but as small members of the wood wall.
  # Skip the bright flash frames8–10, show actual pre-bloom and native foliage shape.
  f=[3,4,6,7,11,12,14,16,18,20][i];im=owner(ULT,UH,f,416,245).crop((30,0,382,245))
- return grade(im,(360,253),.045)
+ return grade(im.resize((292,202),Image.Resampling.LANCZOS),(300,210),.045)
 def canopy(i):
  src=owner_raw(CLOUD,CH);im=src.crop((i*170,0,i*170+270,218))
  return grade(im,(278,226),.08)
@@ -71,15 +71,15 @@ def bamboo(i):
  out=Image.new('RGBA',(w,h));rng=np.random.default_rng(295+i)
  # Draw rear slender stems first, then forward thicker stems with a brighter convex face.
  stems=[]
- for j in range(12):
-  bx=27+j*24+rng.uniform(-12,12);height=rng.uniform(175,321);tilt=rng.uniform(-42,43);width=rng.uniform(15,25)
+ for j in range(8):
+  bx=28+j*38+rng.uniform(-9,9);height=rng.uniform(210,328);tilt=rng.uniform(-36,36);width=rng.uniform(27,43)
   stems.append((bx,height,tilt,width,j))
  for bx,hh,tilt,ww,j in sorted(stems,key=lambda a:a[3]):
   base=342;v=(base-Y)/hh;cx=bx+tilt*v+5*np.sin(v*2.1+j*.7);dx=(X-cx)/(ww*.5*(1-.20*np.clip(v,0,1)))
   alpha=sm((1-np.abs(dx))/.18)*sm(v/.025)*sm((1-v)/.035)
-  z=np.sqrt(np.maximum(0,1-dx*dx));light=np.clip(.13+.64*z-.31*dx+.23*n,0,1);phase=np.mod(v*5.3+j*.10,1);node=np.exp(-((phase-.08)/.042)**2);node2=np.exp(-((phase-.14)/.020)**2)
+  z=np.sqrt(np.maximum(0,1-dx*dx));light=np.clip(.10+.70*z-.46*dx+.20*n,0,1);phase=np.mod(v*5.3+j*.10,1);node=np.exp(-((phase-.08)/.042)**2);node2=np.exp(-((phase-.14)/.020)**2)
   grain=.12*np.sin(dx*22+n2*11)+.07*np.sin(dx*41+n2*7);old=.35+.65*math.sin(j*2.2+i)**2
-  col=(15+98*light+grain*62-28*node+44*node2+28*old,27+112*light+grain*69-39*node+34*node2-12*old,9+48*light+grain*45-14*node+18*node2+19*old)
+  col=(19+122*light+grain*76-37*node+49*node2+28*old,24+126*light+grain*74-43*node+37*node2-6*old,8+61*light+grain*51-19*node+25*node2+16*old)
   out.alpha_composite(rgba(col,alpha,x,y,.035))
   # Fine twigs and leaf sprays on each visible culm, directional and overlapping.
   dr=ImageDraw.Draw(out)

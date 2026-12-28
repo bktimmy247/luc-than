@@ -14,7 +14,7 @@ test('Thanh Đế Xuân Thần exact unchanged full hero SHA, spring backdrop, 6
  assert.equal(h.host.name,'Thanh Đế Xuân Thần');assert.equal(h.kit.ultimate.cost,60);assert.equal(h.kit.ultimate.fx.power,2);assert.match(h.kit.ultimate.desc,/hồi máu đồng đội bằng 60% công/);
  assert.equal(u.release,1450);assert.deepEqual(u.hits,[1850]);assert.equal(u.vfxEnd,3610);assert.equal(u.recovery,4032);assert.equal(u.area.stage.mode,'wave');assert.equal(u.area.stageVariant.kind,'wall');assert.equal(old.theme,'spring');assert.equal(b.to+b.out,u.vfxEnd);
 });
-test('four exact source concept asset pages, no source flash frames8–10, no near-white pixels, reuses four old backdrop pages within 28MiB',async()=>{
+test('five source concept asset pages, no source flash frames8–10, no near-white pixels, reuses four old backdrop pages within 28MiB',async()=>{
  let fresh=0;
  for(const key of b.art){const x=m.clips[key],buf=readFileSync(h.vfxBase+x.file);assert.equal(hash(buf),x.sha256);assert.ok(x.file.includes(x.sha256.slice(0,8)));
   if(x.sourceClip)assert.equal(hash(readFileSync(h.vfxBase+x.sourceClip)),x.sourceSha256);
@@ -24,7 +24,7 @@ test('four exact source concept asset pages, no source flash frames8–10, no ne
    if(data[i+3]>=128){visible++;assert.ok(Math.min(data[i],data[i+1],data[i+2])<=200,key+' no white');}
   }assert.ok(visible>50,key+' visible');
  }
- assert.deepEqual(m.clips['vfx-td-owner-tree'].sourceFrames,[3,4,6,7,11,12,14,16,18,20]);assert.ok(!b.art.some(k=>/canopy|ray|moss|petal/.test(k)),'no duplicate original spring backdrop atlas');
+ assert.deepEqual(m.clips['vfx-td-owner-tree'].sourceFrames,[3,4,6,7,11,12,14,16,18,20]);assert.ok(!b.art.some(k=>/canopy|ray|petal/.test(k)),'no duplicate original spring backdrop atlas');
  const body=JSON.parse(readFileSync(base+'runtime-meta.json')).clips.ultimate;const oldBytes=['vfx-ultimate',...old.art].reduce((n,k)=>n+m.clips[k].atlasWidth*m.clips[k].atlasHeight*4,0);
  const total=fresh+oldBytes+body.pages.reduce((n,p)=>n+p.atlasWidth*p.atlasHeight*4,0);
  assert.ok(fresh<=6.5*2**20);assert.ok(total<=28*2**20);console.log('New MiB',fresh/2**20,'Peak cast MiB',total/2**20);
@@ -37,11 +37,12 @@ test('three lane material follows exact native travelling x at real source hit, 
   const snap=JSON.stringify(info),scope=vm.createContext({Math,Number,WORLD:{width:1600,height:870},REDUCED_MOTION:reduced,__hvIsSkipping:()=>skipping,authoredVisibleWorldRect:()=>({l:0,t:0,r:1600,b:870}),authoredPage:(def,key)=>({...def.clips[key],key}),authoredReady:()=>true});
   vm.runInContext(code,scope);
   for(const q of hits){const s=lanes.reduce((a,t)=>Math.abs(t.y-q.y)<Math.abs(a.y-q.y)?t:a,lanes[0]),p=scope.authoredSpringLanePose(s,q.at,h,1450,hits.at(-1).at);assert.ok(Math.abs(p.x-q.x)<1e-8);assert.equal(p.y,s.y);assert.ok(p.fade>0);}
+  for(const s of lanes){const begin=Math.max(1450,s.t-s.move.lead),steps=[0,.25,.50,.75,1].map(t=>scope.authoredSpringLanePose(s,begin+(s.t-begin)*t,h,1450,hits.at(-1).at).x);const delta=steps.slice(1).map((x,i)=>Math.abs(x-steps[i]));assert.ok(delta[0]<delta[1]&&delta[1]<delta[2]&&delta[2]<delta[3]);assert.equal(steps.at(-1),s.x);}
   let max=0,contactFrames=0,wallFrames=0;
   for(let age=480;age<=4100;age+=17){
    let depth=0,under=true;const ops=[];let moving=0;
    const ctx={save(){depth++},restore(){depth--},translate(...x){assert.ok(x.every(Number.isFinite));},rotate(x){assert.ok(Number.isFinite(x));},drawImage(im,sx,sy,sw,sh,...dst){assert.ok([sx,sy,sw,sh,...dst].every(Number.isFinite));assert.ok(sx>=0&&sy>=0&&sx+sw<=im.atlasWidth&&sy+sh<=im.atlasHeight);ops.push(im.key);
-    if(['vfx-td-owner-tree','vfx-td-bamboo'].includes(im.key)){assert.ok(under);if(im.key==='vfx-td-owner-tree'&&age>1450)moving++;}
+    if(['vfx-td-owner-tree','vfx-td-bamboo','vfx-td-moss'].includes(im.key)){assert.ok(under);if(im.key==='vfx-td-owner-tree'&&age>1450)moving++;}
    }};
    scope.drawAuthoredSpringWall(ctx,info,b,age,false);under=false;scope.drawAuthoredSpringWall(ctx,info,b,age,true);assert.equal(depth,0);max=Math.max(max,ops.length);
    if(skipping||age<=b.from||age>=b.to+b.out)assert.equal(ops.length,0);
