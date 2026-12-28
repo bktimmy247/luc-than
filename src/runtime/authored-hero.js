@@ -1333,6 +1333,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
  }
 }
 function drawAuthoredStage(ctx,info,age){
+ if(typeof authoredSoulReady==='function'&&authoredSoulReady(info.def,info.kind))return; // real stage stays native, scoped silk paints under/over
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
@@ -1813,6 +1814,68 @@ function authoredCinematicLevel(c,age){
  if(!c)return 0;const from=Number(c.from)||0,full=Math.max(from+1,Number(c.full)||from+1),to=Number(c.to)||full,out=Math.max(1,Number(c.out)||260);
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
 }
+// Chỉ Diện Hồn Sư: the owner's antique paper mask flies into the real native puppet stage.
+// Source art is from the authorized concept study. The stage planner, combat settlement, original
+// body/basic/ultimate manifest and the existing native rhythm/SFX remain exactly as they were.
+var AUTHORED_SOUL_CLIPS=['vfx-soul-mask','vfx-soul-echo','vfx-soul-paper','vfx-soul-wreath','vfx-soul-cloud','vfx-soul-ground','vfx-soul-pulse'];
+function authoredSoulReady(def,kind){return kind==='ultimate'&&def?.slug==='chi-dien-hon-su'&&AUTHORED_SOUL_CLIPS.every(k=>def.clips?.[k]);}
+function authoredSoulWash(info,wa){return authoredSoulReady(info.def,info.kind)?{...wa,color:'#82708d',ground:.035,tint:.027,edge:.035}:wa;}
+var authoredSoulVisual=null;
+function drawAuthoredSoulStage(ctx,info,age,plane){
+ if(!authoredSoulReady(info.def,info.kind)||authoredFlourishSkip()||!Number.isFinite(age)||age<350||age>=info.spec.recovery)return;
+ const plan=info.stagePlan;if(!plan?.hits?.length)return;
+ const def=info.def,actor=info.actor,f=authoredFacing(actor),release=info.spec.release,hit=plan.hit0,last=plan.hits[plan.hits.length-1].at,end=info.spec.recovery;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,low=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
+ const clamp=(q,a=0,b=1)=>Math.max(a,Math.min(b,q)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,t=age)=>{const x=clamp((t-a)/Math.max(.001,b-a));return x*x*(3-2*x);},fade=(a,b,c,d,t=age)=>sm(a,b,t)*(1-sm(c,d,t)),rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7+19.66)*43758.5453;return x-Math.floor(x);};
+ const P=plan.hits.filter(H=>Number.isFinite(H.x+H.y+H.at)),h=Math.max(45,Math.min(250,plan.h));if(!P.length||!Number.isFinite(h))return;
+ let box={left:0,right:WORLD.width,top:0,bottom:WORLD.height};if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize(),b=battleWorldCropForViewport(v.width,v.height);if(b&&Number.isFinite(b.left+b.right)&&b.right>b.left)box={left:b.left,right:b.right,top:Number.isFinite(b.top)?b.top:0,bottom:Number.isFinite(b.bottom)?b.bottom:WORLD.height};}
+ const y0=Math.min(...P.map(t=>t.y)),cx=plan.origin.x,space=Math.max(.78*h,y0-box.top-.30*h),ratio=432/576,fitH=Math.min(h*2.72,space*1.02,(box.right-box.left)*.64/ratio,(box.bottom-box.top)*.44),
+       destH=Math.max(h*.75,fitH),destW=destH*ratio,destX=clamp(cx+f*.09*h,box.left+destW*.50,box.right-destW*.50),destY=clamp(y0-.55*h-destH*.45,box.top+destH*.51,box.bottom-destH*.51),
+       flight=reduced?1:sm(release-650,release+90),mH=mix(h*.73,destH,flight),mW=mH*ratio,
+       mx=clamp(mix(actor.x+f*.13*h,destX,flight),box.left+mW*.50,box.right-mW*.50),my=clamp(mix(actor.y-authoredBodyHeight(actor)*.79,destY,flight)-Math.sin(flight*Math.PI)*h*.54,box.top+mH*.51,box.bottom-mH*.51),
+       maskA=fade(release-760,release-390,last+620,end-150),jerk=age>=hit?Math.exp(-(age-hit)/320)*Math.sin((age-hit)*.028):0;
+ if(maskA<=.005)return;
+ authoredSoulVisual={actor:actor.id,age,mask:{x:mx,y:my,w:mW,h:mH},bounds:{...box},flight};
+ const spr=(key,frame,x,y,height,a=1,rot=0,mirror=false,sx=1,sy=1)=>{key='vfx-soul-'+key;const c=def.clips[key];if(!c||height<1||a<=.005||![x,y,height,a,rot,sx,sy].every(Number.isFinite))return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);authoredSprite(ctx,def,key,clamp(Math.floor(frame),0,c.frames-1),0,0,height/c.cellH,mirror,{alpha:clamp(a)});ctx.restore();};
+ const haze=(x,y,height,a,seed=0)=>{const fr=reduced?0:((age/94+seed)%8+8)%8,i=Math.floor(fr),p=fr-i;spr('cloud',i,x,y,height,a*(1-p));if(p>.01)spr('cloud',(i+1)%8,x,y,height,a*p);};
+ const C=(A,B,C0,D,t)=>[(1-t)**3*A[0]+3*(1-t)**2*t*B[0]+3*(1-t)*t*t*C0[0]+t**3*D[0],(1-t)**3*A[1]+3*(1-t)**2*t*B[1]+3*(1-t)*t*t*C0[1]+t**3*D[1]];
+ // Native target anchors are live shoulders, never the enemy face. The existing victim knock is visual only.
+ const strand=H=>{
+  const t=getUnit(H.id);if(!t)return null;const th=Math.max(40,H.h||h),side=(H.i%2?1:-1),kn=typeof authoredFeelKnock==='function'?authoredFeelKnock(t,performance.now()):null,
+    ax=mx+(P.length===1?0:(H.i/Math.max(1,P.length-1)-.5))*mW*.64,ay=my+mH*.40,
+    bx=Number(t.x)+side*th*.15+(kn?.dx||0),by=Number(t.y)-th*.55+(kn?.dy||0);
+  if(!Number.isFinite(bx+by))return null;
+  const start=H.at-440,e=reduced?(age>=H.at-130?1:0):sm(start,H.at-18),a=fade(start,H.at-90,H.at+560,H.at+970)*maskA;if(e<=.005||a<=.005)return null;
+  const dt=age-H.at,sag=reduced?0:h*(.36*(1-e)+(dt>=0?.07*Math.sin(dt*.031)*Math.exp(-dt/220):.035*Math.sin(age*.009+H.i))),A=[ax,ay],D=[bx,by],B=[mix(ax,bx,.27)+side*sag,ay+(by-ay)*.24+sag*.45],C0=[mix(ax,bx,.72)-side*sag,ay+(by-ay)*.68+sag*.30];
+  return {A,B,C0,D,e,a,th,at:H.at,side};
+ };
+ const rope=(L,offset,color,width,alpha)=>{
+  if(alpha<=.01)return;ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=alpha;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.8,width);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+  for(let j=0;j<=20;j++){const t=L.e*j/20,p=C(L.A,L.B,L.C0,L.D,t),q=C(L.A,L.B,L.C0,L.D,Math.min(1,t+.015)),r=C(L.A,L.B,L.C0,L.D,Math.max(0,t-.015)),dx=q[0]-r[0],dy=q[1]-r[1],d=Math.max(.1,Math.hypot(dx,dy)),braid=reduced?offset:offset*Math.sin(t*24*Math.PI-age*.024),x=p[0]-dy/d*braid,y=p[1]+dx/d*braid;if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.stroke();ctx.restore();
+ };
+ if(plane==='under'){
+  // Spectral volume and echo planes stay behind the original bodies. A crisp antique mask sits over its own halo.
+  haze(mx-.26*mW,my,mH*1.31,maskA*.82,1.6);haze(mx+.29*mW,my+.08*mH,mH*1.17,maskA*.73,5.1);
+  spr('echo',0,mx-mW*.43,my-.075*mH,mH*.78,maskA*.40,reduced?0:-.13+Math.sin(age*.005)*.035,f<0);
+  spr('echo',1,mx+mW*.44,my+.035*mH,mH*.74,maskA*.38,reduced?0:.14-Math.sin(age*.004)*.030,f>0);
+  spr('wreath',0,mx,my+.015*mH,mH*1.20,maskA*.66,reduced?0:age*.00047);spr('wreath',0,mx,my-.01*mH,mH*1.34,maskA*.42,reduced?0:-age*.00041-.35);
+  for(const H of P){const L=strand(H);if(L){rope(L,0,'#27122e',h*.050,L.a*.91);rope(L,h*.012,'#9f6ab1',h*.026,L.a*.94);rope(L,-h*.010,'#be86d0',h*.012,L.a*.85);rope(L,h*.004,'#95704a',h*.008,L.a*.64);}
+   const ga=fade(H.at-130,H.at+100,H.at+750,H.at+1230)*maskA;if(ga>.005){spr('ground',H.i%3,H.x,H.y+.14*h,.48*h,ga*.91,0,f<0,1.17,.95);haze(H.x,H.y+.05*h,.31*h,ga*.37,H.i);}}
+  if(!reduced){const n=low?8:14;for(let i=0;i<n;i++){const a=i*2*Math.PI/n+age*.0014,rad=mH*(.56+.06*rnd(i,6)),x=mx+Math.cos(a)*rad*.85,y=my+Math.sin(a)*rad*.70;const alpha=maskA*(.52+.31*rnd(i,7));if(Math.sin(a)<.18)spr('paper',i%4,x,y,mH*(.075+.036*rnd(i,8)),alpha,a+.93,f<0);}}
+  spr('mask',0,mx,my,mH,maskA,reduced?0:Math.sin(age*.004)*.028+jerk*.021,f<0);
+ }
+ if(plane!=='over')return;
+ if(reduced)return;
+ // A violet force bead runs along the braided silk and meets its actual target at H.at.
+ for(const H of P){const L=strand(H);if(L){const p=(age-H.at+255)/255;if(p>=0&&p<=1){const at=C(L.A,L.B,L.C0,L.D,Math.min(L.e,p));spr('pulse',p*3,at[0],at[1],h*(.18+.08*sm(0,1,p)),L.a*.98,0,false);}
+   const t=(age-H.at)/220;if(t>=0&&t<=1){const q=C(L.A,L.B,L.C0,L.D,.91+.09*sm(0,1,t));spr('pulse',(1-t)*3,q[0],q[1],h*(.24+.21*sm(0,.7,t)),L.a*(1-t)*.77,0,false);}}
+  // Contact papers peel away beside the torso, after actual damage; they never advertise a predicted silence.
+  for(let j=0;j<(low?3:6);j++){const b=H.at+j*22,life=620+rnd(j+H.i*11,12)*320,p=(age-b)/life;if(p<0||p>=1)continue;const dir=(j%2?1:-1),x=H.x+dir*h*(.23+.54*rnd(j+H.i*11,13))*sm(0,1,p),y=H.y-.20*h-h*(.36+.11*rnd(j+H.i*11,14))*4*p*(1-p);spr('paper',(j+H.i)%4,x,y,h*(.09+.055*rnd(j+H.i*11,15)),fade(0,.11,.73,1,p)*maskA,dir*(p*3+j*.7),j%2===0);}
+ }
+ const n=low?6:12;for(let i=0;i<n;i++){const a=i*2*Math.PI/n+age*.0014;if(Math.sin(a)<.18)continue;const rad=mH*(.62+.09*rnd(i,18)),x=mx+Math.cos(a)*rad*.88,y=my+Math.sin(a)*rad*.69;const a0=maskA*(.62+.27*rnd(i,19));spr('paper',i%4,x,y,mH*(.073+.027*rnd(i,20)),a0,a+.92,f<0);}
+}
+
 function drawAuthoredCinematic(ctx,time){
  if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time,true);
  if(typeof drawAuthoredStrings==='function')drawAuthoredStrings(ctx,time,true);
@@ -1827,9 +1890,10 @@ function drawAuthoredCinematic(ctx,time){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
-  if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  if(dl>0){const soul=typeof authoredSoulReady==='function'&&authoredSoulReady(info.def,info.kind);ctx.save();ctx.globalAlpha=Math.min(1,dl*(soul?.28:(Number(cin.dim.alpha)||.7)));ctx.fillStyle=soul?'#201527':(cin.dim.color||'#000');ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(typeof drawAuthoredSoulStage==='function')drawAuthoredSoulStage(ctx,info,age,'under');
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,typeof authoredSoulWash==='function'?authoredSoulWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2532,7 +2596,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,typeof authoredSoulWash==='function'?authoredSoulWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2659,6 +2723,7 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
 // Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
 function authoredFlourishLingerCrop(li){const band=Array.isArray(li.band)?li.band:[.55,1];return [0,band[0],1,band[1]];}
 function authoredFlourishLingerPush(info,li,age){
+ if(typeof authoredSoulReady==='function'&&authoredSoulReady(info.def,info.kind))return; // scoped ink and paper replace old cropped ghost
  if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
  const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
  // cut every frame now, while the ulti still holds its atlas page: once the action ends the page can be released
@@ -2717,6 +2782,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
+ if(typeof authoredSoulReady==='function'&&authoredSoulReady(info.def,info.kind))return; // no duplicate old giant mask
  if(authoredFlourishSkip())return;
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
@@ -2794,7 +2860,7 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:(typeof authoredSoulReady==='function'&&authoredSoulReady(info.def,info.kind))?0:(Number(v.flash)||0),flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
@@ -3598,6 +3664,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scales?.[hitIdx]||spec.impact.scale||1));}
   }
  }
+ if(typeof drawAuthoredSoulStage==='function')for(const info of authoredActions)if(info.start&&info.battleId===state.battleId)drawAuthoredSoulStage(ctx,info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,'over');
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
@@ -3607,6 +3674,7 @@ function drawAuthoredHeroVfx(ctx,time){
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
 // QA probe (read-only): which authored action is in flight and at which step.
+if(typeof window!=='undefined')window.__HV_CD_SOUL_QA=()=>{const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&authoredSoulReady(i.def,i.kind));if(!info)return null;return {visual:authoredSoulVisual?.actor===info.actor.id?authoredSoulVisual:null,flash:Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0)),stage:info.stagePlan?.hits?.map(H=>({id:H.id,at:H.at}))||[]};};
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
@@ -4030,6 +4098,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(authoredSoulReady(def,kind))vfxKeys.push(...AUTHORED_SOUL_CLIPS);
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
