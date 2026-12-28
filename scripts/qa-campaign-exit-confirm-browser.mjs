@@ -25,9 +25,9 @@ async function key(page,key='Escape'){
  await page.send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:code,nativeVirtualKeyCode:code});
 }
 async function fixture(page,kind='long',train=false){
- const ally=kind==='win'?{hp:50000,atk:12000,def:5000,spd:400}:kind==='loss'?{hp:100,atk:1,def:1,spd:20}:{hp:50000,atk:1,def:5000,spd:20};
- const foe=kind==='win'?{hp:600,atk:1,def:1,spd:20}:kind==='loss'?{hp:50000,atk:2500,def:5000,spd:400}:{hp:50000,atk:1,def:5000,spd:20};
- return page.evaluate(`(()=>{P.stamina=120;P.staminaTickAt=Date.now();P.flags={...(P.flags||{}),beAnOpening:false};const own=P.squad.filter(x=>P.heroes[x.id]?.owned);if(!own.length)throw Error('guest squad missing');for(const item of own)Object.assign(DATA.heroes[item.id].stats,${JSON.stringify(ally)});const id=${train?'"luyen_tap"':'chapterBattleSequence(0)[0]'},enc=DATA.encounters[id];if(!Array.isArray(enc))throw Error('fixture encounter missing');DATA.encounters[id]=enc.map(e=>({...e,stats:{...e.stats,...${JSON.stringify(foe)}}}));if(!persist())throw Error('fixture persist failed');window.__QA_EXIT_MESSAGES=[];window.addEventListener('message',e=>{if(e.data?.source==='hon-viet-battle'&&['battle-nav','battle-abort'].includes(e.data.type))__QA_EXIT_MESSAGES.push({type:e.data.type,payload:e.data.payload})});return{id,team:own.map(x=>x.id),foes:enc.length};})()`);
+ const ally=kind==='win'?{hp:50000,atk:12000,def:5000,spd:400}:kind==='loss'?{hp:50,atk:1,def:1,spd:20}:{hp:50000,atk:1,def:5000,spd:20};
+ const foe=kind==='win'?{hp:600,atk:1,def:1,spd:20}:kind==='loss'?{hp:50000,atk:50000,def:5000,spd:400}:{hp:50000,atk:1,def:5000,spd:20};
+ return page.evaluate(`(()=>{P.stamina=120;P.staminaTickAt=Date.now();P.flags={...(P.flags||{}),beAnOpening:false};${kind==='loss'?"P.clearedChapters=[0];P.unlockedChapters=[0,1];P.campaignStages={0:chapterBattleSequence(0).length-1,1:0};hvEnsurePlayerProgress();P.hvPlayerProgress.xp=hvLevelXp(60);":""}const own=P.squad.filter(x=>P.heroes[x.id]?.owned);if(!own.length)throw Error('guest squad missing');for(const item of own)Object.assign(DATA.heroes[item.id].stats,${JSON.stringify(ally)});const id=${train?'"luyen_tap"':kind==='loss'?'chapterBattleSequence(1)[0]':'chapterBattleSequence(0)[0]'},enc=DATA.encounters[id];if(!Array.isArray(enc))throw Error('fixture encounter missing');DATA.encounters[id]=enc.map(e=>({...e,stats:{...e.stats,...${JSON.stringify(foe)}}}));if(!persist())throw Error('fixture persist failed');window.__QA_EXIT_MESSAGES=[];window.addEventListener('message',e=>{if(e.data?.source==='hon-viet-battle'&&['battle-nav','battle-abort'].includes(e.data.type))__QA_EXIT_MESSAGES.push({type:e.data.type,payload:e.data.payload})});return{id,team:own.map(x=>x.id),foes:enc.length};})()`);
 }
 async function enter(page,row,direct=false,train=false){
  if(train){await page.click('#hubScreen .art-dock [data-art-go="daily"]');await page.wait('!!document.querySelector("#hvLichRoot.is-open:not([hidden])")');await page.click('#hvLichRoot [data-lich-spoke="train"]');await page.wait('!!document.querySelector("#hvTrainRoot.is-open:not([hidden])")');await page.click('#hvTrainRoot [data-train-fight]');}
@@ -96,6 +96,7 @@ async function outcomeCase(name,win,race){
  const row={name,win,race};runs.push(row);const page=await browser.page(390,844,1);
  try{
   await boot(page);await fixture(page,win?'win':'loss');row.before=await page.evaluate(hostSnap);await enter(page,row);
+  if(!win)expect(row.accepted.lease.chapterIdx===1,'loss must exercise native chapter 2, not the starter protection battle');
   if(race){await page.click('#hvHubBackChip');row.dialog=await waitDialog(page);await shot(page,name+'-popup');}
   else{await tapBattleControl(page,'#embeddedSkipButton',true);expect(!(await page.evaluate(activeSnap)).open,'skip opened exit popup');}
   await page.wait(`${bw}?.__HON_VIET__?.getState().mode==='result'&&!!${bw}.document.querySelector('#integratedResultV6.show')&&!${bw}.document.querySelector('#hvCampaignExitDialog[open]')`,120000);

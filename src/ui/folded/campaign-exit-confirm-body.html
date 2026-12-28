@@ -63,7 +63,9 @@
         event.preventDefault();buttons[event.shiftKey?buttons.length-1:0].focus({preventScroll:true});
       }
     });
-    dialog.addEventListener('close',()=>{if(pending)close(false);});
+    // Native close events queue asynchronously. A previous cancelled prompt may
+    // dispatch after a new prompt has already reopened; it must not cancel that request.
+    dialog.addEventListener('close',()=>{if(pending&&!dialog.open)close(false);});
     document.body.append(dialog);
     return dialog;
   }

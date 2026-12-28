@@ -30,7 +30,7 @@ function harness(){
  const code=read('src/ui/folded/campaign-exit-confirm-body.html').replace(/^<script[^>]*>/,'').replace(/<\/script>$/,'');vm.runInContext(code,c);
  const api=win.HonVietCampaignExitPrompt;
  const ctx=(id='a',target='hub')=>({sessionId:id,cost:6,target,trigger,read:()=>({sessionId:session,mode,valid}),commit:()=>{if(fail)throw Error('save');commits++;return true}});
- return {api,d,stay,leave,cost,error,ctx,click:name=>events[name+':click'](),tick:()=>timer?.(),get commits(){return commits},get focus(){return focus},set mode(v){mode=v},set session(v){session=v},set valid(v){valid=v},set fail(v){fail=v}};
+ return {api,d,stay,leave,cost,error,ctx,click:name=>events[name+':click'](),tick:()=>timer?.(),dispatchClose:()=>events.close(),get commits(){return commits},get focus(){return focus},set mode(v){mode=v},set session(v){session=v},set valid(v){valid=v},set fail(v){fail=v}};
 }
 test('Stay restores focus and never sends an exit; a second request cannot replace the first',()=>{
  const h=harness();assert.equal(h.api.request(h.ctx('a','heroes')),true);assert.equal(h.d.open,true);assert.equal(h.cost.textContent,'6');assert.equal(h.stay.focusCount,1);
@@ -55,4 +55,11 @@ test('host Back sync does not rewrite an absent body class and retrigger its own
  vm.runInContext('sync();sync()',c);assert.equal(removes,0);
  present=true;vm.runInContext('sync();sync()',c);assert.equal(removes,1);
  opened=true;present=true;vm.runInContext('sync()',c);assert.equal(removes,1);
+});
+
+
+test('queued native close from a previous Stay never cancels a newly reopened prompt',()=>{
+ const h=harness();h.api.request(h.ctx('a','hub'));h.click('stay');
+ h.api.request(h.ctx('a','team'));h.dispatchClose();assert.equal(h.d.open,true);
+ h.click('leave');assert.equal(h.commits,1);assert.equal(h.d.open,false);
 });
