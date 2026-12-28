@@ -41,8 +41,12 @@ jobs:
       - name: Build exact source
         working-directory: target
         run: npm ci && npm run build
+      - name: Ensure video encoder
+        run: command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Native cast and record
         working-directory: target
+        env:
+          HV_TL_EMIT_VIDEO: '1'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-tieu-linh-peach-native.mjs ${{ matrix.side }}

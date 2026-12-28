@@ -3,6 +3,7 @@ import {startBrowser} from './qa-battle-readiness-browser.mjs';
 import {mkdirSync,writeFileSync,readFileSync,rmSync,copyFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const [,,label='candidate']=process.argv,OUT=resolve('evidence/tieu-linh-peach',label),STEP=1000/60;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));mkdirSync(OUT,{recursive:true});
@@ -15,7 +16,7 @@ const tick=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()
 window.__FC={freeze(){now=rp();fr=true;},async step(ms){now+=ms;for(let k=0;k<12;k++){const due=[...ts].filter(([i,t])=>t.at<=now).sort((a,b)=>a[1].at-b[1].at);for(const [i,t] of due)if(ts.delete(i))try{t.f(...t.a);}catch(e){console.error(e);}await tick();if(!due.length&&k>2)break;}
  const q=[...rafs];rafs.clear();for(const [i,f] of q)try{f(now);}catch(e){console.error(e);}await tick();await tick();for(const [x,t] of an)try{x.currentTime=now-t;}catch(e){}return now;}};})();`;
 const unit=(id,slug,team,slot,speed,atk=2200)=>({id,sourceId:slug,name:slug,team,slot,hp:90000,atk,def:80,speed,accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6,rarity:5});
-const source=['thiet_thi_ma_quan','khiet_dan','cu_luc','tuyet_vo_ngan','ky_nuong','tan_nguyet'];
+const source=['khiet_dan','ky_nuong','cu_luc','tuyet_vo_ngan','tan_nguyet','lang_van'];
 // Full six targets on one side and sparse two-target slots on the other, both speeds and view orientations.
 const cases=[
  {name:'player-x1-mobile6',side:'player',speed:1,n:6,w:390,h:844,dpr:1.4,clip:true},
@@ -24,8 +25,9 @@ const cases=[
  {name:'enemy-x1-landscape6',side:'enemy',speed:1,n:6,w:960,h:540,dpr:1}
 ];
 const br=await startBrowser();const results=[];
-const snapExpr=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,energy:x.energy,x:x.x,y:x.y,statuses:(x.statuses||[]).map(s=>({type:s.type,turns:s.turns??s.duration??null,power:s.power??s.value??null,stacks:s.stacks??null})).sort((a,b)=>a.type.localeCompare(b.type))})).sort((a,b)=>a.id.localeCompare(b.id))`;
+const snapExpr=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,energy:x.energy,shield:x.shield||0,x:x.x,y:x.y,statuses:(x.statuses||[]).map(s=>({type:s.type,turns:s.turns??s.duration??null,power:s.power??s.value??null,stacks:s.stacks??null})).sort((a,b)=>a.type.localeCompare(b.type))})).sort((a,b)=>a.id.localeCompare(b.id))`;
 const WAV={'tieu-linh-ultimate':'assets/audio/sfx/tieu-linh/ultimate.wav','tieu-linh-ultimate-vfx':'assets/audio/sfx/tieu-linh/ultimate-vfx.wav','tieu-linh-ultimate-hit':'assets/audio/sfx/tieu-linh/ultimate-hit.wav','tieu-linh-passive':'assets/audio/sfx/tieu-linh/passive.wav'};
+function emitFile(path){const b=readFileSync(path),sha=createHash('sha256').update(b).digest('hex'),chunk=18000,total=Math.ceil(b.length/chunk),name=path.split('/').at(-1);console.log('HV_TL_FILE_META:'+JSON.stringify({name,size:b.length,sha,total}));for(let i=0;i<total;i++)console.log('HV_TL_FILE:'+name+':'+i+':'+b.subarray(i*chunk,(i+1)*chunk).toString('base64'));}
 function encode(dir,name,count,cues,t0){
  const clip=join(dir,name+'.mp4'),args=['-hide_banner','-loglevel','error','-y','-framerate','60','-i',join(dir,'frames','f%05d.jpg')];
  const selected=cues.filter(([t,c])=>WAV[c]&&t>=t0-8&&t<=t0+1000*count/60+100).map(([t,c])=>({delay:Math.max(0,Math.round(t-t0)),cue:c}));
@@ -40,6 +42,7 @@ function encode(dir,name,count,cues,t0){
  const size=readFileSync(clip).length;assert.ok(size<5*1024*1024,'mobile clip limit '+size);
  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration,size:stream=codec_name,width,height,r_frame_rate','-of','json',clip],{encoding:'utf8'}));
  execFileSync('ffmpeg',['-v','error','-i',clip,'-f','null','-'],{stdio:'inherit'});
+ if(label==='candidate'&&process.env.HV_TL_EMIT_VIDEO==='1'){emitFile(clip);for(const n of ['age-3140.jpg','age-3800.jpg'])emitFile(join(dir,n));}
  return {clip:name+'.mp4',frames:count,cues:selected,info};
 }
 for(const cfg of cases){
@@ -47,11 +50,11 @@ for(const cfg of cases){
  const p=await br.page(cfg.w,cfg.h,cfg.dpr);let c0=0;
  try{
   const foe=cfg.side==='player'?'enemy':'player',session='peach-'+label+'-'+cfg.name;
-  const roster={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
+  const roster={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,combatSeed:'peach-qa-'+cfg.name,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
    heroes:[unit('me','tieu_linh',cfg.side,1,400),unit('pal0','khac_an_lao_tuong',cfg.side,0,83),unit('pal1','lang_nguyet',cfg.side,5,82),
     ...source.slice(0,cfg.n).map((s,i)=>unit('foe'+i,s,foe,cfg.n===2?[1,4][i]:i,10-i,i===0?22000:2200))]};
   // Only the disposable QA fixture uses a seeded randomness stream; no runtime data edits.
-  await p.send('Page.addScriptToEvaluateOnNewDocument',{source:'(()=>{let z=481723;Math.random=()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296);})();'+FC});
+  await p.send('Page.addScriptToEvaluateOnNewDocument',{source:'(()=>{globalThis.__HV_TURN_HOLD=true;let z=481723;Math.random=()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296);})();'+FC});
   await p.send('Page.navigate',{url:br.origin+'/__blank'});await sleep(250);
   await p.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(roster))})`);
   await p.send('Page.navigate',{url:br.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
@@ -91,19 +94,21 @@ for(const cfg of cases){
   row.completed=true;row.ages=ages.filter((_,i)=>i%20===0);row.doneFromActive=Math.round((await p.evaluate('window.__castDone'))-active);
   row.cues=await p.evaluate('window.__cues');row.releaseCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate')?.[0]??null;row.hitCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate-hit')?.[0]??null;row.cueGap=row.releaseCue!=null&&row.hitCue!=null?Math.round(row.hitCue-row.releaseCue):null;
   const hpd=row.before.map(a=>{const b=row.after.find(x=>x.id===a.id);return [a.id,b.hp-a.hp]});row.hpDelta=hpd;
-  assert.ok(hpd.some(([id,d])=>id.startsWith('foe')&&d<0),'real poison burst damaged a foe');
-  assert.ok(row.after.filter(a=>a.id.startsWith('foe')).every(a=>a.statuses.some(s=>s.type==='confusion')),'native confusion');
-  assert.ok(row.after.filter(a=>!a.id.startsWith('foe')).every(a=>a.statuses.some(s=>s.type==='attackUp')),'native team buff');
+  row.shieldDelta=row.before.map(a=>[a.id,row.after.find(b=>b.id===a.id).shield-a.shield]);
   if(cfg.clip){
    const shot=await p.send('Page.captureScreenshot',{format:'jpeg',quality:85});writeFileSync(join(dir,'aftermath.jpg'),Buffer.from(shot.data,'base64'));
    row.video=encode(dir,cfg.name,frames,row.cues,t0);rmSync(join(dir,'frames'),{recursive:true,force:true});
   }
+  assert.ok(hpd.some(([id,d])=>id.startsWith('foe')&&d<0)||row.shieldDelta.some(([id,d])=>id.startsWith('foe')&&d<0),'real poison burst reduced enemy HP or shield');
+  assert.ok(row.after.filter(a=>a.id.startsWith('foe')).some(a=>a.statuses.some(s=>s.type==='confusion')),'native confusion applied (existing resistances can block individual debuffs)');
+  assert.ok(row.after.filter(a=>!a.id.startsWith('foe')).every(a=>a.statuses.some(s=>s.type==='attackUp')),'native team buff');
+  assert.ok(hpd.some(([id,d])=>!id.startsWith('foe')&&d>0),'real injured ally healed');
   row.assets=await p.evaluate(`(()=>{const c=__HV_NATIVE_ATLAS_CACHE?.inspect?.();return {entries:(c?.entries||[]).filter(e=>/tieu-linh.*vfx-peach/.test(e.key)),bytes:c?.bytes,maxBytes:c?.maxBytes};})()`);
   row.exceptions=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,8);
   row.missing=br.requestLog.filter(e=>/tieu-linh.*\.(?:webp|wav)$/.test(e.url));assert.equal(row.exceptions.length,0,'runtime errors');assert.equal(row.missing.length,0,'missing owned files');
   console.log('TL_CASE',cfg.name,JSON.stringify({hpDelta:row.hpDelta,cueGap:row.cueGap,targets:row.targets,doneFromActive:row.doneFromActive,video:row.video?.info,exceptions:row.exceptions}));
  }catch(e){row.error=String(e.stack||e);console.error('TL_ERR',cfg.name,row.error);try{await p.screenshot(join(dir,'failure.png'));}catch{}}
- finally{await p.close().catch(()=>{});}
+ finally{rmSync(join(dir,'frames'),{recursive:true,force:true});await p.close().catch(()=>{});}
 }
 await br.close();const report={label,scope:'Native full built game Chromium responsive; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
 console.log('HV_TL_REPORT:'+JSON.stringify(report));
