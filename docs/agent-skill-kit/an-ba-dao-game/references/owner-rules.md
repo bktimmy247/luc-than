@@ -1,6 +1,6 @@
 # Luật đang có hiệu lực của chủ game
 
-Ghi thành luật, chốt đến 27/12/2026. Lời mới của chủ game luôn thắng file này. Khi tài liệu cũ trong repo nói khác, theo file này rồi hỏi lại nếu còn phân vân.
+Ghi thành luật, chốt đến 28/12/2026. Lời mới của chủ game luôn thắng file này. Khi tài liệu cũ trong repo nói khác, theo file này rồi hỏi lại nếu còn phân vân.
 
 ## Quyền làm và quyền gộp
 - Mỗi PR gộp vào main cần chủ game đồng ý cho đúng PR đó. Đồng ý một hình, một concept hay một PR không phải đồng ý cho cái khác.
@@ -22,6 +22,7 @@ Ghi thành luật, chốt đến 27/12/2026. Lời mới của chủ game luôn 
 
 ## VFX
 - Không chớp trắng ở bất kỳ hiệu ứng nào, cả nền lẫn vệt chém. Ngoại lệ duy nhất: ánh trắng 0,1 giây có sẵn trên người địch ở mười tướng cũ, để nguyên.
+- Nâng cấp ulti cũ là giữ ý của ulti đó và làm nó đẹp hơn, không thay bằng ý mới. Cách làm: [upgrade-ulti.md](upgrade-ulti.md).
 - Mỗi ulti một cái kết riêng. Không dùng chung kiểu nổ nứt nền.
 - Khi mọi thứ tan đi vẫn phải còn dư âm trên sàn, hoặc có thêm một nhịp sát thương. Không để sân trống đột ngột.
 - Vật và ánh sáng không được trông như nhựa bóng, mạ vàng đặc. Năng lượng phải trong, mép loãng, lõi sáng.
@@ -34,6 +35,7 @@ Ghi thành luật, chốt đến 27/12/2026. Lời mới của chủ game luôn 
 - Ulti của Ngư Cốt, Thiết Hạc, Trúc Nhân, Hồ Lô, Đinh Ba, Xích Nhật, Mộ Bia, Tịnh Mặc, Lăng Tiêu, Cốt Luân, Đào Ngẫu, Chu Tước.
 - Ulti của Hỏa Tinh Lân, Trùng Cổ, Vạn Tượng. Triều Cốt giữ ulti cũ.
 - Khắc Ấn: ý tưởng ulti mới đã chọn nhưng chưa được cho gộp, đừng tự dựng hay đề xuất ý khác.
+- Thiết Phiến Kê Nữ: bản nâng cơn lốc đang chờ chủ game xem, đừng làm bản khác.
 - Toán Bàn, Tiểu Linh, Tỏa Liên: chỉ nâng cấp từ ulti cũ bằng ánh sáng trong, chưa chốt, đừng tự làm.
 - Tướng giữ đòn thường gốc: xem danh sách trong `docs/ATK-CO-LUC-GUIDE.md` (PR 674, còn là nháp).
 

@@ -9,6 +9,7 @@
 | Chrome và `CHROME_PATH` | chụp trong trận | chỉ đọc và chạy test được |
 | Python 3 với `numpy`, `pillow` | vẽ và đóng trang hiệu ứng | không làm được hình mới |
 | thêm `scipy`, `opencv-python-headless` | tách nền | không đóng gói được tướng |
+| thêm `opencv-python-headless`, `numba` | bộ cọ trong `scripts/vfx/` | không vẽ được nét lớn; hỏi chủ game trước khi cài |
 | `ffmpeg` | clip, tiếng | không tách khung, không trộn tiếng |
 | `gh` hoặc quyền đẩy GitHub | mở PR nháp | giao tệp cho chủ game |
 
@@ -31,7 +32,7 @@ git fetch --depth 1 origin ban-giao:refs/remotes/origin/ban-giao
 git show origin/ban-giao:huong-dan/DUNG-TUONG.md
 git show origin/ban-giao:huong-dan/TIEU-CHUAN-ULTI.md
 ```
-Nhánh `ban-giao` chỉ để đọc, **không bao giờ gộp**. Cần chạy công cụ trong đó thì mở thư mục riêng: `git worktree add --detach ../ban-giao origin/ban-giao`. Hai chỗ cũ trong nhánh: bảng ai đang làm tướng nào, và mẫu hình Tiểu Linh (nay so với tướng mới trong game). Bộ cọ `net3.py` thiếu tệp `net.py` nên chưa chạy được, chỉ đọc lấy ý.
+Nhánh `ban-giao` chỉ để đọc, **không bao giờ gộp**. Cần chạy công cụ trong đó thì mở thư mục riêng: `git worktree add --detach ../ban-giao origin/ban-giao`. Hai chỗ cũ trong nhánh: bảng ai đang làm tướng nào, và mẫu hình Tiểu Linh (nay so với tướng mới trong game). Bộ cọ `net3.py` trong đó thiếu một tệp nên không chạy; dùng `scripts/vfx/but_ve.py` của bộ kỹ năng này.
 
 ## Tài liệu trên main lệch với code (soát 27/12/2026)
 | Tài liệu | Chỗ lệch | Làm theo |
@@ -55,5 +56,6 @@ Các tệp cùng cảnh: `scripts/hero/find-idle-loop.py`, `pack-idle-fixed-loop
 Bộ tài liệu này được soát trên Linux với main `4102c19`.
 
 - **Đã chạy:** tải mới, dựng game (khoảng 3 phút), resync, hero-doctor, chụp ảnh tĩnh, cả bộ test, bài tập đầu tiên, tạo bộ kịch bản tướng, chụp giả iPhone, giả lập cân bằng.
-- **Có một chỗ thay thế:** máy thử không cài `sharp`, dùng bản giả bằng Python.
+- **Có một chỗ thay thế:** máy thử không cài `sharp`, dùng bản giả bằng Python. CI của PR thì chạy `sharp` thật và qua hết.
+- **Ngày 28/12/2026, main `b8c78bd`:** chạy đủ bài tập 2 và mọi công cụ trong `scripts/vfx/`.
 - **Chưa chạy:** mọi lệnh trên Windows và PowerShell, trình đóng gói Kiếm Thế, Blender, tạo ảnh/clip/giọng, iPhone thật.

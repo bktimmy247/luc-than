@@ -12,8 +12,10 @@ node scripts/qa-atk-ba-tuong.mjs truoc tan_nguyet:player:1:ultimate
 - Phe `player` hoặc `enemy`. Bỏ `ultimate` là chụp đòn thường.
 - Ảnh ở `evidence/atk3/<nhãn>/<tên>/fNNNN.jpg`, mỗi số là một khung 1/60 giây. `meta.json` có lịch trừ máu, lịch tiếng và lỗi trang.
 - Script dùng đồng hồ giả nên không rớt khung. Vào chiêu có thể lệch vài khung giữa hai lần chạy, vì vậy so **khoảng cách** giữa các lần trừ máu, không so số tuyệt đối.
-- Khung chụp là màn ngang 960×540. Cần điện thoại dọc và giả iPhone thì dùng `shots.mjs` của nhánh `ban-giao` với `IOS=1` và `doc:390:844:3`.
-- Không đưa thư mục `evidence/atk3/` vào commit.
+- Khung chụp là màn ngang 960×540. Cần điện thoại dọc, giả iPhone, đúng mốc ms thì dùng [../scripts/vfx/chup-moc.mjs](../scripts/vfx/chup-moc.mjs).
+- So trước và sau: canh hai bộ ảnh theo lần tụt máu cuối trong `meta.json`, đừng canh theo số khung.
+- Đừng chụp cùng lúc với chạy test. Máy nghẽn thì ảnh thiếu hình, dễ tưởng là lỗi.
+- Không đưa thư mục `evidence/atk3/` vào commit. Nộp một, hai tấm ghép nhỏ.
 
 ## Soi bằng mắt
 Ghép 6–8 ảnh theo mốc `hits` thành một tấm, xem ở cỡ điện thoại rồi trả lời:
@@ -36,7 +38,7 @@ Test xanh không có nghĩa là đẹp, cũng không có nghĩa là **thấy đ�
 | `node --test tests/<slug>.test.mjs tests/ult-scene.test.mjs` | sai luật chiêu, màu trắng, quá ngân sách ảnh |
 | `npm test` | toàn bộ (dựng lại game trước, mất nhiều phút) |
 
-Mốc ngày 27/12/2026 trên main `4102c19`: 3.613 test. Lần chạy này thay `sharp` bằng bản giả vì không cài gói, nên 5 test đo ảnh trượt; chưa chạy với `sharp` thật ở đây. Test trượt trên main sạch thì ghi lại tên, không sửa chung vào việc của mình.
+Mốc ngày 27/12/2026 trên main `4102c19`: 3.613 test. CI với `sharp` thật qua hết. Máy không có `sharp` thì vài test đo ảnh trượt, cài đủ rồi hãy kết luận. Test trượt trên main sạch thì ghi lại tên, không sửa chung vào việc của mình.
 
 ## Trên iPhone
 - Chrome máy tính không cho thấy lỗi mờ và lỗi thiếu bộ nhớ của iPhone. Giả iPhone chỉ bắt được một phần.

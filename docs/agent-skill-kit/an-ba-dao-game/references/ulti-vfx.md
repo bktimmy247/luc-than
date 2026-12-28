@@ -1,6 +1,6 @@
 # Làm VFX ulti: từ ý tưởng tới khung hình trong game
 
-Đọc sau `combat-vfx.md` và [owner-rules.md](owner-rules.md). Nền tảng nằm ở `docs/ULTI-VFX-GUIDE.md` và `docs/VFX-HUONG-DAN-CHI-TIET.md`; file này ghi phần hai tài liệu đó chưa có: khối `acting`, cách vẽ và cách soi. Đòn thường có tài liệu riêng: `docs/ATK-CO-LUC-GUIDE.md` (PR 674).
+Đọc sau `combat-vfx.md` và [owner-rules.md](owner-rules.md). Sửa cho đẹp một ulti đang có thì đọc thêm [upgrade-ulti.md](upgrade-ulti.md). Nền tảng nằm ở `docs/ULTI-VFX-GUIDE.md` và `docs/VFX-HUONG-DAN-CHI-TIET.md`; file này ghi phần hai tài liệu đó chưa có: khối `acting`, cách vẽ và cách soi. Đòn thường có tài liệu riêng: `docs/ATK-CO-LUC-GUIDE.md` (PR 674).
 
 ## 1. Ý tưởng
 1. Mở tranh tướng, clip ulti, mô tả chiêu. Ý phải lấy từ vũ khí, dáng và chất liệu nhìn thấy, không suy từ cái tên.

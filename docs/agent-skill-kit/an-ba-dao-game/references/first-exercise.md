@@ -139,7 +139,12 @@ node ../bai-tap/nap.mjs . tan-nguyet
 node scripts/qa-atk-ba-tuong.mjs sau tan_nguyet:player:1:ultimate
 ```
 
-**5. Làm cho đẹp.** Bản mẫu ở trên qua hết test nhưng **cố ý chưa đẹp**: hạt to bị nhòe thành cục và phủ lên tướng. Sửa ít nhất hai lần, mỗi lần chỉ đổi một điều và chụp lại. Gợi ý: hạt nhỏ và sắc hơn, ô lớn hơn thay vì phóng to, chia một lớp `floor` dưới chân và ít hạt ở `over`, thêm vệt mỏng nằm trên sàn.
+**5. Làm cho đẹp.** Bản mẫu ở trên qua hết test nhưng **chưa đẹp**. Hạt to bị nhòe thành cục và phủ lên tướng, cộng ba lỗi nằm sẵn trong `bui.py`:
+- mọi hạt bật từ một đường ngang nên khung đầu là một vệt thẳng: cho chỗ bật lệch cả chiều dọc;
+- `clip(-.46, .46)` dồn hạt vào hai cột đứng ở mép: bốc lại số khác thay vì cắt;
+- khung cuối mờ về 0 nên bụi biến mất chứ không lắng: giữ lại vài phần trăm hạt nằm trên sàn.
+
+ Sửa ít nhất hai lần, mỗi lần chỉ đổi một điều và chụp lại. Gợi ý: hạt nhỏ và sắc hơn, ô lớn hơn thay vì phóng to, chia một lớp `floor` dưới chân và ít hạt ở `over`, thêm vệt mỏng nằm trên sàn.
 
 ## Đạt khi
 - [ ] Trang ảnh dưới 12 MiB, 0 điểm gần trắng, 0 điểm chạm mép, tên tệp đúng mã sha256.

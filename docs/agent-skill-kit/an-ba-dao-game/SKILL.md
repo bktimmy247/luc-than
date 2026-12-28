@@ -19,11 +19,12 @@ Dùng khi làm UI/UX, tướng, VFX/SFX, hiệu năng, gameplay, test hoặc rev
 - Phối hợp agent, giao việc, bàn giao, review/merge: [references/coordination.md](references/coordination.md).
 - **Luôn đọc trước khi vẽ hoặc sửa tướng:** luật đang có hiệu lực của chủ game, [references/owner-rules.md](references/owner-rules.md).
 - Làm ulti từ ý tưởng tới khung hình, khối `acting`: [references/ulti-vfx.md](references/ulti-vfx.md).
+- Nâng một ulti cũ mà vẫn giữ ý của nó, kèm bộ công cụ vẽ: [references/upgrade-ulti.md](references/upgrade-ulti.md).
 - Làm tướng mới trọn bộ: [references/new-hero.md](references/new-hero.md).
 - Dựng, chụp ảnh trong trận, soi, test: [references/capture-review.md](references/capture-review.md).
 - Lỗi đã gặp và cách sửa: [references/pitfalls.md](references/pitfalls.md).
 - Máy cần gì, tài liệu nào trong repo đang cũ: [references/pc-setup.md](references/pc-setup.md).
-- Bài tập đầu tiên, làm trước khi nhận việc thật: [references/first-exercise.md](references/first-exercise.md).
+- Bài tập đầu tiên, làm trước khi nhận việc thật: [references/first-exercise.md](references/first-exercise.md). Bài hai, sau khi bài đầu được duyệt: [references/second-exercise.md](references/second-exercise.md).
 
 ## Cách làm
 - Giữ art/motif đã duyệt, ưu tiên tài nguyên thật có sẵn. Chữ, giá, số lượng, điểm tích và trạng thái là dữ liệu sống, không đóng cứng vào ảnh.
