@@ -336,13 +336,19 @@ var ULT_PAINTERS=(()=>{
   const R=h=>30+124*Math.max(0,h)**1.05+22*Math.exp(-(((h-1)/.18)**2)),lerp=(a,b,k)=>a+(b-a)*k;
   const off=A=>A.wide?(A.P('home',0,0).x-A.X(128))/CSS:0;
   /** One layer of a whirl standing at css (x,y), z = 1 is as tall as the painting; both layers of one whirl share t and slot. */
-  const whirl=(A,key,x,y,z,a,o={})=>{if(a<=.01||z<=.01)return;A.spr(key,o.fr??Math.floor((((A.age+(o.dt||0))/(o.ms||50))%N+N)%N),A.X(x),A.Y(y),(key==='locbung'?12.01:10.512)*z,{a,sx:o.sx,sy:o.sy,rot:o.rot,slot:o.slot||0});};
+  const whirl=(A,key,x,y,z,a,o={})=>{
+   if(a<=.01||z<=.01)return;const put=(fr,al,slot)=>A.spr(key,fr,A.X(x),A.Y(y),(key==='locbung'?12.01:10.512)*z,{a:al,sx:o.sx,sy:o.sy,rot:o.rot,slot});
+   if(o.fr!=null)return put(o.fr,a,o.slot||0);
+   // the turn is painted in 12 steps: each step melts into the next one, so it never ticks. Odd and even steps keep a canvas of their own.
+   const v=(((A.age+(o.dt||0))/(o.ms||50))%N+N)%N,n=Math.floor(v),q=v-n,m=(n+1)%N,sl=20+2*(o.slot||0);
+   put(n,a*Math.min(1,1.7*(1-q)),sl+n%2);put(m,a*Math.min(1,1.7*q),sl+m%2);
+  };
   const LAYERS=['locsau','loctruoc'];
   /** The two whirls of the old ultimate: out of her spin, one over the back row, one round the front row, cutting across each other. */
   const twin=(A,i)=>{
-   const t=A.age,D=off(A),q=A.k(1010,1460,'in2'),w=A.k(1460,1760,'linear'),v=i?1:-1,x0=128+D,y0=486;
-   const x=t<1460?lerp(x0,i?246:270,q)+34*Math.sin(Math.PI*q):lerp(i?246:270,i?352:300,w)+(w>.6?(CX-(i?352:300))*(w-.6)/.4:0),y=t<1460?lerp(y0,i?700:352,q)+v*24*Math.sin(Math.PI*q):lerp(i?700:352,i?372:676,w)+(w>.6?(CY-(i?372:676))*(w-.6)/.4:0);
-   return {x,y,z:lerp(.21,.34,q)*(1-.25*A.k(1660,1780)),a:A.k(1000,1080)*(1-A.k(1690,1790)),rot:(t<1460?10*q:-12*w)};
+   const t=A.age,D=off(A),q=A.k(1010,1460,'in2'),w=A.k(1490,1800,'io'),v=i?1:-1,x0=128+D,y0=486;
+   const x=t<1490?lerp(x0,i?246:270,q)+34*Math.sin(Math.PI*q):lerp(i?246:270,i?352:300,w)+(w>.6?(CX-(i?352:300))*(w-.6)/.4:0),y=t<1490?lerp(y0,i?700:352,q)+v*24*Math.sin(Math.PI*q):lerp(i?700:352,i?372:676,w)+(w>.6?(CY-(i?372:676))*(w-.6)/.4:0);
+   return {x,y,z:lerp(.21,.34,q)*(1-.25*A.k(1700,1820)),a:A.k(1000,1080)*(1-A.k(1720,1830)),rot:10*q*(1-w)-12*w};
   };
   const giant=A=>{const k=A.k,g=k(1640,2020,'back'),s=k(2690,2846,'in2');return {x:CX,y:CY,z:Z*(.26+.74*g),sx:(1-.46*s)*(1+.025*Math.sin(A.age/90)),sy:1+.05*s,a:k(1640,1740)*(A.age<H3?1:0),s};};
   const pose=(A,s)=>{
@@ -364,19 +370,19 @@ var ULT_PAINTERS=(()=>{
    floor(A){
     const t=A.age,k=A.k,D=off(A),own=k(230,820,'out')*(1-k(1000,1080)),big=k(1640,2000)*(1-k(H3+80,3300));for(const [key,till] of [['longvu',E],['vet',H4+300]])if(t<till)A.sheet(key);
     A.dot(A.X(235),A.Y(470),4.9*A.H,'#5a1606',.80*k(200,900)*(1-k(3300,4000)),'source-over');A.dot(A.X(CX),A.Y(440),3.6*A.H,'#c8480c',.50*big+.35*k(H3-10,H3+40)*(1-k(H3+60,H3+420)),'lighter');A.dot(A.X(CX),A.Y(CY-6),2.0*A.H,'#ff8a28',.42*big,'lighter');
-    A.dot(A.X(128+D),A.Y(486),1.5*A.H,'#ff7a22',.55*own,'lighter');whirl(A,'locsau',128+D,496,(.08+.15*own)*(A.wide?1.6:1),own,{slot:1,ms:42});
+    A.dot(A.X(128+D),A.Y(486),1.5*A.H,'#ff7a22',.55*own,'lighter');whirl(A,'locsau',128+D,496,(.08+.15*own)*(A.wide?1.6:1),own,{slot:0,ms:42});
     for(const s of A.L){const w=small(A,s);A.dot(s.x,s.y,.8*A.H,'#f0701c',.5*w.on,'lighter');whirl(A,'locsau',w.x,w.y,w.z,w.on,{slot:4,ms:40});}
    },
    mid(A){
-    const t=A.age,g=giant(A);if(t>990&&t<1800)for(let i=0;i<2;i++){const w=twin(A,i);whirl(A,'locsau',w.x,w.y,w.z,w.a,{slot:1,ms:44,rot:w.rot});}
+    const t=A.age,g=giant(A);if(t>990&&t<1835)for(let i=0;i<2;i++){const w=twin(A,i);whirl(A,'locsau',w.x,w.y,w.z,w.a,{slot:1,ms:44,rot:w.rot});}
     whirl(A,'locsau',g.x,g.y,g.z,g.a,{sx:g.sx,sy:g.sy,slot:2});
     if(t<=960||t>=E-20)return;
     A.L.map(s=>[s,pose(A,s)]).filter(q=>q[1].depth<=.12).sort((a,b)=>a[1].depth-b[1].depth).forEach(([s,p])=>foe(A,s,p));
    },
    over(A){
     const t=A.age,k=A.k,H=A.H,D=off(A),own=k(230,820,'out')*(1-k(1000,1080)),put=A.sheet('longvu'),g=giant(A);
-    whirl(A,'loctruoc',128+D,496,(.08+.15*own)*(A.wide?1.6:1),own*.88,{slot:1,ms:42});
-    if(t>990&&t<1800)for(let i=0;i<2;i++){const w=twin(A,i);whirl(A,'loctruoc',w.x,w.y,w.z,w.a,{slot:1,ms:44,rot:w.rot});}
+    whirl(A,'loctruoc',128+D,496,(.08+.15*own)*(A.wide?1.6:1),own*.88,{slot:0,ms:42});
+    if(t>990&&t<1835)for(let i=0;i<2;i++){const w=twin(A,i);whirl(A,'loctruoc',w.x,w.y,w.z,w.a,{slot:1,ms:44,rot:w.rot});}
     whirl(A,'loctruoc',g.x,g.y,g.z,g.a*.94,{sx:g.sx,sy:g.sy,slot:2});
     if(t>960&&t<E-20)A.L.map(s=>[s,pose(A,s)]).filter(q=>q[1].depth>.12).sort((a,b)=>a[1].depth-b[1].depth).forEach(([s,p])=>foe(A,s,p));
     // embers carried round the giant whirl, some in front of it
