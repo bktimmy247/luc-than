@@ -18,7 +18,7 @@ test('paid campaign exit patches only existing owner entry points; skip/result/s
    const a=battle.indexOf(marker),z=battle.indexOf('\n  function ',a+marker.length);assert.ok(a>=0);assert.ok(b.includes(battle.slice(a,z)));
  }
  assert.equal(patchCampaignExitHost(h),h);assert.equal(patchCampaignExitBattle(b),b);
- for(const p of ['src/ui/hub-back-runtime.js','src/ui/folded/hub-back-v1-body.html'])assert.match(read(p),/HonVietCampaignExitHost\?\.request\('hub',chip,false\)/);
+ for(const p of ['src/ui/hub-back-runtime.js','src/ui/folded/hub-back-v1-body.html']){assert.match(read(p),/HonVietCampaignExitHost\?\.request\('hub',chip,false\)/);assert.match(read(p),/!overlayOpen\(\) && document\.body\.classList\.contains\('hv-campaign-exit-open'\)/);}
 });
 function harness(){
  const events={},nodes={},button=name=>({disabled:false,focusCount:0,focus(){this.focusCount++},addEventListener(type,fn){events[name+':'+type]=fn}});
@@ -45,4 +45,14 @@ test('result or session change invalidates the prompt before confirm; failed han
  h.mode='battle';h.api.request(h.ctx());h.session='b';h.tick();assert.equal(h.d.open,false);assert.equal(h.commits,0);
  h.api.request(h.ctx('b'));h.fail=true;h.click('leave');assert.equal(h.d.open,true);assert.match(h.error.textContent,/Chưa rời trận/);assert.equal(h.stay.disabled,false);
  h.fail=false;h.click('leave');assert.equal(h.commits,1);assert.equal(h.d.open,false);
+});
+
+test('host Back sync does not rewrite an absent body class and retrigger its own observer',()=>{
+ const source=read('src/ui/hub-back-runtime.js'),start=source.indexOf('  function sync() {'),end=source.indexOf('  function hideBattleOverlay()',start);
+ let opened=false,present=false,removes=0;
+ const c=vm.createContext({overlayOpen:()=>opened,needed:()=>opened,chip:{classList:{toggle(){}}},document:{body:{classList:{contains:()=>present,remove:()=>{removes++;present=false}}}}});
+ vm.runInContext(source.slice(start,end),c);
+ vm.runInContext('sync();sync()',c);assert.equal(removes,0);
+ present=true;vm.runInContext('sync();sync()',c);assert.equal(removes,1);
+ opened=true;present=true;vm.runInContext('sync()',c);assert.equal(removes,1);
 });

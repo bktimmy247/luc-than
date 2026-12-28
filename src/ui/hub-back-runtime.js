@@ -44,7 +44,7 @@
     return overlayOpen() || endOpen() || gearInner();
   }
   function sync() {
-    if (!overlayOpen()) document.body.classList.remove('hv-campaign-exit-open');
+    if (!overlayOpen() && document.body.classList.contains('hv-campaign-exit-open')) document.body.classList.remove('hv-campaign-exit-open');
     chip.classList.toggle('is-on', needed());
   }
   function hideBattleOverlay() {

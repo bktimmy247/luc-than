@@ -6,7 +6,7 @@
     catch(_){return false;}
   };
   function dimParent(value){
-    try{if(parent!==window)parent.document.body.classList.toggle('hv-campaign-exit-open',value);}catch(_){}
+    try{if(parent!==window){const classes=parent.document.body.classList;if(classes.contains('hv-campaign-exit-open')!==value)classes.toggle('hv-campaign-exit-open',value);}}catch(_){}
   }
   function restoreFocus(trigger){
     try{if(trigger?.isConnected&&trigger.getClientRects().length)trigger.focus({preventScroll:true});}catch(_){}
