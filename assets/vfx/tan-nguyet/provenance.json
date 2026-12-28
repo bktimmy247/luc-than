@@ -76,8 +76,8 @@
       "sha256": "a8e1ad763596e5d3f6b95ee62700d34b90fa45d56692162e049b8208296bff6a",
       "bytes": 173140
     },
-    "vfx-ult-bui": {
-      "file": "vfx-ult-bui-b0ed06be.webp",
+    "vfx-ult-bui-floor": {
+      "file": "vfx-ult-bui-floor-63fdfd65.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -85,14 +85,32 @@
       "cellH": 180,
       "atlasWidth": 1600,
       "atlasHeight": 360,
-      "frameMs": 90,
+      "frameMs": 105,
       "blend": "source-over",
       "pivot": 200,
       "foot": 155,
-      "role": "bụi trăng lắng xuống (bài tập)",
-      "keying": "vẽ bằng numpy",
-      "sha256": "b0ed06bef10d26941b41d0be94af217e27ea9d58da881ebe16a3403ee153f831",
-      "bytes": 86344
+      "role": "vệt bụi tím mỏng nằm trên sàn (lớp floor)",
+      "keying": "vẽ bằng numpy (vật lý rơi, 2 lớp)",
+      "sha256": "63fdfd653345c24752a282f6e0ace0702ea1403df89a4e6621e2b491fd61d145",
+      "bytes": 12622
+    },
+    "vfx-ult-bui-over": {
+      "file": "vfx-ult-bui-over-b3367e1f.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 400,
+      "cellH": 180,
+      "atlasWidth": 1600,
+      "atlasHeight": 360,
+      "frameMs": 105,
+      "blend": "source-over",
+      "pivot": 200,
+      "foot": 155,
+      "role": "hạt bụi tím bay lên rồi rơi, có bóng mờ (lớp over)",
+      "keying": "vẽ bằng numpy (vật lý rơi, 2 lớp)",
+      "sha256": "b3367e1fad35cf4e6e790b5acca0f2f44732eb17b7aefd33d7d9a9ba30ffaee5",
+      "bytes": 19630
     }
   },
   "sfx": {
