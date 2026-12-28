@@ -2131,20 +2131,25 @@ function authoredBronzeGazeUnder(k){
   const R=n=>authoredBackdropRand(184+j,n),x=c.left+c.width*(j%2?.82:.18)+(reduced?0:H*.26*Math.sin(t*.0014+j)),y=c.top+c.height*(.12+.28*Math.floor(j/2)),w=Math.min(c.width*.76,H*3.40);
   authoredBronzeGazeSprite(k,'cloud',reduced?j:t*.009+j,x,y,w,w*.72,.12*(j%2?1:-1),lv*on*(.54+R(1)*.26));
  }
- // Cathedral of original carved eyes. Distant eyes near sky and middle-edge
- // planes; distinct depths, blink phases and real iris silhouettes.
- for(let j=0;j<19;j++){
-  const R=n=>authoredBackdropRand(412+j,n),side=j%2,topEye=j<5,n=(j<5?j:Math.floor((j-5)/2));
-  const x=topEye?c.left+c.width*(.10+j*.198):c.left+c.width*(side?.91:.09);
-  const y=topEye?c.top+H*(.28+.19*R(1)):c.top+c.height*(.18+.105*n)+H*.10*(R(1)-.5);
-  const w=Math.min(c.width*(topEye?.13+.026*R(2):.17+.068*R(2)),H*(topEye?.64:.98+.34*R(2)));
-  const appear=bronzeGazeSm((age-k.from-(j%7)*49)/340),blink=reduced?0:Math.max(0,Math.sin(t*.002+j*1.7)-.977)*39;
+ // Dimensional cathedral of original bronze eyes, arranged in three
+ // irregular planes, not graphic borders. Screen-safe physical eye positions
+ // are inset for the existing camera push/zoom, with varied sizes and timing.
+ for(let j=0;j<21;j++){
+  const R=n=>authoredBackdropRand(412+j,n),side=j%2,far=j<6,mid=j>=6&&j<15,near=!far&&!mid;
+  const phase=far?j/5:mid?(j-6)/8:(j-15)/5;
+  const rx=far?.12+.70*phase+(R(3)-.5)*.045:mid?.22+.56*((R(3)+phase*.52)%1):side?.74+.085*R(3):.15+.085*R(3);
+  const ry=far?.08+.105*R(1):mid?.21+.61*phase+(R(1)-.5)*.068:.29+.58*phase+(R(1)-.5)*.115;
+  const w=Math.min(c.width*(far?.09+.055*R(2):mid?.102+.065*R(2):.17+.044*R(2)),H*(far?.50+.30*R(2):mid?.66+.33*R(2):1.02+.36*R(2)));
+  const inset=w*.63+c.width*.045,x=Math.max(c.left+inset,Math.min(c.right-inset,c.left+c.width*rx)),y=Math.max(c.top+w*.40,Math.min(c.bottom-w*.40,c.top+c.height*ry));
+  const appear=bronzeGazeSm((age-k.from-(j%7)*46-(near?120:0))/Math.max(220,340+R(4)*110));
+  const blink=reduced?0:Math.max(0,Math.sin(t*(.0017+.0008*R(5))+j*1.7)-.977)*39;
   const o=Math.max(0,appear-Math.min(1,blink)),fr=close>.45?7:Math.min(6,Math.round(o*6));
-  const a=scene*appear*(topEye?.45:.70)*(.92+.1*pulse),rot=(side?-.09:.09);
-  authoredBronzeGazeSprite(k,'cloud',reduced?1:t*.011+j,x,y,w*1.60,w*.93,rot,a*.35);
-  authoredBronzeGazeSprite(k,'small-eye',fr,x,y,w*(.85+.15*o),w*.56,rot,a);
-  const q=bronzeGazeSm((age-(k.release-260))/180)*(1-bronzeGazeSm((age-first+55)/170));
-  if(!reduced&&q>.01&&j%2===0)authoredBronzeGazeThread(k,x,y,mx,my,w*.12,a*q*.58,t*.014+j);
+  const deep=far?.32+.22*R(6):mid?.39+.24*R(6):.67+.18*R(6),a=scene*appear*deep*(.90+.14*pulse),rot=(R(7)-.5)*.29;
+  authoredBronzeGazeSprite(k,'cloud',reduced?1:t*.011+j,x,y,w*1.74,w*1.12,rot,a*.64);
+  if(near||j===8||j===11)authoredBronzeGazeSprite(k,'relic',0,x,y,w*.97,w*.96,rot+(reduced?0:t*.00027)*(side?1:-1),a*.27);
+  authoredBronzeGazeSprite(k,'small-eye',fr,x,y,w*(.78+.22*o),w*.56,rot,a);
+  const pull=bronzeGazeSm((age-(k.release-260))/180)*(1-bronzeGazeSm((age-first+55)/170));
+  if(!reduced&&pull>.01&&(mid||near)&&j%2===0)authoredBronzeGazeThread(k,x,y,mx,my,w*.13,a*pull*.58,t*.014+j);
  }
  // Original cast herald: bronze halo and iris stay separate and rotate before
  // projection (true source engravings, no geometry standing in for the eye).
@@ -2152,13 +2157,13 @@ function authoredBronzeGazeUnder(k){
  authoredBronzeGazeSprite(k,'relic',0,mx,my,ring,ring,spin,still*.36);
  authoredBronzeGazeSprite(k,'relic',0,mx,my,ring*.78,ring*.78,-spin*.74,still*.28);
  const focus=bronzeGazeSm((age-(k.release-340))/520)*(1-bronzeGazeSm((age-last-280)/560)),rw=Math.min(c.width*.75,H*(2.15+.86*focus+.38*pulse));
- authoredBronzeGazeGlyph(k,fx,fy+H*.14,rw,spin*.78,lv*focus*.69);
+ authoredBronzeGazeGlyph(k,fx,fy+H*.14,rw,spin*.78,lv*focus*.53);
  authoredBronzeGazeSprite(k,'reflection',Math.floor((age-k.from)/110),fx,fy+H*.11,rw*1.10,rw*.48,0,lv*focus*.61);
  for(const t of T){
   const d=age-t.at,q=bronzeGazeSm((d+310)/310)*(1-bronzeGazeSm((d-240)/650));
   if(q<=.003)continue;
   authoredBronzeGazeGlyph(k,t.x,t.y+t.h*.025,t.h*(.90+.25*q),-spin+t.i,lv*q*.42);
-  if(d>=0)authoredBronzeGazeSprite(k,'reflection',Math.min(5,Math.floor(d/100)),t.x,t.y+t.h*.06,t.h*(1.26+.63*bronzeGazeSm(d/400)),t.h*.65,0,lv*q*.83);
+  if(d>=0)authoredBronzeGazeSprite(k,'reflection',Math.min(5,Math.floor(d/100)),t.x,t.y+t.h*.06,t.h*(1.33+.72*bronzeGazeSm(d/400)),t.h*.63,0,lv*q*.93);
  }
  // Actual original eye lids and iris animate through the opening and strike.
  // Keep its apparent size stable during the matched upper/lower owner crop.
@@ -2187,11 +2192,11 @@ function authoredBronzeGazeOver(k){
  for(const t of T){
   const z=age-t.at;if(z<0||z>670)continue;
   const q=bronzeGazeSm((z+40)/55)*(1-bronzeGazeSm((z-140)/530)),p=bronzeGazeSm(z/520);
-  authoredBronzeGazeSprite(k,'reflection',Math.min(5,Math.floor(z/100)),t.x,t.y-t.h*.12,t.h*(1.06+1.10*p),t.h*(.48+.20*p),0,lv*q*.70);
+  authoredBronzeGazeSprite(k,'reflection',Math.min(5,Math.floor(z/100)),t.x,t.y-t.h*.12,t.h*(1.10+1.17*p),t.h*(.49+.19*p),0,lv*q*.91);
   if(reduced)continue;
-  for(let j=0;j<5;j++){
+  for(let j=0;j<7;j++){
    const R=v=>authoredBackdropRand(721+t.i*17+j,v),p=z/(430+R(1)*180);if(p>=1)continue;
-   const a=R(2)*Math.PI*2,r=t.h*(.41+.62*R(3))*(1-(1-p)**2),x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r*.42-t.h*(.18+.40*R(4))*Math.sin(p*Math.PI),size=t.h*(.065+.16*R(5));
+   const a=R(2)*Math.PI*2,r=t.h*(.41+.62*R(3))*(1-(1-p)**2),x=t.x+Math.cos(a)*r,y=t.y+Math.sin(a)*r*.42-t.h*(.18+.40*R(4))*Math.sin(p*Math.PI),size=t.h*(.078+.19*R(5));
    if(x-size<c.left||x+size>c.right||y-size<c.top||y+size>c.bottom)continue;
    authoredBronzeGazeSprite(k,'shard',(j+t.i)%6,x,y,size,size,a+p*3.6,lv*q*(1-p)*.92);
   }
