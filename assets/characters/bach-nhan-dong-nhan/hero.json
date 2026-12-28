@@ -224,6 +224,19 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "bronzeGaze": {
+            "art": [
+              "vfx-bn-main-eye",
+              "vfx-bn-small-eye",
+              "vfx-bn-relic",
+              "vfx-bn-impact",
+              "vfx-bn-cloud",
+              "vfx-bn-gaze",
+              "vfx-bn-shard",
+              "vfx-bn-reflection"
+            ],
+            "source": "Dot VFX 28 Dec 2026: original bronze iris/gear sculptural eye + compact offline atmosphere, native stage:gaze contacts preserved, original eyes backdrop and stage fallback unchanged."
           }
         }
       }
