@@ -1,0 +1,77 @@
+name: Xich Nhat V8 native ultimate QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/characters/xich-nhat-dao-dong/hero.json'
+      - 'assets/vfx/xich-nhat-dao-dong/**'
+      - 'scripts/qa-xich-nhat-*.mjs'
+      - '.github/workflows/xich-nhat-v8-qa.yml'
+permissions: {contents: read}
+concurrency:
+  group: xich-nhat-v8-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.head_ref == 'dot/xich-nhat-nhat-thuc-v8'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'before' && '25a143d51c3a3655dc01a8f9338b3d7634fffc70' || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Build actual game
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Native casts at two game speeds and both sides
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export HV_XN_REVISION="$(git rev-parse HEAD)"
+          mkdir -p evidence/xn
+          HV_XN_RECORD=1 node ../pr/scripts/qa-xich-nhat-ulti.mjs . evidence/xn/player-x1 player 1 390x844
+          node ../pr/scripts/qa-xich-nhat-ulti.mjs . evidence/xn/enemy-x1 enemy 1 390x844
+          node ../pr/scripts/qa-xich-nhat-ulti.mjs . evidence/xn/player-x3 player 3 320x568
+          node ../pr/scripts/qa-xich-nhat-ulti.mjs . evidence/xn/enemy-x3 enemy 3 960x540
+      - name: Encode game clip on isolated CI runner
+        working-directory: target
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; fi
+          node ../pr/scripts/qa-xich-nhat-video.mjs evidence/xn/player-x1 .
+      - name: Compact video and run metadata
+        if: always()
+        working-directory: target
+        run: |
+          if test -f evidence/xn/player-x1/xich-nhat-v8-native.mp4; then find evidence/xn -name 'f*.jpg' -type f -delete; fi
+          python - <<'PY'
+          import pathlib,base64,hashlib
+          # Log chunks only to materialize the requested actual game video when artifacts cannot be downloaded.
+          p=pathlib.Path('evidence/xn/player-x1/xich-nhat-v8-native.mp4')
+          if p.exists():
+              data=p.read_bytes()
+              print('HV_XN_CLIP_META:%d:%s'%(len(data),hashlib.sha256(data).hexdigest()))
+              s=base64.b64encode(data).decode()
+              for n,i in enumerate(range(0,len(s),8000)):
+                  print('HV_XN_CLIP:%05d:%s'%(n,s[i:i+8000]))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xich-nhat-v8-native-${{ matrix.side }}
+          path: target/evidence/xn/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
