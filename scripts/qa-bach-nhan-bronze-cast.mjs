@@ -11,7 +11,7 @@ const {startBrowser}=await import(pathToFileURL(join(repo,'scripts/qa-battle-rea
 const q=readFileSync(join(repo,'scripts/qa-atk-ba-tuong.mjs'),'utf8'),i=q.indexOf('const FC=`'),j=q.indexOf('`;',i+10);if(i<0||j<0)throw Error('existing QA frame clock missing');const FC=q.slice(i+10,j);
 const [W,H]=size.split('x').map(Number),dpr=W<600?2:1,other=side==='player'?'enemy':'player',STEP=1000/60,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const allies=['tho_a','bach_nhan_dong_nhan','nyx','tieu_linh','lang_nguyet','da_diep'],foes=['cu_luc','tuyet_vo_ngan','tan_nguyet','ky_nuong','long_ky_lenh_chu','hau_tho_dia_mau'];
-const unit=(id,s,team,slot,spd,energy)=>({id,sourceId:s,name:s,team,slot,hp:(count===2&&id==='foe0'?3750:90000),atk:id==='me'?2200:900,def:80,speed:spd,accuracy:10000,evasion:0,crit:0,energy,level:30,stars:6,rarity:5});
+const unit=(id,s,team,slot,spd,energy)=>({id,sourceId:s,name:s,team,slot,hp:(count===2&&id==='foe0'?3600:90000),atk:id==='me'?2200:900,def:80,speed:spd,accuracy:10000,evasion:0,crit:0,energy,level:30,stars:6,rarity:5});
 const heroes=[...allies.map((s,k)=>unit(k===1?'me':'ally'+k,s,side,k,k===1?400:90-k,k===1?100:0)),...foes.slice(0,count).map((s,k)=>unit('foe'+k,s,other,k,10-k,0))];
 const br=await startBrowser(),page=await br.page(W,H,dpr);let failure=null;
 const hps=[],shots=[],frames=[],samples=[];
