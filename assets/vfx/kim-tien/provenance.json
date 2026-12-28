@@ -41,25 +41,25 @@
       "bytes": 75492
     },
     "vfx-ult-chi": {
-      "file": "vfx-ult-chi-8c3bb673.webp",
+      "file": "vfx-ult-chi-15ebd124.webp",
       "frames": 6,
       "cols": 2,
       "rows": 3,
       "cellW": 800,
-      "cellH": 104,
+      "cellH": 120,
       "atlasWidth": 1600,
-      "atlasHeight": 312,
+      "atlasHeight": 360,
       "frameMs": 60,
       "blend": "source-over",
       "pivot": 400,
-      "foot": 52,
-      "role": "sợi chỉ mệnh căng ngang qua địch",
+      "foot": 60,
+      "role": "sợi chỉ mệnh căng qua người địch, rung như dây bị gảy",
       "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "8c3bb6737aea5bdd575a02e855279d999df14c2db42d924937f937a8e2966100",
-      "bytes": 97198
+      "sha256": "15ebd124dbf8daa8e513ba5a7ac3b4b6528e554a2c15a95e10e527f47a1ee2a2",
+      "bytes": 76406
     },
     "vfx-ult-dut": {
-      "file": "vfx-ult-dut-e249ac2b.webp",
+      "file": "vfx-ult-dut-fb3e8247.webp",
       "frames": 6,
       "cols": 2,
       "rows": 3,
@@ -73,11 +73,11 @@
       "foot": 91,
       "role": "sợi chỉ đứt, hai đầu quăn bật về hai phía",
       "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "e249ac2b092d0cd51dfa1c6516171581d80046d9d61230050fe29e093d877f40",
-      "bytes": 104730
+      "sha256": "fb3e8247182e8978d58bb107ed7d6d5dfb7f23743379855c2d854a261a13dcf8",
+      "bytes": 104314
     },
     "vfx-ult-cat": {
-      "file": "vfx-ult-cat-1b1704b3.webp",
+      "file": "vfx-ult-cat-8e123284.webp",
       "frames": 5,
       "cols": 2,
       "rows": 3,
@@ -91,11 +91,11 @@
       "foot": 91,
       "role": "nhát cắt dài xuyên ngang",
       "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "1b1704b3770556c6bfe44ac6682a18f22b375a1e38efa82bc37e86948d18d45a",
-      "bytes": 88140
+      "sha256": "8e123284e8c4e27d62835e5912f2d6ee32fc03d5bd77e7e75190db6da4f10f53",
+      "bytes": 85376
     },
     "vfx-ult-bung": {
-      "file": "vfx-ult-bung-7e936b26.webp",
+      "file": "vfx-ult-bung-c9448ee7.webp",
       "frames": 5,
       "cols": 3,
       "rows": 2,
@@ -109,11 +109,11 @@
       "foot": 156,
       "role": "chùm chỉ đứt bung ra từ người địch",
       "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "7e936b26d6107897acbadca558fcdd57c86a55ab8068c07c628ef04cae4c64a4",
-      "bytes": 152098
+      "sha256": "c9448ee71ea212208165040fcb7632967a043c1af8ad0773efd1cf60d6722002",
+      "bytes": 149614
     },
     "vfx-ult-xoay": {
-      "file": "vfx-ult-xoay-3c431c54.webp",
+      "file": "vfx-ult-xoay-51ff4e0f.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
@@ -127,8 +127,8 @@
       "foot": 112,
       "role": "xoáy tím dưới chân",
       "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "3c431c54aa9c20cccab3e53435dcfc521639e610f66bfce516c26c6b7007bbc5",
-      "bytes": 164680
+      "sha256": "51ff4e0f1a85e2a7d6f0cf474370e8be577a935d55e6e7995a6f871e761c1152",
+      "bytes": 165482
     },
     "vfx-ult-doan": {
       "file": "vfx-ult-doan-3c29e385.webp",
