@@ -58,6 +58,12 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    if (slug === 'khiet-dan' && u.cinematic.backdrop?.theme === 'night-meteor' && !w.cinematic.backdrop) {
+      delete u.cinematic.backdrop;
+      u.sfx = u.sfx.filter(s => !/^khiet-dan-ultimate-night-(crack|finale)$/.test(s.cue));
+      delete now.sfx['khiet-dan-ultimate-night-crack'];
+      delete now.sfx['khiet-dan-ultimate-night-finale'];
+    }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

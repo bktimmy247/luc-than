@@ -2089,8 +2089,169 @@ function authoredInkFling(k,over){
    authoredBackdropSprite(k,'vfx-bd-splash',cell,gx,gy,S*1.1*(.5+.5*st),S*1.1*SQ*.55*(.5+.5*st),(R(10)-.5)*.6,lv*go*.85*st,'source-over');
   }}
 }
+// Khiết Đan — Khiết Đan Băng Toàn: midnight nebula, six waves of icy meteor showers, pools under feet.
+// This painter owns pixels only. The combat engine keeps all six native impacts, the timing clock,
+// the original body/reactions, and the original rain definition (fail-safe if new atlases are unavailable).
+const AUTHORED_NIGHT_METEOR_ART=Object.freeze(['sky','meteor','pool','cloud','blast','shards'].map(k=>'vfx-bd-night-'+k));
+const nightMeteorSm=v=>{const p=Math.max(0,Math.min(1,v));return p*p*(3-2*p);};
+function authoredNightMeteorPlan(k){
+ const hits=k.hits,slots=k.slots,dir=k.fx>=k.ax?1:-1,body=k.body,flights=[];
+ const maxH=Math.max(body,...slots.map(s=>s.h));
+ const ySky=Math.max(k.crop.top+maxH*.10,Math.min(...slots.map(s=>s.y-s.h))-maxH*1.35);
+ // EXACTLY 42 visual falling bodies (six staggered waves of seven). The six primary
+ // arrivals sit on the native hit markers; one smaller scenic comet per wave lands
+ // in a nearby empty space. They never call the damage engine.
+ for(let wave=0;wave<hits.length;wave++){
+  const finale=wave===hits.length-1,leadIndex=slots.reduce((m,s,i)=>s.y>slots[m].y?i:m,0);
+  for(let j=0;j<slots.length+1;j++){
+   const s=slots[j%slots.length],R=n=>authoredBackdropRand(1127+wave*13+j,n),extra=j===slots.length;
+   const h=s.h||body,large=finale&&j===leadIndex&&!extra;
+   // Scenic impacts remain on the opposing half; primary tip is planted by each foe's feet.
+   const pad=extra?(j%2?-.40:.40)*h:0,ox=(R(1)-.5)*(extra?.32:.10)*h+pad;
+   let ex=s.x+dir*ox,ey=s.y-h*.025+(extra?(R(2)-.5)*h*.35:0);
+   ex=Math.max(k.crop.left+h*.12,Math.min(k.crop.right-h*.12,ex));
+   ey=Math.max(k.crop.top+h*.25,Math.min(k.crop.bottom-h*.15,ey));
+   // The comet leans the way it is moving. The head reaches the same target
+   // point once; time starts at release, is bounded, and speeds up near contact.
+   const land=hits[wave]+(extra?25+(R(5)-.5)*50:0);
+   const launch=Math.max(k.release,land-(280+R(3)*245+(large?105:0)));
+   const sy=Math.min(ey-h*1.7,ySky-(.05+R(6)*.4)*h);
+   // V2 directional waves: a celestial crossfire, not six synchronized vertical
+   // blue cylinders. Each wave has a coherent attack vector; the next sweeps from
+   // the opposite side. Some launches begin beyond the cropped sky. Exact tips
+   // remain clamped to the native foe slots and the six authored impact markers.
+   const volley=[-.62,.57,j%2?-.72:.72,-.44,.82,-.69][wave]||.48;
+   const slope=(large?.91:Math.abs(volley)+.18*(R(4)-.5))*Math.sign(volley)*dir;
+   const sx=ex-(ey-sy)*slope;
+   const len=h*(large?4.55:extra?.98+R(7)*.32:1.66+R(7)*.71+(finale?.43:0));
+   flights.push({slot:j%slots.length,wave,extra,large,launch,land,sx,sy,ex,ey,len,h,width:len*(large?.47:.43+.10*R(8)),variant:(j+wave*3)%4,tilt:Math.atan2(ey-sy,ex-sx)-Math.PI/2});
+  }
+ }
+ return {flights,skyY:ySky,maxH,slots};
+}
+function authoredNightMeteorCell(k,key,fr,x,y,w,h,a,rot=0,tip=false){
+ if(!(a>.003&&w>0&&h>0))return;
+ const name='vfx-bd-night-'+key,c=k.def.clips[name],im=k.nightImages[name];if(!c||!im)return;
+ fr=Math.max(0,Math.min(c.frames-1,Math.floor(fr)));
+ const cols=c.pages[0].cols||c.cols||1,sx=fr%cols*c.cellW,sy=Math.floor(fr/cols)*c.cellH;
+ const g=k.ctx;
+ g.save();g.translate(x,y);if(rot)g.rotate(rot);
+ g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a);
+ g.drawImage(im,sx,sy,c.cellW,c.cellH,-w/2,-h*(tip?.91:.5),w,h);
+ g.restore();
+}
+function authoredNightMeteorCycle(k,key,phase,x,y,w,h,a){
+ if(a<=.003)return;
+ const n=k.def.clips['vfx-bd-night-'+key].frames,p=((phase%n)+n)%n,f=Math.floor(p),u=p-f;
+ authoredNightMeteorCell(k,key,f,x,y,w,h,a*(1-u));authoredNightMeteorCell(k,key,(f+1)%n,x,y,w,h,a*u);
+}
+function authoredNightMeteorLatest(k){let i=-1;for(let j=0;j<k.hits.length;j++)if(k.age>=k.hits[j])i=j;return i;}
+function authoredNightMeteorUnder(k){
+ const {age,lv,body:H,plan,crop,fx,fy}=k;
+ if(!plan||!plan.slots.length)return;
+ const last=k.hits.at(-1),first=k.hits[0],latest=authoredNightMeteorLatest(k),on=nightMeteorSm((age-k.from)/650);
+ const pressure=latest<0?0:Math.exp(-(age-k.hits[latest])/115),anticip=age<last?nightMeteorSm((age-last+156)/156)*(1-pressure):0;
+ // The moonless blue grade is underneath every actor; no flat flash over the canvas.
+ authoredBackdropGrade(k,[.21,.31,.61],lv*(.78+.16*anticip));
+ // A single huge frozen celestial gate in the sky, behind the battle
+ // title and bodies. Distinct from Lăng Nguyệt's vortices: an elliptical,
+ // fractured blue ice/space caustic with an open starlit dark centre.
+ const gateX=Math.max(crop.left+crop.width*.32,Math.min(crop.right-crop.width*.32,.60*fx+.40*k.ax));
+ const gateY=Math.max(crop.top+H*.62,plan.skyY-H*.19),span=Math.min(crop.width*.96,5.9*H);
+ const gatePulse=.86+.17*pressure+.19*anticip;
+ authoredNightMeteorCell(k,'cloud',1,gateX,gateY,span*1.12,H*1.87,lv*.61*on);
+ authoredNightMeteorCycle(k,'sky',k.reduced?2:age*.0028,gateX,gateY,span*gatePulse,H*2.15*gatePulse,lv*on*(.81+.19*pressure));
+ if(age>last-260&&age<last+340){
+  const p=nightMeteorSm((age-last+260)/600);
+  authoredNightMeteorCycle(k,'sky',k.reduced?3:age*.0021+2,gateX,gateY+H*.05,span*(.88+.36*p),H*(1.91+.41*p),lv*(1-p)*.45);
+ }
+ // Tension gathers around the existing caster, then rises towards the canopy on release.
+ const gather=nightMeteorSm((age-(k.release-800))/500)*(1-nightMeteorSm((age-k.release)/220));
+ if(gather>.01)authoredNightMeteorCycle(k,'pool',k.reduced?0:age*.008,k.ax,k.ay+.03*H,H*1.13,H*.45,lv*gather*.80);
+ // Every ground pool is centred at the actual saved home foot, not head height.
+ // They thicken through all six impacts; a separate linger clip carries the last pools
+ // past the cast. Telegraphed empty slots receive the same small scenery as the old rain.
+ const start=first-300,footOn=nightMeteorSm((age-start)/260),end=nightMeteorSm((age-(last+140))/460);
+ for(const [j,s] of plan.slots.entries()){
+  const h=s.h||H,scale=(s.real?1:.83),glow=footOn*(1-end)*lv;
+  const pulse=.91+.26*pressure-.17*anticip;
+  authoredNightMeteorCycle(k,'pool',k.reduced?3:age*.004+j*.72,s.x,s.y+h*.02,h*1.62*scale*pulse,h*.66*scale*pulse,glow*(s.real?.92:.60));
+  // Pressure ring is painted below the units and recedes into the ice. No extra damage ticks.
+  if(latest>=0&&age-k.hits[latest]<350){
+   const d=(age-k.hits[latest])/350,r=nightMeteorSm(d);
+   authoredNightMeteorCell(k,'pool',(j+latest)%8,s.x,s.y+h*.05,h*(1.15+1.08*r)*scale,h*(.46+.48*r)*scale,lv*(1-r)*.50);
+  }
+ }
+ // The six native waves feed one coherent celestial storm. Early and distant
+ // flights sit behind the dancers; only the near tip crosses the foreground.
+ // Thus the actual hit remains physical but the faces/HP stay identifiable.
+ if(!k.reduced)for(const f of plan.flights){
+  const d=age-f.land;if(age<f.launch||d>=0)continue;
+  const p=(age-f.launch)/Math.max(1,f.land-f.launch),q=.30*p+.70*p*p;
+  const x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
+  const near=nightMeteorSm((p-.79)/.21),alpha=lv*nightMeteorSm(p*6)*(f.extra?.62:1);
+  authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*(1-.54*near),f.tilt,true);
+ }
+ // Final pressure front travels laterally across the opposing formation at
+ // ankle height; broad but never a full-screen wash. Different row feet keep
+ // their own residual pools independently of this purely visual shock.
+ const t=age-last;
+ if(t>=0&&t<470){
+  const p=nightMeteorSm(t/470),a=lv*(1-p)*.86;
+  const midX=plan.slots.reduce((n,q)=>n+q.x,0)/plan.slots.length;
+  const footYs=[...new Set(plan.slots.map(q=>q.y))].sort((a,b)=>a-b);
+  for(const [i,y] of footYs.entries()){
+   const r=p*(1+.12*i);
+   authoredNightMeteorCell(k,'pool',(i*2+6)%8,midX,y+H*.04,H*(2.35+3.15*r),H*(.58+.40*r),a);
+   authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(t/59)),midX,y+.06*H,H*(2.7+3.4*r),H*(.43+.22*r),a*.56);
+   authoredNightMeteorCell(k,'cloud',i%3,midX+(k.fx>=k.ax?1:-1)*H*.5*r,y+H*.12,H*(2.9+2.10*r),H*.47,a*.70);
+  }
+ }
+ // Far ice mist travels over the opponent side in three low banks; caster remains readable.
+ const fog=(1-nightMeteorSm((age-last-100)/500))*lv*footOn;
+ for(let j=0;j<3;j++){
+  const s=plan.slots[(j*2)%plan.slots.length],h=s.h||H;
+  authoredNightMeteorCell(k,'cloud',j,s.x+h*.22*Math.sin((k.reduced?0:age)*.0023+j),s.y+.07*h,h*2.1,h*.52,fog*.42);
+ }
+}
+function authoredNightMeteorOver(k){
+ const {age,lv,body:H,plan}=k;if(!plan||!plan.slots.length)return;
+ const last=k.hits.at(-1);
+ for(const f of plan.flights){
+  if(age<f.launch||age>f.land+460)continue;
+  const d=age-f.land,p=d<0?(age-f.launch)/Math.max(1,f.land-f.launch):1;
+  const q=.30*p+.70*p*p,x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
+  const alpha=lv*nightMeteorSm(p*6)*(f.extra?.62:1),near=nightMeteorSm((p-.79)/.21);
+  if(d<0&&!k.reduced){
+   // Tip, not the middle of the image, is positioned on the trajectory. A tapered
+   // transparent tail points opposite velocity, and the last frames accelerate down.
+   authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*near*.89,f.tilt,true);
+  }else if(d>=0){
+   const t=Math.max(0,d),z=Math.min(1,t/390),size=f.h*(f.large?4.35:f.extra?.95:1.72)*(1+.55*nightMeteorSm(z));
+   if(t<82&&!k.reduced)authoredNightMeteorCell(k,'meteor',f.variant,f.ex,f.ey,f.width,f.len,lv*(1-t/82)*.76,f.tilt,true);
+   // Bloom rises from the planted point, coloured cyan; fades after the hit
+   // rather than covering the target's face throughout the cast.
+   if(t<390)authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(t/52)),f.ex,f.ey-size*.095,size,size*.47,lv*(1-z*z)*(f.extra?.42:f.large?.92:.82));
+   if(!k.reduced&&!f.extra&&t<430){
+    const n=f.large?13:5;
+    for(let j=0;j<n;j++){
+     const R=v=>authoredBackdropRand(f.wave*97+f.slot*15+j,v),u=t/(320+R(3)*100);if(u>=1)continue;
+     const theta=R(1)*Math.PI*2,span=f.h*(.32+.79*R(2))*(f.large?1.85:1),r=(1-(1-u)**2)*span;
+     const xx=f.ex+Math.cos(theta)*r+Math.sin(f.tilt)*r*.35,yy=f.ey+Math.sin(theta)*r*.27-f.h*(.10+.37*R(4))*4*u*(1-u);
+     const s=f.h*(.055+.11*R(5))*(f.large?1.4:1);
+     authoredNightMeteorCell(k,'shards',(j+f.variant)%6,xx,yy,s,s,lv*(1-u)**.68,R(6)*6+u*5);
+    }
+   }
+  }
+ }
+ // Near light is restricted to ankle level and evaporates after the final big hit.
+ const d=age-last,linger=nightMeteorSm((d+40)/130)*(1-nightMeteorSm((d-150)/440));
+ if(linger>.01)authoredNightMeteorCell(k,'cloud',2,k.fx,k.fy+.68*H,H*3.7,H*.42,lv*linger*.40);
+}
+
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+AUTHORED_BACKDROPS['night-meteor']=authoredNightMeteorUnder;
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'night-meteor':authoredNightMeteorOver};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2100,6 +2261,24 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
  const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
+ if(bd.theme==='night-meteor'){
+  // Build only this hero's cast-local visual layout. Physical battle positions,
+  // home anchors, and HP belong to the original engine and are read, never moved.
+  const nightImages={};for(const key of AUTHORED_NIGHT_METEOR_ART)nightImages[key]=authoredBackdropImg(info.def,key);
+  info.nightMeteorActive=AUTHORED_NIGHT_METEOR_ART.every(key=>!!nightImages[key]);if(!info.nightMeteorActive)return;
+  const z=typeof battleViewportSize==='function'?battleViewportSize():{width:W,height:H};
+  const crop=typeof battleWorldCropForViewport==='function'?battleWorldCropForViewport(z.width,z.height):{left:0,right:W,top:0,bottom:H,width:W,height:H};
+  const F=typeof battleFormationForViewport==='function'?battleFormationForViewport(z.width,z.height):null;
+  const positions=F?.[info.actor?.team==='player'?'enemy':'player']||F?.[info.actor?.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER];
+  const body=Math.max(42,...foes.map(u=>typeof authoredBodyHeight==='function'?authoredBodyHeight(u):90));
+  const homes=info.nightMeteorHomes||=(Array.isArray(positions)&&positions.length===6?positions:foes.map(u=>({x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y}))).map((p,n)=>{
+   const u=foes.find(t=>Number(t.slot)===n)||(!positions?foes[n]:null);return {x:p.x,y:p.y,h:u&&typeof authoredBodyHeight==='function'?authoredBodyHeight(u):body,real:!!u};
+  });
+  if(!homes.length)return;
+  Object.assign(k,{nightImages,crop,body,slots:homes,reduced,age,t:reduced?0:age,release:Number(info.spec.release)||0});
+  if(!info.nightMeteorPlan)info.nightMeteorPlan=authoredNightMeteorPlan(k);
+  k.plan=info.nightMeteorPlan;
+ }
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
@@ -2718,6 +2897,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
  if(authoredFlourishSkip())return;
+ if(info.spec.cinematic?.backdrop?.theme==='night-meteor'&&info.nightMeteorActive)return; // painted pools now own the floor; keep legacy fallback
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
@@ -3498,6 +3678,7 @@ function drawAuthoredHeroVfx(ctx,time){
      if(local<0){const q=1+local/dms,fy=-size*.6+(gy+size*.6)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,t.x,fy,size);}
      else drawAuthoredVfxClip(ctx,def,a.vfx,land*fm+local,t.x,gy,size);}}
   }
+  else if(spec.area?.rain&&spec.cinematic?.backdrop?.theme==='night-meteor'&&info.nightMeteorActive){ /* new two-pass meteor painter owns the visuals */ }
   else if(spec.area?.rain&&victims.some(t=>t.team!==u.team)){
    // Generic "meteor rain" area VFX, opt-in per hero through hero.json battle.actions.ultimate.area.rain
    // (owner 2026-11-30, Khiết Đan: "nhân lên nhiều cái và có thể mirror để tạo màn mưa sao băng"). Spawns
