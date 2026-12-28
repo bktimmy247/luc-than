@@ -1,0 +1,299 @@
+{
+  "source": {
+    "vfx": "vệt lửa chạy, vòng lửa, nổ lửa, cột lửa, lửa men đường, tàn lửa vẽ bằng công cụ tạo ảnh Canva 28/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng; ngọn đuốc cắt từ clip Flow của chính tướng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+  },
+  "clips": {
+    "vfx-duoc": {
+      "file": "vfx-duoc-09e3c466.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 248,
+      "cellH": 204,
+      "atlasWidth": 992,
+      "atlasHeight": 204,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 93,
+      "foot": 186,
+      "role": "ngọn đuốc của phu trạm trong tay đồng đội",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "09e3c466ff16287855be9e4abde868663b2baaa04755ede4616716c7e6fbd154",
+      "bytes": 28636
+    },
+    "vfx-vut": {
+      "file": "vfx-vut-42c469e7.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 400,
+      "cellH": 380,
+      "atlasWidth": 2000,
+      "atlasHeight": 380,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 200,
+      "foot": 190,
+      "role": "vòng lửa vụt đuốc rồi nổ bung ở chỗ chạm",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "42c469e7a94298f04cd4766cbb3100ffc1a9bbae420e2a4e6b08c62af1a2e711",
+      "bytes": 141912
+    },
+    "vfx-trao": {
+      "file": "vfx-trao-306aa9f4.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 260,
+      "cellH": 280,
+      "atlasWidth": 1560,
+      "atlasHeight": 280,
+      "frameMs": 74,
+      "blend": "source-over",
+      "pivot": 130,
+      "foot": 150,
+      "role": "đuốc sang tay: đốm lửa nổ rồi bốc thành ngọn",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "306aa9f4e534b1a645a45e0becd5e499263a895a8a4d2c975885b094ffa71f5d",
+      "bytes": 71752
+    },
+    "vfx-bung": {
+      "file": "vfx-bung-5875cdf1.webp",
+      "frames": 7,
+      "cols": 7,
+      "rows": 1,
+      "cellW": 236,
+      "cellH": 292,
+      "atlasWidth": 1652,
+      "atlasHeight": 292,
+      "frameMs": 84,
+      "blend": "source-over",
+      "pivot": 118,
+      "foot": 168,
+      "role": "cột lửa rỗng giữa bừng lên quanh người được tặng lượt",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "5875cdf165b753e6a4baa36c628ac5aaec30bdd91cd1e0a5d8c7038e6857228f",
+      "bytes": 125952
+    },
+    "vfx-ult-lua": {
+      "file": "vfx-ult-lua-cea005cb.webp",
+      "frames": 2,
+      "cols": 1,
+      "rows": 2,
+      "cellW": 1000,
+      "cellH": 190,
+      "atlasWidth": 1000,
+      "atlasHeight": 380,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 930,
+      "foot": 95,
+      "role": "vệt lửa chạy, đầu lửa bên phải",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "cea005cbebed23652e89b38204074fe9743d65e98293d9dd30c7492d8899a434",
+      "bytes": 66468
+    },
+    "vfx-ult-no": {
+      "file": "vfx-ult-no-3b49b33b.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 302,
+      "cellH": 286,
+      "atlasWidth": 1510,
+      "atlasHeight": 286,
+      "frameMs": 62,
+      "blend": "source-over",
+      "pivot": 151,
+      "foot": 143,
+      "role": "nổ lửa ở từng người",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "3b49b33b31689397887c0891bca5afb489bb92a9e195a96fc7f9a939063f2356",
+      "bytes": 108512
+    },
+    "vfx-ult-duong": {
+      "file": "vfx-ult-duong-0ea2ec09.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 512,
+      "cellH": 168,
+      "atlasWidth": 1536,
+      "atlasHeight": 336,
+      "frameMs": 95,
+      "blend": "source-over",
+      "pivot": 256,
+      "foot": 152,
+      "role": "lửa cháy men đường rồi tắt dần",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "0ea2ec0998a1dc04c7ee6aacd87d968d0e71d11f4d9ed362f13996bfba80927e",
+      "bytes": 101944
+    },
+    "vfx-ult-tan": {
+      "file": "vfx-ult-tan-b5a73934.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 170,
+      "cellH": 190,
+      "atlasWidth": 850,
+      "atlasHeight": 190,
+      "frameMs": 120,
+      "blend": "source-over",
+      "pivot": 85,
+      "foot": 95,
+      "role": "đốm lửa lẻ và tàn lửa",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh Canva, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "b5a73934f6590cf36bbd6bb01c5168b209a4ff981891f987ac35495f810f1b74",
+      "bytes": 23186
+    }
+  },
+  "sfx": {
+    "phu-tram-basic": {
+      "file": "phu-tram/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "a3ac52659139c0d95e4051e79ae0cba31059b82ff7e407f1bb9faf2cc7ea18ed",
+      "durationMs": 600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-basic-hit": {
+      "file": "phu-tram/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "knock"
+      ],
+      "sha256": "1fb9b1253159b1a620f68cbcd33d968ccc344fb4a836792ba63d869f5902f72e",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-pass": {
+      "file": "phu-tram/pass.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "crack",
+        "ring"
+      ],
+      "sha256": "5dd179d01f470a78c1df4cd829a490cf61c3fb360331e9f5ed9a30724bb1158c",
+      "durationMs": 700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-gift": {
+      "file": "phu-tram/gift.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "ring"
+      ],
+      "sha256": "e38dbc4b60224c3797d32237313bde271d93aeb9ec7ad0dc2b373ab0185d3d2b",
+      "durationMs": 1200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-ultimate": {
+      "file": "phu-tram/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "a0a5d98d79eb28244b2375b604b3421b5c491a89d6d7caf3fd7410f26a9abbb8",
+      "durationMs": 1500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-ultimate-run": {
+      "file": "phu-tram/ultimate-run.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "gust",
+        "sweep"
+      ],
+      "sha256": "1b607a628c42add2feea42b2e36eb4688f7562daa4537eb2e2eba5b7625dfe0a",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-ultimate-line-1": {
+      "file": "phu-tram/ultimate-line-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "c196aacc71b4e8e98e1e128f6df59a80023de76867c63221405f4f9bf491651c",
+      "durationMs": 850,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-ultimate-line-2": {
+      "file": "phu-tram/ultimate-line-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "sweep"
+      ],
+      "sha256": "971e41aeee0ac34cd4014dc6d428f72ac9f0254b6e4873d17ac048ce2e4e8fb8",
+      "durationMs": 900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-ultimate-line-3": {
+      "file": "phu-tram/ultimate-line-3.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "px:supernatural-explosion-104295",
+        "sweep"
+      ],
+      "sha256": "c38214d08d7128213d3b136aa5f377f5b7bc639a661396d03f6c44f36e687918",
+      "durationMs": 1900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "phu-tram-hit": {
+      "file": "phu-tram/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock"
+      ],
+      "sha256": "4c59efb726b5e2c85d1394f0dd8b42e93a4719da968f9e1e972c8d2322bea082",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}

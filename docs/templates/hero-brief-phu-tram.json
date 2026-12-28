@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng, bộ chiêu và tạo hình chủ dự án duyệt 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở PHU_TRAM trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "phu_tram",
+  "slug": "phu-tram",
+  "name": "Phu Trạm",
+  "fullName": "Dạ Hỏa Phu Trạm",
+  "he": "hoa",
+  "faction": "an_ba_dao",
+  "archetype": "support",
+  "rarity": "ssr",
+  "color": "#ff8a2a",
+  "role": "Hỗ trợ",
+  "weapon": "Ngọn đuốc đêm",
+  "gender": "Nam",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Người chạy thư đêm chưa từng để tắt đuốc. Đuốc trao vào tay ai, người đó phải chạy tiếp.",
+  "voice": {
+    "lobby": "Đêm dài thì mặc đêm dài! Cầm lấy đuốc, chạy theo ta!",
+    "ultimate": "Lửa không được tắt!"
+  },
+  "stats": {
+    "hp": 1540,
+    "mp": 60,
+    "atk": 222,
+    "def": 83,
+    "spd": 120
+  },
+  "kit": {
+    "passive": {
+      "name": "Lửa Không Được Tắt",
+      "desc": "Người cầm [Đuốc] gục thì [Đuốc] tự chuyển sang đồng đội có Công cao nhất còn sống. Có người cầm [Đuốc] thì Phu Trạm được +10% Tốc."
+    },
+    "basic": {
+      "name": "Tiếp Đuốc",
+      "power": 0.7,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Lao tới vụt ngọn đuốc vào địch đối diện, gây 70% Công, rồi trao [Đuốc] cho đồng đội có Công cao nhất: +15% Công trong 2 hiệp. Cả đội chỉ có một ngọn [Đuốc]."
+    },
+    "ultimate": {
+      "name": "Thiên Lý Truyền Hỏa",
+      "power": 1,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Ba đường lửa xuyên qua cả ba hàng, gây tổng 100% Công lên mỗi địch. Xong chiêu, người cầm [Đuốc] đánh thường thêm 1 lượt ngay; chưa ai cầm thì trao [Đuốc] trước. Mỗi hiệp tặng nhiều nhất 1 lượt."
+    }
+  }
+}
