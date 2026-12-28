@@ -1,0 +1,83 @@
+name: Thach Thai Mau native ultimate QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: thach-thai-thien-tuc-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'dot/thach-thai-ulti-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'before' && '25a143d51c3a3655dc01a8f9338b3d7634fffc70' || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact native source
+        working-directory: target
+        run: npm install && npm run build
+      - name: FFmpeg for review capture
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
+      - name: Native game cases and actual mobile capture
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../review/scripts/qa-thach-thai-thien-tuc.mjs ${{ matrix.side }}
+      - name: Record exact MP4 bytes in recoverable artifact
+        if: always()
+        working-directory: target
+        run: |
+          find evidence/thach-thai-thien-tuc -maxdepth 2 -type f | head -40
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import hashlib,base64
+          for p in Path("evidence/thach-thai-thien-tuc").glob("*/*.mp4"):
+              b=p.read_bytes()
+              assert len(b)<=5*1024*1024
+              print("HV_TT_VIDEO_META:%s:%d:%s"%(p.name,len(b),hashlib.sha256(b).hexdigest()))
+              for i in range(0,len(b),18000):
+                  print("HV_TT_VIDEO:%s:%06d:%s"%(p.name,i//18000,base64.b64encode(b[i:i+18000]).decode("ascii")))
+          PYCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thach-thai-mau-native-${{ matrix.side }}
+          path: target/evidence/thach-thai-thien-tuc/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/thach-thai-ulti-v1'
+    needs: record
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: thach-thai-mau-native-*
+          path: evidence/tt-qa
+      - name: Compare exact before and after native outcomes
+        run: node scripts/qa-thach-thai-compare.mjs evidence/tt-qa/thach-thai-mau-native-before/before/report.json evidence/tt-qa/thach-thai-mau-native-after/after/report.json
