@@ -8982,6 +8982,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
 function drawTamLoFurnace(ctx,info,age,floor){
  const spec=info.spec,def=info.def,cin=spec?.cinematic?.furnace,actor=info.actor;
  if(def?.slug!=='tam-lo-hong-nu'||!cin||!actor||!cin.art?.every(k=>def.clips[k]))return false;
+ info.furnaceOwns=true; // only a valid active dedicated scene claims the legacy decoration
  const skip=typeof __hvIsSkipping==='function'&&__hvIsSkipping();if(skip||age<0||age>=spec.recovery)return true;
  const unitById=id=>typeof getUnit==='function'?getUnit(id):null;
  const targets=(info.targets||[]).map(unitById).filter(Boolean);
@@ -9600,10 +9601,10 @@ function drawAuthoredCinematic(ctx,time){
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
-  if(cin.linger&&!cin.furnace)authoredFlourishLingerPush(info,cin.linger,age);
-  if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
-  if(cin.strike&&!cin.furnace)drawAuthoredFlourishStrikes(ctx,info,age,'under');
   if(cin.furnace)drawTamLoFurnace(ctx,info,age,true);
+  if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
+  if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
+  if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
@@ -10430,6 +10431,7 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
 // Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
 function authoredFlourishLingerCrop(li){const band=Array.isArray(li.band)?li.band:[.55,1];return [0,band[0],1,band[1]];}
 function authoredFlourishLingerPush(info,li,age){
+ if(info.furnaceOwns===true)return; // a valid dedicated Tâm Lô scene owns this old decoration
  if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
  const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
  // cut every frame now, while the ulti still holds its atlas page: once the action ends the page can be released
@@ -10488,6 +10490,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
+ if(info.furnaceOwns===true)return; // a valid dedicated Tâm Lô scene owns this old decoration
  if(authoredFlourishSkip())return;
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
@@ -11170,7 +11173,7 @@ function drawAuthoredHeroVfx(ctx,time){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
   if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
-  if(spec.cinematic?.strike&&!spec.cinematic.furnace)drawAuthoredFlourishStrikes(ctx,info,age,'over');
+  if(spec.cinematic?.strike)drawAuthoredFlourishStrikes(ctx,info,age,'over');
   if(spec.flutter||spec.cocoon)drawAuthoredButterflies(ctx,info,age);
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
