@@ -932,3 +932,6 @@ for (const file of ['index.html', 'battle.html']) {
 // UI review fixes (owner 2026-12-17: "Làm cả 5"): readability, Nhiem vu, Chinh chien frame,
 // cream panels. Paint on top of the Giang Ho Do theme; installed last so it wins.
 installFoldedFragment(root, { fragment: 'ui-review-fixes-v1-head.html', id: 'hv-ui-review-fixes', at: 'body' });
+
+// Compact battle dock: paint only on <=350px; original button and action owners stay intact.
+installFoldedFragment(root, { file: 'battle.html', fragment: 'compact-battle-dock-head.html', id: 'hv-compact-battle-dock', at: 'head' });

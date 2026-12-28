@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('compact dock installs one paint-only fragment; controls and original owners preserved',()=>{
+ const css=read('src/ui/folded/compact-battle-dock-head.html'),build=read('scripts/build-static.mjs'),battle=read('battle.html');
+ assert.match(css,/^<style id="hv-compact-battle-dock">/);
+ assert.match(css,/@media \(max-width:350px\)\{/);
+ assert.match(css,/repeat\(7,minmax\(44px,1fr\)\)/);
+ assert.match(css,/grid-column:2 \/ span 5/);
+ assert.match(css,/repeat\(5,minmax\(44px,1fr\)\)/);
+ assert.match(css,/position:relative;\s*inset:auto/);
+ assert.match(css,/padding-left:6px;\s*padding-right:6px/);
+ assert.match(css,/white-space:normal;\s*overflow:visible/);
+ assert.doesNotMatch(css,/<script|!important|\.integrated-result|\.battle-ribbon|\.game-viewport/);
+ assert.equal(build.split("id: 'hv-compact-battle-dock'").length,2);
+ assert.match(build,/file: 'battle.html', fragment: 'compact-battle-dock-head.html'/);
+ assert.equal((battle.match(/id="embeddedSpeedBadge"/g)||[]).length,1);
+ assert.equal((battle.match(/id="embeddedSkipButton"/g)||[]).length,1);
+ assert.deepEqual([...battle.matchAll(/<button type="button" data-ref-nav="([^"]+)"/g)].map(m=>m[1]),['hub','heroes','team','daily','campaign']);
+ assert.match(battle,/getElementById\("embeddedSpeedBadge"\)\?\.addEventListener\("click",cycleSpeed\)/);
+ assert.match(battle,/getElementById\("embeddedSkipButton"\)\?\.addEventListener\("click", \(\) => \{\s*__hvRequestBattleSkip\(\)/);
+});
