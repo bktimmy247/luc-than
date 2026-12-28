@@ -1,7 +1,8 @@
 {
   "source": {
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+    "thunderV8": "Original offline bronze incense storm; native source censer and the existing live shield art/render owner unchanged."
   },
   "clips": {
     "vfx-basic": {
@@ -118,6 +119,96 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "06b5f0051be73c598144989966e19c916917d91ac7ae312290499451eab08cc3",
       "bytes": 22260
+    },
+    "vfx-bd-huong-cloud": {
+      "file": "vfx-bd-huong-cloud-9d09d1f1.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 420,
+      "cellH": 240,
+      "atlasWidth": 1260,
+      "atlasHeight": 240,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 210.0,
+      "foot": 120.0,
+      "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
+      "role": "Khối khói hương nâu đồng cuộn tầng, vùng thẫm sâu và ánh hổ phách.",
+      "sha256": "9d09d1f1df0997daa4a76a64074fe0ab495ac34f9d16b607ad9a21dd916e0b00",
+      "bytes": 245292
+    },
+    "vfx-bd-huong-ground": {
+      "file": "vfx-bd-huong-ground-3dcdc201.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 360,
+      "cellH": 180,
+      "atlasWidth": 1080,
+      "atlasHeight": 180,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180.0,
+      "foot": 90.0,
+      "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
+      "role": "Đất cháy, vòng lễ đồng đục và vết nứt nóng sau lần sét thật.",
+      "sha256": "3dcdc201f253ab2511769a6d040dcab152919466ed9e9a62a5d43b8ee1cd22e6",
+      "bytes": 151244
+    },
+    "vfx-bd-huong-bolt": {
+      "file": "vfx-bd-huong-bolt-513801e0.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 146,
+      "cellH": 290,
+      "atlasWidth": 292,
+      "atlasHeight": 580,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 73.0,
+      "foot": 145.0,
+      "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
+      "role": "Luồng sét vàng phân nhánh thật, dây nhỏ đồng xanh; đầu cắm đúng điểm va chạm.",
+      "sha256": "513801e058377d01a832b1006a310b9c82e4df5ec3ff3e9f0d3be700af494fc4",
+      "bytes": 149220
+    },
+    "vfx-bd-huong-seal": {
+      "file": "vfx-bd-huong-seal-ebbc591a.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 220,
+      "cellH": 110,
+      "atlasWidth": 440,
+      "atlasHeight": 220,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 110.0,
+      "foot": 55.0,
+      "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
+      "role": "Ấn đồng hoa sen đặt dưới khiên thực tế của đồng đội; không tạo thêm khiên.",
+      "sha256": "ebbc591a9096c8fba0e7df9943b5832661d0e851dfa4c7448f7419294c75bd12",
+      "bytes": 87700
+    },
+    "vfx-bd-huong-ember": {
+      "file": "vfx-bd-huong-ember-df7ca3d9.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 80,
+      "cellH": 80,
+      "atlasWidth": 240,
+      "atlasHeight": 160,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 40.0,
+      "foot": 40.0,
+      "generator": "scripts/hero/build-huong-hoa-loi-khien-v8.py (seed-painted original material)",
+      "role": "Tàn hương/mảnh đồng nhỏ rơi sau đòn thật.",
+      "sha256": "df7ca3d9f8eeba62e31523df3facb518e5e1bb14e0fdba67b79d63da2e3836bf",
+      "bytes": 16834
     }
   },
   "sfx": {

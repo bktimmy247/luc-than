@@ -1891,7 +1891,78 @@ function authoredBackdropSmoke(k,a0,a1,speed){
 function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
 // ground cells are baked around world (1150,560); move them under the real foes
 function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+// Hương Hỏa: retain the bronze censer's original cast. A deep incense bank prepares a storm over the
+// real enemy formation; each genuine staged hit creates its own heavy branch ending at the victim.
+// Ally seals follow only this actor's actual shieldLayer, never a fake cast timer or created protection.
+function authoredIncenseGuardAllies(info){
+ if(!info.actor||typeof units==='undefined')return [];
+ return units.filter(u=>u.hp>0&&u.team===info.actor.team&&(u.statuses||[]).some(s=>s.type==='shieldLayer'&&s.shieldRemaining>0&&s.sourceId===info.actor.id))
+  .map(u=>({x:u.x,y:u.y,h:authoredBodyHeight(u)}));
+}
+function drawAuthoredIncenseThunderV8(k,over){
+ const {age,hit,fx,fy,foes,stage,lv,reduced}=k,h=stage?.h||100;
+ const anchors=stage?.hits?.length?stage.hits:foes.map((q,i)=>({...q,at:hit,h,i}));
+ const xs=anchors.map(q=>q.x),ys=anchors.map(q=>q.y);
+ const left=xs.length?Math.min(...xs):fx-h,right=xs.length?Math.max(...xs):fx+h;
+ const top=ys.length?Math.min(...ys):fy-h,bottom=ys.length?Math.max(...ys):fy+h;
+ const width=Math.max(h*4.7,right-left+h*3.3),depth=Math.max(h*3,bottom-top+h*1.4);
+ const dir=stage?.dir||(fx>=k.ax?1:-1),rect=k.rect||{l:0,t:0,r:k.W,b:k.H};
+ const mid=(k.ax+fx)*.5,field={l:dir>0?Math.max(rect.l,mid):rect.l,r:dir>0?rect.r:Math.min(rect.r,mid)};
+ const fw=Math.max(h*.5,field.r-field.l),cx=(field.l+field.r)*.5,opacity=k.a*lv;
+ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),n));
+ if(!over){
+  authoredBackdropGrade(k,[.29,.24,.19],lv*.59);
+  const gather=authoredBackdropSm((age-k.from)/Math.max(1,k.full-k.from));
+  // Dense distant bank with amber highlights, behind both the native censer and the actor silhouettes.
+  const ch=Math.min(depth*.88,h*3.6),cy=clamp(top-h*.72,rect.t+ch*.42,fy);
+  authoredBackdropSprite(k,'vfx-bd-huong-cloud',Math.floor(k.t/110)%3,cx+.09*h*Math.sin(k.t*.003),cy,Math.min(width,fw*1.25),ch,0,opacity*(.62+.31*gather));
+  authoredBackdropSprite(k,'vfx-bd-huong-cloud',(Math.floor(k.t/155)+2)%3,cx,fy-h*.28,Math.min(width*.87,fw*1.02),h*1.48,0,opacity*.58);
+  // Underlay receives the censer's weight before the first contact; the actual cracks appear on hit.
+  const gr=age<hit?0:Math.min(2,Math.floor((age-hit)/135)+1);
+  authoredBackdropSprite(k,'vfx-bd-huong-ground',gr,cx,fy+h*.22,Math.min(width,fw*1.10),depth*.84,0,opacity*(.48+.47*gather));
+  for(const [i,q] of anchors.entries()){
+   const dt=age-q.at;if(dt<0||dt>460)continue;
+   const p=dt/460,e=1-Math.pow(1-p,3),a=(1-authoredBackdropSm(p))*.84;
+   authoredBackdropSprite(k,'vfx-bd-huong-ground',Math.min(2,Math.floor(p*3)),q.x,q.y+h*.05,h*(.7+1.18*e),h*(.33+.56*e),0,opacity*a);
+   authoredBackdropSprite(k,'vfx-bd-huong-cloud',Math.min(2,Math.floor(p*3)),q.x-dir*h*.18*p,q.y-h*.08,h*(.65+.9*e),h*(.44+.47*e),0,opacity*a*.78);
+  }
+  // Only real live allied shield layers from this Hương Hỏa cast source. Old glass render still owns shield state.
+  if(age>=hit)for(const a of k.allies||[]){
+   const dh=a.h||h,p=authoredBackdropSm((age-hit)/220),fade=1-authoredBackdropSm((age-2710)/319);
+   authoredBackdropSprite(k,'vfx-bd-huong-seal',Math.min(3,Math.floor(p*4)),a.x,a.y+dh*.13,dh*(.72+.78*p),dh*(.33+.31*p),0,opacity*fade*(.55+.45*p));
+  }
+ }
+ for(const [i,q] of anchors.entries()){
+  const dt=age-q.at;if(dt<0||dt>=210||reduced)continue;
+  const p=dt/210,P=authoredBackdropSm(p),bh=q.h||h;
+  if(!over){
+   // Contact endpoint is the actual target's lower chest; the fork is delivered from a higher point in the smoke.
+   const ex=clamp(q.x,field.l+bh*.08,field.r-bh*.08),ey=q.y-bh*.45;
+   const sx=clamp(ex-dir*bh*(.18+.19*authoredBackdropRand(i,7)),field.l+bh*.12,field.r-bh*.12);
+   const sy=Math.max(rect.t+bh*.12,ey-bh*(1.55+.7*authoredBackdropRand(i,19)));
+   const len=Math.max(bh*.4,Math.hypot(ex-sx,ey-sy)),rot=Math.atan2(-(ex-sx),ey-sy);
+   const alpha=opacity*(1-P)*.97;
+   authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+Math.floor(dt/54))%4,(sx+ex)/2,(sy+ey)/2,bh*(i===0?.78:.63),len*1.10,rot,alpha);
+   // An attached smaller fork from the same strike, not an extra gameplay event.
+   if(dt<125)authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+3)%4,ex+dir*bh*.14,ey-bh*.34,bh*.39,bh*.81,dir*.20,alpha*.62);
+  }else{
+   // Low front sparks and short root at the actual impact; never obscure the target's head.
+   if(dt<140)authoredBackdropSprite(k,'vfx-bd-huong-bolt',(i+2)%4,q.x+dir*bh*.12,q.y-bh*.18,bh*.31,bh*.55,dir*.20,opacity*(1-P)*.68);
+  }
+ }
+ if(!over||reduced)return;
+ // Contact sparks extend along the outward blow then die naturally. Old persistent ash/linger remains native.
+ for(const [i,q] of anchors.entries()){
+  const dt=age-q.at;if(dt<0||dt>=440)continue;const p=dt/440,e=1-Math.pow(1-p,2);
+  for(let j=0;j<6;j++){
+   const n=i*6+j,r=authoredBackdropRand(n,11),s=authoredBackdropRand(n,39),sign=j%2?1:-1,z=h*(.055+.095*r)*(1-.38*p);
+   const x=clamp(q.x+sign*h*(.06+(.25+.61*r)*e),field.l+z*.5,field.r-z*.5),y=q.y-h*(.08+.50*s*Math.sin(Math.PI*p))+h*.12*p;
+   authoredBackdropSprite(k,'vfx-bd-huong-ember',n%6,x,y,z,z,sign*(p*3.2+r),opacity*(1-authoredBackdropSm(p))*.93);
+  }
+ }
+}
 const AUTHORED_BACKDROPS={
+ 'incense-thunder-guard-v8'(k){drawAuthoredIncenseThunderV8(k,false);},
  rockfall(k){ // Thạch Thai Mẫu: dust storm, boulders crash onto the foes, the ground splits and glows
   const {ctx,t,lv,hit,age,fx,fy}=k,after=age-hit;
   authoredBackdropGrade(k,[.5,.38,.3],lv);
@@ -2090,7 +2161,7 @@ function authoredInkFling(k,over){
   }}
 }
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'incense-thunder-guard-v8':k=>drawAuthoredIncenseThunderV8(k,true)};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2098,7 +2169,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,allies:bd.theme==='incense-thunder-guard-v8'?authoredIncenseGuardAllies(info):[],rect:bd.theme==='incense-thunder-guard-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }

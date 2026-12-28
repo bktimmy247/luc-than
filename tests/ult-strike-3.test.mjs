@@ -51,6 +51,15 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Later named, independently SHA-locked additive Hương Hỏa backdrop only. Every old field stays in the deep comparison.
+    if (slug === 'huong-hoa-vo-dau-tang' && !w.cinematic.backdrop && u.cinematic.backdrop?.theme === 'incense-thunder-guard-v8') {
+      const backdrop = u.cinematic.backdrop;
+      assert.equal(backdrop.from, u.cinematic.dim.from, slug);
+      assert.equal(backdrop.to + backdrop.out, u.vfxEnd, slug);
+      assert.deepEqual(backdrop.art, ['vfx-bd-huong-cloud','vfx-bd-huong-ground','vfx-bd-huong-bolt','vfx-bd-huong-seal','vfx-bd-huong-ember'], slug);
+      delete u.cinematic.backdrop;
+    }
+
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

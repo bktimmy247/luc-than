@@ -152,6 +152,23 @@
             "to": 2980,
             "out": 400
           },
+          "backdrop": {
+            "theme": "incense-thunder-guard-v8",
+            "from": 1280,
+            "full": 1880,
+            "to": 2710,
+            "out": 319,
+            "alpha": 0.94,
+            "ground": 1,
+            "art": [
+              "vfx-bd-huong-cloud",
+              "vfx-bd-huong-ground",
+              "vfx-bd-huong-bolt",
+              "vfx-bd-huong-seal",
+              "vfx-bd-huong-ember"
+            ],
+            "source": "Owner 14/12 scattered lightning and 17/12 great censer/after-smoke; actual live shield source only, existing shield renderer untouched."
+          },
           "zoom": {
             "from": 2250,
             "full": 2280,
