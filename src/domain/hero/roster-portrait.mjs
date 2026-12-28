@@ -68,12 +68,14 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/mi-ma/portrait-*.webp':[53,35,11], // Eye centre from the portrait 2026-12-25; horns and wings are not the face.
   'assets/characters/ky-nuong/portrait-*.webp':[55,27,9], // Eye centre from the 5% portrait grid 2026-12-26; the dragon on her seat is not the face.
   'assets/characters/ne-phao/portrait-*.webp':[67,34,9], // Eye centre from the 5% portrait grid 2026-12-27; the cannon is not the face.
+  'assets/characters/song-dong/portrait-*.webp':[54.5,29.5,11], // Eye centre from the 5% portrait grid 2026-12-27; the lanterns are not the face.
   'assets/characters/hong-tuyen/portrait-*.webp':[54,31,9], // Eye centre from the 5% portrait grid 2026-12-27; the needle is not the face.
   'assets/characters/phu-tram/portrait-*.webp':[55,41,9], // Eye centre from the 5% portrait grid 2026-12-28; the torch is not the face.
   'assets/characters/phong-dien/portrait-*.webp':[56,36,9], // Eye centre from the 5% portrait grid 2026-12-27; the kite is not the face.
   'assets/characters/thuy-luan/portrait-*.webp':[51,38,10], // Eye centre from the 5% portrait grid 2026-12-27; the water wheel is not the face.
   'assets/characters/lang-thach/portrait-*.webp':[62,33,9], // Eye centre from the 5% portrait grid 2026-12-27; the stone disc is not the face.
   'assets/characters/tan-nguyet/portrait-*.webp':[61,41,10], // Eye centre from the 5% portrait grid 2026-12-26; the moon blade is not the face.
+  'assets/characters/bien-sac/portrait-*.webp':[64,42.5,11], // Eye centre from the 5% portrait grid 2026-12-27; his right eye is behind the hair.
   'assets/characters/hoi-khac/portrait-*.webp':[63.5,33.5,10], // Eye centre from the 5% portrait grid 2026-12-27; the clock on the winding key is not the face.
   'assets/characters/de-vuong/portrait-*.webp':[60,38,11], // Eye centre from the 5% portrait grid 2026-12-27; the claws reach far past the face.
   'assets/characters/bach-tuc/portrait-*.webp':[51,39,10], // Eye centre from the 5% portrait grid 2026-12-27; the centipede head is not the face.

@@ -1,0 +1,53 @@
+{
+  "_help": "Ý tưởng và bộ chiêu chủ dự án duyệt 26/12/2026, tạo hình chủ dự án chọn 27/12/2026. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở SONG_DONG trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "song_dong",
+  "slug": "song-dong",
+  "name": "Âm Dương Song Đồng",
+  "fullName": "Âm Dương Song Đồng - Một Thân Hai Ngọn Đèn",
+  "he": "hoa",
+  "faction": "an_ba_dao",
+  "archetype": "support",
+  "rarity": "ssr",
+  "color": "#e2662c",
+  "role": "Hỗ trợ đánh và hồi xen kẽ",
+  "weapon": "Đôi đèn lồng xích",
+  "gender": "Nam",
+  "age": "Thiếu niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Hai anh em sinh đôi ở chung một thân, mỗi người giữ một ngọn đèn. Đèn than để đốt đường, đèn vàng để dẫn người nhà về.",
+  "voice": {
+    "lobby": "Đèn đỏ thì đốt, đèn vàng thì cứu. Hôm nay… ngươi muốn gặp ngọn nào?",
+    "ultimate": "Hai ngọn đèn, một đường về!"
+  },
+  "stats": {
+    "hp": 1300,
+    "mp": 60,
+    "atk": 165,
+    "def": 74,
+    "spd": 107
+  },
+  "kit": {
+    "passive": {
+      "name": "Một Thân, Hai Ngọn Đèn",
+      "desc": "Mỗi trận một lần, khi trúng đòn chí tử, đèn vàng đỡ thay rồi tắt: Song Đồng ở lại với 30% máu, tăng 30% Công và từ đó chỉ đánh, không hồi máu nữa."
+    },
+    "basic": {
+      "name": "Thay Phiên Cầm Đèn",
+      "power": 1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Lượt lẻ, người áo đen bước ra quật đèn than vào địch đối diện, gây 100% Công và thiêu đốt 15% Công mỗi hiệp trong 2 hiệp. Lượt chẵn, người áo trắng bước ra soi đèn vàng cho hai đồng đội ít % máu nhất, hồi 45% và 30% Công. Nếu cả đội đang đầy máu, lượt chẵn đổ dầu sang đèn than và quật luôn, mạnh thêm 30%."
+    },
+    "ultimate": {
+      "name": "Song Đăng Luân Chuyển",
+      "power": 1,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Hai anh em bước ra từ hai nửa thân. Người áo đen quật lửa than 40% Công lên cả đội địch, người áo trắng soi đèn vàng hồi 60% Công cho cả đội mình, rồi hai ngọn đèn va nhau nổ thêm 60% Công. Khi chỉ còn đèn than, chiêu thành Cô Đăng Cuồng Hỏa: ba nhịp lửa tổng 200% Công lên cả đội địch, không hồi máu."
+    }
+  }
+}

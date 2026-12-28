@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import sharp from 'sharp';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const json = p => JSON.parse(read(p));
-const HEROES = ['bach-tuc', 'chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'cu-luc', 'dao-ngau-tuong-quan', 'de-vuong', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'hoi-khac', 'hong-tuyen', 'huyen-cam', 'ky-nuong', 'lang-thach', 'lang-tieu', 'mi-ma', 'mo-bia-kiem-khach', 'ne-phao', 'ngu-cot-kiem-co', 'phong-dien', 'phu-tram', 'tan-nguyet', 'thanh-nguu', 'thiet-hac-dao-nhan', 'thuy-luan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'xich-nhat-dao-dong'];
+const HEROES = ['bach-tuc', 'bien-sac', 'chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'cu-luc', 'dao-ngau-tuong-quan', 'de-vuong', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'hoi-khac', 'hong-tuyen', 'huyen-cam', 'ky-nuong', 'lang-thach', 'lang-tieu', 'mi-ma', 'mo-bia-kiem-khach', 'ne-phao', 'ngu-cot-kiem-co', 'phong-dien', 'phu-tram', 'song-dong', 'tan-nguyet', 'thanh-nguu', 'thiet-hac-dao-nhan', 'thuy-luan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'xich-nhat-dao-dong'];
 const hero = s => json(`assets/characters/${s}/hero.json`), ult = s => hero(s).battle.actions.ultimate;
 const clipsOf = s => ({...json(`assets/characters/${s}/runtime-meta.json`).clips, ...json(`assets/vfx/${s}/provenance.json`).clips});
 const pages = c => c.pages?.length ? c.pages.map(p => ({file: p.file || c.file, w: p.cols * c.cellW, h: p.rows * c.cellH})) : [{file: c.file, w: c.cols * c.cellW, h: c.rows * c.cellH}];
@@ -41,7 +41,7 @@ function recorder() {
 const six = (team, alive = [0, 1, 2, 3, 4, 5]) => alive.map(i => ({id: `${team}:${i}`, team, slot: i, hp: 100, x: team === 2 ? 1065 + 170 * (i > 2) : 535 - 170 * (i > 2), y: 340 + 180 * (i % 3)}));
 const caster = team => ({id: 'me', team, slot: 0, hp: 100, x: team === 1 ? 535 : 1065, y: 340});
 
-test('exactly the thirty-two picked heroes are staged', () => {
+test('exactly the picked heroes are staged', () => {
   const staged = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s)?.acting?.scene);
   assert.deepEqual(staged.sort(), HEROES);
 });
