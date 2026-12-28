@@ -10,7 +10,9 @@ test('only cinematic.spectacle is added to the pristine hero; clock, damage, kit
  assert.equal(u.release,2440);assert.deepEqual(u.hits,[2840]);assert.equal(u.vfxEnd,4032);assert.equal(u.recovery,4032);
  assert.deepEqual(json('src/runtime/vfx-timing.json').heroes[slug],{basic:'original',lead:'original'});
  assert.equal(sp.kind,'judgement');assert.deepEqual(sp.art,ART);assert.equal(u.area.vfx,'vfx-ultimate');
- assert.match(runtime,/spec\.cinematic\?\.spectacle\?\.kind==='judgement'&&authoredJudgementReady\(info\)\)return;/);
+ assert.match(runtime,/spec\.cinematic\?\.spectacle\?\.kind==='judgement'&&info\.judgementActive!==false&&authoredJudgementReady\(info\)\)return;/);
+ assert.match(runtime,/if\(kind==='ultimate'&&spec\.cinematic\?\.spectacle\?\.kind==='judgement'\)info\.judgementActive=authoredJudgementReady\(info\)/);
+ assert.match(runtime,/if\(kind==='ultimate'&&!info\.judgementActive&&typeof legacyUltScene/);
  assert.ok(battle.includes(runtime));
 });
 test('hashed new atlas cells are all nonempty, no near-white, true transparent edges and budget',async()=>{
@@ -71,6 +73,7 @@ test('one native balance behind selected target, compressed hit rupture in front
  }
 });
 test('missing art, reduce-motion, skip all leave old stage available and no judgement draws',()=>{
+ const notSelected=fake();notSelected.info.judgementActive=false;const none=recorder();notSelected.scope.drawAuthoredSpectacle(none.ctx,notSelected.info,sp,2840,true);notSelected.scope.drawAuthoredSpectacle(none.ctx,notSelected.info,sp,2840,false);assert.equal(none.ops.length,0,'a cast that chose legacy at preflight cannot stack new art later');
  const legacy=fake();delete legacy.info.def.clips['vfx-ultimate'].pages;assert.equal(legacy.scope.authoredJudgementReady(legacy.info),false,'legacy clip without page metadata must not throw');
  for(const flags of [{ready:false},{reduced:true},{skip:true}]){const {scope,info}=fake(flags),r=recorder();assert.equal(scope.authoredJudgementReady(info),false);
   scope.drawAuthoredSpectacle(r.ctx,info,sp,2840,true);scope.drawAuthoredSpectacle(r.ctx,info,sp,2840,false);assert.equal(r.ops.length,0);assert.equal(r.stack.length,0);}

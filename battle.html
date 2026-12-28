@@ -8978,7 +8978,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
 function drawAuthoredStage(ctx,info,age){
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  // The new judgment painter owns only pixels when every requested page is resident; the native stage plan remains for contact scheduling.
- if(spec.cinematic?.spectacle?.kind==='judgement'&&authoredJudgementReady(info))return;
+ if(spec.cinematic?.spectacle?.kind==='judgement'&&info.judgementActive!==false&&authoredJudgementReady(info))return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
  const drawClip=(x,y,size,alpha)=>{
@@ -9829,18 +9829,20 @@ function authoredJudgementLayout(info){
  let crop={left:0,right:WORLD.width,top:0,bottom:WORLD.height,width:WORLD.width,height:WORLD.height};
  if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const z=battleViewportSize();crop=battleWorldCropForViewport(z.width,z.height)||crop;}
  const vw=crop.right-crop.left,vh=crop.bottom-crop.top,face=info.actor.team===TEAM_ENEMY?-1:1;
- const c=info.def.clips['vfx-ultimate'],aspect=c.cellW/c.cellH,w=Math.max(24,Math.min(vw*.81,h*4.0,vh*.46*aspect)),H=w/aspect;
+ const c=info.def.clips['vfx-ultimate'],aspect=c.cellW/c.cellH,w=Math.max(24,Math.min(vw*.75,h*4.0,vh*.46*aspect)),H=w/aspect;
  const inset=Math.min(12,vw*.025),cx=Math.max(crop.left+w*.56+inset,Math.min(crop.right-w*.56-inset,x-face*w*.19));
  const cy=Math.max(crop.top+H*.60,Math.min(crop.bottom-H*.60,y-h*.96));
  return {target:unit,x,y,h,crop,face,w,H,cx,cy,panX:cx+face*w*.21,panY:cy+H*.14};
 }
 function drawAuthoredJudgement(ctx,info,age,under){
- if(!authoredJudgementReady(info))return;
+ if(info.judgementActive===false||!authoredJudgementReady(info))return;
  const P=authoredJudgementLayout(info);if(!P)return;
  const hit=Number(info.spec.hits[0]),d=age-hit;
  if(d<-1230||d>Math.min(1192,info.spec.vfxEnd-hit))return;
+ // Probe exposes actual drawn passes, not merely the requested scene metadata.
+ if(under)info.judgementRear=(info.judgementRear||0)+1;else info.judgementFront=(info.judgementFront||0)+1;
  const A=authoredBackdropSm,cap=v=>Math.max(0,Math.min(1,v)),env=(at,up,out,end)=>A((d-at)/up)*(1-A((d-out)/(end-out)));
- const opacity=env(-1230,490,580,1192),pre=env(-1100,280,-100,180),slam=env(-110,110,115,400);
+ const opacity=env(-1230,360,680,1192),pre=env(-1100,220,-100,70),slam=env(-110,110,115,520);
  const {x,y,h,crop,face,w,H,cx,cy,panX,panY,target}=P;
  const k={ctx,def:info.def,W:WORLD.width,H:WORLD.height},asset=(key,i,X,Y,W,HH,rot,al)=>authoredBackdropSprite(k,key,i,X,Y,W,HH,rot,cap(al),'source-over');
  // Interpolate adjacent baked cloud cells; preserve the rear/foreground phases without a sudden 4-frame jump.
@@ -9854,14 +9856,16 @@ function drawAuthoredJudgement(ctx,info,age,under){
   // Final native rupture replaces the squeezed balance only for a short hit window, the actual struck body still
   // has its original hit-reaction. After the first 330ms leave ash/shards and pressure instead of a second hit.
   if(d>=0&&d<390){
-   const f=Math.min(23,19+Math.floor(d/33)),b=1+.12*A(d/90),a=(1-A((d-150)/240))*.92;
-   ctx.save();ctx.translate(cx,cy+h*.38);ctx.scale(face,1);
+   const f=Math.min(23,19+Math.floor(d/47)),b=1.0+.30*A(d/95),a=(1-A((d-190)/200))*.98;
+   ctx.save();ctx.translate(x,cy+h*.40);ctx.scale(face,1);
    authoredBackdropCell(k,'vfx-ultimate',f,-w*b*.5,-H*b*.5,w*b,H*b,a,'source-over');ctx.restore();
   }
-  if(d>=-360&&d<80){
-   const u=cap((d+360)/360),v=env(-360,90,0,80),X=x+(panX-x)*u*.42,Y=y-h*.48+(panY-y+h*.48)*u*.66;
+  if(d>=-630&&d<100){
+   const u=cap((d+630)/630),v=env(-630,120,0,100),X=x+(panX-x)*u*.42,Y=y-h*.48+(panY-y+h*.48)*u*.66;
    const len=Math.hypot(panX-x,panY-(y-h*.48));
-   cycle('vfx-judgement-soul',age/46+2,X+(panX-X)*.2,Y+(panY-Y)*.24,h*.4,Math.max(h*.6,len*(.5+.38*u)),Math.atan2(panY-Y,panX-X)+Math.PI/2,v*.80);
+   cycle('vfx-judgement-soul',age/46+2,X+(panX-X)*.2,Y+(panY-Y)*.24,h*.64,Math.max(h*.8,len*(.66+.38*u)),Math.atan2(panY-Y,panX-X)+Math.PI/2,v*.93);
+   // The target's soul is pulled along an accelerating curved path. The original opponent stays planted.
+   for(let j=0;j<4;j++){const t=cap((d+630-j*64)/630),q=t*t,px=x+(panX-x)*q+face*h*.37*Math.sin(Math.PI*q),py=y-h*.54+(panY-y+h*.54)*q;const o=env(-630+j*64,100,5,100)*(1-.15*j);cycle('vfx-judgement-soul',age/60+j,px,py,h*(.25+.10*(1-q)),h*(.62+.16*(1-q)),face*(q-.5)*.68,o*.62);}
   }
   // Small, asymmetrical spectral fragments fly off the one native contact in the plane of the scale.
   if(d>=0&&d<1000){
@@ -9872,14 +9876,17 @@ function drawAuthoredJudgement(ctx,info,age,under){
     asset('vfx-judgement-shard',i%6,sx,sy,sz,sz,R(2)*3+d*.004*(i%2?-1:1),(1-A((q-.38)/.62))*.78);
    }
    const q=A(d/700),a=env(0,50,310,760);
-   cycle('vfx-judgement-soul',d/42, x,y-h*.12,h*(.85+.48*q),h*(.45+.68*q),0,a*.48);
+   cycle('vfx-judgement-soul',d/42,x,y-h*.12,h*(1.16+.72*q),h*(.56+.90*q),0,a*.76);
+   // Matter, not a light beam: two oblique smoke fronts are thrown away from the single contact.
+   for(const s of [-1,1])cycle('vfx-judgement-veil',d/92+s,x+s*h*(.18+q*.72),y-h*.16-h*q*.34,h*(1.25+q*1.3),h*(.94+q*.45),s*(.16+q*.52),a*.56);
   }
   return;
  }
  // World grade and the heavy rear atmosphere. The original native caster/foe sprite draw is between these passes.
- authoredBackdropGrade(k,[.34,.17,.42],opacity*.58);
+ authoredBackdropGrade(k,[.29,.11,.37],opacity*.72);
  const W=Math.max(w*.8,Math.min(cropW*.96,w*1.34,2*Math.min(cx-crop.left,crop.right-cx)-4)),V=Math.min((crop.bottom-crop.top)*.66,H*1.89);
- cycle('vfx-judgement-veil',age/100,cx,cy+h*.14,W,V,-face*.07,opacity*.94);
+ cycle('vfx-judgement-veil',age/100,cx,cy+h*.14,W,V,-face*.07,opacity*.98);
+ cycle('vfx-judgement-veil',age/140+3,cx,cy+h*.48,W*.98,V*.72,face*.14,opacity*.68);
  const room=Math.max(24,2*(Math.min(x-crop.left,crop.right-x)-10)),floorW=Math.max(24,Math.min(cropW*.85,h*(2.25+1.20*slam),room)),floorH=floorW*.39;
  cycle('vfx-judgement-floor',age/85,x,y+floorH*.12,floorW,floorH,0,opacity*.94);
  // Read the source skull balance in deliberate poses before the source hit. The target is never cloned into extra
@@ -9890,23 +9897,25 @@ function drawAuthoredJudgement(ctx,info,age,under){
   else if(d<-440)f=4+Math.floor((d+800)/360*4);
   else if(d<-140)f=8+Math.floor((d+440)/300*4);
   else f=12+Math.floor((d+140)/140*6);
-  const charge=.78+.22*A((d+1110)/640),tight=1-.12*A((d+140)/140),r=charge*tight;
-  ctx.save();ctx.translate(cx,cy);ctx.scale(face,1);ctx.rotate(-.045*A((d+400)/290)+.045*A((d+80)/80));
+  const charge=.62+.38*A((d+1110)/580),tight=1-.14*A((d+140)/140),r=charge*tight;
+  // Baked original bronze sculpture emerges from the smoke. Its weight tips against the pull, then snaps down at the hit.
+  const lean=.04*Math.sin(d*.011)*A((d+750)/240)-.16*A((d+520)/450)+.11*A((d+85)/85);
+  ctx.save();ctx.translate(cx,cy+h*.40*(1-A((d+1110)/580)));ctx.scale(face,1);ctx.rotate(lean);
   authoredBackdropCell(k,'vfx-ultimate',Math.max(0,Math.min(18,f)),-w*r*.5,-H*r*.5,w*r,H*r,Math.max(.004,pre),'source-over');ctx.restore();
  }
- if(d>=-470&&d<=60&&target&&typeof authoredDef==='function'&&typeof authoredGhostSprite==='function'){
+ if(d>=-630&&d<=60&&target&&typeof authoredDef==='function'&&typeof authoredGhostSprite==='function'){
   const vd=authoredDef(target),c=vd?.clips?.idle;
   if(c){
-   const g=authoredGhostSprite(vd,'idle',0,'#9660ce'),q=A((d+470)/470),a=env(-470,140,-40,60)*.76;
+   const g=authoredGhostSprite(vd,'idle',0,'#9660ce'),q=Math.pow(cap((d+630)/630),1.7),a=env(-630,120,-40,60)*.94;
    if(g&&a>.005){
-    const cx2=x+(panX-x)*q,cy2=y+(panY-y)*q,ss=h/Math.max(1,Number(c.body)||c.cellH*.8)*(1-.56*q),m=target.team===TEAM_ENEMY?-1:1;
+    const cx2=x+(panX-x)*q+face*h*.25*Math.sin(Math.PI*q),cy2=y+(panY-y)*q-h*.19*Math.sin(Math.PI*q),ss=h/Math.max(1,Number(c.body)||c.cellH*.8)*(1-.56*q),m=target.team===TEAM_ENEMY?-1:1;
     ctx.save();ctx.translate(cx2,cy2-h*.1);ctx.rotate(face*.14*q);ctx.scale(m*ss,ss);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;
     ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();
    }
   }
  }
  // A staccato dark pressure beat, no light flash. Residual on the floor survives the rupture.
- if(slam>.005)cycle('vfx-judgement-floor',age/51,x,y+floorH*.03,floorW*(1+.18*slam),floorH*(1+.18*slam),0,slam*.54);
+ if(slam>.005)cycle('vfx-judgement-floor',age/51,x,y+floorH*.03,floorW*(1+.30*slam),floorH*(1+.30*slam),0,slam*.85);
 }
 function drawAuthoredSpectacle(ctx,info,sp,age,under){
  if(sp?.kind==='judgement'){ctx.save();try{drawAuthoredJudgement(ctx,info,age,under);}finally{ctx.restore();}return;}
@@ -11355,7 +11364,7 @@ function drawAuthoredHeroVfx(ctx,time){
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0}}:{})})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
@@ -11901,7 +11910,10 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // Owner 21/12/2026 ("1 và 2 nhé" after the audit of the ultimates that only flash once): ten authored heroes cast
   // their ultimate inside a scene of their own (legacy-ult-scene.js). The scene opens with the wind-up, beats on
   // each victim's stage hit and fades out after the action; it draws only, damage stays the domain's.
-  if(kind==='ultimate'&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+  // New material scene and legacy vector scene must never stack. Select once after the ordinary preflight,
+  // keep the existing legacy scene when assets are incomplete, and never change battle or hit timing.
+  if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='judgement')info.judgementActive=authoredJudgementReady(info);
+  if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;

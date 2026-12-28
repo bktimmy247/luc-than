@@ -76,19 +76,21 @@ async function one(c){
   const frameFile=()=>join(framesDir,String(frame++).padStart(5,'0')+'.jpg');
   if(c.primary)for(let i=0;i<6;i++){await grab(frameFile());await page.evaluate('__FC.step('+STEP*2+')',true);}
   const t0=await page.evaluate('(()=>{window.__done=0;window.__forced=null;const t=performance.now();window.__HON_VIET__.qaForceAuthoredAction("qa-actor","ultimate").then(v=>{__forced=v;__done=performance.now()},e=>{__forced=String(e);__done=-1});return t;})()');
-  const marks=[1840,2200,2440,2630,2800,2840,3000,3300,3750,4000],seen=new Set(),hp=[],meta=[];let firstRelease=null,firstHit=null,done=null,post=0;
+  const marks=[1840,2200,2440,2630,2800,2840,3000,3300,3750,4000],seen=new Set(),hp=[],meta=[];let firstRelease=null,firstHit=null,done=null,post=0;const paints=[];
   let prior=row.before.filter(x=>x[0].startsWith('qa-foe')).map(x=>x[1]).join(',');
   for(let i=0;i<480;i++){
-   const q=JSON.parse(await page.evaluate('(async()=>{await __FC.step('+STEP+');const Q=__HV_AUTHORED_QA(),a=Q.actions.find(x=>x.actor==="qa-actor");return JSON.stringify([performance.now(),window.__done,window.__forced,a?.age??-1,a?.targets??null,__HON_VIET__.getUnits().filter(x=>x.id.startsWith("qa-foe")).sort((a,b)=>a.id.localeCompare(b.id)).map(x=>x.hp)]);})()',true));
+   const q=JSON.parse(await page.evaluate('(async()=>{await __FC.step('+STEP+');const Q=__HV_AUTHORED_QA(),a=Q.actions.find(x=>x.actor==="qa-actor");return JSON.stringify([performance.now(),window.__done,window.__forced,a?.age??-1,a?.targets??null,__HON_VIET__.getUnits().filter(x=>x.id.startsWith("qa-foe")).sort((a,b)=>a.id.localeCompare(b.id)).map(x=>x.hp),a?.judgement??null]);})()',true));
    const wall=Math.round(q[0]-t0),age=q[3],hps=q[5],key=hps.join(',');
    if(firstRelease==null&&age>=2440)firstRelease=wall;
    if(done==null&&key!==prior){prior=key;hp.push({wall,age,hps});if(firstHit==null)firstHit=wall;}
-   if(age>=0)meta.push([wall,age,q[4]]);
+   if(age>=0)meta.push([wall,age,q[4]]);if(q[6])paints.push({age,...q[6]});
    if(c.primary&&i%2===0)await grab(frameFile());
    for(const m of marks)if(age>=m&&!seen.has(m)){seen.add(m);const name='age-'+m+'.jpg';await grab(join(dir,name));row.screens.push({name,actual:age,wall});}
    if(q[1]){if(q[1]<0||q[2]!==true)throw Error('native force failed '+JSON.stringify(q));if(done==null){done=Math.round(q[1]-t0);row.after=await units();}post++;if(post>=(c.primary?36:1))break;}
   }
   row.hpChanges=hp;row.releaseWall=firstRelease;row.hitWall=firstHit;row.doneWall=done;row.meta=meta;
+  row.judgement=paints.reduce((m,p)=>({active:m.active||p.active,legacy:m.legacy||p.legacy,rear:Math.max(m.rear,p.rear),front:Math.max(m.front,p.front)}),{active:false,legacy:false,rear:0,front:0});
+  if(label==='after'){assert.equal(row.judgement.active,true,'new material painter never selected after native preflight');assert.equal(row.judgement.legacy,false,'legacy flat overlay must not stack with new painter');assert.ok(row.judgement.rear>10&&row.judgement.front>10,'new material scene needs actual under/over paint calls');}
   row.after??=await units();row.cues=JSON.parse(await page.evaluate('JSON.stringify(window.__cues||[])')).map(([t,cue])=>[Math.round(t-t0),cue]);
   row.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);
   row.unpainted=await page.evaluate('window.__HV_AUTHORED_UNPAINTED||0');
@@ -99,7 +101,7 @@ async function one(c){
   assert.deepEqual(row.exceptions,[],'browser exceptions');
   assert.ok(row.screens.length>=7,'missing source-age evidence');
   if(c.primary){row.frames=frame;row.fps=30;row.seconds=frame/30;row.audio=addSound(join(framesDir,'%05d.jpg'),join(dir,'can-hon-'+label+'.mp4'),row.cues,200,row.seconds);rmSync(framesDir,{recursive:true,force:true});}
-  row.ok=true;console.log('CAN_HON_CASE '+JSON.stringify({name:row.name,revision,release:row.releaseWall,hit:row.hitWall,done:row.doneWall,hp:row.hpChanges,frames:row.frames??null,cues:row.cues,ok:row.ok}));
+  row.ok=true;console.log('CAN_HON_CASE '+JSON.stringify({name:row.name,revision,release:row.releaseWall,hit:row.hitWall,done:row.doneWall,hp:row.hpChanges,frames:row.frames??null,judgement:row.judgement,cues:row.cues,ok:row.ok}));
  }catch(e){row.ok=false;row.errors.push(String(e.stack||e));console.log('CAN_HON_ERROR '+c.name+' '+String(e.stack||e));}
  finally{await page.close().catch(()=>{});}
 }
