@@ -1343,6 +1343,10 @@ function drawAuthoredStage(ctx,info,age){
  // area.stageVariant: several pieces of the same clip, each on its own clock (bloom only on the main piece).
  const V=plan.spawns?plan.carry||{}:null;
  const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
+  if(spec.cinematic?.backdrop?.theme==='fungus-grove-v8'){
+   const a=(alpha==null?1:alpha)*.15;if(a>.003)drawAuthoredVfxClip(ctx,def,spec.area.vfx,ca,x,y+h*.25,size*(main?.62:.48),{mirror:flip?!mirror:mirror,alpha:a});
+   return;
+  }
   drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y,size,{mirror:flip?!mirror:mirror,alpha});
   if(bl&&main){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(Number(bl.alpha)||.3)*(alpha==null?1:alpha);const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y+(bs-1)*size*.25,size*bs,{mirror:flip?!mirror:mirror});ctx.restore();}
  };
@@ -1902,41 +1906,61 @@ function drawAuthoredFungusGroveV8(k,over){
  const w=Math.max(h*5.7,right-left+h*3.5),d=Math.max(h*3.5,bottom-top+h*2.2);
  const end=4032,opacity=k.a*lv,rect=k.rect||{l:0,t:0,r:k.W,b:k.H},dir=stage?.dir||(fx>=k.ax?1:-1);
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),n));
- const planted=stage?.spawns?.length?stage.spawns.slice(0,10):anchors.map((q,i)=>({x:q.x,y:q.y,t:q.at,main:i===0,size:.42}));
+ const native=stage?.spawns?.length?stage.spawns:anchors.map((q,i)=>({x:q.x,y:q.y,t:q.at,main:i===0,size:.42}));
+ const mid=(k.ax+fx)*.5,field={l:dir>0?Math.max(rect.l,mid+h*.06):rect.l,r:dir>0?rect.r:Math.min(rect.r,mid-h*.06)};
+ const fw=Math.max(h*.5,field.r-field.l);
+ const planted=native.length>3?[native[0],native[Math.floor(native.length/2)],native.at(-1)]:native;
  if(!over){
-  authoredBackdropGrade(k,[.25,.37,.19],lv*.64);
-  const p=authoredBackdropSm((age-k.from)/Math.max(1,hit-k.from));
-  authoredBackdropSprite(k,'vfx-bd-fungus-ground',Math.min(3,Math.floor(p*4)),fx,fy+h*.25,w*(.73+.27*p),d,0,opacity*k.g);
-  // A low, far-bank silhouette gathers first. Three giant caps are kept behind the enemy lanes and below the score ribbon.
+  authoredBackdropGrade(k,[.39,.48,.28],lv*.30);
+  const p=authoredBackdropSm((age-k.from)/Math.max(1,hit-k.from)),gx=(field.l+field.r)*.5;
+  authoredBackdropSprite(k,'vfx-bd-fungus-ground',Math.min(3,Math.floor(p*4)),gx,fy+h*.25,Math.min(w,fw*1.23)*(.75+.25*p),d,0,opacity*k.g);
+  // Retain the true painted signature as lower, smaller forest detail, not a repeated carpet in front of faces.
+  if(stage?.spawns&&k.info&&typeof drawAuthoredVfxClip==='function'&&typeof authoredStagePieceAt==='function'){
+   const spec=k.info.spec,c=k.def.clips[spec.area.vfx],fm=Number(c?.frameMs)||60,n=Number(c?.frames)||1,real=k.clockAge;
+   const fade=Math.max(0,Math.min(1,(Math.max(Number(spec.recovery)||0,Number(spec.vfxEnd)||0)-real)/260));
+   const flip=k.info.actor?.team===TEAM_ENEMY;
+   for(const s of stage.spawns.slice().sort((a,b)=>a.y-b.y)){
+    const P=authoredStagePieceAt(stage,s,real,Number(spec.release)||0,fm,n);if(!P||fade<=0)continue;
+    const z=Math.min(P.size*(s.main?.62:.48),fw*.65*(c.cellH/c.cellW)),half=z*c.cellW/c.cellH*.5;
+    const x=clamp(P.x,field.l+half,field.r-half),y=P.yd+h*.25;
+    k.ctx.save();k.ctx.globalAlpha=1;k.ctx.globalCompositeOperation='source-over';
+    drawAuthoredVfxClip(k.ctx,k.def,spec.area.vfx,real-s.clipStart,x,y,z,{mirror:s.mirror?!flip:flip,alpha:P.alpha*fade*.67});
+    k.ctx.restore();
+   }
+  }
+  // Four imposing purple caps, separate rear planes. They are grown without covering the enemy sprites.
   const distant=[
-   {x:fx-dir*h*.35,y:top+h*.20,t:hit-220,size:1.52,frame:0},
-   {x:fx+dir*h*.78,y:top+h*.65,t:hit-105,size:1.36,frame:2},
-   {x:fx-dir*h*.77,y:fy+h*.15,t:hit+65,size:1.22,frame:4}
+   {x:fx+dir*h*.67,y:top+h*.52,t:hit-160,size:2.34,frame:0,giant:true},
+   {x:fx-dir*h*.38,y:top+h*1.00,t:hit-40,size:1.95,frame:2,giant:true},
+   {x:fx+dir*h*.55,y:fy+h*.53,t:anchors[1]?.at??hit+120,size:2.38,frame:4,giant:true},
+   {x:fx-dir*h*.30,y:bottom+h*.10,t:anchors[3]?.at??hit+290,size:1.82,frame:5,giant:true}
   ];
-  const bodies=distant.concat(planted.map((s,i)=>({x:s.x+(i%2?1:-1)*h*(.20+.13*authoredBackdropRand(i,8)),y:s.y+h*.10,t:s.t,size:s.main?1.10:.64+.25*authoredBackdropRand(i,19),frame:i%6})));
+  const bodies=distant.concat(planted.map((s,i)=>({x:s.x+(i%2?1:-1)*h*.2,y:s.y+h*.08,t:s.t,size:.67+.20*authoredBackdropRand(i,19),frame:i%6})));
   bodies.sort((a,b)=>a.y-b.y);
   // Damp moss grows at each plant site before the painted cap thrusts from the soil. Positions are visual, not hitboxes.
   for(const [i,m] of bodies.entries()){
    const dt=age-m.t;if(dt< -255||age>=end)continue;
    const g=authoredBackdropSm((dt+255)/255),growth=authoredBackdropSm((dt+185)/235),fade=1-authoredBackdropSm((age-3760)/272);
-   const raw=h*m.size,sz=Math.min(raw,Math.max(h*.4,(rect.r-rect.l)*.28));
-   const x=clamp(m.x,rect.l+sz*.46,rect.r-sz*.46),y=clamp(m.y,rect.t+sz*.82,rect.b-h*.22);
-   authoredBackdropSprite(k,'vfx-bd-fungus-moss',Math.min(5,Math.floor(g*6)),x,y+h*.10,sz*1.13,h*.49,0,opacity*g*fade*.83);
+   const raw=h*m.size,sz=Math.min(raw,fw*(m.giant?.94:.43),Math.max(h*.45,(rect.r-rect.l)*(m.giant?.47:.21)));
+   const x=clamp(m.x,field.l+sz*.45,field.r-sz*.45),y=clamp(m.y,rect.t+sz*.82,rect.b-h*.22);
+   authoredBackdropSprite(k,'vfx-bd-fungus-moss',Math.min(5,Math.floor(g*6)),x,y+h*.10,Math.min(sz*1.13,fw*.96),h*.49,0,opacity*g*fade*.86);
    if(growth>0){
-    const tall=sz*(.20+.80*growth),wide=sz*(.24+.76*Math.sqrt(growth))*.89;
-    authoredBackdropSprite(k,'vfx-bd-fungus-bodies',m.frame,x,y-tall*.37,wide,tall,0,opacity*fade*Math.min(1,growth*1.9));
+    const thrust=1-Math.pow(1-growth,3),tall=sz*(.14+.86*thrust),wide=sz*(.29+.71*Math.sqrt(growth))*.89;
+    authoredBackdropSprite(k,'vfx-bd-fungus-bodies',m.frame,x,y-tall*.37,wide,tall,0,opacity*fade*Math.min(1,growth*2.3));
    }
   }
   // Substantial clouds expand and drift into a common mushroom grove, then fall back as a low dusty aftermath.
   for(const [i,q] of anchors.entries()){
    const dt=age-q.at;if(dt<0||dt>=850)continue;
-   const p=dt/850,e=authoredBackdropSm(p),a=authoredBackdropSm(p/.18)*(1-authoredBackdropSm((p-.44)/.56));
-   const dx=(authoredBackdropRand(i,27)-.5)*h*(.2+e*.55);
-   authoredBackdropSprite(k,'vfx-bd-fungus-cloud',Math.min(3,Math.floor(p*4)),q.x+dx,q.y-h*(.11+.28*e),h*(.72+1.15*e),h*(.56+.48*e),0,opacity*a*.72);
+   const p=dt/850,e=1-Math.pow(1-p,3),a=authoredBackdropSm(p/.10)*(1-authoredBackdropSm((p-.29)/.71));
+   // A forceful ground-hugging spore wave accelerates out of the real impact, then dissipates instead of a fog blanket.
+   const width=Math.min(h*(.30+1.72*e),fw*.69),dX=dir*h*(.18+.50*e);
+   const x=clamp(q.x+dX,field.l+width*.5,field.r-width*.5);
+   authoredBackdropSprite(k,'vfx-bd-fungus-cloud',Math.min(3,Math.floor(e*4)),x,q.y+h*(.05+.07*e),width,h*(.25+.32*e),0,opacity*a*.90);
   }
   if(age>=hit&&age<hit+1120){
    const p=(age-hit)/1120,a=authoredBackdropSm(p/.17)*(1-authoredBackdropSm((p-.58)/.42));
-   authoredBackdropSprite(k,'vfx-bd-fungus-cloud',Math.min(3,Math.floor(p*4)),fx-dir*h*.14,fy+d*.32,w*(.56+.24*p),h*(1.0+.21*p),0,opacity*a*.63);
+   authoredBackdropSprite(k,'vfx-bd-fungus-cloud',Math.min(3,Math.floor(p*4)),gx,fy+d*.30,Math.min(w*(.42+.14*p),fw*.95),h*(.48+.16*p),0,opacity*a*.40);
   }
   return;
  }
@@ -1945,11 +1969,11 @@ function drawAuthoredFungusGroveV8(k,over){
  for(const [i,q] of anchors.entries()){
   const dt=age-q.at;if(dt<0||dt>=640)continue;
   const p=dt/640;
-  for(let j=0;j<5;j++){
-   const seed=i*5+j,r=authoredBackdropRand(seed,11),v=authoredBackdropRand(seed,53),sign=j%2?1:-1;
-   const x=q.x+sign*h*(.07+(.35+r*.72)*p),y=q.y-h*(.10+(.20+v*.78)*Math.sin(Math.PI*p)) +h*.12*p;
-   const z=h*(.045+.095*r)*(1-.46*p);
-   authoredBackdropSprite(k,'vfx-bd-fungus-flakes',seed%8,x,y,z,z,(p*3+r)*sign,opacity*(1-authoredBackdropSm(p))*.91);
+  for(let j=0;j<7;j++){
+   const seed=i*7+j,r=authoredBackdropRand(seed,11),v=authoredBackdropRand(seed,53),sign=j%2?1:-1,e=1-Math.pow(1-p,2);
+   const z=h*(.055+.12*r)*(1-.42*p);
+   const x=clamp(q.x+dir*h*.32*e+sign*h*(.06+(.31+r*.62)*e),field.l+z*.5,field.r-z*.5),y=q.y-h*(.025+(.08+v*.38)*Math.sin(Math.PI*p)) +h*.13*p;
+   authoredBackdropSprite(k,'vfx-bd-fungus-flakes',seed%8,x,y,z,z,(p*3+r)*sign,opacity*(1-authoredBackdropSm(p))*.94);
   }
  }
 }
@@ -2161,7 +2185,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,rect:bd.theme==='fungus-grove-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,stage:info.stagePlan||null,reduced,info,clockAge:age,rect:bd.theme==='fungus-grove-v8'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
@@ -2785,7 +2809,8 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
  list.forEach((st,i)=>{
-  if((st.layer==='under')!==(layer==='under'))return;
+  const grove=spec.cinematic?.backdrop?.theme==='fungus-grove-v8';
+  if((grove||st.layer==='under')!==(layer==='under'))return;
   const c=info.def.clips[st.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
   let P=info.strikePlans[i];
   if(!P){
@@ -2804,6 +2829,7 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
    const p=Math.max(0,Math.min(1,(age-(pc.T-eMs))/eMs)),e=p*p*(3-2*p);
    const x=pc.x;let yc=pc.y-pc.size*.5-(Number(st.lift)||0)*pc.h,S=pc.size,a=(Number(st.alpha)||1)*(age>end?Math.max(0,1-(age-end)/fade):1);
    const mir=base!==!!pc.flip;
+   if(grove){S*=.72;a*=.72;yc+=pc.size*.19;}
    ctx.save();
    if(!reduced&&age<pc.T){
     if(entry==='fall'){yc-=(Number(st.from)||2.2)*S*(1-p*p);a*=Math.min(1,p*3);}
