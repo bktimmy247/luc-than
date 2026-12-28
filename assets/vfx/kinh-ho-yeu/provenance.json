@@ -1,7 +1,8 @@
 {
   "source": {
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+    "lakeV8": "Original offline painted layered water, reflections derived only from exact owner vfx-ultimate-3e7267cc.webp; script build-kinh-ho-lake-v8.py. Original art, clips, SFX untouched."
   },
   "clips": {
     "vfx-basic": {
@@ -118,6 +119,96 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "17d1bab96e10dda8ad547ec39230ff69b7928dee1d2d6309991d5bd2ea486b4f",
       "bytes": 47486
+    },
+    "vfx-bd-lake-v8": {
+      "file": "vfx-bd-lake-v8-44e9e186.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 700,
+      "cellH": 420,
+      "atlasWidth": 1400,
+      "atlasHeight": 840,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 350.0,
+      "foot": 210.0,
+      "generator": "scripts/hero/build-kinh-ho-lake-v8.py (original seeded offline material; reflect uses the owner lotus clip)",
+      "role": "Mặt hồ sâu, phản quang tự nhiên, lớp vân nước biến thiên.",
+      "sha256": "44e9e1864800b77c7d4a9d94f04482a47d74e24c3f05d32c481cdb51a2631a35",
+      "bytes": 686526
+    },
+    "vfx-bd-lake-mist": {
+      "file": "vfx-bd-lake-mist-5ccfa3a7.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 440,
+      "cellH": 180,
+      "atlasWidth": 880,
+      "atlasHeight": 180,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 220.0,
+      "foot": 90.0,
+      "generator": "scripts/hero/build-kinh-ho-lake-v8.py (original seeded offline material; reflect uses the owner lotus clip)",
+      "role": "Mây nước xanh ngọc ở hai cấp độ xa gần.",
+      "sha256": "5ccfa3a7b661141e0170b85bb888ef8b38c1737bed99c9c02ee37cb0865c0d0a",
+      "bytes": 147836
+    },
+    "vfx-bd-lake-ripple": {
+      "file": "vfx-bd-lake-ripple-8e3b4b22.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 340,
+      "cellH": 150,
+      "atlasWidth": 1020,
+      "atlasHeight": 300,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 170.0,
+      "foot": 75.0,
+      "generator": "scripts/hero/build-kinh-ho-lake-v8.py (original seeded offline material; reflect uses the owner lotus clip)",
+      "role": "Vân ba đợt sóng đứt khúc lan trên mặt hồ.",
+      "sha256": "8e3b4b2259eae3b1d03aa5f81962f5f66209649c456b9801d3cb5fea75662ac4",
+      "bytes": 111318
+    },
+    "vfx-bd-lake-reflect": {
+      "file": "vfx-bd-lake-reflect-8b292b19.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 108,
+      "atlasWidth": 900,
+      "atlasHeight": 216,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 150.0,
+      "foot": 54.0,
+      "generator": "scripts/hero/build-kinh-ho-lake-v8.py (original seeded offline material; reflect uses the owner lotus clip)",
+      "role": "Phản chiếu sen kính từ 6 khung chính của VFX owner, lật dọc, nén phối cảnh, khúc xạ, nhuộm màu.",
+      "sha256": "8b292b19dfadd1d9bee08a27ccdaea2d1f47a496df462e3d72e57424f5603f4c",
+      "bytes": 116562
+    },
+    "vfx-bd-lake-jade": {
+      "file": "vfx-bd-lake-jade-7cfa080a.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 112,
+      "cellH": 112,
+      "atlasWidth": 448,
+      "atlasHeight": 224,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 56.0,
+      "foot": 56.0,
+      "generator": "scripts/hero/build-kinh-ho-lake-v8.py (original seeded offline material; reflect uses the owner lotus clip)",
+      "role": "Mảnh kính ngọc vẽ đa diện trong suốt, viền xanh và mặt tối, bay sau lần chạm native.",
+      "sha256": "7cfa080a2a2685a9ef401fc212a9b479788daf0d8dc6fc8f9c20f2b0d05baf8c",
+      "bytes": 43918
     }
   },
   "sfx": {
