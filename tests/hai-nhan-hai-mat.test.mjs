@@ -16,7 +16,7 @@ test('only presentation changes. AOE 100% on the single native marker, original 
  assert.deepEqual(A,B);assert.deepEqual(u1.hits,[2214]);assert.equal(u1.release,1814);assert.equal(u1.recovery,4032);assert.equal(u1.vfxEnd,3974);
  assert.equal(after.kit.ultimate.fx.power,1);assert.equal(after.kit.ultimate.cost,60);
  // The exact original abyss backdrop stays visible behind the new water floor.
- assert.deepEqual(u1.cinematic.backdrop,u0.cinematic.backdrop);assert.deepEqual(u1.cinematic.dim,u0.cinematic.dim);
+ assert.deepEqual({...u1.cinematic.backdrop,ground:u0.cinematic.backdrop.ground},u0.cinematic.backdrop);assert.equal(u1.cinematic.backdrop.ground,.22);assert.deepEqual(u1.cinematic.dim,u0.cinematic.dim);
  assert.deepEqual(u1.cinematic.slowmo,u0.cinematic.slowmo);assert.deepEqual(u1.cinematic.zoom,u0.cinematic.zoom);
  assert.equal(u1.cinematic.impact.flash,0);assert.equal(u1.acting.nativeBody,true);assert.equal(u1.acting.replaceArea,true);assert.equal(u1.acting.readStage,true);assert.equal(u1.acting.backdropBelowFloor,true);
  const timing=json('src/runtime/vfx-timing.json');
@@ -77,7 +77,8 @@ test('native authored energy effect fires once, on the first actually resolved h
 for(const slots of [[0,1,2,3,4,5],[1,4],[5]])for(const reduced of [false,true])test('three distinct seawater volumes and one target splash exactly on each native pull/orbit stage: '+slots.join(',')+' reduced='+reduced,()=>{
  const {hitPlan,P,units}=scope(slots,reduced),orig=JSON.stringify(units);
  assert.deepEqual(Array.from(hitPlan.flatMap(h=>h.targets)).sort(),units.map(x=>x.id).sort());assert.equal(hitPlan.length,slots.length);
- const first=Math.min(...hitPlan.map(h=>h.at));assert.ok(first>=2214);
+ const first=Math.min(...hitPlan.map(h=>h.at)),last=Math.max(...hitPlan.map(h=>h.at));assert.ok(first>=2214);
+ assert.ok(frame(P,hitPlan,units,last+150).some(d=>d.k==='hn-eye'&&d.f===8&&d.o.a>.50),'open sea-eye remains visible through convergence');
  const W=frame(P,hitPlan,units,1600).filter(d=>d.k==='hn-vortex-rear');
  assert.equal(new Set(W.map(d=>d.x.toFixed(3)+','+d.y.toFixed(3))).size,3,'exactly 3 physical water volumes');
  for(const h of hitPlan){

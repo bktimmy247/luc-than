@@ -43,11 +43,16 @@ def vortex(f,front):
  wave=(.5+.5*np.cos(roll));crest=wave**9;belly=wave**2
  foam=crest*S((m-.16)*2.2);stri=(.5+.5*np.cos(roll*2.5+5*m))**8*.56
  edge=gauss(np.abs(q),.91,.12)*(.38+.62*belly)
- shade=S(.14+.46*n+.22*belly+.26*np.sqrt(S(1-q*q)))
- color=mix([2,17,39],[22,115,162],shade)
- light=mix([31,110,177],[117,220,246],S(.36+foam*.55+edge*.30))
- a=inside*S(.34+belly*.47+foam*.48+stri*.34)*S(z/.07)*S((1-z)/.055)
- color=color*(1-S(foam*.72+edge*.73+stri*.55)[...,None])+light*S(foam*.72+edge*.73+stri*.55)[...,None]
+ shade=S(.11+.40*n+.19*belly+.25*np.sqrt(S(1-q*q)))
+ color=mix([1,10,28],[19,102,152],shade)
+ light=mix([28,105,171],[126,233,250],S(.40+foam*.59+edge*.35))
+ a=inside*S(.51+belly*.39+foam*.55+stri*.38)*S(z/.07)*S((1-z)/.055)
+ color=color*(1-S(foam*.82+edge*.81+stri*.64)[...,None])+light*S(foam*.82+edge*.81+stri*.64)[...,None]
+ # A darker pressure core with dense blue water mass, sharply delineated revolving lip, and near-black cavity.
+ # Preserve the bright owner-painted crest separately so the eye reads through three distinct volumes.
+ core=gauss(q,0,.60)*inside*(1-S(foam*.90+edge*.35))*.75
+ color=color*(1-core[...,None])+mix([1,9,28],[9,45,80],S(n*.73+belly*.22))*core[...,None]
+ a=S(a+core*.40)*S(z/.055)*S((1-z)/.055)
  # broken spray filaments outside the central surface; wet rim of the funnel.
  spray=gauss(np.abs(q),1.06,.11)*S((n-.39)*2.5)*(.4+.60*belly)*S(z/.08)*S((1-z)/.09)
  color=(color*a[...,None]+np.array([72,184,230])*spray[...,None]*.55)/(a[...,None]+spray[...,None]*.55+1e-5)

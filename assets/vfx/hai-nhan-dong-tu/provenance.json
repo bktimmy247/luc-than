@@ -228,7 +228,7 @@
       "bytes": 648588
     },
     "vfx-ult-hn-vortex-rear": {
-      "file": "vfx-ult-hn-vortex-rear-52f73d88.webp",
+      "file": "vfx-ult-hn-vortex-rear-743b9a1e.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -242,11 +242,11 @@
       "foot": 223,
       "role": "rear half of rotating volume of seawater",
       "generator": "scripts/hero/build-hai-nhan-hai-mat.py",
-      "sha256": "52f73d889f7ee551706b27d4e7d095b31913a1fe445fe491c78bad75ac69d727",
-      "bytes": 311782
+      "sha256": "743b9a1ed89c31bc4d03121ee5c5045e3976f315c741647cd5c8666e9bffaa7a",
+      "bytes": 308486
     },
     "vfx-ult-hn-vortex-front": {
-      "file": "vfx-ult-hn-vortex-front-c1d25748.webp",
+      "file": "vfx-ult-hn-vortex-front-deaef197.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -260,8 +260,8 @@
       "foot": 223,
       "role": "front liquid surface and sharp foam lips",
       "generator": "scripts/hero/build-hai-nhan-hai-mat.py",
-      "sha256": "c1d25748c31772a80694c0e5c5de94aad6492313b2bbd4ce91596dc00c5bcede",
-      "bytes": 334226
+      "sha256": "deaef19767c6cbc4a29fafeaaef33f554eeeb7ff54b88291edc9bcfb98d756ce",
+      "bytes": 326772
     },
     "vfx-ult-hn-basin": {
       "file": "vfx-ult-hn-basin-67f426ef.webp",

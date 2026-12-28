@@ -429,40 +429,45 @@ ULT_PAINTERS['hai-nhan-hai-mat']=(()=>{
  }
  function eyePos(A,L){
   const o=center(A,L),H=A.H,w=2.91*H,xr=w*.48,v=A.view||[o.x-3*H,o.x+3*H];
-  return {x:v[1]-v[0]>xr*2?Math.max(v[0]+xr,Math.min(v[1]-xr,o.x)):o.x,y:o.y-.36*H};
+  return {x:v[1]-v[0]>xr*2?Math.max(v[0]+xr,Math.min(v[1]-xr,o.x)):o.x,y:o.y-.79*H};
  }
  function orbit(A,L){
   if(!L.length)return [];
-  const H=A.H,t=A.age,C=center(A,L),F=first(L),Z=last(L),show=env(A,940,1420,Z+160,END-90);
+  const H=A.H,t=A.age,C=center(A,L),F=first(L),Z=last(L),show=env(A,940,1420,Z+220,END-90);
   if(show<=.004)return [];
-  const ct=A.k(RELEASE,F+480),grow=.62+.38*A.k(940,1680),rad=(1.50-.91*ct)*H;
+  const E=eyePos(A,L),view=A.view||[C.x-3*H,C.x+3*H];
+  // Keep three water volumes visibly separated in portrait: larger lateral/vertical phase, eye-centered
+  // but native impacts remain at the actual target positions. Convergence begins with the pull, completes after last stage.
+  const ct=A.k(RELEASE,Z+420),grow=.67+.33*A.k(940,1680),rad=Math.min((1.86-.79*ct)*H,(view[1]-view[0])*.37);
+  const half=rad*.82,origin=view[1]-view[0]>2*half?Math.max(view[0]+half,Math.min(view[1]-half,mix(C.x,E.x,.62))):mix(C.x,E.x,.62);
   // Exactly three substantial water funnels, at different depths, circling the giant sea-eye.
   // They converge into the center after release, not passively falling from the sky.
   const P=[];
   for(let i=0;i<3;i++){
    const a=i*TAU/3+(reduced()?0:(t-940)*(.0027+.0007*ct)),d=(1+Math.sin(a))*.5;
-   const x=C.x+Math.cos(a)*rad,y=C.y+Math.sin(a)*rad*.71+.10*H;
-   const h=(1.77+.62*d)*grow*(1-.28*ct),alpha=show*(.74+.26*d);
+   const x=origin+Math.cos(a)*rad,y=C.y+Math.sin(a)*rad*.88+.15*H;
+   const h=(1.63+.49*d)*grow*(1-.17*ct),alpha=show*(.82+.18*d);
    P.push({x,y,h,a:alpha,d,i});
   }
   return P.sort((a,b)=>a.d-b.d);
  }
  function eye(A,L){
-  if(!L.length)return;const F=first(L),t=A.age,o=eyePos(A,L),a=env(A,1120,1470,F+75,F+570);
+  if(!L.length)return;const F=first(L),Z=last(L),t=A.age,o=eyePos(A,L),a=env(A,1120,1470,Z+420,END-100);
   if(a<=.004)return;
-  const grow=1.85+1.10*A.k(1120,RELEASE),p=clamp((t-1120)/(F-1120));
-  // Actual cell6 (closed eye) -> 14 (fully open/waterfall), then source 15 (local blue energy focus).
-  const f=t<F?Math.min(8,Math.floor(p*9)):9;
-  A.dot(o.x,o.y-1.48*A.H,1.23*A.H,'#0a2847',a*.62,'source-over');
-  A.spr('hn-eye',f,o.x,o.y,grow,{a:a*.98});
+  const grow=1.85+1.18*A.k(1120,RELEASE)-.24*A.k(Z+250,END-100),p=clamp((t-1120)/(F-1120));
+  // Original sea-eye stays prominent in the high rear plane during convergence. One brief source focus
+  // on first stage, then the open eye holds; later stage splashes are target-local, not extra eye strikes.
+  const f=t<F?Math.min(8,Math.floor(p*9)):t<F+95?9:8;
+  A.dot(o.x,o.y-1.41*A.H,1.23*A.H,'#071b36',a*.68,'source-over');
+  A.spr('hn-eye',f,o.x,o.y,grow,{a:a*.99});
  }
  function surge(A,s,n,under=false){
   const t=A.age-s.at;if(t<0||t>880)return;
   const H=A.H,q=clamp(t/880),a=1-sm(q),x=s.x,y=s.y+.025*s.h;
   if(under){
-   const size=(1.27+.82*(1-(1-q)**2))*s.h/H;
+   const size=(1.13+.59*(1-(1-q)**2))*s.h/H;
    // The original painted water blast runs at this target's real native stage only; no all-screen whiteout.
-   A.spr('hn-shock',Math.min(7,Math.floor(q*8)),x,y,size,{a:a*.99,sx:1.00});
+   A.spr('hn-shock',Math.min(7,Math.floor(q*8)),x,y,size,{a:a*.88,sx:1.00});
    cycle(A,'hn-basin',x,y,(.62+.70*q)*s.h/H,a*.78,{sx:1.12},53,n);
    return;
   }
@@ -515,7 +520,7 @@ ULT_PAINTERS['hai-nhan-hai-mat']=(()=>{
    cycle(A,'hn-basin',home.x,home.y+.04*H,1.0,charge*.88,{sx:1.13,sy:.75},86,0);
    A.dot(home.x,home.y-.42*H,.72*H,'#176389',charge*.48,'source-over');
    if(!L.length)return;const C=center(A,L),b=env(A,980,1530,last(L)+250,END-40);
-   cycle(A,'hn-basin',C.x,C.y+.08*H,1.90,b*.80,{sx:1.18},65,2);
+   cycle(A,'hn-basin',C.x,C.y+.08*H,1.75,b*.64,{sx:1.18},65,2);
    for(const v of orbit(A,L))cycle(A,'hn-basin',v.x,v.y,.58*v.h,v.a*.92,{sx:1.08},65,v.i*2);
    for(const [n,s] of L.entries()){
     const a=env(A,s.at-560,s.at-200,s.at+140,s.at+670);
@@ -525,7 +530,7 @@ ULT_PAINTERS['hai-nhan-hai-mat']=(()=>{
    // The sea-eye's broad original water eruption, central on the first native stage. No extra impact.
    const t0=t-first(L);
    if(t0>=0&&t0<800){const p=t0/800,a=1-sm(p);
-    A.spr('hn-shock',Math.min(7,Math.floor(p*8)),C.x,C.y+.08*H,2.28+.96*p,{a:a*.87,sx:1.20,sy:.82});
+    A.spr('hn-shock',Math.min(7,Math.floor(p*8)),C.x,C.y+.08*H,1.98+.79*p,{a:a*.73,sx:1.14,sy:.82});
    }
    gold(A,L,true);
   },
@@ -533,18 +538,18 @@ ULT_PAINTERS['hai-nhan-hai-mat']=(()=>{
    const L=foes(A);if(!L.length)return;
    // Deep rear sides first, then the eye, then the luminous water crest of the far funnels.
    const P=orbit(A,L);
-   for(const v of P)cycle(A,'hn-vortex-rear',v.x,v.y,v.h,v.a*.91,{sx:1.11},57,v.i*2);
-   eye(A,L);
+   for(const v of P)cycle(A,'hn-vortex-rear',v.x,v.y,v.h,v.a*.93,{sx:1.0},59,v.i*2);
    for(const v of P)if(v.d<.56){
-    cycle(A,'hn-vortex-front',v.x,v.y,v.h,v.a*.94,{sx:1.06},57,v.i*2);
-    cycle(A,'hn-crest',v.x,v.y,v.h*.89,v.a*.79,{sx:1.13},66,v.i,5);
+    cycle(A,'hn-vortex-front',v.x,v.y,v.h,v.a*.96,{sx:.99},59,v.i*2);
+    cycle(A,'hn-crest',v.x,v.y,v.h*.90,v.a*.92,{sx:1.02},66,v.i,5);
    }
+   eye(A,L);
   },
   over(A){
    const L=foes(A);if(!L.length)return;
    for(const v of orbit(A,L))if(v.d>=.56){
-    cycle(A,'hn-vortex-front',v.x,v.y,v.h,v.a*.97,{sx:1.08},57,v.i*2);
-    cycle(A,'hn-crest',v.x,v.y,v.h*.89,v.a*.83,{sx:1.11},66,v.i,5);
+    cycle(A,'hn-vortex-front',v.x,v.y,v.h,v.a*.95,{sx:1.00},59,v.i*2);
+    cycle(A,'hn-crest',v.x,v.y,v.h*.90,v.a*.92,{sx:1.02},66,v.i,5);
     if(!reduced()){
      for(let j=0;j<(A.low?7:13);j++){
       const u=((A.age*.0018+j*.137+v.i*.14)%1+1)%1,ang=j*2.4+A.age*.0033+v.i;
