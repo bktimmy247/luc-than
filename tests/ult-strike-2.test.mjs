@@ -52,6 +52,13 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Only the named opt-in forged chain raster upgrade, checked separately against the unchanged full hero SHA.
+    if (slug === 'toa-lien-tu-nu' && !w.cinematic.backdrop && u.cinematic.backdrop?.theme === 'forged-fork-v8') {
+      const b = u.cinematic.backdrop;
+      assert.equal(b.from, 360); assert.equal(b.to + b.out, u.vfxEnd);
+      assert.deepEqual(b.art, ['vfx-tl-link','vfx-tl-lock','vfx-tl-burst','vfx-tl-foot','vfx-tl-smoke','vfx-tl-fragment']);
+      delete u.cinematic.backdrop;
+    }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

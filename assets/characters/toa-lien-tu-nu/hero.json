@@ -148,6 +148,24 @@
             "to": 2360,
             "out": 400
           },
+          "backdrop": {
+            "theme": "forged-fork-v8",
+            "from": 360,
+            "full": 1260,
+            "to": 3000,
+            "out": 420,
+            "alpha": 0.94,
+            "ground": 1,
+            "art": [
+              "vfx-tl-link",
+              "vfx-tl-lock",
+              "vfx-tl-burst",
+              "vfx-tl-foot",
+              "vfx-tl-smoke",
+              "vfx-tl-fragment"
+            ],
+            "source": "Native integration of existing Đoạn Xiềng Phân Mạch concept; original owner lock and burst, forged raster links follow exact native fork and true target events. Original three-row sweep/linger unchanged."
+          },
           "zoom": {
             "from": 1630,
             "full": 1660,
