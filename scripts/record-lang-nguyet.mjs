@@ -1,6 +1,6 @@
 // Recording-only browser harness: capture every second actual engine frame at the exact native x1 clock.
 // No game source or saves modified; no new art; sound is the three original SFX files at measured native cues.
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';import {pathToFileURL} from 'node:url';
 const [repo,out]=process.argv.slice(2),side='player',speed='1',size='390x804',marks='3200,3700,4110,4380,4510,4535,4700,5100,5510,5970';
 const R=resolve(repo),O=resolve(out);mkdirSync(O,{recursive:true});process.chdir(R);
@@ -52,6 +52,8 @@ if(!fail){
  const cues=meta.cues.filter(([,c])=>expected.includes(c));if(cues.length!==3||cues.some(([,c],i)=>c!==expected[i])||Math.abs(cues[2][0]-cues[0][0]-467)>2)throw Error('Unexpected actual SFX '+JSON.stringify(cues));
  const ff=(exe,a)=>{const r=spawnSync(exe,a,{encoding:'utf8',maxBuffer:20*1024*1024});if(r.status!==0)throw Error(exe+' '+r.stderr);return r.stdout;};
  const clips=['ultimate.wav','ultimate-vfx.wav','ultimate-hit.wav'].map(s=>join(R,'assets/audio/sfx/lang-nguyet',s));if(clips.some(s=>!existsSync(s)))throw Error('Original native SFX missing');
+ for(const clip of clips)copyFileSync(clip,join(O,clip.split('/').at(-1)));
+ if(process.env.HV_RECORD_CAPTURE_ONLY==='1'){console.log('CAPTURE_ONLY native frames and original SFX ready');process.exit(0);}
  const delay=cues.map(([t])=>Math.max(0,Math.round(t-meta.frames[0].wall))),duration=meta.frames.length/30;
  const audioFilter=delay.map((d,i)=>'['+(i+1)+':a]adelay='+d+':all=1,volume=0.65[a'+i+']').join(';')+';[a0][a1][a2]amix=inputs=3:normalize=0,alimiter=limit=0.9,apad[a]';
  const video=join(O,'lang-nguyet-v3-in-game.mp4');

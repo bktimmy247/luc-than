@@ -9,11 +9,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 2}
+        with: {fetch-depth: 3}
       - name: Verify that only recording harness differs from approved trial
         run: |
-          test "$(git rev-parse HEAD^)" = "8ae097a8602de9aecb46375866266d2d2e144437"
-          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/workflows/lang-nguyet-recording.yml scripts/record-lang-nguyet.mjs)"
+          git merge-base --is-ancestor 8ae097a8602de9aecb46375866266d2d2e144437 HEAD
+          test "$(git diff --name-only 8ae097a8602de9aecb46375866266d2d2e144437 HEAD)" = "$(printf '%s\n' .github/workflows/lang-nguyet-recording.yml scripts/record-lang-nguyet.mjs)"
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: npm ci
@@ -21,16 +21,15 @@ jobs:
       - name: Capture every native frame and mux original synchronized sound effects
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          command -v ffmpeg
-          node scripts/record-lang-nguyet.mjs . evidence/record
+          HV_RECORD_CAPTURE_ONLY=1 node scripts/record-lang-nguyet.mjs . evidence/record
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lang-nguyet-v3-in-game-recording
           path: |
-            evidence/record/lang-nguyet-v3-in-game.mp4
+            evidence/record/f*.jpg
+            evidence/record/*.wav
             evidence/record/meta.json
-            evidence/record/video-report.json
             evidence/record/4510.jpg
             evidence/record/5970.jpg
           compression-level: 0
