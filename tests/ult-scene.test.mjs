@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import sharp from 'sharp';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const json = p => JSON.parse(read(p));
-const HEROES = ['bach-tuc', 'bien-sac', 'chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'cu-luc', 'dao-ngau-tuong-quan', 'de-vuong', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'hoi-khac', 'hong-tuyen', 'huyen-cam', 'kim-tien', 'ky-nuong', 'lan-vu', 'lang-thach', 'lang-tieu', 'mi-ma', 'mo-bia-kiem-khach', 'ne-phao', 'ngu-cot-kiem-co', 'phong-dien', 'phu-tram', 'song-dong', 'tan-nguyet', 'thanh-nguu', 'thiet-hac-dao-nhan', 'thiet-phien-ke-nu', 'thuy-luan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'xich-nhat-dao-dong'];
+const HEROES = ['bach-tuc', 'bien-sac', 'chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'cu-luc', 'dang-phat-yeu-co', 'dao-ngau-tuong-quan', 'de-vuong', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'hoi-khac', 'hong-tuyen', 'huyen-cam', 'kim-tien', 'ky-nuong', 'lan-vu', 'lang-thach', 'lang-tieu', 'mi-ma', 'mo-bia-kiem-khach', 'ne-phao', 'ngu-cot-kiem-co', 'phong-dien', 'phu-tram', 'song-dong', 'tan-nguyet', 'thanh-nguu', 'thiet-hac-dao-nhan', 'thiet-phien-ke-nu', 'thuy-luan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'xich-nhat-dao-dong'];
 const hero = s => json(`assets/characters/${s}/hero.json`), ult = s => hero(s).battle.actions.ultimate;
 const clipsOf = s => ({...json(`assets/characters/${s}/runtime-meta.json`).clips, ...json(`assets/vfx/${s}/provenance.json`).clips});
 const pages = c => c.pages?.length ? c.pages.map(p => ({file: p.file || c.file, w: p.cols * c.cellW, h: p.rows * c.cellH})) : [{file: c.file, w: c.cols * c.cellW, h: c.rows * c.cellH}];
@@ -161,5 +161,5 @@ test('Cốt Luân: the wheel strikes each row as it crosses it and every foe tak
 test('battle.html carries the stage and its data, and the timing plays at the authored length', () => {
   const b = read('battle.html'), timing = json('src/runtime/vfx-timing.json').heroes;
   assert.ok(b.includes('var ultActing=(()=>{') && b.includes('ultActing.camera(time)'));
-  for (const s of HEROES) { assert.equal(timing[s]?.ultimate, 'original', s); assert.ok(b.includes(JSON.stringify(ult(s).acting.keys)), s + ' is stale in battle.html: run scripts/hero/resync-authored-runtime.mjs'); }
+  for (const s of HEROES) { if(s==='dang-phat-yeu-co'){assert.equal(timing[s]?.ultimate,undefined,s);assert.equal(json('src/runtime/vfx-timing.json').defaults.ultimate,1800);}else assert.equal(timing[s]?.ultimate, 'original', s); assert.ok(b.includes(JSON.stringify(ult(s).acting.keys)), s + ' is stale in battle.html: run scripts/hero/resync-authored-runtime.mjs'); }
 });

@@ -3403,6 +3403,8 @@ function drawAuthoredHeroVfx(ctx,time){
   if(spec.flutter||spec.cocoon)drawAuthoredButterflies(ctx,info,age);
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
+  // Explicit visual replacement only; the native area still owns hit/shake and remains packaged.
+  if(info.acting?.st?.replaceArea)continue;
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
   // bóng có vòng âm dương đập vào địch, lặp lại 1 lần nữa để có 2 lần đánh'. The hero no longer dashes: a bright copy of
@@ -4154,7 +4156,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // Owner 21/12/2026 ("1 và 2 nhé" after the audit of the ultimates that only flash once): ten authored heroes cast
   // their ultimate inside a scene of their own (legacy-ult-scene.js). The scene opens with the wind-up, beats on
   // each victim's stage hit and fades out after the action; it draws only, damage stays the domain's.
-  if(kind==='ultimate'&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+  if(kind==='ultimate'&&!spec.acting?.replaceArea&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
@@ -5306,6 +5308,7 @@ function drawAuthoredActingBody(ctx,u,def,m,age,time){
  const body=(t,mi,tint)=>{const key=authoredActingClip(st,t,m.kind);return authoredActingClipAt(ctx,def,authoredFormClip(u,def,key),authoredActingFrame(st,t),sizeOf(key),mi,tint);};
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
  drawAuthoredActingLayers(ctx,info,age,'mid');
+ if(st.nativeBody)return false;
  for(const c of st.clones||[]){const q=authoredActingPose(p,c.keys,age);if(q&&q.a>.01){
    for(const g of c.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o>=1||o<.02)continue;const r=authoredActingPose(p,c.keys,t);if(r)authoredActingPosed(ctx,p,{...r,a:r.a*(g.alpha||.4)*(1-o),shake:0},age,mi=>authoredActingClipAt(ctx,def,c.vfx,c.frame,scaleH,mi));}
    authoredActingPosed(ctx,p,q,age,mi=>authoredActingClipAt(ctx,def,c.vfx,c.frame,scaleH,mi));}}

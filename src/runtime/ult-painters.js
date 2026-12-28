@@ -409,3 +409,130 @@ var ULT_PAINTERS=(()=>{
  })();
  return {'trung-co':trungCo,'van-tuong':vanTuong,'hoa-tinh-lan':hoaTinhLan,'mua-vang':muaVang,'van-khac':vanKhac,'loc-lua':locLua};
 })();
+
+// Đằng Phát Yêu Cơ – Vạn Đằng Yêu Hoa (Tuyệt Kỹ Đằng): source hair, purple-red carnivorous flower,
+// and the native thorn-flower linger; one AOE marker at 1890, no new damage, no poison status.
+// Every blade, root, bud and spore is presentation-only, using the original action's occupied hit plan.
+ULT_PAINTERS['dang-phat-yeu-hoa']=(()=>{
+ const RELEASE=1490,HIT=1890,END=3650,TAIL=4032,TAU=Math.PI*2;
+ const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,p)=>a+(b-a)*p,sm=x=>x*x*(3-2*x);
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+ const env=(A,a,b,c,d)=>A.k(a,b)*(1-A.k(c,d));
+ const phase=(A,ms=90,offset=0,n=8)=>((Math.floor(A.age/ms+offset)%n)+n)%n;
+ const foes=A=>{const ids=new Set(A.hitPlan[0]?.targets||[]);return A.L.filter(s=>ids.has(s.id));};
+ const center=(A,L)=>L.length?{x:L.reduce((n,s)=>n+s.x,0)/L.length,y:L.reduce((n,s)=>n+s.y,0)/L.length}:A.P('foes',0,0);
+ function loop(A,key,x,y,h,a,o={},speed=90,off=0){
+  if(a<=.004)return;if(reduced()){A.spr(key,0,x,y,h,{...o,a});return;}
+  const q=A.age/speed+off,i=((Math.floor(q)%8)+8)%8,k=q-Math.floor(q);
+  A.spr(key,i,x,y,h,{...o,a:a*(1-k)});A.spr(key,(i+1)%8,x,y,h,{...o,a:a*k});
+ }
+ // A single visual braid per occupied enemy (one thinner seam on that same strand, not another hit).
+ // Tip follows an accelerating path from the native caster's head to the victim exactly on HIT.
+ function braid(A,s,n,front=false){
+  const t=A.age,start=1040+n*35,retract=HIT+65;
+  if(t<start||t>2370||reduced()&&!(t>=HIT-75&&t<=HIT+100))return;
+  const H=A.H,home=A.P('home',.16,-.72),x0=home.x,y0=home.y+(n%3-1)*.05*H;
+  const tipX=s.x+(s.col?.16:-.14)*s.h,tipY=s.y-.28*s.h;
+  const q=clamp((t-start)/(HIT-start)),p=t<=HIT?(reduced()?1:.24*q+.76*q**2.5):1-sm(clamp((t-retract)/(2370-retract)));
+  const x=mix(x0,tipX,p),y=mix(y0,tipY,p)-.12*H*Math.sin(p*Math.PI);
+  const dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy);if(dist<.08*H)return;
+  const rot=Math.atan2(dy,dx)*180/Math.PI,base=dist*(144/552)/H,thick=(.78+.12*(n%3))/Math.max(base,.1);
+  const a=env(A,start,start+95,2140,2370);if(a<=.004)return;
+  if(front){
+   // Narrow bright seams chase down the existing hair shaft: no synthetic blow or extra attack.
+   if(t>=RELEASE-100&&t<=HIT+90){
+    const live=env(A,RELEASE-100,RELEASE+50,HIT+10,HIT+90)*a;
+    A.spr('dp-vine',phase(A,32,n+3),x,y,base,{rot,sy:thick*.38,a:live*.72});
+    A.dot(x,y,.30*s.h,'#ad44bf',live*.70,'source-over');
+   }
+   return;
+  }
+  // The shaded gold-banded braid stretches physically between the caster's hair and the tip.
+  A.spr('dp-vine',reduced()?1:phase(A,47,n),x,y,base,{rot,sy:thick,a:a*.96});
+  if(!A.low&&!reduced())A.spr('dp-vine',phase(A,55,n+4),x,y,base,{rot,sy:thick*.65,a:a*.34});
+ }
+ function plant(A,s,n){
+  const t=A.age,start=750+n*45,full=HIT,end=END-90;
+  if(t<start||t>end)return;
+  // Atlas index 12 is exactly the owner-authored snapping mouth (original frame 15).
+  // Bud pre-growth is staggered; the bite does not occur early/late and cannot trigger damage.
+  const pre=clamp((t-start)/(full-start)),post=clamp((t-HIT)/(end-HIT));
+  const f=t<HIT?Math.min(11,Math.floor(pre*12)):12+Math.min(5,Math.floor(post*6));
+  const fade=env(A,start,start+110,END-620,end),x=s.x+(.24+(s.col?.08:-.08))*s.h,y=s.y+.035*s.h;
+  const size=(s.row===2?1.65:1.76)*(s.col?.88:1.02)*s.h/A.H;
+  A.spr('dp-plant',f,x,y,size,{a:.99*fade,flip:n%2===1});
+  if(!reduced()){
+   // With one hit marker the flowering is already open just before impact; the front pressure wave begins at the real bite only.
+   const charge=env(A,start+110,start+410,HIT-20,HIT+70);
+   A.dot(x,y-.40*s.h,.55*s.h,'#64257b',charge*.46,'source-over');
+  }
+ }
+ function burst(A,s,n,under=false){
+  const t=A.age-HIT;if(t<0||t>980)return;const q=clamp(t/980),a=(1-sm(q));
+  const x=s.x,y=s.y+.02*s.h;
+  if(under){
+   const h=(.70+1.48*(1-(1-q)**2))*s.h/A.H;
+   A.spr('dp-shock',Math.min(9,Math.floor(10*q)),x,y,h,{a:a*.97,sx:1.33,sy:.72});
+   loop(A,'dp-rosette',x,y,(.62+.45*q)*s.h/A.H,a*.80,{sx:1.08},80,n);
+   return;
+  }
+  // Tall violet pollen eruption and lower earth-skirt split into front and rear passes; actual plant bite remains visible.
+  if(t<680){
+   const h=(.88+.56*clamp(t/680))*s.h/A.H,f=Math.min(9,Math.floor(10*t/680)),aa=(1-sm(clamp(t/680)));
+   A.spr('dp-shock',f,x,y,h,{a:aa*.96,sx:.83,sy:1.20});
+   A.dot(x,y-.18*s.h,.53*s.h,'#a6308c',aa*.50,'source-over');
+  }
+  if(reduced())return;
+  const count=A.low?10:22;
+  for(let j=0;j<count;j++){
+   const k=n*89+j,r=i=>A.r(k,i),u=(t-r(1)*105)/1000,life=.64+.34*r(2);if(u<0||u>life)continue;
+   const theta=r(3)*TAU,speed=(.7+2.2*r(4))*s.h,ox=Math.cos(theta)*speed*u,oy=Math.sin(theta)*speed*u*.24-s.h*((1.0+2.95*r(5))*u-3.35*u*u);
+   const alpha=Math.max(0,1-u/life)*(.65+.35*r(6)),size=(.080+.19*r(7))*s.h/A.H;
+   A.spr('dp-petal',Math.floor(r(8)*8),x+ox,y+oy,size,{a:alpha,rot:r(9)*360+u*400});
+  }
+  const N=A.low?12:28;
+  for(let j=0;j<N;j++){
+   const k=n*107+j,r=i=>A.r(k,i),u=(t-r(1)*45)/1000;if(u<=0||u>.60)continue;
+   const theta=r(2)*TAU,w=(.9+2.7*r(3))*s.h,h=(1.3+2.0*r(4))*s.h;
+   A.dot(x+Math.cos(theta)*w*u,y+Math.sin(theta)*w*u*.28-h*u+2.7*s.h*u*u,(.018+.035*r(5))*s.h,j%6===0?'#c3ac5b':j%3===0?'#d3498c':'#a152b9',(1-u/.60)**.9,'source-over');
+  }
+ }
+ return {
+  floor(A){
+   const L=foes(A),t=A.age,H=A.H,home=A.P('home',0,0),hold=env(A,350,890,HIT-120,HIT+320);
+   // A heavy violet root seal under the source: gold-clasp hair gathers here, never under an invented target.
+   loop(A,'dp-rosette',home.x,home.y+.03*H,1.20,hold*.89,{sx:1.15,sy:.76},83,0);
+   A.dot(home.x,home.y-.45*H,.76*H,'#672c85',hold*.49,'source-over');
+   if(!L.length)return;
+   const C=center(A,L),grove=env(A,720,RELEASE,END-550,END);
+   // One wide connecting bed of toxic roots, dark center + individual buds; does not move or hide the units.
+   loop(A,'dp-rosette',C.x,C.y+.08*H,1.92,grove*.49,{sx:1.20,sy:1.10},105,2);
+   for(const [n,s] of L.entries()){
+    const a=env(A,710+n*40,1150+n*30,END-600,END-40);
+    loop(A,'dp-rosette',s.x,s.y+.015*s.h,.58*s.h/H,a*.88,{sx:1.0},81,n);
+    loop(A,'dp-mist',s.x,s.y-.06*s.h,.50*s.h/H,a*.58,{sx:1.25},94,n*1.9);
+    plant(A,s,n);
+    burst(A,s,n,true);
+   }
+   if(t>=HIT&&t<=HIT+980){
+    const q=(t-HIT)/980,a=1-sm(clamp(q));A.spr('dp-shock',Math.min(9,Math.floor(q*10)),C.x,C.y+.06*H,2.0+1.48*q,{a:a*.84,sx:1.21,sy:.68});
+   }
+  },
+  mid(A){
+   const L=foes(A),C=center(A,L),B=env(A,890,RELEASE,END-550,END);
+   if(L.length){
+    loop(A,'dp-mist',C.x,C.y-.90*A.H,1.18,B*.54,{sx:1.25},104,3);
+    for(const [n,s] of L.entries())braid(A,s,n,false);
+   }
+  },
+  over(A){
+   const L=foes(A),t=A.age,H=A.H,C=center(A,L);
+   for(const [n,s] of L.entries()){braid(A,s,n,true);burst(A,s,n,false);}
+   // Purple spores and rose petals settle as the old authored thorn-flower linger continues independently.
+   if(L.length&&t>=HIT+560&&t<END){
+    const a=env(A,HIT+560,HIT+780,END-550,END);
+    loop(A,'dp-mist',C.x,C.y+.11*H,.78+a*.25,a*.45,{sx:1.65},111,5);
+   }
+  }
+ };
+})();
