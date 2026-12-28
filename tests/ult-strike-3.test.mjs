@@ -51,6 +51,7 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    if (slug==='tam-lo-hong-nu'&&!w.cinematic.furnace) { assert.ok(u.cinematic.furnace.art.length>=5, 'owner new furnace visual only'); delete u.cinematic.furnace; }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

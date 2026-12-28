@@ -278,7 +278,19 @@
               "mirror": "alt",
               "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; tim hồng nổ tung trên đầu từng địch"
             }
-          ]
+          ],
+          "furnace": {
+            "source": "owner-approved three heart-bomb volleys; original textured Tâm Lô furnace, native stage timing + actual ally heal-only motif",
+            "art": [
+              "vfx-tamlo-heart",
+              "vfx-tamlo-trail",
+              "vfx-tamlo-blast",
+              "vfx-tamlo-ground",
+              "vfx-tamlo-heal",
+              "vfx-tamlo-healground",
+              "vfx-tamlo-ember"
+            ]
+          }
         }
       }
     },
