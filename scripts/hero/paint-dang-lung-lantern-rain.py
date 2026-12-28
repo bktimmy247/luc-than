@@ -9,12 +9,18 @@ import numpy as np
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[2];DST=ROOT/'assets/vfx/dang-lung-ngu-nu'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def cell(p,w,h):
- im=Image.open(p).convert('RGBA');im.thumbnail((w-14,h-14),Image.Resampling.LANCZOS);out=Image.new('RGBA',(w,h));out.alpha_composite(im,((w-im.width)//2,(h-im.height)//2));a=np.array(out);rgb=a[:,:,:3].astype(float);m=rgb.min(2);mul=np.minimum(1,219/np.maximum(1,m));a[:,:,:3]=np.uint8(rgb*mul[:,:,None]);Y,X=np.mgrid[:h,:w];e=np.minimum(np.minimum(X,w-1-X),np.minimum(Y,h-1-Y));a[:,:,3]=np.uint8(a[:,:,3]*np.clip((e-2)/5,0,1));return Image.fromarray(a,'RGBA')
+def cell(p,w,h,crop=None,warm=False):
+ im=Image.open(p).convert('RGBA');im=im.crop(crop) if crop else im;im.thumbnail((w-14,h-14),Image.Resampling.LANCZOS);out=Image.new('RGBA',(w,h));out.alpha_composite(im,((w-im.width)//2,(h-im.height)//2));a=np.array(out);rgb=a[:,:,:3].astype(float)
+ if warm:
+  gold=np.clip((rgb[:,:,0]-rgb[:,:,2]-18)/68,0,1)*np.clip((rgb[:,:,1]-rgb[:,:,2]-7)/51,0,1);rgb=rgb*1.12+np.array([8,9,8])+gold[:,:,None]*np.array([17,9,1]);rgb=np.clip(rgb,0,244)
+ m=rgb.min(2);mul=np.minimum(1,219/np.maximum(1,m));a[:,:,:3]=np.uint8(rgb*mul[:,:,None]);Y,X=np.mgrid[:h,:w];e=np.minimum(np.minimum(X,w-1-X),np.minimum(Y,h-1-Y));a[:,:,3]=np.uint8(a[:,:,3]*np.clip((e-2)/5,0,1));return Image.fromarray(a,'RGBA')
 def pack(k,paths,w,h,cols,fm,role):
- rows=(len(paths)+cols-1)//cols;out=Image.new('RGBA',(w*cols,h*rows));
+ rows=(len(paths)+cols-1)//cols;out=Image.new('RGBA',(w*cols,h*rows));crop=None;warm=k=='vfx-lantern-lantern'
+ if warm:
+  # Common art bounds retain every fins/tail/tassel pose; same page dimensions, much better texel use.
+  b=[Image.open(p).convert('RGBA').getchannel('A').point(lambda n:255 if n>4 else 0).getbbox() for p in paths];W,H=Image.open(paths[0]).size;crop=(max(0,min(x[0] for x in b)-10),max(0,min(x[1] for x in b)-10),min(W,max(x[2] for x in b)+10),min(H,max(x[3] for x in b)+10))
  for i,p in enumerate(paths):
-  im=cell(p,w,h);a=np.array(im);assert a[:3,:,3].max()==0 and a[-3:,:,3].max()==0 and a[:,:3,3].max()==0 and a[:,-3:,3].max()==0;assert a[:,:,3].max()>30;assert not np.any((a[:,:,3]>32)&(a[:,:,:3].min(2)>220));out.alpha_composite(im,((i%cols)*w,(i//cols)*h))
+  im=cell(p,w,h,crop,warm);a=np.array(im);assert a[:3,:,3].max()==0 and a[-3:,:,3].max()==0 and a[:,:3,3].max()==0 and a[:,-3:,3].max()==0;assert a[:,:,3].max()>30;assert not np.any((a[:,:,3]>32)&(a[:,:,:3].min(2)>220));out.alpha_composite(im,((i%cols)*w,(i//cols)*h))
  b=io.BytesIO();out.save(b,'WEBP',lossless=True,method=4);raw=b.getvalue();hsh=hashlib.sha256(raw).hexdigest();name=f'{k}-{hsh[:8]}.webp';(DST/name).write_bytes(raw)
  print(k,out.size,len(raw),round(out.width*out.height*4/2**20,2),flush=True)
  return {'file':name,'frames':len(paths),'cols':cols,'rows':rows,'cellW':w,'cellH':h,'atlasWidth':out.width,'atlasHeight':out.height,'frameMs':fm,'blend':'source-over','pivot':w/2,'foot':h/2,'role':role,'sha256':hsh,'bytes':len(raw),'generator':'scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source','sourceStudyArchive':'dang-lung-vfx-study-source.zip (owner Library)','sourceStudyCells':[{'file':p.name,'sha256':sha(p)} for p in paths]}

@@ -1833,20 +1833,22 @@ function drawAuthoredLanternStage(ctx,info,age,plane){
  const spr=(key,fr,x,y,S,a=1,rot=0,mirror=false,sx=1,sy=1)=>{key='vfx-lantern-'+key;const c=def.clips[key];if(!c||S<1||a<=.005||![x,y,S,a,rot,sx,sy].every(Number.isFinite))return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);authoredSprite(ctx,def,key,clamp(Math.floor(fr),0,c.frames-1),0,0,S/c.cellH,mirror,{alpha:clamp(a)});ctx.restore();};
  // Gather the same physical paper lantern from the caster's hand, then launch upward. No extra hit or cue.
  if(plane==='under'){
-  const ca=fade(670,1080,release+55,release+260,age),lift=sm(release-70,release+260,age),S=h*(.74+.70*sm(720,release-140,age)),x=clamp(actor.x+f*h*.43+f*lift*h*.4,box.left+S*.36,box.right-S*.36),y=clamp(actor.y-authoredBodyHeight(actor)*.90-lift*h*2.15,box.top+S*.42,box.bottom-S*.42);
-  if(ca>.005){spr('halo',0,x,y,S*1.46,ca*.67);spr('lantern',reduced?0:Math.floor(age/68)%8,x,y,S,ca,reduced?0:-f*(.10+lift*.60),f<0);spr('reflection',0,actor.x,actor.y+h*.12,S*.96,ca*.42,0,f<0,1,.32);}
+  const ca=fade(650,970,release+55,release+260,age),lift=sm(release-70,release+260,age),S=h*(.80+.88*sm(700,release-140,age)),x=clamp(actor.x+f*h*.35+f*lift*h*.4,box.left+S*.40,box.right-S*.40),y=clamp(actor.y-authoredBodyHeight(actor)*1.15-lift*h*1.94,box.top+S*.44,box.bottom-S*.44);
+  if(ca>.005){spr('halo',0,x,y,S*1.46,ca*.73);spr('lantern',reduced?0:Math.floor(age/68)%8,x,y,S,ca,reduced?0:-f*(.10+lift*.60),f<0);spr('reflection',0,actor.x,actor.y+h*.12,S*.96,ca*.42,0,f<0,1,.32);}
  }
  let flying=0,landed=0,realLanded=0;const pattern=all.map(k=>({id:k.H?.id??null,at:k.t,x:k.x,y:k.y}));
  for(const k of all){
-  const {s,i,H,t,x,y,th,dir}=k,dt=age-t,sz=clamp(.52+s.size*.82,.70,1.22),S=th*sz*(H?1.11:.91),fall=Math.max(120,s.move?.ms||380),p=clamp((age-(t-fall))/fall),q=.12*p+.88*p*p,
-    hitY=y-th*(H?.49:.22),maxY=box.top+S*.23,fromY=Math.max(maxY,hitY-th*(1.7+sz*.95)),fromX=clamp(x-dir*th*(.56+.24*rnd(i,3)),box.left+S*.31,box.right-S*.31),px=mix(fromX,x,q),py=mix(fromY,hitY,q),rot=Math.atan2(hitY-fromY,Math.max(th*.06,Math.abs(x-fromX)))*(dir<0?-1:1),
-    a=fade(-fall,-fall+95,-18,60,dt),frame=reduced?0:Math.floor((age+i*80)/61)%8;
+  const {s,i,H,t,x,y,th,dir}=k,dt=age-t,sz=clamp(.52+s.size*.82,.70,1.22),S=th*sz*(H?1.38:1.12),fall=Math.max(120,s.move?.ms||380),p=clamp((age-(t-fall))/fall),
+    // Small readable air-hold in the original falling window, then a heavy acceleration into contact.
+    q=p<.14?.025*p/.14:.025+.975*((p-.14)/.86)**2,
+    hitY=y-th*(H?.53:.28),maxY=box.top+S*.45,fromY=Math.max(maxY,hitY-th*(1.44+sz*.77)),fromX=clamp(x-dir*th*(.88+.31*rnd(i,3)),box.left+S*.42,box.right-S*.42),px=mix(fromX,x,q),py=mix(fromY,hitY,q),rot=Math.atan2(hitY-fromY,Math.max(th*.06,Math.abs(x-fromX)))*(dir<0?-1:1),
+    a=fade(-fall,-fall+42,-18,60,dt),frame=reduced?0:Math.floor((age+i*80)/61)%8;
   if(dt>=-fall&&dt<0)flying++;
   if(dt>=0){landed++;if(H)realLanded++;}
   if(plane==='under'&&dt>=-fall&&dt<=75&&a>.005&&!reduced){
    // Gold light reaches the actual ground before the weighted nose; residual distant smoke is separate material.
-   const refA=.20+.50*q;spr('reflection',Math.floor(p*3),x,y+th*.10,S*(.80+.35*q),a*refA,0,dir<0,1.28,.40);spr('halo',0,px,py,S*1.45,a*.55,0,false,1,.92);
-   for(let j=3;j>=1;j--){const tp=clamp(p-j*.075),u=.12*tp+.88*tp*tp,tx=mix(fromX,x,u),ty=mix(fromY,hitY,u);spr('vapor',j%2,tx,ty,S*(.55+j*.17),a*(.30/j)*p,0,dir<0,1,1.3);}
+   const refA=.20+.50*q;spr('reflection',Math.floor(p*3),x,y+th*.10,S*(.80+.35*q),a*refA,0,dir<0,1.28,.40);spr('halo',0,px,py,S*1.48,a*.63,0,false,1,.92);
+   for(let j=3;j>=1;j--){const tp=clamp(p-j*.075),u=tp<.14?.025*tp/.14:.025+.975*((tp-.14)/.86)**2,tx=mix(fromX,x,u),ty=mix(fromY,hitY,u);spr('vapor',j%2,tx,ty,S*(.55+j*.20),a*(.46/j)*p,0,dir<0,1,1.37);if(j<3)spr('halo',0,tx,ty,S*.69,a*(.17/j)*p,0,false,.9,1.17);}
    spr('lantern',frame,px,py,S,a,rot,dir<0);
   }
   if(dt<0||dt>Math.min(1100,end-t))continue;

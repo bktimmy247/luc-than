@@ -209,7 +209,7 @@
       "bytes": 40108
     },
     "vfx-lantern-lantern": {
-      "file": "vfx-lantern-lantern-e0b0d36d.webp",
+      "file": "vfx-lantern-lantern-eff3de68.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -222,8 +222,8 @@
       "pivot": 112.0,
       "foot": 91.0,
       "role": "original physical 3D paper goldfish lantern, bamboo ribs + silk/tassel poses",
-      "sha256": "e0b0d36d01a8e79152c729346fe24a56e980dd3a8a258e221e64832f1be40de9",
-      "bytes": 167466,
+      "sha256": "eff3de689bfb362828917cf1324cd183d7686dbec9ebd5abc571a5b3f83c47c0",
+      "bytes": 265736,
       "generator": "scripts/hero/paint-dang-lung-lantern-rain.py; owner study generated source",
       "sourceStudyArchive": "dang-lung-vfx-study-source.zip (owner Library)",
       "sourceStudyCells": [
