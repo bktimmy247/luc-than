@@ -1333,6 +1333,7 @@ function drawAuthoredStageLinks(ctx,age,plan,col){
  }
 }
 function drawAuthoredStage(ctx,info,age){
+ if(typeof authoredDreamReady==='function'&&authoredDreamReady(info.def,info.kind))return; // native drift plan stays; new optical dream material owns visuals
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
@@ -1813,6 +1814,67 @@ function authoredCinematicLevel(c,age){
  if(!c)return 0;const from=Number(c.from)||0,full=Math.max(from+1,Number(c.full)||from+1),to=Number(c.to)||full,out=Math.max(1,Number(c.out)||260);
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
 }
+// Mộng Diệp Lang: original moonlit folding fan, dream silk and paired optical bubble plates.
+// The native wave/drift planner owns true hit markers and lane motion. No hit, status, cue or
+// body animation is produced by this renderer; a visible bubble burst does NOT assert sleep.
+var AUTHORED_DREAM_CLIPS=['vfx-dream-fan','vfx-dream-rear','vfx-dream-front','vfx-dream-silk','vfx-dream-caustic','vfx-dream-rupture','vfx-dream-mist','vfx-dream-bits'];
+function authoredDreamReady(def,kind){return kind==='ultimate'&&def?.slug==='mong-diep-lang'&&AUTHORED_DREAM_CLIPS.every(k=>def.clips?.[k]);}
+function authoredDreamWash(info,wa){return authoredDreamReady(info.def,info.kind)?{...wa,color:'#527e92',ground:.032,tint:.026,edge:.075}:wa;}
+var authoredDreamVisual=null;
+function drawAuthoredDreamStage(ctx,info,age,plane){
+ if(!authoredDreamReady(info.def,info.kind)||authoredFlourishSkip()||!Number.isFinite(age)||age<180||age>=info.spec.recovery)return;
+ const plan=info.stagePlan;if(!plan?.spawns?.length||plan.variant!=='drift'||!plan.hits?.length)return;
+ const def=info.def,actor=info.actor,f=plan.dir,h=Math.max(45,Math.min(250,plan.h)),release=info.spec.release,first=plan.hit0,last=plan.hits[plan.hits.length-1].at,end=info.spec.recovery;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,low=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
+ const clamp=(q,a=0,b=1)=>Math.max(a,Math.min(b,q)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,t)=>{const x=clamp((t-a)/Math.max(.001,b-a));return x*x*(3-2*x);},fade=(a,b,c,d,t)=>sm(a,b,t)*(1-sm(c,d,t)),rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7+71.96)*43758.5453;return x-Math.floor(x);};
+ let box={left:0,right:WORLD.width,top:0,bottom:WORLD.height};if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize(),b=battleWorldCropForViewport(v.width,v.height);if(b&&Number.isFinite(b.left+b.right)&&b.right>b.left)box={left:b.left,right:b.right,top:Number.isFinite(b.top)?b.top:0,bottom:Number.isFinite(b.bottom)?b.bottom:WORLD.height};}
+ const P=plan.hits.filter(H=>Number.isFinite(H.x+H.y+H.at)),sp=plan.spawns.filter(s=>s.move?.kind==='travel'&&Number.isFinite(s.x+s.y+s.t+s.move.vx));if(!P.length||!sp.length)return;
+ const spr=(key,fr,x,y,S,a=1,rot=0,mirror=false,sx=1,sy=1)=>{key='vfx-dream-'+key;const c=def.clips[key];if(!c||S<1||a<=.005||![x,y,S,a,rot,sx,sy].every(Number.isFinite))return;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(sx!==1||sy!==1)ctx.scale(sx,sy);authoredSprite(ctx,def,key,clamp(Math.floor(fr),0,c.frames-1),0,0,S/c.cellH,mirror,{alpha:clamp(a)});ctx.restore();};
+ const frame=(salt,n=8)=>reduced?0:((Math.floor(age/86+salt)%n)+n)%n;
+ const silk=(ax,ay,bx,by,S,A,salt)=>{const dx=bx-ax,dy=by-ay,D=Math.hypot(dx,dy);if(D<h*.16)return;const c=def.clips['vfx-dream-silk'];spr('silk',frame(salt,6),(ax+bx)*.5,(ay+by)*.5,S,A,Math.atan2(dy,dx),false,D/(S*c.cellW/c.cellH),1);};
+ const sphere=(x,y,S,A,salt,sx=1,sy=1,local=false)=>{const k=plane==='under'?'rear':'front';spr(k,frame(salt),x,y,S,A*(plane==='under'?(local?.58:1):(local?.73:.62)),0,false,sx,sy);};
+ const srcX=actor.x+f*h*.31,srcY=actor.y-authoredBodyHeight(actor)*.50;
+ const fa=fade(190,590,release+160,release+660,age),open=sm(230,release-95,age),close=sm(release+180,release+630,age),size=h*(1.05+.56*open),hingeX=clamp(srcX+f*h*.16*open,box.left+size*.56,box.right-size*.56),hingeY=clamp(srcY+size*.19,box.top+size*.91,box.bottom-size*.11);
+ if(plane==='under'&&fa>.005){
+  spr('mist',1,hingeX,hingeY-size*.48,size*1.35,fa*.68,0,f<0,1.18,.88);
+  spr('fan',reduced?11:Math.round(11*open*(1-.86*close)),hingeX,hingeY,size,fa,reduced?0:f*(-.32+.54*sm(release-400,release+170,age)),f<0);
+  spr('caustic',frame(0,4),actor.x,actor.y+h*.08,h*1.3,fa*.55,0,false,1.18,.44);
+  if(!reduced)for(let i=0;i<(low?6:11);i++){const a=i*2*Math.PI/11+age*.0019,R=size*(.41+.13*rnd(i,3));spr('bits',0,hingeX+Math.cos(a)*R,hingeY-size*.43+Math.sin(a)*R*.77,h*(.12+.06*rnd(i,4)),fa*(.43+.40*rnd(i,6)),a+.7,f<0);}
+ }
+ let traveling=0,wrapped=0,ruptured=0;const lanes=sp.map((s,i)=>({i,at:s.t,x:s.x,y:s.y,vx:s.move.vx}));
+ const veil=fade(release-220,release+120,last+340,end-470,age);
+ if(plane==='under'&&veil>.005){
+  // Original local silk/mist volume, not an oversized flat overlay. Different planes of the dream arc.
+  for(let i=0;i<sp.length;i++){const s=sp[i],x=clamp(s.x+f*h*.25,box.left+h*.2,box.right-h*.2),y=s.y-h*.65;spr('mist',i%3,x,y,h*2.30,veil*.52,0,f<0,1.35,.78);silk(srcX,srcY-h*.15-i*h*.09,x,y,h*(.62+i*.08),veil*(.55+i*.05),i+3);}
+ }
+ for(let i=0;i<sp.length;i++){
+  const s=sp[i],m=s.move,t0=s.t-(m.lead||420),dt=age-s.t,x=s.x+m.vx*dt,wy=m.weave,wig=wy&&!reduced?Math.sin((dt/(wy.ms||760))*Math.PI*2+(wy.ph||0))*(wy.amp||0):0,y=s.y-h*.53+wig,
+    S=h*(1.39+.13*clamp(s.size,.4,.9)),a=fade(t0-70,t0+100,last+230,last+690,age),visible=sm(box.left-S*.35,box.left+S*.17,x)*(1-sm(box.right-S*.17,box.right+S*.35,x));
+  if(a<=.005||visible<=.005)continue;traveling++;
+  const A=a*visible,stretch=reduced?1:1+.055*Math.sin(age*.009+i*1.7);
+  if(plane==='under'){
+   spr('mist',i%3,x-f*S*.29,y,S*1.18,A*.59,0,f<0,1.28,.8);spr('mist',(i+1)%3,x-f*S*.57,y+h*.08,S*1.06,A*.43,0,f<0,1.30,.72);
+   silk(clamp(x-f*h*2.5,Math.min(srcX,x),Math.max(srcX,x)),srcY+(y-srcY)*.67,x-f*S*.10,y,S*.66,A*.87,i+1);
+   silk(clamp(x-f*h*1.65,Math.min(srcX,x),Math.max(srcX,x)),y+h*.13,x-f*S*.07,y+h*.15,S*.40,A*.70,i+4);
+   spr('caustic',frame(i,4),x,s.y+h*.105,S*1.15,A*.70,0,false,1.15,.41);
+  }
+  sphere(x,y,S,A,i*2,stretch,1/stretch);
+  if(plane==='over'&&!reduced){for(let j=0;j<(low?3:6);j++){const z=j*Math.PI*2/6+age*.0017+i,R=S*.44;const xx=x+Math.cos(z)*R,yy=y+Math.sin(z)*R*.93;spr('bits',0,xx,yy,h*(.09+.05*rnd(i*9+j,12)),A*(.40+.38*rnd(i*9+j,13)),z+.4,f<0);}}
+ }
+ for(const H of P){const th=Math.max(40,H.h||h),dt=age-H.at,x=H.x,y=H.y-th*.51,S=th*1.34,env=fade(-160,-30,14,125,dt),st=1+.10*sm(-60,0,dt);if(env>.005){wrapped++;sphere(x,y,S,env,H.i+5,st,1/Math.sqrt(st),true);}
+  if(dt<0||dt>Math.min(1050,end-H.at))continue;ruptured++;
+  const pop=fade(0,42,300,530,dt),p=sm(0,420,dt),fr=clamp(Math.floor(dt/75),0,5),life=1-sm(640,1030,dt);
+  if(plane==='under'){
+   spr('caustic',frame(H.i,4),x,H.y+th*.08,S*(.90+.56*p),life*.82*sm(0,72,dt),0,false,1.20,.45);
+   spr('mist',H.i%3,x+f*th*.23*p,y+th*.12,S*(.92+.36*p),fade(90,200,640,1030,dt)*.65,0,f<0,1.19,.84);
+  }else if(!reduced){
+   spr('rupture',fr,x,y,S*(.94+.52*p),pop*.82,0,f<0,1,1);
+   for(let j=0;j<(low?4:9);j++){const q=(dt-(j%3)*12)/(490+320*rnd(H.i*11+j,21));if(q<=0||q>=1)continue;const ang=j*2.399+H.i*.4,rad=S*(.16+.61*rnd(H.i*11+j,22))*(1-(1-q)**2),px=x+Math.cos(ang)*rad,py=y+Math.sin(ang)*rad*.76-th*.20*4*q*(1-q);spr('bits',j%4===0?0:1+j%5,px,py,th*(.105+.07*rnd(H.i*11+j,23)),(1-q)**.5*.87,ang+q*4.1,j%2===0);}
+  }
+ }
+ authoredDreamVisual={actor:actor.id,age,fanOpen:open,fanAlpha:fa,traveling,wrapped,ruptured,lanes,hits:P.map(H=>({id:H.id,at:H.at,x:H.x,y:H.y})),bounds:box};
+}
+
 function drawAuthoredCinematic(ctx,time){
  if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time,true);
  if(typeof drawAuthoredStrings==='function')drawAuthoredStrings(ctx,time,true);
@@ -1827,9 +1889,10 @@ function drawAuthoredCinematic(ctx,time){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
-  if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';if(typeof authoredDreamReady==='function'&&authoredDreamReady(info.def,info.kind)){ctx.globalAlpha=dl*.34;ctx.fillStyle='#0b2239';}ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,typeof authoredDreamWash==='function'?authoredDreamWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(typeof drawAuthoredDreamStage==='function')drawAuthoredDreamStage(ctx,info,age,'under');
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2532,7 +2595,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,typeof authoredDreamWash==='function'?authoredDreamWash(info,cin.wash):cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2659,6 +2722,7 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
 // Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
 function authoredFlourishLingerCrop(li){const band=Array.isArray(li.band)?li.band:[.55,1];return [0,band[0],1,band[1]];}
 function authoredFlourishLingerPush(info,li,age){
+ if(typeof authoredDreamReady==='function'&&authoredDreamReady(info.def,info.kind))return; // old unconditional Zzz is not tied to actual 50% sleep; neutral dream material replaces it
  if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
  const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
  // cut every frame now, while the ulti still holds its atlas page: once the action ends the page can be released
@@ -2717,6 +2781,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
+ if(typeof authoredDreamReady==='function'&&authoredDreamReady(info.def,info.kind))return; // avoid stacking the old opaque bubbles
  if(authoredFlourishSkip())return;
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
@@ -2794,14 +2859,14 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:(typeof authoredDreamReady==='function'&&authoredDreamReady(info.def,info.kind))?0:(Number(v.flash)||0),flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
    // too (Dạ Diệp, owner 18/12/2026 "e làm tiếp 545 548 đi"); every other hero keeps the white body flash
    // feel.victim.color (NYX basic, owner 19/12/2026): an action with no wash/laps names its own body-flash colour.
    color:(v&&v.color)||(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
-  if(f.scorch)authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
+  if(f.scorch&&!(typeof authoredDreamReady==='function'&&authoredDreamReady(info.def,info.kind)))authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
   if(authoredFeelReduced())continue;
   if(f.shock)authoredFeel.shocks.push({x:t.x,y:t.y-h*.12,h,at:now+(Number(f.shock.delay)||0),ms:Number(f.shock.ms)||520,radius:(Number(f.shock.radius)||1.6)*h,strength:Number(f.shock.strength)||.06,squash:Number(f.shock.squash)||.42,battleId:state.battleId});
   if(f.debris){const d=f.debris,n=Math.min(16,Number(d.n)||8),seed=(t.x*7+t.y*13)|0,rnd=authoredRng(seed);
@@ -3598,6 +3663,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scales?.[hitIdx]||spec.impact.scale||1));}
   }
  }
+ if(typeof drawAuthoredDreamStage==='function')for(const info of authoredActions)if(info.start&&info.battleId===state.battleId)drawAuthoredDreamStage(ctx,info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,'over');
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
@@ -3615,6 +3681,7 @@ window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,curren
   // owner 2026-12-01: shield aura visibility is idle-slot only; expose the decision so QA can assert it.
   state:u.state||'idle',homeX:u.homeAnchor?.x,homeY:u.homeAnchor?.y,shieldIdle:authoredShieldShownAtIdleSlot(u),
   shields:(u.statuses||[]).filter(s=>s.type==='shieldLayer'&&s.shieldRemaining>0).length}))});
+if(typeof window!=='undefined')window.__HV_MD_DREAM_QA=()=>{const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&authoredDreamReady(i.def,i.kind));if(!info)return null;return {visual:authoredDreamVisual?.actor===info.actor.id?authoredDreamVisual:null,flash:Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0)),stage:info.stagePlan?.hits?.map(H=>({id:H.id,at:H.at}))||[]};};
 var authoredPending=[],authoredLog=[];
 function authoredTrace(info,stage){info.stage=stage;authoredLog.push(info.actor.id+':'+info.kind+':'+stage);if(authoredLog.length>60)authoredLog.splice(0,20);}
 // Explicitly consume a turn the S+ engine says cannot act (hard control). Never leave the
@@ -4030,6 +4097,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(typeof authoredDreamReady==='function'&&authoredDreamReady(def,kind))vfxKeys.push(...AUTHORED_DREAM_CLIPS);
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));

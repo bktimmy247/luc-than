@@ -492,7 +492,11 @@ const legacyUltScene=(()=>{
   ctx.drawImage(im,(i%c.cols)*c.cellW,Math.floor(i/c.cols)*c.cellH,c.cellW,c.cellH,-w/2,-h/2,w,h);ctx.restore();return true;}
  const AUTHORED=new Set(['dang-phat-yeu-co','khac-an-lao-tuong','chi-dien-hon-su','mong-diep-lang','tam-ti-lao-mau','can-hon-phan-quan','thiet-thi-ma-quan']);
  // the authored heroes that cast inside a scene of their own (performAuthoredAction asks; the legacy runtimes never do)
- function authoredScene(u){const s=sceneFor(u);return s&&AUTHORED.has(s)?s:null;}
+ function authoredScene(u){const s=sceneFor(u);
+  // A complete opt-in dream scene owns Mộng Diệp's paired glass shells; avoid old huge cyan ring and jellyfish.
+  // Without the complete pack or for any other hero, the original authored scene is still used.
+  if(s==='mong-diep-lang'&&typeof authoredDreamReady==='function'&&typeof authoredDef==='function'&&authoredDreamReady(authoredDef(u),'ultimate'))return null;
+  return s&&AUTHORED.has(s)?s:null;}
  return {start,hit,end,reset,warmRoster,sceneFor,authoredScene,lucAnhInk,under:(ctx,time)=>draw(ctx,time,'under'),over:(ctx,time)=>draw(ctx,time,'over'),get active(){return cur;},get lastError(){return lastError;},scenes:Object.keys(SCENES)};
 })();
 let legacyUltSceneWarmed=null;

@@ -118,6 +118,386 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "82c3847cd4ca2397615eb7b72ea4deb730422bfb1ddef11cc1229fb446500d92",
       "bytes": 49520
+    },
+    "vfx-dream-fan": {
+      "file": "vfx-dream-fan-740482a2.webp",
+      "frames": 12,
+      "cols": 6,
+      "rows": 2,
+      "cellW": 320,
+      "cellH": 212,
+      "atlasWidth": 1920,
+      "atlasHeight": 424,
+      "frameMs": 65,
+      "blend": "source-over",
+      "pivot": 160.0,
+      "foot": 192,
+      "role": "original hinged fan with moonlit sơn thủy, gold ribs and folding poses",
+      "sha256": "740482a271f924a801b122718ad7384414dad0d1d9bcf629ca3eec64eb93043c",
+      "bytes": 431738,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "fan-00.png",
+          "sha256": "3bd9be424823515e8506a4b5e09c1c81031068f889ca47393e646bca428ad1f7"
+        },
+        {
+          "file": "fan-02.png",
+          "sha256": "989e95239f8d08c4ec7659acb239219b4f8adbd0d541967ef9a8ef55e334214a"
+        },
+        {
+          "file": "fan-04.png",
+          "sha256": "f7675e8036154d2635d0a9e34b8bb0345a4c0c61270c1cb5e9ca7287c8620296"
+        },
+        {
+          "file": "fan-06.png",
+          "sha256": "bb471f1e80bcf6974caa263da0bf4c4658aa3b82d63b62b776c3defa4c684617"
+        },
+        {
+          "file": "fan-08.png",
+          "sha256": "8e1118b1237ba3a16dec385b44b3a962b00e98ee2bab4c73e0de621a55c4d211"
+        },
+        {
+          "file": "fan-10.png",
+          "sha256": "b8e7df6c5a404b11dec9b71d1babaf0400b55049b597e3a8c26f09d7fcffae9a"
+        },
+        {
+          "file": "fan-12.png",
+          "sha256": "5795110f223e6a969a864dab60cdacecbb059af3c912bd7c44d454bc2a6e9cab"
+        },
+        {
+          "file": "fan-14.png",
+          "sha256": "283219ed866258d87cb65b38cdb79edc34143ce56db2ffb98f8e7e7833696adf"
+        },
+        {
+          "file": "fan-16.png",
+          "sha256": "4803cd74787e0e49b339a897048f23c1986c33efe6ccc6cb40ff9883d18189e2"
+        },
+        {
+          "file": "fan-17.png",
+          "sha256": "7e2dbc5e5fd0096d63c7c3d0950ce07674d617af4f0acc3a316ff2af0136d29c"
+        },
+        {
+          "file": "fan-19.png",
+          "sha256": "9f7ab1d0e6a07290082ba9b3592d8c0417b3a22245a48326724c3b68ef8e2417"
+        },
+        {
+          "file": "fan-20.png",
+          "sha256": "d76dc74b7cdcbd923d83ae9440b3e6a789b61cb053689d5bf3d1e493f02350f1"
+        }
+      ]
+    },
+    "vfx-dream-rear": {
+      "file": "vfx-dream-rear-5caaa798.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 256,
+      "cellH": 256,
+      "atlasWidth": 1024,
+      "atlasHeight": 512,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 128.0,
+      "foot": 128.0,
+      "role": "rear spherical optical painting plate, actors in front",
+      "sha256": "5caaa798f8848a0dbf176e1251eea0fff94210c9c79aace33dabd334050474ae",
+      "bytes": 452506,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "bubble-rear-00.png",
+          "sha256": "36c1de7430c703874b2f26496450cec364ac91939e44da126a43949680c9c479"
+        },
+        {
+          "file": "bubble-rear-01.png",
+          "sha256": "71a786dfd3261a75fc9dcea9467580e39313846080152e6bef041fefb552628f"
+        },
+        {
+          "file": "bubble-rear-03.png",
+          "sha256": "e9d31fd6b05f146727851fa1469d07f8c4ef4eefe34f94e61dd2f8545d760e73"
+        },
+        {
+          "file": "bubble-rear-04.png",
+          "sha256": "4fb4bf9f9ec1d124da5c3c3988f7e173ec99ed4e2941a4141d7a3471f1d506b0"
+        },
+        {
+          "file": "bubble-rear-05.png",
+          "sha256": "dc193984a38b76509ae14e1fb7bd60e0eed735efd4938df1e2cd785d71f5d478"
+        },
+        {
+          "file": "bubble-rear-06.png",
+          "sha256": "b2c75206fe967105a89571e12444dbeb8614ef3d951d9ff0cbed30dc1571e987"
+        },
+        {
+          "file": "bubble-rear-08.png",
+          "sha256": "21ff70e226a0ddb06383dafef6d55704aaef7c760e0f95a7a9fa2c8758a6c1b2"
+        },
+        {
+          "file": "bubble-rear-09.png",
+          "sha256": "95b1852b2016e46cfd4c071c844bd8ad4c26626dc046fa660cb4848ed27e1ef9"
+        }
+      ]
+    },
+    "vfx-dream-front": {
+      "file": "vfx-dream-front-8e78ad80.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 256,
+      "cellH": 256,
+      "atlasWidth": 1024,
+      "atlasHeight": 512,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 128.0,
+      "foot": 128.0,
+      "role": "matching thin translucent curved film in front of actors",
+      "sha256": "8e78ad80cc4eae95427f603e300f1ce76d9c9c3dd9eb0b7a624ef782fec554f2",
+      "bytes": 328998,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "bubble-front-00.png",
+          "sha256": "6d29d3cde262dc7c67c44e0de6cb5828ae0306fae6eefbaa9d3bf5a2efb2cf2e"
+        },
+        {
+          "file": "bubble-front-01.png",
+          "sha256": "e6f36573910e304fe832d60eddc00be637e6ffcf21d975d0c2002af8887894cd"
+        },
+        {
+          "file": "bubble-front-03.png",
+          "sha256": "1d4bc41e2edab207644240b05bd82c6b17ffcb9cb623e928ee345e90d92e4caa"
+        },
+        {
+          "file": "bubble-front-04.png",
+          "sha256": "dce273b9f73e924e9fafd6f632baa6331e134c7adaed93cd026dd28c1c916e1d"
+        },
+        {
+          "file": "bubble-front-05.png",
+          "sha256": "8e26a2700d9ad11b6c118b2df50d7c42c34182c62f0a2f6ee815e1d1f51282c6"
+        },
+        {
+          "file": "bubble-front-06.png",
+          "sha256": "bba23ebc28cc8b9b8b108c271f9eefa952807a446a50a732602718ce44978ade"
+        },
+        {
+          "file": "bubble-front-08.png",
+          "sha256": "a0b513dc28fa4249f9298edc59d6757df281fb94f6e9a72dbea69cbaf7bb4071"
+        },
+        {
+          "file": "bubble-front-09.png",
+          "sha256": "fdf8da4d272701b16e299d2916555e881ad5f54503751ba306af05fecadd3aa0"
+        }
+      ]
+    },
+    "vfx-dream-silk": {
+      "file": "vfx-dream-silk-35c6723c.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 320,
+      "cellH": 112,
+      "atlasWidth": 960,
+      "atlasHeight": 224,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 160.0,
+      "foot": 56.0,
+      "role": "six material silk dream-current poses",
+      "sha256": "35c6723ce0d8f891f2c24130298b5767e72945d4305a79e4f2c6b30b8dc4b3ac",
+      "bytes": 126932,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "silk-00.png",
+          "sha256": "d54e87daa52d88b7a6c01b8989b19c118d634828277cc11a74adf332e4169b4f"
+        },
+        {
+          "file": "silk-02.png",
+          "sha256": "b3d770775f705560ce85c406593e4f3790844291028ffcdb76c0bab43e80374c"
+        },
+        {
+          "file": "silk-04.png",
+          "sha256": "66297d9ccce0765c72ddb79c354bacaa16a6f3e847310773649e9af7a727d350"
+        },
+        {
+          "file": "silk-06.png",
+          "sha256": "32fdc81216076b8260e1ace85c93d1f71fadfdc13df2b65889cedf3ac8e21372"
+        },
+        {
+          "file": "silk-08.png",
+          "sha256": "7d3863f9c81de5afdc0299a85eb72c5205c5ed1b391e2357e1f87de3be53124d"
+        },
+        {
+          "file": "silk-09.png",
+          "sha256": "b503c100acee4a41b30f9b460f56c78a3b33305b9f3814743e9b9f7841980c36"
+        }
+      ]
+    },
+    "vfx-dream-caustic": {
+      "file": "vfx-dream-caustic-db7f4697.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 224,
+      "cellH": 224,
+      "atlasWidth": 896,
+      "atlasHeight": 224,
+      "frameMs": 85,
+      "blend": "source-over",
+      "pivot": 112.0,
+      "foot": 112.0,
+      "role": "soft moonlit caustics under feet",
+      "sha256": "db7f46970c021813dd48a838954493a22439ce956bf132dc10867aa93633982c",
+      "bytes": 74080,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "caustic-00.png",
+          "sha256": "0c4879c3e2b4b40000be8c78057dd7bb70961860b0c480a625ae79ebd815c289"
+        },
+        {
+          "file": "caustic-03.png",
+          "sha256": "12e1960eed8cc3fb25b0c70aad88ff0c5f3a05fb9a40bee6b79baf33393e93ce"
+        },
+        {
+          "file": "caustic-06.png",
+          "sha256": "b22542a0b2279dc002f16ef70d5ed26b83fb8c1386fcd083bfe5f433562f9f9a"
+        },
+        {
+          "file": "caustic-09.png",
+          "sha256": "ec75be9c66aacda600c6ce3631723a50206fde2a2df369579124adc7a3a262c7"
+        }
+      ]
+    },
+    "vfx-dream-rupture": {
+      "file": "vfx-dream-rupture-cfd1dbcf.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 256,
+      "cellH": 256,
+      "atlasWidth": 768,
+      "atlasHeight": 512,
+      "frameMs": 75,
+      "blend": "source-over",
+      "pivot": 128.0,
+      "foot": 128.0,
+      "role": "six contracting and bursting refractive shell poses",
+      "sha256": "cfd1dbcf64699e32647714c7638e1b8e78180759580310225f6efd1119ab7776",
+      "bytes": 190214,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "rupture-00.png",
+          "sha256": "1882dfc6685a19cadba86aaa10af96ad75111dea89edb5404f3f1d1e8612099b"
+        },
+        {
+          "file": "rupture-02.png",
+          "sha256": "c323d5684a1075efd6652ac674e5f40c20bde94296a947ba3fc764659cbef7a2"
+        },
+        {
+          "file": "rupture-04.png",
+          "sha256": "128d20dd09f58a1cdeabe859ee384e9398440a996165c9e49b014f357e60525c"
+        },
+        {
+          "file": "rupture-06.png",
+          "sha256": "bc4c4d4c927bc09660c374c570758a04278059fcb5e84c0d4f2487ba87205e7d"
+        },
+        {
+          "file": "rupture-08.png",
+          "sha256": "d88ef2786965d713b6be102d721a350d28b6ca02c84562e87faba0d4147b9c9d"
+        },
+        {
+          "file": "rupture-09.png",
+          "sha256": "c0ea251c6aa3ebb6e462a6803f28bcfa0c550866796d3a5463691a8f5f0b8684"
+        }
+      ]
+    },
+    "vfx-dream-mist": {
+      "file": "vfx-dream-mist-570495a2.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 192,
+      "cellH": 192,
+      "atlasWidth": 576,
+      "atlasHeight": 192,
+      "frameMs": 110,
+      "blend": "source-over",
+      "pivot": 96.0,
+      "foot": 96.0,
+      "role": "three feathered dream haze textures",
+      "sha256": "570495a2424a9a8a297f72ae570d33b8b97ed0fa6ca8708a6a1b99b310edb007",
+      "bytes": 95974,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "mist-00.png",
+          "sha256": "3305c3dcfb4bf079c5dc37fb5169435a0c166b8da3660203707df80f535d883a"
+        },
+        {
+          "file": "mist-01.png",
+          "sha256": "a54881dcef1307e2fe11f525dd622dd7535a888d4f96ba42e7f7ca422b8b0f0e"
+        },
+        {
+          "file": "mist-02.png",
+          "sha256": "ef6327b7e950d79b9a47ac06c38ca657595bdf839bf29cb46a297bb17c38857d"
+        }
+      ]
+    },
+    "vfx-dream-bits": {
+      "file": "vfx-dream-bits-8904e6f1.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 72,
+      "cellH": 72,
+      "atlasWidth": 216,
+      "atlasHeight": 144,
+      "frameMs": 75,
+      "blend": "source-over",
+      "pivot": 36.0,
+      "foot": 36.0,
+      "role": "gold dream leaf + refractive shards",
+      "sha256": "8904e6f18fe5a1b80ce4ff638517e5f85dd6eb6646384e2a2746cbf563c120e1",
+      "bytes": 21220,
+      "generator": "scripts/hero/paint-mong-diep-dream-bubbles.py; owner study generated source",
+      "sourceStudyArchive": "mong-diep-vfx-study-source.zip (owner Library)",
+      "sourceStudyCells": [
+        {
+          "file": "gold-dream-leaf.png",
+          "sha256": "422249ce53dbfbe0523071ac8d39c75e10ab7d867d5fcb0d7d2b2de5e8fdb4f7"
+        },
+        {
+          "file": "glass-shard-00.png",
+          "sha256": "7cfc68591374570f66614d63ce3a64cc9ccd8988692af42174282b4d73cce73a"
+        },
+        {
+          "file": "glass-shard-01.png",
+          "sha256": "b3cbff2d20aac23fb2c05c6c984c100818b50f0cd322efab48de188e0fa8161f"
+        },
+        {
+          "file": "glass-shard-02.png",
+          "sha256": "ab56fd2bdd1c2998670f868f2019f5568176998465020077cb2015a2b3c0bb2d"
+        },
+        {
+          "file": "glass-shard-03.png",
+          "sha256": "64eadd222ae45a09375180d4cdad685e2ae048c731f2ee840988c248202054f8"
+        },
+        {
+          "file": "glass-shard-04.png",
+          "sha256": "0f65b863fd99388af29738e94da99fc846c04e9f59ed6a8df741e4a57f6f4d28"
+        }
+      ]
     }
   },
   "sfx": {
