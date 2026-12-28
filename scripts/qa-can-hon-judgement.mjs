@@ -41,9 +41,9 @@ async function one(c){
  const dir=join(out,c.name);mkdirSync(dir,{recursive:true});const page=await br.page(c.w,c.h,c.dpr);
  const row={name:c.name,side:c.side,speed:c.speed,count:c.count,viewport:[c.w,c.h,c.dpr],screens:[],errors:[]};report.cases.push(row);
  try{
-  const other=c.side==='player'?'enemy':'player',session='can-hon-'+label+'-'+c.name;
+  const other=c.side==='player'?'enemy':'player',session='can-hon-'+c.name;
   const heroes=[unit('qa-actor','can_hon_phan_quan',c.side,1,400),unit('qa-pal-a','nguyet_diep',c.side,0,90),unit('qa-pal-b','lang_nguyet',c.side,2,89),...FOES.slice(0,c.count).map((s,i)=>unit('qa-foe-'+i,s,other,i,10-i))];
-  const config={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},heroes};
+  const config={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,combatSeed:'can-hon-native-'+c.name,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},heroes};
   await page.send('Page.addScriptToEvaluateOnNewDocument',{source:FC});
   await page.send('Page.navigate',{url:br.origin+'/__blank'});await sleep(300);
   await page.evaluate('sessionStorage.setItem('+JSON.stringify('hvBattleConfig:'+session)+','+JSON.stringify(JSON.stringify(config))+')');
