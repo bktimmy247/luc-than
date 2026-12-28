@@ -133,7 +133,7 @@
       "bytes": 623192
     },
     "vfx-bd-night-meteor": {
-      "file": "vfx-bd-night-meteor-353bb5fb.webp",
+      "file": "vfx-bd-night-meteor-147181a8.webp",
       "frames": 4,
       "cols": 2,
       "rows": 2,
@@ -145,11 +145,11 @@
       "blend": "source-over",
       "pivot": 108,
       "foot": 216,
-      "role": "faceted ice meteor, head-first downward, tip at y=.91",
+      "role": "irregular eroded ice-meteor rock, fractured frost crust, dense tapered ion-tail, tip at y=.91",
       "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
       "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
-      "sha256": "353bb5fba852bf18ea50d79b14d5c1be29ea0e0ebcc8bd9ce360a363469ae284",
-      "bytes": 353536
+      "sha256": "147181a81d949caac8f87f3954bdbce8458d90b71b896ac760e14f8e99c63157",
+      "bytes": 318258
     },
     "vfx-bd-night-pool": {
       "file": "vfx-bd-night-pool-63029443.webp",
@@ -190,7 +190,7 @@
       "bytes": 114580
     },
     "vfx-bd-night-blast": {
-      "file": "vfx-bd-night-blast-35f98c7b.webp",
+      "file": "vfx-bd-night-blast-b16e5f01.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -202,11 +202,11 @@
       "blend": "source-over",
       "pivot": 150,
       "foot": 124,
-      "role": "one-shot angular impact plume (no flash)",
+      "role": "low pressure plume and splintered frost blast (no flash)",
       "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
       "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
-      "sha256": "35f98c7b83566406fde630fe01cbae570e32824cee5f367f7fee3c88b46d579a",
-      "bytes": 358900
+      "sha256": "b16e5f011b6393e51b2bb351ab8b931202ae248567d004ec7a6b1aa420fc2a0b",
+      "bytes": 371258
     },
     "vfx-bd-night-shards": {
       "file": "vfx-bd-night-shards-c6635c92.webp",

@@ -68,73 +68,74 @@ def nebula(p):
 def meteor(i):
     w,h=216,432;u,v=xy(w,h);x=(u-.5)/.5;yy=v
     n=noise(w,h,144+i);fine=noise(w,h,884+i,((22,.45),(69,.35),(165,.2)))
-    # The sprite points vertically down. Transparent padding surrounds the tip at y=.91.
-    # A dark, dense blue crystal is wrapped in uneven plasma; the trailing channel opens towards the head.
-    bend=.12*np.sin(yy*7+i*.94)*(1-yy);x0=x-bend
-    ramp=np.maximum(0,1-np.abs(yy-.69)/.7)
-    width=.085+.64*sat((yy-.02)/.86)**1.37
-    outer=np.exp(-(np.abs(x0)/np.maximum(.04,width))**1.5)*smooth((yy-.04)/.19)*smooth((.93-yy)/.17)
-    plasma=outer*sat(.36+1.15*n+fine*.42)
-    # grain ridges cut through the plume rather than a plain tapered line
-    ridge=np.exp(-((x0-.06*np.sin(yy*17.0+i))/.082)**2)
-    striation=sat(.45+.55*np.sin(yy*73+x*18+10*n))**3
-    bright=sat(.29+.66*n+.43*ridge+.23*striation)
-    rgb=np.stack((10+83*bright+33*ridge,35+160*bright+35*ridge,107+142*bright),-1)
-    im=paint(rgb,plasma)
-    # side-branch light torn into two layers of thin, flowing shards (not a white core).
-    veil=np.exp(-((np.abs(x0)-width*.78-.07*(fine-.4))/.11)**2)*outer
-    rgb2=np.stack((20+67*fine,63+110*fine,158+70*fine),-1)
-    im.alpha_composite(paint(rgb2,veil*.74))
-    # Old owner's single clean comet supplies the recognizable luminous blue-pressure seam.
-    # Rotate its diagonal to the same downward axis; lower the white energy into cyan, use no white RGB.
-    old=Image.open(OUT/'vfx-ultimate-d72855eb.webp').convert('RGBA').rotate(-21,resample=Image.Resampling.BICUBIC,expand=True)
-    box=old.getbbox()
-    if box:
-        old=old.crop(box).resize((int(w*.68),int(h*.83)),Image.Resampling.LANCZOS)
-        a=np.asarray(old,dtype=np.float32)/255.;L=sat(a[:,:,:3].max(axis=-1)*.9+.10)
-        art=paint(np.stack((16+72*L,54+154*L,118+126*L),-1),a[:,:,3]*.68)
-        im.alpha_composite(art,(int((w-art.width)/2),max(7,int(h*.85)-art.height)))
-    # Bright, irregular cyan envelope in front of the heavy head, shaded to a dark centre.
-    gy=.806
-    r=np.sqrt((x0/.59)**2+((yy-gy)/.147)**2)
-    rim=np.exp(-((r-.73-.027*np.sin(x0*50+i))/.15)**2)*sat((fine-.16)*2)
-    A=sat(rim*.83+np.exp(-(r/.68)**2)*.53)
-    L=sat(.32+rim*.67+n*.32)
-    im.alpha_composite(paint(np.stack((17+98*L,64+153*L,130+110*L),-1),A))
-    # actual crystalline head, asymmetric tapered facets, deep blue shadows, bright azure bevels.
-    shape=[(1,-50),(-24,-39),(-42,-13),(-36,13),(-23,30),(-4,43),(21,36),(39,16),(41,-11),(20,-35)]
-    rng=np.random.default_rng(670+i);cx=w*.5;cy=h*.82
-    pts=[(cx+x*(.91+.08*rng.random())+rng.uniform(-4,4),cy+y+rng.uniform(-4,4)) for x,y in shape]
-    def poly(pp): return [(int(round(x)),int(round(y))) for x,y in pp]
-    # draw shadow edge / bevels, then triangulate in a varied fan.
-    d=ImageDraw.Draw(im)
-    d.polygon(poly(pts),fill=(10,26,65,255),outline=(75,138,209,255),width=3)
-    hub=(cx-6+i*2,cy-6);colors=[(30,84,161),(48,126,207),(87,181,236),(43,112,183),(18,50,117),(13,38,93),(30,80,171),(63,145,215),(57,138,213),(37,86,170)]
-    # Texture each facet so it reads like rough transparent blue ice, not a flat polygon.
-    for j in range(len(pts)):
-        mask=Image.new('L',(w,h));md=ImageDraw.Draw(mask);md.polygon(poly([pts[j],pts[(j+1)%len(pts)],hub]),fill=250)
-        al=np.asarray(mask,dtype=np.float32)/255.
-        c=np.asarray(colors[(j+i)%len(colors)],np.float32)
-        light=.63+.51*n+.30*fine+.17*np.exp(-((x0+.14)/.16)**2)
-        C=np.stack((c[0]*light+12*fine,c[1]*light+9*fine,c[2]*light+8*fine),-1)
-        im.alpha_composite(paint(C,al))
-    d=ImageDraw.Draw(im)
-    for j in [0,1,3,7,8]: d.line(poly([pts[j],hub]),fill=(133,192,239,175),width=1)
-    # A branching icy vein across the luminous shoulder, with a dark fracture beside it.
-    for j in range(3):
-        qx=cx-20+j*13;qy=cy-18+j*4
-        pp=[(qx,qy),(qx+6,qy+10),(qx+2,qy+21),(qx+10,qy+26)]
-        d.line(poly(pp),fill=(18,48,90,225),width=2)
-        d.line(poly([(x+1,y) for x,y in pp]),fill=(116,186,239,185),width=1)
-    # thin crystalline internal glint, sharp enough to remain visible at mobile size.
-    d.line(poly([pts[1],(cx-9,cy-29),(cx+7,cy-3),pts[4]]),fill=(125,198,241,235),width=2)
-    # plume fragments and small snow grains, individually phase-static and animated by the flight.
+    coarse=noise(w,h,366+i,((7,.48),(17,.31),(43,.21)))
+    # Four separate ice-covered bodies. Uneven mass, chipped shoulder, packed
+    # frost and sharp fractured seams, rather than a synthetic polygon fan.
+    gy=.791;rx=[.40,.52,.44,.36][i];ry=[.113,.092,.119,.128][i]
+    dx=(x-[-.018,.055,-.045,.07][i])/rx
+    dy=(yy-gy)/ry
+    th=np.arctan2(dy,dx);r=np.sqrt(dx*dx+dy*dy)
+    relief=1+.13*np.sin(th*3+i*.7)+.09*np.sin(th*5+2.8*i)+.067*np.cos(th*9+i)+.21*(coarse-.5)
+    rr=r/relief
+    rock=smooth((1-rr)/.038)
+    # Simulate rounded, broken stone/ice depth with lit crags and compressed
+    # fissures; Voronoi boundary distortions are sparse veins, not full facets.
+    H0=np.sqrt(sat(1-rr*rr))+.32*(coarse-.5)+.12*(fine-.5)
+    H0*=smooth((1-rr)/.14)
+    dY,dX=np.gradient(H0)
+    light=sat(.47-4.0*dX-9.8*dY+.42*H0+coarse*.27)
+    rng=np.random.default_rng(656+i)
+    distances=[]
+    for k in range(15):
+        xx=rng.uniform(-1.0,1.0);y0=rng.uniform(-.95,.95)
+        distances.append((dx-xx)**2+(dy-y0)**2+.11*np.sin(dx*16+dy*11+k*.7)+.06*np.sin(dy*31-k))
+    near=np.partition(np.stack(distances),1,axis=0)
+    vein=np.exp(-((near[1]-near[0])/.045)**2)*sat((coarse-.28)*2.1)
+    frost=sat((n*.55+fine*.45-.44)*2.8)*smooth((light-.36)/.52)
+    edge=smooth((rr-.73)/.27)*smooth((1.04-rr)/.045)
+    rimLight=edge*smooth((-(dx+.47*dy)+.48)/1.4)*sat(.4+.9*fine)
+    pits=smooth((.33-fine)/.19)
+    bodyColor=np.stack((8+42*light+57*frost+76*rimLight+29*vein-17*pits,
+                        23+82*light+94*frost+88*rimLight+56*vein-25*pits,
+                        48+130*light+74*frost+38*rimLight+61*vein-32*pits),-1)
+    bodyColor*= (1-.42*vein[...,None]*smooth((.52-light)/.31)[...,None])
+    # Trailing pressure cone: fragmented curved ribbons run along velocity,
+    # taper behind the heavy head and split into smoky side wisps. The clear
+    # negative spaces keep the direction readable between multiple bodies.
+    v1=sat((yy-.035)/(gy-.035));bend=.16*np.sin(yy*6+i*.98)*(1-v1)+.09*np.sin(yy*12+i)
+    xx=x-bend
+    width=.034+(rx+.25)*v1**1.72
+    outer=np.exp(-(np.abs(xx)/np.maximum(.025,width))**2.15)*smooth((yy-.02)/.13)*smooth((gy+.1-yy)/.13)
+    stria=.35+.65*(.5+.5*np.sin(xx*49+(yy**.72)*18+n*7+i))**5
+    knot=.52+.48*(.5+.5*np.sin(yy*35+coarse*7+i))**2
+    den=outer*sat(.20+.69*n+.35*stria)*knot
+    jet=np.exp(-((xx-.043*np.sin(yy*14+i))/(.024+.13*v1**1.2))**2)*outer
+    torn=np.exp(-((np.abs(xx)-width*.76-.065*(coarse-.5))/(.037+.065*v1))**2)*outer
+    drift=np.exp(-((np.abs(xx)-width*1.32-.065*np.sin(yy*25+i))/.065)**2)*smooth((yy-.19)/.24)*smooth((.86-yy)/.17)*sat((fine-.33)*1.9)
+    luminous=sat(.23+.39*n+.38*stria+.26*jet)
+    im=paint(np.stack((9+71*luminous,31+141*luminous,95+151*luminous),-1),den*.84)
+    im.alpha_composite(paint(np.stack((18+55*fine+35*jet,43+132*fine+44*jet,126+102*fine),-1),sat(jet*.72+torn*.75+drift*.26)))
+    # Plasma bow shock hugs the head and fans backward, leaving a broken
+    # blue/cyan rim, not a continuously glowing vertical beam.
+    R=np.sqrt((dx/(1.26+.13*np.sin(th*5+i)))**2+(dy/1.18)**2)
+    hot=np.exp(-((R-1.08)/.11)**2)*sat((fine-.19)*2.05)
+    mantle=np.exp(-((R-1.24)/.37)**2)*sat((coarse-.24)*2.3)*smooth((1.35-dy)/.6)
+    L=sat(.24+.69*hot+.44*fine)
+    im.alpha_composite(paint(np.stack((17+89*L,56+143*L,127+111*L),-1),sat(hot*.89+mantle*.43)))
+    im.alpha_composite(paint(bodyColor,rock*.99))
+    # Rough luminous erosion at the leading lower edge and tiny crystalline
+    # chips trailing away. Pixel noise and crack branches persist at game size.
+    bdy=rock*edge*smooth((dy+.4)/.7)*sat((n-.45)*2.4)
+    im.alpha_composite(paint(np.stack((47+64*fine,117+95*fine,190+49*fine),-1),bdy*.77))
     sp=Image.new('RGBA',(w,h));sd=ImageDraw.Draw(sp)
-    for j in range(70):
-        y=rng.uniform(60,cy-18);x=cx+rng.normal(0,8+14*y/h);s=rng.uniform(.5,2.1);a=int(rng.uniform(45,160))
-        sd.ellipse((x-s,y-s*1.8,x+s,y+s*1.8),fill=(99,177,235,a))
+    for j in range(87):
+        sy=rng.uniform(28,gy*h-7);sx=w*.5+rng.normal(0,8+16*(sy/h));size=rng.uniform(.45,2.2);a=int(rng.uniform(48,180))
+        if j%16==0:
+            sd.polygon([(sx,sy-size*3),(sx+size,sy+size),(sx-size,sy+size*2)],fill=(80,155,218,a))
+        else:
+            sd.line((sx,sy-size*6,sx-.62*size,sy+size*1.3),fill=(91,174,235,a),width=max(1,round(size*.68)))
     im.alpha_composite(sp)
-    return matte(im)
+    return matte(im,10)
 def pool(p):
     w,h=300,160;u,v=xy(w,h);x=(u-.5)/.5;y=(v-.5)/.5
     q=TAU*p/8;r=np.sqrt(x*x+y*y);th=np.arctan2(y,x)
@@ -172,14 +173,14 @@ def blast(p):
     q=p/7;n=noise(w,h,912);f=noise(w,h,908,((13,.5),(35,.3),(91,.2)))
     r=np.sqrt(x*x+(y*.96)**2);ang=np.arctan2(y,x)
     reach=.20+.65*(1-(1-q)**2);rim=np.exp(-((r-reach*(1+.09*np.sin(ang*9)))/(.09+.08*q))**2)
-    plume=np.exp(-((x/(.25+.45*q))**2+(y/(.45+.48*q))**2))*sat((n-.23)*2.5)
+    plume=np.exp(-((x/(.31+.52*q))**2+(y/(.25+.42*q))**2))*sat((n-.23)*2.5)
     # jagged needles climb through dense mist only above the ground plane.
     rays=(.5+.5*np.sin(ang*17+f*3))**7
     spray=rays*np.exp(-((r-.27-.44*q)/.26)**2)*smooth((-y+.10)/.4)
     fade=(1-q*.84)**1.4
-    jet=np.exp(-((x/(.11+.23*q))**2+((y+.33)/(.34+.22*q))**2))*sat((f-.21)*2.6)
+    jet=np.exp(-((x/(.09+.17*q))**2+((y+.14)/(.22+.16*q))**2))*sat((f-.21)*2.6)
     coldNeedles=(.5+.5*np.sin(ang*12+f*2.5))**12*np.exp(-((r-.24-.45*q)/.23)**2)*smooth((-y+.03)/.36)
-    A=sat(plume*.94+rim*.58+spray*.78+jet*.80+coldNeedles*.79)*fade*smooth((.99-r)/.13)
+    A=sat(plume*.81+rim*.63+spray*.77+jet*.65+coldNeedles*.79)*fade*smooth((.99-r)/.13)
     L=sat(.15+plume*.72+rim*.55+spray*.67+jet*.76+coldNeedles*.89)
     rgb=np.stack((13+116*L,39+172*L,96+149*L),-1)
     im=paint(rgb,A)
@@ -233,10 +234,10 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--preview',type=Path);args=p.parse_args()
     groups=[
       ('vfx-bd-night-sky',[nebula(i) for i in range(6)],3,'distant midnight nebula / torn azure cloud banks'),
-      ('vfx-bd-night-meteor',[meteor(i) for i in range(4)],2,'faceted ice meteor, head-first downward, tip at y=.91'),
+      ('vfx-bd-night-meteor',[meteor(i) for i in range(4)],2,'irregular eroded ice-meteor rock, fractured frost crust, dense tapered ion-tail, tip at y=.91'),
       ('vfx-bd-night-pool',[pool(i) for i in range(8)],4,'rippled glacial ground pools, foot anchor'),
       ('vfx-bd-night-cloud',[cloud(i) for i in range(3)],3,'cold dust and foreground drifting snow bank'),
-      ('vfx-bd-night-blast',[blast(i) for i in range(8)],4,'one-shot angular impact plume (no flash)'),
+      ('vfx-bd-night-blast',[blast(i) for i in range(8)],4,'low pressure plume and splintered frost blast (no flash)'),
       ('vfx-bd-night-shards',[shards(i) for i in range(6)],6,'depth-shaded ice chips from meteor impact')
     ]
     pf=OUT/'provenance.json';prov=json.loads(pf.read_text())

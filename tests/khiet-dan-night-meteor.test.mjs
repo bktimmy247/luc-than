@@ -91,11 +91,14 @@ test('42 visual meteors: exact six primary tip contacts on each native marker, m
   for(let wave=0;wave<u.hits.length;wave++){
    const xs=main.filter(f=>f.wave===wave);assert.equal(xs.length,6);
    for(const f of xs){assert.equal(f.land,u.hits[wave]);assert.ok(f.launch>=u.release&&f.launch<f.land);
-    assert.ok(f.sy<f.ey-f.h,'head falls down');assert.ok(Math.abs(f.ex-slot[f.slot].x)<.12*f.h);assert.ok(Math.abs(f.ey-slot[f.slot].y)<.06*f.h);
+    assert.ok(f.sy<f.ey-f.h,'head falls down');assert.ok(Math.abs(f.ex-f.sx)/(f.ey-f.sy)>.32,'true forceful diagonal, not a vertical cylindrical shower');assert.ok(Math.abs(f.ex-slot[f.slot].x)<.12*f.h);assert.ok(Math.abs(f.ey-slot[f.slot].y)<.06*f.h);
     if(mobile)assert.ok(f.ex>=589&&f.ex<=1011);
    }
   }
   assert.ok(main.some(f=>f.wave===5&&f.large&&f.len>3*f.h),'final meteor is the signature heavy object');
+  assert.ok(main.filter(f=>f.wave===0).every(f=>Math.sign(f.ex-f.sx)===Math.sign(main[0].ex-main[0].sx)));
+  assert.ok(main.filter(f=>f.wave===1).every(f=>Math.sign(f.ex-f.sx)===-Math.sign(main[0].ex-main[0].sx)),'successive showers come from opposite directions');
+  assert.ok(new Set(main.filter(f=>f.wave===0).map(f=>f.variant)).size>=4,'visually distinct meteor masses');
  }
 });
 test('both native backdrop passes draw finite bounded source rectangles; not-ready and skip leave fallback enabled',()=>{

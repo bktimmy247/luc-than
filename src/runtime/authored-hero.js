@@ -2114,10 +2114,17 @@ function authoredNightMeteorPlan(k){
    // The comet leans the way it is moving. The head reaches the same target
    // point once; time starts at release, is bounded, and speeds up near contact.
    const land=hits[wave]+(extra?25+(R(5)-.5)*50:0);
-   const launch=Math.max(k.release,land-(350+R(3)*125));
-   const sx=ex+dir*(R(4)-.50)*(large?1.1:1.8)*h,sy=Math.min(ey-h*1.7,ySky-(.05+R(6)*.4)*h);
-   const len=h*(large?3.65:extra?.98+R(7)*.24:1.75+R(7)*.52+(finale?.42:0));
-   flights.push({slot:j%slots.length,wave,extra,large,launch,land,sx,sy,ex,ey,len,h,variant:(j+wave*3)%4,tilt:Math.atan2(ey-sy,ex-sx)-Math.PI/2});
+   const launch=Math.max(k.release,land-(280+R(3)*245+(large?105:0)));
+   const sy=Math.min(ey-h*1.7,ySky-(.05+R(6)*.4)*h);
+   // V2 directional waves: a celestial crossfire, not six synchronized vertical
+   // blue cylinders. Each wave has a coherent attack vector; the next sweeps from
+   // the opposite side. Some launches begin beyond the cropped sky. Exact tips
+   // remain clamped to the native foe slots and the six authored impact markers.
+   const volley=[-.62,.57,j%2?-.72:.72,-.44,.82,-.69][wave]||.48;
+   const slope=(large?.91:Math.abs(volley)+.18*(R(4)-.5))*Math.sign(volley)*dir;
+   const sx=ex-(ey-sy)*slope;
+   const len=h*(large?3.9:extra?.87+R(7)*.28:1.36+R(7)*.74+(finale?.37:0));
+   flights.push({slot:j%slots.length,wave,extra,large,launch,land,sx,sy,ex,ey,len,h,width:len*(large?.48:.39+.12*R(8)),variant:(j+wave*3)%4,tilt:Math.atan2(ey-sy,ex-sx)-Math.PI/2});
   }
  }
  return {flights,skyY:ySky,maxH,slots};
@@ -2166,6 +2173,30 @@ function authoredNightMeteorUnder(k){
    authoredNightMeteorCell(k,'pool',(j+latest)%8,s.x,s.y+h*.05,h*(1.15+1.08*r)*scale,h*(.46+.48*r)*scale,lv*(1-r)*.50);
   }
  }
+ // The six native waves feed one coherent celestial storm. Early and distant
+ // flights sit behind the dancers; only the near tip crosses the foreground.
+ // Thus the actual hit remains physical but the faces/HP stay identifiable.
+ if(!k.reduced)for(const f of plan.flights){
+  const d=age-f.land;if(age<f.launch||d>=0)continue;
+  const p=(age-f.launch)/Math.max(1,f.land-f.launch),q=.30*p+.70*p*p;
+  const x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
+  const near=nightMeteorSm((p-.79)/.21),alpha=lv*nightMeteorSm(p*6)*(f.extra?.62:1);
+  authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*(1-.75*near),f.tilt,true);
+ }
+ // Final pressure front travels laterally across the opposing formation at
+ // ankle height; broad but never a full-screen wash. Different row feet keep
+ // their own residual pools independently of this purely visual shock.
+ const t=age-last;
+ if(t>=0&&t<470){
+  const p=nightMeteorSm(t/470),a=lv*(1-p)*.72;
+  const midX=plan.slots.reduce((n,q)=>n+q.x,0)/plan.slots.length;
+  const footYs=[...new Set(plan.slots.map(q=>q.y))].sort((a,b)=>a-b);
+  for(const [i,y] of footYs.entries()){
+   const r=p*(1+.12*i);
+   authoredNightMeteorCell(k,'pool',(i*2+6)%8,midX,y+H*.04,H*(2.1+2.8*r),H*(.48+.38*r),a);
+   authoredNightMeteorCell(k,'cloud',i%3,midX+(k.fx>=k.ax?1:-1)*H*.5*r,y+H*.12,H*(2.4+1.7*r),H*.44,a*.55);
+  }
+ }
  // Far ice mist travels over the opponent side in three low banks; caster remains readable.
  const fog=(1-nightMeteorSm((age-last-100)/500))*lv*footOn;
  for(let j=0;j<3;j++){
@@ -2179,24 +2210,24 @@ function authoredNightMeteorOver(k){
  for(const f of plan.flights){
   if(age<f.launch||age>f.land+460)continue;
   const d=age-f.land,p=d<0?(age-f.launch)/Math.max(1,f.land-f.launch):1;
-  const q=.48*p+.52*p*p,x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
-  const alpha=lv*nightMeteorSm(p*5)*(f.extra?.74:1);
+  const q=.30*p+.70*p*p,x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
+  const alpha=lv*nightMeteorSm(p*6)*(f.extra?.62:1),near=nightMeteorSm((p-.79)/.21);
   if(d<0&&!k.reduced){
    // Tip, not the middle of the image, is positioned on the trajectory. A tapered
    // transparent tail points opposite velocity, and the last frames accelerate down.
-   authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.len*.50,f.len,alpha,f.tilt,true);
+   authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*near*.83,f.tilt,true);
   }else if(d>=0){
-   const t=Math.max(0,d),z=Math.min(1,t/390),size=f.h*(f.large?3.1:f.extra?1.15:1.82)*(1+.37*nightMeteorSm(z));
-   if(t<95&&!k.reduced)authoredNightMeteorCell(k,'meteor',f.variant,f.ex,f.ey,f.len*.50,f.len,lv*(1-t/95)*.62,f.tilt,true);
+   const t=Math.max(0,d),z=Math.min(1,t/390),size=f.h*(f.large?3.55:f.extra?.85:1.53)*(1+.54*nightMeteorSm(z));
+   if(t<65&&!k.reduced)authoredNightMeteorCell(k,'meteor',f.variant,f.ex,f.ey,f.width,f.len,lv*(1-t/65)*.70,f.tilt,true);
    // Bloom rises from the planted point, coloured cyan; fades after the hit
    // rather than covering the target's face throughout the cast.
-   if(t<390)authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(t/52)),f.ex,f.ey-size*.24,size,size*.78,lv*(1-z*z)*(f.extra?.45:.84));
+   if(t<390)authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(t/52)),f.ex,f.ey-size*.095,size,size*.43,lv*(1-z*z)*(f.extra?.38:f.large?.80:.76));
    if(!k.reduced&&!f.extra&&t<430){
-    const n=f.large?9:4;
+    const n=f.large?13:5;
     for(let j=0;j<n;j++){
      const R=v=>authoredBackdropRand(f.wave*97+f.slot*15+j,v),u=t/(320+R(3)*100);if(u>=1)continue;
-     const theta=R(1)*Math.PI*2,span=f.h*(.25+.64*R(2))*(f.large?1.7:1),r=(1-(1-u)**2)*span;
-     const xx=f.ex+Math.cos(theta)*r,yy=f.ey+Math.sin(theta)*r*.33-f.h*(.24+.50*R(4))*4*u*(1-u);
+     const theta=R(1)*Math.PI*2,span=f.h*(.32+.79*R(2))*(f.large?1.85:1),r=(1-(1-u)**2)*span;
+     const xx=f.ex+Math.cos(theta)*r+Math.sin(f.tilt)*r*.35,yy=f.ey+Math.sin(theta)*r*.27-f.h*(.10+.37*R(4))*4*u*(1-u);
      const s=f.h*(.055+.11*R(5))*(f.large?1.4:1);
      authoredNightMeteorCell(k,'shards',(j+f.variant)%6,xx,yy,s,s,lv*(1-u)**.68,R(6)*6+u*5);
     }
@@ -2205,7 +2236,7 @@ function authoredNightMeteorOver(k){
  }
  // Near light is restricted to ankle level and evaporates after the final big hit.
  const d=age-last,linger=nightMeteorSm((d+40)/130)*(1-nightMeteorSm((d-150)/440));
- if(linger>.01)authoredNightMeteorCell(k,'cloud',2,k.fx,k.fy+.68*H,H*3.7,H*.64,lv*linger*.54);
+ if(linger>.01)authoredNightMeteorCell(k,'cloud',2,k.fx,k.fy+.68*H,H*3.7,H*.42,lv*linger*.40);
 }
 
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
