@@ -73,7 +73,22 @@ async function abortCase(w,h,direct,reduced,target){
   if(reduced)await page.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await boot(page);await fixture(page);row.before=await page.evaluate(hostSnap);await enter(page,row,direct);
   row.dock=await dock(page);await shot(page,name+'-battle');
-  if(!direct)await stay(page,row,()=>page.click('#hvHubBackChip'),'host-back');
+  const dedicated=await page.evaluate(`(()=>{const w=${bw},d=w.document,active=d.body.classList.contains('hv-dedicated-campaign-hud'),nav=d.querySelector('#referenceBattleDock > .reference-battle-nav'),buttons=[...nav.querySelectorAll('[data-ref-nav]')];return {active,installed:!!d.getElementById('hv-dedicated-campaign-hud-css'),display:w.getComputedStyle(nav).display,buttons:buttons.map(e=>{e.focus();return{target:e.dataset.refNav,rects:e.getClientRects().length,focused:d.activeElement===e}})};})()`);
+  row.dedicatedHud=dedicated;
+  expect(!dedicated.installed||dedicated.active,'installed paid HUD did not activate');
+  if(dedicated.active){
+   expect(dedicated.display==='none'&&dedicated.buttons.length===5&&dedicated.buttons.every(e=>e.rects===0&&!e.focused),'dedicated HUD exposed a legacy navigation target');
+   // First exercise the actual reachable Back before changing the disposable visual fixture.
+   if(direct)await stay(page,row,()=>tapBattleControl(page,'#exitBattleButton',true),'direct-back');
+   else await stay(page,row,()=>page.click('#hvHubBackChip'),'host-back');
+   // Preserve regression coverage of all five old guard route owners. They are intentionally
+   // absent in live paid combat; only this disposable guest copy exposes the legacy CSS.
+   row.legacyRoutesFixture=await page.evaluate(`(()=>{const w=${bw},s=w.document.getElementById('hv-dedicated-campaign-hud-css')?.sheet;if(!s)throw Error('dedicated HUD stylesheet missing');s.disabled=true;return s.disabled;})()`);
+   expect(row.legacyRoutesFixture,'could not expose legacy regression fixture');
+   row.legacyDock=await dock(page);
+   const legacyNav=row.legacyDock.controls.filter(e=>['hub','heroes','team','daily','campaign'].includes(e.id));
+   expect(legacyNav.length===5&&legacyNav.every(e=>e.w>0&&e.h>0),'legacy regression fixture did not restore route controls');
+  }else if(!direct)await stay(page,row,()=>page.click('#hvHubBackChip'),'host-back');
   for(const nav of ['hub','heroes','team','daily','campaign'])await stay(page,row,()=>tapBattleControl(page,'[data-ref-nav="'+nav+'"]'),'nav-'+nav);
   if(!direct){
    await page.evaluate('document.getElementById("hvHubBackChip").focus()');
@@ -83,7 +98,12 @@ async function abortCase(w,h,direct,reduced,target){
   await stay(page,row,()=>key(page),'engine-escape',true);
   const speed=await page.evaluate(activeSnap);await tapBattleControl(page,'#embeddedSpeedBadge',true);
   const speedy=await page.evaluate(activeSnap);expect(!speedy.open&&speedy.speed===(speed.speed%3)+1&&speedy.lease===speed.lease,'speed triggered exit or wrong cycle');
-  await tapBattleControl(page,'[data-ref-nav="'+target+'"]');row.finalDialog=await waitDialog(page);await shot(page,name+'-popup');
+  await tapBattleControl(page,'[data-ref-nav="'+target+'"]');row.finalDialog=await waitDialog(page);
+  if(dedicated.active){
+   await page.evaluate(`(()=>{const w=${bw};w.document.getElementById('hv-dedicated-campaign-hud-css').sheet.disabled=false;})()`);
+   await page.wait(`!!${bw}.document.querySelector('#hvCampaignExitDialog[open]')&&${bw}.getComputedStyle(${bw}.document.querySelector('#referenceBattleDock > .reference-battle-nav')).display==='none'`,10000);
+  }
+  await shot(page,name+'-popup');
   await confirmCampaignExit(page);await hostReturned(page,row,target);
   expect(row.after.stamina===row.before.stamina-6&&row.after.gold===row.before.gold&&row.after.gems===row.before.gems&&row.after.xp===row.before.xp&&row.after.mastery===row.before.mastery&&JSON.stringify(row.after.stages)===JSON.stringify(row.before.stages),'confirmed abort charged twice/rewarded/advanced');
   if(!direct)expect(row.after.exits.length===1&&row.after.exits[0].payload.target===target,'wrong or duplicate host exit message');
