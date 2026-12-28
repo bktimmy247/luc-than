@@ -1813,6 +1813,134 @@ function authoredCinematicLevel(c,age){
  if(!c)return 0;const from=Number(c.from)||0,full=Math.max(from+1,Number(c.full)||from+1),to=Number(c.to)||full,out=Math.max(1,Number(c.out)||260);
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
 }
+// Tiểu Linh: Loạn Thế Hồi Xuân Trận, additive peach grove (owner 28/12/2026 overnight review).
+// The authored ring, pink/jade smoke, body, ordinary attack, original SFX and timing stay exactly as before.
+// These five small painted atlases only dress the real target/ally positions. No engine or HP calls.
+var AUTHORED_PEACH_CLIPS=['vfx-peach-tree','vfx-peach-petal','vfx-peach-bloom','vfx-peach-mist','vfx-peach-floor'];
+function authoredPeachReady(def,kind){
+ return kind==='ultimate'&&def?.slug==='tieu-linh'&&AUTHORED_PEACH_CLIPS.every(k=>def.clips?.[k]);
+}
+function drawAuthoredPeachGrove(ctx,info,age,layer){
+ if(!authoredPeachReady(info.def,info.kind)||authoredFlourishSkip()||!Number.isFinite(age)||age<1580||age>=info.spec.recovery)return;
+ const def=info.def,actor=info.actor,hit=info.spec.hits[0],release=info.spec.release,end=info.spec.recovery;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,
+       low=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
+ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,
+       smooth=(a,b,t=age)=>{const x=clamp((t-a)/Math.max(.000001,b-a));return x*x*(3-2*x);},
+       fade=(a,b,c,d,t=age)=>smooth(a,b,t)*(1-smooth(c,d,t)),ease=x=>1-(1-clamp(x))**3;
+ const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7+29.7)*43758.5453;return x-Math.floor(x);};
+ const foes=info.targets.map(getUnit).filter(t=>t&&t.team!==actor.team);
+ if(!foes.length)return;
+ const h=Math.max(40,Math.min(250,foes.reduce((s,t)=>s+authoredBodyHeight(t),0)/foes.length));
+ const f=authoredFacing(actor),home=t=>[Number(t.homeAnchor?.x??t.x),Number(t.homeAnchor?.y??t.y)],
+       P=foes.map(home).filter(a=>a.every(Number.isFinite));
+ if(!P.length||!Number.isFinite(h))return;
+ const xs=P.map(t=>t[0]),ys=P.map(t=>t[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,
+       y0=Math.min(...ys),y1=Math.max(...ys),cy=(y0+y1)/2;
+ let box={left:0,right:WORLD.width,top:0,bottom:WORLD.height};
+ if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){
+  const v=battleViewportSize(),b=battleWorldCropForViewport(v.width,v.height);
+  if(b&&Number.isFinite(b.left+b.right)&&b.right>b.left)box={left:b.left,right:b.right,top:Number.isFinite(b.top)?b.top:0,bottom:Number.isFinite(b.bottom)?b.bottom:WORLD.height};
+ }
+ const spr=(key,frame,x,y,height,a=1,rot=0,mirror=false,sx=1,sy=1)=>{
+  key='vfx-peach-'+key;const c=def.clips[key];if(!c||height<1||a<=.005||![x,y,height,a,rot,sx,sy].every(Number.isFinite))return;
+  ctx.save();ctx.translate(x,y);if(sx!==1||sy!==1)ctx.scale(sx,sy);
+  authoredSprite(ctx,def,key,clamp(Math.floor(frame),0,c.frames-1),0,0,height/c.cellH,mirror,{alpha:clamp(a),rotate:rot});
+  ctx.restore();
+ };
+ const haze=(frame,x,y,height,a,sx=1)=>{
+  if(a<=.005)return;
+  if(reduced)return spr('mist',0,x,y,height,a,0,false,sx);
+  const p=((frame%12)+12)%12,i=Math.floor(p),r=p-i;
+  spr('mist',i,x,y,height,a*(1-r),0,false,sx);spr('mist',(i+1)%12,x,y,height,a*r,0,false,sx);
+ };
+ const trees=[
+  {x:cx-f*.60*h,y:y0+.54*h,z:1.78,variant:0,b:release-260,mirror:f<0},
+  {x:cx+f*.53*h,y:cy+.38*h,z:2.13,variant:1,b:release-140,mirror:f>0},
+  {x:cx-f*.10*h,y:y1+.48*h,z:2.33,variant:2,b:release-30,mirror:f<0}
+ ].map(s=>{
+  s.y=clamp(s.y,box.top+.86*h,box.bottom-.14*h);
+  s.height=Math.min(s.z*h,Math.max(.78*h,(s.y-box.top-.03*h)/.94));
+  const w=s.height*216/280,margin=Math.min(w*.44,(box.right-box.left)*.45);
+  s.x=clamp(s.x,box.left+margin,box.right-margin);
+  return s;
+ }).sort((a,b)=>a.y-b.y);
+ const on=fade(release-750,release-330,hit+1380,end-160),burst=fade(hit-45,hit+90,hit+350,hit+940);
+ if(layer==='under'){
+  // Shadows create a single cohesive forest volume rather than six separate rings.
+  const shade=fade(release-900,release-170,hit+1250,end-300);
+  if(shade>.005){ctx.save();ctx.globalAlpha*=shade*.35;ctx.fillStyle='#160d1a';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  for(const [i,p] of P.entries())spr('floor',i%3,p[0],p[1]+.07*h,.53*h,on*.82,0,f<0,1.1,1);
+  for(const [i,s] of trees.entries()){
+   const v=smooth(s.b,s.b+Math.max(350,hit-s.b+180)),a=fade(s.b,s.b+160,hit+1150,end-130);
+   if(a<=.005)continue;
+   spr('floor',s.variant,s.x,s.y+.03*h,.54*h,a*.91,0,s.mirror,1.02,1);
+   haze(age/95+i*3,s.x,s.y-.10*h,.42*h,a*.58);
+   // Growth sequence is one-way: do not loop a sprouting tree.
+   const frame=reduced?5:clamp(v*5,0,5),i0=Math.floor(frame),t=frame-i0;
+   spr('tree',s.variant*6+i0,s.x,s.y,s.height,a*(1-t),0,s.mirror);
+   if(i0<5&&t>.01)spr('tree',s.variant*6+i0+1,s.x,s.y,s.height,a*t,0,s.mirror);
+  }
+  // Heavy bloom opens at the center of the original gold spell seal;
+  // the actual hero art, original ring and source flash remain untouched.
+  const g=fade(hit-140,hit+65,hit+310,hit+860);
+  if(g>.005)spr('bloom',reduced?7:clamp((age-hit+150)/380*7,0,7),cx,cy-.13*h,(.66+.79*ease((age-hit+150)/450))*h,g*.72,.18*f,false,1.50,.48);
+  for(const [i,p] of P.entries())haze(age/88+i*4,p[0],p[1]-.14*h,.37*h,on*.49);
+  // The healing side stays visible: a jade-pink breath at allies' feet,
+  // never new health text or an extra heal. Original game owns settlement.
+  const allies=typeof units==='undefined'?[]:units.filter(t=>t&&t.hp>0&&t.team===actor.team);
+  const heal=fade(hit-40,hit+130,hit+820,hit+1450);
+  if(heal>.005)for(const [i,t] of allies.entries()){const [x,y]=home(t);spr('floor',i%3,x,y,.39*h,heal*.68,0,f<0);haze(age/100+i*2,x,y-.09*h,.29*h,heal*.54);}
+  return;
+ }
+ if(layer!=='over')return;
+ // A few foreground folds at the base of the trees (never obscure enemy faces).
+ for(const [i,s] of trees.entries())haze(age/86+i*3,s.x,s.y-.03*h,.30*h,on*.48,.92);
+ // A curved charge trail issues from the real caster and reaches the enemy side;
+ // 0.4-second release-to-hit keeps the existing real damage marker.
+ if(!reduced){
+  const n=low?16:28,source=[actor.x,actor.y-authoredBodyHeight(actor)*.58];
+  for(let j=0;j<n;j++){
+   const b=release-490+rnd(j,1)*290,to=hit-rnd(j,2)*55,q=(age-b)/Math.max(1,to-b);
+   if(q<0||q>=1)continue;
+   const p=q*.50+q*q*.50,ti=P[j%P.length],x=mix(source[0],ti[0],p)+f*Math.sin(q*Math.PI)*h*(rnd(j,3)-.5)*.36,
+         y=mix(source[1],ti[1]-.21*h,p)-h*(.30+.58*rnd(j,4))*Math.sin(q*Math.PI)+(rnd(j,6)-.5)*.13*h;
+   const a=Math.min(1,q*8)*(1-smooth(.88,1,q));
+   spr('petal',j%6,x,y,h*(.07+.085*rnd(j,8)),a,.88*j+q*3,f<0);
+  }
+ }
+ // Native contact: each real target gets one large blooming flower down at its
+ // feet. The slightly staggered *visual* petals do not produce additional hits.
+ for(const [i,p] of P.entries()){
+  const lag=reduced?0:i*18,k0=hit-28+lag,k1=hit+540+lag,g=fade(k0,k0+95,k0+240,k1);
+  if(g>.005)spr('bloom',reduced?7:clamp((age-k0)/260*7,0,7),p[0],p[1]-.09*h,(.37+.37*ease((age-k0)/340))*h,g*.84,(i*.55)*f,f<0,1,.74);
+ }
+ if(reduced)return;
+ // Contact is followed by a clear outward spray and gravity-like falling petals.
+ // No additional screen flash, damage or second attack. A few near-plane leaves
+ // have darker larger art, and far-plane leaves stay small.
+ const n=low?34:64;
+ for(let j=0;j<n;j++){
+  const parent=P[j%P.length],b=hit+(j%P.length)*18+rnd(j,32)*170,
+        life=1040+rnd(j,33)*690,q=(age-b)/life;
+  if(q<0||q>=1)continue;
+  const an=rnd(j,34)*Math.PI*2,R=(.50+1.15*rnd(j,35))*h,
+        xx=parent[0]+Math.cos(an)*R*ease(q)*f,
+        yy=parent[1]-.13*h+Math.sin(an)*R*.40*ease(q)-h*(.16+.53*rnd(j,36))*4*q*(1-q)+h*.18*q*q;
+  const a=Math.min(1,q*14)*(1-smooth(.70,1,q))*.94;
+  spr('petal',j%6,xx,yy,h*(.06+.11*rnd(j,37))*(j%8===0?1.36:1),a,an+q*(2+4*rnd(j,38)),j%2===0);
+ }
+ // One coherent curved return current from the enchanted grove to the living
+ // allies immediately AFTER the true heal marker, not a second UI receipt.
+ const allies=typeof units==='undefined'?[]:units.filter(t=>t&&t.hp>0&&t.team===actor.team);
+ for(const [i,t] of allies.entries())for(let j=0;j<(low?3:5);j++){
+  const b=hit+65+i*30+j*65,life=720+rnd(i*7+j,41)*260,q=(age-b)/life;
+  if(q<0||q>=1)continue;const p=home(t),z=smooth(0,1,q),a=fade(0,.13,.80,1,q),
+   x=mix(cx,p[0],z),y=mix(cy-.40*h,p[1]-.10*h,z)-Math.sin(Math.PI*q)*h*(.47+.12*j);
+  spr('petal',(j+i)%6,x,y,h*(.055+.032*j),a*.84,.5+j*2+q*4,f<0);
+ }
+}
+
 function drawAuthoredCinematic(ctx,time){
  if(typeof drawAuthoredPerches==='function')drawAuthoredPerches(ctx,time,true);
  if(typeof drawAuthoredStrings==='function')drawAuthoredStrings(ctx,time,true);
@@ -1829,6 +1957,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
+  drawAuthoredPeachGrove(ctx,info,age,'under');
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
@@ -3598,6 +3727,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scales?.[hitIdx]||spec.impact.scale||1));}
   }
  }
+ for(const info of authoredActions)if(info.start&&info.battleId===state.battleId)drawAuthoredPeachGrove(ctx,info,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,'over');
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpearTubes==='function')drawAuthoredSpearTubes(ctx,time); // opt-in ultimate.spearTube (Long Kỳ Lệnh Chủ)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
@@ -4033,6 +4163,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(spec.flutter||spec.cocoon)vfxKeys.push(...authoredButterflyClips(spec)); // Tử Điệp Tiên
   if(spec.acting)vfxKeys.push(...authoredActingClips(spec.acting));
+  if(authoredPeachReady(def,kind))vfxKeys.push(...AUTHORED_PEACH_CLIPS); // only this ultimate, never global preload
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
   if(spec.surf)vfxKeys.push(...Object.values(spec.surf.vfx),...new Set(spec.surf.frames.map(f=>f[1]))); // Khaos rides his cloud
   if(spec.scene){const sc=authoredSceneData(spec.scene.src);vfxKeys.push(spec.scene.vfx,...(spec.scene.clips||[]));await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);} // painted basic scene; without it the plain clip plays
