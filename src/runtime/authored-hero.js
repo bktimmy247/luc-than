@@ -1300,7 +1300,7 @@ function authoredStagePieceAt(plan,s,age,rel,fm,frames){
 function drawAuthoredStagePieces(ctx,info,age,plan,col,drawClipAt){
  const spec=info.spec,def=info.def,c=def.clips[spec.area.vfx],fm=Number(c?.frameMs)||60,frames=Number(c?.frames)||1,rel=Number(spec.release)||0,h=plan.h;
  // a late piece fades out before the action ends instead of being cut mid-clip
- const tail=Math.max(Number(spec.recovery)||0,Number(spec.vfxEnd)||0),fadeOut=Math.max(0,Math.min(1,(tail-age)/260)),jadePress=spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8';if(!(fadeOut>0))return;
+ const tail=Math.max(Number(spec.recovery)||0,Number(spec.vfxEnd)||0),fadeOut=Math.max(0,Math.min(1,(tail-age)/260)),jadePress=spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8'&&info.jadeSealNativeReady===true;if(!(fadeOut>0))return;
  const vis=[];
  for(const s of plan.spawns){
   // ground marks first: falling shadow, landing ring + glow
@@ -1343,7 +1343,7 @@ function drawAuthoredStage(ctx,info,age){
  // area.stageVariant: several pieces of the same clip, each on its own clock (bloom only on the main piece).
  const V=plan.spawns?plan.carry||{}:null;
  const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
-  if(spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8'){
+  if(spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8'&&info.jadeSealNativeReady===true){
    const a=(alpha==null?1:alpha)*.18;
    if(a>.003)drawAuthoredVfxClip(ctx,def,spec.area.vfx,ca,x,y+h*.14,size*.67,{mirror:flip?!mirror:mirror,alpha:a});
    return;
@@ -1834,7 +1834,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='jade-seal-pressure-v8'?.70:1));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='jade-seal-pressure-v8'&&info.jadeSealNativeReady===true?.70:1));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -1896,6 +1896,15 @@ function authoredBackdropSmoke(k,a0,a1,speed){
 function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
 // ground cells are baked around world (1150,560); move them under the real foes
 function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+const JADE_SEAL_V8_ART=['vfx-ka-seal','vfx-ka-portal','vfx-ka-contact','vfx-ka-dust','vfx-ka-press','vfx-ka-shard','vfx-ka-imprint'];
+function authoredJadeSealPackReady(def,spec){
+ const bd=spec?.cinematic?.backdrop;
+ if(def?.slug!=='khac-an-lao-tuong'||bd?.theme!=='jade-seal-pressure-v8'||!Array.isArray(bd.art)||bd.art.length!==JADE_SEAL_V8_ART.length)return false;
+ return JADE_SEAL_V8_ART.every(key=>{
+  const c=def.clips?.[key];
+  try{return bd.art.includes(key)&&Array.isArray(c?.pages)&&c.pages.length>0&&c.pages.every((p,i)=>authoredReady(authoredPage(def,key,i,p,c)));}catch(_){return false;}
+ });
+}
 // Khắc Ấn Lão Tượng: this is the existing Thiên Ngọc Trấn physical concept on the REAL stage waves plan.
 // The original owner-carved seal body and separated impact pixels are baked, the fall accelerates and stops
 // at each actual native spawn. The plan controls placement, size and landing, never the new decoration.
@@ -2169,6 +2178,7 @@ function authoredInkFling(k,over){
 const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'jade-seal-pressure-v8':k=>drawAuthoredJadeSealPressureV8(k,true)};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
+ if(bd.theme==='jade-seal-pressure-v8'&&info.jadeSealNativeReady!==true)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
  const W=WORLD.width,H=WORLD.height,reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
@@ -2608,7 +2618,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='jade-seal-pressure-v8'?.58:1),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(cin.backdrop?.theme==='jade-seal-pressure-v8'&&info.jadeSealNativeReady===true?.58:1),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2798,7 +2808,7 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
  list.forEach((st,i)=>{
-  const jadePress=spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8';
+  const jadePress=spec.cinematic?.backdrop?.theme==='jade-seal-pressure-v8'&&info.jadeSealNativeReady===true;
   if((jadePress||st.layer==='under')!==(layer==='under'))return;
   const c=info.def.clips[st.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
   let P=info.strikePlans[i];
@@ -4232,8 +4242,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // Owner 21/12/2026 ("1 và 2 nhé" after the audit of the ultimates that only flash once): ten authored heroes cast
   // their ultimate inside a scene of their own (legacy-ult-scene.js). The scene opens with the wind-up, beats on
   // each victim's stage hit and fades out after the action; it draws only, damage stays the domain's.
+  // Only replace the parallel flat legacy stamp when this exact hero's complete new pack decoded.
+  // Missing metadata/timeout/failures retain the original legacy scene and full old authored presentation.
+  if(kind==='ultimate'&&def.slug==='khac-an-lao-tuong')info.jadeSealNativeReady=authoredJadeSealPackReady(def,spec);
   if(kind==='ultimate'&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
-   if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
+   if(sc&&!(sc==='khac-an-lao-tuong'&&info.jadeSealNativeReady===true))try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Ultimate name banner (see drawAuthoredBanner): stacks the skill name over the battlefield like the reference

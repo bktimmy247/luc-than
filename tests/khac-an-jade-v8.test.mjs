@@ -40,7 +40,7 @@ test('native grouped seal accelerates then stops; three real source-plan positio
  for(const dir of [1,-1])for(const reduced of [false,true])for(const skipping of [false,true]){
   const foes=Array.from({length:6},(_,i)=>({id:'e'+i,x:dir===1?1100+130*(i%2):500-130*(i%2),y:300+190*Math.floor(i/2),h:100,at:3222+180*Math.floor(i/2),i}));
   const stage={h:100,dir,spawns:[0,1,2].map((i)=>({x:dir===1?1165:435,y:300+190*i,t:3222+180*i,size:[.75,.925,1.1][i],move:{kind:'fall',ms:300}})),hits:foes};
-  const info={def:{clips},targets:foes.map(q=>q.id),spec:u,actor:{x:dir===1?400:1200,y:500},stagePlan:stage};
+  const info={def:{slug:'khac-an-lao-tuong',clips},jadeSealNativeReady:true,targets:foes.map(q=>q.id),spec:u,actor:{x:dir===1?400:1200,y:500},stagePlan:stage};
   const snap=JSON.stringify(info);const scope=vm.createContext({Math,Number,WORLD:{width:1600,height:870},REDUCED_MOTION:reduced,getUnit:id=>foes.find(q=>q.id===id),__hvIsSkipping:()=>skipping,authoredVisibleWorldRect:()=>({l:0,t:0,r:1600,b:870}),authoredPage:(def,key)=>({...def.clips[key],key}),authoredReady:()=>true});
   vm.runInContext(r.slice(a,z)+'\n'+r.slice(c,d),scope);
   const baseK={stage,def:{clips},fx:stage.spawns[1].x,fy:490,ax:info.actor.x,homeX:info.actor.x,W:1600,H:870,rect:{l:0,t:0,r:1600,b:870}};
@@ -60,4 +60,24 @@ test('native grouped seal accelerates then stops; three real source-plan positio
   if(!skipping&&!reduced)assert.equal(maxSeals,3);
   assert.equal(JSON.stringify(info),snap);
  }
+});
+test('only a fully decoded, exact Khắc Ấn pack replaces the independent legacy stamp; incomplete/other heroes remain on original draw',()=>{
+ const r=readFileSync('src/runtime/authored-hero.js','utf8');
+ const a=r.indexOf('function authoredCinematicLevel('),z=r.indexOf('function drawAuthoredCinematic('),c=r.indexOf('// ---- ultimate backdrop (opt-in'),d=r.indexOf('// ---- full-screen ultimate overlay (opt-in');
+ const clips=Object.fromEntries(b.art.map(key=>{const x=m.clips[key];return [key,{...x,pages:[{src:h.vfxBase+x.file,cols:x.cols,rows:x.rows,atlasWidth:x.atlasWidth,atlasHeight:x.atlasHeight}]}]}));
+ let notReady=null,broken=null;
+ const scope=vm.createContext({Math,Number,WORLD:{width:1600,height:870},REDUCED_MOTION:false,getUnit:()=>null,__hvIsSkipping:()=>false,
+  authoredPage:(def,key)=>{if(key===broken)throw Error('image unavailable');return {key,ready:key!==notReady}},authoredReady:im=>im.ready});
+ vm.runInContext(r.slice(a,z)+'\n'+r.slice(c,d),scope);
+ const def={slug:'khac-an-lao-tuong',clips};assert.equal(scope.authoredJadeSealPackReady(def,u),true);
+ notReady='vfx-ka-dust';assert.equal(scope.authoredJadeSealPackReady(def,u),false);notReady=null;
+ broken='vfx-ka-press';assert.equal(scope.authoredJadeSealPackReady(def,u),false);broken=null;
+ const missing=structuredClone(def);delete missing.clips['vfx-ka-shard'];assert.equal(scope.authoredJadeSealPackReady(missing,u),false);
+ assert.equal(scope.authoredJadeSealPackReady({...def,slug:'mong-diep-lang'},u),false);
+ assert.equal(scope.authoredJadeSealPackReady(def,{...u,cinematic:{...u.cinematic,backdrop:null}}),false);
+ let draws=0;const ctx={save(){},restore(){},fillRect(){draws++},drawImage(){draws++}};
+ scope.drawAuthoredBackdrop(ctx,{def,spec:u,jadeSealNativeReady:false},b,3350,false);
+ scope.drawAuthoredBackdrop(ctx,{def,spec:u,jadeSealNativeReady:false},b,3350,true);assert.equal(draws,0,'partial replacement never draws');
+ assert.match(r,/if\(kind==='ultimate'&&def\.slug==='khac-an-lao-tuong'\)info\.jadeSealNativeReady=authoredJadeSealPackReady\(def,spec\)/);
+ assert.match(r,/if\(sc&&!\(sc==='khac-an-lao-tuong'&&info\.jadeSealNativeReady===true\)\)try\{info\.scene=sc;legacyUltScene\.start/);
 });
