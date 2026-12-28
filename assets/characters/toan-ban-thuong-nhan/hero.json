@@ -126,6 +126,15 @@
           {
             "cue": "toan-ban-thuong-nhan-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "toan-ban-thuong-nhan-ultimate-count",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "toan-ban-thuong-nhan-ultimate-coinfall",
+            "at": "hit"
           }
         ],
         "area": {
@@ -286,7 +295,25 @@
               "mirror": "alt",
               "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc tiền vàng cuốn từng địch"
             }
-          ]
+          ],
+          "backdrop": {
+            "theme": "gold-abacus",
+            "art": [
+              "vfx-ga-abacus",
+              "vfx-ga-coin",
+              "vfx-ga-trail",
+              "vfx-ga-blast",
+              "vfx-ga-floor",
+              "vfx-ga-haze"
+            ],
+            "from": 1220,
+            "full": 2120,
+            "to": 2850,
+            "out": 179,
+            "alpha": 1,
+            "ground": 1,
+            "source": "Dot VFX 28 Dec 2026, original antique merchant gold abacus with real stagePlan-driven physical coin rain/volley; keep owner motif, native damage/crit/execute, same body/time/old cue."
+          }
         }
       }
     },
@@ -304,7 +331,9 @@
     "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ultimate-hit.wav",
     "toan-ban-thuong-nhan-atk-coins": "toan-ban-thuong-nhan/atk-coins-9dc65507.wav",
     "toan-ban-thuong-nhan-atk-croak": "toan-ban-thuong-nhan/atk-croak-feffaaab.wav",
-    "toan-ban-thuong-nhan-atk-gulp": "toan-ban-thuong-nhan/atk-gulp-10b1d2c3.wav"
+    "toan-ban-thuong-nhan-atk-gulp": "toan-ban-thuong-nhan/atk-gulp-10b1d2c3.wav",
+    "toan-ban-thuong-nhan-ultimate-count": "toan-ban-thuong-nhan/count.wav",
+    "toan-ban-thuong-nhan-ultimate-coinfall": "toan-ban-thuong-nhan/coinfall.wav"
   },
   "surfaces": [
     "roster",

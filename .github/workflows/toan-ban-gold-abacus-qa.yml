@@ -1,0 +1,72 @@
+name: Toán Bàn gold abacus QA
+on:
+  pull_request:
+    paths:
+      - 'assets/characters/toan-ban-thuong-nhan/hero.json'
+      - 'assets/vfx/toan-ban-thuong-nhan/**'
+      - 'assets/audio/sfx/toan-ban-thuong-nhan/**'
+      - 'scripts/qa-toan-ban-gold-*.mjs'
+      - 'scripts/mux-toan-ban-gold.mjs'
+      - 'scripts/hero/build-toan-ban-gold-abacus.py'
+      - 'tests/toan-ban-gold-abacus.test.mjs'
+      - '.github/workflows/toan-ban-gold-abacus-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: toan-ban-gold-abacus-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ultimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/toan-ban-thuong-nhan.test.mjs tests/toan-ban-gold-abacus.test.mjs tests/ult-strike-4.test.mjs
+      - run: npm run build
+      - name: Build immutable original main
+        run: |
+          git fetch --no-tags --depth=1 origin 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          git worktree add --detach "$RUNNER_TEMP/tb-original" 25a143d51c3a3655dc01a8f9338b3d7634fffc70
+          cp scripts/qa-toan-ban-gold-cast.mjs "$RUNNER_TEMP/tb-original/scripts/"
+          cd "$RUNNER_TEMP/tb-original"
+          npm ci
+          npm run build
+      - name: Original and new actual browser casts, source-time screenshots, candidate 60 fps
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_TB_REVISION=25a143d51c3a3655dc01a8f9338b3d7634fffc70 node scripts/qa-toan-ban-gold-suite.mjs "$RUNNER_TEMP/tb-original" evidence/tb-before
+          HV_TB_REVISION="$(git rev-parse HEAD)" HV_TB_CANDIDATE=1 node scripts/qa-toan-ban-gold-suite.mjs . evidence/tb-after
+      - name: Verify unchanged actual staged contacts / critDamage / actual execute and final snapshots
+        run: node scripts/qa-toan-ban-gold-compare.mjs evidence/tb-before evidence/tb-after evidence/tb-compare.json
+      - name: Encode the actual 60fps recording with native cue-aligned SFX
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version | head -1
+          node scripts/mux-toan-ban-gold.mjs evidence/tb-after/390-player-x1
+      - name: Preserve portable video bytes and representative stills
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='evidence/tb-after/390-player-x1/',p=root+'toan-ban-gold-in-game.mp4',b=readFileSync(p),s=b.toString('base64');
+          console.log('HV_TB_VIDEO_META:'+JSON.stringify({bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),chunks:Math.ceil(s.length/24000)}));
+          for(let i=0;i<s.length;i+=24000)console.log('HV_TB_VIDEO64:'+String(i/24000).padStart(4,'0')+':'+s.slice(i,i+24000));
+          for(const n of ['1450','1800','2120','2260','2390','2520','2660','2790','2900'])console.log('HV_TB_STILL64:'+n+':'+readFileSync(root+n+'.jpg').toString('base64'));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toan-ban-gold-evidence
+          path: |
+            evidence/tb-before/
+            evidence/tb-after/
+            evidence/tb-compare.json
+            !evidence/tb-after/390-player-x1/f*.jpg
+            !evidence/tb-after/390-player-x1/*.wav
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn

@@ -1829,7 +1829,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),info);
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2089,8 +2089,126 @@ function authoredInkFling(k,over){
    authoredBackdropSprite(k,'vfx-bd-splash',cell,gx,gy,S*1.1*(.5+.5*st),S*1.1*SQ*.55*(.5+.5*st),(R(10)-.5)*.6,lv*go*.85*st,'source-over');
   }}
 }
+// Toán Bàn Thương Nhân — physically tumbling ancient coins counted from
+// his giant ornate abacus. Native stagePlan 'rain' owns every real contact;
+// decorative dust, coins and bounce are art only, never rewards or extra hits.
+const AUTHORED_GOLD_ABACUS_ART=Object.freeze(['abacus','coin','trail','blast','floor','haze'].map(k=>'vfx-ga-'+k));
+const goldAbacusSm=v=>{const t=Math.max(0,Math.min(1,v));return t*t*(3-2*t);};
+function authoredGoldAbacusCell(k,key,fr,x,y,w,h,a,rot=0,tail=false){
+ if(!(a>.003&&w>0&&h>0))return;
+ const name='vfx-ga-'+key,c=k.def.clips[name],im=k.images[name];if(!c||!im)return;
+ const f=Math.max(0,Math.min(c.frames-1,Math.floor(fr))),cols=c.pages[0].cols||c.cols||1,g=k.ctx;
+ g.save();g.translate(x,y);if(rot)g.rotate(rot);g.globalAlpha=Math.min(1,a);g.globalCompositeOperation='source-over';
+ g.drawImage(im,f%cols*c.cellW,Math.floor(f/cols)*c.cellH,c.cellW,c.cellH,-w*(tail?.91:.5),-h*.5,w,h);g.restore();
+}
+function authoredGoldAbacusCycle(k,key,phase,x,y,w,h,a,rot=0){
+ const n=k.def.clips['vfx-ga-'+key].frames,p=((phase%n)+n)%n,f=Math.floor(p),q=p-f;
+ authoredGoldAbacusCell(k,key,f,x,y,w,h,a*(1-q),rot);authoredGoldAbacusCell(k,key,(f+1)%n,x,y,w,h,a*q,rot);
+}
+function authoredGoldAbacusTargets(k){
+ const p=k.info.stagePlan;
+ return p?.hits?.length?p.hits.map((t,i)=>({id:t.id,x:t.x,y:t.y,h:t.h,at:t.at,i})):k.foesLive.map((t,i)=>({id:t.id,x:t.x,y:t.y,h:authoredBodyHeight(t),at:k.hit,i}));
+}
+function authoredGoldAbacusGate(k,T){
+ const H=k.body,c=k.crop,top=Math.min(...T.map(t=>t.y-t.h)),dir=k.fx>=k.ax?1:-1;
+ const narrow=c.width/H<5.9,w=Math.min(c.width*(narrow?.74:.66),H*4.85),h=Math.min(H*1.48,w*.43);
+ const margin=w*.56+H*.15,x=Math.max(c.left+margin,Math.min(c.right-margin,k.fx*.59+k.ax*.41));
+ const y=Math.max(c.top+h*.62+H*.10,top-H*.98);
+ return {x,y,w,h,rot:-dir*.075,dir};
+}
+function authoredGoldAbacusPlan(k,T,G){
+ // One heavy coin arrives on each actual contact. Four smaller coins
+ // arrive within the same physical pressure wave; art only, never fake HP.
+ const out=[];
+ for(const t of T)for(let j=0;j<5;j++){
+  const R=n=>authoredBackdropRand(184+t.i*29+j,n),decor=j>0;
+  const land=t.at+(decor?(R(1)-.28)*100:0),launch=Math.max(k.release-16,land-(270+R(2)*180));
+  const sx=G.x+(R(3)-.5)*G.w*.72,sy=G.y+G.h*(.02+.21*R(4));
+  let ex=t.x+(decor?(R(5)-.5)*t.h*.92:0),ey=t.y+(decor?(R(6)-.5)*t.h*.25:-t.h*.035);
+  ex=Math.max(k.crop.left+t.h*.08,Math.min(k.crop.right-t.h*.08,ex));ey=Math.min(k.crop.bottom-t.h*.14,Math.max(k.crop.top+t.h*.22,ey));
+  const size=t.h*(decor?.24+.20*R(7):.84+.18*R(7)),edge=R(8)*8,spin=(j%2?-1:1)*(8+R(9)*8),len=t.h*(decor?.72+.8*R(4):1.95+.7*R(3));
+  out.push({id:t.id,i:t.i,j,decor,launch,land,sx,sy,ex,ey,h:t.h,size,len,edge,spin,arc:t.h*(.18+.37*R(2))});
+ }
+ return {targets:T,flights:out,gate:G};
+}
+function authoredGoldAbacusFlight(f,age){
+ const p=Math.max(0,Math.min(1,(age-f.launch)/(f.land-f.launch))),q=.39*p+.61*p*p;
+ const x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q-f.arc*Math.sin(p*Math.PI),dq=.39+1.22*p;
+ return {p,x,y,rot:Math.atan2((f.ey-f.sy)*dq-f.arc*Math.PI*Math.cos(p*Math.PI),(f.ex-f.sx)*dq)};
+}
+function authoredGoldAbacusUnder(k){
+ const {body:H,age,lv,reduced,plan,crop}=k;if(!plan.targets.length)return;
+ const G=plan.gate,T=plan.targets,first=T[0].at,last=T.at(-1).at,on=goldAbacusSm((age-k.from)/625);
+ const wind=goldAbacusSm((age-k.from)/780),launch=goldAbacusSm((age-k.release)/160),spent=goldAbacusSm((age-last)/460);
+ // Warm deep lacquer shadows and amber light, not a white/gold screen flash.
+ authoredBackdropGrade(k,[.43,.32,.28],lv*.27);
+ authoredGoldAbacusCycle(k,'haze',reduced?1:age*.0029,G.x,G.y,G.w*1.17,G.h*1.37,lv*on*.42);
+ // Authentic physical abacus, seen in perspective with moving beads. Charge
+ // and count, then brighter gold spark pressure at release. One object above
+ // the battlefield, rather than repeated identical coin vortices.
+ const scale=.80+.20*wind+.025*launch*(1-spent),titleSpace=goldAbacusSm((age-k.release+80)/140)*(1-goldAbacusSm((age-k.hit-55)/175)),al=lv*wind*(1-.19*spent-.41*titleSpace);
+ authoredGoldAbacusCell(k,'abacus',reduced?2:Math.floor(age*.009)%4,G.x,G.y,G.w*scale,G.h*scale,al,G.rot);
+ if(!reduced&&age>k.from+160){
+  for(let j=0;j<23;j++){
+   const R=v=>authoredBackdropRand(971+j,v),p=((age-k.from)/(700+R(1)*900)+R(2))%1;
+   const x=G.x+G.w*(R(3)-.5)*.82+H*.25*Math.sin(p*4+j),y=G.y-G.h*.35+G.h*.94*p;
+   const z=H*(.035+.045*R(4));authoredGoldAbacusCell(k,'coin',Math.floor(age*.022+j)%8,x,y,z,z,lv*on*Math.sin(Math.PI*p)*.56,p*2+j);
+  }
+ }
+ const charge=goldAbacusSm((age-(k.release-890))/550)*(1-goldAbacusSm((age-k.release)/250));
+ if(charge>.01)authoredGoldAbacusCycle(k,'floor',reduced?1:age*.006,k.ax,k.ay+H*.03,H*(1.1+.59*charge),H*.55,lv*charge*.91);
+ // First stage hit applies the native self critDamage buff. Gold seal on the
+ // caster only once the native hit occurs, no invented stat number/icon.
+ if(age>=first&&age<first+610){
+  const p=goldAbacusSm((age-first)/80)*(1-goldAbacusSm((age-first-300)/310));
+  authoredGoldAbacusCycle(k,'floor',reduced?3:age*.01,k.ax,k.ay+H*.03,H*(1.28+.20*p),H*.62,lv*p*.85);
+ }
+ for(const t of T){
+  const d=age-t.at,start=goldAbacusSm((d+180)/180),out=1-goldAbacusSm((d-290)/460);
+  if(d< -180||d>750)continue;
+  const s=t.h*(1.20+.82*goldAbacusSm(d/250));
+  authoredGoldAbacusCycle(k,'floor',reduced?2:age*.008+t.i,t.x,t.y+t.h*.045,s,t.h*.55*(1+goldAbacusSm(d/320)*.48),lv*start*out*.91);
+ }
+ // Upper/distant coin bodies and trails behind the characters. Only the
+ // near contact finishes in the foreground, so HP and faces remain readable.
+ if(!reduced)for(const f of plan.flights){
+  if(age<f.launch||age>=f.land)continue;const P=authoredGoldAbacusFlight(f,age),near=goldAbacusSm((P.p-.67)/.24),a=lv*goldAbacusSm(P.p*10)*(f.decor?.90:1);
+  const fr=((Math.floor(f.edge+P.p*f.spin)%8)+8)%8;
+  authoredGoldAbacusCell(k,'trail',(f.j+Math.floor(P.p*4))%4,P.x,P.y,f.len,f.h*(f.decor?.20:.42),a*(1-.5*near),P.rot,true);
+  authoredGoldAbacusCell(k,'coin',fr,P.x,P.y,f.size,f.size,a*(1-near),P.rot*.14+P.p*2.3);
+ }
+}
+function authoredGoldAbacusOver(k){
+ const {age,lv,reduced,plan}=k;if(!plan.targets.length)return;
+ for(const f of plan.flights){
+  const d=age-f.land;
+  if(age<f.launch||d>430)continue;
+  const P=authoredGoldAbacusFlight(f,age),near=goldAbacusSm((P.p-.67)/.24),a=lv*goldAbacusSm(P.p*10)*(f.decor?.90:1);
+  if(d<0&&!reduced){
+   const fr=((Math.floor(f.edge+P.p*f.spin)%8)+8)%8;
+   authoredGoldAbacusCell(k,'trail',(f.j+Math.floor(P.p*4))%4,P.x,P.y,f.len,f.h*(f.decor?.20:.42),a*near*.62,P.rot,true);
+   authoredGoldAbacusCell(k,'coin',fr,P.x,P.y,f.size,f.size,a*near,P.rot*.14+P.p*2.3);
+  }else if(d>=0){
+   // Exactly one large pressure burst per true target, plus smaller harmless
+   // decorative coin bounces. No extra damage, no white impact wash.
+   const z=Math.min(1,d/380),s=f.h*(f.decor?.49:2.32)*(1+.72*goldAbacusSm(z));
+   if(!f.decor&&d<380)authoredGoldAbacusCell(k,'blast',Math.min(5,Math.floor(d/64)),f.ex,f.ey-s*.15,s,s*.69,lv*(1-z*z));
+   if(reduced)continue;
+   const N=f.decor?1:7;
+   for(let j=0;j<N;j++){
+    const R=v=>authoredBackdropRand(619+f.i*89+f.j*13+j,v),p=d/(300+R(1)*125);if(p>=1)continue;
+    const theta=R(2)*Math.PI*2,span=f.h*(.28+.75*R(3)),r=(1-(1-p)**2)*span;
+    const x=f.ex+Math.cos(theta)*r,y=f.ey+Math.sin(theta)*r*.32-f.h*(.10+.32*R(4))*4*p*(1-p);
+    const size=f.size*(f.decor?.85:.22+.33*R(5)),fr=((Math.floor(f.edge+p*16+j)%8)+8)%8;
+    authoredGoldAbacusCell(k,'coin',fr,x,y,size,size*(1-.56*goldAbacusSm((p-.75)/.25)),lv*Math.min(1,(1-p)*2.2),R(6)*6+p*5);
+   }
+  }
+ }
+}
+AUTHORED_BACKDROPS['gold-abacus']=authoredGoldAbacusUnder;
+
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'gold-abacus':authoredGoldAbacusOver};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2100,6 +2218,18 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
  const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
+ if(bd.theme==='gold-abacus'){
+  const images={};for(const key of AUTHORED_GOLD_ABACUS_ART)images[key]=authoredBackdropImg(info.def,key);
+  info.goldAbacusActive=AUTHORED_GOLD_ABACUS_ART.every(key=>!!images[key]);if(!info.goldAbacusActive)return;
+  const vp=typeof battleViewportSize==='function'?battleViewportSize():{width:W,height:H};
+  const crop=typeof battleWorldCropForViewport==='function'?battleWorldCropForViewport(vp.width,vp.height):{left:0,right:W,top:0,bottom:H,width:W,height:H};
+  Object.assign(k,{images,info,crop,foesLive:foes,body:Math.max(42,...foes.map(authoredBodyHeight)),reduced,age,t:reduced?0:age,release:Number(info.spec.release)||0});
+  const T=authoredGoldAbacusTargets(k),G=authoredGoldAbacusGate(k,T);
+  // Use native stagePlan once initialized by its existing engine/painter.
+  // Read-only geometry/cache; don't construct or alter the engine plan.
+  if(!info.gaPlan||info.gaPlanRef!==info.stagePlan){info.gaPlan=authoredGoldAbacusPlan(k,T,G);info.gaPlanRef=info.stagePlan;}
+  k.plan=info.gaPlan;
+ }
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
@@ -2532,7 +2662,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H,info);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2621,15 +2751,15 @@ function drawAuthoredFlourishSweep(ctx,info,sw,age){
  });
 }
 // Element colour over the arena (world space, before units).
-function drawAuthoredFlourishWashGround(ctx,wa,lv){
- if(lv<=0)return;ctx.save();
+function drawAuthoredFlourishWashGround(ctx,wa,lv,info){
+ if(lv<=0||info?.goldAbacusActive)return;ctx.save();
  ctx.globalCompositeOperation='color';ctx.globalAlpha=lv*(Number(wa.ground)||.45);ctx.fillStyle=wa.color||'#7fd0ff';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);
  ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=lv*(Number(wa.ground)||.45)*.9;ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);
  ctx.restore();
 }
 // Over everything (screen space): light tint on units and VFX, glowing edges in the element colour.
-function drawAuthoredFlourishWashTop(ctx,wa,lv,W,H){
- if(lv<=0)return;const col=wa.color||'#7fd0ff';
+function drawAuthoredFlourishWashTop(ctx,wa,lv,W,H,info){
+ if(lv<=0||info?.goldAbacusActive)return;const col=wa.color||'#7fd0ff';
  ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=lv*(Number(wa.tint)||.35);ctx.fillStyle=col;ctx.fillRect(0,0,W,H);
  const e=wa.edge==null?.5:Number(wa.edge)||0;if(e>0){const R=Math.hypot(W,H)*.5,g=ctx.createRadialGradient(W/2,H*.52,R*.42,W/2,H*.52,R);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,col);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=lv*e*.55;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
@@ -2717,7 +2847,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
- if(authoredFlourishSkip())return;
+ if(authoredFlourishSkip()||info.goldAbacusActive)return;
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
@@ -3490,7 +3620,7 @@ function drawAuthoredHeroVfx(ctx,time){
   else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length){
    // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
    if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
-   drawAuthoredStage(ctx,info,age);
+   if(!info.goldAbacusActive)drawAuthoredStage(ctx,info,age);
   }
   else if(spec.area?.drop&&info.plan){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0;
    for(let i=0;i<spec.hits.length;i++){const local=age-spec.hits[i];if(!c||local<-dms||local>(c.frames-land)*fm)continue;
