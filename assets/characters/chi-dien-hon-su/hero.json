@@ -257,7 +257,22 @@
               "alpha": 0.75,
               "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mặt nạ quỷ lớn hiện trên đầu cả sân địch"
             }
-          ]
+          ],
+          "spectacle": {
+            "kind": "soul-theatre",
+            "source": "Owner-approved 29/12 full additive Chỉ Diện theatre: original funeral lantern constellation, paper effigy and burning ghost fire, original ritual circle/light/cloud/ash and existing authored stage/strike/linger/wash/feel all remain native and unchanged. Antique lacquer beam, descending ritual mask, braided silk, folded effigy and broken lacquer recoil follow original hit anchors. Visual only.",
+            "art": [
+              "vfx-theatre-beam",
+              "vfx-theatre-mask",
+              "vfx-theatre-puppet",
+              "vfx-theatre-broken",
+              "vfx-theatre-silk",
+              "vfx-theatre-curtain",
+              "vfx-theatre-floor",
+              "vfx-theatre-rupture",
+              "vfx-theatre-shards"
+            ]
+          }
         }
       }
     },
