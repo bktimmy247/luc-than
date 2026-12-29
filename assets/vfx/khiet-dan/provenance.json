@@ -112,6 +112,194 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "dadc96e67cf407f53819305525b14768eb94b43c0e550076c2814e898eba84ec",
       "bytes": 75254
+    },
+    "vfx-bd-night-sky": {
+      "file": "vfx-bd-night-sky-056f8fa8.webp",
+      "frames": 6,
+      "cols": 3,
+      "rows": 2,
+      "cellW": 600,
+      "cellH": 272,
+      "atlasWidth": 1800,
+      "atlasHeight": 544,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 300,
+      "foot": 136,
+      "role": "fractured winter moon: sculpted sphere, craters, dark terminator, corona",
+      "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
+      "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
+      "sha256": "056f8fa81854b23d970886697632e85f7ea69ca0d5256bb81dfffb1980afd504",
+      "bytes": 583200
+    },
+    "vfx-bd-night-meteor": {
+      "file": "vfx-bd-night-meteor-acf27616.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 216,
+      "cellH": 432,
+      "atlasWidth": 432,
+      "atlasHeight": 864,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 108,
+      "foot": 216,
+      "role": "approved #758 comet/hybrid ice-rock head and tail, snow variant recoloured to exact Khiết Đan idle staff crystal sapphire; same 4 variants, six native beats",
+      "generator": "scripts/hero/build-khiet-dan-staff-meteor.py (RGB only, exact original alpha)",
+      "keying": "existing meteor silhouette; sapphire crystal palette sampled from native staff; no near-white visible pixels, other five pages unchanged",
+      "sha256": "acf2761663cfc2db02ada5d60286a888ae38b294742a3ff56d372fe4ad479616",
+      "bytes": 108374,
+      "hybridSources": [
+        {
+          "file": "vfx-bd-night-meteor-292ade44.webp",
+          "sha256": "292ade44d3502774dad5a8fe29100a49dad79090aec5eb37668ca12eda26a9bc"
+        },
+        {
+          "file": "vfx-ultimate-d72855eb.webp",
+          "sha256": "d72855eb7d280477d728fd20e8a5d197657a3e3cc25d944feadd59ff89a5d639"
+        }
+      ],
+      "snowSource": {
+        "file": "vfx-bd-night-meteor-20c4b9ee.webp",
+        "sha256": "20c4b9eebd181124d68713cf716236fba196ec6ca80f4afd30edded0bfd23893"
+      },
+      "staffSource": {
+        "file": "vfx-bd-night-meteor-11d1fc31.webp",
+        "sha256": "11d1fc31e25cb7c3fc6f82d6739aa3513f4937c316839dd5a65133df2053e02b",
+        "paletteSource": "assets/characters/khiet-dan/idle-0-abd64cc3.webp",
+        "paletteSha256": "abd64cc3867377cc0feb60203a5362ca8e044a503f7576023bb7835345363bb9",
+        "roi": [
+          169,
+          60,
+          194,
+          80
+        ],
+        "pixels": 247,
+        "rgb": [
+          [
+            28,
+            73,
+            146
+          ],
+          [
+            54,
+            110,
+            180
+          ],
+          [
+            86,
+            145,
+            205
+          ],
+          [
+            140,
+            184,
+            233
+          ],
+          [
+            175,
+            214,
+            254
+          ]
+        ]
+      }
+    },
+    "vfx-bd-night-pool": {
+      "file": "vfx-bd-night-pool-972bd502.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 160,
+      "atlasWidth": 1200,
+      "atlasHeight": 320,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 80,
+      "role": "hybrid original spinning whirlpool at feet within cracked V3 glacial floor/seepage; lingering pool",
+      "generator": "scripts/hero/build-khiet-dan-night-hybrid.py (immutable original owner pixel composites over V3)",
+      "keying": "original alpha retained; offline frost-cyan cap, transparent padded boundaries, source-over; no new bright-white pixels",
+      "sha256": "972bd502920fcb9ead214e45b0e5baba96c6c4246bf0ed51eb63dda772f4400b",
+      "bytes": 429836,
+      "hybridSources": [
+        {
+          "file": "vfx-bd-night-pool-0e3eaf69.webp",
+          "sha256": "0e3eaf695300f9138dab6a93c540c704ca3dff8d13482cc59a4f44a7177867a0"
+        },
+        {
+          "file": "vfx-basic-fe105381.webp",
+          "sha256": "fe10538169c7468512019ca79c24435b3e54d0963cfe231b707487061d4ee766"
+        }
+      ]
+    },
+    "vfx-bd-night-cloud": {
+      "file": "vfx-bd-night-cloud-2313d33d.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 400,
+      "cellH": 152,
+      "atlasWidth": 1200,
+      "atlasHeight": 152,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 200,
+      "foot": 76,
+      "role": "volumetric clumped smoke, illuminated shoulders",
+      "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
+      "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
+      "sha256": "2313d33db3172be9d5af0ca040bb6826b8f0821add4c91d08985f7820c51bed4",
+      "bytes": 59658
+    },
+    "vfx-bd-night-blast": {
+      "file": "vfx-bd-night-blast-5958a133.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 248,
+      "atlasWidth": 1200,
+      "atlasHeight": 496,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 124,
+      "role": "hybrid original contact splash tinted icy cyan, lower localized impact plus V3 rising dust and shards; open upper faces",
+      "generator": "scripts/hero/build-khiet-dan-night-hybrid.py (immutable original owner pixel composites over V3)",
+      "keying": "original alpha retained; offline frost-cyan cap, transparent padded boundaries, source-over; no new bright-white pixels",
+      "sha256": "5958a133754b5492ea1a044e2ea467fad024338949720294f9fcd62a2f79b52e",
+      "bytes": 235716,
+      "hybridSources": [
+        {
+          "file": "vfx-bd-night-blast-29244746.webp",
+          "sha256": "29244746c4ee4cbfb5affdc62103289e4cac2f46a48277951a69884903ba0582"
+        },
+        {
+          "file": "vfx-ultimate-impact-96da3d8c.webp",
+          "sha256": "96da3d8c603e2f36fed87e7f6f722388e5395ba6904183edaa14b2a2365f3647"
+        }
+      ]
+    },
+    "vfx-bd-night-shards": {
+      "file": "vfx-bd-night-shards-c6635c92.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 64,
+      "cellH": 64,
+      "atlasWidth": 384,
+      "atlasHeight": 64,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 32,
+      "foot": 32,
+      "role": "depth-shaded ice chips from meteor impact",
+      "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
+      "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
+      "sha256": "c6635c922e341d2aa2de6c0dec994a15411033618de0bb019a52be8092a10e58",
+      "bytes": 922
     }
   },
   "sfx": {
