@@ -1,7 +1,7 @@
 {
   "source": {
     "vfx": "pháo nổ, dây pháo, hàm vàng, vòng bụi, bụi cuộn, giấy đỏ giấy vàng vẽ bằng công cụ tạo ảnh Canva 28/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
-    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+    "sfx": "đòn đánh và tuyệt kỹ: tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py); còn lại trộn bằng scripts/hero/act-sfx.py"
   },
   "clips": {
     "vfx-ngoam": {
@@ -169,34 +169,30 @@
   },
   "sfx": {
     "lan-vu-basic": {
-      "file": "lan-vu/basic.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "knock",
-        "sweep"
+      "file": "lan-vu/basic-9487d500.wav",
+      "source": "asset-sources/clip-audio/lan-vu/atk.aac",
+      "trim": [
+        0.762,
+        0.41
       ],
-      "sha256": "94472fc803186b50e16cd8483278f65ab7d3e4d2c173e92b628df4d1af429b95",
-      "durationMs": 620,
+      "sha256": "c3f40dfb1e7f34b4c80a0205b824ef07b27a27d84a0c56e88e3808f629ba984e",
+      "durationMs": 410,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-basic-hit": {
-      "file": "lan-vu/basic-hit.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "knock",
-        "ring"
+      "file": "lan-vu/basic-hit-1ceaed19.wav",
+      "source": "asset-sources/clip-audio/lan-vu/atk.aac",
+      "trim": [
+        1.166,
+        1.006
       ],
-      "sha256": "1f2ef6d610b1b26cbcd81ba467c724e989c7b19a416af7fa69b4d20a6bcff626",
-      "durationMs": 1050,
+      "sha256": "d3900d42d612d6e4a9c6f4f443b206b17143cd0e20ee3a7425914682f02fd12a",
+      "durationMs": 1006,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-gulp": {
       "file": "lan-vu/gulp.wav",
@@ -229,96 +225,82 @@
       "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "lan-vu-ultimate": {
-      "file": "lan-vu/ultimate.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "knock",
-        "ring",
-        "sweep"
+      "file": "lan-vu/ultimate-281e87ac.wav",
+      "source": "asset-sources/clip-audio/lan-vu/ulti.aac",
+      "trim": [
+        0.336,
+        0.72
       ],
-      "sha256": "a95b4a70662cf0a8a3ee652d2b756f633a1e44d3456bf3f99f050e179ad4b924",
-      "durationMs": 1050,
+      "sha256": "743e91d4f63c5dd6c8e8b0025c1fac7048aa6e050b936ba0e80dc2df888bf33b",
+      "durationMs": 720,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-ultimate-hop-1": {
-      "file": "lan-vu/ultimate-hop-1.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "knock",
-        "sweep"
+      "file": "lan-vu/ultimate-hop-1-3770926d.wav",
+      "source": "asset-sources/clip-audio/lan-vu/ulti.aac",
+      "trim": [
+        1.048,
+        0.348
       ],
-      "sha256": "54c3401c53b525929509947e9ca85b0e09122d396da3235282fde3cab07780bf",
-      "durationMs": 550,
+      "sha256": "53c4a560cca7cbbe66e7c0eda523a30d618dc37fdf9b4ce9c3f2c6199aec00a7",
+      "durationMs": 348,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-ultimate-hop-2": {
-      "file": "lan-vu/ultimate-hop-2.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "knock",
-        "sweep"
+      "file": "lan-vu/ultimate-hop-2-9fd463ba.wav",
+      "source": "asset-sources/clip-audio/lan-vu/ulti.aac",
+      "trim": [
+        1.598,
+        0.298
       ],
-      "sha256": "103fa83604a2701ec94e4168f26697dc51feeb0f59518fac61ce2ebe2bad62ff",
-      "durationMs": 600,
+      "sha256": "4b4534ab6ed086f77447023b6d91d68c530f3139b910b557fc33351e49249607",
+      "durationMs": 298,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-ultimate-hop-3": {
-      "file": "lan-vu/ultimate-hop-3.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "ring",
-        "sweep"
+      "file": "lan-vu/ultimate-hop-3-94af2f34.wav",
+      "source": "asset-sources/clip-audio/lan-vu/ulti.aac",
+      "trim": [
+        1.896,
+        0.448
       ],
-      "sha256": "1a554a7da8fc6f40b135c310810e16b29a183a3a9689343da5d340958f535e3c",
-      "durationMs": 750,
+      "sha256": "81f7049468ea70bbb02f7f0948e164bafc0223a6ed5f8bebcd96ab2311d1e1bb",
+      "durationMs": 448,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-ultimate-rise": {
-      "file": "lan-vu/ultimate-rise.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "knock",
-        "sweep"
+      "file": "lan-vu/ultimate-rise-dc373f38.wav",
+      "source": "asset-sources/clip-audio/lan-vu/ulti.aac",
+      "trim": [
+        2.196,
+        0.66
       ],
-      "sha256": "62b22119e4a98591efe38bfa8dfc0085f92d798efd73f325de131f4e811faf31",
-      "durationMs": 950,
+      "sha256": "6bd0562eeb133fdd5372a46eee5b9d619e8182e61a84b81f20a14bfc96015a20",
+      "durationMs": 660,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-ultimate-hit": {
-      "file": "lan-vu/ultimate-hit.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "gust",
-        "knock",
-        "px:supernatural-explosion-104295",
-        "ring"
+      "file": "lan-vu/ultimate-hit-8fee0039.wav",
+      "source": "asset-sources/clip-audio/lan-vu/ulti.aac",
+      "trim": [
+        2.85,
+        0.756
       ],
-      "sha256": "dae0adf06f71d05c04301898c1947337bdfaa677d46497222dcf21568f76a2ed",
-      "durationMs": 2500,
+      "sha256": "3e9121a047f5050634e5f25e2a72da96fdcf9e09d7b6b802ca72887a819be508",
+      "durationMs": 756,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "lan-vu-hit": {
       "file": "lan-vu/hit.wav",

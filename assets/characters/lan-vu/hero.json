@@ -2398,16 +2398,16 @@
     }
   },
   "sfx": {
-    "lan-vu-basic": "lan-vu/basic.wav",
-    "lan-vu-basic-hit": "lan-vu/basic-hit.wav",
+    "lan-vu-basic": "lan-vu/basic-9487d500.wav",
+    "lan-vu-basic-hit": "lan-vu/basic-hit-1ceaed19.wav",
     "lan-vu-gulp": "lan-vu/gulp.wav",
     "lan-vu-spit": "lan-vu/spit.wav",
-    "lan-vu-ultimate": "lan-vu/ultimate.wav",
-    "lan-vu-ultimate-hop-1": "lan-vu/ultimate-hop-1.wav",
-    "lan-vu-ultimate-hop-2": "lan-vu/ultimate-hop-2.wav",
-    "lan-vu-ultimate-hop-3": "lan-vu/ultimate-hop-3.wav",
-    "lan-vu-ultimate-rise": "lan-vu/ultimate-rise.wav",
-    "lan-vu-ultimate-hit": "lan-vu/ultimate-hit.wav",
+    "lan-vu-ultimate": "lan-vu/ultimate-281e87ac.wav",
+    "lan-vu-ultimate-hop-1": "lan-vu/ultimate-hop-1-3770926d.wav",
+    "lan-vu-ultimate-hop-2": "lan-vu/ultimate-hop-2-9fd463ba.wav",
+    "lan-vu-ultimate-hop-3": "lan-vu/ultimate-hop-3-94af2f34.wav",
+    "lan-vu-ultimate-rise": "lan-vu/ultimate-rise-dc373f38.wav",
+    "lan-vu-ultimate-hit": "lan-vu/ultimate-hit-8fee0039.wav",
     "lan-vu-hit": "lan-vu/hit.wav"
   },
   "surfaces": [
