@@ -137,3 +137,16 @@ test('native floaters stay above the meteor shower only while the new visual own
  i.battleId=3;i.spec={cinematic:{backdrop:{theme:'other'}}};assert.equal(g.ultActing.numbersOnTop(),false);
 });
 
+
+test('missing page at release locks old scene for the cast, no late mixed-layer aftermath',()=>{
+ const {s,info}=scope({ready:false}),r=recorder();
+ s.drawAuthoredBackdrop(r.ctx,info,bi,2700,false);
+ assert.equal(info.nightMeteorMode,'fallback');assert.equal(info.nightMeteorActive,false);
+ s.authoredReady=()=>true;
+ s.drawAuthoredBackdrop(r.ctx,info,bi,4500,false);s.drawAuthoredBackdrop(r.ctx,info,bi,4500,true);
+ assert.equal(r.ops(),0,'late decode cannot switch visual owner after release');
+ const a=runtime.indexOf('function authoredFlourishLingerPush('),b=runtime.indexOf('function drawAuthoredFlourishLingers(',a);
+ vm.runInContext(runtime.slice(a,b),s);
+ s.authoredFlourishLingerPush(info,u.cinematic.linger,5400);
+ assert.equal(info.lingerPushed,true,'fallback blocks new pool crop');
+});

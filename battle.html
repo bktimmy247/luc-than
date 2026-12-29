@@ -9881,8 +9881,17 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  if(bd.theme==='night-meteor'){
   // Build only this hero's cast-local visual layout. Physical battle positions,
   // home anchors, and HP belong to the original engine and are read, never moved.
+  if(info.nightMeteorMode==='fallback')return;
   const nightImages={};for(const key of AUTHORED_NIGHT_METEOR_ART)nightImages[key]=authoredBackdropImg(info.def,key);
-  info.nightMeteorActive=AUTHORED_NIGHT_METEOR_ART.every(key=>!!nightImages[key]);if(!info.nightMeteorActive)return;
+  info.nightMeteorActive=AUTHORED_NIGHT_METEOR_ART.every(key=>!!nightImages[key]);
+  if(!info.nightMeteorActive){
+   // Once release is reached, this cast must stay on either the full scene
+   // or the original visuals; never allow a late-loaded page to replace the
+   // original rain halfway through a native hit wave.
+   if(info.nightMeteorMode==='scene'||age>=(Number(info.spec.release)||0))info.nightMeteorMode='fallback';
+   return;
+  }
+  info.nightMeteorMode='scene';
   const z=typeof battleViewportSize==='function'?battleViewportSize():{width:W,height:H};
   const crop=typeof battleWorldCropForViewport==='function'?battleWorldCropForViewport(z.width,z.height):{left:0,right:W,top:0,bottom:H,width:W,height:H};
   const F=typeof battleFormationForViewport==='function'?battleFormationForViewport(z.width,z.height):null;
@@ -10575,7 +10584,14 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
 // Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
 function authoredFlourishLingerCrop(li){const band=Array.isArray(li.band)?li.band:[.55,1];return [0,band[0],1,band[1]];}
 function authoredFlourishLingerPush(info,li,age){
- if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
+ if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;
+ // New Khiết Đan aftermath is part of the same complete cast. If a scene
+ // page was unavailable, do not independently crop/pin the new pool page.
+ if(info.spec.cinematic?.backdrop?.theme==='night-meteor'&&
+  (info.nightMeteorMode!=='scene'||!AUTHORED_NIGHT_METEOR_ART.every(k=>!!authoredBackdropImg(info.def,k)))){
+  info.lingerPushed=true;return;
+ }
+ info.lingerPushed=true;
  const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
  // cut every frame now, while the ulti still holds its atlas page: once the action ends the page can be released
  // (memory budget) and a later cut would find nothing to draw from
