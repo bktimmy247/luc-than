@@ -96,7 +96,7 @@ test('the art of one staged ultimate stays in less than 44 MiB, no page above 12
     assert.ok(sum > 0 && sum < 44, `${s} ${sum.toFixed(1)} MiB`);
     // the cast waits until its whole set is decoded, next to twelve idle pages in one ~108 MiB cache: a 36 MiB set never
     // fitted and Lăng Tiêu stood still for the full 4 s timeout
-    const u = ult(s), all = clipsOf(s), set = new Set([u.clip, ...u.acting.frames.map(f => f[2]), ...(u.acting.props || []).map(x => x.vfx), ...(u.acting.parts || []).map(x => x.vfx), ...(u.acting.sprites || [])].filter(k => k && !heat.has(k)));
+    const u = ult(s), all = clipsOf(s), set = new Set([u.clip, ...u.acting.frames.map(f => f[2]), ...(u.acting.props || []).map(x => x.vfx), ...(u.acting.parts || []).map(x => x.vfx), ...(u.acting.sprites || []), ...(u.acting.flyers || []).flatMap(f => [f.head, f.body])].filter(k => k && !heat.has(k)));
     let cast = 0; for (const k of set) for (const p of pages(all[k])) cast += p.w * p.h * 4 / 2 ** 20;
     assert.ok(cast <= 28, `${s} needs ${cast.toFixed(1)} MiB at once to cast`);
   }
