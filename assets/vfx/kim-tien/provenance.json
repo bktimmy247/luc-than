@@ -183,6 +183,42 @@
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
       "sha256": "3c29e3853ec87946a1eead59e5c08b6cc2c9d8030977d3325956f6193d19014d",
       "bytes": 11412
+    },
+    "vfx-ult-canh": {
+      "file": "vfx-ult-canh-ea0fa915.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 600,
+      "cellH": 1066,
+      "atlasWidth": 600,
+      "atlasHeight": 1066,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 300,
+      "foot": 533,
+      "role": "lớp nền: guồng tơ chỉ mệnh khổng lồ sau màn sương tím, muôn sợi chỉ đổ xuống",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "ea0fa91589e375193d9166e4dd56580a6e2eaf1e8982d5968ab21fbde49184fd",
+      "bytes": 72712
+    },
+    "vfx-ult-man": {
+      "file": "vfx-ult-man-c347f3d3.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 440,
+      "cellH": 782,
+      "atlasWidth": 440,
+      "atlasHeight": 782,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 220,
+      "foot": 391,
+      "role": "màn chỉ và kim treo gần ống kính, hai bên dày giữa thưa",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "c347f3d37c867de1418f1e29c4ffe746a2995ebfab799b0529ff9d9626050dbd",
+      "bytes": 156018
     }
   },
   "sfx": {

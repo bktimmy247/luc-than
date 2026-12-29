@@ -1,7 +1,7 @@
 {
   "source": {
     "vfx": "đầu lân vàng, đầu lân lửa, mặt trống rồng, vòng giậm, lụa lửa, pháo nổ, dây pháo vẽ bằng công cụ tạo ảnh Flow 29/12/2026; bụi nuốt và mảnh giấy vẽ bằng Canva 28/12/2026; nền đen, đỉnh sáng giữ dưới mức trắng",
-    "sfx": "đòn đánh và tuyệt kỹ: tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py); còn lại trộn bằng scripts/hero/act-sfx.py"
+    "sfx": "đòn đánh và tuyệt kỹ: tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py); còn lại trộn bằng scripts/hero/act-sfx.py; tràng pháo ở tuyệt kỹ tạo bằng ElevenLabs text-to-sound (gói trả phí, 29/12/2026)"
   },
   "clips": {
     "vfx-ngoam": {
@@ -319,6 +319,15 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "lan-vu-ultimate-phao": {
+      "file": "lan-vu/ultimate-phao-06759bf5.wav",
+      "source": "ElevenLabs text-to-sound",
+      "sha256": "06759bf5db059a2e6982e4bb4624c7f2c1e4d0bbd75cee6861d5a1f8b9ee5d6e",
+      "durationMs": 860,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng tràng pháo Tết tạo bằng ElevenLabs text-to-sound, gói trả phí nên được dùng thương mại, 29/12/2026; cắt từng tiếng nổ và xếp theo 6 nhịp nổ của dây pháo, đánh chồng lên tiếng clip"
     },
     "lan-vu-hit": {
       "file": "lan-vu/hit.wav",

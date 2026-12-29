@@ -385,6 +385,12 @@
             "at": "hit",
             "hit": 6,
             "lead": 6
+          },
+          {
+            "cue": "lan-vu-ultimate-phao",
+            "at": "hit",
+            "hit": 6,
+            "lead": 5
           }
         ],
         "acting": {
@@ -3050,6 +3056,7 @@
     "lan-vu-ultimate-hop-3": "lan-vu/ultimate-hop-3-94af2f34.wav",
     "lan-vu-ultimate-rise": "lan-vu/ultimate-rise-dc373f38.wav",
     "lan-vu-ultimate-hit": "lan-vu/ultimate-hit-8fee0039.wav",
+    "lan-vu-ultimate-phao": "lan-vu/ultimate-phao-06759bf5.wav",
     "lan-vu-hit": "lan-vu/hit.wav"
   },
   "surfaces": [
