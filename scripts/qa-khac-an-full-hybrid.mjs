@@ -18,7 +18,7 @@ const cases=[
 const allies=['tho_a','khac_an_lao_tuong','nyx','tieu_linh','lang_nguyet','da_diep'],foes=['cu_luc','tuyet_vo_ngan','tan_nguyet','ky_nuong','long_ky_lenh_chu','hau_tho_dia_mau'];
 const unit=(id,s,team,slot,spd,energy)=>({id,sourceId:s,name:s,team,slot,hp:90000,atk:id==='me'?2200:900,def:80,speed:spd,accuracy:10000,evasion:0,crit:0,energy,level:30,stars:6,rarity:5});
 const snap=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,atk:x.atk,energy:x.energy,shield:x.shield||0,x:x.x,y:x.y,statuses:(x.statuses||[]).map(s=>({type:s.type,turns:s.turns??s.duration??null,power:s.power??s.value??null,stacks:s.stacks??null,shieldRemaining:s.shieldRemaining??null,sourceId:s.sourceId??null})).sort((a,b)=>a.type.localeCompare(b.type))})).sort((a,b)=>a.id.localeCompare(b.id))`;
-const OBS=String.raw`(()=>{window.__kaOld={};window.__kaCrops={};window.__kaNew={};window.__kaNewCrops={};const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const path=String(im?.src||'');if(path.includes('/khac-an-lao-tuong/')){const m=path.match(/(vfx-(?:basic|ultimate|ka-full-hybrid)-[a-f0-9]+|lu-(?:chip|cloud|cracks|dust|glow|light|print|seal)-[a-f0-9]+)\.webp/);if(m){const file=m[0],newArt=file.startsWith('vfx-ka-full-hybrid-'),counts=newArt?__kaNew:__kaOld,crops=newArt?__kaNewCrops:__kaCrops;counts[file]=(counts[file]||0)+1;if(args.length===8){const k=args.slice(0,4).join(',');const t=crops[file]||(crops[file]={});t[k]=(t[k]||0)+1;}}}return orig.call(this,im,...args);};})();`;
+const OBS=String.raw`(()=>{window.__kaOld={};window.__kaCrops={};window.__kaNew={};window.__kaNewCrops={};window.__kaDrawErrors=[];const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const path=String(im?.src||'');let result;try{result=orig.call(this,im,...args);}catch(e){__kaDrawErrors.push({path,error:String(e)});throw e;}if(path.includes('/khac-an-lao-tuong/')){const m=path.match(/(vfx-(?:basic|ultimate|ka-full-hybrid)-[a-f0-9]+|lu-(?:chip|cloud|cracks|dust|glow|light|print|seal)-[a-f0-9]+)\.webp/);if(m){const file=m[0],newArt=file.startsWith('vfx-ka-full-hybrid-'),counts=newArt?__kaNew:__kaOld,crops=newArt?__kaNewCrops:__kaCrops;counts[file]=(counts[file]||0)+1;if(args.length===8){const k=args.slice(0,4).join(',');const t=crops[file]||(crops[file]={});t[k]=(t[k]||0)+1;}}}return result;};})();`;
 const br=await startBrowser(),results=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 for(const c of cases){
  const dir=join(OUT,c.name);mkdirSync(dir,{recursive:true});const p=await br.page(c.w,c.h,c.w<600?1.4:1),row={...c};results.push(row);const requestStart=br.requestLog.length;let failure;
@@ -72,7 +72,12 @@ for(const c of cases){
   const contacts=row.proof.filter(x=>x.marker==='stage-hit');assert.equal(contacts.length,c.n);assert.equal(new Set(contacts.map(x=>x.target)).size,c.n);
   assert.ok(row.final&&row.final.filter(u=>u.id.startsWith('foe')).every(u=>u.hp<90000),'each foe actual HP changed');
   row.timeout=await p.evaluate(`(()=>{const x=window.__HV_AUTHORED_LAST_TIMEOUT;return x?{hero:x.hero,keys:x.keys,elapsed:x.at-window.__castStartDate}:null})()`);
-  row.legacyScene=await p.evaluate('typeof legacyUltScene!=="undefined"&&legacyUltScene.lastError===null');
+  // The actual built legacy renderer is lexical inside the engine closure,
+  // not a public QA API. Preserve its diagnostic when observable; otherwise
+  // directly assert successful underlying canvas draws and zero exceptions.
+  row.legacyProbe=await p.evaluate('typeof legacyUltScene==="undefined"?{observable:false}:{observable:true,lastError:legacyUltScene.lastError==null?null:String(legacyUltScene.lastError)}');
+  row.drawErrors=await p.evaluate('__kaDrawErrors');assert.deepEqual(row.drawErrors,[],'no underlying canvas draw exceptions (including those caught by legacy pass)');
+  if(row.legacyProbe.observable)assert.equal(row.legacyProbe.lastError,null);
   row.admission=(await p.evaluate('window.__kaAdmission')).map(([t,k,im,ready])=>[Math.round(t-t0),k,im,ready]);
 
   row.paints=await p.evaluate('__kaOld');row.oldCrops=await p.evaluate('__kaCrops');row.newPaints=await p.evaluate('__kaNew');row.newCrops=await p.evaluate('__kaNewCrops');
@@ -92,7 +97,7 @@ for(const c of cases){
    assert.ok(row.timeout?.keys?.includes('vfx-ka-full-hybrid'));
    assert.ok(row.timeout.elapsed>=4000&&row.timeout.elapsed<=4100,'actual bounded ordinary deadline');
    assert.ok(row.activeWall>=4000&&row.activeWall<=7200,'cast starts after bounded timeout (+ native SFX prep)');
-   assert.equal(row.legacyScene,true,'legacy scene reported no error');
+   assert.deepEqual(row.drawErrors,[],'native fallback contains zero actual canvas exceptions');
    assert.ok(row.admission.some(x=>x[1].includes('vfx-ka-full-hybrid')),'new page genuinely attempted before fallback');
    assert.ok(!row.admission.some(x=>x[0]>row.activeWall+17&&x[1].includes('vfx-ka-full-hybrid')),'no failed new-page request after native cast starts');
    assert.ok(row.admission.some(x=>x[1]==='legacy-ult:khac-an-lao-tuong:dust'&&x[3]),'original dust ready on native contact');
@@ -110,7 +115,7 @@ for(const c of cases){
   // first visual fallback did not mutate the canonical hero or a global flag.
   if(candidate&&c.missing){
    await p.send('Network.setBlockedURLs',{urls:[]});
-   await p.evaluate(`(()=>{window.__kaNew={};window.__kaNewCrops={};window.__kaOld={};window.__kaCrops={};window.__kaAdmission=[];window.__HV_VFX_TIMING_PROOF=[];window.__kaFirstTimeout=window.__HV_AUTHORED_LAST_TIMEOUT;window.__retryDone=0;window.__retryBefore=${snap};__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>window.__retryDone=ok?performance.now():-1,e=>{window.__retryDone=-1;});})()`);
+   await p.evaluate(`(()=>{window.__kaNew={};window.__kaNewCrops={};window.__kaOld={};window.__kaCrops={};window.__kaAdmission=[];window.__kaDrawErrors=[];window.__HV_VFX_TIMING_PROOF=[];window.__kaFirstTimeout=window.__HV_AUTHORED_LAST_TIMEOUT;window.__retryDone=0;window.__retryBefore=${snap};__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>window.__retryDone=ok?performance.now():-1,e=>{window.__retryDone=-1;});})()`);
    let retryDone=0,m=0,retryPeak=0;
    for(;m<1050;m++){await sleep(STEP);const r=await p.evaluate(`(async()=>{await __FC.step(${STEP});const p=__HV_NATIVE_ATLAS_CACHE.inspect();return {done:window.__retryDone,bytes:p.bytes,maxBytes:p.maxBytes}})()`,true);assert.ok(r.done>=0);retryPeak=Math.max(retryPeak,r.bytes);assert.ok(r.bytes<=r.maxBytes);
     if(r.done){if(!retryDone)retryDone=m+1;if(m>=retryDone+190)break;}}
@@ -122,8 +127,8 @@ for(const c of cases){
    assert.equal(await p.evaluate('window.__HV_AUTHORED_LAST_TIMEOUT===window.__kaFirstTimeout'),true,'no new timeout after optional image becomes available');
    const retryErrors=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);
    const retryHttp=br.requestLog.slice(requestStart).filter(e=>e.status>=400&&!(e.status===404&&['/__blank','/favicon.ico'].includes(e.url)));
-   assert.deepEqual(retryErrors,[]);assert.deepEqual(retryHttp,[]);
-   row.retry={newDraws,oldDraws,contacts:contacts.length,cachePeak:retryPeak,before,after,tail:m-retryDone,errors:retryErrors,http:retryHttp};
+   const retryDrawErrors=await p.evaluate('__kaDrawErrors');assert.deepEqual(retryErrors,[]);assert.deepEqual(retryHttp,[]);assert.deepEqual(retryDrawErrors,[]);
+   row.retry={newDraws,oldDraws,contacts:contacts.length,cachePeak:retryPeak,before,after,tail:m-retryDone,errors:retryErrors,http:retryHttp,drawErrors:retryDrawErrors};
   }
   row.record=!!c.record;row.candidate=candidate;row.revision=process.env.HV_KA_REVISION||'local';row.size=c.w+'x'+c.h;row.count=c.n;row.completed=true;
   writeFileSync(join(dir,'meta.json'),JSON.stringify(row,null,2));
