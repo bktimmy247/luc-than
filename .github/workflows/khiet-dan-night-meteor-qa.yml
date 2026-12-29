@@ -50,7 +50,7 @@ jobs:
           import {readFileSync} from 'node:fs';
           import assert from 'node:assert/strict';
           const a=JSON.parse(readFileSync('evidence/kd-before/390-player-x1/meta.json')),b=JSON.parse(readFileSync('evidence/kd-fallback/meta.json'));
-          assert.deepEqual(a.hps.map(x=>x.hp),b.hps.map(x=>x.hp));assert.deepEqual(a.final,b.final);assert.ok(b.fallback);assert.equal(Object.keys(b.paints).length,0);
+          assert.deepEqual(a.armed,b.armed);assert.deepEqual(a.castBoundary,b.castBoundary);assert.deepEqual(a.initial,b.initial);assert.deepEqual(a.hps.map(x=>x.hp),b.hps.map(x=>x.hp));assert.deepEqual(a.final,b.final);assert.ok(b.fallback);assert.equal(Object.keys(b.paints).length,0);
           console.log('HV_KD_FALLBACK_EXACT',JSON.stringify({hits:b.hps.length-1,total:b.final.length,peak:b.cachePeak,max:b.cacheMax}));
           JS
       - name: Encode the actual 60fps recording with native cue-aligned SFX

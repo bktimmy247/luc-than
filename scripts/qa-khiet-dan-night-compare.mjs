@@ -12,6 +12,8 @@ const timing=r=>{
 for(const [name] of orig.matrix){
  const x=read(a,name+'/meta.json'),y=read(b,name+'/meta.json');assert.equal(x.hps.length,7);assert.equal(y.hps.length,7);
  assert.deepEqual(x.hps.map(r=>r.hp),y.hps.map(r=>r.hp),name+' exact real HP after every native tick');
+ assert.deepEqual(x.armed,y.armed,name+' exact native armed boundary');
+ assert.deepEqual(x.castBoundary,y.castBoundary,name+' exact native after-speed/freeze boundary');
  assert.deepEqual(x.initial,y.initial,name+' exact initial HP/energy/shield/status snapshot');
  assert.deepEqual(x.final,y.final,name+' exact final HP/energy/shield/status snapshot');
  const A=timing(x),B=timing(y);assert.deepEqual(A.cues.map(c=>c.slice(1)),B.cues.map(c=>c.slice(1)));
