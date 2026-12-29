@@ -5,7 +5,7 @@ export const LAN_VU_KIT = Object.freeze({
   key: 'lan_vu',
   passive: Object.freeze({ name: "Lân Há Miệng" }),
   basic: Object.freeze({ name: "Lân Ngoạm", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Lân Xuất Sới", cost: 60, hits: 7, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Lân Xuất Sới", cost: 60, hits: 13, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const LAN_VU_HERO = Object.freeze({

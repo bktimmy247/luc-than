@@ -3071,7 +3071,7 @@ function authoredEachPlan(spec,ids){return spec.hits.map((_,i)=>({targets:ids[i]
 // hitTargets 'skip' (Lãng Thạch): a stone skips along `ids` and starts over when it runs out of foes; the engine says how many skips this throw has.
 function authoredSkipPlan(spec,ids,skips){return spec.hits.map((_,i)=>({targets:i<skips&&ids.length?[ids[i%ids.length]]:[],index:i}));}
 // hitTargets 'leap' (Lân Vũ): every hit but the last lands on one foe of `path` in turn, over again when it runs out; the last one is for all.
-function authoredLeapPlan(spec,ids,path){const p=(path||ids).filter(id=>ids.includes(id));return spec.hits.map((_,i)=>({targets:i===spec.hits.length-1?ids.slice():p.length?[p[i%p.length]]:[],index:i}));}
+function authoredLeapPlan(spec,ids,path){const p=(path||ids).filter(id=>ids.includes(id));return spec.hits.map((_,i)=>({targets:i===spec.hits.length-1?ids.slice():p.length?[p[(spec.hopOrder?spec.hopOrder[i]:i)%p.length]]:[],index:i}));}
 /** The stone's hops: it leaves the foe of one hit on that hit and reaches the foe of the next one on the next. */
 function authoredSkipFlights(spec,plan){return plan.slice(1).flatMap((p,i)=>p.targets.length?[{t:getUnit(p.targets[0]),src:getUnit(plan[i].targets[0]),from:spec.hits[i],to:spec.hits[i+1]}]:[]);}
 // The attacker's pose, or null: {x (px, screen), y, sx, sy, sk}.

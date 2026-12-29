@@ -130,6 +130,24 @@
       "sha256": "566958f33dc1e5a02c2b013fda8d632f36b6772f756430b30591314f5f722117",
       "bytes": 173788
     },
+    "vfx-ult-dau": {
+      "file": "vfx-ult-dau-1e334661.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 292,
+      "cellH": 354,
+      "atlasWidth": 1460,
+      "atlasHeight": 354,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 146,
+      "foot": 178,
+      "role": "đầu lân lửa hiện ra, há miệng, sập hàm, tan thành lửa",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "1e33466110c21515ad59bf3d44ad8f80f574f10cc83c6fb0bcc42866d729e2d9",
+      "bytes": 264868
+    },
     "vfx-ult-day": {
       "file": "vfx-ult-day-343df4b5.webp",
       "frames": 6,
@@ -434,10 +452,10 @@
       "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "lan-vu-ultimate-bay": {
-      "file": "lan-vu/ultimate-bay-08b9f6b4.wav",
+      "file": "lan-vu/ultimate-bay-ff82cfd0.wav",
       "source": "asset-sources/clip-audio/lan-vu/atk.aac",
-      "sha256": "08b9f6b462f9c3cf0a95707a6ea8816109b33c4797f1646ee6e6a1f6778cfcf2",
-      "durationMs": 2860,
+      "sha256": "ff82cfd0338828abdff1d3f3e302acd091430ebc31ed32807523baf5e91dc346",
+      "durationMs": 1630,
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "tiếng gió và tiếng lụa cắt từ clip quay đòn thường của chính Lân Vũ (Google Flow, 28/12/2026), xếp thành từng lượt lướt khớp đường bay của ba con lân, 29/12/2026"

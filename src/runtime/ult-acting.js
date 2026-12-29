@@ -89,10 +89,11 @@ var ultActing=(()=>{
   if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
   if(ref==='ring')return {o:p.foes,kx:1,ky:1};
   if(ref==='own'||ref==='mate'||ref==='seat')return {o:p[ref]||p.foes,kx:1,ky:1};
-  if(typeof ref==='string'&&/^(hop|mid)\d$/.test(ref)&&p.hops?.length){
-   const L=p.hopSpots||(p.hopSpots=p.hops.map(q=>{const u=getUnit(q.id);return u?{x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y}:p.foes;})),i=Number(ref[3])%L.length,a=L[i],b=L[Math.min(L.length-1,i+1)];
+  if(typeof ref==='string'&&/^(hop|mid)\d+$/.test(ref)&&p.hops?.length){
+   const L=p.hopSpots||(p.hopSpots=p.hops.map(q=>{const u=getUnit(q.id);return u?{x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y}:p.foes;})),i=Number(ref.slice(3))%L.length,a=L[i],b=L[Math.min(L.length-1,i+1)];
    return {o:ref[0]==='h'?a:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},kx:1,ky:1};
   }
+  if(typeof ref==='string'&&/^fly\d$/.test(ref)){const F=p.st.flyers[Number(ref[3])],f=flight(p,F),q=back(f,flownTo(f,p.at??ageOf(current(),stamp)),.62*f.H);return {o:{x:q.x,y:q.y-F.w*f.H*q.s*.3},kx:1,ky:1};} // on the back of flyer n, behind its head
   if(ref==='rider0'||ref==='rider1')return {o:p.riderAt?.(Number(ref[5]),p.at??ageOf(current(),stamp))||p.foes,kx:1,ky:1};
   if(typeof ref==='string'&&ref.startsWith('foe'))return {o:p.foe[Number(ref.slice(3))]||p.foes,kx:1,ky:1};
  }
@@ -583,6 +584,7 @@ var ultActing=(()=>{
   const n=S.length,z=S[n-1],y=S[Math.max(0,n-8)];
   all.set(F,f={S,t0:K[0].t,t1:K.at(-1).t,end:z.d,v:Math.max(.25,(z.d-y.d)/(FLY_STEP*Math.max(1,Math.min(7,n-1)))),H});return f;
  }
+ const back=(f,q,l)=>{let i=f.S.indexOf(q);while(i>0&&q.d-f.S[i].d<l)i--;return f.S[i];};
  const flownTo=(f,age)=>f.S[clamp(Math.round((age-f.t0)/FLY_STEP),0,f.S.length-1)];
  /** Pieces of every flyer at `age`, back to front by the ground under them. */
  function flying(p,def,age){
@@ -619,7 +621,7 @@ var ultActing=(()=>{
  function weave(ctx,u,time){
   const i=current(),p=i?.acting;if(!p?.st.flyers||skipping()||reduced())return;
   if(p.weaveAt!==time){p.weaveAt=time;p.woven=flying(p,i.def,ageOf(i,time));p.wove=0;}
-  const L=p.woven;while(p.wove<L.length&&(!u||L[p.wove].g<u.y))drawPiece(ctx,p,i.def,L[p.wove++]);
+  const L=p.woven;while(p.wove<L.length&&(!u||u===i.actor&&p.st.onBack||L[p.wove].g<u.y))drawPiece(ctx,p,i.def,L[p.wove++]);
  }
  function flyShadows(ctx,p,age){
   const f0=p.st.flyers;ctx.save();ctx.fillStyle='#070302';
