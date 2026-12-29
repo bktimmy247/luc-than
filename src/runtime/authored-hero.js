@@ -2169,6 +2169,14 @@ const AUTHORED_SPECTACLES={herd:authoredSpectacleHerd};
 // No damage, status, position, hit schedule or SFX is written from here. Reduced motion/skip/missing art fall
 // back to the original stage; only this hero's named scene uses the opt-in.
 const AUTHORED_JUDGEMENT_ART=['vfx-judgement-veil','vfx-judgement-floor','vfx-judgement-soul','vfx-judgement-shard','vfx-judgement-balance'];
+// Only this opt-in material painter can replace the old Đằng Phát stage. If any page
+// is absent, preserve original area, strike and legacy scene rather than an invisible ultimate.
+function authoredDpSceneReady(info){
+ if(info?.def?.slug!=='dang-phat-yeu-co'||!info.spec?.acting?.materialFallback)return false;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return false;
+ return info.spec.acting.sprites.every(k=>info.def.clips?.[k]?.pages?.length&&info.def.clips[k].pages.every((_,i)=>authoredReady(authoredPage(info.def,k,i))));
+}
 function authoredJudgementReady(info){
  if(info?.def?.slug!=='can-hon-phan-quan'||info.spec?.cinematic?.spectacle?.kind!=='judgement')return false;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
@@ -2839,7 +2847,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
- if(authoredFlourishSkip())return;
+ if(authoredFlourishSkip()||info.dpSceneActive)return;
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
@@ -3526,7 +3534,12 @@ function drawAuthoredHeroVfx(ctx,time){
   if(spec.cuts)drawAuthoredCuts(ctx,info,age);
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'over');
   // Nguyệt Diệp's opt-in staged rendering replaces only the old painted area; the native shake and timing still run.
-  if(info.acting?.st?.replaceArea)continue;
+  if(info.acting?.st?.replaceArea){
+   // Keep the native planner at its old render-pass boundary. The new painter only reads
+   // its timestamps; no extra impacts, releases, callbacks or positions.
+   if(info.acting.st.readStage&&authoredStageOn(spec)&&victims.length&&!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
+   continue;
+  }
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
   // bóng có vòng âm dương đập vào địch, lặp lại 1 lần nữa để có 2 lần đánh'. The hero no longer dashes: a bright copy of
@@ -3732,7 +3745,7 @@ function drawAuthoredHeroVfx(ctx,time){
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.acting?.materialFallback?{dpScene:{active:i.dpSceneActive===true,legacy:!!i.scene,paints:{...i.dpPaints},stage:i.stagePlan?.hits?.map(h=>({id:h.id,at:h.at}))||[]}}:{}),...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
@@ -4266,7 +4279,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    }
   }
-  if(spec.acting&&info.targets[0]&&getUnit(info.targets[0])){info.acting=authoredActingPlan(spec.acting,actor,getUnit(info.targets[0]));info.lungeTargetId=info.acting.targetId;if(info.board?.us.length)info.acting.riderAt=(i,at)=>authoredBoardWhere(info,i,at);if(spec.hitTargets==='leap')info.acting.hops=info.plan.slice(0,-1).map((q,i)=>({id:q.targets[0],at:spec.hits[i]}));}
+  if(spec.acting?.materialFallback)info.dpSceneActive=authoredDpSceneReady(info);
+  if(spec.acting&&(!spec.acting.materialFallback||info.dpSceneActive)&&info.targets[0]&&getUnit(info.targets[0])){info.acting=authoredActingPlan(spec.acting,actor,getUnit(info.targets[0]));info.lungeTargetId=info.acting.targetId;if(info.board?.us.length)info.acting.riderAt=(i,at)=>authoredBoardWhere(info,i,at);if(spec.hitTargets==='leap')info.acting.hops=info.plan.slice(0,-1).map((q,i)=>({id:q.targets[0],at:spec.hits[i]}));}
   if(spec.surf){info.surf=authoredSurfPlan(info);if(info.surf)abortHome=info.surf.home;}
   if(spec.scene){info.scenic=authoredScenePlan(info);if(info.scenic)abortHome=info.scenic.home;}
   if(!clipLeads)armMotion();
@@ -4281,7 +4295,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // New material scene and legacy vector scene must never stack. Select once after the ordinary preflight,
   // keep the existing legacy scene when assets are incomplete, and never change battle or hit timing.
   if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='judgement')info.judgementActive=authoredJudgementReady(info);
-  if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+  if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=info.dpSceneActive?null:legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;

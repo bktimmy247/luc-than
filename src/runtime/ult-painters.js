@@ -739,3 +739,86 @@ ULT_PAINTERS['nguyet-diep-kiem-tran']=(()=>{
   }
  };
 })();
+
+// Đằng Phát Yêu Cơ V2: weighty thorn grove, owner-authored jaws, gold-black braids under tension.
+// Exactly one native AOE marker expands into the original stage-hit chain; all geometry is presentation-only.
+ULT_PAINTERS['dang-phat-phe-hoa']=(()=>{
+ const HIT=1890,END=3650,TAU=Math.PI*2;
+ const clamp=v=>Math.max(0,Math.min(1,v)),sm=v=>v*v*(3-2*v),mix=(a,b,t)=>a+(b-a)*t;
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+ const env=(A,a,b,c,d)=>A.k(a,b)*(1-A.k(c,d));
+ const foes=A=>A.hitPlan.flatMap(b=>b.targets.map(id=>{const s=A.L.find(x=>x.id===id);return s&&{...s,at:b.at};})).filter(Boolean);
+ const center=(A,L)=>L.length?{x:L.reduce((n,s)=>n+s.x,0)/L.length,y:L.reduce((n,s)=>n+s.y,0)/L.length}:A.P('foes',0,0);
+ function phase(A,key,x,y,h,a,o={},speed=125,offset=0){
+  if(a<.008)return;const p=A.age/speed+offset,fr=((Math.floor(p)%6)+6)%6,b=p-Math.floor(p);
+  if(reduced())A.spr(key,0,x,y,h,{...o,a});else{A.spr(key,fr,x,y,h,{...o,a:a*(1-b)});A.spr(key,(fr+1)%6,x,y,h,{...o,a:a*b});}
+ }
+ // Continuous cubic, tapering woody mesh; fibres and thorns follow the curve.
+ // Unlike separate line sprites there are no joints that separate on hard turns.
+ function ribbon(A,pts,width,opacity,variant){
+  if(opacity<.015||width<1)return;
+  const c=A.ctx,N=A.low?19:28;
+  const data=Array.from({length:N+1},(_,i)=>{
+   const t=i/N,u=1-t,x=u*u*u*pts[0].x+3*u*u*t*pts[1].x+3*u*t*t*pts[2].x+t*t*t*pts[3].x,y=u*u*u*pts[0].y+3*u*u*t*pts[1].y+3*u*t*t*pts[2].y+t*t*t*pts[3].y;
+   const dx=3*u*u*(pts[1].x-pts[0].x)+6*u*t*(pts[2].x-pts[1].x)+3*t*t*(pts[3].x-pts[2].x),dy=3*u*u*(pts[1].y-pts[0].y)+6*u*t*(pts[2].y-pts[1].y)+3*t*t*(pts[3].y-pts[2].y),len=Math.hypot(dx,dy)||1;
+   return {x,y,nx:-dy/len,ny:dx/len,w:width*(.13+.9*(1-t)**.76)*(1+.15*Math.sin(t*TAU*4+variant))};
+  });
+  function border(i,u){const d=data[i];return {x:d.x+d.nx*d.w*u,y:d.y+d.ny*d.w*u};}
+  function band(lo,hi,color){c.beginPath();for(let i=0;i<=N;i++){const p=border(i,lo);if(!i)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);}for(let i=N;i>=0;i--){const p=border(i,hi);c.lineTo(p.x,p.y);}c.closePath();c.fillStyle=color;c.fill();}
+  c.save();c.globalAlpha*=opacity;c.lineJoin='round';c.lineCap='round';
+  band(-1.12,1.12,'#171414');band(-.98,.98,'#2e1d18');band(-.79,.77,'#674025');band(-.70,-.12,'#ae7737');band(-.46,-.28,'#d6a058');band(.14,.64,'#52331d');band(.58,.84,'#211e19');
+  for(let k=0;k<3;k++){c.beginPath();for(let i=0;i<=N;i++){const p=border(i,.64*Math.sin(i/N*TAU*5+variant+k*TAU/3));if(!i)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);}c.strokeStyle=k===1?'#8d572f':'#e8b35e';c.lineWidth=width*(k===1?.11:.065);c.stroke();}
+  for(let i=3;i<N-2;i+=4){const d=data[i],sg=(i+variant)%3===0?-1:1,q=border(i,sg*.78),p=border(i-1,sg*.48),r=border(i+1,sg*.60);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x+d.nx*sg*d.w*.9+(data[i+1].x-d.x)*.5,q.y+d.ny*sg*d.w*.9+(data[i+1].y-d.y)*.5);c.lineTo(r.x,r.y);c.closePath();c.fillStyle='#512a38';c.fill();c.strokeStyle='#ba7550';c.lineWidth=Math.max(1,width*.09);c.stroke();
+   if(i%8===3){const l=border(i,-.82),h=border(i,.82);c.beginPath();c.moveTo(l.x,l.y);c.lineTo(h.x,h.y);c.strokeStyle='#d1a95e';c.lineWidth=width*.25;c.stroke();c.strokeStyle='#725022';c.lineWidth=width*.08;c.stroke();}
+  }c.restore();
+ }
+ function braid(A,s,n,front=false){
+  const t=A.age,hit=s.at,H=A.H,home=A.P('home',.15,-.72),start=hit-930,cast=hit-245,hold=hit-12,recoil=hit+44,end=hit+510;
+  if(t<start||t>end||reduced())return;
+  const prep=sm(clamp((t-start)/(cast-start))),shoot=clamp((t-cast)/(hold-cast)),dart=.36*shoot+.64*shoot**2.5,back=t>recoil?sm(clamp((t-recoil)/(end-recoil))):0;
+  const x0=home.x,y0=home.y+(n%3-1)*H*.07,tx=s.x+.035*s.h,ty=s.y-.38*s.h,wind={x:x0+.54*H,y:y0-H*(.43+.30*(n%3))};
+  const x1=t<cast?mix(x0,wind.x,prep):mix(wind.x,tx,dart),y1=t<cast?mix(y0,wind.y,prep):mix(wind.y,ty,dart);
+  const x=mix(x1,x0,back),y=mix(y1,y0,back)-H*.22*Math.sin(back*Math.PI);if(Math.hypot(x-x0,y-y0)<.08*H)return;
+  const bow=(1-.72*dart)*H*(.55+.37*prep)+(back?H*.36*Math.sin(back*Math.PI):0),c1={x:x0+(x-x0)*.17-H*.19*prep*(1-dart),y:y0-bow},c2={x:mix(x0,x,.66),y:mix(y0,y,.62)-bow*.62},pts=[{x:x0,y:y0},c1,c2,{x,y}];
+  const a=env(A,start,start+110,hit+250,end),major=env(A,hit-450,hit-180,hit+60,hit+300),active=t>=cast&&t<recoil+120;
+  if(front!==active)return;const w=H*(.065+.075*major);ribbon(A,pts,w,a*.96,n+3);
+  if(!front)ribbon(A,[pts[0],{x:c1.x-H*.13,y:c1.y-H*.32},{x:c2.x+H*.19,y:c2.y-H*.23},pts[3]],w*.58,a*.82,n+6);
+  else if(t<hit+130)A.dot(x,y,H*.21,'#c1a257',clamp((t-cast)/(hit-cast))*.45,'source-over');
+ }
+ function plantPose(A,s,n){
+  const t=A.age,hit=s.at,start=Math.max(600,hit-1100),end=Math.min(END-50,hit+1350);if(t<start||t>end)return null;
+  const grow=env(A,start,start+300,end-350,end),coil=env(A,hit-575,hit-270,hit-155,hit-60),strike=env(A,hit-155,hit-14,hit+70,hit+280),linger=env(A,hit+90,hit+260,end-400,end);
+  // Original source frame 15 is index 10. Stop at contact, not a continuous slide.
+  let f;if(t<hit-170)f=Math.min(7,Math.floor(clamp((t-start)/(hit-170-start))*8));else if(t<hit)f=Math.min(9,8+Math.floor(clamp((t-hit+170)/170)*2));else if(t<hit+70)f=10;else if(t<hit+240)f=11+Math.min(1,Math.floor((t-hit-70)/85));else f=13+Math.min(4,Math.floor(clamp((t-hit-240)/(end-hit-240))*5));
+  const base=.72+.68*sm(clamp((t-start)/(hit-start))),size=(base*(1+.58*coil+.81*strike)+.20*linger)*s.h/A.H,x=s.x+s.h*(.44+.23*coil+.15*strike),y=s.y+s.h*(.055+.07*strike);
+  return {f,x,y,h:size,a:Math.min(1,grow*.99),strike};
+ }
+ function plant(A,s,n,front=false){
+  const q=plantPose(A,s,n);if(!q)return;if(front){if(reduced()||q.strike<.20)return;A.spr('dp2-plant',q.f,q.x,q.y,q.h,{a:q.a*.90,clip:(c,h)=>{c.beginPath();c.ellipse(-.29*h,-.47*h,.32*h,.35*h,-.12,0,TAU);c.clip();}});}
+  else A.spr('dp2-plant',q.f,q.x,q.y,q.h,{a:q.a});
+ }
+ function burst(A,s,n,under=false){
+  const t=A.age-s.at;if(t<0||t>930)return;const q=clamp(t/930),a=1-sm(q),x=s.x,y=s.y+.03*s.h;
+  if(under){A.spr('dp2-eruption',Math.min(7,Math.floor(q*8)),x,y,(1.1+1.83*(1-(1-q)**2))*s.h/A.H,{a:a*.92,sx:1.18,sy:.58});return;}
+  if(t<650)A.spr('dp2-eruption',Math.min(7,Math.floor(t/650*8)),x,y,(1.05+q*.45)*s.h/A.H,{a:(1-sm(clamp(t/650)))*.82,sx:.92,sy:1.08});
+  if(reduced())return;const c=A.ctx,put=A.sheet('dp2-frag');if(!put)return;
+  c.save();for(let j=0;j<(A.low?14:29);j++){const k=n*123+j,r=i=>A.r(k,i),u=(t-r(1)*45)/1000,life=.48+.38*r(2);if(u<0||u>life)continue;
+   const dir=j%2?-1:1,v=(.7+2.3*r(3))*s.h,up=(1.7+2*r(4))*s.h,x0=x+dir*v*u,y0=y+(.48*r(5)-.18)*s.h*u-up*u+4.1*s.h*u*u,big=j<6,scale=(big?.19+.18*r(6):.08+.10*r(6))*s.h/A.H;
+   c.globalAlpha=(1-u/life)**.7;put(big?6+j%2:Math.floor(r(7)*6),x0,y0,scale,r(8)*3+u*(dir*6+1));
+  }c.restore();
+ }
+ return {
+  floor(A){
+   const L=foes(A),H=A.H,home=A.P('home',0,0),charge=env(A,300,850,HIT-150,HIT+310);phase(A,'dp2-floor',home.x,home.y+.04*H,1.1,charge*.88,{sx:1.08,sy:.62},132,1);if(!L.length)return;
+   const C=center(A,L),maxY=Math.max(...L.map(s=>s.y)),minY=Math.min(...L.map(s=>s.y)),last=Math.max(...L.map(s=>s.at)),grove=env(A,640,1350,last+680,END),extent=Math.max(H*1.05,maxY-minY+H*.65);
+   phase(A,'dp2-canopy',C.x+.18*H,maxY+.36*H,extent/H,grove*.87,{sx:A.wide?.84:.75},148,0);
+   for(const [n,s] of L.entries()){const a=env(A,Math.max(440,s.at-1130),s.at-590,last+500,END);phase(A,'dp2-floor',s.x,s.y+.02*s.h,1.20*s.h/H,a*.98,{sx:1.15,sy:.68},108,n*.9);plant(A,s,n);burst(A,s,n,true);}
+  },
+  mid(A){for(const [n,s] of foes(A).entries())braid(A,s,n,false);},
+  over(A){
+   const L=foes(A),H=A.H,t=A.age,C=center(A,L);for(const [n,s] of L.entries()){braid(A,s,n,true);plant(A,s,n,true);burst(A,s,n,false);}if(reduced()||!L.length)return;
+   const last=Math.max(...L.map(s=>s.at)),early=env(A,1000,1400,last+320,END-30),c=A.ctx,put=A.sheet('dp2-frag');if(!put)return;
+   c.save();for(let j=0;j<(A.low?8:18);j++){const k=80+j,r=i=>A.r(k,i),p=(t/1600+r(1))%1,sway=Math.sin(p*TAU+r(2)*TAU),x=C.x+(r(3)-.5)*H*2.8+sway*H*.24,y=C.y+(r(4)-.5)*H*3.3+p*.35*H;c.globalAlpha=early*(.15+.25*Math.sin(p*Math.PI));put(j%6,x,y,.08+.12*r(5),sway*.65+r(6)*2.2);}c.restore();
+  }
+ };
+})();
