@@ -17,10 +17,10 @@ for(let n=0;n<names.length;n++){
  for(let k=0;k<A.hp.length;k++){close(A.hp[k][0],B.hp[k][0],name+' HP cue');assert.ok(Math.abs(A.hp[k][1]-B.hp[k][1])<=60,name+' source age');}
  for(let k=0;k<A.cues.length;k++)close(A.cues[k][0],B.cues[k][0],name+' native SFX');
  for(const [page,crops] of Object.entries(x.oldCrops)){assert.ok(y.paints[page]>0,name+' original page '+page);for(const crop of Object.keys(crops))assert.ok(y.oldCrops[page]?.[crop]>0,name+' original exact source crop '+page+' '+crop);}
- if(y.missing){assert.deepEqual(y.newPaints,{});assert.equal(y.preflight.ready,false);}else{assert.ok(y.newPaints['vfx-ka-full-hybrid-42355e26.webp']>0);for(const [lo,hi] of [[0,5],[6,11],[12,17],[18,20]])assert.ok(y.newFrameSet.some(f=>f>=lo&&f<=hi));}
+ if(y.missing){assert.deepEqual(y.newPaints,{});assert.equal(y.timeout.hero,'khac_an_lao_tuong');assert.ok(y.timeout.keys.includes('vfx-ka-full-hybrid')&&y.timeout.elapsed>=4000&&y.timeout.elapsed<=4100);assert.equal(y.legacyScene,true);}else{assert.ok(y.newPaints['vfx-ka-full-hybrid-42355e26.webp']>0);for(const [lo,hi] of [[0,5],[6,11],[12,17],[18,20]])assert.ok(y.newFrameSet.some(f=>f>=lo&&f<=hi));}
  assert.ok(y.cachePeak<=y.cacheMax);assert.deepEqual(y.errors,[]);assert.deepEqual(y.failRequests,[]);
  const damage=y.final.filter(t=>t.id.startsWith('foe')).reduce((s,t)=>s+90000-t.hp,0);assert.ok(damage>0);assert.equal(y.final.find(t=>t.id==='me').energy,40);
- cases.push({name,damage,stuns:y.final.filter(t=>t.id.startsWith('foe')&&t.statuses.some(s=>s.type==='stun')).length,before:A,after:B,oldDraws:x.paints,oldDrawsAfter:y.paints,newDraws:y.newPaints,newFrames:y.newFrameSet,cachePeak:y.cachePeak,cacheMax:y.cacheMax,preflight:y.preflight,physicalIPhone:'NOT_RUN'});
+ cases.push({name,damage,stuns:y.final.filter(t=>t.id.startsWith('foe')&&t.statuses.some(s=>s.type==='stun')).length,before:A,after:B,oldDraws:x.paints,oldDrawsAfter:y.paints,newDraws:y.newPaints,newFrames:y.newFrameSet,cachePeak:y.cachePeak,cacheMax:y.cacheMax,actualTimeout:y.timeout,physicalIPhone:'NOT_RUN'});
  console.log('HV_KA_FULL_PARITY',name,JSON.stringify(cases.at(-1)));
 }
 writeFileSync(o,JSON.stringify({baseline:before.revision,candidate:after.revision,cases},null,2));console.log('HV_KA_FULL_VERIFIED',cases.length);

@@ -21,7 +21,7 @@ const snap=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,atk:x
 const OBS=String.raw`(()=>{window.__kaOld={};window.__kaCrops={};window.__kaNew={};window.__kaNewCrops={};const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const path=String(im?.src||'');if(path.includes('/khac-an-lao-tuong/')){const m=path.match(/(vfx-(?:basic|ultimate|ka-full-hybrid)-[a-f0-9]+|lu-(?:chip|cloud|cracks|dust|glow|light|print|seal)-[a-f0-9]+)\.webp/);if(m){const file=m[0],newArt=file.startsWith('vfx-ka-full-hybrid-'),counts=newArt?__kaNew:__kaOld,crops=newArt?__kaNewCrops:__kaCrops;counts[file]=(counts[file]||0)+1;if(args.length===8){const k=args.slice(0,4).join(',');const t=crops[file]||(crops[file]={});t[k]=(t[k]||0)+1;}}}return orig.call(this,im,...args);};})();`;
 const br=await startBrowser(),results=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 for(const c of cases){
- const dir=join(OUT,c.name);mkdirSync(dir,{recursive:true});const p=await br.page(c.w,c.h,c.w<600?1.4:1),row={...c};results.push(row);let failure;
+ const dir=join(OUT,c.name);mkdirSync(dir,{recursive:true});const p=await br.page(c.w,c.h,c.w<600?1.4:1),row={...c};results.push(row);const requestStart=br.requestLog.length;let failure;
  try{
   if(c.ios){await p.send('Network.setCacheDisabled',{cacheDisabled:true});await p.send('Network.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'});await p.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});}
   if(c.missing&&candidate)await p.send('Network.setBlockedURLs',{urls:['*vfx/khac-an-lao-tuong/vfx-ka-full-hybrid-*']});
@@ -41,10 +41,15 @@ for(const c of cases){
   for(let n=0;n<4;n++)await p.evaluate(`__FC.step(${STEP})`,true);
   row.armed=await p.evaluate('(()=>{const q=__HON_VIET__.getState();return {round:q.round,actionCount:q.actionCount,currentId:q.currentId}})()');
   assert.equal(row.armed.actionCount,0);assert.equal(row.armed.currentId,null);row.initial=await p.evaluate(snap);assert.ok(row.initial.every(u=>u.hp===90000));
-  const t0=await p.evaluate(`(()=>{const t=performance.now();window.__castDone=0;window.__final=null;__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>{window.__castDone=ok?performance.now():-1;window.__final=${snap};},e=>{window.__castDone=-1;__cues.push([performance.now(),"ERR "+e,1])});return t;})()`);
+  const t0=await p.evaluate(`(()=>{const t=performance.now();window.__castStartDate=Date.now();window.__castDone=0;window.__final=null;__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>{window.__castDone=ok?performance.now():-1;window.__final=${snap};},e=>{window.__castDone=-1;__cues.push([performance.now(),"ERR "+e,1])});return t;})()`);
   const marks=[1722,2222,2500,2822,2922,3120,3222,3320,3402,3500,3582,3700,3850,3980],shots=[],hps=[],samples=[],frames=[];let active=null,done=0,n=0,peak=0,maxBytes=0;
   const maxFrames=c.missing&&candidate?1500:1050;
   for(;n<maxFrames;n++){
+   // CDP's virtual frame clock normally runs faster than network/image.decode.
+   // The deliberately blocked cold-page case must give the actual decoder the
+   // same wall-clock cadence as an ordinary device, without warming any page
+   // or changing game state. Preserve ALL original paint assertions.
+   if(c.missing)await sleep(STEP);
    const r=await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=__HV_AUTHORED_QA().actions.find(q=>q.actor==="me"&&q.kind==="ultimate"),U=__HON_VIET__.getUnits(),cache=__HV_NATIVE_ATLAS_CACHE.inspect();return {done:window.__castDone,final:window.__final,age:a?.age??null,wall:performance.now(),hp:U.filter(u=>u.id.startsWith("foe")).map(u=>u.hp),ally:U.filter(u=>!u.id.startsWith("foe")).map(u=>u.hp),targets:a?.targets||[],preflight:a?.preflight??null,cache:{bytes:cache.bytes,maxBytes:cache.maxBytes}}})()`,true);
    assert.ok(r.done>=0,'native cast failed');peak=Math.max(peak,r.cache.bytes);maxBytes=r.cache.maxBytes;if(r.preflight)row.preflight=r.preflight;
    const wall=r.wall-t0,key=r.hp.join(',')+'|'+r.ally.join(',');
@@ -63,6 +68,8 @@ for(const c of cases){
   row.cues=(await p.evaluate('__cues')).map(([t,k,v])=>[Math.round(t-t0),k,v]);row.proof=(await p.evaluate('(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.actor==="me")')).map(x=>({...x,at:Math.round(x.at-t0)}));
   const contacts=row.proof.filter(x=>x.marker==='stage-hit');assert.equal(contacts.length,c.n);assert.equal(new Set(contacts.map(x=>x.target)).size,c.n);
   assert.ok(row.final&&row.final.filter(u=>u.id.startsWith('foe')).every(u=>u.hp<90000),'each foe actual HP changed');
+  row.timeout=await p.evaluate(`(()=>{const x=window.__HV_AUTHORED_LAST_TIMEOUT;return x?{hero:x.hero,keys:x.keys,elapsed:x.at-window.__castStartDate}:null})()`);
+  row.legacyScene=await p.evaluate('typeof legacyUltScene!=="undefined"&&legacyUltScene.lastError===null');
   row.paints=await p.evaluate('__kaOld');row.oldCrops=await p.evaluate('__kaCrops');row.newPaints=await p.evaluate('__kaNew');row.newCrops=await p.evaluate('__kaNewCrops');
   for(const k of ['chip','cloud','cracks','dust','light','print','seal'])assert.ok(Object.entries(row.paints).some(([f,n])=>f.startsWith('lu-'+k+'-')&&n>0),'old legacy '+k);
   for(const f of ['vfx-basic-aeb1a9fc.webp','vfx-ultimate-5159d1ab.webp'])assert.ok(row.paints[f]>0,'original authored page '+f);
@@ -72,8 +79,22 @@ for(const c of cases){
    row.newFrameSet=[...frameset].sort((a,b)=>a-b);
    for(const [lo,hi] of [[0,5],[6,11],[12,17],[18,20]])assert.ok(row.newFrameSet.some(f=>f>=lo&&f<=hi),'new actual crop group '+lo+'-'+hi);
   }else assert.deepEqual(row.newPaints,{},'no new art for baseline/actual blocked page');
-  if(candidate&&c.missing){assert.equal(row.preflight?.ready,false);assert.equal(row.preflight?.skipped,false);assert.ok(row.preflight.timeoutMs>=4000&&row.preflight.timeoutMs<=12000);assert.ok(row.preflight.elapsedMs>=row.preflight.timeoutMs&&row.preflight.elapsedMs<=row.preflight.timeoutMs+100);}
-  row.errors=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);row.failRequests=br.requestLog.filter(e=>e.status>=400);assert.deepEqual(row.errors,[]);assert.deepEqual(row.failRequests,[]);
+  if(candidate&&c.missing){
+   // This data-only sweep/strike scene is NOT a spectacle/backdrop preflight.
+   // The unchanged ordinary awaitAuthoredClips deadline is 4000ms. Prove the
+   // real timeout marker contains the targeted new key, then exact old draws.
+   assert.equal(row.timeout?.hero,'khac_an_lao_tuong');
+   assert.ok(row.timeout?.keys?.includes('vfx-ka-full-hybrid'));
+   assert.ok(row.timeout.elapsed>=4000&&row.timeout.elapsed<=4100,'actual bounded ordinary deadline');
+   assert.ok(row.activeWall>=4000&&row.activeWall<=7200,'cast starts after bounded timeout (+ native SFX prep)');
+   assert.equal(row.legacyScene,true,'legacy scene reported no error');
+  }
+  row.errors=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);// /__blank is our deliberate 404 navigation to establish same-origin
+  // sessionStorage; browsers also request an optional /favicon.ico. Neither is a game asset.
+  const requests=br.requestLog.slice(requestStart).filter(e=>e.status>=400);
+  row.fixtureHttp=requests.filter(e=>e.status===404&&['/__blank','/favicon.ico'].includes(e.url));
+  row.failRequests=requests.filter(e=>!(e.status===404&&['/__blank','/favicon.ico'].includes(e.url)));
+  assert.deepEqual(row.errors,[]);assert.deepEqual(row.failRequests,[]);
   if(c.record){assert.ok(frames.length>=250&&frames.every((f,i)=>i===0||Math.abs(f.wall-frames[i-1].wall-STEP)<.15),'real continuous capture');for(const f of ['ultimate.wav','ultimate-vfx.wav','ultimate-hit.wav'])copyFileSync(join('assets/audio/sfx/khac-an-lao-tuong',f),join(dir,f));}
   row.record=!!c.record;row.candidate=candidate;row.revision=process.env.HV_KA_REVISION||'local';row.size=c.w+'x'+c.h;row.count=c.n;row.completed=true;
   writeFileSync(join(dir,'meta.json'),JSON.stringify(row,null,2));
