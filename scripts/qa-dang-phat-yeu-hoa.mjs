@@ -7,6 +7,13 @@ import {mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),STEP=1000/60,[,,label='run']=process.argv,OUT=resolve('evidence/dang-phat-yeu-hoa',label);
+// Read the exact final built native cache budget, not the unrelated persistent atlas helper.
+// The iOS owner patch reserves its real persistent-page window from separate platform budgets.
+const builtBattle=readFileSync(resolve('dist','battle.html'),'utf8');
+const budgetMatch=builtBattle.match(/maxBytes=\(__hvNativeLowMemoryIOS\?(\d+)\*1024\*1024:(\d+)\*1024\*1024\)-(\d+)/);
+if(!budgetMatch)throw Error('native cache budget declaration missing from built battle owner');
+const budgetForIos=ios=>Number(budgetMatch[ios?1:2])*1024*1024-Number(budgetMatch[3]);
+
 const FC=`(()=>{const rp=performance.now.bind(performance),rst=window.setTimeout.bind(window),rct=window.clearTimeout.bind(window),rraf=window.requestAnimationFrame.bind(window),rd=Date.now;
 let fr=false,now=0,id=1e8,ts=new Map(),rafs=new Map();const d0=rd()-rp();performance.now=()=>fr?now:rp();Date.now=()=>d0+performance.now();
 window.setTimeout=(f,ms,...a)=>{if(!fr)return rst(f,ms,...a);const i=++id;ts.set(i,{at:now+Math.max(0,+ms||0),f,a});return i;};window.clearTimeout=i=>{ts.delete(i);rct(i);};
@@ -99,12 +106,14 @@ try{
    row.trace=await page.evaluate(`(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).slice(${traceStart}).filter(e=>e.actorId==='me'||String(e.actionId||'').includes('dang-phat-yeu-co')).map(e=>({type:e.type,marker:e.marker,hit:e.hit,targetId:e.targetId,targetIds:e.targetIds,amount:e.amount}))`);
    row.samples=samples;row.dpScene=scenes;row.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);
    row.httpErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&/\/assets\//.test(e.params.response.url)).map(e=>({url:e.params.response.url,status:e.params.response.status}));
-   row.cache=await page.evaluate(`(()=>{const c=window.__HV_NATIVE_ATLAS_CACHE?.inspect?.();return c?{bytes:c.bytes,maxBytes:c.maxBytes,pinned:c.pinnedKeys?.length}:null;})()`);
+   row.cache=await page.evaluate(`(()=>{const c=window.__HV_NATIVE_ATLAS_CACHE?.inspect?.();return c?{bytes:c.bytes,maxBytes:c.maxBytes,configuredMaxBytes:c.configuredMaxBytes,pinned:c.pinnedKeys?.length,ua:navigator.userAgent,touch:navigator.maxTouchPoints}:null;})()`);
    row.totalDamage=row.before.filter(x=>x.id.startsWith('foe')).reduce((n,x)=>n+x.hp-(row.after.find(q=>q.id===x.id)?.hp??x.hp),0);
    const a0=row.before.find(u=>u.id==='me'),a1=row.after.find(u=>u.id==='me');
    if(!samples.length||row.totalDamage<=0||row.exceptions.length||row.httpErrors.length||!row.proof.some(e=>e.marker==='release')||!row.proof.some(e=>e.marker==='vfx-end')||!row.cues.some(x=>x.cue==='dang-phat-yeu-co-ultimate-hit')||a0.x!==a1.x||a0.y!==a1.y)throw Error('native proof/damage/SFX/position/assets failed');
    if(label==='after'){const missing=name.startsWith('missing-');if(!scenes.length||!scenes.every(x=>x.active===!missing&&x.legacy===missing))throw Error('wrong material/fallback selection');if(!row.cache||row.cache.bytes>row.cache.maxBytes)throw Error('cache over cap');const p=scenes.at(-1)?.paints||{};if(!missing&&!['vfx-ult-dp2-canopy','vfx-ult-dp2-floor','vfx-ult-dp2-plant','vfx-ult-dp2-eruption'].every(k=>p[k]>0))throw Error('material flag without actual source image draws '+JSON.stringify(p));if(missing&&Object.keys(p).length)throw Error('fallback painted the rejected new scene');}
-   if(name.startsWith('ios-')&&(!row.cache||row.cache.maxBytes>96*1024*1024))throw Error('iPhone UA constrained cache was not activated');
+   const ios=name.startsWith('ios-'),expectedBudget=budgetForIos(ios);
+   if(!row.cache||row.cache.bytes>row.cache.maxBytes||row.cache.configuredMaxBytes!==expectedBudget||row.cache.maxBytes!==expectedBudget||row.cache.pinned!==0)throw Error('native cache budget/lease mismatches exact built owner: '+JSON.stringify({expectedBudget,actual:row.cache}));
+   if(ios&&(!/iPhone/.test(row.cache.ua)||row.cache.touch<2))throw Error('iPhone UA and touch profile was not activated');
    if(video)mux(F,row);
    row.ok=true;
   }catch(e){row.ok=false;row.errors.push(String(e.stack||e));report.errors.push(name+': '+String(e.message||e));try{await page.screenshot(join(OUT,name+'-failure.png'));}catch{}}
