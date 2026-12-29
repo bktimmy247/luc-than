@@ -7,6 +7,7 @@ on:
       - 'assets/audio/sfx/hoa-nghiet-nu/**'
       - 'scripts/qa-hoa-nghiet-night-*.mjs'
       - 'scripts/mux-hoa-nghiet-night.mjs'
+      - 'scripts/compare-hoa-nghiet-videos.mjs'
       - 'scripts/hero/build-hoa-nghiet-royal-thorn.py'
       - 'tests/hoa-nghiet-royal-thorn.test.mjs'
       - '.github/workflows/hoa-nghiet-royal-thorn-qa.yml'
@@ -35,18 +36,20 @@ jobs:
           cd "$RUNNER_TEMP/hn-original"
           npm ci
           npm run build
-      - name: Original and new actual browser casts, source-time screenshots, candidate 60 fps
+      - name: Original and new actual browser casts, source-time screenshots, both 60 fps
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           HV_HN_REVISION=84916c2be608de76738d90ad998027545033bbfc node scripts/qa-hoa-nghiet-night-suite.mjs "$RUNNER_TEMP/hn-original" evidence/hn-before
           HV_HN_REVISION="$(git rev-parse HEAD)" HV_HN_CANDIDATE=1 node scripts/qa-hoa-nghiet-night-suite.mjs . evidence/hn-after
       - name: Verify unchanged actual staged contacts / true heal / lifesteal and final snapshots
         run: node scripts/qa-hoa-nghiet-night-compare.mjs evidence/hn-before evidence/hn-after evidence/hn-compare.json
-      - name: Encode the actual 60fps recording with native cue-aligned SFX
+      - name: Encode original and new actual 60fps; align release and combine
         run: |
           if ! command -v ffmpeg; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
           ffmpeg -version | head -1
+          node scripts/mux-hoa-nghiet-night.mjs evidence/hn-before/390-player-x1
           node scripts/mux-hoa-nghiet-night.mjs evidence/hn-after/390-player-x1
+          node scripts/compare-hoa-nghiet-videos.mjs evidence/hn-before/390-player-x1 evidence/hn-after/390-player-x1 evidence/hoa-nghiet-v3-truoc-sau.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -55,6 +58,10 @@ jobs:
             evidence/hn-before/
             evidence/hn-after/
             evidence/hn-compare.json
+            evidence/hoa-nghiet-v3-truoc-sau.mp4
+            evidence/hoa-nghiet-v3-truoc-sau.json
+            !evidence/hn-before/390-player-x1/f*.jpg
+            !evidence/hn-before/390-player-x1/*.wav
             !evidence/hn-after/390-player-x1/f*.jpg
             !evidence/hn-after/390-player-x1/*.wav
           retention-days: 7

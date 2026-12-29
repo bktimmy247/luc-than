@@ -12,7 +12,7 @@ const matrix=[
  ['desktop-player-two','player','1','960x540','2']
 ];
 for(const [name,side,speed,size,count] of matrix){
- const r=spawnSync(process.execPath,[join(repo,'scripts/qa-hoa-nghiet-night-cast.mjs'),repo,join(out,name),side,speed,size,count,candidate&&name===matrix[0][0]?'record':'stills'],{cwd:repo,stdio:'inherit',env:process.env});
+ const r=spawnSync(process.execPath,[join(repo,'scripts/qa-hoa-nghiet-night-cast.mjs'),repo,join(out,name),side,speed,size,count,name===matrix[0][0]?'record':'stills'],{cwd:repo,stdio:'inherit',env:process.env});
  if(r.error)throw r.error;if(r.status!==0)throw Error(name+' native cast failed');
 }
 writeFileSync(join(out,'suite.json'),JSON.stringify({revision:process.env.HV_HN_REVISION||'local',candidate,matrix},null,2));
