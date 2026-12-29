@@ -611,7 +611,8 @@
                   null
                 ]
               ],
-              "fade": 90
+              "fade": 90,
+              "top": 1.5
             },
             {
               "head": "vfx-ult-dau-d",

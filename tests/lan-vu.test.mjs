@@ -63,6 +63,11 @@ test('every landing of the engine has a time on the stage, and every clip and cu
  for(const cue of [...Object.values(acts).flatMap(a=>a.sfx.map(s=>s.cue)),...Object.values(hero.battle.events).map(e=>e.sfx)])assert.ok(hero.sfx[cue]&&existsSync(new URL('../assets/audio/sfx/'+hero.sfx[cue],import.meta.url)),cue);
  for(const [k,c] of Object.entries(vfx))assert.ok(c.atlasWidth*c.atlasHeight*4<=12*2**20,k+' fits one page');
 });
+test('the page really paints the flying lions: behind each hero as he is drawn, and in front of the last row',()=>{
+ const page=read('battle.html'),A=acts.ultimate.acting;assert.equal(A.flyers.length,3);for(const f of A.flyers)assert.ok(vfx[f.head]&&vfx[f.body]);
+ assert.match(page,/function drawBattleHealBack\(context,u,time\)\{\s*if\(typeof ultActing!=='undefined'\)ultActing\.weave\(context,u,time\);/);
+ assert.match(page,/drawBattleHealFront\(ctx, unit, time\); \}\);\s*ultActing\.weave\(ctx, null, time\);/);
+});
 test('no white flash, and the basic attack stays smaller than the ultimate',()=>{
  assert.equal(acts.ultimate.cinematic.impact.flash,0);assert.ok(acts.basic.impact.shake<Math.max(...acts.ultimate.acting.shakes.map(s=>s.amp)));
  for(const g of acts.ultimate.acting.grades)assert.ok(parseInt(g.color.slice(3,5),16)<80,g.color);

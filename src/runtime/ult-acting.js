@@ -14,7 +14,7 @@
 //   flyers [{head,body,len,size,w,path:[{at,ref,dx,dy,up,s}],mouth:[[ms,cell]],exit,fade}] long creatures (Lân Vũ's three lions): the painted
 //            head follows a smooth path over the ground (dx,dy on the floor, up in bodies above it), the painted body is laid along the
 //            very path the head took, behind and in front of the heroes by its place on the ground (weave), and leaves at the last key
-//            (exit: how fast the tail follows, fade: ms the tail takes to go).
+//            (exit: how fast the tail follows, fade: ms the tail takes to go, top: bodies kept free above it for a rider).
 //            Head cells: 0 shut, 1 open, 2 bite, 3 three-quarter, 4 front, 5 from behind; parts {fly:n} are shed along flyer n
 //   cam, shakes, grades: camera keys, canvas shake, colour washes (never white)
 //   preyTrack / words (Kỳ Nương): the throw of the one foe the later hits single out (hitTargets 'prey'), and brush words
@@ -571,7 +571,7 @@ var ultActing=(()=>{
   let last={dx:0,dy:0,up:0,s:1,ref:'foes'};
   // on a tall phone the rows stand further apart than a body: wider loops and larger creatures fill the same formation
   const h=authoredActingH(p,'foes'),Y=(p.foe||[]).filter(Boolean).map(o=>o.y),G=Y.length>1?clamp(1+((Math.max(...Y)-Math.min(...Y))/2/h-.95)*.42,1,1.4):1,H=h*G;
-  const K=F.path.map(k=>{last={...last,...k};const w=last.ref==='foes'?G:1,o=authoredActingPoint(p,last.ref,last.dx*w,last.dy*w,false);return {t:last.at,x:p.crop?clamp(o.x,p.crop.left+.62*H,p.crop.right-.62*H):o.x,g:o.y,u:last.up*h*w,s:last.s};});
+  const K=F.path.map(k=>{last={...last,...k};const w=last.ref==='foes'?G:1,o=authoredActingPoint(p,last.ref,last.dx*w,last.dy*w,false);const u=last.up*h*w;return {t:last.at,x:p.crop?clamp(o.x,p.crop.left+.62*H,p.crop.right-.62*H):o.x,g:o.y,u:F.top?Math.min(u,Math.max(0,o.y-F.top*H)):u,s:last.s};});
   const m=K.map((k,i)=>{const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i+1)],w=Math.max(1,b.t-a.t);return {x:(b.x-a.x)/w,g:(b.g-a.g)/w,u:(b.u-a.u)/w,s:(b.s-a.s)/w};}),S=[];
   for(let i=0,t=K[0].t,d=0;t<=K.at(-1).t;t+=FLY_STEP){
    while(i<K.length-2&&t>=K[i+1].t)i++;
