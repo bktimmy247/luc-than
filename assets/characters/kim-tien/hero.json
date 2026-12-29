@@ -1119,7 +1119,7 @@
             },
             {
               "vfx": "vfx-ult-ken",
-              "z": "over",
+              "z": "mid",
               "keys": [
                 {
                   "at": 450,
@@ -1388,7 +1388,7 @@
             },
             {
               "vfx": "vfx-x",
-              "z": "over",
+              "z": "mid",
               "keys": [
                 {
                   "at": 1026,
@@ -1450,7 +1450,7 @@
             },
             {
               "vfx": "vfx-x",
-              "z": "over",
+              "z": "mid",
               "keys": [
                 {
                   "at": 1626,
@@ -1512,7 +1512,7 @@
             },
             {
               "vfx": "vfx-ult-keo",
-              "z": "over",
+              "z": "mid",
               "keys": [
                 {
                   "at": 1890,
@@ -1596,7 +1596,7 @@
             },
             {
               "vfx": "vfx-ult-bung",
-              "z": "over",
+              "z": "mid",
               "keys": [
                 {
                   "at": 2856,
