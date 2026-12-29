@@ -1,0 +1,31 @@
+name: Can Hon NPC campaign diagnostic
+on:
+  pull_request:
+    paths:
+      - 'scripts/qa-can-hon-campaign-npc.mjs'
+      - '.github/workflows/can-hon-campaign-npc-diagnostic.yml'
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    if: github.head_ref == 'dot/can-hon-npc-campaign-diagnostic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci && npm run build
+      - name: Actual iPhone-policy and ordinary campaign NPC
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-can-hon-campaign-npc.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: can-hon-campaign-npc-diagnostic
+          path: evidence/can-hon-campaign-npc
+          retention-days: 7
