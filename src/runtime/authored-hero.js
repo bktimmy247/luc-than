@@ -1855,7 +1855,7 @@ function drawAuthoredPeachSeal(ctx,info,age,x,y,h,alpha,mirror){
 }
 function authoredPeachWash(info,wa){return authoredPeachLive(info)?{...wa,ground:.10,tint:.055,edge:.045}:wa;}
 function drawAuthoredPeachGrove(ctx,info,age,layer){
- if(!authoredPeachLive(info)||authoredFlourishSkip()||!Number.isFinite(age)||age<1450||age>=info.spec.recovery)return;
+ if(!authoredPeachLive(info)||authoredFlourishSkip()||!Number.isFinite(age)||age<720||age>=info.spec.recovery)return;
  const def=info.def,actor=info.actor,hit=info.spec.hits[0],release=info.spec.release,end=info.spec.recovery;
  const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,
        low=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
@@ -1920,6 +1920,11 @@ function drawAuthoredPeachGrove(ctx,info,age,layer){
  };
  const on=fade(release-750,release-330,hit+1380,end-160),burst=fade(hit-45,hit+90,hit+350,hit+940);
  if(layer==='under'){
+  const seed=fade(720,1430,release-170,release+190),ah=authoredBodyHeight(actor);
+  if(seed>.005){
+   spr('sigil',Math.floor(age/180)%3,actor.x,actor.y+.04*ah,.46*ah,seed*.76,0,f<0,1.13,.88);
+   haze(age/126+4,actor.x,actor.y-.22*ah,.60*ah,seed*.45,.80);
+  }
   // Shadows create a single cohesive forest volume rather than six separate rings.
   const shade=fade(release-1260,release-260,hit+1020,end-460);
   if(shade>.005){ctx.save();ctx.globalAlpha*=shade*.44;ctx.fillStyle='#1b0b1c';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
@@ -1945,12 +1950,6 @@ function drawAuthoredPeachGrove(ctx,info,age,layer){
   const lock=fade(hit-360,hit-105,hit+60,hit+330);
   if(lock>.005){const q=clamp((age-hit+340)/250);
    spr('bloom',clamp(q*7,0,5),cx,cy+.19*h,(.52+.20*q)*h,lock*.93,.14*f,f<0,1.35,.55);}
-  for(const [i,p] of P.entries()){
-   const lag=i*7,begin=hit-132+lag,k=clamp((age-begin)/160),pulse=fade(begin,begin+35,hit+740+lag,hit+1480+lag);
-   if(pulse>.005) spr('root',6*(.8*k+.2*k*k),p[0]-f*.26*h,p[1]+.09*h,1.03*h,pulse*.95,(-.13+i*.055)*f,f<0,1.02,.72);
-   const press=fade(hit-28+lag,hit+42+lag,hit+250+lag,hit+730+lag),pp=clamp((age-hit+28-lag)/540);
-   if(press>.005)spr('pressure',pp*7,p[0],p[1]+.09*h,h*(.45+.75*ease(pp)),press*.97,0,f<0,1.16,.54);
-  }
   gust('under');
   for(const [i,s] of trees.entries()){
    const v=.30*smooth(s.b,s.b+240)+.70*smooth(hit-300,hit+85),a=fade(s.b,s.b+140,hit+1480,end-130)*s.depth;
@@ -1961,6 +1960,12 @@ function drawAuthoredPeachGrove(ctx,info,age,layer){
    const frame=reduced?5:clamp(v*5,0,5),i0=Math.floor(frame),t=frame-i0;
    spr('tree',s.variant*6+i0,s.x,s.y,s.height,a*(1-t),0,s.mirror,s.wide,1);
    if(i0<5&&t>.01)spr('tree',s.variant*6+i0+1,s.x,s.y,s.height,a*t,0,s.mirror,s.wide,1);
+  }
+  for(const [i,p] of P.entries()){
+   const lag=i*7,begin=hit-132+lag,k=clamp((age-begin)/160),pulse=fade(begin,begin+35,hit+740+lag,hit+1480+lag);
+   if(pulse>.005) spr('root',6*(.8*k+.2*k*k),p[0]-f*.74*h,p[1]+.08*h,1.17*h,pulse*.98,(-.13+i*.055)*f,f<0,1.08,.63);
+   const press=fade(hit-28+lag,hit+42+lag,hit+250+lag,hit+730+lag),pp=clamp((age-hit+28-lag)/540);
+   if(press>.005)spr('pressure',pp*7,p[0],p[1]+.09*h,h*(.45+.75*ease(pp)),press*.97,0,f<0,1.16,.54);
   }
   // Heavy bloom opens at the center of the original gold spell seal;
   // the actual hero art stays readable above the original feathered seal.
@@ -1990,23 +1995,34 @@ function drawAuthoredPeachGrove(ctx,info,age,layer){
    spr('petal',j%6,x,y,h*(.07+.085*rnd(j,8)),a,.88*j+q*3,f<0);
   }
  }
+ // Native contact: each real target gets one large blooming flower down at its
+ // feet. The slightly staggered *visual* petals do not produce additional hits.
+ for(const [i,p] of P.entries()){
+  const lag=reduced?0:i*11,k0=hit-170+lag,k1=hit+450+lag,g=fade(k0,hit+30+lag,hit+110+lag,k1);
+  if(g>.005)spr('bloom',reduced?7:clamp((age-k0)/194*7,0,7),p[0],p[1]+.04*h,(.40+.36*ease((age-k0)/230))*h,g*.90,(i*.55)*f,f<0,1,.65);
+ }
  // Foreground roots lock underneath each target's shins, with an opposed
  // direction to the rear roots, making depth without obscuring the face.
  for(const [i,p] of P.entries()){
   const lag=i*9,k=clamp((age-hit+86-lag)/132),a=fade(hit-86+lag,hit+30+lag,hit+600+lag,hit+1390+lag);
   if(a>.005){
-   spr('root',6*k,p[0]+f*.31*h,p[1]+.15*h,.64*h,a*.91,(-.13+i*.034)*-f,f>0,1.06,.55);
+   spr('root',6*k,p[0]+f*.52*h,p[1]+.16*h,.94*h,a*.98,(-.14+i*.034)*-f,f>0,1.15,.48);
    const b=fade(hit+lag,hit+35+lag,hit+190+lag,hit+560+lag),d=clamp((age-hit-lag)/540);
-   if(b>.005)spr('pressure',d*7,p[0],p[1]+.13*h,h*(.30+.57*ease(d)),b*.83,0,f<0,1.2,.40);
+   if(b>.005)spr('pressure',d*7,p[0],p[1]+.13*h,h*(.44+.68*ease(d)),b*.91,0,f<0,1.2,.40);
   }
  }
- // Native contact: each real target gets one large blooming flower down at its
- // feet. The slightly staggered *visual* petals do not produce additional hits.
- for(const [i,p] of P.entries()){
-  const lag=reduced?0:i*11,k0=hit-170+lag,k1=hit+620+lag,g=fade(k0,hit+30+lag,hit+230+lag,k1);
-  if(g>.005)spr('bloom',reduced?7:clamp((age-k0)/194*7,0,7),p[0],p[1]+.04*h,(.40+.36*ease((age-k0)/230))*h,g*.90,(i*.55)*f,f<0,1,.65);
- }
  if(reduced)return;
+ // Small-scale seed spirals inward to the casting hand in anticipation; larger
+ // material leaves launch only on release. The prelude has a readable breath.
+ const seed=fade(720,1480,release-230,release-30),ah=authoredBodyHeight(actor);
+ if(seed>.005){
+  const q=clamp((age-720)/(release-720)),rr=ah*(.62-.39*q);
+  for(let i=0;i<(low?8:12);i++){
+   const an=i*2*Math.PI/12+f*age*.0032;
+   spr('petal',i%6,actor.x+Math.cos(an)*rr,actor.y-.53*ah+Math.sin(an)*rr*.64,
+          ah*(.08+.027*(i%3)),seed*.84,an+.2,f<0);
+  }
+ }
  gust('over');
  // Contact is followed by a clear outward spray and gravity-like falling petals.
  // No additional screen flash, damage or second attack. A few near-plane leaves

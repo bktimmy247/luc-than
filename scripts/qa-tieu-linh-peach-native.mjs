@@ -73,7 +73,7 @@ for(const cfg of cases){
   assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('me','basic')"),true);await sleep(500);
   // Separate shield case: native opposing Thạch Thai Mẫu ultimate creates real shield layers AFTER poison is applied.
   if(cfg.shield){assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('foe1','ultimate')"),true);await sleep(500);}
-  row.before=await p.evaluate(snapExpr);row.definedBudget=await p.evaluate('__HV_NATIVE_ATLAS_CACHE.inspect().configuredMaxBytes');if(cfg.ios)assert.equal(row.definedBudget,64*1024*1024,'real UA selects 64 MiB iOS cache budget');
+  row.before=await p.evaluate(snapExpr);row.definedBudget=await p.evaluate('__HV_NATIVE_ATLAS_CACHE.inspect().configuredMaxBytes');if(cfg.ios){row.ua=await p.evaluate('navigator.userAgent');assert.match(row.ua,/iPhone/);const live=readFileSync(resolve('dist/battle.html'),'utf8').match(/maxBytes=\(__hvNativeLowMemoryIOS\?(\d+)\*1024\*1024:128\*1024\*1024\)-(\d+)/);assert.ok(live,'actual dist cache policy');assert.equal(row.definedBudget,Number(live[1])*1024*1024-Number(live[2]),'actual UA selects built low-memory budget');}
   if(cfg.shield)assert.ok(row.before.some(x=>x.id.startsWith('foe')&&x.shield>0&&x.statuses.some(s=>s.type==='poison')),'actual poisoned target received native shield');
   assert.ok(row.before.some(x=>x.id.startsWith('foe')&&x.statuses.some(s=>s.type==='poison')),'native Tiểu Linh basic must apply poison');
   for(let q=0;q<4&&String(await p.evaluate('__HON_VIET__.getState().speed'))!==String(cfg.speed);q++)await p.evaluate("document.getElementById('speedButton')?.click()");
@@ -132,7 +132,7 @@ for(const cfg of cases){
  }catch(e){row.error=String(e.stack||e);console.error('TL_ERR',cfg.name,row.error);try{await p.screenshot(join(dir,'failure.png'));}catch{}}
  finally{rmSync(join(dir,'frames'),{recursive:true,force:true});await p.close().catch(()=>{});}
 }
-await br.close();const report={label,scope:'Native full built game Chromium responsive and iPhone-UA 64 MiB path; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
+await br.close();const report={label,scope:'Native full built game Chromium responsive and iPhone-UA built low-memory path; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
 console.log('HV_TL_REPORT:'+JSON.stringify(report));
 if(results.some(r=>r.error||!r.completed))process.exitCode=1;
 

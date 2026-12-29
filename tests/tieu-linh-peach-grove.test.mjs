@@ -68,7 +68,7 @@ for(const team of [1,2])for(const n of [1,2,6])for(const mobile of [true,false])
   assert.equal(q.depth(),0);const drawn=q.calls.length-c;peak=Math.max(peak,drawn);
   if(drawn){first=Math.min(first,age);last=age;}
  }
- assert.ok(first>=1450&&first<2740&&last<6000,'native markers');
+ assert.ok(first>=720&&first<2740&&last<6000,'native markers');
  assert.ok(peak>5&&peak<165,'bounded render calls '+peak);
  assert.ok(q.calls.some(c=>c[0]==='vfx-peach-tree'));assert.ok(q.calls.some(c=>c[0]==='vfx-peach-bloom'));assert.ok(q.calls.some(c=>c[0]==='vfx-peach-sigil'));assert.ok(q.calls.some(c=>c[0]==='vfx-peach-root'));assert.ok(q.calls.some(c=>c[0]==='vfx-peach-pressure'));
  assert.equal(JSON.stringify(q.units),before,'no combat mutation');
