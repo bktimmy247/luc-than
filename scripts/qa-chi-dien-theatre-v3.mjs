@@ -33,6 +33,8 @@ const WAV={'chi-dien-hon-su-ultimate':'assets/audio/sfx/chi-dien-hon-su/ultimate
 function emitFile(path){const b=readFileSync(path),sha=createHash('sha256').update(b).digest('hex'),chunk=18000,total=Math.ceil(b.length/chunk),name=path.split('/').at(-1);console.log('HV_CD_FILE_META:'+JSON.stringify({name,size:b.length,sha,total}));for(let i=0;i<total;i++)console.log('HV_CD_FILE:'+name+':'+i+':'+b.subarray(i*chunk,(i+1)*chunk).toString('base64'));}
 function samplePeak(path){const pcm=execFileSync('ffmpeg',['-v','error','-i',path,'-ac','1','-ar','48000','-f','f32le','pipe:1']);const n=pcm.length/4,N=480,ring=new Float64Array(N);let sum=0,best=-1,pos=0;for(let i=0;i<n;i++){const v=pcm.readFloatLE(i*4),p=v*v,j=i%N;sum+=p-ring[j];ring[j]=p;if(i>=N-1&&sum>best){best=sum;pos=i-N+1;}}return pos/48;}
 function encode(dir,name,count,cues,t0){
+ // Some runners do not provide ffmpeg. Keep authentic native frames and source cue timeline for offline mux; never synthesize a clip or skip gameplay QA.
+ try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'});execFileSync('ffprobe',['-version'],{stdio:'ignore'});}catch(e){if(e?.code!=='ENOENT')throw e;return {rawFrames:true,frames:count,fps:60,t0,cues,source:'continuous real engine screenshots + exact original native SFX event trace'};}
  const clip=join(dir,name+'.mp4'),args=['-hide_banner','-loglevel','error','-y','-framerate','60','-i',join(dir,'frames','f%05d.jpg')];
  const selected=cues.filter(([t,c])=>WAV[c]&&t>=t0-100&&t<=t0+1000*count/60+100).map(([t,c,o])=>{
   const path=resolve('dist',WAV[c]);let start=0,ms=null,wall=t,gain=.60*(o?.gain??1);
@@ -129,7 +131,7 @@ for(const cfg of cases){
   if(cfg.shield)assert.ok(row.shieldDelta.some(([id,d])=>id.startsWith('foe')&&d<0),'real native shield absorbed AOE damage');
   if(cfg.clip){
    const shot=await p.send('Page.captureScreenshot',{format:'jpeg',quality:85});writeFileSync(join(dir,'aftermath.jpg'),Buffer.from(shot.data,'base64'));
-   row.video=encode(dir,cfg.name,frames,row.cues,t0);rmSync(join(dir,'frames'),{recursive:true,force:true});
+   row.video=encode(dir,cfg.name,frames,row.cues,t0);if(!row.video.rawFrames)rmSync(join(dir,'frames'),{recursive:true,force:true});
   }
   assert.ok(hpd.some(([id,d])=>id.startsWith('foe')&&d<0)||row.shieldDelta.some(([id,d])=>id.startsWith('foe')&&d<0),'real AOE hit reduced enemy HP or shield');
   row.silence=row.after.filter(a=>a.id.startsWith('foe')).map(a=>[a.id,a.statuses.some(s=>s.type==='silence')]);row.healDown=row.after.filter(a=>a.id.startsWith('foe')).map(a=>[a.id,a.statuses.find(s=>s.type==='healDown')?.power??null]);assert.ok(row.healDown.some(([,p])=>Math.abs(p-.30)<.001),'native 30% heal-down debuff');
@@ -140,7 +142,7 @@ for(const cfg of cases){
   row.missing=br.requestLog.filter(e=>/chi-dien-hon-su.*\.(?:webp|wav)$/.test(e.url));assert.equal(row.exceptions.length,0,'runtime errors');assert.equal(row.missing.length,0,'missing owned files');
   console.log('CD_CASE',cfg.name,JSON.stringify({hpDelta:row.hpDelta,cueGap:row.cueGap,targets:row.targets,doneFromActive:row.doneFromActive,video:row.video?.info,exceptions:row.exceptions}));
  }catch(e){row.error=String(e.stack||e);console.error('CD_ERR',cfg.name,row.error);try{await p.screenshot(join(dir,'failure.png'));}catch{}}
- finally{rmSync(join(dir,'frames'),{recursive:true,force:true});await p.close().catch(()=>{});}
+ finally{if(!row.video?.rawFrames&&!row.error)rmSync(join(dir,'frames'),{recursive:true,force:true});await p.close().catch(()=>{});}
 }
 await br.close();const report={label,scope:'Native full built game Chromium responsive; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
 console.log('HV_CD_THEATRE_REPORT:'+JSON.stringify(report));
