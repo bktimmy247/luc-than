@@ -100,8 +100,19 @@ jobs:
           import { readFileSync } from 'node:fs';
           const load=k=>JSON.parse(readFileSync('evidence/'+k+'/report.json'));
           const before=load('before'),after=load('after');
-          assert.equal(before.cases.length,6);assert.equal(after.cases.length,6);
-          for (let i=0;i<8;i++) {
+          // Lock the six explicit cases in qa-kinh-ho-v9.mjs, including the fallback.
+          const expected=[
+            ['player-x1-6','player',1,6,true,false],
+            ['enemy-x1-6','enemy',1,6,true,false],
+            ['player-x3-6','player',3,6,true,false],
+            ['enemy-x3-2','enemy',3,2,true,false],
+            ['player-x1-2-desktop','player',1,2,false,false],
+            ['enemy-x3-fallback','enemy',3,2,true,true]
+          ];
+          const manifest=r=>r.cases.map(c=>[c.name,c.side,c.speed,c.count,c.ios,c.fallback]);
+          assert.deepEqual(manifest(before),expected,'exact baseline native case coverage');
+          assert.deepEqual(manifest(after),expected,'exact candidate native case coverage');
+          for (let i=0;i<expected.length;i++) {
             const a=before.cases[i],b=after.cases[i];
             assert.equal(a.name,b.name);assert.ok(a.ok&&b.ok,a.name);
             assert.deepEqual(a.before,b.before,a.name+' starting stats');
