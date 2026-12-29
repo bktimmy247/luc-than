@@ -243,22 +243,145 @@
             "alpha": 0.9,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; dây gai hoa đỏ của đòn đánh thường còn nở quanh chân địch vài nhịp"
           },
-          "strike": {
-            "clip": "vfx-ultimate",
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                9,
+                18
+              ],
+              "impact": 15,
+              "size": [
+                0.8,
+                0.95
+              ],
+              "entry": "rise",
+              "entryMs": 200,
+              "at": 150,
+              "mirror": "alt",
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cây ăn thịt mọc lên dưới chân từng địch rồi đớp"
+            },
+            {
+              "clip": "vfx-dp-full-material",
+              "frames": [
+                4,
+                6
+              ],
+              "impact": 5,
+              "pieces": "one",
+              "layer": "under",
+              "size": [
+                2.2,
+                2.25
+              ],
+              "lift": 0.18,
+              "entry": "rise",
+              "entryMs": 420,
+              "at": -320,
+              "until": 3420,
+              "fade": 440,
+              "alpha": 0.88,
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
+            },
+            {
+              "clip": "vfx-dp-full-material",
+              "frames": [
+                7,
+                9
+              ],
+              "impact": 8,
+              "layer": "under",
+              "size": [
+                1.45,
+                1.65
+              ],
+              "lift": -0.73,
+              "entry": "pop",
+              "entryMs": 280,
+              "at": -260,
+              "until": 3650,
+              "fade": 350,
+              "alpha": 0.88,
+              "mirror": "alt",
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
+            },
+            {
+              "clip": "vfx-dp-full-material",
+              "frames": [
+                10,
+                15
+              ],
+              "impact": 13,
+              "layer": "under",
+              "size": [
+                1.25,
+                1.4
+              ],
+              "lift": 0.06,
+              "entry": "rise",
+              "entryMs": 280,
+              "at": 5,
+              "fade": 300,
+              "alpha": 0.95,
+              "mirror": "alt",
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
+            },
+            {
+              "clip": "vfx-dp-full-material",
+              "frames": [
+                16,
+                20
+              ],
+              "impact": 17,
+              "size": [
+                1.0,
+                1.18
+              ],
+              "lift": -0.35,
+              "entry": "none",
+              "at": 30,
+              "fade": 220,
+              "alpha": 0.9,
+              "mirror": "alt",
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
+            },
+            {
+              "clip": "vfx-dp-full-material",
+              "frames": [
+                16,
+                20
+              ],
+              "impact": 18,
+              "pieces": "one",
+              "layer": "under",
+              "size": [
+                2.05,
+                2.14
+              ],
+              "lift": -0.92,
+              "entry": "pop",
+              "entryMs": 240,
+              "at": 490,
+              "fade": 450,
+              "alpha": 0.82,
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
+            }
+          ],
+          "sweep": {
+            "clip": "vfx-dp-full-material",
             "frames": [
-              9,
-              18
+              0,
+              3
             ],
-            "impact": 15,
-            "size": [
-              0.8,
-              0.95
-            ],
-            "entry": "rise",
-            "entryMs": 200,
-            "at": 150,
-            "mirror": "alt",
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cây ăn thịt mọc lên dưới chân từng địch rồi đớp"
+            "from": 1250,
+            "to": 1850,
+            "size": 1.05,
+            "lanes": 3,
+            "laneLag": 35,
+            "trail": 1,
+            "trailMs": 55,
+            "lift": 0.3,
+            "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
           }
         }
       }
