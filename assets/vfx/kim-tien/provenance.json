@@ -23,7 +23,7 @@
       "bytes": 73476
     },
     "vfx-x": {
-      "file": "vfx-x-a1fe1770.webp",
+      "file": "vfx-x-43d7dd29.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -37,8 +37,8 @@
       "foot": 151,
       "role": "hai lưỡi kéo trăng khuyết sập vào nhau, tia thép bung",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "a1fe1770987569040097f1f7554cd19c49be71d4f83ae38b05ed90c60e6d7b88",
-      "bytes": 290114
+      "sha256": "43d7dd295c84c853d63ff62c6116fe5b07147db3dfbfa7fe85c3982cb268b3e6",
+      "bytes": 282164
     },
     "vfx-ult-to": {
       "file": "vfx-ult-to-964b7cbe.webp",
@@ -149,7 +149,7 @@
       "bytes": 179248
     },
     "vfx-ult-bung": {
-      "file": "vfx-ult-bung-948523fd.webp",
+      "file": "vfx-ult-bung-62f1e129.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -163,8 +163,8 @@
       "foot": 166,
       "role": "chỉ mệnh nổ tung thành tơ và khói tím",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "948523fde2e02e235f15e019499c43e250f9e33c394f4af1582ce3b74c470b29",
-      "bytes": 383788
+      "sha256": "62f1e129e18b528e1629c6e0f4522de8d0d3889393935696289398b2be971cda",
+      "bytes": 369990
     },
     "vfx-ult-doan": {
       "file": "vfx-ult-doan-3c29e385.webp",

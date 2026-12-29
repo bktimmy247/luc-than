@@ -5,7 +5,7 @@
   },
   "clips": {
     "vfx-ngoam": {
-      "file": "vfx-ngoam-eaec579e.webp",
+      "file": "vfx-ngoam-d987f6cc.webp",
       "frames": 7,
       "cols": 4,
       "rows": 2,
@@ -15,12 +15,12 @@
       "atlasHeight": 600,
       "frameMs": 46,
       "blend": "source-over",
-      "pivot": 200,
+      "pivot": 170,
       "foot": 150,
       "role": "đầu lân vàng sập hàm, tia lửa bung ở răng",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "eaec579e427d1cca65187843533833ec04f5b438cd1a767a9cc2935fc78ed661",
-      "bytes": 404256
+      "sha256": "d987f6ccd7db5e36770e5ed52d1b24e9a5587e7f6b0f5990f2a34cc2efc6fe5f",
+      "bytes": 357994
     },
     "vfx-nuot": {
       "file": "vfx-nuot-a4996332.webp",
@@ -41,7 +41,7 @@
       "bytes": 96878
     },
     "vfx-nha": {
-      "file": "vfx-nha-acfee5cc.webp",
+      "file": "vfx-nha-30d8da35.webp",
       "frames": 6,
       "cols": 6,
       "rows": 1,
@@ -55,11 +55,11 @@
       "foot": 125,
       "role": "pháo nổ tung khi nhả đòn đã nuốt",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "acfee5cc67aaa9b48a1b6d21da4584dadc3b9a9ac39593dc8694796ecc2b4eb3",
-      "bytes": 197576
+      "sha256": "30d8da35ef4ae78faf6a76f95d4229b6a19d6af4e22242c7162d2614fee37c4c",
+      "bytes": 185132
     },
     "vfx-ult-no": {
-      "file": "vfx-ult-no-6ee9658d.webp",
+      "file": "vfx-ult-no-2b698af4.webp",
       "frames": 9,
       "cols": 3,
       "rows": 3,
@@ -73,11 +73,11 @@
       "foot": 168,
       "role": "pháo đại nổ",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "6ee9658df350e3340e863340fbda1fb9f4cc8a3925201d5691bef7729435434a",
-      "bytes": 469644
+      "sha256": "2b698af4983a38f5851010651bb3ff1ae8db41cf2da2931ab88e12ae9cc19e02",
+      "bytes": 445116
     },
     "vfx-ult-dap": {
-      "file": "vfx-ult-dap-35a96ba9.webp",
+      "file": "vfx-ult-dap-ae737f45.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
@@ -91,11 +91,11 @@
       "foot": 120,
       "role": "vòng vàng bật lên dưới cú giậm",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "35a96ba96c606111fc6b70d6aa3056b0db21de07c160b0ce09d8bb596db54acf",
-      "bytes": 152424
+      "sha256": "ae737f45c5677eb0ce53686e2476be0ad5637f8a1b809fd08e44ce4e57bbbc4b",
+      "bytes": 145054
     },
     "vfx-ult-lua": {
-      "file": "vfx-ult-lua-c3bcca18.webp",
+      "file": "vfx-ult-lua-9c6e1dab.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
@@ -109,8 +109,8 @@
       "foot": 119,
       "role": "lụa đỏ quấn lửa xoáy lên",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "c3bcca18fafe84fadf16fa08348ea9965b40330f3de3a20e8593673fc182cb05",
-      "bytes": 139438
+      "sha256": "9c6e1dab775f299ed90cac7b128c480369fa805a77b863d5055e6b7a0d2e8347",
+      "bytes": 130090
     },
     "vfx-ult-trong": {
       "file": "vfx-ult-trong-7c2fa754.webp",
