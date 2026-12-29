@@ -56,7 +56,9 @@ jobs:
           HV_ND_MISSING=1 node ../pr/scripts/qa-nam-doc-rebirth-ulti.mjs . evidence/nd/missing-page player 1 390x844
       - name: Encode actual browser frame clip with original SFX
         working-directory: target
-        run: node ../pr/scripts/qa-nam-doc-rebirth-video.mjs evidence/nd/player-x1 .
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg; fi
+          node ../pr/scripts/qa-nam-doc-rebirth-video.mjs evidence/nd/player-x1 .
       - name: Compact evidence
         if: always()
         working-directory: target

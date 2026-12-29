@@ -43,17 +43,17 @@ function run(dir,viewport,number,ready=true,reduced=false,skip=false){
   drawAuthoredVfxClip:(ctx,def,key,age,x,y,size,opt)=>{assert.ok([age,x,y,size,opt.alpha].every(Number.isFinite));ctx.native++;}});
  vm.runInContext(runtime.slice(a,z)+'\n'+runtime.slice(c,d),ctx);
  assert.equal(ctx.authoredFungusV4Ready(info),ready&&!reduced&&!skip);
- let maxCrown=0,bigBurst=0,pre=0,post=0,native=0;
- for(let t=1550;t<=4150;t+=19){let depth=0,front=false;const draws=[];const cv={native:0,save(){depth++},restore(){depth--},translate(x,y){assert.ok([x,y].every(Number.isFinite));},scale(x,y){assert.ok([x,y].every(Number.isFinite))},rotate(x){assert.ok(Number.isFinite(x))},fillRect(){},drawImage(im,sx,sy,sw,sh,...dest){assert.ok([sx,sy,sw,sh,...dest].every(Number.isFinite));assert.ok(sw>0&&sh>0&&sx>=0&&sy>=0&&sx+sw<=im.atlasWidth&&sy+sh<=im.atlasHeight);assert.ok(dest[2]>0&&dest[3]>0);draws.push({key:im.key,frame:sx/sw,w:dest[2],h:dest[3],front});if(im.key===key('crown'))assert.ok(!front,'crowns behind actors');}};
+ let maxCrown=0,maxCrownW=0,bigBurst=0,frontPressure=0,pre=0,post=0,native=0;
+ for(let t=1550;t<=4150;t+=19){let depth=0,front=false,translateX=0;const draws=[];const cv={native:0,save(){depth++},restore(){depth--},translate(x,y){assert.ok([x,y].every(Number.isFinite));translateX=x;},scale(x,y){assert.ok([x,y].every(Number.isFinite))},rotate(x){assert.ok(Number.isFinite(x))},fillRect(){},drawImage(im,sx,sy,sw,sh,...dest){assert.ok([sx,sy,sw,sh,...dest].every(Number.isFinite));assert.ok(sw>0&&sh>0&&sx>=0&&sy>=0&&sx+sw<=im.atlasWidth&&sy+sh<=im.atlasHeight);assert.ok(dest[2]>0&&dest[3]>0);draws.push({key:im.key,frame:sx/sw,w:dest[2],h:dest[3],front});if(im.key===key('crown')){assert.ok(!front,'crowns behind actors');assert.ok(translateX-dest[2]*.5>=left-1&&translateX+dest[2]*.5<=right+1,'uncropped main canopy');}}};
   ctx.drawAuthoredBackdrop(cv,info,b,t,false);front=true;ctx.drawAuthoredBackdrop(cv,info,b,t,true);
   assert.equal(depth,0);assert.ok(draws.length<=87);native+=cv.native;
   if(!ready||reduced||skip||t<=b.from||t>=b.to+b.out){assert.equal(draws.length,0);continue;}
   if(t<stage.hits[0].at)assert.ok(!draws.some(d=>d.front),'no false hit burst during anticipation');
   if(t<stage.hits[0].at)pre+=draws.length;else post+=draws.length;
-  maxCrown=Math.max(maxCrown,...draws.filter(d=>d.key===key('crown')).map(d=>d.h));
+  maxCrown=Math.max(maxCrown,...draws.filter(d=>d.key===key('crown')).map(d=>d.h));maxCrownW=Math.max(maxCrownW,...draws.filter(d=>d.key===key('crown')).map(d=>d.w));frontPressure+=draws.filter(d=>d.front&&d.key===key('plume')&&d.frame===2).length;
   bigBurst=Math.max(bigBurst,...draws.filter(d=>d.key===key('plume')&&d.frame===2).map(d=>d.w));
  }
- if(ready&&!reduced&&!skip){assert.ok(pre>0&&post>0);assert.ok(native>0);assert.ok(maxCrown>240,'principal mushroom owns much of the arena');assert.ok(bigBurst>160,'large final pressure release');}
+ if(ready&&!reduced&&!skip){assert.ok(pre>0&&post>0);assert.ok(native>0);assert.ok(maxCrown>240&&maxCrownW>(right-left)*.48,'principal mushroom owns broad skyline');assert.ok(frontPressure>0,'material pressure actually crosses the foreground at native contact');assert.ok(bigBurst>160,'large final pressure release');}
  assert.equal(JSON.stringify(info),orig,'no gameplay or scene-plan mutation');
 }
 test('both sides, 1/2/6 enemies, cropped/world views; real contact and foreground only after hit; fallback no new paint',()=>{
