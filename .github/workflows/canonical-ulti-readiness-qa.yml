@@ -1,0 +1,36 @@
+name: Canonical hero ulti readiness QA
+on:
+  pull_request:
+    paths:
+      - 'scripts/qa-can-hon-campaign-npc.mjs'
+      - 'scripts/qa-four-canonical-vfx.mjs'
+      - '.github/workflows/canonical-ulti-readiness-qa.yml'
+permissions: {contents: read}
+jobs:
+  native:
+    if: github.head_ref == 'dot/canonical-ulti-readiness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [qa-can-hon-campaign-npc, qa-four-canonical-vfx]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci && npm run build
+      - run: node --test tests/authored-cast-preflight.test.mjs
+      - name: Native first cast and same source both teams
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/${{ matrix.test }}.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.test }}-evidence
+          path: evidence/
+          retention-days: 7

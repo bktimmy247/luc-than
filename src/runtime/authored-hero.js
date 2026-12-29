@@ -106,6 +106,14 @@ function warmAuthoredBattle(){
  // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ // The scene belongs to the canonical hero on either side. Warm only the
+ // current roster's compressed pages, in the background; the native cache
+ // still admits/decodes pages one at a time on iPhone.
+ if(typeof fetch==='function')for(const d of defs){
+  const u=d.battle?.actions?.ultimate,keys=[...(u?.cinematic?.spectacle?.art||[]),...(u?.cinematic?.backdrop?.art||[])];
+  for(const key of new Set(keys))for(const page of d.clips?.[key]?.pages||[])void fetch(page.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});
+ }
+
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
  for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),...Object.values(d.battle?.form?.clips||{}),d.battle?.healBloom?.vfx,d.battle?.healBloom?.front,d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
  if(typeof ultActing!=='undefined')ultActing.warm(defs);
@@ -113,14 +121,42 @@ function warmAuthoredBattle(){
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
 }
-async function awaitAuthoredClips(def,keys,battleId,timeoutMs=4000){
+// Retain the exact pages needed for a bounded multi-layer cast, not the
+// whole roster. The existing shared cache owns eviction and its configured
+// budget; a zero-byte lease only pins keys, never increases that budget.
+// Applies identically to an owned hero and an NPC with the same sourceId.
+const AUTHORED_CAST_LEASE_LIMIT=28*1024*1024;
+function authoredCastPreflight(def,spec,kind,keys){
+ const cache=authoredCache();
+ const complex=kind==='ultimate'&&(spec.acting?.scene||spec.cinematic?.spectacle?.art?.length||spec.cinematic?.backdrop?.art?.length);
+ if(!complex||typeof cache?.retain!=='function'||typeof cache?.inspect!=='function')return null;
+ const pages=new Map();
+ for(const key of new Set(keys)){const c=def.clips?.[key];if(!c)continue;
+  for(const p of (c.pages||[]).slice(0,2)){
+   const bytes=(p.atlasWidth||p.cols*c.cellW)*(p.atlasHeight||p.rows*c.cellH)*4;
+   if(!p.src||!Number.isFinite(bytes)||bytes<=0)return null;
+   pages.set('authored:'+p.src,bytes);
+  }
+ }
+ const info=cache.inspect(),cap=Number(info.configuredMaxBytes||info.maxBytes),bytes=[...pages.values()].reduce((a,b)=>a+b,0);
+ if(!pages.size||!Number.isFinite(cap)||bytes>Math.min(cap,AUTHORED_CAST_LEASE_LIMIT))return null;
+ // A healthy cold decode can legitimately exceed four seconds on iPhone
+ // (one decoder slot). Wait for the actual pages, with a bounded deadline
+ // and skip/abort escape; don't select the obsolete scene just because a
+ // still-loading atlas missed a fixed four-second cutoff.
+ const timeoutMs=Math.max(4000,Math.min(12000,pages.size*1100));
+ const release=cache.retain([...pages.keys()],0);
+ return {release,report:{pages:pages.size,bytes,budget:cap,timeoutMs,ready:false,skipped:false,elapsedMs:0}};
+}
+async function awaitAuthoredClips(def,keys,battleId,timeoutMs=4000,report=null){
  const started=performance.now();
  while(state.battleId===battleId){
   let ready=true;
   for(const key of keys){const c=def.clips[key];if(!c)continue;for(let i=0;i<Math.min(2,c.pages.length);i++)if(!authoredReady(authoredPage(def,key,i)))ready=false;}
-  if(ready)return true;
-  if(performance.now()-started>timeoutMs){window.__HV_AUTHORED_LAST_TIMEOUT={hero:def.id,keys,at:Date.now()};return true;}
-  await new Promise(r=>setTimeout(r,40));
+  if(ready){if(report){report.ready=true;report.elapsedMs=Math.round(performance.now()-started);}return true;}
+  if(report&&typeof __hvIsSkipping==='function'&&__hvIsSkipping()){report.skipped=true;return true;}
+  if(performance.now()-started>timeoutMs){if(report)report.elapsedMs=Math.round(performance.now()-started);window.__HV_AUTHORED_LAST_TIMEOUT={hero:def.id,keys,at:Date.now()};return true;}
+  await new Promise(r=>setTimeout(r,report?16:40));
  }
  return false;
 }
@@ -3732,7 +3768,7 @@ function drawAuthoredHeroVfx(ctx,time){
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.preflight?{preflight:{...i.preflight}}:{}),...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
@@ -4150,7 +4186,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
  const trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':'+def.slug+':'+state.actionCount+':'+actor.id;
  state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
- const before=Number(intelUnit(actor)?.damage)||0,healedBefore=Number(intelUnit(actor)?.healing)||0;let cast,completed=false,abortHome=null;
+ const before=Number(intelUnit(actor)?.damage)||0,healedBefore=Number(intelUnit(actor)?.healing)||0;let cast,completed=false,abortHome=null,castAssets=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
@@ -4160,7 +4196,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
   if(spec.surf)vfxKeys.push(...Object.values(spec.surf.vfx),...new Set(spec.surf.frames.map(f=>f[1]))); // Khaos rides his cloud
   if(spec.scene){const sc=authoredSceneData(spec.scene.src);vfxKeys.push(spec.scene.vfx,...(spec.scene.clips||[]));await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);} // painted basic scene; without it the plain clip plays
-  if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  castAssets=authoredCastPreflight(def,spec,kind,[spec.clip,...vfxKeys]);
+  if(castAssets)info.preflight=castAssets.report;
+  if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId,castAssets?.report.timeoutMs??4000,castAssets?.report||null))return;
   if(spec.acting?.scene&&typeof ultActing!=='undefined')await ultActing.prepare(def,spec.acting); // full-screen fire kept as bytes
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -4474,6 +4512,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!completed)authoredTrace(info,'aborted');
   authoredPending.splice(authoredPending.indexOf(info)>>>0,1);
   info.abort.abort();authoredActions.delete(info);
+  castAssets?.release(); // release on normal completion, skip, abort and thrown errors
   if(info.scene)try{legacyUltScene.end(actor);}catch(_){}
   if(info.board)authoredBoardRest(info,true);
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
