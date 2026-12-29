@@ -1,0 +1,69 @@
+name: Hoa Nghiệt Nữ royal-thorn QA
+on:
+  pull_request:
+    paths:
+      - 'assets/characters/hoa-nghiet-nu/hero.json'
+      - 'assets/vfx/hoa-nghiet-nu/**'
+      - 'assets/audio/sfx/hoa-nghiet-nu/**'
+      - 'scripts/qa-hoa-nghiet-night-*.mjs'
+      - 'scripts/mux-hoa-nghiet-night.mjs'
+      - 'scripts/compare-hoa-nghiet-videos.mjs'
+      - 'scripts/hero/build-hoa-nghiet-royal-thorn.py'
+      - 'tests/hoa-nghiet-royal-thorn.test.mjs'
+      - '.github/workflows/hoa-nghiet-royal-thorn-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: hoa-nghiet-royal-thorn-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ultimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/hoa-nghiet-nu.test.mjs tests/hoa-nghiet-royal-thorn.test.mjs tests/ult-strike-5.test.mjs
+      - run: npm run build
+      - name: Build immutable original main
+        run: |
+          git fetch --no-tags --depth=1 origin 84916c2be608de76738d90ad998027545033bbfc
+          git worktree add --detach "$RUNNER_TEMP/hn-original" 84916c2be608de76738d90ad998027545033bbfc
+          cp scripts/qa-hoa-nghiet-night-cast.mjs "$RUNNER_TEMP/hn-original/scripts/"
+          cd "$RUNNER_TEMP/hn-original"
+          npm ci
+          npm run build
+      - name: Original and new actual browser casts, source-time screenshots, both 60 fps
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_HN_REVISION=84916c2be608de76738d90ad998027545033bbfc node scripts/qa-hoa-nghiet-night-suite.mjs "$RUNNER_TEMP/hn-original" evidence/hn-before
+          HV_HN_REVISION="$(git rev-parse HEAD)" HV_HN_CANDIDATE=1 node scripts/qa-hoa-nghiet-night-suite.mjs . evidence/hn-after
+      - name: Verify unchanged actual staged contacts / true heal / lifesteal and final snapshots
+        run: node scripts/qa-hoa-nghiet-night-compare.mjs evidence/hn-before evidence/hn-after evidence/hn-compare.json
+      - name: Encode original and new actual 60fps; align release and combine
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version | head -1
+          node scripts/mux-hoa-nghiet-night.mjs evidence/hn-before/390-player-x1
+          node scripts/mux-hoa-nghiet-night.mjs evidence/hn-after/390-player-x1
+          node scripts/compare-hoa-nghiet-videos.mjs evidence/hn-before/390-player-x1 evidence/hn-after/390-player-x1 evidence/hoa-nghiet-v3-truoc-sau.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hoa-nghiet-royal-thorn-evidence
+          path: |
+            evidence/hn-before/
+            evidence/hn-after/
+            evidence/hn-compare.json
+            evidence/hoa-nghiet-v3-truoc-sau.mp4
+            evidence/hoa-nghiet-v3-truoc-sau.json
+            !evidence/hn-before/390-player-x1/f*.jpg
+            !evidence/hn-before/390-player-x1/*.wav
+            !evidence/hn-after/390-player-x1/f*.jpg
+            !evidence/hn-after/390-player-x1/*.wav
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
