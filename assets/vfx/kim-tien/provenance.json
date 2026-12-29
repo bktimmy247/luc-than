@@ -1,7 +1,7 @@
 {
   "source": {
     "vfx": "chữ X kéo, nhát cắt, sợi chỉ căng và đứt, chùm chỉ, xoáy tím, đoạn chỉ rơi vẽ bằng công cụ tạo ảnh Canva 28/12/2026, nền đen; độ sáng làm độ đục, đỉnh sáng giữ dưới mức trắng",
-    "sfx": "trộn bằng scripts/hero/act-sfx.py từ tiếng đã có trong game, Pixabay trong repo và lớp tự tổng hợp"
+    "sfx": "đòn đánh và tuyệt kỹ: tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py); còn lại trộn bằng scripts/hero/act-sfx.py"
   },
   "clips": {
     "vfx-x": {
@@ -151,34 +151,30 @@
   },
   "sfx": {
     "kim-tien-basic": {
-      "file": "kim-tien/basic.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "knock",
-        "ring",
-        "sweep"
+      "file": "kim-tien/basic-89c05c8c.wav",
+      "source": "asset-sources/clip-audio/kim-tien/atk.aac",
+      "trim": [
+        0.916,
+        0.39
       ],
-      "sha256": "5b34293e1f247507bd31fa24b9f9ef9f601ef571b213657e70f2109e3d43f283",
-      "durationMs": 600,
+      "sha256": "48d0257b535a3dee3bdc1c803a71bb4ba211a5d50dc194ddaaec0e689ffe5e5a",
+      "durationMs": 390,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-basic-hit": {
-      "file": "kim-tien/basic-hit.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "knock",
-        "ring",
-        "sweep"
+      "file": "kim-tien/basic-hit-0506de3e.wav",
+      "source": "asset-sources/clip-audio/kim-tien/atk.aac",
+      "trim": [
+        1.3,
+        0.756
       ],
-      "sha256": "3aa6a1a61a288db1ef9029ee3121d6c9a8a858ad52e024262b13436af632b217",
-      "durationMs": 850,
+      "sha256": "6a71b655c657ceb597a98d7175e98bdc216d6a4239896b026b38dadf02a62ee9",
+      "durationMs": 756,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-snip": {
       "file": "kim-tien/snip.wav",
@@ -195,95 +191,82 @@
       "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "kim-tien-ultimate": {
-      "file": "kim-tien/ultimate.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "knock",
-        "ring",
-        "sweep"
+      "file": "kim-tien/ultimate-95def692.wav",
+      "source": "asset-sources/clip-audio/kim-tien/ulti.aac",
+      "trim": [
+        0.586,
+        0.77
       ],
-      "sha256": "0bffab73d86808113cb606de373bb859041f05cd346761fb30977a7ed741f252",
-      "durationMs": 1150,
+      "sha256": "1fa08fed781ca742bb3ace71b72462ff450023e0fe1746e0358e8848b594f4cf",
+      "durationMs": 770,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-ultimate-snap-1": {
-      "file": "kim-tien/ultimate-snap-1.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "knock",
-        "ring",
-        "sweep"
+      "file": "kim-tien/ultimate-snap-1-b9a56419.wav",
+      "source": "asset-sources/clip-audio/kim-tien/ulti.aac",
+      "trim": [
+        1.346,
+        0.37
       ],
-      "sha256": "9324b5c8b270bf09b7e15ea50783a3407ba4300270281d797714023f3b174556",
-      "durationMs": 900,
+      "sha256": "8d0a399b34cb0fabe1da96ce8cca29c54f5a3a6216e41c532eeaca76a0a42e6d",
+      "durationMs": 370,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-ultimate-snap-2": {
-      "file": "kim-tien/ultimate-snap-2.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "knock",
-        "ring",
-        "sweep"
+      "file": "kim-tien/ultimate-snap-2-0c287610.wav",
+      "source": "asset-sources/clip-audio/kim-tien/atk.aac",
+      "trim": [
+        1.296,
+        0.51
       ],
-      "sha256": "750f84bba58950bec0fc163363b464e8417236164bea309331995fbcb826e98b",
-      "durationMs": 1000,
+      "sha256": "088b418c64d1b434079726c8bb164e9eb72b3c3aeb7f2915d27e3cab43b2584b",
+      "durationMs": 510,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-ultimate-turn": {
-      "file": "kim-tien/ultimate-turn.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "boom",
-        "ring"
+      "file": "kim-tien/ultimate-turn-563ea46b.wav",
+      "source": "asset-sources/clip-audio/kim-tien/ulti.aac",
+      "trim": [
+        1.72,
+        0.49
       ],
-      "sha256": "5a4caa0f4197aed3ab4397487f2d354d5dc6cb795430685dabb03d8b402ab24f",
-      "durationMs": 750,
+      "sha256": "e759e38fa288d425d1cc2d1a5777d008e0f73fb0cda97ea0dbcdf059eb220c36",
+      "durationMs": 490,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-ultimate-chop": {
-      "file": "kim-tien/ultimate-chop.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "air",
-        "knock",
-        "sweep"
+      "file": "kim-tien/ultimate-chop-44243298.wav",
+      "source": "asset-sources/clip-audio/kim-tien/ulti.aac",
+      "trim": [
+        2.51,
+        0.49
       ],
-      "sha256": "894ac311824eed58c595b94793c6f8ee50967fe783b8b2f14615eae294f50e3b",
-      "durationMs": 420,
+      "sha256": "83a426acb02041508307f88bbf619c41db189332f3b75b651b8321d8ad3e4af1",
+      "durationMs": 490,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-ultimate-hit": {
-      "file": "kim-tien/ultimate-hit.wav",
-      "source": "scripts/hero/act-sfx.py",
-      "layers": [
-        "boom",
-        "crack",
-        "knock",
-        "px:supernatural-explosion-104295",
-        "ring",
-        "sweep"
+      "file": "kim-tien/ultimate-hit-a2af625e.wav",
+      "source": "asset-sources/clip-audio/kim-tien/ulti.aac",
+      "trim": [
+        2.994,
+        1.006
       ],
-      "sha256": "03b4e0b633a28dfeb6d6949a0f50f9818744a8ac45adcba5f2ee450bdc975e98",
-      "durationMs": 2200,
+      "sha256": "2ba7fd50cad34e0b56299d82a8158370670674e975bf8eb70c5d326f61efe46a",
+      "durationMs": 1006,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "kim-tien-hit": {
       "file": "kim-tien/hit.wav",
