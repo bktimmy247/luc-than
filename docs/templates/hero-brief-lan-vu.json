@@ -46,7 +46,7 @@
       "name": "Lân Xuất Sới",
       "power": 2,
       "target": "aoe_enemy",
-      "hits": 13,
+      "hits": 7,
       "desc": "Nhảy 6 cú trên lưng cả đội địch rồi bổ đầu lân xuống giữa đội hình, gây tổng 200% Công lên mỗi địch. Cú cuối nhả hết [Nuốt Đòn], chia đều cho các địch còn đứng."
     }
   }
