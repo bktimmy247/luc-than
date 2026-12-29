@@ -133,7 +133,7 @@
       "bytes": 583200
     },
     "vfx-bd-night-meteor": {
-      "file": "vfx-bd-night-meteor-292ade44.webp",
+      "file": "vfx-bd-night-meteor-20c4b9ee.webp",
       "frames": 4,
       "cols": 2,
       "rows": 2,
@@ -145,14 +145,24 @@
       "blend": "source-over",
       "pivot": 108,
       "foot": 216,
-      "role": "thick fractured ice-rock mass, torn plasma ropes, directional compression shell, tip at y=.91",
-      "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
-      "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
-      "sha256": "292ade44d3502774dad5a8fe29100a49dad79090aec5eb37668ca12eda26a9bc",
-      "bytes": 392034
+      "role": "hybrid original cyan comet beam and sparks plus sculpted V3 ice-rock head at the planted tip; same four variants, six native-marker flights",
+      "generator": "scripts/hero/build-khiet-dan-night-hybrid.py (immutable original owner pixel composites over V3)",
+      "keying": "original alpha retained; offline frost-cyan cap, transparent padded boundaries, source-over; no new bright-white pixels",
+      "sha256": "20c4b9eebd181124d68713cf716236fba196ec6ca80f4afd30edded0bfd23893",
+      "bytes": 215670,
+      "hybridSources": [
+        {
+          "file": "vfx-bd-night-meteor-292ade44.webp",
+          "sha256": "292ade44d3502774dad5a8fe29100a49dad79090aec5eb37668ca12eda26a9bc"
+        },
+        {
+          "file": "vfx-ultimate-d72855eb.webp",
+          "sha256": "d72855eb7d280477d728fd20e8a5d197657a3e3cc25d944feadd59ff89a5d639"
+        }
+      ]
     },
     "vfx-bd-night-pool": {
-      "file": "vfx-bd-night-pool-0e3eaf69.webp",
+      "file": "vfx-bd-night-pool-972bd502.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -164,11 +174,21 @@
       "blend": "source-over",
       "pivot": 150,
       "foot": 80,
-      "role": "crushed glacial pools, fragmented ice and residual seepage, foot anchor",
-      "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
-      "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
-      "sha256": "0e3eaf695300f9138dab6a93c540c704ca3dff8d13482cc59a4f44a7177867a0",
-      "bytes": 335284
+      "role": "hybrid original spinning whirlpool at feet within cracked V3 glacial floor/seepage; lingering pool",
+      "generator": "scripts/hero/build-khiet-dan-night-hybrid.py (immutable original owner pixel composites over V3)",
+      "keying": "original alpha retained; offline frost-cyan cap, transparent padded boundaries, source-over; no new bright-white pixels",
+      "sha256": "972bd502920fcb9ead214e45b0e5baba96c6c4246bf0ed51eb63dda772f4400b",
+      "bytes": 429836,
+      "hybridSources": [
+        {
+          "file": "vfx-bd-night-pool-0e3eaf69.webp",
+          "sha256": "0e3eaf695300f9138dab6a93c540c704ca3dff8d13482cc59a4f44a7177867a0"
+        },
+        {
+          "file": "vfx-basic-fe105381.webp",
+          "sha256": "fe10538169c7468512019ca79c24435b3e54d0963cfe231b707487061d4ee766"
+        }
+      ]
     },
     "vfx-bd-night-cloud": {
       "file": "vfx-bd-night-cloud-2313d33d.webp",
@@ -190,7 +210,7 @@
       "bytes": 59658
     },
     "vfx-bd-night-blast": {
-      "file": "vfx-bd-night-blast-29244746.webp",
+      "file": "vfx-bd-night-blast-5958a133.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -202,11 +222,21 @@
       "blend": "source-over",
       "pivot": 150,
       "foot": 124,
-      "role": "ice impact plume: overlapping rising clumps, dense cold dust (no flash)",
-      "generator": "scripts/hero/build-khiet-dan-night-meteor.py (original fixed-seed art, numpy + Pillow)",
-      "keying": "true alpha; padded feather; no near-white high-opacity pixels; source-over",
-      "sha256": "29244746c4ee4cbfb5affdc62103289e4cac2f46a48277951a69884903ba0582",
-      "bytes": 203676
+      "role": "hybrid original contact splash tinted icy cyan, lower localized impact plus V3 rising dust and shards; open upper faces",
+      "generator": "scripts/hero/build-khiet-dan-night-hybrid.py (immutable original owner pixel composites over V3)",
+      "keying": "original alpha retained; offline frost-cyan cap, transparent padded boundaries, source-over; no new bright-white pixels",
+      "sha256": "5958a133754b5492ea1a044e2ea467fad024338949720294f9fcd62a2f79b52e",
+      "bytes": 235716,
+      "hybridSources": [
+        {
+          "file": "vfx-bd-night-blast-29244746.webp",
+          "sha256": "29244746c4ee4cbfb5affdc62103289e4cac2f46a48277951a69884903ba0582"
+        },
+        {
+          "file": "vfx-ultimate-impact-96da3d8c.webp",
+          "sha256": "96da3d8c603e2f36fed87e7f6f722388e5395ba6904183edaa14b2a2365f3647"
+        }
+      ]
     },
     "vfx-bd-night-shards": {
       "file": "vfx-bd-night-shards-c6635c92.webp",
