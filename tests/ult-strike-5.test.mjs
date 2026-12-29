@@ -58,6 +58,12 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Hoa Nghiệt draft: exact original strike is preserved; only new named art layers appended.
+    if (slug === 'hoa-nghiet-nu' && Array.isArray(u.cinematic.strike) && !Array.isArray(w.cinematic.strike)) {
+      assert.deepEqual(u.cinematic.strike.slice(1).map(s=>s.clip), ['vfx-hn-parasol','vfx-hn-root','vfx-hn-rupture']);
+      assert.deepEqual(u.cinematic.strike[0],w.cinematic.strike);
+      u.cinematic.strike=u.cinematic.strike[0];
+    }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

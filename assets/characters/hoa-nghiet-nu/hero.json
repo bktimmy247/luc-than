@@ -250,23 +250,101 @@
             "alpha": 0.8,
             "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cánh hoa đỏ và phấn vàng còn bay quanh chân địch vài nhịp"
           },
-          "strike": {
-            "clip": "vfx-ultimate",
-            "frames": [
-              4,
-              19
-            ],
-            "impact": 16,
-            "layer": "under",
-            "size": [
-              0.9,
-              1
-            ],
-            "entry": "rise",
-            "entryMs": 260,
-            "at": 0,
-            "mirror": "alt",
-            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hoa ăn thịt mọc lên sau lưng từng địch, rễ đỏ bung ra đúng cú trúng"
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                4,
+                19
+              ],
+              "impact": 16,
+              "layer": "under",
+              "size": [
+                0.9,
+                1
+              ],
+              "entry": "rise",
+              "entryMs": 260,
+              "at": 0,
+              "mirror": "alt",
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hoa ăn thịt mọc lên sau lưng từng địch, rễ đỏ bung ra đúng cú trúng"
+            },
+            {
+              "clip": "vfx-hn-parasol",
+              "frames": [
+                0,
+                11
+              ],
+              "impact": 6,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.48,
+              "entry": "rise",
+              "entryMs": 450,
+              "at": 20,
+              "y": 0.1,
+              "alpha": 0.98,
+              "until": 2960,
+              "fade": 430,
+              "source": "owner 29/12/2026 (\"làm lại các ulti khác cho thật lực thật đẹp thật đủ nhịp đủ layer vfx\"): draft art, not approved; native wave/trail, SFX and contact clock unchanged; giant closing parasol behind entire hostile formation"
+            },
+            {
+              "clip": "vfx-hn-root",
+              "frames": [
+                0,
+                9
+              ],
+              "impact": 4,
+              "layer": "under",
+              "size": [
+                0.8,
+                0.97
+              ],
+              "entry": "rise",
+              "entryMs": 180,
+              "at": 0,
+              "lift": -0.08,
+              "mirror": "alt",
+              "alpha": 1,
+              "fade": 260,
+              "source": "owner 29/12/2026 (\"làm lại các ulti khác cho thật lực thật đẹp thật đủ nhịp đủ layer vfx\"): draft art, not approved; native wave/trail, SFX and contact clock unchanged; directionally erupting heavy roots meet every native stage target"
+            },
+            {
+              "clip": "vfx-hn-rupture",
+              "frames": [
+                0,
+                9
+              ],
+              "impact": 1,
+              "size": [
+                0.86,
+                1.02
+              ],
+              "entry": "none",
+              "at": 0,
+              "mirror": "alt",
+              "alpha": 0.94,
+              "fade": 120,
+              "source": "owner 29/12/2026 (\"làm lại các ulti khác cho thật lực thật đẹp thật đủ nhịp đủ layer vfx\"): draft art, not approved; native wave/trail, SFX and contact clock unchanged; petals scatter at actual stage contact, no new hit"
+            }
+          ],
+          "backdrop": {
+            "theme": "spring",
+            "source": "owner 29/12/2026 (\"làm lại các ulti khác cho thật lực thật đẹp thật đủ nhịp đủ layer vfx\"): draft art, not approved; native wave/trail, SFX and contact clock unchanged; existing painted canopy renderer with own dark thorn art; art list also preflights strike pages",
+            "from": 1330,
+            "full": 1930,
+            "to": 3500,
+            "out": 500,
+            "alpha": 0.85,
+            "ground": 0.92,
+            "art": [
+              "vfx-bd-cloud",
+              "vfx-bd-ground",
+              "vfx-bd-sprites",
+              "vfx-hn-parasol",
+              "vfx-hn-root",
+              "vfx-hn-rupture"
+            ]
           }
         }
       }
