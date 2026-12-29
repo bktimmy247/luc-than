@@ -2254,15 +2254,15 @@
     }
   },
   "sfx": {
-    "kim-tien-basic": "kim-tien/basic.wav",
-    "kim-tien-basic-hit": "kim-tien/basic-hit.wav",
+    "kim-tien-basic": "kim-tien/basic-89c05c8c.wav",
+    "kim-tien-basic-hit": "kim-tien/basic-hit-0506de3e.wav",
     "kim-tien-snip": "kim-tien/snip.wav",
-    "kim-tien-ultimate": "kim-tien/ultimate.wav",
-    "kim-tien-ultimate-snap-1": "kim-tien/ultimate-snap-1.wav",
-    "kim-tien-ultimate-snap-2": "kim-tien/ultimate-snap-2.wav",
-    "kim-tien-ultimate-turn": "kim-tien/ultimate-turn.wav",
-    "kim-tien-ultimate-chop": "kim-tien/ultimate-chop.wav",
-    "kim-tien-ultimate-hit": "kim-tien/ultimate-hit.wav",
+    "kim-tien-ultimate": "kim-tien/ultimate-95def692.wav",
+    "kim-tien-ultimate-snap-1": "kim-tien/ultimate-snap-1-b9a56419.wav",
+    "kim-tien-ultimate-snap-2": "kim-tien/ultimate-snap-2-0c287610.wav",
+    "kim-tien-ultimate-turn": "kim-tien/ultimate-turn-563ea46b.wav",
+    "kim-tien-ultimate-chop": "kim-tien/ultimate-chop-44243298.wav",
+    "kim-tien-ultimate-hit": "kim-tien/ultimate-hit-a2af625e.wav",
     "kim-tien-hit": "kim-tien/hit.wav"
   },
   "surfaces": [
