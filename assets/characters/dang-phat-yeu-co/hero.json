@@ -268,7 +268,7 @@
           "replaceArea": true,
           "readStage": true,
           "materialFallback": true,
-          "source": "Đằng Phát visual-only V2 29/12/2026: solid layered thorn grove, native staged contact, old visual-only fallback; action clock, damage, cost, SFX and old spirit linger unchanged",
+          "source": "Đằng Phát V3 hybrid trial: existing V2 dense physical thorn grove and authored bite frames, original violet roots sigil/spirit vines/bloom/motes graded into timed depth. No cast or mechanics change; old fallback intact.",
           "keys": [
             {
               "at": 0,
@@ -294,8 +294,13 @@
             "vfx-ult-dp2-floor",
             "vfx-ult-dp2-eruption",
             "vfx-ult-dp2-frag",
-            "vfx-ult-dp2-plant"
-          ]
+            "vfx-ult-dp2-plant",
+            "vfx-ult-dp3-roots",
+            "vfx-ult-dp3-vine",
+            "vfx-ult-dp3-bloom",
+            "vfx-ult-dp3-glow"
+          ],
+          "hybridLegacy": true
         }
       }
     },

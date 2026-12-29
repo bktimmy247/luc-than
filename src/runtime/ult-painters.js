@@ -797,6 +797,39 @@ ULT_PAINTERS['dang-phat-phe-hoa']=(()=>{
   const q=plantPose(A,s,n);if(!q)return;if(front){if(reduced()||q.strike<.20)return;A.spr('dp2-plant',q.f,q.x,q.y,q.h,{a:q.a*.90,clip:(c,h)=>{c.beginPath();c.ellipse(-.29*h,-.47*h,.32*h,.35*h,-.12,0,TAU);c.clip();}});}
   else A.spr('dp2-plant',q.f,q.x,q.y,q.h,{a:q.a});
  }
+ // Hybrid trial: the previous engraved sigil must read before the physical thorn front.
+ // Its quiet illumination survives the stage-hit chain, then the dusk flower rises behind
+ // the final bite. The alpha-capped old textures never flash over faces or replace native hits.
+ function legacyFloor(A,L,C,last){
+  if(!L.length)return;const H=A.H,t=A.age,maxY=Math.max(...L.map(s=>s.y)),minY=Math.min(...L.map(s=>s.y)),spanX=Math.max(...L.map(s=>s.x))-Math.min(...L.map(s=>s.x));
+  const scale=Math.min(4.65,Math.max(2.6,spanX/H+1.65,(maxY-minY)/H/.52+.62));
+  const opening=env(A,220,800,HIT-125,HIT+180),tail=env(A,HIT-150,HIT+100,last+465,END-80);
+  let beats=0;for(const s of L){const d=t-s.at;if(d>=0&&d<330)beats=Math.max(beats,1-sm(clamp(d/330)));}
+  const ringAlpha=Math.min(.92,opening*.91+tail*(.42+.30*beats)),growth=.55+.45*A.k(220,820);
+  A.spr('dp3-roots',0,C.x,C.y+.10*H,scale*growth,{a:ringAlpha,sy:.48});
+  // Old spirit tendrils in depth, not more woody copies: two ghosted flanks per real foe.
+  for(const [n,s] of L.entries()){
+   const a=env(A,s.at-970,s.at-340,s.at+75,s.at+370);
+   if(a>.01)for(const sign of [-1,1]){
+    const grow=.55+.52*A.k(s.at-970,s.at-255),sway=Math.sin(t*.004+n+sign);
+    A.spr('dp3-vine',(n+(sign===1?1:0))%3,s.x+sign*s.h*(.19+.06*sway),s.y+.06*s.h,(s.h/H)*grow,{a:a*.43,flip:sign<0,rot:sign*(6+4*sway)});
+   }
+  }
+  // The legacy giant blossom is spectral in the rear and only appears on the final native beat.
+  const after=env(A,last,last+220,END-440,END-25),q=A.k(last,last+280);
+  A.spr('dp3-bloom',0,C.x+H*.18,C.y-H*.68,1.32+q*.84,{a:after*.29,rot:7*q});
+ }
+ function legacyContact(A,s,n){
+  const d=A.age-s.at;if(d<0||d>510||reduced())return;
+  const H=A.H,p=clamp(d/510),opacity=(1-sm(p))*.77;
+  // Three authored, warm-violet glints trail the physical bite along its actual incoming direction.
+  for(let j=0;j<6;j++){
+   const lag=j*16,v=clamp((d-lag)/465);if(d<lag)continue;
+   const ang=(j%3-1)*.63+(j<3?Math.PI:0),radius=s.h*(.13+v*(.62+.15*(j%3)));
+   const dx=Math.cos(ang)*radius,dy=Math.sin(ang)*radius*.60-v*s.h*.17;
+   A.spr('dp3-glow',j%3===0?1:0,s.x+dx,s.y-s.h*.46+dy,(.12+.04*(j%3))*(s.h/H),{a:opacity*(1-v)*.89});
+  }
+ }
  function burst(A,s,n,under=false){
   const t=A.age-s.at;if(t<0||t>930)return;const q=clamp(t/930),a=1-sm(q),x=s.x,y=s.y+.03*s.h;
   if(under){A.spr('dp2-eruption',Math.min(7,Math.floor(q*8)),x,y,(1.1+1.83*(1-(1-q)**2))*s.h/A.H,{a:a*.92,sx:1.18,sy:.58});return;}
@@ -812,11 +845,13 @@ ULT_PAINTERS['dang-phat-phe-hoa']=(()=>{
    const L=foes(A),H=A.H,home=A.P('home',0,0),charge=env(A,300,850,HIT-150,HIT+310);phase(A,'dp2-floor',home.x,home.y+.04*H,1.1,charge*.88,{sx:1.08,sy:.62},132,1);if(!L.length)return;
    const C=center(A,L),maxY=Math.max(...L.map(s=>s.y)),minY=Math.min(...L.map(s=>s.y)),last=Math.max(...L.map(s=>s.at)),grove=env(A,640,1350,last+680,END),extent=Math.max(H*1.05,maxY-minY+H*.65);
    phase(A,'dp2-canopy',C.x+.18*H,maxY+.36*H,extent/H,grove*.87,{sx:A.wide?.84:.75},148,0);
-   for(const [n,s] of L.entries()){const a=env(A,Math.max(440,s.at-1130),s.at-590,last+500,END);phase(A,'dp2-floor',s.x,s.y+.02*s.h,1.20*s.h/H,a*.98,{sx:1.15,sy:.68},108,n*.9);plant(A,s,n);burst(A,s,n,true);}
+   for(const [n,s] of L.entries()){const a=env(A,Math.max(440,s.at-1130),s.at-590,last+500,END);phase(A,'dp2-floor',s.x,s.y+.02*s.h,1.20*s.h/H,a*.98,{sx:1.15,sy:.68},108,n*.9);}
+   legacyFloor(A,L,C,last);
+   for(const [n,s] of L.entries()){plant(A,s,n);burst(A,s,n,true);}
   },
   mid(A){for(const [n,s] of foes(A).entries())braid(A,s,n,false);},
   over(A){
-   const L=foes(A),H=A.H,t=A.age,C=center(A,L);for(const [n,s] of L.entries()){braid(A,s,n,true);plant(A,s,n,true);burst(A,s,n,false);}if(reduced()||!L.length)return;
+   const L=foes(A),H=A.H,t=A.age,C=center(A,L);for(const [n,s] of L.entries()){braid(A,s,n,true);plant(A,s,n,true);burst(A,s,n,false);legacyContact(A,s,n);}if(reduced()||!L.length)return;
    const last=Math.max(...L.map(s=>s.at)),early=env(A,1000,1400,last+320,END-30),c=A.ctx,put=A.sheet('dp2-frag');if(!put)return;
    c.save();for(let j=0;j<(A.low?8:18);j++){const k=80+j,r=i=>A.r(k,i),p=(t/1600+r(1))%1,sway=Math.sin(p*TAU+r(2)*TAU),x=C.x+(r(3)-.5)*H*2.8+sway*H*.24,y=C.y+(r(4)-.5)*H*3.3+p*.35*H;c.globalAlpha=early*(.15+.25*Math.sin(p*Math.PI));put(j%6,x,y,.08+.12*r(5),sway*.65+r(6)*2.2);}c.restore();
   }
