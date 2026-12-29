@@ -11,6 +11,10 @@
 //   victim / victims[row] / victimAll / victimLag / pull / vtint / vflash: how the struck foes are thrown, sucked in or lit
 //   seam {vfx,ember,path:[slots],keys:[ms per foe],at,hold,hand:[dx,dy],burn:[from,to],until,w}: one painted thread sewn from foe
 //            to foe (Hồng Tuyến); it moves with them and burns away from its free end
+//   flyers [{head,body,len,size,w,path:[{at,ref,dx,dy,up,s}],mouth:[[ms,cell]],exit}] long creatures (Lân Vũ's three lions): the painted
+//            head follows a smooth path over the ground (dx,dy on the floor, up in bodies above it), the painted body is laid along the
+//            very path the head took, behind and in front of the heroes by its place on the ground (weave), and leaves at the last key.
+//            Head cells: 0 shut, 1 open, 2 bite, 3 three-quarter, 4 front, 5 from behind; parts {fly:n} are shed along flyer n
 //   cam, shakes, grades: camera keys, canvas shake, colour washes (never white)
 //   preyTrack / words (Kỳ Nương): the throw of the one foe the later hits single out (hitTargets 'prey'), and brush words
 //            [{at,ms,text:[line,...],ref,dx,dy,s,col,edge}] stamped over the field, nobody says them
@@ -174,7 +178,8 @@ var ultActing=(()=>{
   for(let i=0;i<n;i++){
    const r=q=>rand(i+k*97,q),born=ms>1?(P.even?i/n:r(1))*ms:0,L=mix(life[0],life[1],r(2)),t=t0-born;if(t<0||t>=L)continue;
    const u=t/L,s=t/1000,ox=(P.dx||0)+(P.box?(r(3)-.5)*P.box[0]:0),oy=(P.dy||0)+(P.box?(r(4)-.5)*P.box[1]:0);let o;
-   if(P.follow){const q=authoredActingPose(p,P.follow==='body'?p.st.keys:P.follow,P.at+born);if(!q)continue;o={x:q.x+p.f*ox*H,y:q.y+oy*H};}
+   if(P.fly!=null){const F=p.st.flyers[P.fly],f=flight(p,F),at=P.at+born;if(at<f.t0||at>f.t1)continue;const q=flownTo(f,at);o={x:q.x+p.f*ox*H,y:q.y+oy*H};}
+   else if(P.follow){const q=authoredActingPose(p,P.follow==='body'?p.st.keys:P.follow,P.at+born);if(!q)continue;o={x:q.x+p.f*ox*H,y:q.y+oy*H};}
    else{p.at=P.at+born;o=authoredActingPoint(p,P.ref||'target',ox,oy,false);p.at=null;}
    const a=((P.ang||0)+(r(5)-.5)*(P.spread??360))*Math.PI/180,sp=mix(v[0],v[1],r(6))*H,drag=P.drag||0,slow=drag?Math.exp(-drag*s):1,go=drag?(1-slow)/drag:s,g=(P.g||0)*H;
    const vx=Math.cos(a)*sp*p.f,vy=Math.sin(a)*sp*flat,rad=P.radial?P.radial*H*(.6+.8*r(7)):0;
@@ -549,6 +554,72 @@ var ultActing=(()=>{
    ctx.lineWidth=S*.035;ctx.strokeStyle=g;ctx.strokeText(line,0,0);ctx.fillStyle=g;ctx.fillText(line,0,0);ctx.restore();});
   ctx.restore();
  }
+
+ // ---- long creatures that fly between the heroes (Lân Vũ's three lions) ---------------------------------------------
+ const FLY_STEP=8;
+ /** The whole path of one flyer, sampled once per cast: x, ground, height, size, length flown and which side is up. */
+ function flight(p,F){
+  const all=p.flights||(p.flights=new Map());let f=all.get(F);if(f)return f;
+  let last={dx:0,dy:0,up:0,s:1,ref:'foes'};
+  // on a tall phone the rows stand further apart than a body: wider loops and larger creatures fill the same formation
+  const h=authoredActingH(p,'foes'),Y=(p.foe||[]).filter(Boolean).map(o=>o.y),G=Y.length>1?clamp(1+((Math.max(...Y)-Math.min(...Y))/2/h-.95)*.42,1,1.4):1,H=h*G;
+  const K=F.path.map(k=>{last={...last,...k};const w=last.ref==='foes'?G:1,o=authoredActingPoint(p,last.ref,last.dx*w,last.dy*w,false);return {t:last.at,x:p.crop?clamp(o.x,p.crop.left+.62*H,p.crop.right-.62*H):o.x,g:o.y,u:last.up*h*w,s:last.s};});
+  const m=K.map((k,i)=>{const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i+1)],w=Math.max(1,b.t-a.t);return {x:(b.x-a.x)/w,g:(b.g-a.g)/w,u:(b.u-a.u)/w,s:(b.s-a.s)/w};}),S=[];
+  for(let i=0,t=K[0].t,d=0;t<=K.at(-1).t;t+=FLY_STEP){
+   while(i<K.length-2&&t>=K[i+1].t)i++;
+   const a=K[i],b=K[i+1],w=b.t-a.t,k=(t-a.t)/w,k2=k*k,k3=k2*k,q=n=>(2*k3-3*k2+1)*a[n]+(k3-2*k2+k)*w*m[i][n]+(3*k2-2*k3)*b[n]+(k3-k2)*w*m[i+1][n],o={x:q('x'),g:q('g'),u:Math.max(0,q('u')),s:q('s')};
+   o.y=o.g-o.u;const l=S.at(-1);if(l)d+=Math.hypot(o.x-l.x,o.y-l.y,(o.g-l.g)*.5);o.d=d;S.push(o);
+  }
+  // the back stays up: where the path turns the other way the body rolls over within half a body length
+  let up=Math.sign((S[Math.min(12,S.length-1)].x-S[0].x)||1),from=up,at=-1e9;const roll=.55*H;
+  for(let i=0;i<S.length;i++){const a=S[Math.max(0,i-3)],b=S[Math.min(S.length-1,i+3)],c=(b.x-a.x)/(Math.hypot(b.x-a.x,b.y-a.y)||1);if(c*up<-.3){from=S[i].d-at<roll?mix(from,up,(S[i].d-at)/roll):up;up=-up;at=S[i].d;}S[i].o=mix(from,up,clamp((S[i].d-at)/roll,0,1));}
+  const n=S.length,z=S[n-1],y=S[Math.max(0,n-8)];
+  all.set(F,f={S,t0:K[0].t,t1:K.at(-1).t,end:z.d,v:Math.max(.25,(z.d-y.d)/(FLY_STEP*Math.max(1,Math.min(7,n-1)))),H});return f;
+ }
+ const flownTo=(f,age)=>f.S[clamp(Math.round((age-f.t0)/FLY_STEP),0,f.S.length-1)];
+ /** Pieces of every flyer at `age`, back to front by the ground under them. */
+ function flying(p,def,age){
+  const L=[];
+  for(const F of p.st.flyers){
+   const f=flight(p,F),S=f.S,H=f.H,body=def.clips[F.body],head=def.clips[F.head];if(age<f.t0||!body||!head)continue;
+   const gone=age>f.t1,tip=gone?f.end+(age-f.t1)*f.v*(F.exit||1):0,q=flownTo(f,age),d0=gone?tip:q.d,len=F.len*H,N=F.n||44;if(d0-len*1.35>f.end)continue;
+   const alpha=clamp((age-f.t0)/90,0,1);let i=S.length-1;const at=d=>{while(i>0&&S[i].d>d)i--;const a=S[i],b=S[Math.min(S.length-1,i+1)],k=b.d>a.d?clamp((d-a.d)/(b.d-a.d),0,1):0,o={};for(const n of ['x','y','g','u','s','o'])o[n]=a[n]+(b[n]-a[n])*k;return o;};
+   let d=d0+.02*H*q.s,A=at(d);
+   for(let n=0;n<N;n++){
+    const step=len*A.s/N,e=d-step;if(e<0)break;const B=at(e);
+    if(d<=f.end+step){const w=.045*H*A.s*Math.sin(e/H*2.1-age*.007)*Math.min(1,n/12);L.push({H,g:(A.g+B.g)/2,F,body,n,N,x:B.x,y:B.y+w,x1:A.x,y1:A.y+w,s:A.s,o:(A.o+B.o)/2,alpha});}
+    d=e;A=B;
+   }
+   if(!gone){
+    const a=flownTo(f,age-56),b=flownTo(f,age+56),vx=b.x-a.x,vy=b.y-a.y,vg=b.g-a.g,v=Math.hypot(vx,vy,vg)||1,near=vg/v,side=q.o<0?-1:1;
+    let cell=null;for(const [t,c] of F.mouth||[]){if(age<t)break;cell=c;}
+    if(cell==null)cell=near>.86?4:near>.5?3:near<-.55?5:0;
+    const flat=cell===4?.1:cell===3||cell===5?.42:1;let rot=Math.atan2(vy,vx*side)*flat;rot=clamp(rot,-1.35,1.35);
+    L.push({H,g:q.g+1,F,head,cell,x:q.x,y:q.y,s:q.s,side,rot:rot*side,alpha});
+   }
+  }
+  return L.sort((a,b)=>a.g-b.g);
+ }
+ function drawPiece(ctx,p,def,q){
+  const H=q.H;ctx.save();ctx.globalAlpha*=q.alpha;
+  if(q.head){ctx.translate(q.x,q.y);ctx.rotate(q.rot);authoredSprite(ctx,def,q.F.head,q.cell,0,0,q.F.size*H*q.s/q.head.cellH,q.side<0,{alpha:1});ctx.restore();return;}
+  const c=q.body,im=authoredPage(def,q.F.body,0,c.pages[0],c);if(!authoredReady(im)){ctx.restore();return;}
+  const sw=c.cellW/q.N,dx=q.x1-q.x,dy=q.y1-q.y,l=Math.hypot(dx,dy),h=q.F.w*H*q.s,over=Math.min(sw*.9,c.cellW-sw*(q.N-q.n)),sx=c.cellW-sw*(q.n+1),k=(l||1)/sw;
+  ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(dy,dx));ctx.scale(1,(q.o<0?-1:1)*Math.max(.5,Math.abs(q.o)));
+  const e=Math.max(0,Math.min(over,c.cellW-sx-sw));ctx.drawImage(im,sx,0,sw+e,c.cellH,0,-h/2,(sw+e)*k+.6,h);ctx.restore();
+ }
+ /** Paints the pieces whose ground lies behind `u`, just before that hero is painted; without `u`, all that is left. */
+ function weave(ctx,u,time){
+  const i=current(),p=i?.acting;if(!p?.st.flyers||skipping()||reduced())return;
+  if(p.weaveAt!==time){p.weaveAt=time;p.woven=flying(p,i.def,ageOf(i,time));p.wove=0;}
+  const L=p.woven;while(p.wove<L.length&&(!u||L[p.wove].g<u.y))drawPiece(ctx,p,i.def,L[p.wove++]);
+ }
+ function flyShadows(ctx,p,age){
+  const f0=p.st.flyers;ctx.save();ctx.fillStyle='#070302';
+  for(const F of f0){const f=flight(p,F);if(age<f.t0||age>f.t1)continue;const q=flownTo(f,age),H=f.H;let i=f.S.indexOf(q);
+   for(let n=0;n<7;n++){const d=q.d-n*F.len*H*q.s*.12;if(d<0)break;while(i>0&&f.S[i].d>d)i--;const o=f.S[i],w=(.42-.035*n)*H*o.s;ctx.save();ctx.globalAlpha*=.26*clamp(1-o.u/(4*H),.15,1);ctx.beginPath();ctx.ellipse(o.x,o.g,w,w*.3,0,0,7);ctx.fill();ctx.restore();}}
+  ctx.restore();
+ }
  /** One layer of the stage: 'floor' under every hero, 'mid' behind the caster, 'over' above everyone. */
  function draw(ctx,info,age,z){
   const p=info.acting,st=p.st,def=info.def;if(!st.scene||skipping())return;const on=(o,d)=>(o.z||d)===z;
@@ -559,6 +630,7 @@ var ultActing=(()=>{
   if(st.seam&&on(st.seam,'over'))drawSeam(ctx,p,info,age,st.seam);
   for(const C of st.chains||[])if(on(C,'mid'))drawChain(ctx,p,C,age);
   for(const R of st.ribbons||[])if(on(R,'mid'))drawRibbon(ctx,p,R,age);
+  if(z==='floor'&&st.flyers)flyShadows(ctx,p,age);
   (st.parts||[]).forEach((P,k)=>{if(on(P,'over'))drawParts(ctx,p,def,P,age,k);});
   if(z==='over')for(const W of st.words||[])drawWords(ctx,p,W,age);
  }
@@ -569,7 +641,7 @@ var ultActing=(()=>{
   */
  const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
  /** Clips the stage draws, for the decode before the cast. */
- const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),{vfx:st.grapple?.streak?.vfx},...(st.props||[]).filter(P=>!P.heat),...(st.seam?[{vfx:st.seam.vfx},{vfx:st.seam.ember}]:[]),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>k&&!st.bytes?.[k]):[];
+ const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),{vfx:st.grapple?.streak?.vfx},...(st.props||[]).filter(P=>!P.heat),...(st.seam?[{vfx:st.seam.vfx},{vfx:st.seam.ember}]:[]),...(st.flyers||[]).flatMap(F=>[{vfx:F.head},{vfx:F.body}]),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>k&&!st.bytes?.[k]):[];
  /** Heat clips of a staged ultimate, decoded; the cast waits for them (they normally finish at battle start). */
  const prepare=(def,st,ms=4000)=>{const L=st?.scene?heatClips(st):[];return L.length?Promise.race([Promise.all(L.map(k=>loadHeat(def,k))),new Promise(r=>setTimeout(r,ms))]):null;};
  /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */
@@ -581,5 +653,5 @@ var ultActing=(()=>{
  }
  /** A unit's body through a colour map outside a painted scene (Hồi Khắc's heal rite); `store` keeps the canvas. */
  const tinted=(store,u,map,key,time,o={})=>charred(store,u,map,key,time,o);
- return {away,current,plan,tinted,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop,rope};
+ return {weave,away,current,plan,tinted,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop,rope};
 })();
