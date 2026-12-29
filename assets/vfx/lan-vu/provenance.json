@@ -5,7 +5,7 @@
   },
   "clips": {
     "vfx-ngoam": {
-      "file": "vfx-ngoam-d987f6cc.webp",
+      "file": "vfx-ngoam-0d4b4672.webp",
       "frames": 7,
       "cols": 4,
       "rows": 2,
@@ -19,8 +19,8 @@
       "foot": 150,
       "role": "đầu lân vàng sập hàm, tia lửa bung ở răng",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "d987f6ccd7db5e36770e5ed52d1b24e9a5587e7f6b0f5990f2a34cc2efc6fe5f",
-      "bytes": 357994
+      "sha256": "0d4b46728c53967bb7e11b9106762350b138aedd421ed201a2bd79a431eea489",
+      "bytes": 337988
     },
     "vfx-nuot": {
       "file": "vfx-nuot-a4996332.webp",
@@ -131,7 +131,7 @@
       "bytes": 207570
     },
     "vfx-ult-dau": {
-      "file": "vfx-ult-dau-27dcb278.webp",
+      "file": "vfx-ult-dau-1fe9a528.webp",
       "frames": 5,
       "cols": 5,
       "rows": 1,
@@ -145,11 +145,11 @@
       "foot": 220,
       "role": "đầu lân lửa hiện ra, há miệng, sập hàm, tan thành lửa",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "27dcb27873bdd86e08ef3ab05ad6f2df902b4e40d0deab1ae67d425574140613",
-      "bytes": 376848
+      "sha256": "1fe9a5281c1822a6c8e54b47e326c23e7a15c6ebc300b384ac1e16b0a1867b66",
+      "bytes": 359914
     },
     "vfx-ult-day": {
-      "file": "vfx-ult-day-47e6cd3e.webp",
+      "file": "vfx-ult-day-343df4b5.webp",
       "frames": 6,
       "cols": 3,
       "rows": 2,
@@ -163,8 +163,8 @@
       "foot": 5,
       "role": "dây pháo cong cháy lan từ trái sang phải",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "47e6cd3e0785f70c37610115071079e4c4ce84c6850fbd398f66a45261269e37",
-      "bytes": 106824
+      "sha256": "343df4b5d3a41ae0c814036c8b65d0ad8c5ec4d497c10f0ef2420a600ddd9388",
+      "bytes": 105198
     },
     "vfx-ult-manh": {
       "file": "vfx-ult-manh-29d9345d.webp",
