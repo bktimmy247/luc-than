@@ -30,7 +30,11 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
     assert.ok(c.wash, slug + ': element wash');
     const end = Math.max(u.vfxEnd || 0, u.recovery || 0, ...u.hits);
     for (const b of [...strikes(c), c.sweep, c.wash, c.linger].filter(Boolean)) {
-      assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", sau "tiếp tục đề xuất làm tướng khác"\)/, slug);
+      // 29/12 owner requested retaining the old layers and adding a new authored material layer.
+      // This permits only the three named Toán Bàn additions; the older provenance remains mandatory.
+      if (slug === 'toan-ban-thuong-nhan' && ['vfx-tb-royal-board','vfx-tb-royal-coin','vfx-tb-royal-burst'].includes(b.clip))
+        assert.match(b.source,/Owner 29\/12\/2026: ghép ulti mới vào ulti cũ/,slug);
+      else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", sau "tiếp tục đề xuất làm tướng khác"\)/, slug);
       if (b.clip) {
         const cl = clips[b.clip]; assert.ok(cl, `${slug} ${b.clip}`);
         for (const f of b.frames) assert.ok(Number.isInteger(f) && f >= 0 && f < cl.frames, `${slug} frame ${f}`);
@@ -52,6 +56,12 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    if (slug === 'toan-ban-thuong-nhan' && !w.cinematic.backdrop && u.cinematic.backdrop?.art?.includes('vfx-tb-royal-board')) {
+      // Remove precisely the declared V3 presentation additions before comparing old bytes.
+      // Dedicated royalty test fingerprints the unmodified canonical original and validates every new block.
+      u.cinematic.strike = u.cinematic.strike.filter(b => !['vfx-tb-royal-board','vfx-tb-royal-coin','vfx-tb-royal-burst'].includes(b.clip));
+      delete u.cinematic.backdrop;
+    }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
