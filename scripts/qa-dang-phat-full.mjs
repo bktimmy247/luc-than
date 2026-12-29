@@ -83,7 +83,7 @@ for(const cfg of cases){
   // The previous real basic's native action-total receipt has a 1.8-second timer. Let it expire naturally, before the QA clock freezes.
   await p.wait("document.getElementById('actionTotal')?.hidden===true",10000);row.previousReceiptHidden=await p.evaluate("document.getElementById('actionTotal')?.hidden===true");assert.equal(row.previousReceiptHidden,true,'native preceding receipt expired without UI edit');
   row.before=await p.evaluate(snapExpr);
-  row.map=await p.evaluate('window.__HV_BATTLE_MAPS.source()');assert.ok(row.map.includes('/backgrounds-v1/'),'real map selected');
+  row.map=await p.evaluate('new URL(window.__HV_BATTLE_MAPS.source()).pathname');assert.ok(row.map.includes('/backgrounds-v1/'),'real map selected');
   if(cfg.shield)assert.ok(row.before.filter(x=>x.id.startsWith('foe')).every(x=>x.shield>0),'actual enemy team received native shield');
   if(!cfg.cold)assert.ok(row.before.some(x=>!x.id.startsWith('foe')&&x.hp<x.maxHp),'native opposing strike injured team');
   for(let q=0;q<4&&String(await p.evaluate('__HON_VIET__.getState().speed'))!==String(cfg.speed);q++)await p.evaluate("document.getElementById('speedButton')?.click()");
