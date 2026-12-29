@@ -42,11 +42,17 @@ test('trial uses the same one shared six-beat presentation; generated fold point
  assert.ok(folded.includes(pack['vfx-ultimate'].file)&&folded.includes(pack['vfx-ultimate-impact'].file));
 });
 
-test('snow variant preserves every non-meteor #758 page and only recolours its immutable comet',()=>{
+test('staff blue variant preserves every non-meteor #758 page and only recolours the #761 immutable comet',()=>{
  const c=pack['vfx-bd-night-meteor'];
  assert.deepEqual(c.snowSource,{file:'vfx-bd-night-meteor-20c4b9ee.webp',sha256:'20c4b9eebd181124d68713cf716236fba196ec6ca80f4afd30edded0bfd23893'});
  assert.equal(h(readFileSync(root+c.snowSource.file)),c.snowSource.sha256);
  assert.notEqual(c.file,c.snowSource.file);
+ assert.equal(c.staffSource.file,'vfx-bd-night-meteor-11d1fc31.webp');
+ assert.equal(h(readFileSync(root+c.staffSource.file)),c.staffSource.sha256);
+ assert.deepEqual(c.staffSource.rgb,[[28,73,146],[54,110,180],[86,145,205],[140,184,233],[175,214,254]]);
+ assert.deepEqual(c.staffSource.roi,[169,60,194,80]);
+ assert.equal(c.staffSource.pixels,247);
+ assert.equal(c.staffSource.paletteSha256,'abd64cc3867377cc0feb60203a5362ca8e044a503f7576023bb7835345363bb9');
  assert.equal(pack['vfx-bd-night-pool'].sha256,'972bd502920fcb9ead214e45b0e5baba96c6c4246bf0ed51eb63dda772f4400b');
  assert.equal(pack['vfx-bd-night-blast'].sha256,'5958a133754b5492ea1a044e2ea467fad024338949720294f9fcd62a2f79b52e');
  assert.equal(h(readFileSync(root+pack['vfx-bd-night-pool'].file)),pack['vfx-bd-night-pool'].sha256);

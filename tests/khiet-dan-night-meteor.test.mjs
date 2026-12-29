@@ -29,7 +29,7 @@ test('the old Khiết Đan spec and VFX metadata remain byte-exact apart from th
  assert.equal(sha(str(p)),'a683c8b6e391a120233711dd103138863e4d6824cd86745de6e0cc62e940db6c');
 });
 
-test('night scene pages are transparent and bounded; only owner-approved snow meteor has local white highlights',async()=>{
+test('night scene pages are transparent and bounded; staff blue meteor never flashes white',async()=>{
  let sum=0;
  for(const k of keys){
   const c=clips[k],f=readFileSync(root+c.file);assert.equal(sha(f),c.sha256);
@@ -37,32 +37,19 @@ test('night scene pages are transparent and bounded; only owner-approved snow me
   const {data,info}=await sharp(f).ensureAlpha().raw().toBuffer({resolveWithObject:true});
   assert.equal(info.width,c.atlasWidth);assert.equal(info.height,c.atlasHeight);assert.equal(c.blend,'source-over');sum+=info.width*info.height*4;
   assert.ok(info.width*info.height*4<=12*2**20&&info.width<=4096&&info.height<=4096);
-  // Owner 29/12: falling snow star may have localized white highlights.
-  // Only this exact meteor derivative is allowed; floor/impact/sky/cloud/shards
-  // still have the original strictly zero near-white pixel gate.
-  const snow=k==='vfx-bd-night-meteor'&&c.snowSource?.sha256==='20c4b9eebd181124d68713cf716236fba196ec6ca80f4afd30edded0bfd23893';
   for(let n=0;n<c.frames;n++){
-   let white=0,brightSnow=0;
    for(let y=0;y<c.cellH;y++)for(let x=0;x<c.cellW;x++){
     const i=((Math.floor(n/c.cols)*c.cellH+y)*info.width+n%c.cols*c.cellW+x)*4;
     if(x===0||y===0||x===c.cellW-1||y===c.cellH-1)assert.equal(data[i+3],0,k+' padded edge');
-    const min=Math.min(data[i],data[i+1],data[i+2]);
-    if(snow){
-     if(data[i+3]>0)assert.ok(Math.max(data[i],data[i+1],data[i+2])<=250,'no visible pure-white pixels in snow meteor');
-     if(data[i+3]>=128&&min>200)white++;
-     if(data[i+3]>=128&&min>=225)brightSnow++;
-    }else assert.ok(!(data[i+3]>=128&&min>200),k+' near-white');
-   }
-   if(snow){
-    assert.ok(white<=c.cellW*c.cellH*.095,'white remains localized on small comet silhouette');
-    assert.ok(brightSnow>=c.cellW*c.cellH*.01,'visible snow-white star highlights');
+    assert.ok(!(data[i+3]>=128&&Math.min(data[i],data[i+1],data[i+2])>200),k+' near-white');
+    if(k==='vfx-bd-night-meteor'&&data[i+3]>=128)assert.ok(data[i+2]>data[i+1]&&data[i+1]>data[i],'staff sapphire ordering');
    }
   }
-  if(snow){
-   const oldFile=readFileSync(root+c.snowSource.file);assert.equal(sha(oldFile),c.snowSource.sha256);
+  if(k==='vfx-bd-night-meteor'){
+   const oldFile=readFileSync(root+c.staffSource.file);assert.equal(sha(oldFile),c.staffSource.sha256);
    const old=await sharp(oldFile).ensureAlpha().raw().toBuffer({resolveWithObject:true});
    assert.equal(old.info.width,info.width);assert.equal(old.info.height,info.height);
-   for(let i=3;i<data.length;i+=4)assert.equal(data[i],old.data[i],'alpha/geometry identical to approved #758');
+   for(let i=3;i<data.length;i+=4)assert.equal(data[i],old.data[i],'alpha/geometry identical to #761');
   }
  }
  assert.ok(sum<=10*2**20,'scene textures ≤10 decoded MiB');
