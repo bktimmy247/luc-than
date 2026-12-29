@@ -31,7 +31,12 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
     assert.ok(c.wash, slug + ': element wash');
     const end = Math.max(u.vfxEnd || 0, u.recovery || 0, ...u.hits);
     for (const b of [...strikes(c), c.sweep, c.wash, c.linger].filter(Boolean)) {
-      assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7"/, slug);
+      // Khắc Ấn V3 appends only the four explicitly reviewed new visual roles;
+      // keep the 17/12 provenance constraint on every original and other-hero block.
+      if (slug === 'khac-an-lao-tuong' && b.clip === 'vfx-ka-full-hybrid') {
+        assert.match(b.source, /^Owner 29\/12\/2026: ghép đầy đủ ulti cũ vào lớp mới/);
+        assert.ok(strikes(c).slice(1).includes(b) || b === c.sweep);
+      } else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7"/, slug);
       if (b.clip) {
         const cl = clips[b.clip]; assert.ok(cl, `${slug} ${b.clip}`);
         for (const f of b.frames) assert.ok(Number.isInteger(f) && f >= 0 && f < cl.frames, `${slug} frame ${f}`);
@@ -52,6 +57,15 @@ test('the change is additive: everything main had is unchanged except the stage 
   for (const slug of SEVEN) {
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
+    // Before the V3 merge, compare the old strike object exactly and permit only
+    // the three appended scoped material blocks. After merge the entire list is
+    // already in main; retain the original whole-object assertion below.
+    if (slug === 'khac-an-lao-tuong' && !Array.isArray(w.cinematic.strike) && Array.isArray(u.cinematic.strike)) {
+      assert.equal(u.cinematic.strike.length, 4);
+      assert.deepEqual(u.cinematic.strike[0], w.cinematic.strike, 'exact old Khắc Ấn strike');
+      assert.ok(u.cinematic.strike.slice(1).every(s => s.clip === 'vfx-ka-full-hybrid'));
+      u.cinematic.strike = u.cinematic.strike[0];
+    }
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)

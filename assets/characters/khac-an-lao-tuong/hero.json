@@ -253,23 +253,99 @@
             "alpha": 0.8,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng ấn đỏ còn in dưới chân địch vài nhịp"
           },
-          "strike": {
-            "clip": "vfx-basic",
+          "strike": [
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                5,
+                14
+              ],
+              "impact": 7,
+              "size": [
+                0.8,
+                0.95
+              ],
+              "entry": "fall",
+              "entryMs": 260,
+              "from": 2,
+              "at": 40,
+              "fill": 2,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; ấn vàng đỏ của đòn đánh thường rơi xuống đóng dấu lên từng địch giữa các đợt ấn ngọc"
+            },
+            {
+              "clip": "vfx-ka-full-hybrid",
+              "frames": [
+                0,
+                5
+              ],
+              "impact": 4,
+              "layer": "under",
+              "pieces": "one",
+              "size": 1.72,
+              "entry": "rise",
+              "entryMs": 380,
+              "at": -680,
+              "x": -0.9,
+              "lift": 0.82,
+              "alpha": 0.9,
+              "until": 2900,
+              "fade": 190,
+              "source": "Owner 29/12/2026: ghép đầy đủ ulti cũ vào lớp mới. Additive project-owned painted cutouts; native old stage waves, legacy scene, strike, wash, linger and SFX stay intact. Carved dragon crown summons early in a second depth plane."
+            },
+            {
+              "clip": "vfx-ka-full-hybrid",
+              "frames": [
+                6,
+                11
+              ],
+              "impact": 7,
+              "layer": "under",
+              "size": [
+                0.79,
+                0.96
+              ],
+              "entry": "none",
+              "at": 0,
+              "lift": -0.39,
+              "alpha": 0.85,
+              "fade": 170,
+              "source": "Owner 29/12/2026: ghép đầy đủ ulti cũ vào lớp mới. Additive project-owned painted cutouts; native old stage waves, legacy scene, strike, wash, linger and SFX stay intact. Embossed red-gold imprint and jade pressure behind each native staged contact."
+            },
+            {
+              "clip": "vfx-ka-full-hybrid",
+              "frames": [
+                12,
+                17
+              ],
+              "impact": 13,
+              "size": [
+                0.76,
+                0.98
+              ],
+              "entry": "none",
+              "at": 0,
+              "lift": -0.25,
+              "alpha": 0.86,
+              "mirror": "alt",
+              "fade": 140,
+              "source": "Owner 29/12/2026: ghép đầy đủ ulti cũ vào lớp mới. Additive project-owned painted cutouts; native old stage waves, legacy scene, strike, wash, linger and SFX stay intact. Actual painted fragments thrown outward and falling at each native hit."
+            }
+          ],
+          "sweep": {
+            "clip": "vfx-ka-full-hybrid",
             "frames": [
-              5,
-              14
+              18,
+              20
             ],
-            "impact": 7,
-            "size": [
-              0.8,
-              0.95
-            ],
-            "entry": "fall",
-            "entryMs": 260,
-            "from": 2,
-            "at": 40,
-            "fill": 2,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; ấn vàng đỏ của đòn đánh thường rơi xuống đóng dấu lên từng địch giữa các đợt ấn ngọc"
+            "from": 2540,
+            "to": 2840,
+            "size": 0.64,
+            "lanes": 3,
+            "trail": 1,
+            "trailMs": 55,
+            "laneLag": 55,
+            "lift": -0.16,
+            "source": "Owner 29/12/2026: ghép đầy đủ ulti cũ vào lớp mới. Additive project-owned painted cutouts; native old stage waves, legacy scene, strike, wash, linger and SFX stay intact. Painted jade pressure wave crosses the three enemy rows before the old seal falls."
           }
         }
       }
