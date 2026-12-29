@@ -51,7 +51,18 @@ jobs:
           import assert from 'node:assert/strict';
           const a=JSON.parse(readFileSync('evidence/kd-before/390-player-x1/meta.json')),b=JSON.parse(readFileSync('evidence/kd-fallback/meta.json'));
           assert.deepEqual(a.armed,b.armed);assert.deepEqual(a.castBoundary,b.castBoundary);assert.deepEqual(a.initial,b.initial);assert.deepEqual(a.hps.map(x=>x.hp),b.hps.map(x=>x.hp));assert.deepEqual(a.final,b.final);assert.ok(b.fallback);assert.equal(Object.keys(b.paints).length,0);
-          console.log('HV_KD_FALLBACK_EXACT',JSON.stringify({hits:b.hps.length-1,total:b.final.length,peak:b.cachePeak,max:b.cacheMax}));
+          const originalCues=r=>r.cues.filter(([,c])=>/^khiet-dan-ultimate(?:-vfx|-hit)?$/.test(c));
+          const A=originalCues(a),B=originalCues(b);
+          assert.equal(A.length,3);assert.deepEqual(A.map(c=>c.slice(1)),B.map(c=>c.slice(1)));
+          assert.ok(!b.cues.some(([,c])=>c.startsWith('khiet-dan-ultimate-night-')));
+          const release=r=>originalCues(r).find(([,c])=>c==='khiet-dan-ultimate')[0];
+          for(let i=1;i<=6;i++){
+            assert.ok(Math.abs(a.hps[i].sourceAge-b.hps[i].sourceAge)<=35,'fallback source hit marker '+i);
+            assert.ok(Math.abs((a.hps[i].wall-release(a))-(b.hps[i].wall-release(b)))<=34,'fallback release-relative hit cadence '+i);
+          }
+          assert.ok(b.preflight&&!b.preflight.ready&&!b.preflight.skipped&&b.preflight.elapsedMs>=b.preflight.timeoutMs);
+          assert.ok(b.captureFrames<=b.frameLimit&&b.cachePeak<=b.cacheMax);
+          console.log('HV_KD_FALLBACK_EXACT',JSON.stringify({hits:b.hps.length-1,total:b.final.length,peak:b.cachePeak,max:b.cacheMax,preflight:b.preflight,frameLimit:b.frameLimit,captureFrames:b.captureFrames,cues:B}));
           JS
       - name: Encode the actual 60fps recording with native cue-aligned SFX
         run: |

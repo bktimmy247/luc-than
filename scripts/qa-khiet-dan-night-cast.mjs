@@ -16,8 +16,14 @@ const unit=(id,s,team,slot,spd,energy)=>({id,sourceId:s,name:s,team,slot,hp:9000
 const heroes=[...allies.map((s,k)=>unit(k===1?'me':'ally'+k,s,side,k,k===1?400:90-k,k===1?100:0)),...foes.slice(0,count).map((s,k)=>unit('foe'+k,s,other,k,10-k,0))];
 const br=await startBrowser(),page=await br.page(W,H,dpr);let failure=null;
 const hps=[],shots=[],frames=[],samples=[];let cachePeak=0,cacheMax=0;
+const fallback=process.env.HV_KD_FALLBACK==='1';
+// #754 bounds a complex cast's decode wait to 4–12s (1100ms/page).
+// Keep the normal capture horizon unchanged. Only the deliberately blocked
+// missing-page fixture may spend that extra bounded wait before action age 0.
+const normalFrames=650,preflightCeilingMs=12000;
+let preflight=null,frameLimit=normalFrames+(fallback?Math.ceil(preflightCeilingMs/STEP):0);
 try{
- if(process.env.HV_KD_FALLBACK==='1'){await page.send('Network.enable');await page.send('Network.setBlockedURLs',{urls:['*vfx-bd-night-sky-*.webp']});}
+ if(fallback){await page.send('Network.enable');await page.send('Network.setBlockedURLs',{urls:['*vfx-bd-night-sky-*.webp']});}
  if(W<600)await page.send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',platform:'iPhone'});
  // Native image draw instrumentation is observation only: retain original drawImage and count new visible sheets.
  const OBS=String.raw`(()=>{window.__nightPaints={};const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const p=String(image?.src||'').match(/\/khiet-dan\/(vfx-bd-night-[^/]+\.webp)/);if(p)window.__nightPaints[p[1]]=(window.__nightPaints[p[1]]||0)+1;return orig.call(this,image,...args);};})();`;
@@ -46,9 +52,20 @@ try{
  const t0=await page.evaluate(`(()=>{const t=performance.now();/* Existing scheduler hold: isolate the tested cast from subsequent-turn +6 energy. */window.__HV_TURN_HOLD=true;window.__castInitial=__HON_VIET__.getUnits().map(u=>({id:u.id,hp:u.hp,energy:u.energy,shield:u.shield,statuses:u.statuses}));window.__done=0;window.__final=null;__HON_VIET__.qaForceAuthoredAction("me","ultimate").then(ok=>{if(!ok){window.__done=-1;return}window.__done=performance.now();window.__final=__HON_VIET__.getUnits().map(u=>({id:u.id,hp:u.hp,energy:u.energy,shield:u.shield,statuses:u.statuses}));},e=>{window.__done=-1;window.__cues.push([performance.now(),"ERR "+e,1])});return t})()`);
  await page.wait('!document.documentElement.classList.contains("hv-entry-boot")',25000);
  let shot=0,doneFrame=0,doneWall=0,final=null,n=0;
- for(;n<650;n++){
-  const r=await page.evaluate(`(async()=>{await __FC.step(${STEP});const c=__HV_NATIVE_ATLAS_CACHE.inspect();const a=__HV_AUTHORED_QA().actions.find(q=>q.actor==="me"&&q.kind==="ultimate");return {done:window.__done,final:window.__final,age:a?.age??null,wall:performance.now(),hp:__HON_VIET__.getUnits().filter(u=>u.id.startsWith("foe")).map(u=>u.hp),targets:a?.targets||[],st:__HON_VIET__.getState().mode,sound:__HON_VIET__.getState().sound,cacheBytes:c.bytes,cacheMax:c.maxBytes}})()`,true);
+ for(;n<frameLimit;n++){
+  const r=await page.evaluate(`(async()=>{await __FC.step(${STEP});const c=__HV_NATIVE_ATLAS_CACHE.inspect();const a=__HV_AUTHORED_QA().actions.find(q=>q.actor==="me"&&q.kind==="ultimate");return {done:window.__done,final:window.__final,age:a?.age??null,preflight:a?.preflight??null,wall:performance.now(),hp:__HON_VIET__.getUnits().filter(u=>u.id.startsWith("foe")).map(u=>u.hp),targets:a?.targets||[],st:__HON_VIET__.getState().mode,sound:__HON_VIET__.getState().sound,cacheBytes:c.bytes,cacheMax:c.maxBytes}})()`,true);
   if(r.done<0)throw Error('cast failed');if(!(r.cacheBytes>=0&&r.cacheMax>0&&r.cacheBytes<=r.cacheMax))throw Error('decoded atlas limit exceeded or unavailable');cachePeak=Math.max(cachePeak,r.cacheBytes);cacheMax=r.cacheMax;
+  if(fallback&&!preflight&&r.preflight){
+   preflight=r.preflight;
+   const p=preflight;
+   assert.ok(Number.isInteger(p.pages)&&p.pages>0&&p.bytes>0&&p.bytes<=Math.min(p.budget,28*2**20),'missing-page real preflight working set');
+   assert.equal(p.timeoutMs,Math.max(4000,Math.min(preflightCeilingMs,p.pages*1100)),'actual runtime preflight deadline');
+   assert.equal(p.ready,false,'deliberately blocked scene page must stay unavailable');
+   assert.equal(p.skipped,false,'fallback must be a genuine timeout, not skip');
+   assert.ok(p.elapsedMs>=p.timeoutMs&&p.elapsedMs<=p.timeoutMs+100,'decode wait met the finite runtime deadline');
+   frameLimit=normalFrames+Math.ceil(p.timeoutMs/STEP);
+   console.log('HV_KD_FALLBACK_PREFLIGHT:'+JSON.stringify({preflight:p,normalFrames,frameLimit}));
+  }
   const wall=r.wall-t0,key=r.hp.join(',');
   if(!doneFrame&&hps.at(-1)?.hp!==key)hps.push({wall:Math.round(wall),sourceAge:r.age,hp:key});
   if(!doneFrame&&r.age!==null)samples.push([Math.round(wall),r.age]);
@@ -62,10 +79,14 @@ try{
  }
  const err=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description?.slice(0,300));
  const initial=await page.evaluate('__castInitial');assert.deepEqual(initial,castBoundary.units,'native forced action starts at exact armed snapshot');const cues=await page.evaluate('__cues'),profile=await page.evaluate('({userAgent:navigator.userAgent,deviceMemory:navigator.deviceMemory||null})'),paints=await page.evaluate('__nightPaints'),proof=await page.evaluate('(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.actor==="me")'),failRequests=br.requestLog.filter(r=>r.status>=400&&/\/khiet-dan\//.test(r.url));
- const report={revision:process.env.HV_KD_REVISION||'local',candidate:process.env.HV_KD_CANDIDATE==='1',side,speed,size,record,count,dpr,profile,shots,hps,samples,cues:cues.map(([t,c,rate])=>[Math.round(t-t0),c,rate]),proof:proof.map(x=>({...x,at:Math.round(x.at-t0)})),doneWall,frames,armed,castBoundary,initial,final,cachePeak,cacheMax,fallback:process.env.HV_KD_FALLBACK==='1',errors:err,failRequests,paints};
+ const report={revision:process.env.HV_KD_REVISION||'local',candidate:process.env.HV_KD_CANDIDATE==='1',side,speed,size,record,count,dpr,profile,shots,hps,samples,cues:cues.map(([t,c,rate])=>[Math.round(t-t0),c,rate]),proof:proof.map(x=>({...x,at:Math.round(x.at-t0)})),doneWall,frames,armed,castBoundary,initial,final,cachePeak,cacheMax,fallback,preflight,frameLimit,captureFrames:Math.min(n+1,frameLimit),errors:err,failRequests,paints};
  writeFileSync(join(out,'meta.json'),JSON.stringify(report,null,2));
- console.log('HV_KD_CAST:'+JSON.stringify({revision:report.revision,side,speed,size,count,hps,doneWall,cues:report.cues.filter(([,c])=>c.startsWith('khiet-dan-ultimate')),shots:shots.length,armed:{round:armed.round,actionCount:armed.actionCount,currentId:armed.currentId},paints,cachePeak,cacheMax,errors:err,failRequests}));
+ console.log('HV_KD_CAST:'+JSON.stringify({revision:report.revision,side,speed,size,count,hps,doneWall,cues:report.cues.filter(([,c])=>c.startsWith('khiet-dan-ultimate')),shots:shots.length,armed:{round:armed.round,actionCount:armed.actionCount,currentId:armed.currentId},paints,cachePeak,cacheMax,preflight,frameLimit,captureFrames:report.captureFrames,errors:err,failRequests}));
  if(err.length||failRequests.length||!doneFrame||shot!==marks.length||hps.length!==7||hps[0].hp!==new Array(count).fill(90000).join(',')||shots.some(s=>s.targets.length!==count))throw Error('incomplete native cast or six hit sequence');
+ if(fallback){
+  assert.ok(preflight&&!preflight.ready&&!preflight.skipped,'actual timeout observed before completing the fallback cast');
+  assert.ok(report.captureFrames<=frameLimit&&doneWall<=frameLimit*STEP,'fallback completed within the bounded capture horizon');
+ }
  if(report.candidate){
   for(const key of ['sky','meteor','pool','cloud','blast','shards'])if(!Object.entries(paints).some(([file,n])=>file.startsWith('vfx-bd-night-'+key+'-')&&n>0))throw Error('native painter never drew '+key);
  }else if(Object.keys(paints).length)throw Error('baseline unexpectedly used new assets');
