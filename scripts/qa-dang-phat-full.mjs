@@ -100,6 +100,10 @@ for(const cfg of cases){
    if(q.age!=null&&active==null){active=q.t;t0=q.t;row.targets=q.a;}
    const k=JSON.stringify(q.hp);if(hpSteps.at(-1)?.hp!==k)hpSteps.push({wall:Math.round(q.t-wall0),age:q.age,hp:k});
    if(q.preflight)row.preflight=q.preflight;
+   // Observe the actual native stage plan before recovery deletes the action.
+   // No setter, no changed clock or gameplay: the scheduled H.at values are not sampled render ages.
+   if(q.age!=null&&!row.plannedStage){const plan=await p.evaluate(`(()=>{const i=[...authoredActions].find(x=>x.actor.id==='me'&&x.kind==='ultimate');return i?.stagePlan?.hits?.length?{hits:i.stagePlan.hits.map(h=>[h.id,h.at]),rate:i.clock?.rate}:null;})()`);if(plan){row.plannedStage=plan.hits;row.sourceRate=plan.rate;}}
+
    if(active!==null){
     ages.push([Math.round(q.t-active),q.age]);
     if(cfg.clip){const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:80});writeFileSync(join(dir,'frames','f'+String(frames).padStart(5,'0')+'.jpg'),Buffer.from(im.data,'base64'));frames++;}
@@ -115,8 +119,8 @@ for(const cfg of cases){
    if(q.done){assert.ok(q.done>0,'native action failed');if(!done){done=n;row.after=await p.evaluate(snapExpr);}if(n>=done+190)break;}
   }
   assert.ok(active!==null&&done>0,'native cast did not finish');assert.ok(stills.length>=6,'native markers captured');
-  assert.ok(row.after,'cast completion snapshot');assert.ok(n>=done+190,'full aftermath sampled');row.afterTail=await p.evaluate(snapExpr);row.hpSteps=hpSteps;row.stills=stills;row.activeMs=Math.round(active-wall0);
-  row.completed=true;row.ages=ages.filter((_,i)=>i%20===0);row.maskPath=maskPath.filter((_,i)=>i%8===0);row.nativeStage=await p.evaluate('window.__HV_VFX_TIMING_PROOF.filter(x=>x.actor==="me"&&x.marker==="stage-hit")');assert.equal(new Set(row.nativeStage.map(x=>x.target)).size,cfg.n,'one real staged hit per enemy');row.stageOffsets=row.nativeStage.map(x=>[x.target,Math.round(x.at-row.nativeStage[0].at)]);row.doneFromActive=Math.round((await p.evaluate('window.__castDone'))-active);
+  assert.ok(row.after,'cast completion snapshot');assert.ok(row.plannedStage?.length===cfg.n&&Number.isFinite(row.sourceRate)&&row.sourceRate>0,'read-only native planned source hits and post-release rate');assert.ok(n>=done+190,'full aftermath sampled');row.afterTail=await p.evaluate(snapExpr);row.hpSteps=hpSteps;row.stills=stills;row.activeMs=Math.round(active-wall0);
+  row.completed=true;row.ages=ages.filter((_,i)=>i%20===0);row.maskPath=maskPath.filter((_,i)=>i%8===0);row.nativeStage=await p.evaluate('window.__HV_VFX_TIMING_PROOF.filter(x=>x.actor==="me"&&x.marker==="stage-hit")');assert.equal(new Set(row.nativeStage.map(x=>x.target)).size,cfg.n,'one real staged hit per enemy');row.stageOffsets=row.nativeStage.map(x=>[x.target,Math.round(x.at-row.nativeStage[0].at)]);assert.deepEqual(row.plannedStage.map(x=>x[0]),row.nativeStage.map(x=>x.target),'exact native hits follow captured source plan');row.doneFromActive=Math.round((await p.evaluate('window.__castDone'))-active);
   row.cues=await p.evaluate('window.__cues');row.nativeAudio=await p.evaluate(`(()=>window.HonVietSfx?.timingEvents?.().filter(x=>x.event?.startsWith('dang-phat-yeu-co-ultimate')).map(x=>({event:x.event,accent:x.accent,cuePerformanceMs:x.cuePerformanceMs,requestedPerformanceMs:x.requestedPerformanceMs,dominantCueMs:x.dominantCueMs,gain:x.gain})))()`);row.releaseCue=row.cues.find(x=>x[1]==='dang-phat-yeu-co-ultimate')?.[0]??null;row.hitCue=row.cues.find(x=>x[1]==='dang-phat-yeu-co-ultimate-hit')?.[0]??null;row.cueGap=row.releaseCue!=null&&row.hitCue!=null?Math.round(row.hitCue-row.releaseCue):null;
   const hpd=row.before.map(a=>{const b=row.after.find(x=>x.id===a.id);return [a.id,b.hp-a.hp]});row.hpDelta=hpd;
   row.shieldDelta=row.before.map(a=>[a.id,row.after.find(b=>b.id===a.id).shield-a.shield]);
