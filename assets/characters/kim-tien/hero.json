@@ -754,19 +754,22 @@
               "keys": [
                 {
                   "at": 270,
-                  "ref": "target",
-                  "dx": -0.9,
-                  "dy": -0.66,
-                  "s": 1,
-                  "rot": 4,
+                  "ref": "home",
+                  "dx": 0.75,
+                  "dy": -0.6,
+                  "s": 0.8,
+                  "rot": -4,
                   "clamp": false
                 },
                 {
                   "at": 420,
+                  "ref": "target",
                   "dx": -0.3,
                   "dy": -0.72,
+                  "s": 1,
                   "rot": -6,
-                  "ease": "out"
+                  "ease": "io",
+                  "clamp": false
                 },
                 {
                   "at": 570,
