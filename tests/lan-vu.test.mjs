@@ -39,11 +39,11 @@ test('basic: one bite, and a full lion spits everything at the same foe, once',(
 test('ultimate: every foe takes the same total whatever the size of the team, last blow on all',()=>{
  const sum={};for(const n of [6,5,4,3,2,1]){const e=make(n),k=e.events.length;assert.ok(e.act(ME,'ultimate').ok);const d=hits(e,ME,k);
   const per=Array.from({length:n},(_,i)=>d.filter(x=>x.targetId==='2:foe'+i).reduce((a,x)=>a+x.amount,0));sum[n]=per[0];
-  for(const v of per)assert.ok(Math.abs(v/per[0]-1)<.02,n+': '+per);assert.equal(d.length,6+n);}
+  for(const v of per)assert.ok(Math.abs(v/per[0]-1)<.02,n+': '+per);assert.equal(d.length,T.hops+n);}
  for(const v of Object.values(sum))assert.ok(Math.abs(v/sum[6]-1)<.02,JSON.stringify(sum));
 });
 test('ultimate: he crosses the formation in a zigzag, and the engine tells the stage the same path',()=>{
- const e=make(),r=e.act(ME,'ultimate',null,{deferAuthored:true});assert.deepEqual([...r.path],[...T.path].map(i=>'2:foe'+i));
+ const e=make(),r=e.act(ME,'ultimate',null,{deferAuthored:true});assert.deepEqual([...r.path],[...T.order].map(k=>'2:foe'+T.path[k]));
 });
 test('ultimate: what the lion holds is shared by the foes still standing at the last blow',()=>{
  const e=make(3);e.act(F,'basic',ME);const h=held(e),k=e.events.length;e.act(ME,'ultimate');
