@@ -1345,6 +1345,7 @@ function drawAuthoredStage(ctx,info,age){
  // area.stageVariant: several pieces of the same clip, each on its own clock (bloom only on the main piece).
  const V=plan.spawns?plan.carry||{}:null;
  const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
+  if(authoredFungusV4Ready(info)){const a=(alpha==null?1:alpha)*.26;if(a>.003)drawAuthoredVfxClip(ctx,def,spec.area.vfx,ca,x,y+h*.24,size*(main?.68:.59),{mirror:flip?!mirror:mirror,alpha:a});return;}
   drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y,size,{mirror:flip?!mirror:mirror,alpha});
   if(bl&&main){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(Number(bl.alpha)||.3)*(alpha==null?1:alpha);const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y+(bs-1)*size*.25,size*bs,{mirror:flip?!mirror:mirror});ctx.restore();}
  };
@@ -1831,7 +1832,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(authoredFungusV4Ready(info)?.42:1));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -1893,7 +1894,146 @@ function authoredBackdropSmoke(k,a0,a1,speed){
 function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
 // ground cells are baked around world (1150,560); move them under the real foes
 function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+// Nấm Độc's Rebirth: original sculpted fungi and pressure sprites, painted offline.
+// Only presentation: the existing stage plan remains the source of every real contact and its SFX.
+// A missing/evicted atlas must leave the original stage, grade and flourish intact.
+const AUTHORED_FUNGUS_V4_ART=['atmosphere','crown','ground','plume','shock','flakes'].map(k=>'vfx-bd-fungus-v4-'+k);
+function authoredFungusV4Ready(info){
+ const b=info?.spec?.cinematic?.backdrop;
+ if(b?.theme!=='fungus-rebirth-v4'||info.def?.slug!=='nam-doc-tieu-vu')return false;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return false;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
+ return AUTHORED_FUNGUS_V4_ART.every(key=>info.def.clips?.[key]?.pages?.[0]?.src&&authoredBackdropImg(info.def,key));
+}
+function drawAuthoredFungusV4(k,over){
+ const {age,hit,stage,rect,fx,fy,ax,ay,W,H}=k;
+ if(!authoredFungusV4Ready(k.info))return;
+ const contacts=stage?.hits?.length?stage.hits:k.foes.map((q,i)=>({...q,i,at:hit}));
+ if(!contacts.length)return;
+ const first=Math.min(...contacts.map(q=>q.at)),last=Math.max(...contacts.map(q=>q.at));
+ const rel=Number(k.info.spec.release)||2280,end=Number(k.info.spec.recovery)||4032;
+ const U=rect||{l:0,t:0,r:W,b:H},height=U.b-U.t,dir=stage?.dir||(fx>=ax?1:-1),h=stage?.h||115;
+ const clamp=(v,l,r)=>Math.min(Math.max(v,l),Math.max(l,r)),sat=v=>clamp(v,0,1),sm=authoredBackdropSm;
+ const cut=(ax+fx)*.5,margin=Math.max(4,h*.06);
+ const l=dir>0?Math.max(U.l+margin,cut):U.l+margin,r=dir>0?U.r-margin:Math.min(U.r-margin,cut);
+ const width=r-l;if(!(width>h*.5&&height>h))return;
+ const cx=(l+r)*.5,top=Math.min(...contacts.map(q=>q.y)),bottom=Math.max(...contacts.map(q=>q.y));
+ // stable anchors are native stage positions, not the temporary knockback coordinates of an impacted unit.
+ const mx=clamp(fx,l+width*.34,r-width*.34),my=clamp(fy+h*.26,U.t+height*.55,U.b-h*.25);
+ const alpha=k.a*k.lv,fade=1-sm((age-(end-360))/360);
+ const sprite=(name,cell,x,y,w,ht,rot,a)=>{
+  if(!(w>0&&ht>0&&a>.003))return;
+  authoredBackdropSprite(k,'vfx-bd-fungus-v4-'+name,cell,x,y,w,ht,rot,Math.min(1,a),'source-over');
+ };
+ const adaptX=(x,w)=>clamp(x,l+w/2,r-w/2);
+ const ground=(x,y,w,ht,p,a)=>sprite('ground',Math.min(3,Math.floor(sat(p)*4)),adaptX(x,w),y,w,ht,0,a);
+ const roll=(x,y,w,ht,p,a,flip)=>{
+  // Image cell 1 is the wide sweeping billow. Its shape is adapted to a flat floor perspective.
+  const ctx=k.ctx;ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.translate(-x,-y);
+  sprite('plume',1,adaptX(x,w),y,w,ht,0,a);ctx.restore();
+ };
+ const crowns=[
+  // Three distinct depth planes. The largest ancient crown owns the skyline, with two secondary
+  // growths flanking it; behind the actual units, not row overlays or tiny cloned mushrooms.
+  {x:mx,y:my,ht:height*.67,w:width*.91,t:rel-270,frame:0,a:1,lead:1},
+  {x:cx+dir*width*.26,y:clamp(top+h*.36,U.t+height*.39,U.b-h*.3),ht:height*.46,w:width*.54,t:rel-155,frame:1,a:.85,lead:0},
+  {x:cx-dir*width*.22,y:clamp(bottom+h*.12,U.t+height*.55,U.b-h*.20),ht:height*.49,w:width*.56,t:rel+65,frame:2,a:.92,lead:0}
+ ];
+ if(!over){
+  // Shift the whole arena to an ancient plum forest. Retain the actual temple stone texture;
+  // source-over dark canopy texture is independently feathered, with no white flash.
+  authoredBackdropGrade(k,[.23,.17,.28],k.lv*.61);
+  sprite('atmosphere',0,(U.l+U.r)*.5,(U.t+U.b)*.5,U.r-U.l,height,0,alpha*.70);
+  // Gồng: spores race underground; growing roots expand in front of the caster's original animation.
+  const gp=sm((age-k.from)/Math.max(1,rel-k.from));
+  ground(cx,fy+h*.18,width*.97,Math.min(height*.48,bottom-top+h*1.35),gp,alpha*.91*fade);
+  if(age<first){
+   const lead=sat((age-(rel-330))/330),tail=1-sm((age-rel)/Math.max(1,first-rel));
+   // A weighted seed front drives towards the enemy; earthy shadow precedes the real growth.
+   const x=ax+(mx-ax)*(.75*lead+.25*lead*lead),y=ay+(my-ay)*lead;
+   const w=h*(.40+.60*lead),ht=h*(.21+.20*lead);
+   sprite('plume',1,clamp(x,U.l+w/2,U.r-w/2),y+h*.04,w,ht,0,alpha*sm(lead/.2)*tail*.72);
+  }
+  // Phóng: the front drives into the soil; spring-loaded growth rises from roots and briefly overshoots.
+  const trees=crowns.slice().sort((a,b)=>a.y-b.y);
+  for(const m of trees){
+   const dt=age-m.t;if(dt<0)continue;
+   const raise=(dt<160?.16*sm(dt/160):.16+.84*(1-Math.pow(1-sat((dt-160)/235),3)));
+   const rebound=dt>=395?Math.sin((dt-395)/52)*.075*Math.exp(-(dt-395)/190):0;
+   // Pressure compresses the crown for a readable held breath, then it slams down and recoils at the final real hit.
+   const inhale=sm((age-(last-180))/80)*(1-sm((age-last)/75));
+   const recoil=age>=last?Math.sin((age-last)/58)*.13*Math.exp(-(age-last)/200):0;
+   const dy=m.lead?3.5:2;const f=1-sm((age-(end-430))/430),g=Math.max(.015,raise*(1+rebound-recoil-inhale*.10));
+   const y=m.y,sz=Math.min(m.ht,Math.max(h*.42,y-U.t-margin)),tw=m.w*(.42+.58*Math.sqrt(raise))*(1+.10*inhale+.05*recoil),th=sz*g;
+   const x=adaptX(m.x,tw),sway=(1-sm((age-last)/250))*Math.sin((dt+dy*150)/180)*.017;
+   ground(x,y+h*.08,Math.min(width*.96,tw*1.25),h*.48,raise,alpha*f*.90);
+   if(th>margin) sprite('crown',m.frame,x,y-th*.47,tw,th,sway,Math.min(1,alpha*f*m.a*sm(raise/.26)*1.30));
+  }
+  // Keep the native painted mushroom frames visible as small rooted secondary detail.
+  // The original stage's motion and schedule are neither changed nor replaced.
+  if(stage?.spawns?.length){
+   const spec=k.info.spec,c=k.def.clips[spec.area.vfx],fm=Number(c?.frameMs)||60,n=Number(c?.frames)||1;
+   for(const s of stage.spawns.slice().sort((a,b)=>a.y-b.y)){
+    const p=authoredStagePieceAt(stage,s,age,rel,fm,n);if(!p)continue;
+    const z=Math.min(p.size*(s.main?.68:.59),width*.76*(c.cellH/c.cellW)),half=z*c.cellW/c.cellH*.5;
+    const x=adaptX(p.x,half*2),y=p.yd+h*.24;
+    k.ctx.save();k.ctx.globalAlpha=1;k.ctx.globalCompositeOperation='source-over';
+    drawAuthoredVfxClip(k.ctx,k.def,spec.area.vfx,age-s.clipStart,x,y,z,{mirror:s.mirror?dir>0:dir<0,alpha:p.alpha*fade*.76});k.ctx.restore();
+   }
+  }
+  // Cao trào: pressure explodes on each *real* target contact. A narrow rising geyser appears
+  // behind the target first; its tall dark body and green core hit hard, then collapse and clear.
+  for(const [i,q] of contacts.entries()){
+   const dt=age-q.at;if(dt< -115||dt>720)continue;
+   if(dt<0){const b=sm((dt+115)/115),w=Math.min(width*.43,h*(.55+.35*b));
+    // compact pressure swelling at the feet, not an extra hit
+    roll(adaptX(q.x,w),q.y+h*.04,w,h*(.25+.08*b),b,alpha*b*.73,dir<0);continue;}
+   const rise=1-Math.pow(1-sat(dt/135),3),out=1-sm((dt-230)/490),squash=1-sm((dt-320)/400);
+   const w=Math.min(width*.47,h*(.56+.38*rise+.17*sm(dt/400))),hh=Math.min(height*.34,h*(.24+1.85*rise)*(.52+.48*squash));
+   const x=adaptX(q.x+dir*h*.10*sm(dt/260),w),y=q.y-hh*.45+h*.08;
+   sprite('plume',0,x,y,w,hh,(i%2?-1:1)*.045,alpha*out*sm(dt/24)*.93);
+   const p=sat(dt/490),s=1-Math.pow(1-p,2),gw=Math.min(width*.74,h*(.35+1.08*s));
+   sprite('shock',Math.min(5,Math.floor(s*6)),adaptX(q.x,gw),q.y+h*.04,gw,h*(.20+.24*s),0,alpha*(1-sm(p))*.72);
+  }
+  // The climactic final contact discharges the canopy: the most massive expanding cluster is in
+  // the rear, not a wash over faces. It collapses into floor-hugging residue after the impact.
+  if(age>=last&&age<Math.min(end,last+760)){
+   const dt=age-last,e=1-Math.pow(1-sat(dt/165),3),f=1-sm((dt-150)/610),w=width*(.22+.73*e),hh=Math.min(height*.42,h*(.40+2.23*e));
+   sprite('plume',2,cx,clamp(fy-hh*.43+h*.12,U.t+hh*.50,U.b-hh*.50),w,hh,0,alpha*sm(dt/18)*f*.95);
+   const s=1-Math.pow(1-sat(dt/510),2),rw=width*(.23+.74*s);
+   sprite('shock',Math.min(5,Math.floor(s*6)),cx,fy+h*.15,rw,Math.min(height*.41,h*(.35+1.20*s)),0,alpha*(1-sm(dt/590))*.92);
+  }
+  return;
+ }
+ // Foreground below the faces: each real arrival sends a low rolling pressure front and solid
+ // torn cap flakes outwards. The final wave is distinct, fast first, then heavy residue coasts off.
+ for(const [i,q] of contacts.entries()){
+  const dt=age-q.at;if(dt<0||dt>560)continue;
+  const p=sat(dt/560),e=1-Math.pow(1-p,2),a=sm(dt/30)*(1-sm((dt-70)/490));
+  const w=Math.min(width*.66,h*(.44+1.05*e)),x=adaptX(q.x+dir*h*.36*e,w);
+  roll(x,q.y+h*.12,w,h*(.23+.31*e),p,alpha*a*.90,dir<0);
+  for(let j=0;j<5;j++){
+   const id=i*11+j,R=n=>authoredBackdropRand(id,n),sg=j%2?-1:1,sz=h*(.063+.118*R(2))*(1-.40*p),
+    xx=adaptX(q.x+sg*h*(.08+.92*e*(.5+.5*R(1)))+dir*h*.23*e,sz),
+    yy=q.y-h*(.03+(.44+.55*R(3))*4*p*(1-p))+h*.12*p;
+   sprite('flakes',(j+1+i)%8,xx,yy,sz,sz*1.08,sg*(R(5)*2+p*5),alpha*(1-sm(p))*.95);
+  }
+ }
+ if(age>=last&&age<Math.min(end,last+820)){
+  const dt=age-last,p=sat(dt/820),e=1-Math.pow(1-p,3),a=sm(dt/45)*(1-sm((dt-110)/710)),w=width*(.24+.72*e);
+  roll(cx,Math.min(U.b-h*.16,fy+h*.30),w,h*(.24+.51*e),p,alpha*a,dir<0);
+  // Torn chunks of the main umbrella fall along ballistic arcs from its rim; they never become damage events.
+  for(let j=0;j<11;j++){
+   const R=n=>authoredBackdropRand(j+721,n),sg=j%2?-1:1,sz=h*(.10+.14*R(2))*(1-.28*p),
+    xx=adaptX(mx+sg*width*(.08+.23*R(1)+.22*e),sz),
+    yy=clamp(my-crowns[0].ht*(.58+.25*R(3))-h*.36*4*p*(1-p)+crowns[0].ht*.68*p*p,U.t+sz*.5,U.b-sz*.5);
+   sprite('flakes',j%4,xx,yy,sz,sz,sg*(R(5)*3+p*5),alpha*(1-sm((p-.38)/.62))*.90);
+  }
+ }
+}
+
 const AUTHORED_BACKDROPS={
+ 'fungus-rebirth-v4':k=>drawAuthoredFungusV4(k,false),
  rockfall(k){ // Thạch Thai Mẫu: dust storm, boulders crash onto the foes, the ground splits and glows
   const {ctx,t,lv,hit,age,fx,fy}=k,after=age-hit;
   authoredBackdropGrade(k,[.5,.38,.3],lv);
@@ -2092,7 +2232,7 @@ function authoredInkFling(k,over){
   }}
 }
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'fungus-rebirth-v4':k=>drawAuthoredFungusV4(k,true)};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2100,7 +2240,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,info,stage:info.stagePlan||null,rect:bd.theme==='fungus-rebirth-v4'&&typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():null,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
@@ -2654,7 +2794,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age)*(authoredFungusV4Ready(info)?.28:1),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2844,7 +2984,7 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
  list.forEach((st,i)=>{
-  if((st.layer==='under')!==(layer==='under'))return;
+  if((authoredFungusV4Ready(info)||st.layer==='under')!==(layer==='under'))return;
   const c=info.def.clips[st.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
   let P=info.strikePlans[i];
   if(!P){
