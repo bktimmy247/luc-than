@@ -12103,6 +12103,20 @@ function authoredFormClip(u,def,key){
  const F=def.battle.form,to=F&&F.clips[key];if(!to||!def.clips[to]||typeof splusCombat!=='function')return key;
  return splusCombat()?.unit(u.id)?.splus?.memory?.[F.memory]&&authoredReady(authoredPage(def,to,0))?to:key;
 }
+// KHAC_AN_OPTIONAL_FALLBACK_BEGIN
+// A failed optional page must not consume the one mobile decoder slot for
+// every new strike/sweep draw. Keep the entire original legacy/native scene.
+// Return a cast-local visual spec, never mutate the canonical hero descriptor.
+function authoredKhacFullVisualSpec(def,spec,kind){
+ const key='vfx-ka-full-hybrid';
+ if(kind!=='ultimate'||def.slug!=='khac-an-lao-tuong'||spec.cinematic?.sweep?.clip!==key)return spec;
+ if(def.clips?.[key]?.pages?.[0]&&authoredReady(authoredPage(def,key,0)))return spec;
+ const cinematic={...spec.cinematic},kept=authoredStrikeList(cinematic).filter(s=>s.clip!==key);
+ delete cinematic.sweep;
+ cinematic.strike=kept.length===1?kept[0]:kept;
+ return {...spec,cinematic};
+}
+// KHAC_AN_OPTIONAL_FALLBACK_END
 async function performAuthoredAction(actor,action,target,e,battleId){
  // hero.json battle.forms["<kind>_<form>"]: another staging of the same skill while the engine names a form (Âm Dương Song Đồng)
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',form=def.battle.forms&&e?.actionForm?.(actor.id,kind),spec=(form&&def.battle.forms[kind+'_'+form])||def.battle.actions[kind];
@@ -12125,6 +12139,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   castAssets=authoredCastPreflight(def,spec,kind,[spec.clip,...vfxKeys]);
   if(castAssets)info.preflight=castAssets.report;
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId,castAssets?.report.timeoutMs??4000,castAssets?.report||null))return;
+  // KHAC_AN_OPTIONAL_SELECT_BEGIN
+  info.spec=authoredKhacFullVisualSpec(def,spec,kind);
+  // KHAC_AN_OPTIONAL_SELECT_END
   if(spec.acting?.scene&&typeof ultActing!=='undefined')await ultActing.prepare(def,spec.acting); // full-screen fire kept as bytes
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');

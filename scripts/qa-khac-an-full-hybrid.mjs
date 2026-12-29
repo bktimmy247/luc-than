@@ -37,6 +37,9 @@ for(const c of cases){
   for(let n=0;n<4&&Number(await p.evaluate('__HON_VIET__.getState().speed'))!==c.speed;n++)await p.evaluate('document.getElementById("speedButton")?.click()');
   assert.equal(Number(await p.evaluate('__HON_VIET__.getState().speed')),c.speed);
   await p.evaluate(OBS);
+  // Read-only diagnostic of the existing cache's admission calls; the wrapper
+  // delegates exactly once to ensure and does not pin, warm or alter images.
+  await p.evaluate(`(()=>{window.__kaAdmission=[];const C=window.__HV_NATIVE_ATLAS_CACHE,e=C.ensure.bind(C);C.ensure=(k,clip)=>{const im=e(k,clip);if(k.includes('vfx-ka-full-hybrid')||k==='legacy-ult:khac-an-lao-tuong:dust')__kaAdmission.push([performance.now(),k,!!im,!!(im?.complete&&im.naturalWidth)]);return im;};})()`);
   await p.evaluate(`(()=>{window.__cues=[];window.__HV_VFX_TIMING_PROOF_ENABLED=true;window.__HV_VFX_TIMING_PROOF=[];const S=window.HonVietSfx;if(S&&S.play){const base=S.play.bind(S);const w=(key,o)=>{__cues.push([performance.now(),key,Number(o?.playbackRate)||1]);return base(key,o)};try{S.play=w}catch(e){}if(S.play!==w)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==='play'?w:typeof t[k]==='function'?t[k].bind(t):t[k]});}__FC.freeze();})()`);
   for(let n=0;n<4;n++)await p.evaluate(`__FC.step(${STEP})`,true);
   row.armed=await p.evaluate('(()=>{const q=__HON_VIET__.getState();return {round:q.round,actionCount:q.actionCount,currentId:q.currentId}})()');
@@ -70,6 +73,8 @@ for(const c of cases){
   assert.ok(row.final&&row.final.filter(u=>u.id.startsWith('foe')).every(u=>u.hp<90000),'each foe actual HP changed');
   row.timeout=await p.evaluate(`(()=>{const x=window.__HV_AUTHORED_LAST_TIMEOUT;return x?{hero:x.hero,keys:x.keys,elapsed:x.at-window.__castStartDate}:null})()`);
   row.legacyScene=await p.evaluate('typeof legacyUltScene!=="undefined"&&legacyUltScene.lastError===null');
+  row.admission=(await p.evaluate('window.__kaAdmission')).map(([t,k,im,ready])=>[Math.round(t-t0),k,im,ready]);
+
   row.paints=await p.evaluate('__kaOld');row.oldCrops=await p.evaluate('__kaCrops');row.newPaints=await p.evaluate('__kaNew');row.newCrops=await p.evaluate('__kaNewCrops');
   for(const k of ['chip','cloud','cracks','dust','light','print','seal'])assert.ok(Object.entries(row.paints).some(([f,n])=>f.startsWith('lu-'+k+'-')&&n>0),'old legacy '+k);
   for(const f of ['vfx-basic-aeb1a9fc.webp','vfx-ultimate-5159d1ab.webp'])assert.ok(row.paints[f]>0,'original authored page '+f);
@@ -88,6 +93,9 @@ for(const c of cases){
    assert.ok(row.timeout.elapsed>=4000&&row.timeout.elapsed<=4100,'actual bounded ordinary deadline');
    assert.ok(row.activeWall>=4000&&row.activeWall<=7200,'cast starts after bounded timeout (+ native SFX prep)');
    assert.equal(row.legacyScene,true,'legacy scene reported no error');
+   assert.ok(row.admission.some(x=>x[1].includes('vfx-ka-full-hybrid')),'new page genuinely attempted before fallback');
+   assert.ok(!row.admission.some(x=>x[0]>row.activeWall+17&&x[1].includes('vfx-ka-full-hybrid')),'no failed new-page request after native cast starts');
+   assert.ok(row.admission.some(x=>x[1]==='legacy-ult:khac-an-lao-tuong:dust'&&x[3]),'original dust ready on native contact');
   }
   row.errors=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);// /__blank is our deliberate 404 navigation to establish same-origin
   // sessionStorage; browsers also request an optional /favicon.ico. Neither is a game asset.
@@ -96,6 +104,27 @@ for(const c of cases){
   row.failRequests=requests.filter(e=>!(e.status===404&&['/__blank','/favicon.ico'].includes(e.url)));
   assert.deepEqual(row.errors,[]);assert.deepEqual(row.failRequests,[]);
   if(c.record){assert.ok(frames.length>=250&&frames.every((f,i)=>i===0||Math.abs(f.wall-frames[i-1].wall-STEP)<.15),'real continuous capture');for(const f of ['ultimate.wav','ultimate-vfx.wav','ultimate-hit.wav'])copyFileSync(join('assets/audio/sfx/khac-an-lao-tuong',f),join(dir,f));}
+
+  // Unblock the optional page, then repeat the same actor through the existing
+  // qaForceAuthoredAction entry (which solely arms test energy). It proves the
+  // first visual fallback did not mutate the canonical hero or a global flag.
+  if(candidate&&c.missing){
+   await p.send('Network.setBlockedURLs',{urls:[]});
+   await p.evaluate(`(()=>{window.__kaNew={};window.__kaNewCrops={};window.__kaOld={};window.__kaCrops={};window.__kaAdmission=[];window.__HV_VFX_TIMING_PROOF=[];window.__kaFirstTimeout=window.__HV_AUTHORED_LAST_TIMEOUT;window.__retryDone=0;window.__retryBefore=${snap};__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>window.__retryDone=ok?performance.now():-1,e=>{window.__retryDone=-1;});})()`);
+   let retryDone=0,m=0,retryPeak=0;
+   for(;m<1050;m++){await sleep(STEP);const r=await p.evaluate(`(async()=>{await __FC.step(${STEP});const p=__HV_NATIVE_ATLAS_CACHE.inspect();return {done:window.__retryDone,bytes:p.bytes,maxBytes:p.maxBytes}})()`,true);assert.ok(r.done>=0);retryPeak=Math.max(retryPeak,r.bytes);assert.ok(r.bytes<=r.maxBytes);
+    if(r.done){if(!retryDone)retryDone=m+1;if(m>=retryDone+190)break;}}
+   assert.ok(retryDone&&m>=retryDone+190,'second real cast completes and aftermath');
+   const after=await p.evaluate(snap),before=await p.evaluate('__retryBefore'),newDraws=await p.evaluate('__kaNew'),oldDraws=await p.evaluate('__kaOld'),contacts=await p.evaluate('window.__HV_VFX_TIMING_PROOF.filter(x=>x.actor==="me"&&x.marker==="stage-hit")');
+   assert.equal(contacts.length,c.n);assert.equal(new Set(contacts.map(x=>x.target)).size,c.n);assert.ok(after.filter(u=>u.id.startsWith('foe')).every(u=>u.hp<before.find(x=>x.id===u.id).hp));assert.equal(after.find(u=>u.id==='me').energy,40);
+   assert.ok(newDraws['vfx-ka-full-hybrid-42355e26.webp']>0,'same actor next native cast restores new visual');
+   for(const k of ['chip','cloud','cracks','dust','light','print','seal'])assert.ok(Object.entries(oldDraws).some(([f,n])=>f.startsWith('lu-'+k+'-')&&n>0),'second cast old legacy '+k);
+   assert.equal(await p.evaluate('window.__HV_AUTHORED_LAST_TIMEOUT===window.__kaFirstTimeout'),true,'no new timeout after optional image becomes available');
+   const retryErrors=p.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);
+   const retryHttp=br.requestLog.slice(requestStart).filter(e=>e.status>=400&&!(e.status===404&&['/__blank','/favicon.ico'].includes(e.url)));
+   assert.deepEqual(retryErrors,[]);assert.deepEqual(retryHttp,[]);
+   row.retry={newDraws,oldDraws,contacts:contacts.length,cachePeak:retryPeak,before,after,tail:m-retryDone,errors:retryErrors,http:retryHttp};
+  }
   row.record=!!c.record;row.candidate=candidate;row.revision=process.env.HV_KA_REVISION||'local';row.size=c.w+'x'+c.h;row.count=c.n;row.completed=true;
   writeFileSync(join(dir,'meta.json'),JSON.stringify(row,null,2));
   console.log('HV_KA_FULL_CASE',c.name,JSON.stringify({old:row.paints,new:row.newPaints,newFrames:row.newFrameSet,contacts:contacts.length,preflight:row.preflight,peak,maxBytes,done:row.doneWall,tail:n-done,final:row.final,cues:row.cues}));

@@ -29,3 +29,19 @@ test('canonical fold points at exact new page and retains all old eight legacy a
  const b=readFileSync('battle.html','utf8'),r=readFileSync('src/runtime/legacy-ult-scene.js','utf8');const table=JSON.parse(b.match(/var AUTHORED_HEROES=(.*);\n/)[1]);assert.equal(Object.keys(table).length,81);
  assert.ok(JSON.stringify(table[hero.sourceId]).includes(P.file));for(const f of ['lu-chip-b184202f.webp','lu-cloud-3ac0bdd1.webp','lu-cracks-b3952f54.webp','lu-dust-f651a262.webp','lu-glow-8949b5f6.webp','lu-light-f7c7642a.webp','lu-print-00112286.webp','lu-seal-9f36f17e.webp'])assert.ok(r.includes(f));
 });
+test('only a genuinely unavailable scoped optional atlas selects exact old cast-local visual spec; next cast can use full canonical art',async()=>{
+ const vm=await import('node:vm'),runtime=readFileSync('src/runtime/authored-hero.js','utf8');
+ const helper=runtime.match(/\/\/ KHAC_AN_OPTIONAL_FALLBACK_BEGIN[\s\S]*?\/\/ KHAC_AN_OPTIONAL_FALLBACK_END\n/),invoke=runtime.match(/  \/\/ KHAC_AN_OPTIONAL_SELECT_BEGIN[\s\S]*?  \/\/ KHAC_AN_OPTIONAL_SELECT_END\n/);
+ assert.ok(helper&&invoke);assert.equal(sha(runtime.replace(helper[0],'').replace(invoke[0],'')),'f3ca1f91eff5a40ae1b797518e8388c13dc24015ade97e2f4fc7e5b8a6009167','removing only scoped helper and dispatch restores prior shared runtime byte-for-byte');
+ assert.ok(runtime.indexOf('await awaitAuthoredClips(def,[spec.clip,...vfxKeys]')<runtime.indexOf(invoke[0]),'only select after bounded native readiness');
+ const original=structuredClone(hero.battle.actions.ultimate),def={slug,clips:{[key]:{pages:[{}]}}},snapshot=JSON.stringify(original);let ready=false,requests=0;
+ const box=vm.createContext({Array,Object,authoredStrikeList:c=>Array.isArray(c.strike)?c.strike:[c.strike],authoredPage:(d,k,i)=>{assert.equal(d,def);assert.equal(k,key);assert.equal(i,0);requests++;return ready?{complete:true,naturalWidth:1764}:null;},authoredReady:im=>!!im?.complete});
+ vm.runInContext(helper[0],box);
+ const f=box.authoredKhacFullVisualSpec;
+ const fallback=f(def,original,'ultimate');assert.equal(requests,1);assert.notEqual(fallback,original);
+ const expected=structuredClone(original);expected.cinematic.strike=expected.cinematic.strike[0];delete expected.cinematic.sweep;
+ assert.deepEqual(JSON.parse(JSON.stringify(fallback)),expected,'exact original stage, strike, wash, linger, cues and every other old field');
+ assert.equal(JSON.stringify(original),snapshot);assert.deepEqual(f({slug:'other',clips:def.clips},original,'ultimate'),original);assert.equal(f(def,original,'basic'),original);assert.equal(requests,1);
+ ready=true;assert.equal(f(def,original,'ultimate'),original,'next cast reattempts and uses ALL native/new layers when ready');assert.equal(requests,2);assert.equal(JSON.stringify(original),snapshot);
+ assert.ok(readFileSync('battle.html','utf8').includes(runtime));
+});
