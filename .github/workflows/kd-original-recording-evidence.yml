@@ -1,0 +1,48 @@
+name: Khiết Đan original native video evidence (QA only)
+on:
+  push:
+    branches: ['dot/khiet-dan-original-recording-evidence']
+  pull_request:
+    paths: ['.github/workflows/kd-original-recording-evidence.yml']
+permissions: {contents: read}
+jobs:
+  original-recording:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 22ac69427b30add2e5c336e43a2b1116eb011fe4
+          path: recorder
+          sparse-checkout: scripts/qa-khiet-dan-night-cast.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with: {ref: df6364a616c8f08d610884dd11cc84c3730e5773, path: original}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Build immutable original and run actual continuous native x1 cast
+        run: |
+          cd original
+          test "$(git rev-parse HEAD)" = df6364a616c8f08d610884dd11cc84c3730e5773
+          cp ../recorder/scripts/qa-khiet-dan-night-cast.mjs scripts/
+          npm ci
+          npm run build
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_KD_REVISION=df6364a616c8f08d610884dd11cc84c3730e5773 node scripts/qa-khiet-dan-night-cast.mjs . ../evidence player 1 390x804 6 record
+      - name: Encode continuous native browser screenshots without duplicate sound
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -y -hide_banner -loglevel error -framerate 60 -i evidence/f%04d.jpg -vf scale=540:-2:flags=lanczos -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -movflags +faststart evidence/khiet-dan-original.mp4
+          ffmpeg -v error -i evidence/khiet-dan-original.mp4 -f null -
+          ffprobe -v error -show_streams -show_format -of json evidence/khiet-dan-original.mp4 > evidence/video-probe.json
+          sha256sum evidence/khiet-dan-original.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: khiet-dan-original-continuous-recording
+          path: |
+            evidence/khiet-dan-original.mp4
+            evidence/meta.json
+            evidence/video-probe.json
+          retention-days: 7
+          if-no-files-found: warn
