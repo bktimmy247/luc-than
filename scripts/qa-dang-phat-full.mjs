@@ -58,7 +58,7 @@ for(const cfg of cases){
  const p=await br.page(cfg.w,cfg.h,cfg.dpr);let c0=0;
  try{
   const foe=cfg.side==='player'?'enemy':'player',session='dp-full-'+label+'-'+cfg.name;
-  const roster={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,combatSeed:'dp-full-qa-'+cfg.name,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
+  const roster={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:'dp-full-qa-'+cfg.name,combatSeed:'dp-full-qa-'+cfg.name,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
    heroes:[unit('me','dang_phat_yeu_co',cfg.side,1,400),unit('pal0','khac_an_lao_tuong',cfg.side,0,83),unit('pal1','lang_nguyet',cfg.side,5,82),
     unit('pal2','tieu_linh',cfg.side,2,81),unit('pal3','xich_nhat_dao_dong',cfg.side,3,80),unit('pal4','nguyet_diep',cfg.side,4,79),
     ...source.slice(0,cfg.n).map((s,i)=>unit('foe'+i,cfg.shield&&i===1?'thach_thai_mau':s,foe,cfg.n===2?[1,4][i]:i,10-i,i===0?22000:2200))]};
@@ -83,6 +83,7 @@ for(const cfg of cases){
   // The previous real basic's native action-total receipt has a 1.8-second timer. Let it expire naturally, before the QA clock freezes.
   await p.wait("document.getElementById('actionTotal')?.hidden===true",10000);row.previousReceiptHidden=await p.evaluate("document.getElementById('actionTotal')?.hidden===true");assert.equal(row.previousReceiptHidden,true,'native preceding receipt expired without UI edit');
   row.before=await p.evaluate(snapExpr);
+  row.map=await p.evaluate('window.__HV_BATTLE_MAPS.source()');assert.ok(row.map.includes('/backgrounds-v1/'),'real map selected');
   if(cfg.shield)assert.ok(row.before.filter(x=>x.id.startsWith('foe')).every(x=>x.shield>0),'actual enemy team received native shield');
   if(!cfg.cold)assert.ok(row.before.some(x=>!x.id.startsWith('foe')&&x.hp<x.maxHp),'native opposing strike injured team');
   for(let q=0;q<4&&String(await p.evaluate('__HON_VIET__.getState().speed'))!==String(cfg.speed);q++)await p.evaluate("document.getElementById('speedButton')?.click()");

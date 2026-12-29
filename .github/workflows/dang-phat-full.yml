@@ -77,7 +77,7 @@ jobs:
           const close=(a,b,key)=>assert.ok(Math.abs(a-b)<=34,key+': '+a+' vs '+b);
           for(let i=0;i<names.length;i++){
             const a=before.results[i],b=after.results[i];assert.ok(a.completed&&b.completed&&!a.error&&!b.error,names[i]);
-            for(const key of ['before','after','afterTail','hpDelta','shieldDelta','stageOffsets','targets'])assert.deepEqual(a[key],b[key],names[i]+' '+key);
+            for(const key of ['before','after','afterTail','hpDelta','shieldDelta','stageOffsets','targets','map'])assert.deepEqual(a[key],b[key],names[i]+' '+key);
             assert.deepEqual(a.hpSteps.map(x=>[x.age,x.hp]),b.hpSteps.map(x=>[x.age,x.hp]),names[i]+' native hit source ages and HP');
             const cues=x=>x.cues.map(t=>[t[1],t[2].accent,t[2].gain,t[2].sampleCue]);
             assert.deepEqual(cues(a),cues(b),names[i]+' native cues');

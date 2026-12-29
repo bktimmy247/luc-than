@@ -271,17 +271,18 @@
               "pieces": "one",
               "layer": "under",
               "size": [
-                2.2,
-                2.25
+                2.82,
+                2.94
               ],
-              "lift": 0.18,
+              "lift": 0.34,
               "entry": "rise",
               "entryMs": 420,
               "at": -320,
               "until": 3420,
               "fade": 440,
-              "alpha": 0.88,
-              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
+              "alpha": 0.95,
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched.",
+              "x": -0.46
             },
             {
               "clip": "vfx-dp-full-material",
@@ -292,16 +293,16 @@
               "impact": 8,
               "layer": "under",
               "size": [
-                1.45,
-                1.65
+                1.68,
+                1.86
               ],
-              "lift": -0.73,
+              "lift": -0.86,
               "entry": "pop",
               "entryMs": 280,
               "at": -260,
               "until": 3650,
               "fade": 350,
-              "alpha": 0.88,
+              "alpha": 0.95,
               "mirror": "alt",
               "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
             },
@@ -314,15 +315,15 @@
               "impact": 13,
               "layer": "under",
               "size": [
-                1.25,
-                1.4
+                1.62,
+                1.84
               ],
               "lift": 0.06,
               "entry": "rise",
               "entryMs": 280,
               "at": 5,
               "fade": 300,
-              "alpha": 0.95,
+              "alpha": 1,
               "mirror": "alt",
               "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
             },
@@ -334,14 +335,14 @@
               ],
               "impact": 17,
               "size": [
-                1.0,
-                1.18
+                1.3,
+                1.45
               ],
-              "lift": -0.35,
+              "lift": -0.48,
               "entry": "none",
               "at": 30,
               "fade": 220,
-              "alpha": 0.9,
+              "alpha": 0.98,
               "mirror": "alt",
               "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
             },
@@ -355,16 +356,17 @@
               "pieces": "one",
               "layer": "under",
               "size": [
-                2.05,
-                2.14
+                2.62,
+                2.78
               ],
-              "lift": -0.92,
+              "lift": -1.22,
               "entry": "pop",
               "entryMs": 240,
-              "at": 490,
+              "at": 530,
               "fade": 450,
-              "alpha": 0.82,
-              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched."
+              "alpha": 0.92,
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; native physical thorn material only, original stage, strike, wash, linger, feel and legacy scene untouched.",
+              "x": -0.35
             }
           ],
           "sweep": {
@@ -375,7 +377,7 @@
             ],
             "from": 1250,
             "to": 1850,
-            "size": 1.05,
+            "size": 1.32,
             "lanes": 3,
             "laneLag": 35,
             "trail": 1,
