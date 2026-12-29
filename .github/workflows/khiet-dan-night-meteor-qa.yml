@@ -1,0 +1,85 @@
+name: Khiết Đan night meteor QA
+on:
+  pull_request:
+    paths:
+      - 'assets/characters/khiet-dan/hero.json'
+      - 'assets/vfx/khiet-dan/**'
+      - 'assets/audio/sfx/khiet-dan/**'
+      - 'scripts/qa-khiet-dan-night-*.mjs'
+      - 'scripts/mux-khiet-dan-night.mjs'
+      - 'scripts/hero/build-khiet-dan-night-meteor.py'
+      - 'tests/khiet-dan-night-meteor.test.mjs'
+      - '.github/workflows/khiet-dan-night-meteor-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: khiet-dan-night-meteor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ultimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/khiet-dan.test.mjs tests/khiet-dan-vfx-edge-regression.test.mjs tests/khiet-dan-night-meteor.test.mjs tests/ult-strike-4.test.mjs
+      - run: npm run build
+      - name: Build immutable original main
+        run: |
+          git fetch --no-tags --depth=1 origin df6364a616c8f08d610884dd11cc84c3730e5773
+          git worktree add --detach "$RUNNER_TEMP/kd-original" df6364a616c8f08d610884dd11cc84c3730e5773
+          cp scripts/qa-khiet-dan-night-cast.mjs "$RUNNER_TEMP/kd-original/scripts/"
+          cd "$RUNNER_TEMP/kd-original"
+          npm ci
+          npm run build
+      - name: Original and new actual browser casts, source-time screenshots, candidate 60 fps
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_KD_REVISION=df6364a616c8f08d610884dd11cc84c3730e5773 node scripts/qa-khiet-dan-night-suite.mjs "$RUNNER_TEMP/kd-original" evidence/kd-before
+          HV_KD_REVISION="$(git rev-parse HEAD)" HV_KD_CANDIDATE=1 node scripts/qa-khiet-dan-night-suite.mjs . evidence/kd-after
+      - name: Verify unchanged actual six-hit HP, cadence and final statuses
+        run: node scripts/qa-khiet-dan-night-compare.mjs evidence/kd-before evidence/kd-after evidence/kd-compare.json
+      - name: Native missing-page fallback retains full old six-hit outcome
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_KD_FALLBACK=1 HV_KD_REVISION="$(git rev-parse HEAD)" node scripts/qa-khiet-dan-night-cast.mjs . evidence/kd-fallback player 1 390x804 6 stills
+          node --input-type=module - <<'JS'
+          import {readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=JSON.parse(readFileSync('evidence/kd-before/390-player-x1/meta.json')),b=JSON.parse(readFileSync('evidence/kd-fallback/meta.json'));
+          assert.deepEqual(a.hps.map(x=>x.hp),b.hps.map(x=>x.hp));assert.deepEqual(a.final,b.final);assert.ok(b.fallback);assert.equal(Object.keys(b.paints).length,0);
+          console.log('HV_KD_FALLBACK_EXACT',JSON.stringify({hits:b.hps.length-1,total:b.final.length,peak:b.cachePeak,max:b.cacheMax}));
+          JS
+      - name: Encode the actual 60fps recording with native cue-aligned SFX
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
+          ffmpeg -version | head -1
+          node scripts/mux-khiet-dan-night.mjs evidence/kd-after/390-player-x1
+      - name: Preserve portable video bytes and representative stills
+        run: |
+          node --input-type=module - <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const root='evidence/kd-after/390-player-x1/',p=root+'khiet-dan-night-in-game.mp4',b=readFileSync(p),s=b.toString('base64');
+          console.log('HV_KD_VIDEO_META:'+JSON.stringify({bytes:b.length,sha256:createHash('sha256').update(b).digest('hex'),chunks:Math.ceil(s.length/24000)}));
+          for(let i=0;i<s.length;i+=24000)console.log('HV_KD_VIDEO64:'+String(i/24000).padStart(4,'0')+':'+s.slice(i,i+24000));
+          for(const n of ['2700','2890','3100','4500','5400','5540','5750'])console.log('HV_KD_STILL64:'+n+':'+readFileSync(root+n+'.jpg').toString('base64'));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: khiet-dan-night-evidence
+          path: |
+            evidence/kd-before/
+            evidence/kd-after/
+            evidence/kd-compare.json
+            evidence/kd-fallback/
+            !evidence/kd-after/390-player-x1/f*.jpg
+            !evidence/kd-after/390-player-x1/*.wav
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+

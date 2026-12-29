@@ -249,6 +249,42 @@
             "fade": 400,
             "alpha": 0.8,
             "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; owner 18/12/2026 (\"Thiết thi ulti đang bị tầm thường so với tướng, Khiết Đan thì xoáy nước anchor nhầm trên đầu địch chứ chưa phải dưới chân\"): xoáy nước xanh nằm phẳng dưới chân từng địch, sao chổi rơi xuống vào đó"
+          },
+          "backdrop": {
+            "theme": "night-meteor",
+            "from": 1650,
+            "full": 2650,
+            "to": 5650,
+            "out": 350,
+            "alpha": 1,
+            "ground": 1,
+            "art": [
+              "vfx-bd-night-sky",
+              "vfx-bd-night-meteor",
+              "vfx-bd-night-pool",
+              "vfx-bd-night-cloud",
+              "vfx-bd-night-blast",
+              "vfx-bd-night-shards"
+            ],
+            "source": "owner 29/12/2026: làm lại ulti chưa đạt, vầng trăng băng rạn, thiên thạch có trọng lượng, sáu nhịp nguyên gốc, nền xanh đêm và hồ băng dưới chân địch; chờ duyệt."
+          },
+          "linger": {
+            "clip": "vfx-bd-night-pool",
+            "frames": [
+              0,
+              7
+            ],
+            "band": [
+              0,
+              1
+            ],
+            "hit": 5,
+            "delay": 320,
+            "ms": 850,
+            "size": 1.48,
+            "drop": 0.31,
+            "alpha": 0.76,
+            "source": "owner 29/12/2026: hồ băng dưới chân còn dư âm; không thêm hit, không đổi âm thanh gốc."
           }
         }
       }
