@@ -89,7 +89,7 @@ jobs:
           assert.equal(before.results.length,5);assert.equal(after.results.length,5);
           for(let i=0;i<5;i++){
            const a=before.results[i],b=after.results[i];
-           assert.equal(a.name,b.name);assert.ok(a.completed&&b.completed,a.name);
+           assert.equal(a.name,b.name);assert.ok(a.completed&&b.completed,a.name);assert.equal(a.map,b.map);if(a.iphone)assert.ok(a.lowMemory&&b.lowMemory,'native iPhone UA render path');
            assert.deepEqual(a.before,b.before,a.name+' baseline');
            assert.deepEqual(a.after,b.after,a.name+' HP, nộ, shield, status and position');
            assert.deepEqual(a.hpSteps.map(x=>x.hp),b.hpSteps.map(x=>x.hp),a.name+' exact native HP/shield events');

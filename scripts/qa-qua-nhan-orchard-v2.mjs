@@ -57,21 +57,22 @@ for(const cfg of cases){
  const p=await br.page(cfg.w,cfg.h,cfg.dpr);const c0=br.requestLog.length;
  if(cfg.iphone){await p.send('Network.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3 Mobile/15E148 Safari/604.1',platform:'iPhone'});await p.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});}
  try{
-  const foe=cfg.side==='player'?'enemy':'player',session='ancient-'+label+'-'+cfg.name;
-  const roster={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,combatSeed:'ancient-qa-'+cfg.name,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
+  const foe=cfg.side==='player'?'enemy':'player',session='orchard-v2-'+cfg.name;
+  const roster={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:'ch03_boss_cua_hoang_de',combatSeed:'ancient-qa-'+cfg.name,objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
    heroes:[unit('me','qua_nhan_khong_mat',cfg.side,1,400),unit('pal0','khac_an_lao_tuong',cfg.side,0,83),unit('pal1','lang_nguyet',cfg.side,5,82),
     ...source.slice(0,cfg.n).map((s,i)=>unit('foe'+i,cfg.shield&&i===1?'thach_thai_mau':s,foe,cfg.n===2?[1,4][i]:i,10-i,i===0?22000:2200))]};
   // Only the disposable QA fixture uses a seeded randomness stream; no runtime data edits.
   await p.send('Page.addScriptToEvaluateOnNewDocument',{source:'(()=>{globalThis.__HV_TURN_HOLD=true;let z=481723;Math.random=()=>((z=(Math.imul(z,1664525)+1013904223)>>>0)/4294967296);})();'+FC});
   await p.send('Page.navigate',{url:br.origin+'/__blank'});await sleep(250);
   await p.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(roster))})`);
-  await p.send('Page.navigate',{url:br.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
+  await p.send('Page.navigate',{url:br.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session+(cfg.iphone?'&fps=1':'')});
   await p.wait('!!window.__HON_VIET__&&window.__HON_VIET__.getUnits().length==='+roster.heroes.length,60000);
   await p.evaluate(`(()=>{const a=__HON_VIET__;if(a.getState().mode!=='battle')a.start();})()`);
   await p.wait('__HON_VIET__.getState().mode==="battle"',30000);
   await p.evaluate('if(__HON_VIET__.getState().auto)__HON_VIET__.toggleAuto()');await p.wait('!document.documentElement.classList.contains("hv-entry-boot")',90000).catch(()=>{});
   await sleep(2500);
-  row.lowMemory=await p.evaluate('typeof __HV_BATTLE_LOW_MEMORY!=="undefined"&&!!__HV_BATTLE_LOW_MEMORY');if(cfg.iphone)assert.equal(row.lowMemory,true,'actual iPhone-UA low-memory path in Chromium');
+  row.map=await p.evaluate('window.__HV_BATTLE_MAPS?.entry()?.key');assert.equal(row.map,'co-moc-dinh-lang','same canonical map for both builds');
+  if(cfg.iphone){await p.wait("document.getElementById('hvFpsProbe')?.textContent?.includes('trần 30')",10000);row.lowMemory=await p.evaluate("document.getElementById('hvFpsProbe')?.textContent?.includes('trần 30')");row.userAgent=await p.evaluate('navigator.userAgent');assert.equal(row.lowMemory,true,'game own native 30fps low-memory indicator');assert.match(row.userAgent,/iPhone/);}
   // Prepare via real authored basic actions, not edited HP/statuses.
   assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('foe0','basic')"),true);await sleep(500);
   assert.equal(await p.evaluate("__HON_VIET__.qaForceAuthoredAction('me','basic')"),true);await sleep(500);
@@ -142,4 +143,3 @@ for(const cfg of cases){
 await br.close();const report={label,scope:'Native full built game Chromium responsive; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
 console.log('HV_QN_REPORT:'+JSON.stringify(report));
 if(results.some(r=>r.error||!r.completed))process.exitCode=1;
-
