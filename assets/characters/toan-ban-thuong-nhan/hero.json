@@ -285,8 +285,85 @@
               "at": 80,
               "mirror": "alt",
               "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc tiền vàng cuốn từng địch"
+            },
+            {
+              "clip": "vfx-tb-royal-board",
+              "frames": [
+                0,
+                5
+              ],
+              "impact": 4,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.05,
+              "entry": "rise",
+              "entryMs": 580,
+              "at": -510,
+              "lift": 0.63,
+              "alpha": 0.97,
+              "until": 2830,
+              "fade": 260,
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; preserve actual old owner painted sigil/coin tornado/rain, native contact cadence, SFX; draft only. Heavy carved counting board emerges above enemies, not a replacement for the sigil."
+            },
+            {
+              "clip": "vfx-tb-royal-coin",
+              "frames": [
+                0,
+                6
+              ],
+              "impact": 4,
+              "size": [
+                0.72,
+                0.86
+              ],
+              "entry": "fall",
+              "entryMs": 280,
+              "from": 1.85,
+              "at": 0,
+              "lift": 0.1,
+              "alpha": 0.95,
+              "mirror": "alt",
+              "fade": 135,
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; preserve actual old owner painted sigil/coin tornado/rain, native contact cadence, SFX; draft only. Each physical coin plunges head-first into its true stage contact, with tail and recoil."
+            },
+            {
+              "clip": "vfx-tb-royal-burst",
+              "frames": [
+                0,
+                5
+              ],
+              "impact": 1,
+              "size": [
+                0.67,
+                0.88
+              ],
+              "entry": "none",
+              "at": 0,
+              "lift": -0.16,
+              "alpha": 0.86,
+              "mirror": "alt",
+              "fade": 105,
+              "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; preserve actual old owner painted sigil/coin tornado/rain, native contact cadence, SFX; draft only. Painted fragments/dust rise at native hit and settle."
             }
-          ]
+          ],
+          "backdrop": {
+            "theme": "rockfall",
+            "source": "Owner 29/12/2026: ghép ulti mới vào ulti cũ; preserve actual old owner painted sigil/coin tornado/rain, native contact cadence, SFX; draft only. Reuses existing falling-object backdrop with original brass coin images (not rocks); earlier scene depth, native preflight for additional pages.",
+            "from": 1370,
+            "full": 2020,
+            "to": 3029,
+            "out": 230,
+            "alpha": 0.67,
+            "ground": 0.86,
+            "art": [
+              "vfx-tb-royal-board",
+              "vfx-tb-royal-coin",
+              "vfx-tb-royal-burst",
+              "vfx-bd-cloud",
+              "vfx-bd-ground",
+              "vfx-bd-sprites"
+            ]
+          }
         }
       }
     },
