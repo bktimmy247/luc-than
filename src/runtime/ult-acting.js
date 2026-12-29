@@ -573,6 +573,9 @@ var ultActing=(()=>{
   // the back stays up: where the path turns the other way the body rolls over within half a body length
   let up=Math.sign((S[Math.min(12,S.length-1)].x-S[0].x)||1),from=up,at=-1e9;const roll=.55*H;
   for(let i=0;i<S.length;i++){const a=S[Math.max(0,i-3)],b=S[Math.min(S.length-1,i+3)],c=(b.x-a.x)/(Math.hypot(b.x-a.x,b.y-a.y)||1);if(c*up<-.3){from=S[i].d-at<roll?mix(from,up,(S[i].d-at)/roll):up;up=-up;at=S[i].d;}S[i].o=mix(from,up,clamp((S[i].d-at)/roll,0,1));}
+  // direction of the cloth: turned through the bend over a hand's length, so a tight loop folds round instead of snapping back
+  const T=[];let was=0;for(let i=0;i<S.length;i++){const a=S[Math.max(0,i-2)],b=S[Math.min(S.length-1,i+2)];let t=Math.atan2(b.y-a.y,b.x-a.x);if(i)t+=Math.PI*2*Math.round((was-t)/(Math.PI*2));T.push(was=t);}
+  for(let i=0;i<S.length;i++){let v=0,w=0;for(const e of [-1,1])for(let j=i+(e>0?1:0);j>=0&&j<S.length;j+=e){const q=1-Math.abs(S[j].d-S[i].d)/(.42*H);if(q<=0)break;const dd=(Math.abs(S[Math.min(S.length-1,j+1)].d-S[Math.max(0,j-1)].d)+1e-3)*q;v+=T[j]*dd;w+=dd;}S[i].th=w?v/w:T[i];}
   const n=S.length,z=S[n-1],y=S[Math.max(0,n-8)];
   all.set(F,f={S,t0:K[0].t,t1:K.at(-1).t,end:z.d,v:Math.max(.25,(z.d-y.d)/(FLY_STEP*Math.max(1,Math.min(7,n-1)))),H});return f;
  }
@@ -583,11 +586,11 @@ var ultActing=(()=>{
   for(const F of p.st.flyers){
    const f=flight(p,F),S=f.S,H=f.H,body=def.clips[F.body],head=def.clips[F.head];if(age<f.t0||!body||!head)continue;
    const gone=age>f.t1,tip=gone?f.end+(age-f.t1)*f.v*(F.exit||1):0,q=flownTo(f,age),d0=gone?tip:q.d,len=F.len*H,N=F.n||44;if(d0-len*1.35>f.end)continue;
-   const alpha=clamp((age-f.t0)/90,0,1);let i=S.length-1;const at=d=>{while(i>0&&S[i].d>d)i--;const a=S[i],b=S[Math.min(S.length-1,i+1)],k=b.d>a.d?clamp((d-a.d)/(b.d-a.d),0,1):0,o={};for(const n of ['x','y','g','u','s','o'])o[n]=a[n]+(b[n]-a[n])*k;return o;};
+   const alpha=clamp((age-f.t0)/90,0,1);let i=S.length-1;const at=d=>{while(i>0&&S[i].d>d)i--;const a=S[i],b=S[Math.min(S.length-1,i+1)],k=b.d>a.d?clamp((d-a.d)/(b.d-a.d),0,1):0,o={};for(const n of ['x','y','g','u','s','o','th'])o[n]=a[n]+(b[n]-a[n])*k;return o;};
    let d=d0+.02*H*q.s,A=at(d);
    for(let n=0;n<N;n++){
     const step=len*A.s/N,e=d-step;if(e<0)break;const B=at(e);
-    if(d<=f.end+step){const w=.045*H*A.s*Math.sin(e/H*2.1-age*.007)*Math.min(1,n/12);L.push({H,g:(A.g+B.g)/2,F,body,n,N,x:B.x,y:B.y+w,x1:A.x,y1:A.y+w,s:A.s,o:(A.o+B.o)/2,alpha});}
+    if(d<=f.end+step){const w=.085*H*A.s*Math.sin(e/H*2.6-age*.008)*Math.min(1,n/10),c=.22*Math.cos(e/H*2.6-age*.008)*Math.min(1,n/10)*(B.o<0?1:-1);L.push({H,g:(A.g+B.g)/2,F,body,n,N,x:B.x,y:B.y+w,x1:A.x,y1:A.y+w,th:(A.th+B.th)/2+c,l:step,s:A.s,o:(A.o+B.o)/2,alpha});}
     d=e;A=B;
    }
    if(!gone){
@@ -604,9 +607,9 @@ var ultActing=(()=>{
   const H=q.H;ctx.save();ctx.globalAlpha*=q.alpha;
   if(q.head){ctx.translate(q.x,q.y);ctx.rotate(q.rot);authoredSprite(ctx,def,q.F.head,q.cell,0,0,q.F.size*H*q.s/q.head.cellH,q.side<0,{alpha:1});ctx.restore();return;}
   const c=q.body,im=authoredPage(def,q.F.body,0,c.pages[0],c);if(!authoredReady(im)){ctx.restore();return;}
-  const sw=c.cellW/q.N,dx=q.x1-q.x,dy=q.y1-q.y,l=Math.hypot(dx,dy),h=q.F.w*H*q.s,over=Math.min(sw*.9,c.cellW-sw*(q.N-q.n)),sx=c.cellW-sw*(q.n+1),k=(l||1)/sw;
-  ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(dy,dx));ctx.scale(1,(q.o<0?-1:1)*Math.max(.5,Math.abs(q.o)));
-  const e=Math.max(0,Math.min(over,c.cellW-sx-sw));ctx.drawImage(im,sx,0,sw+e,c.cellH,0,-h/2,(sw+e)*k+.6,h);ctx.restore();
+  const sw=c.cellW/q.N,l=Math.min(q.l,Math.hypot(q.x1-q.x,q.y1-q.y)+.35*q.l),h=q.F.w*H*q.s,over=Math.min(sw*.9,c.cellW-sw*(q.N-q.n)),sx=c.cellW-sw*(q.n+1),k=(l||1)/sw;
+  ctx.translate((q.x+q.x1)/2,(q.y+q.y1)/2);ctx.rotate(q.th);ctx.scale(1,(q.o<0?-1:1)*Math.max(.5,Math.abs(q.o)));
+  const e=Math.max(0,Math.min(over,c.cellW-sx-sw));ctx.drawImage(im,sx,0,sw+e,c.cellH,-l/2,-h/2,(sw+e)*k+.6,h);ctx.restore();
  }
  /** Paints the pieces whose ground lies behind `u`, just before that hero is painted; without `u`, all that is left. */
  function weave(ctx,u,time){
