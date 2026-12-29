@@ -133,7 +133,7 @@
       "bytes": 583200
     },
     "vfx-bd-night-meteor": {
-      "file": "vfx-bd-night-meteor-20c4b9ee.webp",
+      "file": "vfx-bd-night-meteor-11d1fc31.webp",
       "frames": 4,
       "cols": 2,
       "rows": 2,
@@ -145,11 +145,11 @@
       "blend": "source-over",
       "pivot": 108,
       "foot": 216,
-      "role": "hybrid original cyan comet beam and sparks plus sculpted V3 ice-rock head at the planted tip; same four variants, six native-marker flights",
-      "generator": "scripts/hero/build-khiet-dan-night-hybrid.py (immutable original owner pixel composites over V3)",
-      "keying": "original alpha retained; offline frost-cyan cap, transparent padded boundaries, source-over; no new bright-white pixels",
-      "sha256": "20c4b9eebd181124d68713cf716236fba196ec6ca80f4afd30edded0bfd23893",
-      "bytes": 215670,
+      "role": "approved #758 hybrid original comet beam + V3 ice-rock head, now snow-white falling star and silver frost highlights; same 4 variants, six native beats",
+      "generator": "scripts/hero/build-khiet-dan-snow-meteor.py (only hue/value of approved #758 meteor atlas, exact alpha)",
+      "keying": "exact approved alpha/geometry; localized snow-white star highlights, capped RGB250; no scene flash; other five night-scene pages unchanged",
+      "sha256": "11d1fc31e25cb7c3fc6f82d6739aa3513f4937c316839dd5a65133df2053e02b",
+      "bytes": 105158,
       "hybridSources": [
         {
           "file": "vfx-bd-night-meteor-292ade44.webp",
@@ -159,7 +159,11 @@
           "file": "vfx-ultimate-d72855eb.webp",
           "sha256": "d72855eb7d280477d728fd20e8a5d197657a3e3cc25d944feadd59ff89a5d639"
         }
-      ]
+      ],
+      "snowSource": {
+        "file": "vfx-bd-night-meteor-20c4b9ee.webp",
+        "sha256": "20c4b9eebd181124d68713cf716236fba196ec6ca80f4afd30edded0bfd23893"
+      }
     },
     "vfx-bd-night-pool": {
       "file": "vfx-bd-night-pool-972bd502.webp",
