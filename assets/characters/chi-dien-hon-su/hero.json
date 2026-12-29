@@ -257,7 +257,22 @@
               "alpha": 0.75,
               "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mặt nạ quỷ lớn hiện trên đầu cả sân địch"
             }
-          ]
+          ],
+          "spectacle": {
+            "kind": "soul-theatre",
+            "source": "V3 after owner 29/12/2026 asked for stronger rhythm and many separate material layers: antique marionette crossbar, ritual paper mask, dark brocade wings, braided silk, folded effigies, native snap and broken lacquer aftermath, actual original spectral mask orbit/contact ghosts layered behind the new material with the prior linger retained. Visual only.",
+            "art": [
+              "vfx-theatre-beam",
+              "vfx-theatre-mask",
+              "vfx-theatre-puppet",
+              "vfx-theatre-broken",
+              "vfx-theatre-silk",
+              "vfx-theatre-curtain",
+              "vfx-theatre-floor",
+              "vfx-theatre-rupture",
+              "vfx-theatre-shards"
+            ]
+          }
         }
       }
     },

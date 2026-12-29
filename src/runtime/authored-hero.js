@@ -1336,6 +1336,7 @@ function drawAuthoredStage(ctx,info,age){
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  // The new judgment painter owns only pixels when every requested page is resident; the native stage plan remains for contact scheduling.
  if(spec.cinematic?.spectacle?.kind==='judgement'&&info.judgementActive!==false&&authoredJudgementReady(info))return;
+ if(authoredTheatrePaint(info))return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
  const drawClip=(x,y,size,alpha)=>{
@@ -1831,7 +1832,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,authoredTheatreWash(info,cin.wash),authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2283,7 +2284,131 @@ function drawAuthoredJudgement(ctx,info,age,under){
  // A staccato dark pressure beat, no light flash. Residual on the floor survives the rupture.
  if(slam>.005)cycle('vfx-judgement-floor',age/51,fx,y+floorH*.03,floorW*(1+.30*slam),floorH*(1+.30*slam),0,slam*.85);
 }
+// Hero-scoped painter source, assembled into the native authored runtime by its owner.
+// Presentation only. All positions use live anchors and all impulses use native stage hits.
+const AUTHORED_THEATRE_ART=['vfx-theatre-beam','vfx-theatre-mask','vfx-theatre-puppet','vfx-theatre-broken','vfx-theatre-silk','vfx-theatre-curtain','vfx-theatre-floor','vfx-theatre-rupture','vfx-theatre-shards'];
+function authoredTheatreReady(info){
+ if(info?.def?.slug!=='chi-dien-hon-su'||info.kind!=='ultimate'||info.spec?.cinematic?.spectacle?.kind!=='soul-theatre')return false;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return false;
+ if(!AUTHORED_THEATRE_ART.every(k=>info.spec.cinematic.spectacle.art?.includes(k)&&info.def.clips?.[k]?.pages?.length===1))return false;
+ // Touch every page on the common atlas cache; a metadata-only scene never displaces the old painter.
+ return [...AUTHORED_THEATRE_ART,'vfx-ultimate'].map(k=>!!authoredBackdropImg(info.def,k)).every(Boolean);
+}
+function authoredTheatrePaint(info){return info?.theatreActive===true&&authoredTheatreReady(info);}
+function authoredTheatreWash(info,wa){return authoredTheatrePaint(info)?{...wa,color:'#54213a',ground:.06,tint:.035,edge:.075}:wa;}
+function drawAuthoredTheatre(ctx,info,age,under){
+ if(!authoredTheatrePaint(info)||!Number.isFinite(age)||age<350||age>=info.spec.recovery)return;
+ const P=info.stagePlan?.hits?.filter(H=>Number.isFinite(H.x+H.y+H.at));if(!P?.length)return;
+ const actor=info.actor,def=info.def,plan=info.stagePlan,h=Math.max(37,Math.min(250,plan.h)),face=authoredFacing(actor),first=P[0].at,last=P[P.length-1].at,release=info.spec.release,end=info.spec.recovery;
+ if(!Number.isFinite(h+first+last+release+end))return;
+ let crop={left:0,right:WORLD.width,top:0,bottom:WORLD.height};if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize(),p=battleWorldCropForViewport(v.width,v.height);if(p&&Number.isFinite(p.left+p.right+p.top+p.bottom)&&p.right>p.left&&p.bottom>p.top)crop=p;}
+ const vw=crop.right-crop.left,vh=crop.bottom-crop.top,cap=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,p)=>a+(b-a)*p,sm=(a,b,t=age)=>authoredBackdropSm(cap((t-a)/Math.max(.001,b-a))),env=(a,b,c,d,t=age)=>sm(a,b,t)*(1-sm(c,d,t)),rng=(i,k)=>authoredBackdropRand(i,k);
+ const O=plan.origin,ymin=Math.min(...P.map(H=>H.y)),ymax=Math.max(...P.map(H=>H.y)),xmin=Math.min(...P.map(H=>H.x)),xmax=Math.max(...P.map(H=>H.x));
+ // Above the top row, fit the material to the visible mobile crop with a gutter.
+ const bw=Math.min(vw*.70,h*4.9),bh=Math.min(vh*.36,bw*.66),destX=cap(O.x-face*h*.18,crop.left+bw*.56+4,crop.right-bw*.56-4),by=cap(ymin-h*1.66,crop.top+bh*.60+4,crop.bottom-bh*.58-4);
+ const maxMH=Math.min(vh*.31,vw*.48*370/400),dh=Math.min(Math.max(h*.85,(ymin-crop.top)*.66),h*2.65,maxMH),dw=dh*400/370,
+  dx=cap(destX,crop.left+dw*.60+4,crop.right-dw*.60-4),dy=cap(ymin-h*.68-dh*.47,crop.top+dh*.58+4,crop.bottom-dh*.57-4);
+ const flight=sm(release-670,release+30),vacuum=env(release+30,first-75,first+6,first+140),
+  ghostH=mix(h*.56,dh,flight)*(1-.105*vacuum),ghostW=ghostH*400/370,
+  mx=cap(mix(actor.x+face*.08*h,dx,flight),crop.left+ghostW*.58,crop.right-ghostW*.58),my=cap(mix(actor.y-authoredBodyHeight(actor)*.82,dy,flight)-Math.sin(flight*Math.PI)*h*.69,crop.top+ghostH*.58,crop.bottom-ghostH*.58);
+ const beamA=env(release-800,release-200,last+18,Math.min(end-95,last+210)),maskA=env(release-790,release-440,last+320,end-60),
+  baseA=env(355,release-110,last+620,end-36),boardDrop=(1-sm(release-690,release+20))*bh*.40;
+ let jerk=0;for(const H of P){const t=age-H.at;if(t>=0&&t<270)jerk+=(H.i%2?1:-1)*Math.sin(t*.035)*Math.exp(-t/100);}
+ const boardY=cap(by-boardDrop+jerk*h*.05,crop.top+bh*.55,crop.bottom-bh*.55);
+ const fore=info.theatrePaints||(info.theatrePaints={});fore[under?'rear':'front']=(fore[under?'rear':'front']||0)+1;
+ info.theatreVisual={age,flight,mask:{x:mx,y:my,w:ghostW,h:ghostH},beam:{x:destX,y:boardY,w:bw,h:bh},bounds:{...crop}};
+ const k={ctx,def,W:WORLD.width,H:WORLD.height};
+ const art=(key,frame,x,y,w,hh,rot,a,mirror=false)=>{
+  key='vfx-theatre-'+key;const c=def.clips[key];if(a<=.004||w<.5||hh<.5||![x,y,w,hh,rot,a].every(Number.isFinite)||!c)return;
+  const f=cap(Math.floor(frame),0,c.frames-1);ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(mirror)ctx.scale(-1,1);
+  authoredBackdropCell(k,key,f,-w/2,-hh/2,w,hh,cap(a),'source-over');ctx.restore();fore[key]=(fore[key]||0)+1;
+ };
+ const nativeSpirit=(frame,x,y,w,hh,a)=>{
+  if(!(a>.004))return;ctx.save();ctx.translate(x,y);if(face<0)ctx.scale(-1,1);
+  // Actual original owner-supplied spirit atlas. Legacy giant mask is deliberately behind the new physical mask;
+  // its individual cyan-violet souls and later ghost impact remain the original animated material. Frame 20 is held.
+  const f=authoredHoldFrame(def,'vfx-ultimate',frame);authoredBackdropCell(k,'vfx-ultimate',f,-w/2,-hh/2,w,hh,cap(a),'source-over');ctx.restore();fore['vfx-original-spirit']=(fore['vfx-original-spirit']||0)+1;
+ };
+ const cycle=(key,phase,x,y,w,hh,rot,a,mirror=false)=>{
+  const n=def.clips['vfx-theatre-'+key].frames,f=((phase%n)+n)%n,i=Math.floor(f),z=f-i;
+  art(key,i,x,y,w,hh,rot,a*(1-z),mirror);if(z>.015)art(key,(i+1)%n,x,y,w,hh,rot,a*z,mirror);
+ };
+ const anchor=H=>{const u=getUnit(H.id);if(!u)return null;const th=Math.max(28,H.h||h);const kn=typeof authoredFeelKnock==='function'?authoredFeelKnock(u,performance.now()):null;
+  const ux=Number(u.x)+(kn?.dx||0),uy=Number(u.y)+(kn?.dy||0);if(!Number.isFinite(ux+uy))return null;
+  return{x:ux,y:uy,h:th};
+ };
+ // Bezier physical silk strand joining a controller hook to each real target. Raster braid strips, not light lines.
+ const rope=(H,T,front)=>{
+  const i=P.indexOf(H),side=i%2?1:-1,dx=T.x+side*.18*T.h,dy=T.y-T.h*.54,
+   attach=destX+(i/Math.max(1,P.length-1)-.5)*bw*.70,ay=boardY+bh*.22,
+   t=age-H.at,reach=sm(H.at-425,H.at-22),tension=sm(H.at-110,H.at-8),
+   a=env(H.at-425,H.at-185,H.at+100,H.at+430)*baseA;
+  if(a<=.004||reach<=.004)return;
+  const sag=h*(.72*(1-tension)+(t>=0?.20*Math.sin(t*.047)*Math.exp(-t/115):.025)),cx=attach+(dx-attach)*.28+side*sag,cy=ay+(dy-ay)*.25+sag*.37,
+    ex=attach+(dx-attach)*.73-side*sag*.55,ey=ay+(dy-ay)*.73+sag*.17;
+  const curve=p=>{const m=1-p;return{x:m*m*m*attach+3*m*m*p*cx+3*m*p*p*ex+p*p*p*dx,y:m*m*m*ay+3*m*m*p*cy+3*m*p*p*ey+p*p*p*dy};};
+  const p0=front?Math.min(reach,.79):0,p1=front?Math.min(reach,.985):reach;if(p1-p0<.01)return;
+  const n=front?2:5;for(let j=0;j<n;j++){const A=curve(mix(p0,p1,j/n)),B=curve(mix(p0,p1,(j+1)/n)),len=Math.hypot(B.x-A.x,B.y-A.y);if(len<.2)continue;
+   const th=T.h*(front?.055:.105)*(1+.27*tension)*(t>=0&&t<110?1.18:1);
+   art('silk',(i+j+Math.floor(age/70))%3,(A.x+B.x)*.5,(A.y+B.y)*.5,th,len*1.16,Math.atan2(B.y-A.y,B.x-A.x)-Math.PI/2,a*(front?.84:1),false);
+  }
+ };
+ if(under){
+  // 1. Change the world, without flat rings: dark marionette wings over the back of the native courtyard.
+  authoredBackdropGrade(k,[.32,.16,.27],baseA*.60);
+  const cw=Math.min(vw*.63,h*5.8),ch=Math.min(vh*.64,h*4.8),wingY=cap(ymin-h*.12,crop.top+ch*.5,crop.bottom-ch*.5),lx=cap(destX-cw*.42,crop.left+cw*.5,crop.right-cw*.5),rx=cap(destX+cw*.40,crop.left+cw*.5,crop.right-cw*.5);
+  cycle('curtain',age/138,lx,wingY,cw,ch,-.10,baseA*.76,face<0);cycle('curtain',age/162+2,rx,wingY+h*.42,cw*.96,ch*.92,.13,baseA*.69,face>0);
+  // 2. Each native target occupies its own paper/ink pressure pool. Stagger contact, not combat.
+  for(const H of P){const T=anchor(H);if(!T)continue;const a=env(H.at-670,H.at-220,H.at+700,Math.min(end-50,H.at+1330))*baseA;
+   if(a>.005){const p=sm(H.at-40,H.at+95),w=T.h*(1.88+.48*p);art('floor',Math.min(3,Math.floor(p*4)),T.x,T.y+T.h*.10,w,w*.43,0,a*.93,face<0);}
+  }
+  // 3. Solid puppet controller descends; mask, with separate flight and weight, hangs underneath it.
+  // Preserve the original mask's cyan-violet ghost orbit, larger than the new carved central mask.
+  // This is the old actual animation behind the new material, not a generic recolor or a new damage event.
+  const orbitA=env(release-320,release+180,last+300,end-150),ow=Math.min(vw*.83,ghostW*1.77),oh=ow*252/408,ox=cap(mx,crop.left+ow*.52,crop.right-ow*.52),oy=cap(my+ghostH*.07,crop.top+oh*.55,crop.bottom-oh*.55),oldFrame=age<release?Math.max(2,Math.min(6,2+Math.floor((age-release+320)/80))):Math.min(19,7+Math.floor((age-release)/94));
+  nativeSpirit(oldFrame,ox,oy,ow,oh,orbitA*.80*maskA);
+  art('beam',0,destX,boardY,bw,bh,jerk*.035,beamA*baseA,face<0);
+  for(const H of P){const T=anchor(H);if(T)rope(H,T,false);}
+  // The effigies accelerate into the live target's depth plane and are checked by their cords at the hit.
+  for(const H of [...P].sort((a,b)=>a.y-b.y)){const T=anchor(H);if(!T)continue;const q=cap((age-H.at+275)/275),dt=age-H.at,
+   a=env(H.at-275,H.at-155,H.at+105,H.at+420)*baseA;
+   if(a<=.005)continue;const drop=age<H.at?(1-(.30*q+.70*q*q*q))*T.h*1.7:Math.sin(Math.min(1,dt/190)*Math.PI)*T.h*.31,
+    s=(H.i%2?1:-1),ww=T.h*(1.28+.58*sm(H.at-125,H.at+25)),hh=ww*310/360,
+    px=cap(T.x+s*T.h*.20,crop.left+ww*.52,crop.right-ww*.52),py=cap(T.y-T.h*.50-drop,crop.top+hh*.50,crop.bottom-hh*.50);
+   art('puppet',0,px,py,ww,hh,s*(.36*(1-q)-.09)+Math.sin(Math.max(0,dt)*.045)*.035,a*.92,s<0);
+   // Original spirit contact behind each real foe at the same authoritative hit, after the folded puppet lands.
+   if(dt>=0&&dt<370){const w=T.h*1.62,hh=w*252/408,x=cap(T.x,crop.left+w*.52,crop.right-w*.52),y=cap(T.y-T.h*.32,crop.top+hh*.53,crop.bottom-hh*.53);nativeSpirit(Math.min(23,21+Math.floor(dt/112)),x,y,w,hh,env(0,24,175,370,dt)*baseA*.82);}
+  }
+  art('mask',0,mx,my,ghostW,ghostH,(face*(1-flight)*-.28)+jerk*.022,maskA,face<0);
+  // 4. Final native contact breaks the material controller into a recoiling coil, not another artificial hit.
+  const br=env(last-30,last+100,last+330,Math.min(end-70,last+755))*baseA,q=sm(last,last+360);
+  if(br>.005){const w=Math.min(vw*.36,bw*.72),hh=w*270/240,x=cap(destX+face*h*.42*q,crop.left+w*.56,crop.right-w*.56),y=cap(boardY+h*.47*q,crop.top+hh*.55,crop.bottom-hh*.55);
+   art('broken',0,x,y,w,hh,face*(.12+q*.32),br,face>0);}
+  return;
+ }
+ // 5. At the actual authoritative native hit, taut front braid snaps and coarse paper/ink blows out beside the body.
+ for(const H of P){const T=anchor(H);if(!T)continue;rope(H,T,true);const dt=age-H.at,hitA=env(H.at-38,H.at+28,H.at+170,H.at+460)*baseA;
+  const n=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&__HV_BATTLE_LOW_MEMORY?4:6;
+  if(hitA>.005){const q=sm(H.at,H.at+265),s=H.i%2?1:-1,ww=T.h*(1.14+.90*q),hh=ww*.57,px=cap(T.x+s*T.h*.20,crop.left+ww*.52,crop.right-ww*.52),py=cap(T.y-T.h*.25,crop.top+hh*.52,crop.bottom-hh*.52);
+   art('rupture',Math.min(7,Math.max(0,Math.floor(Math.max(0,dt)/55))),px,py,ww,hh,s*.16,hitA,face<0);
+  }
+  for(let j=0;j<n;j++){const t=(age-H.at-j*18)/(430+rng(j+H.i*10,8)*390);if(t<0||t>=1)continue;
+   const s=j%2?1:-1,w=T.h*(.12+.12*rng(j+H.i*7,9)),speed=.53+.75*rng(j+H.i*8,10),
+    x=T.x+s*T.h*speed*(.14+.86*(1-(1-t)**2)),y=T.y-T.h*.30-T.h*(.24+.66*rng(j+H.i*6,12))*4*t*(1-t)+T.h*.23*t;
+   if(x-w*.5<crop.left||x+w*.5>crop.right||y-w*.5<crop.top||y+w*.5>crop.bottom)continue;
+   art('shards',j%6,x,y,w,w*.86,s*(t*3+j*.30),env(0,.08,.65,1,t)*baseA,face<0);
+  }
+ }
+ // Near fragments from the controller only at the last native snap: material leaves the screen through fading, not cropping.
+ const dt=age-last;for(let j=0;j<11;j++){const t=(dt-j*11)/(680+rng(j,18)*300);if(t<0||t>=1)continue;const s=j%2?1:-1,w=h*(.16+.16*rng(j,19)),x=destX+s*bw*(.11+.45*rng(j,20))*sm(0,1,t),y=boardY+h*.42+h*(1.1+rng(j,21))*t*t-h*.55*4*t*(1-t);
+  if(x-w*.6<crop.left||x+w*.6>crop.right||y-w*.6<crop.top||y+w*.6>crop.bottom)continue;
+  art('shards',j%6,x,y,w,w*.86,s*t*4+j*.2,env(0,.06,.69,1,t)*baseA,face>0);
+ }
+}
+
 function drawAuthoredSpectacle(ctx,info,sp,age,under){
+ if(sp?.kind==='soul-theatre'){ctx.save();try{drawAuthoredTheatre(ctx,info,age,under);}finally{ctx.restore();}return;}
  if(sp?.kind==='judgement'){ctx.save();try{drawAuthoredJudgement(ctx,info,age,under);}finally{ctx.restore();}return;}
  const draw=AUTHORED_SPECTACLES[sp&&sp.kind];if(!draw)return;
  const k=authoredSpectacleKit(ctx,info,sp,age);if(!k)return;
@@ -2654,7 +2779,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,authoredTheatreWash(info,cin.wash),authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2839,6 +2964,7 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
+ if(typeof authoredTheatrePaint==='function'&&authoredTheatrePaint(info))return; // avoid two competing giant masks
  if(authoredFlourishSkip())return;
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
@@ -2916,7 +3042,7 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:(typeof authoredTheatrePaint==='function'&&authoredTheatrePaint(info))?0:(Number(v.flash)||0),flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
@@ -3730,6 +3856,8 @@ function drawAuthoredHeroVfx(ctx,time){
  if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
+// QA probe (read-only): Chỉ Diện's actual material draw counters, active/legacy and native hit anchors.
+if(typeof window!=='undefined')window.__HV_CD_THEATRE_QA=()=>{const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&i.def?.slug==='chi-dien-hon-su'&&i.kind==='ultimate');if(!info)return null;return {active:info.theatreActive===true,legacy:!!info.scene,visual:info.theatreVisual||null,paints:{...info.theatrePaints},flash:Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0)),stage:info.stagePlan?.hits?.map(H=>({id:H.id,at:H.at}))||[]};};
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
@@ -4281,7 +4409,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // New material scene and legacy vector scene must never stack. Select once after the ordinary preflight,
   // keep the existing legacy scene when assets are incomplete, and never change battle or hit timing.
   if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='judgement')info.judgementActive=authoredJudgementReady(info);
-  if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+  if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='soul-theatre')info.theatreActive=authoredTheatreReady(info);
+  if(kind==='ultimate'&&!info.judgementActive&&!info.theatreActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
