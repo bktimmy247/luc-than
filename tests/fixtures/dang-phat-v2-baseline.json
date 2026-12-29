@@ -1,0 +1,293 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "dang_phat_yeu_co",
+  "sourceId": "hero_splus_dang_phat_yeu_co",
+  "slug": "dang-phat-yeu-co",
+  "identityVersion": "kiemthe-sixstate-20261121-233441-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "an_ba_dao",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Đằng Phát Yêu Cơ",
+    "role": "Pháp sư (độc)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1300,
+      "mp": 70,
+      "atk": 200,
+      "def": 74,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Đằng",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Níu Tóc Bay Đạp",
+      "cost": 0,
+      "desc": "Quăng bím tóc níu lấy một địch, kéo mình bay vút tới đạp hai chân rồi lộn người đáp đất.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Đằng",
+      "cost": 60,
+      "desc": "Yêu cơ để mái tóc dài tung bay như rắn, ngửa mặt cười, hai tay vẫy mời; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/dang-phat-yeu-co/portrait-fc82817c.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/dang-phat-yeu-co/",
+  "vfxMeta": "assets/vfx/dang-phat-yeu-co/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 230,
+        "hits": [
+          760
+        ],
+        "vfxEnd": 1300,
+        "recovery": 1300,
+        "scene": {
+          "source": "owner 23/12/2026: đòn đánh thường mới cho mọi tướng, vẽ sẵn bằng scripts/hero/atk-scene",
+          "src": "assets/vfx/dang-phat-yeu-co/atk-scene-a29dacb0.json",
+          "vfx": "vfx-atk-scene",
+          "dim": 0,
+          "shake": 4,
+          "clips": [
+            "run"
+          ]
+        },
+        "feel": {
+          "holdRanged": 95,
+          "knockRanged": 0.1,
+          "knockMs": 90,
+          "recoverMs": 420,
+          "recoil": 0,
+          "flash": 0.35,
+          "flashMs": 150,
+          "dust": 10
+        },
+        "sfx": [
+          {
+            "cue": "dang-phat-yeu-co-basic",
+            "at": "hit",
+            "lead": 300
+          },
+          {
+            "cue": "dang-phat-yeu-co-basic-hit",
+            "at": "hit",
+            "lead": 23
+          }
+        ]
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1490,
+        "hits": [
+          1890
+        ],
+        "vfxEnd": 3650,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "dang-phat-yeu-co-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dang-phat-yeu-co-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dang-phat-yeu-co-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7,
+          "stage": {
+            "mode": "chain",
+            "impactFrame": 15
+          },
+          "stageVariant": {
+            "kind": "hop",
+            "alternate": 1,
+            "size": [
+              0.3,
+              0.38
+            ],
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; tóc quất qua lại từng địch, đổi hướng mỗi lần",
+            "mainSize": 0.6,
+            "color": "#7a1fb0"
+          }
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 1490, impact on hit 0 (1890)",
+          "dim": {
+            "color": "#040c06",
+            "alpha": 0.4,
+            "from": 890,
+            "full": 1490,
+            "to": 2590,
+            "out": 400
+          },
+          "zoom": {
+            "from": 1860,
+            "full": 1890,
+            "to": 2150,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 1890,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#e8ffd8",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 590,
+              "to": 1490,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 390,
+              "full": 1410,
+              "to": 1890,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#9be36a"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          },
+          "wash": {
+            "color": "#b04ae0",
+            "from": 1300,
+            "full": 1800,
+            "to": 3300,
+            "out": 450,
+            "ground": 0.22,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím độc"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              9,
+              12
+            ],
+            "band": [
+              0.35,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 3200,
+            "size": 1.6,
+            "drop": 0.1,
+            "alpha": 0.9,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; dây gai hoa đỏ của đòn đánh thường còn nở quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              9,
+              18
+            ],
+            "impact": 15,
+            "size": [
+              0.8,
+              0.95
+            ],
+            "entry": "rise",
+            "entryMs": 200,
+            "at": 150,
+            "mirror": "alt",
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cây ăn thịt mọc lên dưới chân từng địch rồi đớp"
+          }
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "dang-phat-yeu-co-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "dang-phat-yeu-co-basic": "dang-phat-yeu-co/basic.wav",
+    "dang-phat-yeu-co-basic-hit": "dang-phat-yeu-co/basic-hit.wav",
+    "dang-phat-yeu-co-ultimate": "dang-phat-yeu-co/ultimate.wav",
+    "dang-phat-yeu-co-ultimate-vfx": "dang-phat-yeu-co/ultimate-vfx.wav",
+    "dang-phat-yeu-co-ultimate-hit": "dang-phat-yeu-co/ultimate-hit.wav",
+    "dang-phat-yeu-co-hit": "dang-phat-yeu-co/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-233441-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-21); owner review pending"
+  }
+}
