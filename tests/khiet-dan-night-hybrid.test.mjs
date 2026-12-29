@@ -36,7 +36,9 @@ test('trial uses the same one shared six-beat presentation; generated fold point
  assert.equal(b.theme,'night-meteor');assert.equal(b.art.length,6);assert.equal(u.area.rain.count,42);
  assert.deepEqual(u.hits,[3100,3600,4050,4500,4950,5400]);
  assert.equal(u.release,2700);assert.equal(u.recovery,6000);
- assert.equal(h(readFileSync('src/runtime/authored-hero.js')),'a6abac321c18ae8cfe8d3f77eb6ced38f105bf72527e8d0a4b733bf87262da33');
+ // Exact union of the approved night-scene renderer and #754 canonical preflight;
+ // both disjoint patch sets have been checked unchanged in the three-way sync.
+ assert.equal(h(readFileSync('src/runtime/authored-hero.js')),'6416ad833048427bafa2f75efab10319879dc6572a1e34f14bedff48518dfd30');
  const folded=readFileSync('battle.html','utf8');
  for(const suffix of Object.keys(shapes))assert.ok(folded.includes(pack['vfx-bd-night-'+suffix].file));
  assert.ok(folded.includes(pack['vfx-ultimate'].file)&&folded.includes(pack['vfx-ultimate-impact'].file));

@@ -1,0 +1,62 @@
+name: Toán Bàn royal debt hybrid QA
+on:
+  pull_request:
+    paths:
+      - 'assets/characters/toan-ban-thuong-nhan/hero.json'
+      - 'assets/vfx/toan-ban-thuong-nhan/**'
+      - 'scripts/qa-toan-ban-royal-*.mjs'
+      - 'scripts/compare-toan-ban-royal-videos.mjs'
+      - 'scripts/mux-toan-ban-royal.mjs'
+      - 'scripts/hero/build-toan-ban-royal-debt.py'
+      - 'tests/toan-ban-royal-debt.test.mjs'
+      - '.github/workflows/toan-ban-royal-debt-qa.yml'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency:
+  group: toan-ban-royal-debt-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actual-ultimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.event.pull_request.head.sha || github.sha }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: node --test tests/toan-ban-thuong-nhan.test.mjs tests/toan-ban-royal-debt.test.mjs tests/ult-strike-2.test.mjs
+      - run: npm run build
+      - name: Build immutable original main
+        run: |
+          git fetch --no-tags --depth=1 origin 84916c2be608de76738d90ad998027545033bbfc
+          git worktree add --detach "$RUNNER_TEMP/tb-original" 84916c2be608de76738d90ad998027545033bbfc
+          cp scripts/qa-toan-ban-royal-cast.mjs "$RUNNER_TEMP/tb-original/scripts/"
+          cd "$RUNNER_TEMP/tb-original"
+          npm ci
+          npm run build
+      - name: Actual before and after casts, 60 fps x1 recording both
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          HV_TB_REVISION=84916c2be608de76738d90ad998027545033bbfc node scripts/qa-toan-ban-royal-suite.mjs "$RUNNER_TEMP/tb-original" evidence/tb-before
+          HV_TB_REVISION="$(git rev-parse HEAD)" HV_TB_CANDIDATE=1 node scripts/qa-toan-ban-royal-suite.mjs . evidence/tb-after
+      - name: Verify exact actual stage contacts, critDamage, execute, final snapshots and original SFX
+        run: node scripts/qa-toan-ban-royal-compare.mjs evidence/tb-before evidence/tb-after evidence/tb-compare.json
+      - name: Mux real 60fps recordings and side-by-side comparison if encoder available
+        run: |
+          if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then
+            node scripts/mux-toan-ban-royal.mjs evidence/tb-before/390-player-x1
+            node scripts/mux-toan-ban-royal.mjs evidence/tb-after/390-player-x1
+            node scripts/compare-toan-ban-royal-videos.mjs evidence/tb-before/390-player-x1 evidence/tb-after/390-player-x1 evidence/toan-ban-royal-truoc-sau.mp4
+            rm evidence/tb-before/390-player-x1/f*.jpg evidence/tb-after/390-player-x1/f*.jpg
+          else
+            echo 'No encoder: preserve continuous native frames and cue metadata for local actual comparison.'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toan-ban-royal-debt-evidence
+          path: evidence/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
