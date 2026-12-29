@@ -52,6 +52,15 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // The later owner-requested Nấm preview is a new presentation-only backdrop.
+    // Exact full old JSON hash remains independently locked in nam-doc-rebirth-v4.test.mjs.
+    if (slug === 'nam-doc-tieu-vu' && !w.cinematic.backdrop && u.cinematic.backdrop?.theme === 'fungus-rebirth-v4') {
+      const b=u.cinematic.backdrop;
+      assert.equal(b.from,u.cinematic.dim.from,slug);
+      assert.equal(b.to+b.out,u.vfxEnd,slug);
+      assert.deepEqual(new Set(b.art),new Set(['crown','plume','ground','shock','atmosphere','flakes'].map(k=>'vfx-bd-fungus-v4-'+k)),slug);
+      delete u.cinematic.backdrop;
+    }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }

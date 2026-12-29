@@ -273,7 +273,25 @@
               "mirror": "alt",
               "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nấm tím của đòn đánh thường nảy xuống đầu từng địch"
             }
-          ]
+          ],
+          "backdrop": {
+            "theme": "fungus-rebirth-v4",
+            "from": 1680,
+            "full": 2280,
+            "to": 3740,
+            "out": 292,
+            "alpha": 1,
+            "ground": 1,
+            "art": [
+              "vfx-bd-fungus-v4-crown",
+              "vfx-bd-fungus-v4-plume",
+              "vfx-bd-fungus-v4-ground",
+              "vfx-bd-fungus-v4-shock",
+              "vfx-bd-fungus-v4-atmosphere",
+              "vfx-bd-fungus-v4-flakes"
+            ],
+            "source": "Owner 29/12/2026: làm lại ulti chưa đạt, đủ lực, nhịp, nhiều layer. V4 original sculpted fungal pressure; keep existing native art, stage, mechanics, SFX."
+          }
         }
       }
     },
