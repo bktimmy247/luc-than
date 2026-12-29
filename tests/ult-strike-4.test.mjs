@@ -58,6 +58,11 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Specific Khiết Đan visual opt-in; its own regression verifies full original bytes.
+    if (slug === 'khiet-dan' && !w.cinematic.backdrop) {
+      assert.equal(u.cinematic.backdrop?.theme, 'night-meteor');
+      delete u.cinematic.backdrop;
+    }
     // Owner-approved Phán Quan only: the additive judgement spectacle is tested
     // separately in can-hon-judgement.test.mjs; all pre-existing fields stay exact.
     if (slug === 'can-hon-phan-quan' && !w.cinematic.spectacle) {
