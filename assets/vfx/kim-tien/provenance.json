@@ -185,7 +185,7 @@
       "bytes": 11412
     },
     "vfx-ult-canh": {
-      "file": "vfx-ult-canh-ea0fa915.webp",
+      "file": "vfx-ult-canh-5bda385f.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -199,8 +199,8 @@
       "foot": 533,
       "role": "lớp nền: guồng tơ chỉ mệnh khổng lồ sau màn sương tím, muôn sợi chỉ đổ xuống",
       "keying": "tranh vẽ bằng công cụ tạo ảnh (Flow 29/12/2026, phần giữ lại: Canva 28/12/2026), độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "ea0fa91589e375193d9166e4dd56580a6e2eaf1e8982d5968ab21fbde49184fd",
-      "bytes": 72712
+      "sha256": "5bda385f536c7874d11541cffdfe5930c91908b562ebe3192cf485e244e8a474",
+      "bytes": 67056
     },
     "vfx-ult-man": {
       "file": "vfx-ult-man-c347f3d3.webp",
