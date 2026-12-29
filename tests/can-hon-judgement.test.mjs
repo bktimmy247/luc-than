@@ -12,32 +12,8 @@ test('only cinematic.spectacle is added to the pristine hero; clock, damage, kit
  assert.equal(sp.kind,'judgement');assert.deepEqual(sp.art,ART);assert.equal(u.area.vfx,'vfx-ultimate');
  assert.match(runtime,/spec\.cinematic\?\.spectacle\?\.kind==='judgement'&&info\.judgementActive!==false&&authoredJudgementReady\(info\)\)return;/);
  assert.match(runtime,/if\(kind==='ultimate'&&spec\.cinematic\?\.spectacle\?\.kind==='judgement'\)info\.judgementActive=authoredJudgementReady\(info\)/);
- // Chỉ Diện's separately opted-in painter must also not stack the old scene. Preserve the judgement guard.
- assert.match(runtime,/if\(kind==='ultimate'&&!info\.judgementActive&&!info\.theatreActive&&typeof legacyUltScene/);
+ assert.match(runtime,/if\(kind==='ultimate'&&!info\.judgementActive&&typeof legacyUltScene/);
  assert.ok(battle.includes(runtime));
-});
-test('actual native selection: judgement gate stays identical; Chỉ Diện independently blocks duplicate legacy only when ready',()=>{
- const a=runtime.indexOf("if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='judgement')info.judgementActive=authoredJudgementReady(info);");
- const b=runtime.indexOf('const title=',a);assert.ok(a>0&&b>a);const select=runtime.slice(a,b);
- for(const row of [
-  ['can-hon-phan-quan','judgement','ultimate',true,false,true,undefined],
-  ['can-hon-phan-quan','judgement','ultimate',false,true,false,undefined],
-  ['chi-dien-hon-su','soul-theatre','ultimate',true,false,undefined,true],
-  ['chi-dien-hon-su','soul-theatre','ultimate',false,true,undefined,false],
-  ['another-hero','other','ultimate',true,true,undefined,undefined],
-  ['chi-dien-hon-su','soul-theatre','basic',true,false,undefined,undefined],
-  ['can-hon-phan-quan','judgement','basic',true,false,undefined,undefined],
- ]){
-  const [slug,sk,kind,ready,shouldStart,judgement,theatre]=row,actor={id:'actor',sourceId:slug};
-  const spec={cinematic:{spectacle:{kind:sk}},hits:[1610],release:1210},info={def:{slug},spec,kind,actor,targets:['t'],clock:{}};
-  const started=[],scope=vm.createContext({kind,spec,info,actor,authoredJudgementReady:x=>x.def.slug==='can-hon-phan-quan'&&ready,authoredTheatreReady:x=>x.def.slug==='chi-dien-hon-su'&&ready,
-   legacyUltScene:{authoredScene:()=>slug,start:(...a)=>started.push(a)},getUnit:id=>({id}),vfxClockWall:(clock,age)=>age});
-  vm.runInContext(select,scope);
-  assert.equal(info.judgementActive,judgement,slug);assert.equal(info.theatreActive,theatre,slug);
-  assert.equal(started.length,shouldStart?1:0,slug+' no mixed legacy ownership');
-  assert.equal(info.scene,shouldStart?slug:undefined,slug+' fallback');
-  if(shouldStart)assert.equal(started[0][3].hitAt,1610,slug+' native hit marker unchanged');
- }
 });
 test('hashed new atlas cells are all nonempty, no near-white, true transparent edges and budget',async()=>{
  let bytes=0;

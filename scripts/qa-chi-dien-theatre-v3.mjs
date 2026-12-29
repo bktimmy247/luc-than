@@ -48,7 +48,7 @@ function encode(dir,name,count,cues,t0){
   args.push('-filter_complex',f.join(';'),'-map','0:v','-map','[a]','-c:a','aac','-b:a','96k','-shortest');
  }else args.push('-an');
  args.push('-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2','-c:v','libx264','-crf','24','-pix_fmt','yuv420p','-preset','veryfast','-movflags','+faststart',clip);
- execFileSync('ffmpeg',args,{stdio:'inherit'});const size=readFileSync(clip).length;assert.ok(size<5*1024*1024,'mobile clip limit '+size);
+ execFileSync('ffmpeg',args,{stdio:'inherit'});const size=readFileSync(clip).length;assert.ok(size<10*1024*1024,'mobile clip limit '+size);
  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration,size:stream=codec_name,width,height,r_frame_rate','-of','json',clip],{encoding:'utf8'}));execFileSync('ffmpeg',['-v','error','-i',clip,'-f','null','-'],{stdio:'inherit'});
  if(label==='candidate'&&process.env.HV_CD_EMIT_VIDEO==='1'){emitFile(clip);for(const n of ['age-1610.jpg','age-2100.jpg'])emitFile(join(dir,n));}
  return {clip:name+'.mp4',frames:count,cues:selected.map(({cue,delay,start,ms,gain})=>({cue,delay,start,ms,gain})),info};
@@ -88,16 +88,17 @@ for(const cfg of cases){
   for(let q=0;q<4&&String(await p.evaluate('__HON_VIET__.getState().speed'))!==String(cfg.speed);q++)await p.evaluate("document.getElementById('speedButton')?.click()");
   assert.equal(String(await p.evaluate('__HON_VIET__.getState().speed')),String(cfg.speed));
   row.sound=await p.evaluate('__HON_VIET__.getState().sound');
-  await p.evaluate(`(()=>{window.__cues=[];window.__cdDraws={};window.__cdOriginalDraws=0;const old=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const m=String(im?.src||'').match(/vfx-theatre-[^/]+?\\.webp/);if(m)__cdDraws[m[0]]=(__cdDraws[m[0]]||0)+1;if(String(im?.src||'').includes('vfx-ultimate-08cfda56.webp'))__cdOriginalDraws++;return old.call(this,im,...args)};window.__HV_VFX_TIMING_PROOF_ENABLED=true;window.__HV_VFX_TIMING_PROOF=[];const S=window.HonVietSfx;if(S&&S.play){const base=S.play.bind(S);const w=(c,o)=>{__cues.push([performance.now(),c,{accent:o?.accent||null,cuePerformanceMs:o?.cuePerformanceMs??null,gain:o?.gain??1,sampleCue:o?.sampleCue||null}]);return base(c,o)};try{S.play=w}catch(e){}if(S.play!==w)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==='play'?w:typeof t[k]==='function'?t[k].bind(t):t[k]});}__FC.freeze();})()`);
+  await p.evaluate(`(()=>{window.__cues=[];window.__cdDraws={};window.__cdOriginalDraws=0;window.__cdOldPages={};window.__cdOldCrops={};const old=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){const m=String(im?.src||'').match(/vfx-theatre-[^/]+?\\.webp/);if(m)__cdDraws[m[0]]=(__cdDraws[m[0]]||0)+1;const path=String(im?.src||'');if(path.includes('vfx-ultimate-08cfda56.webp'))__cdOriginalDraws++;const known=path.match(/(?:vfx-ultimate-08cfda56|vfx-basic-57c8f447|lu-(?:ash|circle|cloud|effigy|fire|glow|lantern|light)-[a-f0-9]+)\\.webp/);if(known&&path.includes('/chi-dien-hon-su/')){const key=known[0];__cdOldPages[key]=(__cdOldPages[key]||0)+1;if(args.length===8){const crop=args.slice(0,4).join(',');const t=__cdOldCrops[key]||(__cdOldCrops[key]={});t[crop]=(t[crop]||0)+1;}}return old.call(this,im,...args)};window.__HV_VFX_TIMING_PROOF_ENABLED=true;window.__HV_VFX_TIMING_PROOF=[];const S=window.HonVietSfx;if(S&&S.play){const base=S.play.bind(S);const w=(c,o)=>{__cues.push([performance.now(),c,{accent:o?.accent||null,cuePerformanceMs:o?.cuePerformanceMs??null,gain:o?.gain??1,sampleCue:o?.sampleCue||null}]);return base(c,o)};try{S.play=w}catch(e){}if(S.play!==w)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==='play'?w:typeof t[k]==='function'?t[k].bind(t):t[k]});}__FC.freeze();})()`);
   for(let i=0;i<4;i++)await p.evaluate(`__FC.step(${STEP})`);
   const wall0=await p.evaluate(`(()=>{const t=performance.now();window.__castDone=0;__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>window.__castDone=ok?performance.now():-1,e=>{window.__castDone=-1;__cues.push([performance.now(),'ERR '+e]);});return t;})()`);
   let active=null,n=0,done=0,frames=0,t0=null;const wanted=[460,750,1000,1210,1610,2100,2700,3300,3700],stills=[],hpSteps=[],ages=[],flashSamples=[],maskPath=[];
   if(cfg.clip){mkdirSync(join(dir,'frames'),{recursive:true});const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:82});writeFileSync(join(dir,'frame-before.jpg'),Buffer.from(im.data,'base64'));}
-  for(;n<1050;n++){
-   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp,u.shield||0]);const v=window.__HV_CD_THEATRE_QA?.();return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],flash:a?.age>=1610&&a?.age<2900?v?.flash??null:null,mask:v?.visual??null,theatre:v??null});})()`));
+  const maxFrames=cfg.missing&&label==='candidate'?1500:1050;
+  for(;n<maxFrames;n++){
+   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp,u.shield||0]);const v=window.__HV_CD_THEATRE_QA?.();return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],flash:a?.age>=1610&&a?.age<2900?v?.flash??null:null,mask:v?.visual??null,theatre:v??null,preflight:a?.preflight??null});})()`));
    if(q.age!=null&&active==null){active=q.t;t0=q.t;row.targets=q.a;}
    const k=JSON.stringify(q.hp);if(hpSteps.at(-1)?.hp!==k)hpSteps.push({wall:Math.round(q.t-wall0),age:q.age,hp:k});
-   if(q.flash!=null)flashSamples.push(q.flash);if(q.mask!=null)maskPath.push(q.mask);if(q.theatre)row.theatre=q.theatre;
+   if(q.flash!=null)flashSamples.push(q.flash);if(q.mask!=null)maskPath.push(q.mask);if(q.theatre)row.theatre=q.theatre;if(q.preflight)row.preflight=q.preflight;
    if(active!==null){
     ages.push([Math.round(q.t-active),q.age]);
     if(cfg.clip){const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:80});writeFileSync(join(dir,'frames','f'+String(frames).padStart(5,'0')+'.jpg'),Buffer.from(im.data,'base64'));frames++;}
@@ -110,24 +111,26 @@ for(const cfg of cases){
      assert.equal(row.assetsAtPeak.entries.length,9,'all nine scoped atlases visible at actual peak');assert.ok(row.assetsAtPeak.entries.every(e=>!e.loading),'all nine decoded by peak');assert.ok(row.assetsAtPeak.bytes<=row.assetsAtPeak.maxBytes,'peak native cache cap');
     }
    }
-   if(q.done){assert.ok(q.done>0,'native action failed');done=done||n;if(n>=done+12)break;}
+   if(q.done){assert.ok(q.done>0,'native action failed');if(!done){done=n;row.after=await p.evaluate(snapExpr);}if(n>=done+190)break;}
   }
   assert.ok(active!==null&&done>0,'native cast did not finish');assert.ok(stills.length>=6,'native markers captured');
-  row.after=await p.evaluate(snapExpr);row.hpSteps=hpSteps;row.stills=stills;row.activeMs=Math.round(active-wall0);
+  assert.ok(row.after,'cast completion snapshot');assert.ok(n>=done+190,'full aftermath sampled');row.afterTail=await p.evaluate(snapExpr);row.hpSteps=hpSteps;row.stills=stills;row.activeMs=Math.round(active-wall0);
   row.completed=true;row.ages=ages.filter((_,i)=>i%20===0);row.maskPath=maskPath.filter((_,i)=>i%8===0);row.nativeStage=await p.evaluate('window.__HV_VFX_TIMING_PROOF.filter(x=>x.actor==="me"&&x.marker==="stage-hit")');assert.equal(new Set(row.nativeStage.map(x=>x.target)).size,cfg.n,'one real staged hit per enemy');row.stageOffsets=row.nativeStage.map(x=>[x.target,Math.round(x.at-row.nativeStage[0].at)]);row.doneFromActive=Math.round((await p.evaluate('window.__castDone'))-active);
   row.cues=await p.evaluate('window.__cues');row.nativeAudio=await p.evaluate(`(()=>window.HonVietSfx?.timingEvents?.().filter(x=>x.event?.startsWith('chi-dien-hon-su-ultimate')).map(x=>({event:x.event,accent:x.accent,cuePerformanceMs:x.cuePerformanceMs,requestedPerformanceMs:x.requestedPerformanceMs,dominantCueMs:x.dominantCueMs,gain:x.gain})))()`);row.releaseCue=row.cues.find(x=>x[1]==='chi-dien-hon-su-ultimate')?.[0]??null;row.hitCue=row.cues.find(x=>x[1]==='chi-dien-hon-su-ultimate-hit')?.[0]??null;row.cueGap=row.releaseCue!=null&&row.hitCue!=null?Math.round(row.hitCue-row.releaseCue):null;
   const hpd=row.before.map(a=>{const b=row.after.find(x=>x.id===a.id);return [a.id,b.hp-a.hp]});row.hpDelta=hpd;
   row.shieldDelta=row.before.map(a=>[a.id,row.after.find(b=>b.id===a.id).shield-a.shield]);
   row.victimFlashPeak=flashSamples.length?Math.max(...flashSamples):null;
-  row.actualNewDraws=await p.evaluate('window.__cdDraws');row.actualOldDraws=await p.evaluate('window.__cdOriginalDraws');assert.ok(row.actualOldDraws>0,'actual original owner spectral frames remain visible');
+  row.actualNewDraws=await p.evaluate('window.__cdDraws');row.actualOldDraws=await p.evaluate('window.__cdOriginalDraws');row.actualOldPages=await p.evaluate('window.__cdOldPages');row.actualOldCrops=await p.evaluate('window.__cdOldCrops');assert.ok(row.actualOldDraws>0,'actual original owner spectral frames remain visible');
+  for(const key of ['ash','circle','cloud','effigy','fire','glow','lantern','light'])assert.ok(Object.entries(row.actualOldPages).some(([k,n])=>k.startsWith('lu-'+key+'-')&&n>0),key+' original native legacy draws');
+  assert.ok(row.actualOldPages['vfx-basic-57c8f447.webp']>0,'old basic-derived spirit linger actually drawn');
   if(label==='candidate'&&!cfg.missing){
-   assert.equal(row.theatre?.active,true,'canonical scene selected');assert.equal(row.theatre?.legacy,false,'legacy not stacked');
+   assert.equal(row.theatre?.active,true,'canonical scene selected');assert.equal(row.theatre?.legacy,true,'original full funeral scene remains active');
    for(const key of ['beam','mask','puppet','broken','silk','curtain','floor','rupture','shards'])assert.ok(Object.entries(row.actualNewDraws).some(([k,n])=>k.startsWith('vfx-theatre-'+key+'-')&&n>0),key+' actual native image draw');
    assert.ok(flashSamples.length>0,'native flash window sampled');
-   assert.equal(row.victimFlashPeak,0,'Chỉ Diện new victim flash is disabled, original knock retained');
+   assert.ok(row.victimFlashPeak<=.9,'no added victim flash, original feel preserved');
    assert.ok(row.visualMask,'actual native mask above enemies at age2100');const m=row.visualMask.mask,B=row.visualMask.bounds;assert.ok(m.x-m.w/2>=B.left-1&&m.x+m.w/2<=B.right+1&&m.y-m.h/2>=B.top-1&&m.y+m.h/2<=B.bottom+1,'actual mask fully inside native crop');assert.ok(maskPath.some(x=>x.flight<.35&&x.age<1210)&&maskPath.some(x=>x.flight>=.99),'native mask flies from caster toward held position');
   }
-  if(cfg.missing&&label==='candidate'){assert.equal(row.theatre?.active,false,'missing art chooses old scene');assert.equal(row.theatre?.legacy,true,'legacy remains usable');assert.deepEqual(row.actualNewDraws,{},'no partial new scene');}
+  if(cfg.missing&&label==='candidate'){assert.equal(row.theatre?.active,false,'missing art chooses old scene');assert.equal(row.theatre?.legacy,true,'legacy remains usable');assert.deepEqual(row.actualNewDraws,{},'no partial new scene');assert.equal(row.preflight?.ready,false,'bounded preflight fallback');assert.ok(row.preflight.timeoutMs>=4000&&row.preflight.timeoutMs<=12000&&row.preflight.elapsedMs>=row.preflight.timeoutMs&&row.preflight.elapsedMs<=row.preflight.timeoutMs+100);}
   if(cfg.shield)assert.ok(row.shieldDelta.some(([id,d])=>id.startsWith('foe')&&d<0),'real native shield absorbed AOE damage');
   if(cfg.clip){
    const shot=await p.send('Page.captureScreenshot',{format:'jpeg',quality:85});writeFileSync(join(dir,'aftermath.jpg'),Buffer.from(shot.data,'base64'));

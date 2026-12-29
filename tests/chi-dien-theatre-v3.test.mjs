@@ -7,14 +7,20 @@ test('only appended Chi Dien V3 hero spectacle and provenance; old authored sour
  const v=structuredClone(pack);for(const k of keys)delete v.clips[k];assert.equal(sha(JSON.stringify(v,null,2)+'\n'),'24f27f41b6491fdbbbb6f5080f216be76e63ba9128231a5e7cdf4b3b100f88e9');
  assert.deepEqual(sp.art,keys);assert.equal(sp.kind,'soul-theatre');assert.deepEqual([u.release,...u.hits,u.vfxEnd,u.recovery],[1210,1610,3370,4032]);assert.equal(h.sourceId,'hero_splus_chi_dien_hon_su');
  assert.ok(code.includes("if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='soul-theatre')info.theatreActive=authoredTheatreReady(info)"));
- assert.ok(code.includes("if(kind==='ultimate'&&!info.judgementActive&&!info.theatreActive&&typeof legacyUltScene"));
- assert.ok(code.includes("if(authoredTheatrePaint(info))return;"));assert.ok(read('battle.html').includes(code));
+ assert.ok(code.includes("if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene"));
+ assert.ok(!code.includes("if(authoredTheatrePaint(info))return;"));assert.ok(read('battle.html').includes(code));
+ // Removing ONLY the freshly appended painter, dispatch, selection and read-only probe restores exact main runtime.
+ const oldRuntime=code.replace(/\/\/ Hero-scoped painter source[\s\S]*?(?=function drawAuthoredSpectacle\(ctx)/,'').replace("\n if(sp?.kind==='soul-theatre'){ctx.save();try{drawAuthoredTheatre(ctx,info,age,under);}finally{ctx.restore();}return;}",'').replace(/  \/\/ Chỉ Diện's owner-approved add-on[^\n]*\n  if\(kind==='ultimate'&&spec\.cinematic\?\.spectacle\?\.kind==='soul-theatre'\)info\.theatreActive=authoredTheatreReady\(info\);\n/,'').replace(/\/\/ QA probe \(read-only\): Chỉ Diện[\s\S]*?(?=\/\/ QA probe \(read-only\): which authored action)/,'');
+ assert.equal(sha(oldRuntime),'6416ad833048427bafa2f75efab10319879dc6572a1e34f14bedff48518dfd30');
+ assert.equal(sha(read('src/runtime/legacy-ult-scene.js')),'a067529ca2a46ca80f802356b87228c4a974fd470999567c4fb2ac3cedaabfc1');
 });
 test('each hashed atlas source and conservative simultaneous decoded bytes',()=>{
  let bytes=body.clips.ultimate.pages.reduce((n,p)=>n+p.atlasWidth*p.atlasHeight*4,0),extra=0;
  for(const k of [...keys,'vfx-basic','vfx-ultimate']){const c=pack.clips[k],b=readFileSync('assets/vfx/chi-dien-hon-su/'+c.file),z=c.atlasWidth*c.atlasHeight*4;
   assert.equal(sha(b),c.sha256);assert.equal(b.length,c.bytes);assert.ok(c.file.includes(c.sha256.slice(0,8)));assert.ok(z<=12*2**20);assert.ok(c.atlasWidth<=4096&&c.atlasHeight<=4096);bytes+=z;if(keys.includes(k)){extra+=z;assert.equal(sha(readFileSync(c.sourceSheet)),c.sourceSheetSha256);assert.ok(read('battle.html').includes(c.file));}}
- assert.ok(extra<=10*2**20);assert.ok(bytes<=28*2**20);
+ const legacy=JSON.parse(read('src/runtime/legacy-ult-scene.js').match(/const LEGACY_ULT_SCENE_ART=(.*?);/)[1])['chi-dien-hon-su'];assert.equal(Object.keys(legacy).length,8);
+ const legacyBytes=Object.values(legacy).reduce((n,c)=>n+c.cellW*c.cellH*c.cols*c.rows*4,0);assert.equal(legacyBytes,8919680);
+ assert.ok(extra<=3.3*2**20);assert.ok(bytes+legacyBytes<=28*2**20);
 });
 test('decoded RGBA borders and no near-white pixels in all new cells',async()=>{
  const sharp=(await import('sharp')).default;
@@ -35,10 +41,10 @@ function setup({side=1,n=6,mobile=true,reduced=false,skip=false,low=false,missin
 for(const side of [1,2])for(const n of [1,2,6])for(const mobile of [true,false])test('material layered pose finite and bounded '+side+'/'+n+'/'+mobile,()=>{
  const q=setup({side,n,mobile,low:mobile}),old=JSON.stringify(q.info.stagePlan),units=JSON.stringify(q.foes);let peak=0;
  for(let a=0;a<4200;a+=20){const old=q.draws.length;q.sb.drawAuthoredTheatre(q.ctx,q.info,a,true);q.sb.drawAuthoredTheatre(q.ctx,q.info,a,false);assert.equal(q.depth(),0);peak=Math.max(peak,q.draws.length-old);const p=q.info.theatreVisual;if(p?.age===a){for(const v of [p.mask,p.beam]){assert.ok(v.x-v.w/2>=p.bounds.left-1);assert.ok(v.x+v.w/2<=p.bounds.right+1);assert.ok(v.y-v.h/2>=p.bounds.top-1);assert.ok(v.y+v.h/2<=p.bounds.bottom+1);}}}
- for(const k of [...keys,'vfx-ultimate'])assert.ok(q.draws.includes(k),k+' paints');assert.ok(peak<155,'bounded draw calls '+peak);assert.equal(JSON.stringify(q.info.stagePlan),old);assert.equal(JSON.stringify(q.foes),units);
+ for(const k of keys)assert.ok(q.draws.includes(k),k+' paints');assert.ok(peak<155,'bounded draw calls '+peak);assert.equal(JSON.stringify(q.info.stagePlan),old);assert.equal(JSON.stringify(q.foes),units);
 });
 test('missing resident art, skip, reduced, other hero/basic or no active selection never suppress legacy',()=>{
- for(const opt of [{reduced:true},{skip:true},{missing:keys[0]},{active:false}]){const q=setup(opt);assert.equal(q.sb.authoredTheatrePaint(q.info),false);assert.equal(q.sb.authoredTheatreWash(q.info,u.cinematic.wash),u.cinematic.wash);q.sb.drawAuthoredTheatre(q.ctx,q.info,1860,true);assert.equal(q.draws.length,0);}
+ for(const opt of [{reduced:true},{skip:true},{missing:keys[0]},{active:false}]){const q=setup(opt);assert.equal(q.sb.authoredTheatrePaint(q.info),false);q.sb.drawAuthoredTheatre(q.ctx,q.info,1860,true);assert.equal(q.draws.length,0);}
  const q=setup();for(const [prop,value] of [['kind','basic'],['def',{...q.info.def,slug:'other'}]]){const old=q.info[prop];q.info[prop]=value;assert.equal(q.sb.authoredTheatrePaint(q.info),false);q.info[prop]=old;}
- assert.equal(q.sb.authoredTheatrePaint(q.info),true);assert.equal(q.sb.authoredTheatreWash(q.info,u.cinematic.wash).color,'#54213a');
+ assert.equal(q.sb.authoredTheatrePaint(q.info),true);
 });

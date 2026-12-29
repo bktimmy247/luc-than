@@ -113,7 +113,7 @@ def main():
   old=meta['clips'].get(key)
   if old and old['file']!=new['file']:(DST/old['file']).unlink(missing_ok=True)
  meta['clips'].update(c);(DST/'provenance.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
- # optical atlas review on a dark floor, no simulated battle proof 
+ # optical atlas review on a dark floor, no simulated battle proof
  o=Image.new('RGBA',(1260,800),(19,12,25,255))
  for a,x,y in [(B,0,8),(M,500,15),(P,880,32),(F,50,440),(curtain(2),305,440),(floor(2),670,490),(rupture(2),955,500),(silk(1),1180,440)]:
   o.alpha_composite(a,(x,y))

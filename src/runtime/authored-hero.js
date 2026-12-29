@@ -106,6 +106,14 @@ function warmAuthoredBattle(){
  // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ // The scene belongs to the canonical hero on either side. Warm only the
+ // current roster's compressed pages, in the background; the native cache
+ // still admits/decodes pages one at a time on iPhone.
+ if(typeof fetch==='function')for(const d of defs){
+  const u=d.battle?.actions?.ultimate,keys=[...(u?.cinematic?.spectacle?.art||[]),...(u?.cinematic?.backdrop?.art||[])];
+  for(const key of new Set(keys))for(const page of d.clips?.[key]?.pages||[])void fetch(page.src,{priority:'low'}).then(r=>r.ok&&r.blob()).catch(()=>{});
+ }
+
  // clips that an event or a status can call at any moment (Tử Điệp Tiên's perched butterfly, the reviving cocoon)
  for(const d of defs)for(const key of [d.battle?.perch?.vfx,d.battle?.healGrain,...Object.values(d.battle?.events||{}).flatMap(e=>[e.vfx,e.then]),...Object.values(d.battle?.healArt||{}).map(a=>a.vfx),...Object.values(d.battle?.form?.clips||{}),d.battle?.healBloom?.vfx,d.battle?.healBloom?.front,d.battle?.strings?.vfx,d.battle?.strings?.cut,d.battle?.strings?.note])if(key&&d.clips[key])authoredPage(d,key,0);
  if(typeof ultActing!=='undefined')ultActing.warm(defs);
@@ -113,14 +121,42 @@ function warmAuthoredBattle(){
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
 }
-async function awaitAuthoredClips(def,keys,battleId,timeoutMs=4000){
+// Retain the exact pages needed for a bounded multi-layer cast, not the
+// whole roster. The existing shared cache owns eviction and its configured
+// budget; a zero-byte lease only pins keys, never increases that budget.
+// Applies identically to an owned hero and an NPC with the same sourceId.
+const AUTHORED_CAST_LEASE_LIMIT=28*1024*1024;
+function authoredCastPreflight(def,spec,kind,keys){
+ const cache=authoredCache();
+ const complex=kind==='ultimate'&&(spec.acting?.scene||spec.cinematic?.spectacle?.art?.length||spec.cinematic?.backdrop?.art?.length);
+ if(!complex||typeof cache?.retain!=='function'||typeof cache?.inspect!=='function')return null;
+ const pages=new Map();
+ for(const key of new Set(keys)){const c=def.clips?.[key];if(!c)continue;
+  for(const p of (c.pages||[]).slice(0,2)){
+   const bytes=(p.atlasWidth||p.cols*c.cellW)*(p.atlasHeight||p.rows*c.cellH)*4;
+   if(!p.src||!Number.isFinite(bytes)||bytes<=0)return null;
+   pages.set('authored:'+p.src,bytes);
+  }
+ }
+ const info=cache.inspect(),cap=Number(info.configuredMaxBytes||info.maxBytes),bytes=[...pages.values()].reduce((a,b)=>a+b,0);
+ if(!pages.size||!Number.isFinite(cap)||bytes>Math.min(cap,AUTHORED_CAST_LEASE_LIMIT))return null;
+ // A healthy cold decode can legitimately exceed four seconds on iPhone
+ // (one decoder slot). Wait for the actual pages, with a bounded deadline
+ // and skip/abort escape; don't select the obsolete scene just because a
+ // still-loading atlas missed a fixed four-second cutoff.
+ const timeoutMs=Math.max(4000,Math.min(12000,pages.size*1100));
+ const release=cache.retain([...pages.keys()],0);
+ return {release,report:{pages:pages.size,bytes,budget:cap,timeoutMs,ready:false,skipped:false,elapsedMs:0}};
+}
+async function awaitAuthoredClips(def,keys,battleId,timeoutMs=4000,report=null){
  const started=performance.now();
  while(state.battleId===battleId){
   let ready=true;
   for(const key of keys){const c=def.clips[key];if(!c)continue;for(let i=0;i<Math.min(2,c.pages.length);i++)if(!authoredReady(authoredPage(def,key,i)))ready=false;}
-  if(ready)return true;
-  if(performance.now()-started>timeoutMs){window.__HV_AUTHORED_LAST_TIMEOUT={hero:def.id,keys,at:Date.now()};return true;}
-  await new Promise(r=>setTimeout(r,40));
+  if(ready){if(report){report.ready=true;report.elapsedMs=Math.round(performance.now()-started);}return true;}
+  if(report&&typeof __hvIsSkipping==='function'&&__hvIsSkipping()){report.skipped=true;return true;}
+  if(performance.now()-started>timeoutMs){if(report)report.elapsedMs=Math.round(performance.now()-started);window.__HV_AUTHORED_LAST_TIMEOUT={hero:def.id,keys,at:Date.now()};return true;}
+  await new Promise(r=>setTimeout(r,report?16:40));
  }
  return false;
 }
@@ -1336,7 +1372,6 @@ function drawAuthoredStage(ctx,info,age){
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  // The new judgment painter owns only pixels when every requested page is resident; the native stage plan remains for contact scheduling.
  if(spec.cinematic?.spectacle?.kind==='judgement'&&info.judgementActive!==false&&authoredJudgementReady(info))return;
- if(authoredTheatrePaint(info))return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
  const drawClip=(x,y,size,alpha)=>{
@@ -1832,7 +1867,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,authoredTheatreWash(info,cin.wash),authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2092,8 +2127,141 @@ function authoredInkFling(k,over){
    authoredBackdropSprite(k,'vfx-bd-splash',cell,gx,gy,S*1.1*(.5+.5*st),S*1.1*SQ*.55*(.5+.5*st),(R(10)-.5)*.6,lv*go*.85*st,'source-over');
   }}
 }
+// Khiết Đan — Khiết Đan Băng Toàn V3: fractured winter moon, six weighted meteor waves, pools under feet.
+// This painter owns pixels only. The combat engine keeps all six native impacts, the timing clock,
+// the original body/reactions, and the original rain definition (fail-safe if new atlases are unavailable).
+const AUTHORED_NIGHT_METEOR_ART=Object.freeze(['sky','meteor','pool','cloud','blast','shards'].map(k=>'vfx-bd-night-'+k));
+const nightMeteorSm=v=>{const p=Math.max(0,Math.min(1,v));return p*p*(3-2*p);};
+function authoredNightMeteorPlan(k){
+ const hits=k.hits,slots=k.slots,dir=k.fx>=k.ax?1:-1,body=k.body,flights=[];
+ const maxH=Math.max(body,...slots.map(s=>s.h));
+ const ySky=Math.max(k.crop.top+maxH*.30,Math.min(...slots.map(s=>s.y-s.h))-maxH*.65),midY=slots.reduce((n,s)=>n+s.y,0)/slots.length;
+ // 42 visual arrivals, six primary target contacts per real marker and one
+ // scenic body. The fifth wave contracts and the sixth gets one dominant object.
+ const leads=slots.some(s=>s.real)?slots.map((s,i)=>({s,i})).filter(v=>v.s.real):slots.map((s,i)=>({s,i}));
+ const middle=leads.reduce((m,v)=>Math.abs(v.s.y-midY)<Math.abs(m.s.y-midY)?v:m,leads[0]).i;
+ const sequence=[leads[0].i,leads.at(-1).i,middle,leads[Math.floor(leads.length/2)].i,leads[0].i,middle];
+ for(let wave=0;wave<hits.length;wave++)for(let j=0;j<slots.length+1;j++){
+  const s=slots[j%slots.length],R=n=>authoredBackdropRand(1127+wave*13+j,n),extra=j===slots.length;
+  const h=s.h||body,lead=j===sequence[wave]&&!extra,large=wave===hits.length-1&&lead;
+  const pad=extra?(j%2?-.48:.48)*h:0,ox=(R(1)-.5)*(extra?.32:.10)*h+pad;
+  let ex=s.x+dir*ox,ey=s.y-h*.025+(extra?(R(2)-.5)*h*.35:0);
+  ex=Math.max(k.crop.left+h*.12,Math.min(k.crop.right-h*.12,ex));
+  ey=Math.max(k.crop.top+h*.25,Math.min(k.crop.bottom-h*.15,ey));
+  const land=hits[wave]+(extra?25+(R(5)-.5)*50:0);
+  const span=lead?[370,380,400,360,270,550][wave]:180+R(3)*170;
+  const launch=Math.max(k.release,land-span),sy=Math.min(ey-h*(lead?2.4:1.55),ySky-(.04+R(6)*.4)*h);
+  const volley=[-.64,.64,-.77,.53,-.48,.58][wave],slope=(large?.83:Math.abs(volley)+.16*(R(4)-.5))*Math.sign(volley)*dir,sx=ex-(ey-sy)*slope;
+  const scale=large?5.25:lead?[3.12,3.30,3.60,3.05,2.35][wave]:extra?.88+R(7)*.40:1.34+R(7)*.69,len=h*scale;
+  flights.push({slot:j%slots.length,wave,extra,lead,large,launch,land,sx,sy,ex,ey,len,h,width:len*(lead?.48:.42+.09*R(8)),variant:(j+wave*3)%4,tilt:Math.atan2(ey-sy,ex-sx)-Math.PI/2});
+ }
+ return {flights,skyY:ySky,maxH,slots,middle};
+}
+function authoredNightMeteorCell(k,key,fr,x,y,w,h,a,rot=0,tip=false){
+ if(!(a>.003&&w>0&&h>0))return;
+ const name='vfx-bd-night-'+key,c=k.def.clips[name],im=k.nightImages[name];if(!c||!im)return;
+ fr=Math.max(0,Math.min(c.frames-1,Math.floor(fr)));
+ const cols=c.pages[0].cols||c.cols||1,sx=fr%cols*c.cellW,sy=Math.floor(fr/cols)*c.cellH;
+ const g=k.ctx;
+ g.save();g.translate(x,y);if(rot)g.rotate(rot);
+ g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,a);
+ g.drawImage(im,sx,sy,c.cellW,c.cellH,-w/2,-h*(tip?.91:.5),w,h);
+ g.restore();
+}
+function authoredNightMeteorCycle(k,key,phase,x,y,w,h,a){
+ if(a<=.003)return;
+ const n=k.def.clips['vfx-bd-night-'+key].frames,p=((phase%n)+n)%n,f=Math.floor(p),u=p-f;
+ authoredNightMeteorCell(k,key,f,x,y,w,h,a*(1-u));authoredNightMeteorCell(k,key,(f+1)%n,x,y,w,h,a*u);
+}
+function authoredNightMeteorLatest(k){let i=-1;for(let j=0;j<k.hits.length;j++)if(k.age>=k.hits[j])i=j;return i;}
+function authoredNightMeteorUnder(k){
+ const {age,lv,body:H,plan,crop,fx}=k;if(!plan||!plan.slots.length)return;
+ const last=k.hits.at(-1),first=k.hits[0],latest=authoredNightMeteorLatest(k),on=nightMeteorSm((age-k.from)/650);
+ const pressure=latest<0?0:Math.exp(-(age-k.hits[latest])/103),calm=age>k.hits[4]+80&&age<last?nightMeteorSm((age-k.hits[4]-80)/120):0;
+ authoredBackdropGrade(k,[.12,.20,.46],lv*(.95+.05*calm));
+ // A sculpted, cratered moon dominates the canopy. Source aspect ratio
+ // preserved, so portrait cropping cannot deform it into an ellipse.
+ const gateX=Math.max(crop.left+crop.width*.39,Math.min(crop.right-crop.width*.39,.55*fx+.45*k.ax));
+ const wide=crop.width/crop.height>1.35,span=Math.min(crop.width*(wide?.86:1.66),H*7.0);
+ const gateY=Math.max(crop.top+span*.21,plan.skyY+H*.34),moonFade=1-nightMeteorSm((age-last+260)/360),pulse=(.86+.14*on)+.05*pressure-.045*calm;
+ authoredNightMeteorCell(k,'cloud',1,gateX-H*.05,gateY+H*.15,span*1.04,span*.31,lv*.83*on);
+ authoredNightMeteorCycle(k,'sky',k.reduced?2:age*.0017,gateX,gateY,span*pulse,span*pulse*272/600,lv*on*moonFade);
+ // Moon fractures into the same material as the meteors; fragments separate
+ // while the main body dissolves into the last advancing meteor.
+ if(!k.reduced&&age>last-260&&age<last+180){
+  const d=nightMeteorSm((age-last+260)/440);
+  for(let j=0;j<9;j++){const R=v=>authoredBackdropRand(589+j,v),a=R(1)*Math.PI*2,r=span*(.085+.16*d);
+   authoredNightMeteorCell(k,'shards',j%6,gateX+Math.cos(a)*r,gateY+Math.sin(a)*r*.66+d*H*.28,H*(.18+.23*R(2)),H*(.18+.23*R(2)),lv*(1-d)*.9,R(3)*6+d*1.2);}
+ }
+ const gather=nightMeteorSm((age-(k.release-800))/500)*(1-nightMeteorSm((age-k.release)/220));
+ if(gather>.01){
+  authoredNightMeteorCycle(k,'pool',k.reduced?0:age*.008,k.ax,k.ay+.03*H,H*(1.3+.22*gather),H*.56,lv*gather*.98);
+  authoredNightMeteorCell(k,'cloud',0,k.ax,k.ay-H*.35,H*1.68,H*.94,lv*gather*.56);
+ }
+ const footOn=nightMeteorSm((age-first+350)/290),end=nightMeteorSm((age-last-140)/460);
+ for(const [j,s] of plan.slots.entries()){
+  const h=s.h||H,scale=s.real?1:.74,glow=footOn*(1-end)*lv,pulse=.92+.23*pressure-.14*calm;
+  authoredNightMeteorCycle(k,'pool',k.reduced?3:age*.003+j*.61,s.x,s.y+h*.02,h*1.64*scale*pulse,h*.67*scale*pulse,glow*(s.real?.96:.48));
+  if(latest>=0&&age-k.hits[latest]<330){const d=(age-k.hits[latest])/330,r=nightMeteorSm(d);
+   authoredNightMeteorCell(k,'pool',(j+latest)%8,s.x,s.y+h*.035,h*(1.15+1.15*r)*scale,h*(.50+.49*r)*scale,lv*(1-r)*.66);}
+ }
+ if(!k.reduced)for(const f of plan.flights){
+  if(age<f.launch||age>=f.land)continue;
+  const p=(age-f.launch)/Math.max(1,f.land-f.launch),q=.64*p+.36*p*p,x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
+  const near=nightMeteorSm((p-(f.lead?.57:.78))/(f.lead?.43:.22)),alpha=lv*nightMeteorSm(p*8)*(f.extra?.58:f.lead?1:.89);
+  authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*(1-near),f.tilt,true);
+ }
+ const t=age-last;
+ if(t>=0&&t<565){
+  const p=nightMeteorSm(t/565),a=lv*(1-p)*.93,focus=plan.slots[plan.middle],ys=[...new Set(plan.slots.map(q=>q.y))].sort((a,b)=>a-b);
+  for(const [i,y] of ys.entries()){const r=p*(1+.12*i);
+   authoredNightMeteorCell(k,'pool',(i*2+6)%8,focus.x,y+H*.04,H*(2.35+3.0*r),H*(.68+.38*r),a);
+   authoredNightMeteorCell(k,'cloud',i%3,focus.x+(k.fx>=k.ax?1:-1)*H*.42*r,y+H*.10,H*(2.9+2.10*r),H*.58,a*.74);}
+ }
+ const fog=(1-nightMeteorSm((age-last-100)/500))*lv*footOn;
+ for(let j=0;j<3;j++){const s=plan.slots[(j*2)%plan.slots.length],h=s.h||H;
+  authoredNightMeteorCell(k,'cloud',j,s.x+h*.36*Math.sin((k.reduced?0:age)*.0018+j),s.y+.07*h,h*2.0,h*.48,fog*(.44+.17*pressure));}
+}
+function authoredNightMeteorOver(k){
+ const {age,lv,body:H,plan}=k;if(!plan||!plan.slots.length)return;
+ const last=k.hits.at(-1);
+ for(const f of plan.flights){
+  if(age<f.launch||age>f.land+(f.large?560:460))continue;
+  const d=age-f.land,p=d<0?(age-f.launch)/Math.max(1,f.land-f.launch):1;
+  const q=.64*p+.36*p*p,x=f.sx+(f.ex-f.sx)*q,y=f.sy+(f.ey-f.sy)*q;
+  const alpha=lv*nightMeteorSm(p*8)*(f.extra?.58:f.lead?1:.89),near=nightMeteorSm((p-(f.lead?.57:.78))/(f.lead?.43:.22));
+  if(d<0&&!k.reduced){
+   // Tip, not the middle of the image, is positioned on the trajectory. A tapered
+   // transparent tail points opposite velocity, and the last frames accelerate down.
+   authoredNightMeteorCell(k,'meteor',f.variant,x,y,f.width,f.len,alpha*near,f.tilt,true);
+  }else if(d>=0){
+   const t=Math.max(0,d),lifetime=f.large?520:f.lead?410:290,z=Math.min(1,t/lifetime),size=f.h*(f.large?4.0:f.lead?2.35:f.extra?.8:1.42)*(1+.61*nightMeteorSm(z));
+   const embed=f.large?112:f.lead?88:50;
+   if(t<embed&&!k.reduced)authoredNightMeteorCell(k,'meteor',f.variant,f.ex,f.ey,f.width,f.len,lv*(1-nightMeteorSm(t/embed))*.94,f.tilt,true);
+   // Bloom rises from the planted point, coloured cyan; fades after the hit
+   // rather than covering the target's face throughout the cast.
+   if(t<lifetime)authoredNightMeteorCell(k,'blast',Math.min(7,Math.floor(z*8)),f.ex,f.ey-size*.20,size,size*.78,lv*(1-z*z)*(f.extra?.30:f.large?1:f.lead?.92:.67));
+   if(f.lead&&t>35&&t<lifetime)authoredNightMeteorCell(k,'cloud',f.variant%3,f.ex+f.h*.24*z*Math.sin(f.tilt),f.ey+.08*f.h,size*1.03,size*.25,lv*(1-z)*.89);
+   if(!k.reduced&&!f.extra&&t<430){
+    const n=f.large?16:f.lead?7:4;
+    for(let j=0;j<n;j++){
+     const R=v=>authoredBackdropRand(f.wave*97+f.slot*15+j,v),u=t/(300+R(3)*100+(f.large?80:0));if(u>=1)continue;
+     const theta=R(1)*Math.PI*2,span=f.h*(.32+.79*R(2))*(f.large?2.05:f.lead?1.22:1),r=(1-(1-u)**2)*span;
+     const xx=f.ex+Math.cos(theta)*r+Math.sin(f.tilt)*r*.35,yy=f.ey+Math.sin(theta)*r*.27-f.h*(.14+.39*R(4))*(f.large?1.5:1)*4*u*(1-u);
+     const s=f.h*(.07+.13*R(5))*(f.large?1.72:f.lead?1.18:1);
+     authoredNightMeteorCell(k,'shards',(j+f.variant)%6,xx,yy,s,s,lv*(1-u)**.68,R(6)*6+u*5);
+    }
+   }
+  }
+ }
+ // Near light is restricted to ankle level and evaporates after the final big hit.
+ const d=age-last,linger=nightMeteorSm((d+40)/130)*(1-nightMeteorSm((d-150)/440));
+ if(linger>.01)authoredNightMeteorCell(k,'cloud',2,k.fx,k.fy+.58*H,H*4.0,H*.50,lv*linger*.56);
+}
+
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+AUTHORED_BACKDROPS['night-meteor']=authoredNightMeteorUnder;
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'night-meteor':authoredNightMeteorOver};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
@@ -2103,6 +2271,33 @@ function drawAuthoredBackdrop(ctx,info,bd,age,over){
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
  const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
+ if(bd.theme==='night-meteor'){
+  // Build only this hero's cast-local visual layout. Physical battle positions,
+  // home anchors, and HP belong to the original engine and are read, never moved.
+  if(info.nightMeteorMode==='fallback')return;
+  const nightImages={};for(const key of AUTHORED_NIGHT_METEOR_ART)nightImages[key]=authoredBackdropImg(info.def,key);
+  info.nightMeteorActive=AUTHORED_NIGHT_METEOR_ART.every(key=>!!nightImages[key]);
+  if(!info.nightMeteorActive){
+   // Once release is reached, this cast must stay on either the full scene
+   // or the original visuals; never allow a late-loaded page to replace the
+   // original rain halfway through a native hit wave.
+   if(info.nightMeteorMode==='scene'||age>=(Number(info.spec.release)||0))info.nightMeteorMode='fallback';
+   return;
+  }
+  info.nightMeteorMode='scene';
+  const z=typeof battleViewportSize==='function'?battleViewportSize():{width:W,height:H};
+  const crop=typeof battleWorldCropForViewport==='function'?battleWorldCropForViewport(z.width,z.height):{left:0,right:W,top:0,bottom:H,width:W,height:H};
+  const F=typeof battleFormationForViewport==='function'?battleFormationForViewport(z.width,z.height):null;
+  const positions=F?.[info.actor?.team==='player'?'enemy':'player']||F?.[info.actor?.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER];
+  const body=Math.max(42,...foes.map(u=>typeof authoredBodyHeight==='function'?authoredBodyHeight(u):90));
+  const homes=info.nightMeteorHomes||=(Array.isArray(positions)&&positions.length===6?positions:foes.map(u=>({x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y}))).map((p,n)=>{
+   const u=foes.find(t=>Number(t.slot)===n)||(!positions?foes[n]:null);return {x:p.x,y:p.y,h:u&&typeof authoredBodyHeight==='function'?authoredBodyHeight(u):body,real:!!u};
+  });
+  if(!homes.length)return;
+  Object.assign(k,{nightImages,crop,body,slots:homes,reduced,age,t:reduced?0:age,release:Number(info.spec.release)||0});
+  if(!info.nightMeteorPlan)info.nightMeteorPlan=authoredNightMeteorPlan(k);
+  k.plan=info.nightMeteorPlan;
+ }
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
@@ -2285,7 +2480,7 @@ function drawAuthoredJudgement(ctx,info,age,under){
  if(slam>.005)cycle('vfx-judgement-floor',age/51,fx,y+floorH*.03,floorW*(1+.30*slam),floorH*(1+.30*slam),0,slam*.85);
 }
 // Hero-scoped painter source, assembled into the native authored runtime by its owner.
-// Presentation only. All positions use live anchors and all impulses use native stage hits.
+// Additive presentation only. Legacy funeral scene, stage and flourishes remain active; every new impulse uses native stage hits.
 const AUTHORED_THEATRE_ART=['vfx-theatre-beam','vfx-theatre-mask','vfx-theatre-puppet','vfx-theatre-broken','vfx-theatre-silk','vfx-theatre-curtain','vfx-theatre-floor','vfx-theatre-rupture','vfx-theatre-shards'];
 function authoredTheatreReady(info){
  if(info?.def?.slug!=='chi-dien-hon-su'||info.kind!=='ultimate'||info.spec?.cinematic?.spectacle?.kind!=='soul-theatre')return false;
@@ -2296,7 +2491,6 @@ function authoredTheatreReady(info){
  return [...AUTHORED_THEATRE_ART,'vfx-ultimate'].map(k=>!!authoredBackdropImg(info.def,k)).every(Boolean);
 }
 function authoredTheatrePaint(info){return info?.theatreActive===true&&authoredTheatreReady(info);}
-function authoredTheatreWash(info,wa){return authoredTheatrePaint(info)?{...wa,color:'#54213a',ground:.06,tint:.035,edge:.075}:wa;}
 function drawAuthoredTheatre(ctx,info,age,under){
  if(!authoredTheatrePaint(info)||!Number.isFinite(age)||age<350||age>=info.spec.recovery)return;
  const P=info.stagePlan?.hits?.filter(H=>Number.isFinite(H.x+H.y+H.at));if(!P?.length)return;
@@ -2310,9 +2504,9 @@ function drawAuthoredTheatre(ctx,info,age,under){
  const maxMH=Math.min(vh*.31,vw*.48*370/400),dh=Math.min(Math.max(h*.85,(ymin-crop.top)*.66),h*2.65,maxMH),dw=dh*400/370,
   dx=cap(destX,crop.left+dw*.60+4,crop.right-dw*.60-4),dy=cap(ymin-h*.68-dh*.47,crop.top+dh*.58+4,crop.bottom-dh*.57-4);
  const flight=sm(release-670,release+30),vacuum=env(release+30,first-75,first+6,first+140),
-  ghostH=mix(h*.56,dh,flight)*(1-.105*vacuum),ghostW=ghostH*400/370,
+  ghostH=mix(h*.56,dh*.84,flight)*(1-.105*vacuum),ghostW=ghostH*400/370,
   mx=cap(mix(actor.x+face*.08*h,dx,flight),crop.left+ghostW*.58,crop.right-ghostW*.58),my=cap(mix(actor.y-authoredBodyHeight(actor)*.82,dy,flight)-Math.sin(flight*Math.PI)*h*.69,crop.top+ghostH*.58,crop.bottom-ghostH*.58);
- const beamA=env(release-800,release-200,last+18,Math.min(end-95,last+210)),maskA=env(release-790,release-440,last+320,end-60),
+ const beamA=env(release-800,release-200,last+18,Math.min(end-95,last+210)),maskA=env(release-790,release-440,last+180,end-60),
   baseA=env(355,release-110,last+620,end-36),boardDrop=(1-sm(release-690,release+20))*bh*.40;
  let jerk=0;for(const H of P){const t=age-H.at;if(t>=0&&t<270)jerk+=(H.i%2?1:-1)*Math.sin(t*.035)*Math.exp(-t/100);}
  const boardY=cap(by-boardDrop+jerk*h*.05,crop.top+bh*.55,crop.bottom-bh*.55);
@@ -2323,12 +2517,6 @@ function drawAuthoredTheatre(ctx,info,age,under){
   key='vfx-theatre-'+key;const c=def.clips[key];if(a<=.004||w<.5||hh<.5||![x,y,w,hh,rot,a].every(Number.isFinite)||!c)return;
   const f=cap(Math.floor(frame),0,c.frames-1);ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(mirror)ctx.scale(-1,1);
   authoredBackdropCell(k,key,f,-w/2,-hh/2,w,hh,cap(a),'source-over');ctx.restore();fore[key]=(fore[key]||0)+1;
- };
- const nativeSpirit=(frame,x,y,w,hh,a)=>{
-  if(!(a>.004))return;ctx.save();ctx.translate(x,y);if(face<0)ctx.scale(-1,1);
-  // Actual original owner-supplied spirit atlas. Legacy giant mask is deliberately behind the new physical mask;
-  // its individual cyan-violet souls and later ghost impact remain the original animated material. Frame 20 is held.
-  const f=authoredHoldFrame(def,'vfx-ultimate',frame);authoredBackdropCell(k,'vfx-ultimate',f,-w/2,-hh/2,w,hh,cap(a),'source-over');ctx.restore();fore['vfx-original-spirit']=(fore['vfx-original-spirit']||0)+1;
  };
  const cycle=(key,phase,x,y,w,hh,rot,a,mirror=false)=>{
   const n=def.clips['vfx-theatre-'+key].frames,f=((phase%n)+n)%n,i=Math.floor(f),z=f-i;
@@ -2356,18 +2544,14 @@ function drawAuthoredTheatre(ctx,info,age,under){
  };
  if(under){
   // 1. Change the world, without flat rings: dark marionette wings over the back of the native courtyard.
-  authoredBackdropGrade(k,[.32,.16,.27],baseA*.60);
+  // The original funeral scene already grades the courtyard, keep its color and light untouched.
   const cw=Math.min(vw*.63,h*5.8),ch=Math.min(vh*.64,h*4.8),wingY=cap(ymin-h*.12,crop.top+ch*.5,crop.bottom-ch*.5),lx=cap(destX-cw*.42,crop.left+cw*.5,crop.right-cw*.5),rx=cap(destX+cw*.40,crop.left+cw*.5,crop.right-cw*.5);
-  cycle('curtain',age/138,lx,wingY,cw,ch,-.10,baseA*.76,face<0);cycle('curtain',age/162+2,rx,wingY+h*.42,cw*.96,ch*.92,.13,baseA*.69,face>0);
+  cycle('curtain',age/138,lx,wingY,cw,ch,-.10,baseA*.48,face<0);cycle('curtain',age/162+2,rx,wingY+h*.42,cw*.96,ch*.92,.13,baseA*.44,face>0);
   // 2. Each native target occupies its own paper/ink pressure pool. Stagger contact, not combat.
   for(const H of P){const T=anchor(H);if(!T)continue;const a=env(H.at-670,H.at-220,H.at+700,Math.min(end-50,H.at+1330))*baseA;
    if(a>.005){const p=sm(H.at-40,H.at+95),w=T.h*(1.88+.48*p);art('floor',Math.min(3,Math.floor(p*4)),T.x,T.y+T.h*.10,w,w*.43,0,a*.93,face<0);}
   }
   // 3. Solid puppet controller descends; mask, with separate flight and weight, hangs underneath it.
-  // Preserve the original mask's cyan-violet ghost orbit, larger than the new carved central mask.
-  // This is the old actual animation behind the new material, not a generic recolor or a new damage event.
-  const orbitA=env(release-320,release+180,last+300,end-150),ow=Math.min(vw*.83,ghostW*1.77),oh=ow*252/408,ox=cap(mx,crop.left+ow*.52,crop.right-ow*.52),oy=cap(my+ghostH*.07,crop.top+oh*.55,crop.bottom-oh*.55),oldFrame=age<release?Math.max(2,Math.min(6,2+Math.floor((age-release+320)/80))):Math.min(19,7+Math.floor((age-release)/94));
-  nativeSpirit(oldFrame,ox,oy,ow,oh,orbitA*.80*maskA);
   art('beam',0,destX,boardY,bw,bh,jerk*.035,beamA*baseA,face<0);
   for(const H of P){const T=anchor(H);if(T)rope(H,T,false);}
   // The effigies accelerate into the live target's depth plane and are checked by their cords at the hit.
@@ -2377,8 +2561,7 @@ function drawAuthoredTheatre(ctx,info,age,under){
     s=(H.i%2?1:-1),ww=T.h*(1.28+.58*sm(H.at-125,H.at+25)),hh=ww*310/360,
     px=cap(T.x+s*T.h*.20,crop.left+ww*.52,crop.right-ww*.52),py=cap(T.y-T.h*.50-drop,crop.top+hh*.50,crop.bottom-hh*.50);
    art('puppet',0,px,py,ww,hh,s*(.36*(1-q)-.09)+Math.sin(Math.max(0,dt)*.045)*.035,a*.92,s<0);
-   // Original spirit contact behind each real foe at the same authoritative hit, after the folded puppet lands.
-   if(dt>=0&&dt<370){const w=T.h*1.62,hh=w*252/408,x=cap(T.x,crop.left+w*.52,crop.right-w*.52),y=cap(T.y-T.h*.32,crop.top+hh*.53,crop.bottom-hh*.53);nativeSpirit(Math.min(23,21+Math.floor(dt/112)),x,y,w,hh,env(0,24,175,370,dt)*baseA*.82);}
+
   }
   art('mask',0,mx,my,ghostW,ghostH,(face*(1-flight)*-.28)+jerk*.022,maskA,face<0);
   // 4. Final native contact breaks the material controller into a recoiling coil, not another artificial hit.
@@ -2779,7 +2962,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,authoredTheatreWash(info,cin.wash),authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2906,7 +3089,14 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
 // Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
 function authoredFlourishLingerCrop(li){const band=Array.isArray(li.band)?li.band:[.55,1];return [0,band[0],1,band[1]];}
 function authoredFlourishLingerPush(info,li,age){
- if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
+ if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;
+ // New Khiết Đan aftermath is part of the same complete cast. If a scene
+ // page was unavailable, do not independently crop/pin the new pool page.
+ if(info.spec.cinematic?.backdrop?.theme==='night-meteor'&&
+  (info.nightMeteorMode!=='scene'||!AUTHORED_NIGHT_METEOR_ART.every(k=>!!authoredBackdropImg(info.def,k)))){
+  info.lingerPushed=true;return;
+ }
+ info.lingerPushed=true;
  const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
  // cut every frame now, while the ulti still holds its atlas page: once the action ends the page can be released
  // (memory budget) and a later cut would find nothing to draw from
@@ -2964,8 +3154,8 @@ function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
 }
 function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
 function drawAuthoredFlourishStrikes(ctx,info,age,layer){
- if(typeof authoredTheatrePaint==='function'&&authoredTheatrePaint(info))return; // avoid two competing giant masks
  if(authoredFlourishSkip())return;
+ if(info.spec.cinematic?.backdrop?.theme==='night-meteor'&&info.nightMeteorActive)return; // painted pools now own the floor; keep legacy fallback
  const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
  const spec=info.spec,u=info.actor;if(!u)return;
  info.strikePlans=info.strikePlans||[];
@@ -3042,7 +3232,7 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:(typeof authoredTheatrePaint==='function'&&authoredTheatrePaint(info))?0:(Number(v.flash)||0),flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
@@ -3748,6 +3938,7 @@ function drawAuthoredHeroVfx(ctx,time){
      if(local<0){const q=1+local/dms,fy=-size*.6+(gy+size*.6)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,t.x,fy,size);}
      else drawAuthoredVfxClip(ctx,def,a.vfx,land*fm+local,t.x,gy,size);}}
   }
+  else if(spec.area?.rain&&spec.cinematic?.backdrop?.theme==='night-meteor'&&info.nightMeteorActive){ /* new two-pass meteor painter owns the visuals */ }
   else if(spec.area?.rain&&victims.some(t=>t.team!==u.team)){
    // Generic "meteor rain" area VFX, opt-in per hero through hero.json battle.actions.ultimate.area.rain
    // (owner 2026-11-30, Khiết Đan: "nhân lên nhiều cái và có thể mirror để tạo màn mưa sao băng"). Spawns
@@ -3860,7 +4051,7 @@ function drawAuthoredHeroVfx(ctx,time){
 if(typeof window!=='undefined')window.__HV_CD_THEATRE_QA=()=>{const info=[...authoredActions].find(i=>i.start&&i.battleId===state.battleId&&i.def?.slug==='chi-dien-hon-su'&&i.kind==='ultimate');if(!info)return null;return {active:info.theatreActive===true,legacy:!!info.scene,visual:info.theatreVisual||null,paints:{...info.theatrePaints},flash:Math.max(0,...info.targets.map(id=>authoredFeel.knocks.get(id)?.flash||0)),stage:info.stagePlan?.hits?.map(H=>({id:H.id,at:H.at}))||[]};};
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.preflight?{preflight:{...i.preflight}}:{}),...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
@@ -4278,7 +4469,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
  const trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':'+def.slug+':'+state.actionCount+':'+actor.id;
  state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
- const before=Number(intelUnit(actor)?.damage)||0,healedBefore=Number(intelUnit(actor)?.healing)||0;let cast,completed=false,abortHome=null;
+ const before=Number(intelUnit(actor)?.damage)||0,healedBefore=Number(intelUnit(actor)?.healing)||0;let cast,completed=false,abortHome=null,castAssets=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.lunge?.trail,spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
@@ -4288,7 +4479,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.cuts)vfxKeys.push(...authoredCutClips(spec)); // Huyết Ảnh: held cuts, burst
   if(spec.surf)vfxKeys.push(...Object.values(spec.surf.vfx),...new Set(spec.surf.frames.map(f=>f[1]))); // Khaos rides his cloud
   if(spec.scene){const sc=authoredSceneData(spec.scene.src);vfxKeys.push(spec.scene.vfx,...(spec.scene.clips||[]));await Promise.race([sc.promise,new Promise(r=>setTimeout(r,2500))]);} // painted basic scene; without it the plain clip plays
-  if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  castAssets=authoredCastPreflight(def,spec,kind,[spec.clip,...vfxKeys]);
+  if(castAssets)info.preflight=castAssets.report;
+  if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId,castAssets?.report.timeoutMs??4000,castAssets?.report||null))return;
   if(spec.acting?.scene&&typeof ultActing!=='undefined')await ultActing.prepare(def,spec.acting); // full-screen fire kept as bytes
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -4409,8 +4602,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // New material scene and legacy vector scene must never stack. Select once after the ordinary preflight,
   // keep the existing legacy scene when assets are incomplete, and never change battle or hit timing.
   if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='judgement')info.judgementActive=authoredJudgementReady(info);
+  // Chỉ Diện's owner-approved add-on is additive: leave legacy funeral scene selection intact.
   if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='soul-theatre')info.theatreActive=authoredTheatreReady(info);
-  if(kind==='ultimate'&&!info.judgementActive&&!info.theatreActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+  if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
@@ -4603,6 +4797,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!completed)authoredTrace(info,'aborted');
   authoredPending.splice(authoredPending.indexOf(info)>>>0,1);
   info.abort.abort();authoredActions.delete(info);
+  castAssets?.release(); // release on normal completion, skip, abort and thrown errors
   if(info.scene)try{legacyUltScene.end(actor);}catch(_){}
   if(info.board)authoredBoardRest(info,true);
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
