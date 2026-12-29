@@ -58,6 +58,12 @@ test('the Ref17 blocks preserve the prior ultimate outside those additions',()=>
   for(const key of BLOCKS)delete ultimate.cinematic[key];
   // Round 4 separately tests the approved Nguyệt Điệp strike layers.
   if(slug==='nguyet-diep') delete ultimate.cinematic.strike;
+  // Quả Nhân's orchard draft adds one separately scoped visual block; preserve the original Ref17
+  // fingerprint for every existing field, not a new fingerprint silently accepting other changes.
+  if(slug==='qua-nhan-khong-mat'){
+   assert.equal(fingerprint(ultimate.cinematic.spectacle),'4c2692012d153d153ec42262a57e45fd3e1af42a8a9ea45f1ee91d2331f68892','orchard-only descriptor');
+   delete ultimate.cinematic.spectacle;
+  }
   assert.equal(fingerprint(ultimate),PRE_REF17_ULTIMATE[slug],slug);
  }
 });
@@ -126,14 +132,52 @@ test('skipping hides the flourishes and a changed battle drops the lingering fir
 
 test('the runtime wires the flourishes in and battle.html carries the same copy',()=>{
  for(const k of ['if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);',
-  'if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(',
+  'if(cin.wash&&!authoredFlourishSkip()&&!(info.orchardActive&&authoredOrchardReady(info)))drawAuthoredFlourishWashGround(',
+  'if(cin.wash&&!(info.orchardActive&&authoredOrchardReady(info)))drawAuthoredFlourishWashTop(',
   'if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);',
   'if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(',
   'spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels'])assert.ok(runtime.includes(k),k);
  const sec=runtime.slice(runtime.indexOf('// ---- ulti flourishes from the 17/12/2026'),runtime.indexOf('function authoredUltImpact(')).replace(/\/\/[^\n]*/g,'');
  assert.doesNotMatch(sec,/\.filter\s*=|shadowBlur|getImageData|putImageData|playbackRate/);
  const html=readFileSync('battle.html','utf8');
- assert.ok(html.includes('function drawAuthoredFlourishSweep(')&&html.includes('function drawAuthoredFlourishLingers('));
+ assert.ok(html.includes(runtime),'battle.html carries the entire current authored runtime');
+});
+
+test('legacy wash remains wired for other heroes and every orchard fallback, but not a complete active orchard',()=>{
+ const old=hero('lang-chan').battle.actions.ultimate.cinematic;
+ const orchard=currentHero('qua-nhan-khong-mat').battle.actions.ultimate.cinematic;
+ const cases=[
+  {name:'other hero',slug:'lang-chan',cin:old,active:true,want:[1,1]},
+  {name:'orchard kind cannot suppress another slug',slug:'lang-chan',active:true,want:[1,1]},
+  {name:'Quả Nhân without orchard kind',cin:old,active:true,want:[1,1]},
+  {name:'inactive orchard',active:false,want:[1,1]},
+  {name:'missing page',missing:'vfx-orchard-fruit',want:[1,1]},
+  {name:'unloaded image',unloaded:'vfx-orchard-grove',want:[1,1]},
+  {name:'reduced motion',reduced:true,want:[1,1]},
+  {name:'skip',skip:true,want:[0,0]},
+  {name:'complete active orchard',want:[0,0]},
+ ];
+ for(const c of cases){
+  const cin=c.cin||orchard,slug=c.slug||'qua-nhan-khong-mat',counts=[0,0];
+  const clips=Object.fromEntries([...orchard.spectacle.art,'vfx-ultimate'].map(k=>[k,{pages:k===c.missing?[]:[{}]}]));
+  const info={spec:{cinematic:{wash:cin.wash,spectacle:cin.spectacle}},def:{slug,clips},orchardActive:c.active??true,start:1000,speed:1,battleId:1};
+  const ctx=recorder().ctx;
+  const s=vm.createContext({Math,Number,Boolean,Object,Map,Set,Array,state:{battleId:1},authoredActions:new Set([info]),authoredLingers:[],
+   REDUCED_MOTION:!!c.reduced,__hvIsSkipping:()=>!!c.skip,authoredFlourishSkip:()=>!!c.skip,
+   authoredBackdropImg:(_,key)=>key===c.unloaded?null:{ok:true},
+   drawAuthoredSpectacle:()=>{},drawAuthoredFlourishWashGround:()=>counts[0]++,drawAuthoredFlourishWashTop:()=>counts[1]++});
+  // Execute the real runtime call sites and real readiness predicate, not copies of their conditions.
+  for(const [start,end] of [
+   ['function authoredCinematicLevel(','// ---- ultimate backdrop'],
+   ['const AUTHORED_ORCHARD_ART=','function drawAuthoredOrchard('],
+   ['function drawAuthoredUltOverlay(','// ---- ulti flourishes from the 17/12/2026'],
+  ]){
+   const a=runtime.indexOf(start),b=runtime.indexOf(end,a);assert.ok(a>=0&&b>a,start);
+   vm.runInContext(runtime.slice(a,b),s);
+  }
+  s.drawAuthoredCinematic(ctx,2600);s.drawAuthoredUltOverlay(ctx,2600);
+  assert.deepEqual(counts,c.want,c.name);
+ }
 });
 
 // Idea 5: the level-up light pillar on the hero detail screen (folded fragment, installed by the build).
