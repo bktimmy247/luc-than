@@ -1,0 +1,69 @@
+name: Dang Phat V2 native ultimate QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: dang-phat-yeu-hoa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'dot/dang-phat-yeu-co-ulti-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'before' && 'df6364a616c8f08d610884dd11cc84c3730e5773' || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact native source
+        working-directory: target
+        run: npm install && npm run build
+      - name: FFmpeg for review capture
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y ffmpeg)
+      - name: Native game cases and actual mobile capture
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../review/scripts/qa-dang-phat-yeu-hoa.mjs ${{ matrix.side }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dang-phat-yeu-co-native-${{ matrix.side }}
+          path: target/evidence/dang-phat-yeu-hoa/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/dang-phat-yeu-co-ulti-v2'
+    needs: record
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dang-phat-yeu-co-native-*
+          path: evidence/dp-qa
+      - name: Compare exact before and after native outcomes
+        run: node scripts/qa-dang-phat-compare.mjs evidence/dp-qa/dang-phat-yeu-co-native-before/before/report.json evidence/dp-qa/dang-phat-yeu-co-native-after/after/report.json
+

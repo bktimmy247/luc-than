@@ -8,7 +8,10 @@ const ult = slug => JSON.parse(readFileSync(new URL(`../assets/characters/${slug
 const battle = readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
 const ROLLOUT = ['thach-dien-phat-tu', 'da-diep', 'nyx']; // Hoả Tinh Lân is staged since 24/12/2026: ult-scene.test.mjs, ult-painted-scene.test.mjs
 // Owner 14/12/2026 "làm toàn bộ tướng còn lại": every other ultimate, except Lang Van (PR #521 owns her cinematic).
-const ALL = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s) && !ult(s).acting?.scene).sort(); // staged ultimates (owner 23/12/2026) are checked in ult-scene.test.mjs
+const INVENTORY = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s)).sort();
+const ALL = INVENTORY.filter(s => !ult(s).acting?.scene); // staged ultimates are checked by the exact inventory in ult-scene.test.mjs
+// V2 graduates exactly one hero from this rollout into the staged registry, but retains her original feel.
+const STAGED_GRADUATES = ['dang-phat-yeu-co'];
 const WAITING = ['lang-van', 'bach-dien']; // Lang Van: PR #521. Bach Dien: battle.owner legacy, drawn by her own canvas runtime
 const BESPOKE = ['kim-o-chien-than']; // owner-approved solar look: feel only
 // Owner 15/12/2026: Tho A's ultimate now throws javelin volleys at every enemy (it used to only shield allies), so it
@@ -29,7 +32,12 @@ test('each rolled-out ultimate declares a feel block with impact weight and foll
 });
 
 test('every ultimate has the feel layer except the one that waits on its own PR', () => {
-  assert.ok(ALL.length >= 43, 'all heroes with an ultimate were found');
+  assert.ok(INVENTORY.length >= 82, 'all 82 authored ultimates are still present');
+  assert.ok(ALL.length + STAGED_GRADUATES.length >= 43, 'the original 43-hero rollout coverage is intact including the explicitly migrated scene');
+  for (const slug of STAGED_GRADUATES) {
+    assert.ok(INVENTORY.includes(slug) && !ALL.includes(slug) && ult(slug).acting?.scene, slug + ' moved to the staged contract');
+    assert.ok(ult(slug).cinematic?.feel, slug + ' retains its original feel block');
+  }
   for (const slug of ALL) {
     if (WAITING.includes(slug)) { assert.equal(ult(slug).cinematic?.feel, undefined, slug + ' is left out of this rollout'); continue; }
     assert.ok(ult(slug).cinematic?.feel, slug + ' has cinematic.feel');

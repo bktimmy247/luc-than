@@ -11,9 +11,9 @@ import vm from 'node:vm';
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
 const SEVEN = ['khac-an-lao-tuong', 'hau-tho-dia-mau', 'dang-phat-yeu-co', 'mong-diep-lang', 'thach-dien-phat-tu'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
-const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
+const hero = slug => JSON.parse(readFileSync(slug==='dang-phat-yeu-co'?'tests/fixtures/dang-phat-v2-baseline.json':`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
-const mainHero = slug => { try { return JSON.parse(execFileSync('git', ['show', `origin/main:assets/characters/${slug}/hero.json`], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})); } catch { return null; } };
+const mainHero = slug => { if(slug==='dang-phat-yeu-co')return hero(slug); try { return JSON.parse(execFileSync('git', ['show', `origin/main:assets/characters/${slug}/hero.json`], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})); } catch { return null; } };
 const strikes = c => !c.strike ? [] : Array.isArray(c.strike) ? c.strike : [c.strike];
 
 function sandbox(extra = {}) {

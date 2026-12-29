@@ -321,7 +321,10 @@ var ultActing=(()=>{
   for(const s of p.cast){const x=inX(s.u.homeAnchor?.x??s.u.x),y=inY(s.u.homeAnchor?.y??s.u.y);s.h=authoredBodyHeight(s.u)/k;s.x=mix(x,FIELD.x+(FIELD.cols[s.col]-195)*FIELD.css,q);s.y=mix(y,FIELD.y+(FIELD.rows[s.row]-402)*FIELD.css,q);}
   const vx=p.crop?[inX(p.crop.left),inX(p.crop.right)]:[FIELD.x-211,FIELD.x+211];
   // A painter may read the native marker and target plan; never issues impacts itself. The fallback is for isolated render tests.
-  if(st.replaceArea&&!p.hitPaint){const plan=info.plan||authoredHitPlan(info.spec,info.targets);p.hitPaint=info.spec.hits.map((at,i)=>({at,targets:plan[i]?.targets||[],index:plan[i]?.index??0}));}
+  if(st.replaceArea&&st.readStage){
+   const plan=info.stagePlan||p.previewStage||(p.previewStage=authoredStagePlan(info.spec,info.actor,info.targets.map(getUnit).filter(Boolean),def.clips[info.spec.area.vfx]));
+   if(plan&&p.readStagePlan!==plan){p.readStagePlan=plan;p.hitPaint=plan.hits.map(h=>({at:h.at,targets:[h.id],index:h.i}));}
+  }else if(st.replaceArea&&!p.hitPaint){const plan=info.plan||authoredHitPlan(info.spec,info.targets);p.hitPaint=info.spec.hits.map((at,i)=>({at,targets:plan[i]?.targets||[],index:plan[i]?.index??0}));}
   const A={ctx,age,time,H,L:p.cast,hitPlan:p.hitPaint||[],k:at,r:rand,low:lowMemory(),wide:S.wide,view:[Math.min(...vx),Math.max(...vx)],
    X:x=>FIELD.x+(x-195)*FIELD.css,Y:y=>FIELD.y+(y-402)*FIELD.css,
    P:(ref,dx,dy)=>{const o=ref==='home'?p.inner.home:p.inner.foes,h=ref==='home'?p.inner.h:H;return {x:o.x+dx*h*(ref==='home'?1:p.inner.kx),y:o.y+dy*h*(ref==='home'?1:p.inner.ky)};},
@@ -335,7 +338,7 @@ var ultActing=(()=>{
     const b=st.bytes?.[key]?byteCell(p,def,key,fr,o.slot||0):null;if(st.bytes?.[key]&&!b)return;const s=h*H/c.cellH;
     ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);if(o.rot)ctx.rotate(o.rot*Math.PI/180);if(o.sx!=null||o.sy!=null)ctx.scale(o.sx??1,o.sy??1);if(o.clip)o.clip(ctx,h*H);
     if(b){ctx.scale(o.flip?-s:s,s);ctx.drawImage(b.cv,0,0,b.c.w,b.c.h,b.c.x*b.q-c.pivot,b.c.y*b.q-c.foot,b.c.w*b.q,b.c.h*b.q);}
-    else authoredSprite(ctx,def,key,fr,0,0,s,!!o.flip,{alpha:1});
+    else if(authoredSprite(ctx,def,key,fr,0,0,s,!!o.flip,{alpha:1})&&st.materialFallback){const m=info.dpPaints||(info.dpPaints={});m[key]=(m[key]||0)+1; }
     ctx.restore();},
    /** A picture as large as the whole painting (884 css px tall); dx/dy in bodies. */
    full(key,fr,a,o={}){if(a>.004)A.spr(key,fr,FIELD.x+(o.dx||0)*H,FIELD.y+(o.dy||0)*H,884*FIELD.css/H*(o.s||1),{...o,a});},
