@@ -255,6 +255,23 @@
             "at": 40,
             "fill": 2,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; sen băng nở dưới chân từng địch rồi phun cột nước"
+          },
+          "backdrop": {
+            "theme": "mirror-tide-v9",
+            "from": 1520,
+            "full": 1970,
+            "to": 2710,
+            "out": 319,
+            "alpha": 1,
+            "ground": 1,
+            "art": [
+              "vfx-khy-mirror",
+              "vfx-khy-pool",
+              "vfx-khy-surge",
+              "vfx-khy-veil",
+              "vfx-khy-shard"
+            ],
+            "source": "owner 29/12/2026: làm lại ulti chưa đạt, lực, nhịp, nhiều lớp. Gương hồ nổi và rạn; sóng nặng, mảnh từ chính mặt gương; giữ nguyên tất cả khối cũ."
           }
         }
       }

@@ -1,0 +1,127 @@
+name: Kinh Ho V9 native mirror tide review
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: kinh-ho-v9-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'dot/kinh-ho-v9-redo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/qa-kinh-ho-v9.mjs
+            scripts/qa-battle-readiness-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.label == 'before' && github.event.pull_request.base.sha || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install video codec on the temporary QA runner only
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+      - name: Build exact source
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Native before/after screenshots and portrait clip
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-kinh-ho-v9.mjs ${{ matrix.label }}
+      - name: Emit verified native portrait video in numbered chunks
+        if: always()
+        working-directory: target
+        run: |
+          python - "${{ matrix.label }}" <<'PY'
+          import base64, hashlib, pathlib, subprocess, sys
+          label=sys.argv[1]
+          p=pathlib.Path("evidence/kinh-ho-v9")/label/"player-x1-6"/("kinh-ho-v9-"+label+".mp4")
+          if not p.exists():
+              print("KINH_HO_V9_VIDEO_MISSING",label)
+              sys.exit(1)
+          if p.stat().st_size>4_700_000:
+              tmp=p.with_suffix(".bounded.mp4")
+              subprocess.run(["ffmpeg","-v","error","-y","-i",str(p),"-c:v","libx264","-preset","medium","-b:v","2500k","-maxrate","2600k","-bufsize","5200k","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart",str(tmp)],check=True)
+              tmp.replace(p)
+          subprocess.run(["ffmpeg","-v","error","-i",str(p),"-f","null","-"],check=True)
+          b=p.read_bytes(); assert len(b)<=4_900_000, "mobile attachment budget"
+          t=base64.b64encode(b).decode(); step=24000; chunks=[t[i:i+step] for i in range(0,len(t),step)]
+          print("KINH_HO_V9_VIDEO_META:"+label+":"+str(len(b))+":"+hashlib.sha256(b).hexdigest()+":"+str(len(chunks)),flush=True)
+          for i,c in enumerate(chunks):
+              print("KINH_HO_V9_VIDEO_B64:"+label+":"+str(i+1)+"/"+str(len(chunks))+":"+c,flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kinh-ho-v9-${{ matrix.label }}
+          path: target/evidence/kinh-ho-v9/${{ matrix.label }}/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/kinh-ho-v9-redo'
+    needs: record
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kinh-ho-v9-before
+          path: evidence/before
+      - uses: actions/download-artifact@v4
+        with:
+          name: kinh-ho-v9-after
+          path: evidence/after
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact HP and source pacing comparison
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const load=k=>JSON.parse(readFileSync('evidence/'+k+'/report.json'));
+          const before=load('before'),after=load('after');
+          // Lock the six explicit cases in qa-kinh-ho-v9.mjs, including the fallback.
+          const expected=[
+            ['player-x1-6','player',1,6,true,false],
+            ['enemy-x1-6','enemy',1,6,true,false],
+            ['player-x3-6','player',3,6,true,false],
+            ['enemy-x3-2','enemy',3,2,true,false],
+            ['player-x1-2-desktop','player',1,2,false,false],
+            ['enemy-x3-fallback','enemy',3,2,true,true]
+          ];
+          const manifest=r=>r.cases.map(c=>[c.name,c.side,c.speed,c.count,c.ios,c.fallback]);
+          assert.deepEqual(manifest(before),expected,'exact baseline native case coverage');
+          assert.deepEqual(manifest(after),expected,'exact candidate native case coverage');
+          for (let i=0;i<expected.length;i++) {
+            const a=before.cases[i],b=after.cases[i];
+            assert.equal(a.name,b.name);assert.ok(a.ok&&b.ok,a.name);
+            assert.deepEqual(a.before,b.before,a.name+' starting stats');
+            assert.deepEqual(a.after,b.after,a.name+' final HP/Nộ/shield/status');
+            assert.deepEqual(a.hpChanges.map(x=>x.hps),b.hpChanges.map(x=>x.hps),a.name+' exact native HP events');
+            const delay=x=>x.hitWall-x.releaseWall,tail=x=>x.doneWall-x.hitWall;
+            assert.ok(Math.abs(delay(a)-delay(b))<=34,a.name+' release→hit changed');
+            assert.ok(Math.abs(tail(a)-tail(b))<=70,a.name+' hit→finish changed');
+            console.log('KINH_HO_V9_COMPARE',a.name,JSON.stringify({before:{releaseToHit:delay(a),hitToDone:tail(a)},after:{releaseToHit:delay(b),hitToDone:tail(b)},hp:b.hpChanges[0].hps,sourceAge:b.hpChanges[0].age}));
+          }
+          console.log('KINH_HO_V9_VERIFIED',before.revision,after.revision);
+          JS
