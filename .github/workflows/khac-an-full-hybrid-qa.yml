@@ -1,0 +1,95 @@
+name: Khắc Ấn full additive native QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/characters/khac-an-lao-tuong/hero.json'
+      - 'assets/vfx/khac-an-lao-tuong/**'
+      - 'scripts/qa-khac-an-full*.mjs'
+      - '.github/workflows/khac-an-full-hybrid-qa.yml'
+permissions: {contents: read}
+concurrency:
+  group: khac-an-full-hybrid-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.head_ref == 'dot/khac-an-full-additive-v3'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'baseline'
+        with:
+          ref: 'ad48f27a5481e8bd4e90d4383bfcb6589918e49d'
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'candidate'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Build exact game
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Verify original/new material source and native mechanics tests
+        if: matrix.side == 'candidate'
+        working-directory: target
+        run: node --test tests/khac-an-full-hybrid.test.mjs tests/khac-an-lao-tuong.test.mjs
+      - name: Native casts, full original page and crop evidence, actual 60 fps
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export HV_KA_REVISION="$(git rev-parse HEAD)"
+          cp ../pr/scripts/qa-khac-an-full-hybrid.mjs scripts/
+          node scripts/qa-khac-an-full-hybrid.mjs ${{ matrix.side }}
+      - name: Mux native original cues and frames
+        working-directory: target
+        run: |
+          if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then
+            node ../pr/scripts/mux-khac-an-full.mjs evidence/khac-an-full/${{ matrix.side }}/player-x1-mobile6
+            rm evidence/khac-an-full/${{ matrix.side }}/player-x1-mobile6/f*.jpg
+          else
+            echo 'Preserve actual native frames and SFX timeline for offline mux.'
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: khac-an-full-${{ matrix.side }}
+          path: target/evidence/khac-an-full/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/khac-an-full-additive-v3'
+    needs: [native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: khac-an-full-*
+          path: evidence
+      - name: Exact native stage, full snapshots, cues, all old source-crop and new material preservation
+        run: |
+          node scripts/qa-khac-an-full-compare.mjs evidence/khac-an-full-baseline/baseline evidence/khac-an-full-candidate/candidate evidence/khac-an-full-compare.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khac-an-full-parity
+          path: evidence/khac-an-full-compare.json
+          retention-days: 7
