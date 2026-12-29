@@ -27,6 +27,13 @@ const cases=[
  {name:'enemy-x1-iphone6-first',side:'enemy',speed:1,n:6,w:390,h:844,dpr:1.4,cold:true,ios:true},
  {name:'player-x1-missing-page6',side:'player',speed:1,n:6,w:390,h:844,dpr:1.4,cold:true,missing:true}
 ];
+// The built game encloses native action variables in an IIFE. Instrument only the disposable
+// QA dist copy at its existing read-only QA anchor. The inverse is asserted byte-exact;
+// no production source, action plan, state, clock, scheduling, rendering or assets are changed.
+const builtPath=resolve('dist','battle.html'),builtOriginal=readFileSync(builtPath,'utf8'),probeAnchor='window.__HV_AUTHORED_QA=()=>';
+assert.equal(builtOriginal.split(probeAnchor).length,2,'unique existing QA anchor');
+const probe="window.__HV_DP_NATIVE_PLAN_QA=()=>{const i=[...authoredActions].find(x=>x.actor.id==='me'&&x.kind==='ultimate');return i?.stagePlan?.hits?.length?{hits:i.stagePlan.hits.map(h=>[h.id,h.at]),rate:i.clock?.rate}:null;};\n";
+const instrumented=builtOriginal.replace(probeAnchor,probe+probeAnchor);assert.equal(instrumented.replace(probe,''),builtOriginal,'read-only probe is the entire build delta');writeFileSync(builtPath,instrumented);
 const br=await startBrowser();const results=[];
 const snapExpr=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,atk:x.atk,energy:x.energy,shield:x.shield||0,x:x.x,y:x.y,statuses:(x.statuses||[]).map(s=>({type:s.type,turns:s.turns??s.duration??null,power:s.power??s.value??null,stacks:s.stacks??null,shieldRemaining:s.shieldRemaining??null,sourceId:s.sourceId??null})).sort((a,b)=>a.type.localeCompare(b.type))})).sort((a,b)=>a.id.localeCompare(b.id))`;
 const WAV={'dang-phat-yeu-co-ultimate':'assets/audio/sfx/dang-phat-yeu-co/ultimate.wav','dang-phat-yeu-co-ultimate-vfx':'assets/audio/sfx/dang-phat-yeu-co/ultimate-vfx.wav','dang-phat-yeu-co-ultimate-hit':'assets/audio/sfx/dang-phat-yeu-co/ultimate-hit.wav','dang-phat-yeu-co-passive':'assets/audio/sfx/dang-phat-yeu-co/passive.wav'};
@@ -102,7 +109,7 @@ for(const cfg of cases){
    if(q.preflight)row.preflight=q.preflight;
    // Observe the actual native stage plan before recovery deletes the action.
    // No setter, no changed clock or gameplay: the scheduled H.at values are not sampled render ages.
-   if(q.age!=null&&!row.plannedStage){const plan=await p.evaluate(`(()=>{const i=[...authoredActions].find(x=>x.actor.id==='me'&&x.kind==='ultimate');return i?.stagePlan?.hits?.length?{hits:i.stagePlan.hits.map(h=>[h.id,h.at]),rate:i.clock?.rate}:null;})()`);if(plan){row.plannedStage=plan.hits;row.sourceRate=plan.rate;}}
+   if(q.age!=null&&!row.plannedStage){const plan=await p.evaluate('window.__HV_DP_NATIVE_PLAN_QA()');if(plan){row.plannedStage=plan.hits;row.sourceRate=plan.rate;}}
 
    if(active!==null){
     ages.push([Math.round(q.t-active),q.age]);
@@ -151,6 +158,6 @@ for(const cfg of cases){
  }catch(e){row.error=String(e.stack||e);console.error('DP_ERR',cfg.name,row.error);try{await p.screenshot(join(dir,'failure.png'));}catch{}}
  finally{if(!row.video?.rawFrames&&!row.error)rmSync(join(dir,'frames'),{recursive:true,force:true});await p.close().catch(()=>{});}
 }
-await br.close();const report={label,scope:'Native full built game Chromium responsive; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
+await br.close();writeFileSync(builtPath,builtOriginal);const report={label,scope:'Native full built game Chromium responsive; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
 console.log('HV_DP_FULL_REPORT:'+JSON.stringify(report));
 if(results.some(r=>r.error||!r.completed))process.exitCode=1;
