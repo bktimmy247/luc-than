@@ -36,7 +36,8 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
       if (slug === 'khac-an-lao-tuong' && b.clip === 'vfx-ka-full-hybrid') {
         assert.match(b.source, /^Owner 29\/12\/2026: ghép đầy đủ ulti cũ vào lớp mới/);
         assert.ok(strikes(c).slice(1).includes(b) || b === c.sweep);
-      } else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7"/, slug);
+      } else if (slug === 'dang-phat-yeu-co' && b.clip === 'vfx-dp-full-material') assert.match(b.source, /Owner 29\/12\/2026: ghép ulti mới vào ulti cũ/, slug);
+      else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7"/, slug);
       if (b.clip) {
         const cl = clips[b.clip]; assert.ok(cl, `${slug} ${b.clip}`);
         for (const f of b.frames) assert.ok(Number.isInteger(f) && f >= 0 && f < cl.frames, `${slug} frame ${f}`);
@@ -67,6 +68,12 @@ test('the change is additive: everything main had is unchanged except the stage 
       u.cinematic.strike = u.cinematic.strike[0];
     }
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    if (slug === 'dang-phat-yeu-co' && !Array.isArray(w.cinematic.strike) && Array.isArray(u.cinematic.strike)) {
+      // Retain the original owner's whole strike; only the five named material entries may be appended.
+      assert.equal(u.cinematic.strike.length, 6);
+      assert.ok(u.cinematic.strike.slice(1).every(b => b.clip === 'vfx-dp-full-material'));
+      u.cinematic.strike = u.cinematic.strike[0];
+    }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
