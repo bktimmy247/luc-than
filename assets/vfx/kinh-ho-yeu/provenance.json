@@ -1,7 +1,12 @@
 {
   "source": {
     "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+    "mirrorV9": {
+      "original": "asset-sources/kinh-ho-yeu-v9-mirror.png",
+      "prompt": "Ancient mystical bronze mirror of the Jade Water Lake demon with sculpted curling wave and lotus reliefs, jade turquoise inlays, moonlit mountain lake inside reflective glass, transparent isolated high quality fantasy RPG art, no text or characters.",
+      "method": "Original image generation and offline seeded material layers; existing VFX and SFX preserved."
+    }
   },
   "clips": {
     "vfx-basic": {
@@ -118,6 +123,96 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "17d1bab96e10dda8ad547ec39230ff69b7928dee1d2d6309991d5bd2ea486b4f",
       "bytes": 47486
+    },
+    "vfx-khy-mirror": {
+      "file": "vfx-khy-mirror-895cd6bd.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 480,
+      "cellH": 480,
+      "atlasWidth": 1440,
+      "atlasHeight": 480,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 240.0,
+      "foot": 240.0,
+      "generator": "scripts/hero/build-kinh-ho-mirror-v9.py",
+      "role": "Gương đồng chạm sen và mặt hồ phản chiếu, rạn kính.",
+      "sha256": "895cd6bde5904465af745d1b26857dbf242745b5d3672b8f97ca8fd6c39dac88",
+      "bytes": 447344
+    },
+    "vfx-khy-pool": {
+      "file": "vfx-khy-pool-08dcb032.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 420,
+      "cellH": 250,
+      "atlasWidth": 840,
+      "atlasHeight": 500,
+      "frameMs": 85,
+      "blend": "source-over",
+      "pivot": 210.0,
+      "foot": 125.0,
+      "generator": "scripts/hero/build-kinh-ho-mirror-v9.py",
+      "role": "Lớp hồ dưới chân địch.",
+      "sha256": "08dcb0322d4b987348de66834662375b8972e5a90db4a3d95886c6b65c819d96",
+      "bytes": 268890
+    },
+    "vfx-khy-surge": {
+      "file": "vfx-khy-surge-1d8bc2b6.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 450,
+      "cellH": 270,
+      "atlasWidth": 900,
+      "atlasHeight": 540,
+      "frameMs": 68,
+      "blend": "source-over",
+      "pivot": 225.0,
+      "foot": 135.0,
+      "generator": "scripts/hero/build-kinh-ho-mirror-v9.py",
+      "role": "Khối nước dày, bọt gãy và giọt bắn.",
+      "sha256": "1d8bc2b6f55fa73c7e59a57efda888b2f29e46336e9f77d4f4eec49e70f7e61e",
+      "bytes": 311914
+    },
+    "vfx-khy-veil": {
+      "file": "vfx-khy-veil-85460ee3.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 340,
+      "cellH": 230,
+      "atlasWidth": 1020,
+      "atlasHeight": 230,
+      "frameMs": 96,
+      "blend": "source-over",
+      "pivot": 170.0,
+      "foot": 115.0,
+      "generator": "scripts/hero/build-kinh-ho-mirror-v9.py",
+      "role": "Màn hơi nước theo chiều sâu.",
+      "sha256": "85460ee39b00eec853166bc0a9b38c0099fe7592680c3b9f421a3004b45d98ea",
+      "bytes": 267376
+    },
+    "vfx-khy-shard": {
+      "file": "vfx-khy-shard-d90e479d.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 112,
+      "cellH": 128,
+      "atlasWidth": 448,
+      "atlasHeight": 256,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 56.0,
+      "foot": 64.0,
+      "generator": "scripts/hero/build-kinh-ho-mirror-v9.py",
+      "role": "Mảnh vỡ cắt từ chính phù điêu và mặt kính.",
+      "sha256": "d90e479dfdbb2a4d4feef5d9fccfa89dd243e739ca0c52d6ff44ea2d614e50db",
+      "bytes": 55998
     }
   },
   "sfx": {

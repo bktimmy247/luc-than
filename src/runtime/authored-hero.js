@@ -2091,9 +2091,98 @@ function authoredInkFling(k,over){
    authoredBackdropSprite(k,'vfx-bd-splash',cell,gx,gy,S*1.1*(.5+.5*st),S*1.1*SQ*.55*(.5+.5*st),(R(10)-.5)*.6,lv*go*.85*st,'source-over');
   }}
 }
+// Kính Hồ Yêu V9: an original solid bronze/jade mirror rises from the lake, tilts under pressure,
+// then fractures on the native hit. Actual original lotus/water stage, marker and SFX remain intact.
+// This hero-only painter uses five offline, content-hashed pages and never edits unit or hit state.
+const AUTHORED_KHY_V9_ART=['vfx-khy-mirror','vfx-khy-pool','vfx-khy-surge','vfx-khy-veil','vfx-khy-shard'];
+function drawAuthoredMirrorTide(ctx,info,bd,age,over){
+ if(info?.def?.slug!=='kinh-ho-yeu'||bd?.theme!=='mirror-tide-v9')return;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ const lv=authoredCinematicLevel(bd,age);
+ if(!(lv>0)||!AUTHORED_KHY_V9_ART.every(key=>info.def.clips?.[key]?.pages?.[0]&&authoredBackdropImg(info.def,key)))return;
+ const foes=(info.targets||[]).map(getUnit).filter(Boolean);
+ if(!foes.length)return;
+ const W=WORLD.width,H=WORLD.height,rect=typeof authoredVisibleWorldRect==='function'?authoredVisibleWorldRect():{l:0,t:0,r:W,b:H};
+ const vw=rect.r-rect.l,vh=rect.b-rect.t;
+ const cap=v=>Math.max(0,Math.min(1,v)),sm=authoredBackdropSm,clip=(v,l,h)=>Math.max(l,Math.min(h,v));
+ const h=clip(typeof authoredBodyHeight==='function'?authoredBodyHeight(foes[0]):105,70,190);
+ const fx=foes.reduce((n,u)=>n+u.x,0)/foes.length,fy=foes.reduce((n,u)=>n+u.y,0)/foes.length;
+ const face=info.actor?.team===TEAM_ENEMY?-1:1,hit=Number(info.spec.hits[0]),d=age-hit;
+ const k={ctx,def:info.def,W,H,a:1};
+ const draw=(key,i,x,y,w,bh,rot,a)=>{
+  if(!(a>.003&&w>1&&bh>1))return;
+  const c=info.def.clips[key]; const f=((Math.floor(i)%c.frames)+c.frames)%c.frames;
+  // Keep the full principal mirror within the visible game crop; soft water/mist may naturally approach edges.
+  const ew=Math.abs(Math.cos(rot))*w/2+Math.abs(Math.sin(rot))*bh/2,eh=Math.abs(Math.sin(rot))*w/2+Math.abs(Math.cos(rot))*bh/2;
+  if(x+ew<=rect.l||x-ew>=rect.r||y+eh<=rect.t||y-eh>=rect.b)return;
+  authoredBackdropSprite(k,key,f,x,y,w,bh,rot,cap(a)*lv,'source-over');
+ };
+ const rows=[];
+ for(const u of [...foes].sort((a,b)=>a.y-b.y)){
+  const row=rows.find(r=>Math.abs(r.y-u.y)<h*.46);
+  if(row){row.x=(row.x*row.n+u.x)/(row.n+1);row.y=(row.y*row.n+u.y)/(row.n+1);row.n++;}
+  else rows.push({x:u.x,y:u.y,n:1});
+ }
+ const size=Math.max(48,Math.min(vw*.58,vh*.49,h*3.65));
+ const cx=clip(fx+face*h*.16,rect.l+size*.57,rect.r-size*.57),cy=clip(fy-h*.90,rect.t+size*.57,rect.b-size*.57);
+ const fold=sm((d+985)/370),gather=sm((d+760)/510),hold=1-sm((d+98)/98);
+ const crack=d>=0,vanish=1-sm((d-120)/340),thrust=sm((d+170)/170),fall=cap(d/450);
+ if(over)info.khyFront=(info.khyFront||0)+1;else info.khyRear=(info.khyRear||0)+1;
+ if(!over){
+  // A reflected lake spans real enemy rows, not a flat coloured backdrop. Their silhouettes remain above it.
+  authoredBackdropGrade(k,[.18,.42,.51],lv*.52);
+  const scene=sm((d+1000)/320);
+  draw('vfx-khy-veil',age/96,cx,cy+size*.20,size*1.72,size*1.24,face*.05,.83*scene);
+  for(const [i,row] of rows.entries()){
+   const s=sm((d+990-i*92)/300),ww=Math.min(vw*.72,h*(row.n>1?3.6:2.75))*(.55+.45*s);
+   draw('vfx-khy-pool',age/85+i,row.x,row.y+h*.18,ww,h*(.73+.31*thrust),0,s*(.74+.20*fall));
+   if(d<-95&&d>-520)draw('vfx-khy-surge',age/75+i,row.x-face*h*.40,row.y-h*.11,ww*.72,h*.74,face*.04,.40*sm((d+520)/160)*(1-sm((d+160)/65)));
+  }
+  // The mirror is not a gate: it tilts from a lake surface to an upright solid object, arrests before striking.
+  const s=size*(.64+.36*fold)*(crack?1-.12*fall:1+.05*gather-.07*(1-hold));
+  const mirrorY=cy+size*.48*(1-fold)+size*.18*thrust+.10*size*fall;
+  draw('vfx-khy-mirror',crack?2:d>=-405?1:0,cx,clip(mirrorY,rect.t+s*.56,rect.b-s*.56),s,s*(.17+.83*fold)*(crack?1-.10*fall:1),face*(.12*(1-fold)-.07*thrust+.15*fall),.98*fold*vanish);
+  if(fold>.02)info.khyMirror=(info.khyMirror||0)+1;
+  // Secondary reflections flank the center in depth, staggered in formation; smaller and dimmer, not duplicate stars.
+  for(const [i,r] of rows.entries()){
+   if(rows.length<2||Math.abs(r.y-fy)<h*.25)continue;
+   const e=sm((d+805-i*90)/300),mw=size*(.43+.09*e),mx=clip(r.x+face*h*.54,rect.l+mw*.6,rect.r-mw*.6);
+   const my=clip(r.y-h*.67+h*.36*(1-e),rect.t+mw*.6,rect.b-mw*.6);
+   draw('vfx-khy-mirror',crack?2:0,mx,my,mw,mw*(.30+.70*e),face*(i===0?-.18:.17),e*.68*vanish);
+  }
+  return;
+ }
+ // Foreground pressure hits at the source damage marker. Dense water lip climbs from below the body,
+ // then falls and spreads out. Do not fill the face or erase native damage labels.
+ for(const [i,r] of rows.entries()){
+  const t=d-i*23;
+  if(t>=-90&&t<=480){
+   const q=cap((t+90)/340),boost=sm((t+90)/90),a=boost*(1-sm((t-130)/350));
+   const width=Math.min(vw*.63,h*(r.n>1?3.45:2.7))*(.58+.42*boost),wh=h*(.76+.43*Math.sin(Math.PI*q));
+   draw('vfx-khy-surge',(t+90)/70,r.x+face*h*(-.65+1.15*q),r.y-h*.01+q*h*.12,width,wh,face*(.08-.11*q),a*.83);
+  }
+  if(t>=90&&t<=460)draw('vfx-khy-veil',t/97,r.x+face*h*.22,r.y+h*.24,Math.min(vw*.63,h*3.65),h*.80,face*.04,(1-sm((t-90)/370))*.50);
+ }
+ if(d>=0&&d<470){
+  const q=d/470,a=(1-sm((q-.48)/.52));
+  for(let i=0;i<17;i++){
+   const R=s=>authoredBackdropRand(i,s),s=i<7?size*(.13+.055*R(3)):h*(.19+.13*R(3)),ang=(i*2.3999);
+   const ox=i<7?cx:rows[i%rows.length].x,oy=i<7?cy:rows[i%rows.length].y-h*.24;
+   // Fast launch then drag, gravity downward: every fragment leaves the material at the same contact.
+   const dist=h*(.48+1.60*R(5))*(1-Math.pow(1-q,2.5));
+   const x=ox+Math.cos(ang)*dist,y=oy+Math.sin(ang)*dist-h*.58*q+h*1.18*q*q;
+   const edge=sm((Math.min(x-rect.l,rect.r-x,y-rect.t,rect.b-y)-s*.55)/(s*.65));
+   draw('vfx-khy-shard',i,x,y,s,s*1.12,ang+q*3*(i%2?1:-1),a*edge*.94);
+  }
+  if(d<=200)info.khyFracture=(info.khyFracture||0)+1;
+ }
+}
+
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
-const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true),'mirror-tide-v9':true};
 function drawAuthoredBackdrop(ctx,info,bd,age,over){
+ if(bd?.theme==='mirror-tide-v9'){ctx.save();try{drawAuthoredMirrorTide(ctx,info,bd,age,over);}finally{ctx.restore();}return;}
  const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
  const W=WORLD.width,H=WORLD.height,reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
@@ -3732,7 +3821,7 @@ function drawAuthoredHeroVfx(ctx,time){
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.backdrop?.theme==='mirror-tide-v9'?{mirrorTide:{rear:i.khyRear||0,front:i.khyFront||0,mirror:i.khyMirror||0,fracture:i.khyFracture||0}}:{}),...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
