@@ -1,0 +1,102 @@
+name: Qua Nhan Royal Orchard native v2
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: qua-nhan-orchard-v2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'dot/qua-nhan-royal-orchard-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [before, candidate]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/qa-qua-nhan-orchard-v2.mjs
+            scripts/qa-battle-readiness-browser.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.label == 'before' && github.event.pull_request.base.sha || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install QA codec on isolated runner
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Build exact source
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Play native battle and record
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-qua-nhan-orchard-v2.mjs ${{ matrix.label }}
+      - name: Emit verified mobile portrait in numbered chunks
+        if: always()
+        working-directory: target
+        run: |
+          python - "${{ matrix.label }}" <<'PY'
+          import base64,hashlib,pathlib,subprocess,sys
+          label=sys.argv[1]
+          p=pathlib.Path('evidence/qua-nhan-orchard-v2')/label/'player-x1-mobile6/player-x1-mobile6.mp4'
+          assert p.exists(), 'native video missing'
+          subprocess.run(['ffmpeg','-v','error','-i',str(p),'-f','null','-'],check=True)
+          b=p.read_bytes(); assert len(b)<5*1024*1024
+          t=base64.b64encode(b).decode(); chunks=[t[i:i+24000] for i in range(0,len(t),24000)]
+          print(f'QN_V2_META:{label}:{len(b)}:{hashlib.sha256(b).hexdigest()}:{len(chunks)}',flush=True)
+          for i,c in enumerate(chunks):print(f'QN_V2_B64:{label}:{i+1}/{len(chunks)}:{c}',flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qua-nhan-orchard-v2-${{ matrix.label }}
+          path: target/evidence/qua-nhan-orchard-v2/${{ matrix.label }}/
+          retention-days: 7
+          compression-level: 0
+  compare:
+    if: github.head_ref == 'dot/qua-nhan-royal-orchard-v2'
+    needs: record
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qua-nhan-orchard-v2-before
+          path: before
+      - uses: actions/download-artifact@v4
+        with:
+          name: qua-nhan-orchard-v2-candidate
+          path: after
+      - name: Exact HP, energy, shields, status & old native hit clock
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const before=JSON.parse(readFileSync('before/report.json')),after=JSON.parse(readFileSync('after/report.json'));
+          assert.equal(before.results.length,5);assert.equal(after.results.length,5);
+          for(let i=0;i<5;i++){
+           const a=before.results[i],b=after.results[i];
+           assert.equal(a.name,b.name);assert.ok(a.completed&&b.completed,a.name);
+           assert.deepEqual(a.before,b.before,a.name+' baseline');
+           assert.deepEqual(a.after,b.after,a.name+' HP, nộ, shield, status and position');
+           assert.deepEqual(a.hpSteps.map(x=>x.hp),b.hpSteps.map(x=>x.hp),a.name+' exact native HP/shield events');
+           assert.deepEqual(a.stageOffsets,b.stageOffsets,a.name+' stage-hit ordering and offsets');
+           assert.ok(Math.abs(a.cueGap-b.cueGap)<=34,a.name+' release→hit');
+           assert.ok(Math.abs(a.doneFromActive-b.doneFromActive)<=70,a.name+' cast duration');
+           console.log('QN_V2_EXACT',a.name,JSON.stringify({hpDelta:b.hpDelta,shieldDelta:b.shieldDelta,stages:b.stageOffsets,cueGap:b.cueGap,nativeVFX:b.visual,cache:b.assetsAtPeak}));
+          }
+          console.log('QN_V2_VERIFIED_5_NATIVE_CASES');
+          JS
