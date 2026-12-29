@@ -1336,6 +1336,7 @@ function drawAuthoredStage(ctx,info,age){
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  // The new judgment painter owns only pixels when every requested page is resident; the native stage plan remains for contact scheduling.
  if(spec.cinematic?.spectacle?.kind==='judgement'&&info.judgementActive!==false&&authoredJudgementReady(info))return;
+ if(info.orchardActive===true&&authoredOrchardReady(info))return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
  const drawClip=(x,y,size,alpha)=>{
@@ -1831,7 +1832,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(info.acting)drawAuthoredActingLayers(ctx,info,age,'floor');
-  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.wash&&!authoredFlourishSkip()&&!(info.orchardActive&&authoredOrchardReady(info)))drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
@@ -2283,7 +2284,127 @@ function drawAuthoredJudgement(ctx,info,age,under){
  // A staccato dark pressure beat, no light flash. Residual on the floor survives the rupture.
  if(slam>.005)cycle('vfx-judgement-floor',age/51,fx,y+floorH*.03,floorW*(1+.30*slam),floorH*(1+.30*slam),0,slam*.85);
 }
+// Quả Nhân Không Mặt — orchard of ripe spirit fruit, visual only. Existing owner tree pixels, native staggered
+// stage-plan hits and SFX stay exact. Art is baked; source-over rear/front passes straddle the real sprites.
+// When one scoped page is missing, keep the original stage instead of an empty/half scene.
+const AUTHORED_ORCHARD_ART=['vfx-orchard-grove','vfx-orchard-fruit','vfx-orchard-roots','vfx-orchard-haze','vfx-orchard-burst','vfx-orchard-shards','vfx-orchard-leaves'];
+function authoredOrchardReady(info){
+ if(info?.def?.slug!=='qua-nhan-khong-mat'||info?.spec?.cinematic?.spectacle?.kind!=='orchard')return false;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return false;
+ return [...AUTHORED_ORCHARD_ART,'vfx-ultimate'].every(k=>!!info.def.clips?.[k]?.pages?.[0])&&[...AUTHORED_ORCHARD_ART,'vfx-ultimate'].map(k=>!!authoredBackdropImg(info.def,k)).every(Boolean);
+}
+function drawAuthoredOrchard(ctx,info,age,under){
+ if(info.orchardActive===false||!authoredOrchardReady(info)||age<280||age>=info.spec.vfxEnd)return;
+ const plan=info.stagePlan;if(!plan?.hits?.length)return;
+ const {actor,def}=info,h=Math.max(35,Math.min(270,plan.h)),hit=plan.hit0,release=info.spec.release,last=plan.hits.at(-1).at,end=info.spec.vfxEnd;
+ const A=authoredBackdropSm,cap=v=>Math.max(0,Math.min(1,v)),mix=(x,y,p)=>x+(y-x)*p,sm=(a,b,t=age)=>A((t-a)/Math.max(.001,b-a)),env=(a,b,c,d,t=age)=>sm(a,b,t)*(1-sm(c,d,t));
+ const k={ctx,def,W:WORLD.width,H:WORLD.height};
+ const box=(()=>{if(typeof battleWorldCropForViewport==='function'&&typeof battleViewportSize==='function'){const v=battleViewportSize();return battleWorldCropForViewport(v.width,v.height);}return null;})()||{left:0,right:k.W,top:0,bottom:k.H};
+ const W=box.right-box.left,V=box.bottom-box.top,clamp=(n,a,b)=>Math.max(a,Math.min(Math.max(a,b),n)),dir=plan.dir;
+ const ax=actor.homeAnchor?.x??actor.x,ay=actor.homeAnchor?.y??actor.y;
+ // Native source tree root grows from the caster, but the canopy leans into the visible center of the phone crop.
+ const w=Math.min(W*.88,h*5.9,V*.62*360/307),TH=w*307/360,rx=clamp(ax+dir*.25*h,box.left+w*.38,box.right-w*.38),ry=clamp(ay+h*.20,box.top+TH*.78,box.bottom-h*.15);
+ const low=typeof __HV_BATTLE_LOW_MEMORY!=='undefined'&&!!__HV_BATTLE_LOW_MEMORY;
+ const P=plan.hits.filter(t=>Number.isFinite(t.x+t.y+t.at)),on=env(300,860,last+550,end-80),grow=sm(430,release-80),ripen=sm(release-130,hit-100);
+ const R=(i,j)=>authoredBackdropRand(i+67,j),asset=(key,i,x,y,ww,hh,rot,a)=>authoredBackdropSprite(k,key,Math.floor(i),x,y,ww,hh,rot,cap(a),'source-over');
+ const cycle=(key,phase,x,y,ww,hh,rot,a)=>{const n=def.clips[key].frames,f=((phase%n)+n)%n,i=Math.floor(f),p=f-i;asset(key,i,x,y,ww,hh,rot,a*(1-p));if(p>.01)asset(key,(i+1)%n,x,y,ww,hh,rot,a*p);};
+ const pass=under?'orchardRear':'orchardFront';info[pass]=(info[pass]||0)+1;
+ const slam=env(hit-60,hit+35,last+30,last+330);
+ const seedY=ry-TH*.56,seedX=rx+dir*w*.10;
+ if(under){
+  // Far material grove: a desaturated pair of distant silhouettes and hanging shafts of gold *behind* the single
+  // large owner-painted ripe tree. The actual battlefield texture and spectator faces retain their contrast.
+  authoredBackdropGrade(k,[.22,.30,.14],on*.67);
+  cycle('vfx-orchard-haze',age/210,box.left+W*.5,box.top+V*.35,W*1.12,V*.88,0,on*.86);
+  const g=W*.76;
+  for(const s of [-1,1]){
+   const x=box.left+W*(s<0?.11:.89),y=box.top+V*.29+Math.sin(age*.002+s)*h*.035;
+   asset('vfx-orchard-grove',0,x,y,g,g*.75,s*.045,on*.22);
+   cycle('vfx-orchard-haze',age/180+s,x,y+V*.22,W*.68,V*.54,0,on*.53);
+  }
+  // A real bark/soil apron spans the tree's feet. It does not resemble an aura ring.
+  asset('vfx-orchard-roots',0,rx,ry+h*.09,w*.83,h*.92,0,on*(.34+.66*grow));
+  const rise=.42+.58*grow,prepare=1-.045*sm(hit-150,hit-40),bend=dir*(.034*sm(release-30,hit-160)-.07*slam+.055*Math.sin((age-hit)*.025)*slam);
+  const tw=w*rise*prepare,ht=TH*rise*(1-.05*slam);
+  // The exact native authored tree: roots → branches → ripe red & purple fruit; hold ripeness over impact, then
+  // play the actual source dispersal frames 21–23. Source flash-heavy frames 19 and 20 are not drawn.
+  const frame=age<release?Math.min(12,Math.floor(5+8*grow)):age<hit?Math.min(18,Math.floor(12+6*ripen)):age<last+260?18:Math.min(23,21+Math.floor(sm(last+260,last+850)*3));
+  ctx.save();ctx.translate(rx,ry);if(dir<0)ctx.scale(-1,1);ctx.rotate(bend);
+  authoredBackdropCell(k,'vfx-ultimate',frame,-tw*.5,-ht*.89,tw,ht,on*.98,'source-over');ctx.restore();
+  info.orchardTreeFrame=frame;
+  // Every *real* native per-target stage arrival leaves its own raised soil & branch roots; use exact H.at.
+  for(const H of P){
+   const r=H.at-age,land=env(H.at-140,H.at+70,H.at+710,end-70),pulse=sm(H.at,H.at+420);
+   if(r>=0&&r<360){const z=1-r/360;asset('vfx-orchard-roots',0,H.x,H.y+h*.05,h*(.74+.67*z),h*.46,0,z*.47);}
+   if(land>.004){asset('vfx-orchard-roots',0,H.x,H.y+h*.11,h*(1.55+.33*pulse),h*(.57+.12*pulse),dir*.10,land*.91);
+    cycle('vfx-orchard-haze',age/125+H.i,H.x,H.y-h*.04,h*2.0,h*.94,0,land*.56);}
+  }
+  // Restoring sap gathers under allies, not just enemies; separate heal plane.
+  const allies=typeof units==='undefined'?[]:units.filter(t=>t.team===actor.team&&t.hp>0);
+  for(const [i,t] of allies.entries()){
+   const he=env(last-20+i*30,last+240+i*30,last+690,end-90),x=t.homeAnchor?.x??t.x,y=t.homeAnchor?.y??t.y;
+   if(he>.005)cycle('vfx-orchard-haze',age/130+i,x,y-h*.18,h*1.35,h*.66,.02,he*.89);
+  }
+  return;
+ }
+ // Anticipation: a weighty fruit seed condenses in front of the caster, arcs into the root and becomes the orchard.
+ if(age>=310&&age<850){
+  const q=cap((age-310)/540),p=A(q),x=mix(ax,rx,p),y=mix(ay-authoredBodyHeight(actor)*.61,ry-h*.05,p)-Math.sin(q*Math.PI)*h*.45;
+  asset('vfx-orchard-fruit',0,x,y,h*(.62+.24*q),h*(.51+.21*q),dir*(q-.5)*.9,env(310,400,720,850));
+ }
+ // First beat: fruits leave the visible canopy, then accelerate down and crush at the real contact. No arbitrary
+ // extra gameplay hits; each native staggered H.at has exactly one flight, one material squash, one debris plume.
+ for(const H of P){
+  const at=H.at,d=age-at,fly=390+35*(H.i%3),sx=seedX+(R(H.i,1)-.5)*w*.48,sy=seedY+(R(H.i,2)-.5)*TH*.21;
+  const ex=H.x,ey=H.y-h*.13,q=cap(1+d/fly);
+  if(d>=-fly&&d<0){
+   const v=.32*q+.68*q*q,px=mix(sx,ex,v),py=mix(sy,ey,v)-Math.sin(q*Math.PI)*h*.72,sz=h*(.68+.31*q);
+   // Layered fruit trail is actual textured husk silhouettes, not a fake laser line.
+   for(let j=3;j>=1;j--){const z=cap(q-j*.068),v2=.32*z+.68*z*z,X=mix(sx,ex,v2),Y=mix(sy,ey,v2)-Math.sin(z*Math.PI)*h*.72;asset('vfx-orchard-fruit',H.i%3,X,Y,sz*(1-j*.14),sz*.83*(1-j*.14),dir*(.25+z)*1.1,(1-j*.24)*.37);}
+   const angle=Math.atan2(ey-sy,ex-sx)*.25+dir*q*1.5;
+   asset('vfx-orchard-fruit',H.i%3,px,py,sz,sz*.83,angle,Math.min(1,q*8));info.orchardFlights=(info.orchardFlights||0)+1;
+  }
+  if(d>=0&&d<155){
+   const q1=cap(d/155), squash=1+.35*A(q1),a=1-A((d-30)/125);
+   asset('vfx-orchard-fruit',H.i%3,ex,ey+h*.05*q1,h*1.09*squash,h*.82*(1-.40*A(q1)),dir*.12,a);info.orchardContact=(info.orchardContact||0)+1;
+  }
+  if(d>=0&&d<730){
+   const p=cap(d/730),a=env(0,45,350,730,d),w2=h*(1.13+1.38*A(p)),h2=h*(.88+.63*A(p));
+   cycle('vfx-orchard-burst',Math.min(4.99,p*5),ex,ey-h*.20-h*.24*p,w2,h2,dir*.07,a*.96);
+   // Two ballistic planes: heavy bark and fruit shards are thrown away from initial contact then fall. Partial
+   // occlusion avoids unreadable units. Foreground debris is large near the bottom, distant flecks are smaller.
+   for(let j=0;j<(low?4:7);j++){
+    const lag=R(H.i*11+j,11)*50,life=620+R(H.i*11+j,12)*220,t=(d-lag)/life;if(t<0||t>=1)continue;
+    const angle=R(H.i*11+j,13)*Math.PI*2,v=1-(1-t)**2.4,tr=h*(.38+1.03*R(H.i*11+j,14))*v;
+    const x=ex+Math.cos(angle)*tr,y=ey+Math.sin(angle)*tr*.37-h*(.33+.83*R(H.i*11+j,15))*4*t*(1-t),sz=h*(.10+.15*R(H.i*11+j,16))*(1-.22*t);
+    if(x<box.left+sz*.38||x>box.right-sz*.38||y<box.top+sz*.38||y>box.bottom-sz*.38)continue;
+    asset('vfx-orchard-shards',(H.i+j)%8,x,y,sz,sz*.89,t*(j%2?4:-4)+angle,env(0,.10,.72,1,t));
+   }
+  }
+ }
+ // Leaf and fruit aftershock comes from the actual central canopy; reveal the faces again instead of blanketing them.
+ for(let j=0;j<(low?9:15);j++){
+  const st=hit-25+R(j,23)*360,life=800+R(j,24)*500,q=(age-st)/life;if(q<0||q>=1)continue;
+  const theta=R(j,25)*Math.PI*2+dir*q*2.2,x=rx+Math.cos(theta)*w*(.2+.34*q),y=ry-TH*(.47+.22*R(j,26))*(1-q)+Math.sin(theta)*h*.31,sz=h*(.12+.10*R(j,27));
+  if(x<box.left+sz*.38||x>box.right-sz*.38||y<box.top+sz*.38||y>box.bottom-sz*.38)continue;
+  asset('vfx-orchard-leaves',j%6,x,y,sz,sz*.86,theta+q*4,env(0,.10,.66,1,q)*.90);
+ }
+ // Healing is the fourth, quieter beat. Seeds and emerald sap stream back to injured/standing allies, each one
+ // reading as its own return. They do not mutate HP, grant a second heal or invent a target.
+ const allies=typeof units==='undefined'?[]:units.filter(t=>t.team===actor.team&&t.hp>0);
+ for(const [i,t] of allies.entries()){
+  const x=t.homeAnchor?.x??t.x,y=(t.homeAnchor?.y??t.y)-authoredBodyHeight(t)*.48;
+  for(let j=0;j<4;j++){
+   const start=last+20+i*23+j*67,q=(age-start)/(520+20*j);if(q<0||q>=1)continue;const p=A(q);
+   const px=mix(rx+dir*.12*w,x,p)+Math.sin(q*Math.PI)*h*.34*Math.sin(i+j),py=mix(seedY,y,p)-Math.sin(q*Math.PI)*h*(.43+.08*j),sz=h*(.26+.09*(j%2))*(1-.47*q);
+   asset('vfx-orchard-fruit',0,px,py,sz,sz*.83,dir*q*3,env(0,.12,.82,1,q)*.86);info.orchardHeal=(info.orchardHeal||0)+1;
+  }
+ }
+}
+
 function drawAuthoredSpectacle(ctx,info,sp,age,under){
+ if(sp?.kind==='orchard'){ctx.save();try{drawAuthoredOrchard(ctx,info,age,under);}finally{ctx.restore();}return;}
  if(sp?.kind==='judgement'){ctx.save();try{drawAuthoredJudgement(ctx,info,age,under);}finally{ctx.restore();}return;}
  const draw=AUTHORED_SPECTACLES[sp&&sp.kind];if(!draw)return;
  const k=authoredSpectacleKit(ctx,info,sp,age);if(!k)return;
@@ -2654,7 +2775,7 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // 17/12/2026 flourishes: element wash over everything, then the slash streaks
-   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.wash&&!(info.orchardActive&&authoredOrchardReady(info)))drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
    // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
@@ -2916,7 +3037,7 @@ function authoredFeelImpact(info,hit,onlyId){
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
-  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
+  if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:info.orchardActive&&authoredOrchardReady(info)?0.24:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
@@ -3732,7 +3853,7 @@ function drawAuthoredHeroVfx(ctx,time){
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{})})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets,...(i.spec?.cinematic?.spectacle?.kind==='judgement'?{judgement:{active:i.judgementActive===true,legacy:!!i.scene,rear:i.judgementRear||0,front:i.judgementFront||0,balance:i.judgementBalance||0}}:{}),...(i.spec?.cinematic?.spectacle?.kind==='orchard'?{orchard:{active:i.orchardActive===true,rear:i.orchardRear||0,front:i.orchardFront||0,tree:i.orchardTreeFrame??null,flight:i.orchardFlights||0,contact:i.orchardContact||0,heal:i.orchardHeal||0}}:{})})),
  bursts:authoredBursts.map(b=>({hero:b.def.slug,vfx:b.spec.vfx,target:b.target.id,start:b.start})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
@@ -4281,7 +4402,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // New material scene and legacy vector scene must never stack. Select once after the ordinary preflight,
   // keep the existing legacy scene when assets are incomplete, and never change battle or hit timing.
   if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='judgement')info.judgementActive=authoredJudgementReady(info);
-  if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+  if(kind==='ultimate'&&spec.cinematic?.spectacle?.kind==='orchard')info.orchardActive=authoredOrchardReady(info);
+  if(kind==='ultimate'&&!info.judgementActive&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene&&!info.orchardActive){const sc=legacyUltScene.authoredScene(actor);
    if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=spec.name||(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;

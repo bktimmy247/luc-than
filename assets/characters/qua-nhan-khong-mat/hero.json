@@ -218,6 +218,19 @@
             "tint": 0.32,
             "edge": 0.5,
             "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu hệ mộc"
+          },
+          "spectacle": {
+            "kind": "orchard",
+            "source": "2026-12-29 v2: royal ripe fruit tree from actual owner atlas; heavy seeded fruit impact at exact native stage hit; returning sap; separate rear/front. Original body, damage, status, SFX, stage and clock unchanged.",
+            "art": [
+              "vfx-orchard-grove",
+              "vfx-orchard-fruit",
+              "vfx-orchard-roots",
+              "vfx-orchard-haze",
+              "vfx-orchard-burst",
+              "vfx-orchard-shards",
+              "vfx-orchard-leaves"
+            ]
           }
         }
       }
