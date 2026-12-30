@@ -118,6 +118,46 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "919b2e8c1159d2b851390a658c02f3483b8554c01d1a2703680f95be22385443",
       "bytes": 82526
+    },
+    "vfx-dp-full-material": {
+      "file": "vfx-dp-full-material-d31fb0ea.webp",
+      "frames": 21,
+      "cols": 7,
+      "rows": 3,
+      "cellW": 208,
+      "cellH": 156,
+      "atlasWidth": 1456,
+      "atlasHeight": 468,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 104.0,
+      "foot": 78.0,
+      "role": "Full additive physical thorns: directional branches 0-3, grove 4-6, roots 7-9, jaw 10-15, eruption/shards 16-20; no old source replacement",
+      "sha256": "d31fb0ea55bd3104a8da19d186e25cfa1531aee911e73ac0d8af72388d640845",
+      "bytes": 602250,
+      "sourceRevision": "74c6bf17c910f5ae48e8bbf5c969e2afc70fdef4",
+      "sourceMaterials": [
+        {
+          "file": "vfx-ult-dp2-canopy-5b1d39ec.webp",
+          "sha256": "5b1d39ec79ec9703272441db4a42068dbc96fcb619b665f617a926a0706f40fa"
+        },
+        {
+          "file": "vfx-ult-dp2-floor-22573b08.webp",
+          "sha256": "22573b08b64053ef4dba420ebece7aaa84cef1abf480012ac095369a01f4efef"
+        },
+        {
+          "file": "vfx-ult-dp2-plant-761b9751.webp",
+          "sha256": "761b9751e409d42da28ca0d3ecce53803d7d2678a059048527d3d05293a8fb0d"
+        },
+        {
+          "file": "vfx-ult-dp2-eruption-ae3a9d41.webp",
+          "sha256": "ae3a9d41d36b3515db626989053f0353589d30674685ba9355b68c257e62ecf2"
+        },
+        {
+          "file": "vfx-ult-dp2-frag-9c013663.webp",
+          "sha256": "9c0136637e6ea79cc69f478d5546277cdded7c0ae7494d854097f86297aefdad"
+        }
+      ]
     }
   },
   "sfx": {

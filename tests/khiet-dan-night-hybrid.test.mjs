@@ -38,7 +38,7 @@ test('trial uses the same one shared six-beat presentation; generated fold point
  assert.equal(u.release,2700);assert.equal(u.recovery,6000);
  // Exact union of the approved night-scene renderer and #754 canonical preflight;
  // both disjoint patch sets have been checked unchanged in the three-way sync.
- assert.equal(h(readFileSync('src/runtime/authored-hero.js')),'6416ad833048427bafa2f75efab10319879dc6572a1e34f14bedff48518dfd30');
+ assert.equal(h(readFileSync('src/runtime/authored-hero.js')),'e762f6f3df0cfafce4c5baf077946ff8220644c96d02a170662cf91592aca4fe');
  const folded=readFileSync('battle.html','utf8');
  for(const suffix of Object.keys(shapes))assert.ok(folded.includes(pack['vfx-bd-night-'+suffix].file));
  assert.ok(folded.includes(pack['vfx-ultimate'].file)&&folded.includes(pack['vfx-ultimate-impact'].file));
