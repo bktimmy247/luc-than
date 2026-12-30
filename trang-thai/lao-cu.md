@@ -1,9 +1,9 @@
-# Lão Cừ (Hỏa, SSR, hộ vệ trâu giáp)
+# lao-cu: ĐÃ GỘP
 - Trạng thái: CHỜ DUYỆT
 - Ai đang làm: Bên A
-- Cập nhật: 2026-12-30 13:20
-- Nhánh, PR: feat/lao-cu (trên main e5db21e4), chưa có PR
-- Bước kế: anh chọn giọng và bảo gộp thì đổi assets/audio/voice-lao-cu-hero.mp3 nếu cần, mở PR, gộp.
+- Cập nhật: 2026-12-30 14:13
+- Nhánh, PR: PR 772, đã gộp 14:12 (bb28f338), giọng 2
+- Bước kế: không còn
 ## Đã xong
 - Sáu động tác, nội tại Nước Thép, ulti Vạn Búa Tôi Thép, đòn thường; cân sức khoảng 52%.
 ## Đang dở
