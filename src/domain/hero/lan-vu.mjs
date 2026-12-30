@@ -5,7 +5,7 @@ export const LAN_VU_KIT = Object.freeze({
   key: 'lan_vu',
   passive: Object.freeze({ name: "Lân Há Miệng" }),
   basic: Object.freeze({ name: "Lân Ngoạm", cost: 0, hits: 1, target: 'enemy', multiplier: 1.1 }),
-  ultimate: Object.freeze({ name: "Lân Xuất Sới", cost: 60, hits: 7, target: 'aoe_enemy', multiplier: 2 })
+  ultimate: Object.freeze({ name: "Lân Xuất Sới", cost: 60, hits: 13, target: 'aoe_enemy', multiplier: 2 })
 });
 
 export const LAN_VU_HERO = Object.freeze({
@@ -24,7 +24,7 @@ export const LAN_VU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'lan_vu.basic', name: "Lân Ngoạm", description: "Đẩy đầu lân ngoạm địch đối diện, gây 110% Công. Đang có [Nuốt Đòn] thì nhả hết phần đã nuốt vào kẻ đó.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'lan_vu.skill', name: "Lân Ngoạm", description: "Alias hiển thị của đòn thường, Lân Vũ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'lan_vu.ultimate', name: "Lân Xuất Sới", description: "Nhảy 6 cú trên lưng cả đội địch rồi bổ đầu lân xuống giữa đội hình, gây tổng 200% Công lên mỗi địch. Cú cuối nhả hết [Nuốt Đòn], chia đều cho các địch còn đứng.", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'lan_vu.ultimate', name: "Lân Xuất Sới", description: "Nhảy trên lưng cả đội địch, cưỡi lân vàng cùng lân đỏ và lân trắng lượn khắp đội hình, đánh 12 cú, rồi bổ đầu lân lửa xuống, gây tổng 200% Công lên mỗi địch. Cú cuối nhả hết [Nuốt Đòn], chia đều cho các địch còn đứng.", target: 'Toàn bộ địch',
       effects: ["200% sát thương"], cost: 60, cooldown: 0 })
   })
 });

@@ -46,8 +46,8 @@
       "name": "Lân Xuất Sới",
       "power": 2,
       "target": "aoe_enemy",
-      "hits": 7,
-      "desc": "Nhảy 6 cú trên lưng cả đội địch rồi bổ đầu lân xuống giữa đội hình, gây tổng 200% Công lên mỗi địch. Cú cuối nhả hết [Nuốt Đòn], chia đều cho các địch còn đứng."
+      "hits": 13,
+      "desc": "Nhảy trên lưng cả đội địch, cưỡi lân vàng cùng lân đỏ và lân trắng lượn khắp đội hình, đánh 12 cú, rồi bổ đầu lân lửa xuống, gây tổng 200% Công lên mỗi địch. Cú cuối nhả hết [Nuốt Đòn], chia đều cho các địch còn đứng."
     }
   }
 }
