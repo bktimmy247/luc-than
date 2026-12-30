@@ -16,6 +16,10 @@ const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.jso
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
 const mainHero = slug => { try { return JSON.parse(execFileSync('git', ['show', `origin/main:assets/characters/${slug}/hero.json`], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})); } catch { return null; } };
 const strikes = c => !c.strike ? [] : Array.isArray(c.strike) ? c.strike : [c.strike];
+// Owner approved 30/12/2026 the full additive Tiểu Linh grove. Its original
+// round-4 owner stroke is still present, and the new painted prop atlas has
+// exact prior owner-exercise provenance validated in tieu-linh-full.test.mjs.
+const peach = (slug,b) => slug==='tieu-linh' && b?.clip==='vfx-tieu-full-grove';
 
 function sandbox(extra = {}) {
   const g = {Math, Number, Map, Set, Array, Object, String, JSON, console, performance: {now: () => 0}, state: {battleId: 1}, REDUCED_MOTION: false, TEAM_ENEMY: 1,
@@ -34,6 +38,13 @@ test('each of the nine heroes adds its new blocks, owner-sourced, with its own c
     const old = mainHero(slug)?.battle.actions.ultimate.cinematic || {};
     for (const b of [...strikes(c), c.sweep, c.wash, c.linger].filter(Boolean)) {
       if (Object.values(old).some(o => JSON.stringify(o) === JSON.stringify(b))) continue; // a block main already had
+      if (peach(slug,b)) {
+        const cl=clips[b.clip];assert.ok(cl&&cl.sourceMaterials?.length===8,slug+': exact previous painted props');
+        for(const m of cl.sourceMaterials){assert.match(m.sha256,/^[a-f0-9]{64}$/);assert.ok(m.file.includes(m.sha256.slice(0,8)));}
+        for(const f of b.frames)assert.ok(Number.isInteger(f)&&f>=0&&f<cl.frames,slug+': approved new source frame');
+        assert.ok(b.impact>=b.frames[0]&&b.impact<=b.frames[1],slug+': new contact in its material run');
+        continue;
+      }
       // a block from an earlier owner round (CI's shallow checkout has no origin/main to compare against)
       if (!/đợt 4/.test(b.source)) { assert.match(b.source, /^owner \d+\/12\/2026/, slug); continue; }
       assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 5", đợt 4 sau "Đề xuất tiếp"\)/, slug);
@@ -44,7 +55,7 @@ test('each of the nine heroes adds its new blocks, owner-sourced, with its own c
       }
     }
     for (const s of strikes(c)) {
-      assert.ok(['under', undefined].includes(s.layer) && ['one', 'fill', undefined].includes(s.pieces), slug + ': known layer/pieces');
+      assert.ok((peach(slug,s)?['under','over']:['under', undefined]).includes(s.layer) && ['one', 'fill', undefined].includes(s.pieces), slug + ': known layer/pieces');
       assert.ok(['fall', 'rise', 'pop', 'unroll', 'none'].includes(s.entry), slug + ': known entry');
       if (s.until) assert.ok(s.until + (s.fade || 240) <= end + 600, slug + ': a held piece ends with the ulti');
     }
@@ -58,6 +69,14 @@ test('the change is additive: everything main had is unchanged except the stage 
     const was = mainHero(slug); if (!was || was.battle.actions.ultimate.acting?.scene) continue; // shallow clone without origin/main, or a main that still has the scene the owner took back (24/12/2026)
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
+    // Full additive Tiểu Linh: remove ONLY the new approved atlas strikes/petal overlay
+    // for the comparison against an older main, requiring the original stroke intact.
+    if(slug==='tieu-linh'&&!strikes(w.cinematic).some(s=>peach(slug,s))){
+      const xs=strikes(u.cinematic),old=strikes(w.cinematic);
+      assert.equal(xs.length,old.length+7);assert.deepEqual(xs.slice(0,old.length),old);
+      assert.ok(xs.slice(old.length).every(s=>peach(slug,s)));assert.equal(u.cinematic.slashes?.clip,'vfx-tieu-full-grove');
+      u.cinematic.strike=w.cinematic.strike;delete u.cinematic.slashes;
+    }
     // Specific Khiết Đan visual opt-in; its own regression verifies full original bytes.
     if (slug === 'khiet-dan' && !w.cinematic.backdrop) {
       assert.equal(u.cinematic.backdrop?.theme, 'night-meteor');
@@ -133,16 +152,28 @@ test('the strikes of the nine draw finite frames inside the ulti, under and over
     const info = {start: 1000, actor: {id: 'a', x: 300, y: 520, team: 0}, targets: enemies.map(e => e.id), spec: u, def: {slug, clips}};
     if (u.area?.stage) info.stagePlan = g.authoredStagePlan(u, info.actor, Object.values(units), clips[u.area.vfx]);
     const end = Math.max(u.vfxEnd, u.recovery);
-    let first = Infinity, last = -1;
+    let first = Infinity, last = -1, firstOld=Infinity, firstPeach=Infinity;
     for (let age = 0; age <= end + 1500; age += 17) {
       const n = sprites.length;
       g.drawAuthoredFlourishStrikes(ctx, info, age, 'under'); g.drawAuthoredFlourishStrikes(ctx, info, age, 'over');
-      if (sprites.length > n) { first = Math.min(first, age); last = age; }
+      if (sprites.length > n) {
+        first = Math.min(first, age); last = age;
+        for(const painted of sprites.slice(n)){
+          if(peach(slug,{clip:painted.key}))firstPeach=Math.min(firstPeach,age);
+          else firstOld=Math.min(firstOld,age);
+        }
+      }
       assert.equal(depth, 0, slug + ': save/restore balanced');
     }
     if (skip) { assert.equal(sprites.length, 0, slug + ': skipping hides the strikes'); continue; }
     assert.ok(sprites.length > 0, slug + ': drew');
-    assert.ok(first >= u.release - 700, `${slug}: nothing long before the release (${first})`);
+    if(slug==='tieu-linh'&&strikes(u.cinematic).some(s=>peach(slug,s))){
+      assert.equal(u.release,2740,slug+': original release marker');
+      assert.ok(firstOld>=u.release-700&&Number.isFinite(firstOld),slug+': original round-4 strike anticipation unchanged');
+      // The approved seal starts at source 2020 (hit3140 -700 -420);
+      // the native test samples every 17 ms, so it must be visible by 2037.
+      assert.ok(firstPeach>=2020&&firstPeach<=2037,slug+': exact new seal anticipation '+firstPeach);
+    } else assert.ok(first >= u.release - 700, `${slug}: nothing long before the release (${first})`);
     assert.ok(last <= end + 700, `${slug}: nothing long after the ulti (${last})`);
     const hold = vm.runInContext('AUTHORED_VFX_HOLD', g)[slug + '|vfx-ultimate'] || {};
     for (const s of sprites) if (s.key === 'vfx-ultimate') assert.ok(!(String(s.frame) in hold), `${slug}: no white frame ${s.frame}`);
