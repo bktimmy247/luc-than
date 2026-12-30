@@ -36,7 +36,7 @@ const probe="window.__HV_ND_NATIVE_PLAN_QA=()=>{const i=[...authoredActions].fin
 const planLine="P=info.strikePlans[i]=authoredStrikePieces(st,authoredFlourishFoe(u)?-1:1,vs,info.stagePlan&&info.stagePlan.hits,Number(spec.hits?.[0])||0,((info.start|0)^(i*7919+311))>>>0);";
 const planProbe="if(i<2&&info.def.slug==='nam-doc-tieu-vu'&&window.__ND_OLD_PLAN){const dir=authoredFlourishFoe(u)?-1:1,hit0=Number(spec.hits?.[0])||0,seed=((info.start|0)^(i*7919+311))>>>0;window.__ND_OLD_PLAN(i,{start:info.start,seed,dir,hit0,vs,stageHits:info.stagePlan&&info.stagePlan.hits,actual:P,expected:authoredStrikePieces(st,dir,vs,info.stagePlan&&info.stagePlan.hits,hit0,seed)});}";
 const strikeLine="if(a>.01)authoredSprite(ctx,info.def,st.clip,typeof authoredHoldFrame==='function'?authoredHoldFrame(info.def,st.clip,frame):frame,x,yc,S/c.cellH,mir,{alpha:a,blend:st.blend});";
-const strikeTagged="if(a>.01){const nd=info.def.slug==='nam-doc-tieu-vu';if(nd)window.__ND_CONTEXT={role:i<2?'strike'+i:'new'+i,id:pc.id??null,fill:!!pc.fill,key:[pc.x,pc.y,pc.T].join(',')};try{"+strikeLine.slice(9)+"}finally{if(nd)window.__ND_CONTEXT=null;}}";
+const strikeTagged="if(a>.01){const nd=info.def.slug==='nam-doc-tieu-vu';if(nd)window.__ND_CONTEXT={role:i<2?'strike'+i:'new'+i,id:pc.id??null,fill:!!pc.fill,key:[pc.x,pc.y,pc.T].join(',')};try{const shown=typeof authoredHoldFrame==='function'?authoredHoldFrame(info.def,st.clip,frame):frame;const painted="+strikeLine.slice(9)+"if(nd&&i===1)window.__ND_STRIKE_ATTEMPT?.({id:pc.id,frame:shown,alpha:a,ok:painted===true});}finally{if(nd)window.__ND_CONTEXT=null;}}";
 const stageLine="for(const {s,P} of vis)drawClipAt(age-s.clipStart,P.x,P.yd,P.size,P.alpha<.999?P.alpha:undefined,s.mirror,s.main);";
 const stageTagged="for(const {s,P} of vis){const nd=info.def.slug==='nam-doc-tieu-vu';if(nd)window.__ND_CONTEXT={role:'stage',key:[s.x,s.y,s.t].join(',')};try{drawClipAt(age-s.clipStart,P.x,P.yd,P.size,P.alpha<.999?P.alpha:undefined,s.mirror,s.main);}finally{if(nd)window.__ND_CONTEXT=null;}}";
 const bloomLine="if(bl&&main){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(Number(bl.alpha)||.3)*(alpha==null?1:alpha);const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y+(bs-1)*size*.25,size*bs,{mirror:flip?!mirror:mirror});ctx.restore();}";
@@ -116,8 +116,8 @@ for(const cfg of cases){
   row.sound=await p.evaluate('__HON_VIET__.getState().sound');
   await p.evaluate(`(()=>{window.__cues=[];window.__cdDraws={};window.__ndNewCrops={};window.__cdOriginalDraws=0;window.__cdOldPages={};window.__cdOldCrops={};window.__ndDrawErrors=[];window.__ndAdmission=[];window.__ndGroveBounds=[];window.__ndLingerDraws=0;const cropCanvases=new WeakMap();window.__ndTrace=[];window.__ndCurrent=null;window.__ndPlans={};window.__ndFills={};window.__ndTargets={};window.__ndOldRoles={};window.__ndOldOffscreen={};
  window.__ND_OLD_PLAN=(i,p)=>{if(!__ndPlans[i])__ndPlans[i]=JSON.parse(JSON.stringify(p));};
- window.__ND_PAINT=t=>{const age=window.__HV_ND_NATIVE_AGE_QA?.()??null;const q={age,wall:t,roles:{},effects:{},linger:0};__ndTrace.push(q);__ndCurrent=q;};
- window.__ND_PAINT_END=()=>{__ndCurrent=null;};
+ window.__ND_PAINT=t=>{const age=window.__HV_ND_NATIVE_AGE_QA?.()??null;const q={age,wall:t,roles:{},effects:{},linger:0,strikeAttempts:[]};__ndTrace.push(q);__ndCurrent=q;};
+ window.__ND_PAINT_END=()=>{__ndCurrent=null;};window.__ND_STRIKE_ATTEMPT=q=>{if(__ndCurrent?.age!=null)__ndCurrent.strikeAttempts.push(q);};
  window.__ND_EFFECT=(role,alpha)=>{if(__ndCurrent?.age!=null){let z=__ndCurrent.effects[role]||(__ndCurrent.effects[role]=[]);z.push(Math.round(alpha*1e5)/1e5);}};
  const old=CanvasRenderingContext2D.prototype.drawImage;
  CanvasRenderingContext2D.prototype.drawImage=function(im,...args){
@@ -187,6 +187,7 @@ for(const cfg of cases){
   assert.ok(row.actualOldDraws>0&&row.actualLinger>0,'actual original owner atlas and indirect old lingering crops remain');
   for(const role of ['stage','bloom','strike1'])assert.ok(row.oldRoles[role]>0,'real successful old '+role+' raster draws');
   for(const role of ['ring','washGround','washTop'])assert.ok(row.paintTrace.some(f=>f.effects[role]?.length>0),'old active '+role+' paints');
+  const attempt=row.paintTrace.flatMap(f=>(f.strikeAttempts||[]).map(x=>({...x,age:f.age})));assert.ok(attempt.length,'observed native strike1 actual sprite attempt result');if(label==='candidate')assert.ok(attempt.every(x=>x.ok),'preflight must retain every original requested basic strike sample even in blocked optional fallback');row.strikeAttemptSummary={count:attempt.length,failures:attempt.filter(q=>!q.ok)};
   for(const i of [0,1]){const p=row.oldPlans[i];assert.ok(p);assert.equal(p.seed,((p.start|0)^(i*7919+311))>>>0);assert.deepEqual(p.actual,p.expected,'exact original planner at its native seed '+i);}
   assert.deepEqual(Object.keys(row.oldFillPainted).sort(),row.oldPlans[0].actual.filter(x=>x.fill).map(x=>[x.x,x.y,x.T].join(',')).sort(),'all old seed-dependent filler objects actually painted');
   assert.deepEqual(Object.keys(row.oldTargetPainted).sort(),row.targets.slice().sort(),'all old mandatory basic-mushroom strikes painted');

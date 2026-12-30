@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         if: matrix.side == 'baseline'
         with:
-          ref: '18d70ed390d9b5e93f3e9c4f567a27743d066541'
+          ref: 'e061759fce0f947e507fafdfc0c16a49a665b616'
           path: target
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -93,6 +93,29 @@ jobs:
           };
           const sameEffects=(x,y,key)=>{const a=x.effects[key]||[],b=y.effects[key]||[];return a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=.007);};
           const mandatory=x=>x.oldPlans[1].actual.filter(p=>!p.fill).map(p=>[p.id,p.x,p.y,p.h,p.T]).sort((p,q)=>p[0].localeCompare(q[0]));
+          // Original strike-only pages were previously lazy. Native baseline can ask to paint
+          // the very first old basic mushroom before its image decodes. Preflight now makes
+          // that requested original sample succeed. Distinguish it from any suppression,
+          // new source crop, changed alpha, or late old-frame omission via the actual
+          // observed authoredSprite return value and same original planned target.
+          const earlyReady=(x,y,age,earliest)=>{
+            if(age!==earliest)return false;
+            const ax=x.strikeAttempts||[],by=y.strikeAttempts||[];
+            if(ax.length!==by.length||!ax.length)return false;
+            const absent=[];
+            for(let k=0;k<ax.length;k++){
+              const a=ax[k],b=by[k];
+              if(a.id!==b.id||a.frame!==b.frame||Math.abs(a.alpha-b.alpha)>.007||!b.ok)return false;
+              if(!a.ok)absent.push(b);
+            }
+            if(absent.length!==1)return false; // proven one first sample, never a generic tolerance
+            const extra=absent[0],crop=[extra.frame%8*324,Math.floor(extra.frame/8)*154,324,154].join(',');
+            const role=x.roles.strike1||{},newRole={...y.roles.strike1};
+            const key=Object.keys(newRole).find(k=>{const [p,c,a,blend]=k.split('|');return p==='vfx-basic-509a1a07.webp'&&c===crop&&Math.abs(Number(a)-extra.alpha)<.007&&blend==='source-over';});
+            if(!key)return false; if(--newRole[key]===0)delete newRole[key];
+            return sameRoles(x,{roles:{strike1:newRole}},'strike1','first restored source sample');
+          };
+
           for(let i=0;i<names.length;i++){
             const a=before.results[i],b=after.results[i],n=names[i];assert.ok(a.completed&&b.completed&&!a.error&&!b.error,n);
             for(const key of ['before','after','afterTail','hpDelta','shieldDelta','targets','map','plannedStage','plannedSpawns','sourceRate'])assert.deepEqual(a[key],b[key],n+' '+key);
@@ -116,12 +139,15 @@ jobs:
             }
             assert.deepEqual(mandatory(a),mandatory(b),n+' identical mandatory old strike plan');
             const agesA=perAge(a),agesB=perAge(b),common=[...agesA.keys()].filter(k=>agesB.has(k));let observed={stage:0,bloom:0,strike1:0,ring:0,washGround:0,washTop:0};
+            const firstStrikeAge=Math.min(...a.paintTrace.filter(f=>f.strikeAttempts?.length).map(f=>f.age),...b.paintTrace.filter(f=>f.strikeAttempts?.length).map(f=>f.age));let restoredFirst=0;assert.deepEqual(b.strikeAttemptSummary.failures,[],n+' all original basic requests successfully painted with new material');
             for(const k of common){
               const aa=agesA.get(k),bb=agesB.get(k);for(const role of groups){
-                if([...aa,...bb].some(f=>Object.keys(f.roles[role]||{}).length)){observed[role]++;assert.ok(aa.every(x=>bb.some(y=>sameRoles(x,y,role,n)))&&bb.every(y=>aa.some(x=>sameRoles(x,y,role,n))),n+' original '+role+' same actual crop/opacity at native age '+k);}
+                if([...aa,...bb].some(f=>Object.keys(f.roles[role]||{}).length)){observed[role]++;const exact=aa.every(x=>bb.some(y=>sameRoles(x,y,role,n)))&&bb.every(y=>aa.some(x=>sameRoles(x,y,role,n)));
+                  if(!exact){assert.ok(role==='strike1'&&aa.length===1&&bb.length===1&&earlyReady(aa[0],bb[0],k,firstStrikeAge),n+' original '+role+' same actual crop/opacity at native age '+k);restoredFirst++;}}
               }
               for(const e of ['ring','washGround','washTop'])if([...aa,...bb].some(f=>f.effects[e]?.length)){observed[e]++;assert.ok(aa.every(x=>bb.some(y=>sameEffects(x,y,e)))&&bb.every(y=>aa.some(x=>sameEffects(x,y,e))),n+' original '+e+' same native age '+k);}
             }
+            assert.ok(restoredFirst<=1,n+' only ever restore one initial requested old crop');console.log('ND_FULL_FIRST_SAMPLE',n,JSON.stringify({firstStrikeAge,restoredFirst,baselineFailures:a.strikeAttemptSummary.failures,candidateFailures:b.strikeAttemptSummary.failures}));
             for(const [role,count] of Object.entries(observed))assert.ok(count>0,n+' original '+role+' observed at common actual source ages');
             for(const page of Object.keys(a.actualOldCrops))assert.ok(b.actualOldPages[page]>0,n+' original page '+page);
             // Retain the entire old linger window, irrespective of seed-dependent fill variation.
