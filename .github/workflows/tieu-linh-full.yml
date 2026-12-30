@@ -82,7 +82,7 @@ jobs:
           const close=(a,b,key)=>assert.ok(Math.abs(a-b)<=34,key+': '+a+' versus '+b);
           for(let i=0;i<names.length;i++){
             const a=before.results[i],b=after.results[i],name=names[i];assert.ok(a.completed&&b.completed&&!a.error&&!b.error,name);
-            for(const key of ['before','after','afterTail','hpDelta','shieldDelta','targets','map'])assert.deepEqual(a[key],b[key],name+' '+key);
+            for(const key of ['before','after','afterTail','hpDelta','shieldDelta','targets','map','nativePlan','lingerPlan'])assert.deepEqual(a[key],b[key],name+' '+key);
             assert.deepEqual(a.hpSteps.map(x=>x.hp),b.hpSteps.map(x=>x.hp),name+' every native HP/shield transition');
             const bound=name.includes('fallback')?Math.ceil((1000/60)*1.4):0;
             for(let j=0;j<a.hpSteps.length;j++){const x=a.hpSteps[j].age,y=b.hpSteps[j].age;if(x==null||y==null)assert.equal(x,y);else assert.ok(Math.abs(x-y)<=bound,name+' native source clock '+x+' vs '+y);}
@@ -95,9 +95,25 @@ jobs:
               for(const k of Object.keys(crops))assert.ok(crops[k]>0&&other[k]>0);
               if(!name.includes('fallback')&&page!=='ultimate-0-4073820c.webp'){assert.deepEqual(crops,other,name+' exact old VFX crop counts '+page);}
             }
-            // Old cached linger painting is measured on the main canvas and compared, not inferred from metadata.
-            const lingerTolerance=name.includes('fallback')?24:12;
-            assert.ok(a.oldLingers>0&&b.oldLingers>0&&Math.abs(a.oldLingers-b.oldLingers)<=lingerTolerance,name+' old linger live draw parity');
+            // Raw render frequency is not source timing. Warm captures retain exact counts. On the actual iPhone UA,
+            // browser cadence may throttle/advance on different 60fps ticks during image decoding. Prove the full old
+            // interval, all target positions, identical crop keys and exact common-source-age paint signatures instead.
+            const cold=name.includes('iPhone')||name.includes('fallback');
+            assert.ok(a.oldLingers>0&&b.oldLingers>0);
+            if(!cold)assert.equal(a.oldLingers,b.oldLingers,name+' exact warm cached-linger paint count');
+            for(const x of [a,b]){
+              assert.ok(x.lingerTrace.every(([t,n])=>n>=x.targets.length&&n%x.targets.length===0));
+              assert.ok(x.lingerEnvelope.end-x.lingerEnvelope.start>=2450&&x.lingerEnvelope.maxGap<=100);
+            }
+            assert.ok(Math.abs(a.lingerEnvelope.start-b.lingerEnvelope.start)<=100&&Math.abs(a.lingerEnvelope.end-b.lingerEnvelope.end)<=100,name+' same old linger interval');
+            const common=Object.keys(a.oldClock).filter(k=>Object.hasOwn(b.oldClock,k)).map(Number);
+            assert.ok(common.length>12,name+' comparable actual original source ages');
+            for(const age of common)assert.deepEqual(a.oldClock[age],b.oldClock[age],name+' exact source-age crop/target paint signature '+age);
+            const intervals=x=>{const o={};for(const [age,draws] of Object.entries(x.oldClock))for(const key of Object.keys(draws)){const n=Number(age),q=o[key]||[n,n];q[0]=Math.min(q[0],n);q[1]=Math.max(q[1],n);o[key]=q;}return o;};
+            const ai=intervals(a),bi=intervals(b);assert.deepEqual(Object.keys(ai).sort(),Object.keys(bi).sort(),name+' all old source-age material intervals');
+            const frameBound=cold?Math.ceil((1000/60)*3*1.4):0;
+            for(const k of Object.keys(ai)){assert.ok(Math.abs(ai[k][0]-bi[k][0])<=frameBound&&Math.abs(ai[k][1]-bi[k][1])<=frameBound,name+' old material start/end source age '+k+' '+JSON.stringify([ai[k],bi[k]]));}
+            console.log('TL_RENDER_CADENCE',name,JSON.stringify({oldLingerSamples:[a.oldLingers,b.oldLingers],oldLingerEnvelope:[a.lingerEnvelope,b.lingerEnvelope],commonSourceSamples:common.length,frameBound}));
             if(name.includes('fallback')){assert.deepEqual(b.newDraws,{});assert.ok(b.retry&&Object.values(b.retry.newDraws).some(x=>x>0));}else assert.equal(Object.keys(b.newDraws).length,1);
             assert.ok(b.assets.bytes<=b.assets.maxBytes);assert.equal(b.exceptions.length,0);assert.equal(b.missing.length,0);
             console.log('TL_FULL_PARITY',name,JSON.stringify({targets:b.targets.length,releaseHit:b.cueGap,hp:b.hpDelta,old:b.oldDraws,oldLingering:b.oldLingers,new:b.newDraws,cache:b.peakBytes}));

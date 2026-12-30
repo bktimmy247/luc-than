@@ -27,6 +27,11 @@ const cases=[
  {name:'player-x1-fallback6',side:'player',speed:1,n:6,w:390,h:844,dpr:1.4,fallback:true,ios:true,cold:true},
  {name:'player-x1-shield2',side:'player',speed:1,n:2,w:390,h:844,dpr:1,shield:true}
 ];
+// The existing QA anchor is in the built game closure. Attach a read-only proof to that disposable build only.
+const builtPath=resolve('dist','battle.html'),builtOriginal=readFileSync(builtPath,'utf8'),anchor='window.__HV_AUTHORED_QA=()=>';
+assert.equal(builtOriginal.split(anchor).length,2);
+const probe="window.__HV_TL_PLAN_QA=()=>{const i=[...authoredActions].find(x=>x.actor.id==='me'&&x.kind==='ultimate');return i?.start?{age:Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed),rate:i.clock?.rate,targets:i.targets,plan:i.plan,hits:i.spec.hits}:null;};\n";
+const instrumented=builtOriginal.replace(anchor,probe+anchor);assert.equal(instrumented.replace(probe,''),builtOriginal);writeFileSync(builtPath,instrumented);
 const br=await startBrowser();const results=[];
 const snapExpr=`__HON_VIET__.getUnits().map(x=>({id:x.id,hp:x.hp,maxHp:x.maxHp,energy:x.energy,shield:x.shield||0,x:x.x,y:x.y,statuses:(x.statuses||[]).map(s=>({type:s.type,turns:s.turns??s.duration??null,power:s.power??s.value??null,stacks:s.stacks??null,shieldRemaining:s.shieldRemaining??null,sourceId:s.sourceId??null})).sort((a,b)=>a.type.localeCompare(b.type))})).sort((a,b)=>a.id.localeCompare(b.id))`;
 const WAV={'tieu-linh-ultimate':'assets/audio/sfx/tieu-linh/ultimate.wav','tieu-linh-ultimate-vfx':'assets/audio/sfx/tieu-linh/ultimate-vfx.wav','tieu-linh-ultimate-hit':'assets/audio/sfx/tieu-linh/ultimate-hit.wav','tieu-linh-passive':'assets/audio/sfx/tieu-linh/passive.wav'};
@@ -86,14 +91,21 @@ for(const cfg of cases){
   for(let q=0;q<4&&String(await p.evaluate('__HON_VIET__.getState().speed'))!==String(cfg.speed);q++)await p.evaluate("document.getElementById('speedButton')?.click()");
   assert.equal(String(await p.evaluate('__HON_VIET__.getState().speed')),String(cfg.speed));
   row.sound=await p.evaluate('__HON_VIET__.getState().sound');
-  await p.evaluate(`(()=>{window.__cues=[];window.__tlNew={};window.__tlOld={};window.__tlCrops={};window.__tlNewCrops={};window.__tlLingers=0;window.__tlErrors=[];window.__tlAdmission=[];window.__tlCacheCells=new WeakSet();
+  await p.evaluate(`(()=>{window.__cues=[];window.__tlNew={};window.__tlOld={};window.__tlCrops={};window.__tlNewCrops={};window.__tlLingers=0;window.__tlErrors=[];window.__tlAdmission=[];window.__tlCacheCells=new WeakSet();window.__tlLingerTrace={};window.__tlOldClock={};window.__tlAgeSample={t:null,age:null};
  const orig=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){
   const path=String(im?.src||'');let out;try{out=orig.call(this,im,...args)}catch(e){__tlErrors.push(String(e));throw e;}
-  if(window.__tlCacheCells.has(im)&&this.canvas.isConnected)__tlLingers++;
+  if(window.__tlCacheCells.has(im)&&this.canvas.isConnected){__tlLingers++;const t=performance.now();__tlLingerTrace[t]=(__tlLingerTrace[t]||0)+1;}
   if(path.includes('/tieu-linh/')){
    const k=path.split('/').at(-1),fresh=k.includes('vfx-tieu-full-grove-'),old=['vfx-basic-fe412f5e.webp','vfx-ultimate-72edc3f3.webp','ultimate-0-4073820c.webp'].includes(k);
    if(fresh||old){const draws=fresh?__tlNew:__tlOld,crops=fresh?__tlNewCrops:__tlCrops;draws[k]=(draws[k]||0)+1;if(args.length===8){const crop=args.slice(0,4).join(','),by=crops[k]||(crops[k]={});by[crop]=(by[crop]||0)+1;
     if(old&&k.includes('vfx-basic')&&args[3]<169&&!this.canvas.isConnected)__tlCacheCells.add(this.canvas);
+    // Count only actual visible original VFX paints, by the native source age.
+    // Reading the cast clock once per renderer tick avoids modifying render cadence.
+    if(old&&k!=='ultimate-0-4073820c.webp'&&this.canvas.isConnected){
+      const t=performance.now();if(__tlAgeSample.t!==t){__tlAgeSample={t,age:window.__HV_TL_PLAN_QA()?.age??null};}
+      const age=__tlAgeSample.age;if(age!==null){const x=__tlOldClock[age]||(__tlOldClock[age]={}),piece=k+'|'+crop;x[piece]=(x[piece]||0)+1;}
+    }
+
    }}
   }return out;};
  const cache=window.__HV_NATIVE_ATLAS_CACHE,ensure=cache.ensure.bind(cache);cache.ensure=(k,c)=>{const im=ensure(k,c);if(k.includes('vfx-tieu-full-grove'))__tlAdmission.push([performance.now(),k,!!im,!!(im?.complete&&im.naturalWidth)]);return im;};
@@ -107,6 +119,8 @@ for(const cfg of cases){
    if(cfg.fallback)await sleep(STEP);
    const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp,u.shield||0]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],cache:__HV_NATIVE_ATLAS_CACHE.inspect().bytes,max:__HV_NATIVE_ATLAS_CACHE.inspect().maxBytes});})()`));
    peakBytes=Math.max(peakBytes,q.cache);assert.ok(q.cache<=q.max,'live atlas cap');if(q.age!=null&&active==null){active=q.t;t0=q.t;row.targets=q.a;}
+   if(q.age!=null&&!row.nativePlan){const plan=await p.evaluate('window.__HV_TL_PLAN_QA()');if(plan)row.nativePlan={hits:plan.hits,targets:plan.targets,plan:plan.plan,rate:plan.rate};}
+   if(q.age!=null&&q.age>=3140&&!row.lingerPlan){const lp=await p.evaluate('__HV_FLOURISH_QA.lingers()');if(lp.length===cfg.n)row.lingerPlan=lp.map(({x,y,h,ms,battle})=>({x,y,h,ms,battle}));}
    const k=JSON.stringify(q.hp);if(hpSteps.at(-1)?.hp!==k)hpSteps.push({wall:Math.round(q.t-wall0),age:q.age,hp:k});
 
    if(active!==null){
@@ -128,6 +142,15 @@ for(const cfg of cases){
   row.oldDraws=await p.evaluate('__tlOld');row.oldCrops=await p.evaluate('__tlCrops');row.oldLingers=await p.evaluate('__tlLingers');row.newDraws=await p.evaluate('__tlNew');row.newCrops=await p.evaluate('__tlNewCrops');row.drawErrors=await p.evaluate('__tlErrors');assert.deepEqual(row.drawErrors,[]);
   for(const k of ['vfx-basic-fe412f5e.webp','vfx-ultimate-72edc3f3.webp','ultimate-0-4073820c.webp'])assert.ok(row.oldDraws[k]>0,'old actual source paint '+k);
   assert.ok(row.oldLingers>0,'old cached lingering crop rendered on main canvas');
+  assert.deepEqual(row.nativePlan.hits,[3140]);assert.equal(row.nativePlan.targets.length,cfg.n);assert.deepEqual(row.nativePlan.plan,[{targets:row.targets,index:0}]);
+  assert.ok(row.lingerPlan?.length===cfg.n&&row.lingerPlan.every(x=>x.ms===2600&&x.battle===true),'actual native linger plan covers every target, full duration');
+  row.oldClock=await p.evaluate('__tlOldClock');assert.ok(Object.keys(row.oldClock).length>15,'actual old source-age signatures collected');
+  const rawLingers=await p.evaluate('__tlLingerTrace');row.lingerTrace=Object.entries(rawLingers).map(([t,n])=>[Math.round(Number(t)-row.hitCue),n]).sort((a,b)=>a[0]-b[0]);
+  assert.ok(row.lingerTrace.every(([t,n])=>n>=cfg.n&&n%cfg.n===0),'every renderer tick paints the full target count, any duplicate is a full pass');
+  const ticks=row.lingerTrace.map(t=>t[0]),start=ticks[0],end=ticks.at(-1),maxGap=Math.max(...ticks.slice(1).map((t,i)=>t-ticks[i]));
+  row.lingerEnvelope={start,end,maxGap,ticks:ticks.length};
+  assert.ok(start>=290&&start<=410&&end>=2790&&end<=3020&&end-start>=2450&&maxGap<=100,'full original wall-time linger interval and no missing segment: '+JSON.stringify(row.lingerEnvelope));
+
   const basic=Object.keys(row.oldCrops['vfx-basic-fe412f5e.webp']).map(c=>c.split(',').map(Number));
   const full=basic.filter(c=>c[2]===492&&c[3]===169).map(([x,y])=>x/492+y/169*8);
   assert.ok(full.some(x=>x>=2&&x<=7),'old sweep source frame painted');assert.ok(full.some(x=>x>=9&&x<=13),'old strike source frame painted');
@@ -171,7 +194,7 @@ for(const cfg of cases){
  }catch(e){row.error=String(e.stack||e);console.error('TL_ERR',cfg.name,row.error);try{await p.screenshot(join(dir,'failure.png'));}catch{}}
  finally{if(!row.video?.rawFrames&&!row.error)rmSync(join(dir,'frames'),{recursive:true,force:true});await p.close().catch(()=>{});}
 }
-await br.close();const report={label,scope:'Native full built game Chromium responsive and iPhone-UA built low-memory path; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
+await br.close();writeFileSync(builtPath,builtOriginal);const report={label,scope:'Native full built game Chromium responsive and iPhone-UA built low-memory path; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
 console.log('HV_TL_REPORT:'+JSON.stringify(report));
 if(results.some(r=>r.error||!r.completed))process.exitCode=1;
 
