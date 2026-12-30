@@ -39,11 +39,11 @@ test('basic: one bite, and a full lion spits everything at the same foe, once',(
 test('ultimate: every foe takes the same total whatever the size of the team, last blow on all',()=>{
  const sum={};for(const n of [6,5,4,3,2,1]){const e=make(n),k=e.events.length;assert.ok(e.act(ME,'ultimate').ok);const d=hits(e,ME,k);
   const per=Array.from({length:n},(_,i)=>d.filter(x=>x.targetId==='2:foe'+i).reduce((a,x)=>a+x.amount,0));sum[n]=per[0];
-  for(const v of per)assert.ok(Math.abs(v/per[0]-1)<.02,n+': '+per);assert.equal(d.length,6+n);}
+  for(const v of per)assert.ok(Math.abs(v/per[0]-1)<.02,n+': '+per);assert.equal(d.length,T.hops+n);}
  for(const v of Object.values(sum))assert.ok(Math.abs(v/sum[6]-1)<.02,JSON.stringify(sum));
 });
 test('ultimate: he crosses the formation in a zigzag, and the engine tells the stage the same path',()=>{
- const e=make(),r=e.act(ME,'ultimate',null,{deferAuthored:true});assert.deepEqual([...r.path],[...T.path].map(i=>'2:foe'+i));
+ const e=make(),r=e.act(ME,'ultimate',null,{deferAuthored:true});assert.deepEqual([...r.path],[...T.order].map(k=>'2:foe'+T.path[k]));
 });
 test('ultimate: what the lion holds is shared by the foes still standing at the last blow',()=>{
  const e=make(3);e.act(F,'basic',ME);const h=held(e),k=e.events.length;e.act(ME,'ultimate');
@@ -62,6 +62,11 @@ test('every landing of the engine has a time on the stage, and every clip and cu
  const named=new Set(JSON.stringify(hero.battle).match(/vfx-[a-z]+(?:-[a-z]+)*/g));assert.ok(named.size>=9);for(const id of named)assert.ok(vfx[id],id);
  for(const cue of [...Object.values(acts).flatMap(a=>a.sfx.map(s=>s.cue)),...Object.values(hero.battle.events).map(e=>e.sfx)])assert.ok(hero.sfx[cue]&&existsSync(new URL('../assets/audio/sfx/'+hero.sfx[cue],import.meta.url)),cue);
  for(const [k,c] of Object.entries(vfx))assert.ok(c.atlasWidth*c.atlasHeight*4<=12*2**20,k+' fits one page');
+});
+test('the page really paints the flying lions: behind each hero as he is drawn, and in front of the last row',()=>{
+ const page=read('battle.html'),A=acts.ultimate.acting;assert.equal(A.flyers.length,3);for(const f of A.flyers)assert.ok(vfx[f.head]&&vfx[f.body]);
+ assert.match(page,/function drawBattleHealBack\(context,u,time\)\{\s*if\(typeof ultActing!=='undefined'\)ultActing\.weave\(context,u,time\);/);
+ assert.match(page,/drawBattleHealFront\(ctx, unit, time\); \}\);\s*ultActing\.weave\(ctx, null, time\);/);
 });
 test('no white flash, and the basic attack stays smaller than the ultimate',()=>{
  assert.equal(acts.ultimate.cinematic.impact.flash,0);assert.ok(acts.basic.impact.shake<Math.max(...acts.ultimate.acting.shakes.map(s=>s.amp)));
