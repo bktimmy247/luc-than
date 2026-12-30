@@ -63,6 +63,7 @@
     phong_dien: { job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/phong-dien-basic.webp', ultimate: 'assets/ui/skills/phong-dien-ultimate.webp', passive: 'assets/ui/skills/phong-dien-passive.webp' } },
     phu_tram: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/phu-tram-basic.webp', ultimate: 'assets/ui/skills/phu-tram-ultimate.webp', passive: 'assets/ui/skills/phu-tram-passive.webp' } },
     lan_vu: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/lan-vu-basic.webp', ultimate: 'assets/ui/skills/lan-vu-ultimate.webp', passive: 'assets/ui/skills/lan-vu-passive.webp' } },
+    tao_quan: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/tao-quan-basic.webp', ultimate: 'assets/ui/skills/tao-quan-ultimate.webp', passive: 'assets/ui/skills/tao-quan-passive.webp' } },
     phu_dong: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/phu-dong-basic.webp', ultimate: 'assets/ui/skills/phu-dong-ultimate.webp', passive: 'assets/ui/skills/phu-dong-passive.webp' } },
     kim_tien: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/kim-tien-basic.webp', ultimate: 'assets/ui/skills/kim-tien-ultimate.webp', passive: 'assets/ui/skills/kim-tien-passive.webp' } },
     hong_tuyen: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/hong-tuyen-basic.webp', ultimate: 'assets/ui/skills/hong-tuyen-ultimate.webp', passive: 'assets/ui/skills/hong-tuyen-passive.webp' } },

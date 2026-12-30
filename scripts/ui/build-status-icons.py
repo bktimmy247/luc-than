@@ -50,7 +50,7 @@ ICONS = [
     ('inkMark', 14, 0, 'mark', None), ('soulRend', 14, 1, 'mark', None), ('sealPaw', 14, 2, 'mark', None),
     ('sealSulks', 14, 3, 'mark', None), ('windSeal', 15, 0, 'mark', None), ('marked', 10, 1, 'mark', None),
     ('joyMask', 15, 1, 'mark', None), ('rageMask', 15, 2, 'mark', None),
-    ('huyetAn', 20, 0, 'mark', None),
+    ('huyetAn', 20, 0, 'mark', None), ('toi', 49, 0, 'mark', None),
     ('quanCo', 24, 0, 'mark', None), ('dutChi', 47, 0, 'mark', None), ('lechThe', 24, 1, 'mark', None),
     ('vetTuyet', 26, 0, 'mark', None),
     ('amPhach', 25, 0, 'mark', None), ('dayCang', 25, 1, 'mark', None),

@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 29/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở TAO_QUAN trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "tao_quan",
+  "slug": "tao-quan",
+  "name": "Táo Quân",
+  "fullName": "Táo Quân",
+  "he": "hoa",
+  "faction": "an_ba_dao",
+  "archetype": "mystic",
+  "rarity": "ssr",
+  "color": "#d9481c",
+  "role": "Pháp sư",
+  "weapon": "Bút than và sớ",
+  "gender": "Nam",
+  "age": "Trung niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Ông quan giữ bếp nhà trời. Ai làm gì trong trận, ông đều chép vào sổ.",
+  "voice": {
+    "lobby": "Tội của ai, ta đều chép trong sổ bếp này! Hôm nay dâng sớ lên trời, đừng hòng chối!",
+    "ultimate": "Dâng sớ chầu trời!"
+  },
+  "stats": {
+    "hp": 1540,
+    "mp": 60,
+    "atk": 220,
+    "def": 82,
+    "spd": 116
+  },
+  "kit": {
+    "passive": {
+      "name": "Sổ Bếp Ghi Tội",
+      "desc": "Mỗi lượt địch đánh trúng đội mình bị ghi 1 [Tội], lượt dùng tuyệt kỹ bị ghi 2, tối đa 5. Số [Tội] hiện trên đầu từng kẻ. Không giải được, chỉ mất khi Táo Quân ngã."
+    },
+    "basic": {
+      "name": "Bút Than Gạch Sổ",
+      "power": 1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Vung bút lửa gạch một nét chéo lên kẻ mang nhiều [Tội] nhất, gây 100% Công, mỗi [Tội] trên người kẻ đó tăng thêm 8% sát thương. Sổ còn trắng thì đánh địch đối diện."
+    },
+    "ultimate": {
+      "name": "Dâng Sớ Chầu Trời",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Tung dải sớ, nghìn nét chữ than quấn siết đội địch rồi bay lên trời, bện thành cá chép lửa khổng lồ lao xuống. Tổng sát thương bằng 200% Công nhân số địch còn sống: một nửa chia đều, một nửa chia theo [Tội], kẻ nhiều [Tội] chịu nặng hơn. Cuối chiêu dấu [Tội] nổ tung và sổ được xóa trắng."
+    }
+  }
+}
