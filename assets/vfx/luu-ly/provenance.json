@@ -5,7 +5,7 @@
   },
   "clips": {
     "vfx-vo": {
-      "file": "vfx-vo-e200c452.webp",
+      "file": "vfx-vo-bec287bb.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -19,11 +19,11 @@
       "foot": 150,
       "role": "đầu ống thổi đập vỡ, mảnh kính bung",
       "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "e200c452600172253a7314aedc6d33d2528656b9dd8c9055bf085bf3a8f797ed",
-      "bytes": 260614
+      "sha256": "bec287bb405d65f489bc741b21bb20acf6b02b6e6f4c277ebf8743722f892bce",
+      "bytes": 299536
     },
     "vfx-ult-vo": {
-      "file": "vfx-ult-vo-1239b8dd.webp",
+      "file": "vfx-ult-vo-88b83bc1.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -35,10 +35,10 @@
       "blend": "source-over",
       "pivot": 320,
       "foot": 280,
-      "role": "vòm kính vỡ thành ngàn mảnh sáng",
+      "role": "vòm kính vỡ, mảnh sắc văng ra tứ phía",
       "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "1239b8dd6d21d29a8f08789a94d451367194e53dd950d1be050bd82426611de5",
-      "bytes": 644558
+      "sha256": "88b83bc1531160d5eacc2db22c4d1b2bcac615d608001e5a7d21ff848cb16a7a",
+      "bytes": 702314
     },
     "vfx-hat": {
       "file": "vfx-hat-b93177cf.webp",
@@ -95,7 +95,7 @@
       "bytes": 111664
     },
     "vfx-ult-vom": {
-      "file": "vfx-ult-vom-47434266.webp",
+      "file": "vfx-ult-vom-5f663eb8.webp",
       "frames": 3,
       "cols": 3,
       "rows": 1,
@@ -109,8 +109,8 @@
       "foot": 352,
       "role": "vòm thuỷ tinh úp lên cả đội",
       "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "474342661eb6e123ebe629813aee161d31742c1a790408a215cbe79d39b6463f",
-      "bytes": 135190
+      "sha256": "5f663eb8f94bac209ffd61f2d279cb40c5df174548d458103f44710499d0f579",
+      "bytes": 138592
     }
   },
   "sfx": {
