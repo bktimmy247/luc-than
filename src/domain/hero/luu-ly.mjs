@@ -1,5 +1,5 @@
-// Lưu Ly (tạo hình chủ dự án duyệt 28/12/2026). Chưa có clip nên CHƯA nằm trong splus-extras.mjs: người chơi chưa thấy.
-// Rules live in splus-mechanics AUTHORED_HIT.luu_ly. Khi có clip: thêm vào splus-extras.mjs và assets/characters/luu-ly/hero.json.
+// Lưu Ly (tạo hình chủ dự án duyệt 28/12/2026). Presentation lives in
+// assets/characters/luu-ly/hero.json; rules live in splus-mechanics AUTHORED_HIT.luu_ly.
 export const LUU_LY_KIT = Object.freeze({
   id: 'hero_splus_luu_ly',
   key: 'luu_ly',
@@ -15,6 +15,7 @@ export const LUU_LY_HERO = Object.freeze({
   profileVersion: 'luu-ly/2026-12-30', gender: "Nữ", age: "Thanh niên",
   introduction: "Cô thợ thổi thủy tinh cõng cả cái lò trên lưng. Thứ gì hỏng vào tay cô cũng thành đồ mới.",
   voice: Object.freeze({ lobby: "Vỡ rồi à? Đưa đây! Vào lò của ta, thứ gì ra cũng đẹp hơn trước!", ultimate: "Lửa lên! Nung lại hết!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/luu-ly/portrait-5d6047cc.webp' }),
   iconId: 'splus.luu_ly.ultimate', passiveName: "Bình Hút Tà",
   passive: Object.freeze({ id: 'luu_ly.passive', name: "Bình Hút Tà", target: 'Bản thân',
     description: "Sau mỗi đòn thường hút một hiệu ứng xấu của đồng đội vào bình. Bình đủ 2 hiệu ứng thì đòn thường kế đập bình, trả nguyên cả hai cho kẻ trúng đòn. Dấu ấn riêng của tướng khác thì hóa thành [Thiêu Đốt].",

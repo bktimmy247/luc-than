@@ -1,5 +1,5 @@
 {
-  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. CHƯA CÓ CLIP nên tướng chưa vào danh mục, người chơi chưa thấy. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở LUU_LY trong src/domain/combat/splus-mechanics.mjs.",
+  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở LUU_LY trong src/domain/combat/splus-mechanics.mjs.",
   "key": "luu_ly",
   "slug": "luu-ly",
   "name": "Lưu Ly",
@@ -44,7 +44,7 @@
     },
     "ultimate": {
       "name": "Lò Hồng Tái Sinh",
-      "power": 1.0,
+      "power": 1,
       "target": "aoe_ally",
       "hits": 2,
       "desc": "Thổi vòm thủy tinh úp lên đội mình, hút sạch hiệu ứng xấu, rồi vòm vỡ thành mưa sáng hồi 100% Công cho cả đội. Không gây sát thương."

@@ -1,4 +1,4 @@
-// Vọng Triều (tạo hình chủ dự án duyệt 28/12/2026): Giật Cần, Nhất Câu Vạn Lãng, nội tại Mồi Thả Sẵn. Chưa có clip nên chưa vào danh mục.
+// Vọng Triều (tạo hình chủ dự án duyệt 28/12/2026): Giật Cần, Nhất Câu Vạn Lãng, nội tại Mồi Thả Sẵn.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -6,15 +6,15 @@ import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_HEROES,SPLUS_EXTRA_HEROES} from '../src/domain/hero/splus-catalog.mjs';
 import {VONG_TRIEU_HERO as HERO} from '../src/domain/hero/vong-trieu.mjs';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),catalog=[...SPLUS_HEROES,...SPLUS_EXTRA_HEROES,HERO];
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),catalog=[...SPLUS_HEROES,...SPLUS_EXTRA_HEROES];
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
 const ME='1:vong_trieu',PAL='1:pal',F='2:foe0',LANE='2:foe1'; // foe1 stands across from pal
 const make=(n=6,o={})=>{const e=createSplusCombat({catalog,units:[H('vong_trieu',1,4,o.me),H('pal',1,1,{hp:5e5}),H('mate',1,0),...Array.from({length:n},(_,i)=>H('foe'+i,2,i,o.foe))],rng:()=>.5});e.start();return e;};
 const T=vm.runInNewContext('('+/const VONG_TRIEU=(\{[^;]*\});/.exec(read('src/domain/combat/splus-mechanics.mjs'))[1]+')');
 const bait=e=>e.units.filter(u=>u.statuses.some(s=>s.type==='moiCau')).map(u=>u.id),hits=(e,src,n=0)=>e.events.slice(n).filter(x=>x.type==='damage'&&x.sourceId===src);
 
-test('hidden from players until the clips exist: not in the catalog, but the brief and the hero entry agree',()=>{
- assert.ok(!SPLUS_EXTRA_HEROES.some(h=>h.key==='vong_trieu'));assert.ok(!read('index.html').includes('vong_trieu'));
+test('registered as a Water marksman: the catalog, the brief and the hero entry agree',()=>{
+ assert.equal(SPLUS_EXTRA_HEROES.filter(h=>h.key==='vong_trieu').length,1);assert.ok(read('index.html').includes('vong_trieu'));
  const b=JSON.parse(read('docs/templates/hero-brief-vong-trieu.json'));assert.equal(b.he,'thuy');assert.equal(b.archetype,HERO.role);assert.equal(HERO.element,'water');
  const pc=v=>Math.round(v*100)+'%',k=b.kit;assert.ok(k.basic.desc.includes(pc(T.basic)));assert.ok(k.ultimate.desc.includes(pc(T.ultPower)));assert.ok(k.passive.desc.includes(pc(T.bite))&&k.passive.desc.includes(T.rage+' nộ'));
  assert.equal(HERO.actions.basic.description,k.basic.desc);assert.equal(HERO.actions.ultimate.description,k.ultimate.desc);assert.equal(HERO.passive.description,k.passive.desc);

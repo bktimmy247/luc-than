@@ -1,4 +1,4 @@
-// Lim Nương (tạo hình chủ dự án duyệt 28/12/2026): Thúc Cổng, Lũy Tre Khép Cổng, nội tại Đóng Mở Theo Canh. Chưa có clip nên chưa vào danh mục.
+// Lim Nương (tạo hình chủ dự án duyệt 28/12/2026): Thúc Cổng, Lũy Tre Khép Cổng, nội tại Đóng Mở Theo Canh.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -6,15 +6,15 @@ import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_HEROES,SPLUS_EXTRA_HEROES} from '../src/domain/hero/splus-catalog.mjs';
 import {LIM_NUONG_HERO as HERO} from '../src/domain/hero/lim-nuong.mjs';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),catalog=[...SPLUS_HEROES,...SPLUS_EXTRA_HEROES,HERO];
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),catalog=[...SPLUS_HEROES,...SPLUS_EXTRA_HEROES];
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
 const ME='1:lim_nuong',BACK='1:pal',K='2:kim_tien';
 const make=(o={})=>{const e=createSplusCombat({catalog,units:[H('lim_nuong',1,0,o.me),H('mate',1,1),H('pal',1,4,{hp:1e5}),H('kim_tien',2,3),...Array.from({length:3},(_,i)=>H('foe'+i,2,i))],rng:()=>.5});e.start();return e;};
 const T=vm.runInNewContext('('+/const LIM_NUONG=(\{[^;]*\});/.exec(read('src/domain/combat/splus-mechanics.mjs'))[1]+')');
 const gate=e=>e.unit(ME).statuses.filter(s=>/^cong/.test(s.type)).map(s=>s.type),hits=(e,src,n=0)=>e.events.slice(n).filter(x=>x.type==='damage'&&x.sourceId===src);
 
-test('hidden from players until the clips exist: not in the catalog, but the brief and the hero entry agree',()=>{
- assert.ok(!SPLUS_EXTRA_HEROES.some(h=>h.key==='lim_nuong'));assert.ok(!read('index.html').includes('lim_nuong'));
+test('registered as a Wood guardian: the catalog, the brief and the hero entry agree',()=>{
+ assert.equal(SPLUS_EXTRA_HEROES.filter(h=>h.key==='lim_nuong').length,1);assert.ok(read('index.html').includes('lim_nuong'));
  const b=JSON.parse(read('docs/templates/hero-brief-lim-nuong.json'));assert.equal(b.he,'moc');assert.equal(b.archetype,HERO.role);assert.equal(HERO.element,'wood');
  const pc=v=>Math.round(v*100)+'%',k=b.kit;assert.ok(k.basic.desc.includes(pc(T.basic)));assert.ok(k.ultimate.desc.includes(pc(T.ultPower)));assert.ok(k.passive.desc.includes(pc(T.guard))&&k.passive.desc.includes(pc(T.thorn)));
  assert.equal(HERO.actions.basic.description,k.basic.desc);assert.equal(HERO.actions.ultimate.description,k.ultimate.desc);assert.equal(HERO.passive.description,k.passive.desc);

@@ -34,7 +34,37 @@ CUTS = {
         'ultimate-chop': ('ulti', 3.0, .49, .0, -13.5, .75),   # xoay người bổ
         'ultimate-hit': ('ulti', 3.0, .006, 1.0, -9, .92),     # kéo cắm xuống đất, ngân dài
     },
+    'vong-trieu': {
+        'basic': ('atk', 1.17, .22, .0, -17, .55),             # cần tre quất vút
+        'basic-hit': ('atk', 1.17, .006, .8, -11.5, .85),      # lưỡi câu cắm, nước toé
+        'giat': ('atk', 1.0, .03, .16, -15, .7),               # dây câu giật tách
+        'ultimate': ('atk', 1.17, .37, .0, -18, .5),           # quất cần vòng lớn
+        'ultimate-moc': ('ulti', .57, .01, .4, -12, .85),      # lưỡi câu cắm xuống nước
+        'ultimate-giat': ('ulti', 2.6, .04, .95, -14.5, .75),  # ghì cần, sóng dâng ầm ầm
+        'ultimate-hit': ('atk', 1.17, .008, 1.45, -9, .92),    # cả đội địch rơi xuống nước
+        'hit': ('hit', .6, .01, .32, -15, .7),
+    },
+    'lim-nuong': {
+        'basic': ('atk', 1.05, .36, .0, -19, .5),              # vung cánh cổng
+        'basic-hit': ('atk', 1.05, .006, 1.0, -10.5, .88),     # gỗ lim nện vào giáp
+        'ultimate': ('ulti', .5, .47, .0, -19, .5),            # dang hai cánh, bản lề nghiến
+        'ultimate-khep': ('ulti', 1.15, .01, .45, -11, .88),   # hai cánh cổng sập lại
+        'ultimate-nang': ('ulti', 2.66, .61, .0, -16.5, .65),  # nhấc cả cánh cổng lên
+        'ultimate-hit': ('ulti', 2.66, .006, 1.15, -8.5, .93), # cổng làng nện xuống đất
+        'hit': ('hit', .56, .01, .34, -15, .7),
+    },
+    'luu-ly': {
+        'basic': ('atk', 1.21, .25, .0, -18, .5),              # vung ống thổi
+        'basic-hit': ('atk', 1.21, .006, .5, -11.5, .85),      # đầu thuỷ tinh đập vỡ
+        'hut': ('ulti', .5, .02, .4, -19, .5),                 # hơi hút vào bình
+        'va-binh': ('hit', .54, .01, .42, -13.5, .8),       # bình vỡ
+        'ultimate': ('ulti', .03, .0, 1.65, -15.5, .6),        # hơi thổi đều, thuỷ tinh phồng
+        'ultimate-nhac': ('ulti', 1.66, .02, 1.0, -18, .5),    # nhấc quả cầu lên trời
+        'ultimate-hit': ('ulti', 2.77, .006, 1.1, -10, .9),    # ống cắm xuống, vòm kính vỡ
+        'hit': ('hit', 1.0, .05, .3, -15, .7),
+    },
 }
+NGAY = {'vong-trieu': '30/12/2026', 'lim-nuong': '30/12/2026', 'luu-ly': '30/12/2026'}
 
 
 def pcm(path):
@@ -99,7 +129,8 @@ if __name__ == '__main__':
             print(f'{slug} {role}: {len(y) / SR:.2f}s, tăng {g:+.1f} dB, 100 ms {20 * np.log10(loud(y)):.1f} dB, đỉnh {abs(y).max():.2f}')
             P['sfx'][f'{slug}-{role}'] = dict(file=name, source=f'asset-sources/clip-audio/{slug}/{clip}.aac', trim=[round(at - before, 3), round(before + after, 3)],
                                               sha256=hashlib.sha256(out.read_bytes()).hexdigest(), durationMs=round(len(y) / SR * 1000), sampleRate=SR, channels=1,
-                                              provenance='tiếng gốc của clip quay tướng (Google Flow, 28/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm')
-        P['source']['sfx'] = 'đòn đánh và tuyệt kỹ: tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py); còn lại trộn bằng scripts/hero/act-sfx.py'
+                                              provenance=f'tiếng gốc của clip quay tướng (Google Flow, {NGAY.get(slug, "28/12/2026")}), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm')
+        if slug not in NGAY:
+            P['source']['sfx'] = 'đòn đánh và tuyệt kỹ: tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py); còn lại trộn bằng scripts/hero/act-sfx.py'
         ind = len(raw.split('\n')[1]) - len(raw.split('\n')[1].lstrip()) if '\n' in raw.strip() else None
         prov.write_text(json.dumps(P, ensure_ascii=False, indent=ind) + ('\n' if raw.endswith('\n') else ''), 'utf8')

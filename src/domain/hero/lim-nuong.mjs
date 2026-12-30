@@ -1,5 +1,5 @@
-// Lim Nương (tạo hình chủ dự án duyệt 28/12/2026). Chưa có clip nên CHƯA nằm trong splus-extras.mjs: người chơi chưa thấy.
-// Rules live in splus-mechanics AUTHORED_HIT.lim_nuong. Khi có clip: thêm vào splus-extras.mjs và assets/characters/lim-nuong/hero.json.
+// Lim Nương (tạo hình chủ dự án duyệt 28/12/2026). Presentation lives in
+// assets/characters/lim-nuong/hero.json; rules live in splus-mechanics AUTHORED_HIT.lim_nuong.
 export const LIM_NUONG_KIT = Object.freeze({
   id: 'hero_splus_lim_nuong',
   key: 'lim_nuong',
@@ -15,6 +15,7 @@ export const LIM_NUONG_HERO = Object.freeze({
   profileVersion: 'lim-nuong/2026-12-30', gender: "Nữ", age: "Thanh niên",
   introduction: "Người giữ cổng làng. Hai cánh cổng gỗ lim nàng mang theo chưa từng để lọt một ai.",
   voice: Object.freeze({ lobby: "Cổng làng đã đóng. Muốn qua thì bước qua ta trước!", ultimate: "Đóng cổng!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/lim-nuong/portrait-12ed788c.webp' }),
   iconId: 'splus.lim_nuong.ultimate', passiveName: "Đóng Mở Theo Canh",
   passive: Object.freeze({ id: 'lim_nuong.passive', name: "Đóng Mở Theo Canh", target: 'Bản thân',
     description: "Hiệp lẻ cổng đóng: đòn đơn nhắm đồng đội hàng sau dội sang nàng và giảm 30%. Hiệp chẵn cổng mở: kẻ đánh trúng nàng ăn lại 50% Công, mỗi hành động một lần.",

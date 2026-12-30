@@ -1,5 +1,5 @@
-// Vọng Triều (tạo hình chủ dự án duyệt 28/12/2026). Chưa có clip nên CHƯA nằm trong splus-extras.mjs: người chơi chưa thấy.
-// Rules live in splus-mechanics AUTHORED_HIT.vong_trieu. Khi có clip: thêm vào splus-extras.mjs và assets/characters/vong-trieu/hero.json.
+// Vọng Triều (tạo hình chủ dự án duyệt 28/12/2026). Presentation lives in
+// assets/characters/vong-trieu/hero.json; rules live in splus-mechanics AUTHORED_HIT.vong_trieu.
 export const VONG_TRIEU_KIT = Object.freeze({
   id: 'hero_splus_vong_trieu',
   key: 'vong_trieu',
@@ -15,6 +15,7 @@ export const VONG_TRIEU_HERO = Object.freeze({
   profileVersion: 'vong-trieu/2026-12-30', gender: "Nam", age: "Lão niên",
   introduction: "Lão ngư cả đời ngồi chờ con nước. Lão chưa từng giật cần sớm, và cũng chưa từng để con nào sổng.",
   voice: Object.freeze({ lobby: "Suỵt! Câu cá với đánh giặc cũng như nhau thôi. Cứ để nó cắn câu trước đã!", ultimate: "Cắn câu rồi! Lên!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/vong-trieu/portrait-6f62f1dc.webp' }),
   iconId: 'splus.vong_trieu.ultimate', passiveName: "Mồi Thả Sẵn",
   passive: Object.freeze({ id: 'vong_trieu.passive', name: "Mồi Thả Sẵn", target: 'Bản thân',
     description: "Kẻ địch đầu tiên đánh trúng đồng đội đang đeo [Mồi Câu] bị giật câu ngay, chịu 60% Công và mất 10 nộ. Mỗi miếng mồi giật một lần, trên sân chỉ có một miếng mồi của lão.",

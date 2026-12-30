@@ -1,5 +1,5 @@
 {
-  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. CHƯA CÓ CLIP nên tướng chưa vào danh mục, người chơi chưa thấy. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở VONG_TRIEU trong src/domain/combat/splus-mechanics.mjs.",
+  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở VONG_TRIEU trong src/domain/combat/splus-mechanics.mjs.",
   "key": "vong_trieu",
   "slug": "vong-trieu",
   "name": "Vọng Triều",
@@ -37,14 +37,14 @@
     },
     "basic": {
       "name": "Giật Cần",
-      "power": 1.0,
+      "power": 1,
       "target": "enemy",
       "hits": 1,
       "desc": "Lưỡi câu móc địch hàng sau có % máu thấp nhất, gây 100% Công, rồi thả [Mồi Câu] lên đồng đội ít % máu nhất."
     },
     "ultimate": {
       "name": "Nhất Câu Vạn Lãng",
-      "power": 2.0,
+      "power": 2,
       "target": "aoe",
       "hits": 2,
       "desc": "Giật cả con sóng lên khỏi mặt nước, nhấc toàn đội địch rồi thả rơi, tổng 200% Công lên mỗi địch."
