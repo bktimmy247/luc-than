@@ -104,7 +104,7 @@ for(const cfg of cases){
   let active=null,n=0,done=0,frames=0,t0=null;const wanted=[1800,2440,2850,3140,3370,3800,4500,5500],stills=[],hpSteps=[],ages=[],flashSamples=[];let peakBytes=0;
   if(cfg.clip){mkdirSync(join(dir,'frames'),{recursive:true});const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:82});writeFileSync(join(dir,'frame-before.jpg'),Buffer.from(im.data,'base64'));}
   for(;n<(cfg.fallback?1600:1200);n++){
-   if(cfg.fallback&&label==='candidate')await sleep(STEP);
+   if(cfg.fallback)await sleep(STEP);
    const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp,u.shield||0]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],cache:__HV_NATIVE_ATLAS_CACHE.inspect().bytes,max:__HV_NATIVE_ATLAS_CACHE.inspect().maxBytes});})()`));
    peakBytes=Math.max(peakBytes,q.cache);assert.ok(q.cache<=q.max,'live atlas cap');if(q.age!=null&&active==null){active=q.t;t0=q.t;row.targets=q.a;}
    const k=JSON.stringify(q.hp);if(hpSteps.at(-1)?.hp!==k)hpSteps.push({wall:Math.round(q.t-wall0),age:q.age,hp:k});

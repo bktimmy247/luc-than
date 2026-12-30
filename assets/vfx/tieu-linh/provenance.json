@@ -121,7 +121,7 @@
       "bytes": 59296
     },
     "vfx-tieu-full-grove": {
-      "file": "vfx-tieu-full-grove-f751dcc9.webp",
+      "file": "vfx-tieu-full-grove-4c461370.webp",
       "frames": 32,
       "cols": 8,
       "rows": 4,
@@ -133,9 +133,9 @@
       "blend": "source-over",
       "pivot": 144,
       "foot": 108,
-      "role": "Additive physical peach grove: six engraved floor seal beats, six layered tree growth beats, seven root thrusts, six pressure bloom bursts, four settling mist/petal cells, three painted screen petal trails. No replaced original stage.",
-      "sha256": "f751dcc92c7aa9f9c75b06e7ed3c7d517c2451543f04e2a44df8b315789c15bd",
-      "bytes": 1094080,
+      "role": "Additive physical peach grove: engraved floor seal, three rooted trees, seven accelerating upward root thrusts, six pressure bloom bursts, four settling mist/petal cells and three painted screen petal trails. Original visual source retained.",
+      "sha256": "4c461370f3f0bdd897853575a896ca7d7c044b47f9c2534638986c624e8a126f",
+      "bytes": 1104936,
       "sourceMaterials": [
         {
           "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
