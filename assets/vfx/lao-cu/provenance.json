@@ -1,0 +1,335 @@
+{
+  "source": {
+    "vfx": "clip sóng thép nung quay riêng cho Lão Cừ trên Flow 29/12/2026, tách nền đen bằng mã; không có điểm ảnh trắng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py"
+  },
+  "clips": {
+    "vfx-manh": {
+      "frames": 8,
+      "cellW": 104,
+      "cellH": 104,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 52,
+      "foot": 52,
+      "role": "mảnh vảy thép còn đỏ",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-manh-a9b2637c.webp",
+      "cols": 8,
+      "rows": 1,
+      "atlasWidth": 832,
+      "atlasHeight": 104,
+      "sha256": "a9b2637c8ece02988ee5f19440c8ce5aaa9ffc55cc874eb81800eebd72ab66c5",
+      "bytes": 19620
+    },
+    "vfx-nen": {
+      "frames": 6,
+      "cellW": 360,
+      "cellH": 262,
+      "frameMs": 46,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 232,
+      "role": "tia lửa rèn",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-nen-c3c8717e.webp",
+      "cols": 6,
+      "rows": 1,
+      "atlasWidth": 2160,
+      "atlasHeight": 262,
+      "sha256": "c3c8717ed93b0aea373e5fb2aaec2f2222710b831bc84de022c5a447d38fbee7",
+      "bytes": 104442
+    },
+    "vfx-ult-day": {
+      "frames": 4,
+      "cellW": 960,
+      "cellH": 218,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 480,
+      "foot": 109,
+      "role": "sợi thép lỏng bắn từ đe sang",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-ult-day-d5bc4a13.webp",
+      "cols": 1,
+      "rows": 4,
+      "atlasWidth": 960,
+      "atlasHeight": 872,
+      "sha256": "d5bc4a1366ffd387508419fd1df8cb8d7b4164e365b6c322e59aa213ddc54941",
+      "bytes": 283786
+    },
+    "vfx-ult-song": {
+      "frames": 9,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 360,
+      "role": "sợi thép nung dựng lên thành con sóng vảy thép",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "pageFrames": 3,
+      "pages": [
+        {
+          "file": "vfx-ult-song-0-a9eb0136.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "a9eb0136ca8dca5e0fe0c64c9585c5fc702c15d20283796ea03d28d30dfd434b",
+          "bytes": 496292
+        },
+        {
+          "file": "vfx-ult-song-1-a77d4608.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "a77d460876bca8f3e79f732486f9fe756aa1a385314643a18a6451ab21892a01",
+          "bytes": 510218
+        },
+        {
+          "file": "vfx-ult-song-2-08ca150f.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "08ca150f26319b6d557937c7e288c029dc27327ed2b101f0e232b475c025deee",
+          "bytes": 608964
+        }
+      ]
+    },
+    "vfx-ult-vo": {
+      "frames": 9,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 360,
+      "role": "sóng thép đập xuống, tôi nước, nứt thành mảnh",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "pageFrames": 3,
+      "pages": [
+        {
+          "file": "vfx-ult-vo-0-7b74a0c5.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "7b74a0c5f55cc5e568618dc2ff62642ff75b1a77d8f6276f98fb5753aecc3f89",
+          "bytes": 741510
+        },
+        {
+          "file": "vfx-ult-vo-1-1161a7f2.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "1161a7f2cb1f5c4b93ed77958ccf461c6e81a96078d35208140e248427608568",
+          "bytes": 739588
+        },
+        {
+          "file": "vfx-ult-vo-2-256818d2.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "256818d2195113b72d3f5549523df4f3a2741c7949b33cb8de9d9799286c5a3b",
+          "bytes": 670568
+        }
+      ]
+    }
+  },
+  "sfx": {
+    "lao-cu-basic": {
+      "file": "lao-cu/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "312e1c4fd2d816ce97571b0adacb3e0140bba0babed55ba9ffc3cb39ac34dd2d",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-basic-hit": {
+      "file": "lao-cu/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "px:armor-impact-393843",
+        "ring"
+      ],
+      "sha256": "d35da70cf07669ddadd81c229c8b7db20f16afb70f8c7ce191755da53a56d9f4",
+      "durationMs": 1150,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-note": {
+      "file": "lao-cu/note.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "crack",
+        "knock",
+        "ring"
+      ],
+      "sha256": "f09fed159993c3312133622f5fb8ce781d16002581ad245c628c941d2e6a6b43",
+      "durationMs": 450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate": {
+      "file": "lao-cu/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "ring",
+        "sweep"
+      ],
+      "sha256": "4d2dd191af9ea3d96b164617382300803de901bb486b55ee8e937d0a8f9ce1eb",
+      "durationMs": 700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate-bua-1": {
+      "file": "lao-cu/ultimate-bua-1.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "ring"
+      ],
+      "sha256": "0d07648e08c1edead4b103a917324be44ac5dd15ca41883fd20be53cad70c3bf",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate-bua-2": {
+      "file": "lao-cu/ultimate-bua-2.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "knock",
+        "ring"
+      ],
+      "sha256": "e90762e204eb4a3aed3a7435546fe58314fe7635c9d11b719c01770334d5302a",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate-bua-3": {
+      "file": "lao-cu/ultimate-bua-3.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "knock",
+        "px:armor-impact-393843",
+        "ring"
+      ],
+      "sha256": "4860651c1969d7502059308d2722a97da3e543385afeb3056adda0bd1f5986d8",
+      "durationMs": 1250,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate-lash": {
+      "file": "lao-cu/ultimate-lash.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "sweep"
+      ],
+      "sha256": "ae1e2344e39f08e4200eeb07a189304957531095eb3c59a3019786a990a185b5",
+      "durationMs": 800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate-slam": {
+      "file": "lao-cu/ultimate-slam.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:armor-impact-393843",
+        "px:supernatural-explosion-104295",
+        "ring"
+      ],
+      "sha256": "f2b5bdb0b492c7ee2c06f8754a181498e4b5ff68fbb0748852f507cf41d4ecba",
+      "durationMs": 1800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate-quench": {
+      "file": "lao-cu/ultimate-quench.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "air",
+        "boom",
+        "crack",
+        "splash"
+      ],
+      "sha256": "d38164a8f5457e5df5272f2d262baa356c717835eb466d2d95862015b7d8c297",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-ultimate-hit": {
+      "file": "lao-cu/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "crack",
+        "gust",
+        "px:armor-impact-393843",
+        "ring"
+      ],
+      "sha256": "1832a9772c39ca6111ebbe40be46d1a310fc773cd5200d4f1c8463b5eb734fa4",
+      "durationMs": 2000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "lao-cu-hit": {
+      "file": "lao-cu/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "ring"
+      ],
+      "sha256": "6374ab5c6649cde264b0a57f9c48454cb130fedbdab89c7b6232e9b001f39e0b",
+      "durationMs": 450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}
