@@ -1,0 +1,136 @@
+name: Tâm Lô full native material QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/characters/tam-lo-hong-nu/hero.json'
+      - 'assets/vfx/tam-lo-hong-nu/**'
+      - 'scripts/qa-tam-lo-full.mjs'
+      - '.github/workflows/tam-lo-full.yml'
+permissions:
+  contents: read
+concurrency:
+  group: tam-lo-full-v3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.head_ref == 'dot/tam-lo-full-additive-20261230'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'baseline'
+        with:
+          ref: 'ac140b328dfb0591ed6c5c333911d4a3738e3adc'
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'candidate'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact source
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Confirm existing video encoder
+        run: command -v ffmpeg && command -v ffprobe || echo 'Encoder unavailable; recording verified native frame sequence and SFX timing for separate offline mux.'
+      - name: Native cast and capture
+        working-directory: target
+        env:
+          HV_TL_EMIT_VIDEO: '0'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-tam-lo-full.mjs ${{ matrix.side }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tam-lo-full-${{ matrix.side }}
+          path: target/evidence/tam-lo-full/
+          retention-days: 7
+  compare:
+    if: github.head_ref == 'dot/tam-lo-full-additive-20261230'
+    needs: [native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tam-lo-full-*
+          path: evidence
+      - name: Exact native combat parity
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const read=label=>JSON.parse(readFileSync('evidence/tam-lo-full-'+label+'/'+label+'/report.json','utf8'));
+          const before=read('baseline'),after=read('candidate');
+          const names=['player-x1-mobile6','enemy-x3-mobile2','player-x3-landscape2','enemy-x1-landscape6','player-x1-shield2','enemy-x1-iphone6-first','player-x1-missing-page6'];
+          for(const r of [before,after])assert.deepEqual(r.results.map(x=>x.name),names);
+          const close=(a,b,key,bound=34)=>assert.ok(Math.abs(a-b)<=bound,key+': '+a+' vs '+b);
+          const boxsum=b=>Object.values(b||{}).reduce((a,b)=>a+b,0);
+          const perAge=r=>{const m=new Map;for(const f of r.paintTrace.filter(f=>f.age!=null)){const a=m.get(f.age)||[];a.push(f);m.set(f.age,a);}return m;};
+          const groups=['stage','bloom','strike0','strike1'];
+          const signature=z=>Object.entries(z||{}).map(([key,count])=>{const [page,crop,alpha,blend]=key.split('|');return {page,crop,alpha:Number(alpha),blend,count};}).sort((a,b)=>(a.page+'|'+a.crop+'|'+a.blend).localeCompare(b.page+'|'+b.crop+'|'+b.blend)||a.alpha-b.alpha);
+          const eqRole=(x,y,r)=>{const a=signature(x.roles[r]),b=signature(y.roles[r]);return a.length===b.length&&a.every((v,i)=>v.page===b[i].page&&v.crop===b[i].crop&&v.blend===b[i].blend&&v.count===b[i].count&&Math.abs(v.alpha-b[i].alpha)<=.007);};
+          const eqFx=(x,y,r)=>{const a=x.effects[r]||[],b=y.effects[r]||[];return a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=.007);};
+          const actual=(x,r)=>x.paintTrace.filter(f=>f.age!=null&&Object.keys(f.roles[r]||{}).length);
+          const setKeys=(a,r)=>[...new Set(actual(a,r).flatMap(f=>signature(f.roles[r]).map(v=>[v.page,v.crop,v.blend].join('|'))))].sort();
+          const groupAges=(a,r)=>actual(a,r).map(f=>f.age);
+          for(let i=0;i<names.length;i++){
+            const a=before.results[i],b=after.results[i],n=names[i];assert.ok(a.completed&&b.completed&&!a.error&&!b.error,n);
+            const blocked=n.includes('missing-page'),cold=blocked||n.includes('iphone');
+            for(const k of ['before','after','afterTail','hpDelta','shieldDelta','healed','targets','map','plannedStage','plannedSpawns','sourceRate'])assert.deepEqual(a[k],b[k],n+' '+k);
+            assert.deepEqual(a.stageOffsets.map(x=>x[0]),b.stageOffsets.map(x=>x[0]),n+' exact native staged target order');
+            for(let k=0;k<a.stageOffsets.length;k++)close(a.stageOffsets[k][1],b.stageOffsets[k][1],n+' stage wall marker',cold?34:17);
+            assert.deepEqual(a.hpSteps.map(x=>x.hp),b.hpSteps.map(x=>x.hp),n+' exact native HP/shield transitions');
+            if(blocked){
+              const bound=Math.ceil((1000/30+.001)*a.sourceRate);
+              for(let k=0;k<a.hpSteps.length;k++){const x=a.hpSteps[k],y=b.hpSteps[k];if(x.age==null||y.age==null){assert.equal(x.age,y.age);continue;}close(x.age,y.age,n+' source wall sample',bound);}
+            }else assert.deepEqual(a.hpSteps.map(x=>x.age),b.hpSteps.map(x=>x.age),n+' exact normal sampled source ages');
+            const cues=x=>x.cues.map(t=>[t[1],t[2].accent,t[2].gain,t[2].sampleCue]);assert.deepEqual(cues(a),cues(b),n+' original SFX cue list');
+            close(a.cueGap,b.cueGap,n+' release-to-hit');close(a.doneFromActive,b.doneFromActive,n+' recovery');
+            for(const x of [a,b]){
+              assert.ok(x.peak<=x.maxBytes&&x.assets.bytes<=x.assets.maxBytes);assert.deepEqual(x.exceptions,[]);assert.deepEqual(x.missing,[]);
+              for(const j of [0,1]){const p=x.oldPlans[j];assert.equal(p.seed,((p.start|0)^(j*7919+311))>>>0);assert.deepEqual(p.actual,p.expected);}
+              assert.equal(x.oldPlans[0].actual.length,1,'original large rain strike retained');
+              assert.deepEqual(Object.keys(x.oldTargetPainted).sort(),x.targets.slice().sort());assert.equal(boxsum(x.oldTargetPainted),x.oldRoles.strike1);
+              assert.ok(x.actualLinger>0);for(const role of groups)assert.ok(x.oldRoles[role]>0,n+' actual original '+role);
+              for(const e of ['ring','washGround','washTop'])assert.ok(x.paintTrace.some(f=>f.effects[e]?.length),n+' original '+e);
+            }
+            const mandatory=x=>x.oldPlans[1].actual.map(p=>[p.id,p.x,p.y,p.h,p.T]).sort((p,q)=>p[0].localeCompare(q[0]));
+            assert.deepEqual(mandatory(a),mandatory(b),n+' identical mandatory old strike plan');
+            assert.deepEqual(a.oldPlans[0].actual,b.oldPlans[0].actual,n+' identical rain plane');
+            const agesA=perAge(a),agesB=perAge(b),common=[...agesA.keys()].filter(k=>agesB.has(k));let observed={stage:0,bloom:0,strike0:0,strike1:0,ring:0,washGround:0,washTop:0};
+            assert.deepEqual(b.strikeAttemptSummary.failures,[],n+' every requested original basic strike visible');
+            for(const k of common){const aa=agesA.get(k),bb=agesB.get(k);
+              for(const r of groups)if([...aa,...bb].some(f=>Object.keys(f.roles[r]||{}).length)){observed[r]++;assert.ok(aa.every(x=>bb.some(y=>eqRole(x,y,r)))&&bb.every(y=>aa.some(x=>eqRole(x,y,r))),n+' original '+r+' exact crop/alpha at source age '+k);}
+              for(const r of ['ring','washGround','washTop'])if([...aa,...bb].some(f=>f.effects[r]?.length)){observed[r]++;assert.ok(aa.every(x=>bb.some(y=>eqFx(x,y,r)))&&bb.every(y=>aa.some(x=>eqFx(x,y,r))),n+' original '+r+' exact source age '+k);}
+            }
+            for(const [r,count] of Object.entries(observed))assert.ok(count>0,n+' observed common actual '+r);
+            for(const r of groups){assert.deepEqual(setKeys(a,r),setKeys(b,r),n+' all actual original crop keys '+r);
+              const aa=groupAges(a,r),bb=groupAges(b,r);
+              if(!blocked){assert.deepEqual(aa,bb,n+' exact original age array '+r);assert.equal(a.oldRoles[r],b.oldRoles[r]);}
+              else{const bound=Math.ceil((1000/30+.001)*a.sourceRate);assert.ok(aa.every(x=>bb.some(y=>Math.abs(x-y)<=bound))&&bb.every(x=>aa.some(y=>Math.abs(x-y)<=bound)),n+' original full source interval '+r);}}
+            for(const page of Object.keys(a.actualOldCrops))assert.ok(b.actualOldPages[page]>0,n+' original page '+page);
+            assert.ok(Math.abs(a.actualLinger-b.actualLinger)<=a.targets.length*2,n+' original linger count within two native terminal paints');
+            assert.deepEqual(Object.keys(a.oldHeals).sort(),Object.keys(b.oldHeals).sort(),'all old actual heal targets retained');
+            for(const id of Object.keys(a.oldHeals)){const x=a.oldHeals[id],y=b.oldHeals[id];assert.ok(x.length>0&&y.length>0);close(Math.min(...x),Math.min(...y),'heal onset',34);close(Math.max(...x),Math.max(...y),'heal tail',34);}
+            if(blocked){assert.deepEqual(b.actualNewDraws,{});assert.ok(b.retry?.contacts===6&&b.retry.tail>=95&&b.retry.linger>0&&Object.values(b.retry.newDraws).some(x=>x>0));}
+            else{assert.ok(Object.keys(b.actualNewDraws).some(k=>k.includes('hearth'))&&Object.keys(b.actualNewCrops).length>=4);assert.deepEqual(Object.keys(b.newHeals).sort(),b.healed.map(x=>x[0]).sort());}
+            console.log('TL_FULL_PARITY',n,JSON.stringify({targets:b.targets.length,releaseHit:b.cueGap,done:b.doneFromActive,hp:b.hpDelta,healed:b.healed,cache:b.peak,max:b.maxBytes,oldBefore:a.oldRoles,oldAfter:b.oldRoles,oldLingerBefore:a.actualLinger,oldLingerAfter:b.actualLinger,oldSharedSourceAges:observed,newDraws:b.actualNewDraws,newHeals:b.newHeals}));
+          }
+          console.log('TL_FULL_VERIFIED',names.length);
+          JS

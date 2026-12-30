@@ -31,6 +31,11 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
     for (const b of [...strikes(c), c.sweep, c.wash, c.linger].filter(Boolean)) {
       if (slug === 'huong-hoa-vo-dau-tang' && b.clip === 'vfx-hh-full-incense') {
         assert.equal(b.source, 'owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)');
+      } else if (slug === 'tam-lo-hong-nu' && b.clip === 'vfx-tamlo-full-hearth') {
+        assert.equal(b.source, 'owner 30/12/2026: Tâm Lô full additive (giữ hai strike cũ, ba salvo, bloom, wash, linger và hồi máu thật)');
+        assert.equal(clips[b.clip].sha256, '00fbeed03451ad142622127b321d9171bf192eb30b990ab69ff2dcd485d80f73');
+        assert.equal(clips[b.clip].sourceRevision, 'c6044db485685bb85ce6206429f126be40e09857');
+        assert.ok(['0,7','8,15','16,23','24,31'].includes(b.frames.join(',')));
       } else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", đợt 3 sau "Đề xuất tiếp"\)/, slug);
       if (b.clip) {
         const cl = clips[b.clip]; assert.ok(cl, `${slug} ${b.clip}`);
@@ -59,6 +64,15 @@ test('the change is additive: everything main had is unchanged except the stage 
       assert.ok(all.slice(2).every(x => x.clip === 'vfx-hh-full-incense'), 'new material only');
       assert.equal(u.cinematic.sweep?.clip, 'vfx-hh-full-incense');
       u.cinematic.strike = all.slice(0, 2);
+    }
+    if (slug === 'tam-lo-hong-nu' && !strikes(w.cinematic).some(x=>x.clip==='vfx-tamlo-full-hearth')) {
+      const all=strikes(u.cinematic);
+      assert.equal(all.length,6);assert.deepEqual(all.slice(0,2),strikes(w.cinematic));
+      assert.ok(all.slice(2).every(x=>x.clip==='vfx-tamlo-full-hearth'));assert.deepEqual(all.slice(2).map(x=>x.frames),[[0,7],[8,15],[16,23],[24,31]]);
+      u.cinematic.strike=all.slice(0,2);
+      assert.deepEqual(u.cinematic.backdrop.art,['vfx-basic','vfx-tamlo-full-hearth','vfx-tamlo-full-recovery']);
+      assert.equal(u.cinematic.backdrop.theme,'preflight-only');delete u.cinematic.backdrop;
+      assert.deepEqual(now.battle.healArt,{ultimate:{vfx:'vfx-tamlo-full-recovery',scale:1.12,front:.82,ms:1500,over:true}});delete now.battle.healArt;
     }
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (slug === 'chi-dien-hon-su' && !w.cinematic.spectacle) {
