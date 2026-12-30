@@ -1051,6 +1051,117 @@ html body .screen.screen{background:linear-gradient(180deg,rgba(253,249,239,.96)
 #hvHeroDetailRoot[data-vc-layout] .hstage > canvas.vc-idle-fitting,
 #hvHeroDetailRoot[data-vc-layout] .hstage > canvas:not([data-vc-idle-fit]){opacity:0!important}
 
+/* GHD skill popup, owner-approved Sơn mài đỏ. Only the live skill dialog.
+   Keep the original skill seals and descriptions; other detail views are untouched. */
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"]{
+  display:flex!important;flex-direction:column;align-items:stretch;gap:0;
+  inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;margin:0!important;
+  width:min(calc(100vw - 36px),380px)!important;max-width:380px!important;
+  height:auto!important;max-height:min(86dvh,680px)!important;min-height:0;
+  box-sizing:border-box;padding:8px 13px 12px!important;overflow:hidden!important;
+  border:2px solid #d1a052!important;border-radius:14px!important;
+  background:linear-gradient(180deg,#60150cb3,#380b07f2),url('assets/ui/kit/ghd/wood.webp') center top/100% auto repeat-y!important;
+  background-color:#41160e!important;color:#f8ead4!important;
+  box-shadow:inset 0 0 0 4px #3c170e,inset 0 0 0 5px #a97b38,inset 0 0 0 8px #431b10,0 16px 42px #000b!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"]::after{
+  inset:8px;border:1px solid #ba8a46aa;border-radius:8px;pointer-events:none;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"]::backdrop{
+  background:rgba(10,5,3,.68);backdrop-filter:blur(1.5px);
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header{
+  order:0;flex:0 0 auto;display:flex!important;align-items:center;justify-content:center;
+  width:100%;height:auto!important;min-height:82px!important;position:relative!important;
+  padding:16px 37px!important;box-sizing:border-box;
+  background:url('assets/ui/kit/ghd/plaque.webp') center/100% 100% no-repeat!important;
+  border:0!important;text-align:center;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header h2{
+  margin:0!important;padding:0!important;max-width:100%;overflow-wrap:anywhere;
+  color:#ffe3a7!important;font:700 clamp(16px,4.5vw,19px)/1.22 'Noto Serif','Times New Roman',serif!important;
+  letter-spacing:0!important;text-transform:none!important;text-shadow:0 2px 3px #35170b!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills{
+  order:1;display:flex;flex:0 0 auto;justify-content:center;align-items:flex-start;
+  gap:clamp(6px,2vw,15px);margin:6px 0 15px!important;padding:0 2px!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill{
+  display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px!important;
+  width:min(29%,92px)!important;min-width:0;min-height:74px!important;flex:1 1 0!important;
+  padding:4px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;
+  color:#e4d0b0!important;filter:none!important;opacity:1!important;
+  font:600 clamp(11px,3vw,12.5px)/1.25 system-ui,sans-serif!important;
+  text-align:center;white-space:normal;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill>span:not(.hv-scene-skill-seal){
+  display:block!important;width:auto!important;height:auto!important;max-width:100%;flex:0 0 auto;
+  background:none!important;text-shadow:none!important;font:inherit!important;color:inherit!important;
+  line-height:1.25!important;white-space:nowrap!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill-seal{
+  width:clamp(48px,14.4vw,56px)!important;height:clamp(48px,14.4vw,56px)!important;flex:0 0 auto;
+  box-sizing:border-box;border:1px solid #b38c4d!important;border-radius:50%!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill[aria-pressed="true"]{
+  color:#ffd77d!important;font-weight:700!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill[aria-pressed="true"] .hv-scene-skill-seal{
+  outline:2px solid #f7cd7d;outline-offset:3px;box-shadow:0 0 0 5px #a8672b!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .hv-detail-workspace.is-skill-popup{
+  order:2;flex:1 1 auto;min-height:0;max-height:none!important;height:auto!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+  box-sizing:border-box;width:100%;padding:0!important;background:transparent!important;color:#f8ead4!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .is-skill-popup .hv-detail-panel .skillbox{
+  width:100%;min-height:clamp(144px,23dvh,232px)!important;box-sizing:border-box;margin:0!important;
+  padding:12px 13px 14px!important;overflow-wrap:anywhere;
+  border:1px solid #9e713a!important;border-radius:9px!important;
+  background:#1e110c!important;color:#f8ead4!important;box-shadow:inset 0 1px 4px #0006!important;
+  font:400 15px/1.52 system-ui,sans-serif!important;transform:none!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .is-skill-popup .skillbox::before,
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .is-skill-popup .skillbox::after{content:none!important;display:none!important}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .skillbox :is(.sd,p,li,span,div,b,strong){
+  color:#f8ead4!important;font-size:15px!important;line-height:1.52!important;text-shadow:none!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .skillbox .skill-meta{
+  display:block;margin-top:9px;color:#d4b98d!important;font:400 12px/1.45 system-ui,sans-serif!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .skillbox .vc-skill-summary{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  padding:0 0 8px;margin:0 0 10px;border-bottom:1px solid #8b6738;color:#eac17b!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .skillbox .vc-skill-summary :is(span,strong){
+  font:700 13px/1.3 system-ui,sans-serif!important;color:#ffd584!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .skillbox .vc-skill-summary strong{
+  font-size:14px!important;white-space:nowrap;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-skill-understood{
+  order:3;flex:0 0 auto;display:block!important;width:min(184px,70%)!important;height:51px!important;min-height:48px!important;
+  margin:15px auto 1px!important;padding:4px 15px!important;
+  background:transparent url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat!important;
+  border:0!important;box-shadow:none!important;color:#fff0ba!important;
+  font:700 17px/1.1 'Noto Serif','Times New Roman',serif!important;text-shadow:0 1px 3px #42140d!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-skill-understood:focus-visible{
+  outline:2px solid #ffe2a1!important;outline-offset:2px!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill:focus-visible{
+  outline:none!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill:focus-visible .hv-scene-skill-seal{
+  outline:2px dashed #ffe2a1!important;outline-offset:3px!important;
+}
+@media(max-height:620px){
+  html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"]{max-height:92dvh!important;padding:7px 11px 9px!important}
+  html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header{min-height:64px!important;padding:10px 27px!important}
+  html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills{margin:4px 0 10px!important}
+  html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-skill-understood{margin:9px auto 0!important;height:48px!important}
+}
+
 /* Roster concept: lacquered wood, compact gold-framed portraits, live search. */
 #hvHeroRosterV4[data-roster-concept="dark-hall"]{background:linear-gradient(#160e0755,#160e0766),url('assets/ui/an-ba-dao/hall-v1.webp') center/cover;color:#efdfbc;padding:max(6px,env(safe-area-inset-top)) 8px 0;font-family:'Noto Serif','Times New Roman',serif;isolation:isolate}
 #hvHeroRosterV4[data-roster-concept="dark-hall"]::before{content:'';position:absolute;inset:4px;z-index:-1;border:1px solid #b38c4b;border-radius:8px;box-shadow:inset 0 0 0 3px #20150e,inset 0 0 0 4px #b38c4b44;pointer-events:none}
