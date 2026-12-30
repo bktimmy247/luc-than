@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 29/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở PHU_DONG trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "phu_dong",
+  "slug": "phu-dong",
+  "name": "Phù Đổng",
+  "fullName": "Phù Đổng",
+  "he": "kim",
+  "faction": "an_ba_dao",
+  "archetype": "duelist",
+  "rarity": "ssr",
+  "color": "#e0a93a",
+  "role": "Đấu sĩ",
+  "weapon": "Roi sắt",
+  "gender": "Nam",
+  "age": "Thiếu niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Cậu bé làng Gióng, roi sắt nặng hơn cả người. Giặc càng đông, cậu càng lớn.",
+  "voice": {
+    "lobby": "Roi sắt đâu, đưa đây! Ăn thêm ba nong cơm nữa thôi, là ta cao hơn mái đình!",
+    "ultimate": "Nhổ tre đánh giặc!"
+  },
+  "stats": {
+    "hp": 1480,
+    "mp": 60,
+    "atk": 174,
+    "def": 86,
+    "spd": 102
+  },
+  "kit": {
+    "passive": {
+      "name": "Vươn Vai",
+      "desc": "Vào trận còn nhỏ. Đầu mỗi hiệp, và mỗi lượt được đồng đội hồi máu, cậu lớn thêm một bậc [Vươn Vai]: tăng 5% Công và 5% Giáp, tối đa 5 bậc. Không giải được."
+    },
+    "basic": {
+      "name": "Roi Quật Ngang",
+      "power": 1.1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Quật roi một vòng ngang vào địch đối diện, gây 110% Công. Đủ 5 bậc [Vươn Vai] thì quét trúng cả hàng ngang."
+    },
+    "ultimate": {
+      "name": "Nhổ Tre Đánh Giặc",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 4,
+      "desc": "Vung roi hai vòng gọi lá tre vàng cuộn thành bụi tre khổng lồ, nhổ lên bổ xuống cả đội địch. Bụi tre nằm lại rồi từng đốt nổ vàng dưới chân chúng. Gây tổng 200% Công lên mỗi địch."
+    }
+  }
+}
