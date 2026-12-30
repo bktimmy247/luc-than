@@ -671,3 +671,15 @@ var ultActing=(()=>{
  const tinted=(store,u,map,key,time,o={})=>charred(store,u,map,key,time,o);
  return {weave,away,current,plan,tinted,base,victim,camera,draw,lanes,clips,warm,prepare,hold,heat,numbersOnTop,rope};
 })();
+// battle.grow (Phù Đổng): the body itself is drawn bigger as a counter in the engine's memory rises. {memory, max, from, to, ms}: `from` at 0, `to` at max.
+// battleCharacterScale multiplies by this, so his body, HUD, shadow and the marks on him all grow together. The change is eased with a small spring.
+var authoredGrowths=new Map();
+function authoredGrowth(u){
+ const G=u&&typeof authoredDef==='function'?authoredDef(u)?.battle?.grow:null;if(!G)return 1;
+ let n=0;try{n=Number((typeof splusCombat==='function'?splusCombat()?.unit(u.id):u)?.splus?.memory?.[G.memory])||0;}catch{}
+ const id=(typeof state!=='undefined'&&state?.battleId||'')+':'+u.id,to=G.from+(G.to-G.from)*Math.min(1,n/G.max),now=performance.now();
+ let g=authoredGrowths.get(id);if(!g){if(authoredGrowths.size>24)authoredGrowths.clear();authoredGrowths.set(id,g={a:to,b:to,at:0});}
+ if(g.b!==to){g.a=authoredGrowthAt(g,now,G.ms);g.b=to;g.at=now;}
+ return authoredGrowthAt(g,now,G.ms);
+}
+function authoredGrowthAt(g,now,ms){const k=Math.max(0,Math.min(1,(now-g.at)/(ms||620)));return k>=1?g.b:g.a+(g.b-g.a)*(1-Math.pow(1-k,3)*Math.cos(k*5.2));}
