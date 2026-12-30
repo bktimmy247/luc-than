@@ -61,13 +61,14 @@ function check(v,tab,stats){
   assert.equal(v.profileColor,'rgb(255, 227, 167)');
   assert.ok(v.closeBounds.right<=v.titleBounds.left+1&&v.titleBounds.bottom<=v.scroll.top+1&&v.profileBounds.bottom<=v.tabNav.top+1&&v.tabNav.bottom<=v.panelBounds.top+1,JSON.stringify(v));
   assert.ok(v.scroll.scrollWidth<=v.scroll.clientWidth+1&&v.scroll.h>100&&v.tabStyle==='sticky'&&v.tabNav.inside,JSON.stringify(v.scroll));
-  assert.ok(v.tabs.every(b=>b.inside&&b.hit&&b.w>=44&&b.h>=44&&!b.overflow&&b.art.includes(b.selected==='true'?'btn-red.webp':'tab-wood.webp')),JSON.stringify(v.tabs));
+  assert.ok(v.tabs.every(b=>b.inside&&b.hit&&b.w>=44&&b.h>=44&&!b.overflow&&b.art.includes(b.selected==='true'?'btn-jade.webp':'tab-wood.webp')),JSON.stringify(v.tabs));
   assert.ok(v.rows.every(r=>!r.overflow)&&v.actions.every(b=>b.w>=44&&b.h>=44&&!b.overflow),JSON.stringify(v.actions));
  }
 }
 function comparable(v){
- return {title:v.title,closeAria:v.closeAria,profileText:v.profileText,portrait:v.portrait,
-   tabs:v.tabs.map(({key,text,selected})=>({key,text,selected})),visiblePanels:v.visiblePanels,panelText:v.panelText,
+ const norm=s=>s.replace(/\s+/g,' ').trim();
+ return {title:v.title,closeAria:v.closeAria,profileText:norm(v.profileText),portrait:v.portrait,
+   tabs:v.tabs.map(({key,text,selected})=>({key,text,selected})),visiblePanels:v.visiblePanels,panelText:norm(v.panelText),
    rows:v.rows.map(({label,value})=>({label,value})),actions:v.actions.map(({text,disabled,aria})=>({text,disabled,aria}))};
 }
 try{

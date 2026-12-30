@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const source=read('src/ui/hero-detail-vo-cac.css');
 const marker='/* GHD Chi tiết tướng, owner-approved red lacquer shell.';
 const end='/* GHD skill popup, owner-approved Sơn mài đỏ.';
-const scope='html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"]';
+const scope='html body #hvHeroDetailRoot[data-vc-layout] dialog.vc-detail-sheet[open][data-sheet-view="attributes"]';
 const skin=source.slice(source.indexOf(marker),source.indexOf(end));
 test('only Chi tiết attributes sheet gets the new lacquer; exact source/fold sync',()=>{
  assert.ok(skin.startsWith(marker));assert.ok(read('src/ui/folded/core-screen-polish-v1-head.html').includes(source));
@@ -14,7 +14,7 @@ test('only Chi tiết attributes sheet gets the new lacquer; exact source/fold s
   assert.ok(selector.startsWith(scope),selector);
   assert.ok(!selector.includes('[data-sheet-view="skills"]'),selector);
  }
- for(const asset of ['wood.webp','plaque.webp','back.webp','tab-wood.webp','btn-red.webp'])assert.ok(skin.includes('assets/ui/kit/ghd/'+asset));
+ for(const asset of ['wood.webp','plaque.webp','back.webp','tab-wood.webp','btn-jade.webp'])assert.ok(skin.includes('assets/ui/kit/ghd/'+asset));
  assert.ok(skin.includes('background-color:#45130d!important'));assert.ok(skin.includes('overflow-y:auto!important'));
  assert.ok(skin.includes('min-height:44px!important'));assert.ok(skin.includes('position:sticky!important'));
  assert.ok(skin.includes('prefers-reduced-motion:reduce'));assert.ok(skin.includes('text-transform:none!important'));
