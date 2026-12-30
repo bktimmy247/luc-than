@@ -577,7 +577,7 @@ test('NYX v10: after the strike she steps back to the exact slot; a cut action s
   assert.ok(hitWall + l.returnDelayMs + l.returnMs <= wall, 'the step-back fits inside one attack cycle');
 });
 
-test('NYX v10: only NYX, Biến Sắc Quái Khách, Dế Vương, Hồng Tuyến, Huyết Ảnh, Lân Vũ, Lãng Thạch, Mị Ma, Bách Túc Miêu Nương, Phu Trạm, Tàn Nguyệt and Tuyết Vô Ngân opt into clipLeads/returnEarly, all other heroes keep their old lunge timing', () => {
+test('NYX v10: only NYX, Biến Sắc Quái Khách, Dế Vương, Hồng Tuyến, Huyết Ảnh, Lân Vũ, Lãng Thạch, Lão Cừ, Mị Ma, Bách Túc Miêu Nương, Phu Trạm, Tàn Nguyệt and Tuyết Vô Ngân opt into clipLeads/returnEarly, all other heroes keep their old lunge timing', () => {
   const dirs = readdirSync('assets/characters');
   const changed = [];
   for (const d of dirs) {
@@ -589,5 +589,5 @@ test('NYX v10: only NYX, Biến Sắc Quái Khách, Dế Vương, Hồng Tuyến
       if (l && (l.clipLeads || l.returnEarly)) changed.push(`${d}:${kind}`);
     }
   }
-  assert.deepEqual(changed, ['bach-tuc:basic', 'bien-sac:basic', 'de-vuong:basic', 'hong-tuyen:basic', 'huyet-anh:basic', 'kim-tien:basic', 'lan-vu:basic', 'lang-thach:basic', 'mi-ma:basic', 'nyx:basic', 'phu-dong:basic', 'phu-tram:basic', 'tan-nguyet:basic', 'tuyet-vo-ngan:basic'], 'only these basics opt into the new lunge timing');
+  assert.deepEqual(changed, ['bach-tuc:basic', 'bien-sac:basic', 'de-vuong:basic', 'hong-tuyen:basic', 'huyet-anh:basic', 'kim-tien:basic', 'lan-vu:basic', 'lang-thach:basic', 'lao-cu:basic', 'mi-ma:basic', 'nyx:basic', 'phu-dong:basic', 'phu-tram:basic', 'tan-nguyet:basic', 'tuyet-vo-ngan:basic'], 'only these basics opt into the new lunge timing');
 });

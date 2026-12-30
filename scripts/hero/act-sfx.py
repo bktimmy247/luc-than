@@ -372,6 +372,30 @@ J={
  # sổ xóa trắng: nổ dứt, than hồng rơi lách tách
  'ultimate-hit':(2.,-11,.95,1.,[(0,1.25,'boom',dict(f0=185,f1=40,d=.9,r=.24)),*[(.026*i,.5,'boom',dict(f0=230+14*i,f1=80,d=.2,r=.06)) for i in range(1,5)],(0,.7,'gust',dict(d=.8,lo=120,hi=2200,f=10)),(0,.7,'crack',dict(d=.4,n=50,lo=700,hi=7000,r=.12)),(.1,.55,'crack',dict(d=1.5,n=110,lo=1800,hi=8600,r=.5)),(.02,.28,'ring',dict(f=294,d=1.2,r=.36))]),
  'hit':(.45,-17,.7,.4,[(0,1.,'boom',dict(f0=165,f1=82,d=.2,r=.06)),(0,.6,'air',dict(d=.2,lo=600,hi=4600,pk=.3)),(.02,.5,'crack',dict(d=.3,n=18,lo=1400,hi=7000,r=.1))]),
+},
+# Lão Cừ: búa nện đe ngân thật, thép lỏng xèo, sóng thép dội trầm, nước tôi rít. Cả bộ là tệp mới, không tiếng hô.
+'lao-cu':{
+ # vác đe lao tới: bước nặng, xích va, búa rẽ gió
+ 'basic':(.62,-16,.74,.5,[(0,1.,'boom',dict(f0=120,f1=58,d=.22,r=.07)),(.05,.4,'ring',dict(f=740,d=.25,r=.05)),(.1,1.,'sweep',dict(d=.3,lo=160,hi=2600,pk=.8)),(.02,.4,'crack',dict(d=.2,n=9,lo=700,hi=3200,r=.08))]),
+ # bổ búa: nện đe ngân, đất dội, tia lửa
+ 'basic-hit':(1.15,-12.6,.92,.8,[(0,1.2,'boom',dict(f0=170,f1=42,d=.55,r=.14)),(0,.8,'knock',dict(f=420,r=.03)),(0,.6,'px:armor-impact-393843',dict(d=.4,out=.2)),(0,.45,'ring',dict(f=988,d=.9,r=.24)),(0,.28,'ring',dict(f=1480,d=.7,r=.16)),(.01,.6,'crack',dict(d=.4,n=30,lo=1600,hi=8200,r=.12))]),
+ # rèn thêm một tầng: gõ nhẹ một tiếng ngân nhỏ
+ 'note':(.45,-21,.6,.5,[(0,.6,'knock',dict(f=760,r=.016)),(0,.6,'ring',dict(f=1318,d=.4,r=.13)),(.01,.3,'crack',dict(d=.16,n=8,lo=2400,hi=8200,r=.05))]),
+ # vác đe vào giữa sân, nâng búa
+ 'ultimate':(.7,-15.5,.78,.6,[(0,1.1,'boom',dict(f0=125,f1=46,d=.34,r=.1)),(.05,.8,'sweep',dict(d=.36,lo=120,hi=2000,pk=.7)),(.03,.3,'ring',dict(f=587,d=.4,r=.12))]),
+ # ba nhát búa, mỗi nhát trầm và to hơn
+ 'ultimate-bua-1':(.95,-14,.86,.8,[(0,1.,'knock',dict(f=520,r=.026)),(0,.9,'boom',dict(f0=190,f1=64,d=.3,r=.08)),(0,.55,'ring',dict(f=1175,d=.8,r=.24)),(0,.3,'ring',dict(f=1760,d=.6,r=.15)),(.01,.7,'crack',dict(d=.4,n=34,lo=1800,hi=8600,r=.12))]),
+ 'ultimate-bua-2':(1.05,-13.2,.88,.8,[(0,1.,'knock',dict(f=460,r=.03)),(0,1.05,'boom',dict(f0=185,f1=54,d=.38,r=.1)),(0,.55,'ring',dict(f=1046,d=.9,r=.28)),(0,.3,'ring',dict(f=1568,d=.7,r=.18)),(.01,.8,'crack',dict(d=.5,n=46,lo=1600,hi=8600,r=.15)),(.04,.5,'gust',dict(d=.6,lo=140,hi=1800,f=9))]),
+ 'ultimate-bua-3':(1.25,-12.2,.9,.9,[(0,1.,'knock',dict(f=400,r=.035)),(0,1.25,'boom',dict(f0=180,f1=44,d=.5,r=.13)),(0,.4,'px:armor-impact-393843',dict(d=.4,out=.2)),(0,.6,'ring',dict(f=880,d=1.1,r=.34)),(0,.3,'ring',dict(f=1318,d=.9,r=.22)),(.01,.8,'crack',dict(d=.6,n=60,lo=1400,hi=8600,r=.18))]),
+ # sợi thép lỏng quất qua đội địch: xèo dài
+ 'ultimate-lash':(.8,-14.2,.84,.6,[(0,1.,'sweep',dict(d=.22,lo=300,hi=5200,pk=.3)),(.03,.9,'crack',dict(d=.6,n=90,lo=1500,hi=8600,r=.2)),(.03,.7,'gust',dict(d=.6,lo=180,hi=2600,f=12)),(.03,.8,'boom',dict(f0=175,f1=70,d=.26,r=.07))]),
+ # sóng thép đập xuống
+ 'ultimate-slam':(1.8,-10.8,.95,1.,[(0,1.45,'boom',dict(f0=165,f1=30,d=1.15,r=.32)),(0,.7,'px:armor-impact-393843',dict(d=.45,out=.25)),(0,.5,'px:supernatural-explosion-104295',dict(d=1.,out=.65,hi2=2200)),(0,.3,'ring',dict(f=196,d=1.2,r=.4)),(0,.9,'gust',dict(d=1.,lo=90,hi=1700,f=10)),(.02,.7,'crack',dict(d=.9,n=90,lo=500,hi=7000,r=.28))]),
+ # nhúng nước tôi thép: rít cao rồi hạ dần
+ 'ultimate-quench':(.95,-14.5,.82,.8,[(0,.9,'air',dict(d=.8,lo=2200,hi=9000,pk=.12)),(0,.6,'splash',dict(d=.4)),(.02,.8,'crack',dict(d=.7,n=130,lo=2600,hi=9000,r=.3)),(0,.5,'boom',dict(f0=140,f1=60,d=.3,r=.09))]) ,
+ # thép nứt nổ tung, mảnh ngân bay về
+ 'ultimate-hit':(2.,-11,.95,1.1,[(0,1.3,'boom',dict(f0=180,f1=38,d=.9,r=.25)),(0,.8,'crack',dict(d=.4,n=54,lo=600,hi=7000,r=.12)),(0,.6,'px:armor-impact-393843',dict(d=.4,out=.2)),*[(.42+.05*i,.2,'ring',dict(f=[1175,1318,1568,1760,1976,2093][i],d=.5,r=.12)) for i in range(6)],(.1,.5,'crack',dict(d=1.3,n=80,lo=1800,hi=8600,r=.5)),(0,.5,'gust',dict(d=.7,lo=120,hi=2000,f=9))]),
+ 'hit':(.45,-16.5,.72,.4,[(0,1.,'boom',dict(f0=160,f1=78,d=.2,r=.06)),(0,.5,'knock',dict(f=560,r=.02)),(0,.3,'ring',dict(f=1046,d=.35,r=.1))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

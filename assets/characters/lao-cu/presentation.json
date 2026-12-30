@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_lao_cu",
+  "aliases": [
+    "lao-cu",
+    "hero_splus_lao_cu",
+    "lao_cu"
+  ],
+  "referenceBodyHeight": 242,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 242,
+      "footX": 146,
+      "footY": 219.2
+    },
+    "run": {
+      "bodyHeight": 242,
+      "footX": 167,
+      "footY": 251.7
+    },
+    "basic": {
+      "bodyHeight": 242,
+      "footX": 198,
+      "footY": 276.5
+    },
+    "ultimate": {
+      "bodyHeight": 242,
+      "footX": 195,
+      "footY": 276.5
+    },
+    "hit": {
+      "bodyHeight": 242,
+      "footX": 167,
+      "footY": 251.7
+    },
+    "fall-die": {
+      "bodyHeight": 242,
+      "footX": 229,
+      "footY": 267.8
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261230-053210: one shared scale for every state; body 390px / foot line 406px measured from idle alpha at full cell, x0.62."
+}
