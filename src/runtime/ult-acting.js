@@ -116,7 +116,9 @@ var ultActing=(()=>{
   const v=keys&&track(keys,age,TRACK);
   if(v){o.dx+=v.dx*h*p.f;o.dy+=v.dy*h;o.rot=(o.rot||0)+v.rot*p.f;squash(v.sx,v.sy);}
   // Lân Vũ: whoever he lands on buckles under his foot, once per landing
-  if(st.hopTrack)for(const q of p.hops||[]){if(q.id!==u.id)continue;const s=track(st.hopTrack,ageOf(i,time)-q.at,TRACK);if(s&&ageOf(i,time)-q.at<(st.hopMs||320)){o.dx+=s.dx*h*p.f;o.dy+=s.dy*h;o.rot=(o.rot||0)+s.rot*p.f;squash(s.sx,s.sy);}}
+  if(st.hopTrack)for(const [n,q] of (p.hops||[]).entries()){if(q.id!==u.id)continue;
+   const D=st.bites?.[n];if(D){const e=ageOf(i,time)-q.at,b=e<(st.biteMs||520)&&track(st.biteTrack,e,TRACK);if(b){o.dx+=b.dx*h*p.f*D;o.dy+=b.dy*h;o.rot=(o.rot||0)+b.rot*p.f*D;squash(b.sx,b.sy);}continue;} // caught in a lion's jaws, then thrown the way it was going
+   const s=track(st.hopTrack,ageOf(i,time)-q.at,TRACK);if(s&&ageOf(i,time)-q.at<(st.hopMs||320)){o.dx+=s.dx*h*p.f;o.dy+=s.dy*h;o.rot=(o.rot||0)+s.rot*p.f;squash(s.sx,s.sy);}}
   const w=st.preyTrack&&u.id===p.preyId&&track(st.preyTrack,ageOf(i,time),TRACK);
   if(w){o.dx+=w.dx*h*p.f;o.dy+=w.dy*h;o.rot=(o.rot||0)+w.rot*p.f;squash(w.sx,w.sy);}
   const burn=st.vtint&&track(st.vtint.keys,age,{a:0});
@@ -571,11 +573,11 @@ var ultActing=(()=>{
   let last={dx:0,dy:0,up:0,s:1,ref:'foes'};
   // on a tall phone the rows stand further apart than a body: wider loops and larger creatures fill the same formation
   const h=authoredActingH(p,'foes'),Y=(p.foe||[]).filter(Boolean).map(o=>o.y),G=Y.length>1?clamp(1+((Math.max(...Y)-Math.min(...Y))/2/h-.95)*.42,1,1.4):1,H=h*G;
-  const K=F.path.map(k=>{last={...last,...k};const w=last.ref==='foes'?G:1,o=authoredActingPoint(p,last.ref,last.dx*w,last.dy*w,false);const u=last.up*h*w;return {t:last.at,x:p.crop?clamp(o.x,p.crop.left+(F.top?.92:.62)*H,p.crop.right-(F.top?.92:.62)*H):o.x,g:o.y,u:F.top?Math.min(u,Math.max(0,o.y-F.top*H)):u,s:last.s};});
-  const m=K.map((k,i)=>{const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i+1)],w=Math.max(1,b.t-a.t);return {x:(b.x-a.x)/w,g:(b.g-a.g)/w,u:(b.u-a.u)/w,s:(b.s-a.s)/w};}),S=[];
+  const K=F.path.map(k=>{last={...last,...k};const w=last.ref==='foes'?G:1,o=authoredActingPoint(p,last.ref,last.dx*w,last.dy*w,false);const u=last.up*h*w;return {t:last.at,x:p.crop?clamp(o.x,p.crop.left+(F.top?.92:.62)*H,p.crop.right-(F.top?.92:.62)*H):o.x,g:o.y,u:F.top?Math.min(u,Math.max(0,o.y-F.top*H)):u,s:last.s,still:k.still,e:k.e};});
+  const m=K.map((k,i)=>{if(k.still)return {x:0,g:0,u:0,s:0};const a=K[Math.max(0,i-1)],b=K[Math.min(K.length-1,i+1)],w=Math.max(1,b.t-a.t);return {x:(b.x-a.x)/w,g:(b.g-a.g)/w,u:(b.u-a.u)/w,s:(b.s-a.s)/w};}),S=[];
   for(let i=0,t=K[0].t,d=0;t<=K.at(-1).t;t+=FLY_STEP){
    while(i<K.length-2&&t>=K[i+1].t)i++;
-   const a=K[i],b=K[i+1],w=b.t-a.t,k=(t-a.t)/w,k2=k*k,k3=k2*k,q=n=>(2*k3-3*k2+1)*a[n]+(k3-2*k2+k)*w*m[i][n]+(3*k2-2*k3)*b[n]+(k3-k2)*w*m[i+1][n],o={x:q('x'),g:q('g'),u:Math.max(0,q('u')),s:q('s')};
+   const a=K[i],b=K[i+1],w=b.t-a.t,k=((t-a.t)/w)**(b.e||1),k2=k*k,k3=k2*k,q=n=>(2*k3-3*k2+1)*a[n]+(k3-2*k2+k)*w*m[i][n]+(3*k2-2*k3)*b[n]+(k3-k2)*w*m[i+1][n],o={x:q('x'),g:q('g'),u:Math.max(0,q('u')),s:q('s')};
    o.y=o.g-o.u;const l=S.at(-1);if(l)d+=Math.hypot(o.x-l.x,o.y-l.y,(o.g-l.g)*.5);o.d=d;S.push(o);
   }
   // soft bends: every point leans on its neighbours along the path (less near both ends, which stay where they are)
@@ -607,18 +609,27 @@ var ultActing=(()=>{
     d=e;A=B;
    }
    if(!gone){
-    const a=flownTo(f,age-56),b=flownTo(f,age+56),vx=b.x-a.x,vy=b.y-a.y,vg=b.g-a.g,v=Math.hypot(vx,vy,vg)||1,near=vg/v,side=q.o<0?-1:1;
+    let a=flownTo(f,age-56),b=flownTo(f,age+56),aim=0;
+    // coiled for a strike the lion looks at its prey; with its jaws shut it keeps facing the way it struck
+    for(const t of F.bites||[])if(age>=t-(t===F.bites[0]?F.aim||260:55)&&age<t+80){const o=age<t-70?q:flownTo(f,t-70);a=o;b=flownTo(f,t);aim=Math.sign(b.x-a.x);break;}
+    const vx=b.x-a.x,vy=b.y-a.y,vg=b.g-a.g,v=Math.hypot(vx,vy,vg)||1,near=vg/v,side=aim||(q.o<0?-1:1);
     let cell=null;for(const [t,c] of F.mouth||[]){if(age<t)break;cell=c;}
     if(cell==null)cell=near>.86?4:near>.5?3:near<-.55?5:0;
     const flat=cell===4?.1:cell===3||cell===5?.42:1;let rot=Math.atan2(vy,vx*side)*flat;rot=clamp(rot,-1.35,1.35);
-    L.push({H,g:q.g+1,F,head,cell,x:q.x,y:q.y,s:q.s,side,rot:rot*side,alpha});
+    // a strike: shrinks into itself, stretches through the lunge with its own afterimages, flattens on the body it bites
+    let sx=1,sy=1,jx=0,jy=0;
+    for(const t of F.bites||[]){const e=age-t;if(e<-230||e>190)continue;
+     if(e<-70){const k=clamp((e+230)/110,0,1);sx=1-.13*k;sy=1+.1*k;}
+     else if(e<0){sx=1.24;sy=.88;for(let n=3;n>0;n--){const o=flownTo(f,age-n*20);if(Math.hypot(o.x-q.x,o.y-q.y)>.12*H)L.push({H,g:q.g+.9-n*.01,F,head,cell,x:o.x,y:o.y,s:q.s,side,rot:rot*side,alpha:alpha*(.46-.11*n),sx,sy});}}
+     else{const k=(1-e/190)**2;sx=1-.2*k;sy=1+.2*k;if(e<90){jx=Math.sin(e*.31)*.05*H*(1-e/90);jy=Math.cos(e*.27)*.03*H*(1-e/90);}}}
+    L.push({H,g:q.g+1,F,head,cell,x:q.x+jx,y:q.y+jy,s:q.s,side,rot:rot*side,alpha,sx,sy});
    }
   }
   return L.sort((a,b)=>a.g-b.g);
  }
  function drawPiece(ctx,p,def,q){
   const H=q.H;ctx.save();ctx.globalAlpha*=q.alpha;
-  if(q.head){ctx.translate(q.x,q.y);ctx.rotate(q.rot);authoredSprite(ctx,def,q.F.head,q.cell,0,0,q.F.size*H*q.s/q.head.cellH,q.side<0,{alpha:1});ctx.restore();return;}
+  if(q.head){ctx.translate(q.x,q.y);ctx.rotate(q.rot);if(q.sx)ctx.scale(q.sx,q.sy);authoredSprite(ctx,def,q.F.head,q.cell,0,0,q.F.size*H*q.s/q.head.cellH,q.side<0,{alpha:1});ctx.restore();return;}
   const c=q.body,im=authoredPage(def,q.F.body,0,c.pages[0],c);if(!authoredReady(im)){ctx.restore();return;}
   const sw=c.cellW/q.N,l=Math.min(q.l,Math.hypot(q.x1-q.x,q.y1-q.y)+.35*q.l),h=q.F.w*H*q.s,over=Math.min(sw*.9,c.cellW-sw*(q.N-q.n)),sx=c.cellW-sw*(q.n+1),k=(l||1)/sw;
   ctx.translate((q.x+q.x1)/2,(q.y+q.y1)/2);ctx.rotate(q.th);ctx.scale(1,(q.o<0?-1:1)*Math.max(.5,Math.abs(q.o)));

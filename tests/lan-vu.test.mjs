@@ -68,6 +68,15 @@ test('the page really paints the flying lions: behind each hero as he is drawn, 
  assert.match(page,/function drawBattleHealBack\(context,u,time\)\{\s*if\(typeof ultActing!=='undefined'\)ultActing\.weave\(context,u,time\);/);
  assert.match(page,/drawBattleHealFront\(ctx, unit, time\); \}\);\s*ultActing\.weave\(ctx, null, time\);/);
 });
+test('the lions strike one after another: each hangs still, lunges, bites at the very moment of the blow, and the foe is thrown',()=>{
+ const u=acts.ultimate,A=u.acting,B=A.flyers.map(f=>f.bites).sort((a,b)=>a[0]-b[0]);
+ assert.deepEqual(B.flat(),u.hits.slice(6,12));for(let i=1;i<3;i++)assert.ok(B[i][0]-B[i-1][1]>=150,'a lion waits for the one before');
+ assert.deepEqual(Object.keys(A.bites).map(Number),[6,7,8,9,10,11]);
+ for(const f of A.flyers)for(const t of f.bites){const n=f.path.findIndex(k=>k.at===t),k=f.path[n],w=f.path[n+1];assert.ok(k.still&&w.still&&w.at-t>=70,'jaws hold');assert.equal(f.mouth.findLast(m=>m[0]<=t)[1],2);}
+ for(const f of A.flyers){const t=f.bites[0],n=f.path.findIndex(k=>k.at===t),c=f.path[n-1];assert.ok(c.still&&t-c.at<=70&&t-c.at>=50,'a lunge, not a glide');}
+ assert.ok(Math.min(...A.biteTrack.map(k=>k.dy??0))<-.3);
+ for(let i=6;i<12;i++)assert.ok(u.sfx.some(q=>q.hit===i&&/ultimate-can-[12]$/.test(q.cue)));
+});
 test('no white flash, and the basic attack stays smaller than the ultimate',()=>{
  assert.equal(acts.ultimate.cinematic.impact.flash,0);assert.ok(acts.basic.impact.shake<Math.max(...acts.ultimate.acting.shakes.map(s=>s.amp)));
  for(const g of acts.ultimate.acting.grades)assert.ok(parseInt(g.color.slice(3,5),16)<80,g.color);
