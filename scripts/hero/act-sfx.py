@@ -396,6 +396,30 @@ J={
  # thép nứt nổ tung, mảnh ngân bay về
  'ultimate-hit':(2.,-11,.95,1.1,[(0,1.3,'boom',dict(f0=180,f1=38,d=.9,r=.25)),(0,.8,'crack',dict(d=.4,n=54,lo=600,hi=7000,r=.12)),(0,.6,'px:armor-impact-393843',dict(d=.4,out=.2)),*[(.42+.05*i,.2,'ring',dict(f=[1175,1318,1568,1760,1976,2093][i],d=.5,r=.12)) for i in range(6)],(.1,.5,'crack',dict(d=1.3,n=80,lo=1800,hi=8600,r=.5)),(0,.5,'gust',dict(d=.7,lo=120,hi=2000,f=9))]),
  'hit':(.45,-16.5,.72,.4,[(0,1.,'boom',dict(f0=160,f1=78,d=.2,r=.06)),(0,.5,'knock',dict(f=560,r=.02)),(0,.3,'ring',dict(f=1046,d=.35,r=.1))]),
+},
+# Quy Giáp: nước hồ dội trầm, gươm rít, xoáy nước cuộn rồi vỡ. Cả bộ là tệp mới, không tiếng hô.
+'quy-giap':{
+ # ôm mai lao tới: bước nặng, mai rẽ gió
+ 'basic':(.62,-16,.74,.5,[(0,1.,'boom',dict(f0=118,f1=56,d=.22,r=.07)),(.1,1.,'sweep',dict(d=.32,lo=140,hi=2400,pk=.8)),(.12,.5,'splash',dict(d=.24))]),
+ # mai xoay quét trúng: cụp một tiếng gỗ đá, nước toé
+ 'basic-hit':(.95,-12.8,.92,.8,[(0,1.2,'boom',dict(f0=165,f1=44,d=.5,r=.13)),(0,.9,'knock',dict(f=310,r=.034)),(0,.45,'px:armor-impact-393843',dict(d=.3,out=.18)),(.01,1.,'splash',dict(d=.55)),(0,.5,'gust',dict(d=.4,lo=160,hi=2600,f=9))]),
+ # mai che đồng đội: giọt nước đọng
+ 'note':(.5,-20,.62,.5,[(0,.7,'splash',dict(d=.26)),(0,.35,'ring',dict(f=784,d=.4,r=.13)),(0,.4,'knock',dict(f=420,r=.02))]),
+ # rảo vào giữa sân, giơ nắm đấm
+ 'ultimate':(.7,-15.5,.78,.6,[(0,1.1,'boom',dict(f0=122,f1=46,d=.34,r=.1)),(.05,.8,'sweep',dict(d=.36,lo=120,hi=2000,pk=.7))]),
+ # nắm đấm xuống đất, vân mai chạy đi
+ 'ultimate-dam':(1.1,-13,.9,.8,[(0,1.3,'boom',dict(f0=172,f1=38,d=.6,r=.16)),(0,.6,'knock',dict(f=260,r=.04)),(0,.7,'splash',dict(d=.4)),(.05,.6,'sweep',dict(d=.42,lo=260,hi=4200,pk=.75)),(.1,.22,'ring',dict(f=587,d=.7,r=.22))]),
+ # rùa nổi lên: nước dựng, tiếng gầm trầm
+ 'ultimate-rua':(1.3,-13.4,.88,.9,[(0,1.,'gust',dict(d=1.,lo=70,hi=1500,f=7)),(.05,1.1,'boom',dict(f0=96,f1=52,d=.95,r=.36)),(.18,1.,'splash',dict(d=.8)),(.3,.24,'ring',dict(f=392,d=.8,r=.3)),(.3,.18,'ring',dict(f=784,d=.7,r=.22))]),
+ # gươm nước rít xuống
+ 'ultimate-guom':(.42,-16,.84,.5,[(0,1.,'sweep',dict(d=.24,lo=500,hi=7200,pk=.85)),(.04,.3,'ring',dict(f=1568,d=.3,r=.1))]),
+ # gươm giáng, nước dựng hai cánh
+ 'ultimate-slam':(1.8,-10.8,.95,1.,[(0,1.5,'boom',dict(f0=160,f1=30,d=1.15,r=.32)),(0,1.2,'splash',dict(d=1.1)),(0,.45,'px:supernatural-explosion-104295',dict(d=.9,out=.6,hi2=2200)),(0,.32,'ring',dict(f=880,d=.9,r=.3)),(0,.8,'gust',dict(d=1.,lo=90,hi=1900,f=10))]),
+ # mặt hồ xoáy: cuộn nhanh dần
+ 'ultimate-xoay':(.85,-14.2,.84,.6,[(0,1.1,'gust',dict(d=.8,lo=110,hi=1800,f=13)),(.05,.9,'sweep',dict(d=.7,lo=140,hi=2600,pk=.92)),(.1,.6,'splash',dict(d=.6)),(0,.6,'boom',dict(f0=70,f1=120,d=.7,r=.4))]),
+ # xoáy vỡ, nước rơi rào rồi đọng thành mai
+ 'ultimate-hit':(2.,-11,.95,1.1,[(0,1.4,'boom',dict(f0=175,f1=36,d=.95,r=.26)),(0,1.3,'splash',dict(d=1.3)),(0,.5,'px:armor-impact-393843',dict(d=.35,out=.2)),(.12,.7,'splash',dict(d=1.5)),*[(.4+.06*i,.16,'ring',dict(f=[587,698,784,880,1046][i],d=.6,r=.16)) for i in range(5)],(0,.5,'gust',dict(d=.8,lo=120,hi=2000,f=9))]),
+ 'hit':(.45,-16.5,.72,.4,[(0,1.,'boom',dict(f0=155,f1=76,d=.2,r=.06)),(0,.7,'knock',dict(f=330,r=.026)),(0,.4,'splash',dict(d=.2))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

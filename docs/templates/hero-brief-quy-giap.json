@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 29/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở QUY_GIAP trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "quy_giap",
+  "slug": "quy-giap",
+  "name": "Quy Giáp",
+  "fullName": "Quy Giáp",
+  "he": "thuy",
+  "faction": "an_ba_dao",
+  "archetype": "guardian",
+  "rarity": "ssr",
+  "color": "#2f8fb0",
+  "role": "Hộ vệ",
+  "weapon": "Mai rùa thần",
+  "gender": "Nam",
+  "age": "Già",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Lão tướng khoác mai rùa thần của hồ gươm. Đòn nào đánh vào mai cũng phải thấm từ từ.",
+  "voice": {
+    "lobby": "Cứ việc đánh cho mỏi tay! Mai này của ta đã đỡ sóng gió cả ngàn năm rồi!",
+    "ultimate": "Hồ gươm dậy sóng!"
+  },
+  "stats": {
+    "hp": 1960,
+    "mp": 60,
+    "atk": 126,
+    "def": 122,
+    "spd": 98
+  },
+  "kit": {
+    "passive": {
+      "name": "Đòn Thấm Chậm",
+      "desc": "Mỗi đòn đánh vào Quy Giáp chỉ gây ngay 40% sát thương. Trong 60% còn lại, mai giữ hẳn một phần tư, phần kia chia đều trừ dần vào cuối 3 hiệp. Hồi máu sẽ xóa phần đang chờ trước."
+    },
+    "basic": {
+      "name": "Mai Xoay",
+      "power": 0.8,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Ôm mai lao tới xoay một vòng quật kẻ đối diện, gây 80% Công và giảm 15% Tốc của kẻ đó 1 lượt."
+    },
+    "ultimate": {
+      "name": "Hồ Gươm Dậy Sóng",
+      "power": 1,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Đấm xuống đất, rùa nước ngậm gươm nổi lên giữa sân địch, gươm nước giáng xuống rồi mặt hồ xoáy hút tất cả vào và vỡ tung. Tổng 100% Công lên mỗi địch, khiêu khích tất cả 1 lượt. Đồng đội được [Mai Che] 1 hiệp: một phần ba sát thương của mỗi đòn cũng thấm chậm như Quy Giáp."
+    }
+  }
+}
