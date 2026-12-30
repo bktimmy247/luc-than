@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_phu_dong",
+  "aliases": [
+    "phu-dong",
+    "hero_splus_phu_dong",
+    "phu_dong"
+  ],
+  "referenceBodyHeight": 184,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 184,
+      "footX": 129,
+      "footY": 243.6
+    },
+    "run": {
+      "bodyHeight": 184,
+      "footX": 133,
+      "footY": 251.7
+    },
+    "basic": {
+      "bodyHeight": 184,
+      "footX": 236,
+      "footY": 269.1
+    },
+    "ultimate": {
+      "bodyHeight": 184,
+      "footX": 174,
+      "footY": 262.9
+    },
+    "hit": {
+      "bodyHeight": 184,
+      "footX": 133,
+      "footY": 251.7
+    },
+    "fall-die": {
+      "bodyHeight": 184,
+      "footX": 288,
+      "footY": 248
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261230-035457: one shared scale for every state; body 296px / foot line 406px measured from idle alpha at full cell, x0.62."
+}

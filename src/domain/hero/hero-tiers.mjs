@@ -19,14 +19,14 @@ const HERO_TIERS = Object.freeze({
   // Owner 21/12/2026 ("e phân chia hệ cho đều"): 14 tướng mỗi hệ, 2 S + 4 SR mỗi hệ; Hồ Nương, Dạ Diệp, Tịnh Mặc
   // sang Mộc, Nguyệt Diệp và Bé An sang Thủy. SSR mỗi hệ có đủ damage, tank, hỗ trợ/hồi máu; 3 tướng SSR mới chủ dự án tự thêm
   // (Long Kỳ Lệnh Chủ, #619; #620 chủ dự án xếp vào Thủy).
-  // Hỏa: 12 SSR, 4 SR, 2 S
+  // Hỏa: 13 SSR, 4 SR, 2 S
   ong_hang_pho: 'ssr', bach_dien: 'ssr', co_nuong: 'ssr', chu_tuoc_hoa_than: 'ssr', hoa_tinh_lan: 'ssr', kim_o_chien_than: 'ssr',
-  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr', hoa_co: 'ssr', song_dong: 'ssr', hong_tuyen: 'ssr', phu_tram: 'ssr',
+  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr', hoa_co: 'ssr', song_dong: 'ssr', hong_tuyen: 'ssr', phu_tram: 'ssr', tao_quan: 'ssr',
   can_hon_phan_quan: 'ss', chi_dien_hon_su: 'ss', tam_lo_hong_nu: 'ss', xich_nhat_dao_dong: 'ss',
   chuc_long_hoa_dong: 's', huong_hoa_vo_dau_tang: 's',
-  // Kim: 13 SSR, 4 SR, 2 S
+  // Kim: 14 SSR, 4 SR, 2 S
   hong_thuong: 'ssr', ky_van: 'ssr', tieu_phong: 'ssr', lang_tieu: 'ssr', bach_ho_sat_than: 'ssr', thiet_thi_ma_quan: 'ssr',
-  cot_luan_thiet_nu: 'ssr', toa_lien_tu_nu: 'ssr', tu_diep_tien: 'ssr', huyen_cam: 'ssr', tan_nguyet: 'ssr', hoi_khac: 'ssr', kim_tien: 'ssr',
+  cot_luan_thiet_nu: 'ssr', toa_lien_tu_nu: 'ssr', tu_diep_tien: 'ssr', huyen_cam: 'ssr', tan_nguyet: 'ssr', hoi_khac: 'ssr', kim_tien: 'ssr', phu_dong: 'ssr',
   bach_nhan_dong_nhan: 'ss', mo_bia_kiem_khach: 'ss', thiet_hac_dao_nhan: 'ss', toan_ban_thuong_nhan: 'ss',
   dinh_loi: 's', thiet_phien_ke_nu: 's',
   // Mộc: 13 SSR, 4 SR, 2 S

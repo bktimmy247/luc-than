@@ -68,6 +68,19 @@ test('the page really paints the flying lions: behind each hero as he is drawn, 
  assert.match(page,/function drawBattleHealBack\(context,u,time\)\{\s*if\(typeof ultActing!=='undefined'\)ultActing\.weave\(context,u,time\);/);
  assert.match(page,/drawBattleHealFront\(ctx, unit, time\); \}\);\s*ultActing\.weave\(ctx, null, time\);/);
 });
+test('the three lions weave through the rows together, never at rest, and bite in passing at the very moment of the blow',()=>{
+ const u=acts.ultimate,A=u.acting,F=A.flyers;assert.equal(F.length,3);
+ assert.deepEqual(F.flatMap(f=>f.bites).sort((a,b)=>a-b),u.hits.slice(6,12));assert.deepEqual(Object.keys(A.bites).map(Number),[6,7,8,9,10,11]);
+ for(const f of F){assert.ok(f.pace>1);assert.ok(!f.path.some(k=>k.still));for(const t of f.bites)assert.equal(f.mouth.findLast(m=>m[0]<=t)[1],2);}
+ assert.ok(Math.max(...F.map(f=>f.path[0].at))<u.hits[6]-200&&Math.min(...F.map(f=>f.path.at(-1).at))>u.hits[11]+200,'all three in the air through every bite');
+ // each lion crosses at least two different rows
+ const slot=k=>T.path[T.order[Number(k.ref.slice(3))]]%3;for(const f of F)assert.equal(new Set(f.path.filter(k=>/^hop/.test(k.ref)).map(slot)).size,2);
+ assert.ok(Math.min(...A.biteTrack.map(k=>k.dy??0))<-.3);
+ for(let i=6;i<12;i++)assert.ok(u.sfx.some(q=>q.hit===i&&/ultimate-can-[12]$/.test(q.cue)));
+});
+test('a hit stop paints one moment twice: the flying lions are painted both times',()=>{
+ for(const f of ['battle.html','src/runtime/ult-acting.js'])assert.match(read(f),/function weave\(ctx,u,time\)\{[\s\S]{0,700}if\(!u\)p\.weaveAt=null;/);
+});
 test('no white flash, and the basic attack stays smaller than the ultimate',()=>{
  assert.equal(acts.ultimate.cinematic.impact.flash,0);assert.ok(acts.basic.impact.shake<Math.max(...acts.ultimate.acting.shakes.map(s=>s.amp)));
  for(const g of acts.ultimate.acting.grades)assert.ok(parseInt(g.color.slice(3,5),16)<80,g.color);
