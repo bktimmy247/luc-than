@@ -112,25 +112,52 @@ jobs:
             assert.deepEqual(a.actualOldCrops['vfx-basic-41f384ee.webp'],b.actualOldCrops['vfx-basic-41f384ee.webp'],names[i]+' exact source linger crop creation');
             assert.equal(a.paintSummary.lowMemory,b.paintSummary.lowMemory,names[i]+' exact same paint policy');
             const owner='vfx-ultimate-3e7267cc.webp',caster='ultimate-0-f003baff.webp';
-            const sig=(fr,p)=>JSON.stringify(Object.entries(fr.direct[p]||{}).sort());
-            const ages=x=>{const m=new Map;for(const f of x.paintTrace.filter(f=>f.age!=null)){const q=m.get(f.age)||[];q.push(f);m.set(f.age,q);}return m;};
-            const am=ages(a),bm=ages(b),common=[...am.keys()].filter(k=>bm.has(k)),pixelCommon=common.filter(k=>[...am.get(k),...bm.get(k)].some(f=>f.direct[owner]));
-            assert.ok(pixelCommon.length>0,names[i]+' actual original VFX observed at shared source ages');
-            const signatures=(fs,p)=>[...new Set(fs.map(f=>sig(f,p)))].sort();
-            for(const k of common)assert.deepEqual(signatures(am.get(k),owner),signatures(bm.get(k),owner),names[i]+' exact old owner paints at common source age '+k);
-            const unique=(x,other,p)=>x.paintTrace.filter(fr=>fr.age==null||!other.has(fr.age)).reduce((n,f)=>n+Object.values(f.direct[p]||{}).reduce((q,v)=>q+v,0),0);
-            const commonDraws=(m,p)=>common.reduce((z,k)=>z+m.get(k).reduce((n,f)=>n+Object.values(f.direct[p]||{}).reduce((q,v)=>q+v,0),0),0);
-            for(const p of [owner,caster]){
-              assert.equal(a.actualOldPages[p],unique(a,bm,p)+commonDraws(am,p),names[i]+' baseline every raw draw attributed to a painted age');
-              assert.equal(b.actualOldPages[p],unique(b,am,p)+commonDraws(bm,p),names[i]+' candidate every raw draw attributed to a painted age');
+            // Old empty-ground fillers are intentionally sampled by the existing seeded planner;
+            // an extra atlas can make preflight longer, hence absolute start seeds may differ.
+            // Prove exact original planner output at each ACTUAL seed, all mandatory target strikes
+            // and all actually planned filler pieces draw, and isolate only that intentional randomness.
+            const mandatory=x=>x.oldStrikePlan.actual.filter(p=>!p.fill).map(p=>[p.id,p.x,p.y,p.h,p.T]).sort((p,q)=>p[0].localeCompare(q[0]));
+            for(const x of [a,b]){
+              assert.equal(x.oldStrikePlan.seed,((x.oldStrikePlan.start|0)^311)>>>0,names[i]+' exact original fill seed');
+              assert.deepEqual(x.oldStrikePlan.actual,x.oldStrikePlan.expected,names[i]+' original deterministic planner at its actual seed');
+              assert.deepEqual(Object.keys(x.oldTargetPainted).sort(),x.targets.slice().sort(),names[i]+' every mandatory old target strike painted');
+              assert.deepEqual(Object.keys(x.oldFillPainted).sort(),x.oldStrikePlan.actual.filter(p=>p.fill).map(p=>[p.x,p.y,p.T].join(',')).sort(),names[i]+' every native seed-dependent original filler painted');
             }
-            // The indirect linger is a wall-clock loop. Compare every common actual wall-clock sample
-            // relative to the first native stage contact, not an arbitrary number of render callbacks.
+            assert.deepEqual(mandatory(a),mandatory(b),names[i]+' exact old target plan and time');
+            const sig=box=>JSON.stringify(Object.entries(box||{}).sort());
+            const ages=x=>{const m=new Map;for(const f of x.paintTrace.filter(f=>f.age!=null)){const q=m.get(f.age)||[];q.push(f);m.set(f.age,q);}return m;};
+            const am=ages(a),bm=ages(b),common=[...am.keys()].filter(k=>bm.has(k)),pixelCommon=common.filter(k=>[...am.get(k),...bm.get(k)].some(f=>Object.keys(f.oldCore).length));
+            assert.ok(pixelCommon.length>0,names[i]+' actual original core VFX observed at shared source ages');
+            const signatures=fs=>[...new Set(fs.map(f=>sig(f.oldCore)))].sort();
+            for(const k of common)assert.deepEqual(signatures(am.get(k)),signatures(bm.get(k)),names[i]+' exact old stage/mandatory strike paints at common source age '+k);
+            const casterSigs=fs=>[...new Set(fs.map(f=>JSON.stringify(f.caster.map(x=>x[0]))))].sort();
+            for(const k of common)assert.deepEqual(casterSigs(am.get(k)),casterSigs(bm.get(k)),names[i]+' exact old caster display frames at common source age '+k);
+            assert.deepEqual([...new Set(a.actualCasterFrames)].sort((x,y)=>x-y),[...new Set(b.actualCasterFrames)].sort((x,y)=>x-y),names[i]+' exact original successful caster display frame set');
+            const sumBox=x=>Object.values(x||{}).reduce((n,v)=>n+v,0);
+            const core=x=>x.paintTrace.reduce((n,f)=>n+sumBox(f.oldCore),0),fill=x=>x.paintTrace.reduce((n,f)=>n+sumBox(f.oldFill),0);
+            for(const x of [a,b]){
+              assert.equal(x.actualOldPages[owner],core(x)+fill(x)+sumBox(x.oldOffFrame[owner]),names[i]+' every raw old owner draw attributed to core/fill/offscreen');
+              assert.equal(fill(x),sumBox(x.oldFillPainted),names[i]+' every seed-dependent actual fill draw accounted');
+              assert.equal(x.actualOldPages[caster],x.paintTrace.reduce((n,f)=>n+sumBox(f.direct[caster]),sumBox(x.oldOffFrame[caster])),names[i]+' every raw old caster atlas draw attributed, including offscreen cache creation');
+            }
+            if(a.paintSummary.activeAccepted===b.paintSummary.activeAccepted&&common.length===am.size&&common.length===bm.size){
+              assert.equal(core(a),core(b),names[i]+' exact core counts when all active source ages sampled together');
+              assert.equal(a.actualOldPages[owner]-b.actualOldPages[owner],fill(a)-fill(b)+sumBox(a.oldOffFrame[owner])-sumBox(b.oldOffFrame[owner]),names[i]+' raw owner difference solely explained by original seed-dependent fill draws');
+            }
+            // The indirect linger is a wall-clock loop. Actual live linger state is checked on
+            // every interior accepted paint by both native jobs. At shared wall ages exact counts;
+            // opposite low-memory paint phases must retain the whole observed live window.
             const linger=x=>new Map(x.paintTrace.filter(f=>f.sinceHit!=null).map(f=>[f.sinceHit,f.linger]));
             const al=linger(a),bl=linger(b),lc=[...al.keys()].filter(k=>bl.has(k)&&(al.get(k)>0||bl.get(k)>0));
-            assert.ok(lc.length>0,names[i]+' actual common linger wall samples');
             for(const k of lc)assert.equal(al.get(k),bl.get(k),names[i]+' original linger on common contact-relative paint '+k);
-            console.log('KH_FULL_PAINT_SAMPLING',names[i],JSON.stringify({before:a.paintSummary,after:b.paintSummary,common:common.length,ownerCommon:pixelCommon.length,lingerCommon:lc.length,oldBefore:a.actualOldPages,oldAfter:b.actualOldPages,lingerBefore:a.actualLinger,lingerAfter:b.actualLinger}));
+            const window=x=>[...linger(x).entries()].filter(z=>z[1]>0).map(z=>z[0]);
+            const aw=window(a),bw=window(b);assert.ok(aw.length&&bw.length);
+            if(!lc.length){
+              assert.ok(a.paintSummary.lowMemory&&b.paintSummary.lowMemory,names[i]+' disjoint actual linger sampling only under 30Hz throttle');
+              assert.equal(a.actualLinger,b.actualLinger,names[i]+' exact full old linger count on opposite paint phases');
+              assert.ok(Math.abs(aw[0]-bw[0])<=34&&Math.abs(aw.at(-1)-bw.at(-1))<=34,names[i]+' full old linger window within one native 30Hz paint interval');
+            }
+            console.log('KH_FULL_PAINT_SAMPLING',names[i],JSON.stringify({before:a.paintSummary,after:b.paintSummary,common:common.length,ownerCommon:pixelCommon.length,lingerCommon:lc.length,oldBefore:a.actualOldPages,oldAfter:b.actualOldPages,seedBefore:a.oldStrikePlan.seed,seedAfter:b.oldStrikePlan.seed,fillPiecesBefore:a.oldStrikePlan.actual.filter(x=>x.fill).length,fillPiecesAfter:b.oldStrikePlan.actual.filter(x=>x.fill).length,fillDrawsBefore:fill(a),fillDrawsAfter:fill(b),coreBefore:core(a),coreAfter:core(b),casterFramesBefore:a.actualCasterFrames.length,casterFramesAfter:b.actualCasterFrames.length,lingerBefore:a.actualLinger,lingerAfter:b.actualLinger}));
             if(names[i].includes('missing-page')){assert.deepEqual(b.actualNewDraws,{});assert.ok(b.retry?.contacts===6&&b.retry.tail>=190&&b.retry.linger>0&&Object.values(b.retry.newDraws).some(x=>x>0));}else assert.ok(Object.keys(b.actualNewDraws).length===1&&Object.keys(b.actualNewCrops).length>=5);
             console.log('KH_FULL_PARITY',names[i],JSON.stringify({targets:b.targets.length,releaseHit:b.cueGap,done:b.doneFromActive,hp:b.hpDelta,cache:b.assets.bytes,max:b.assets.maxBytes,actual:b.actualNewDraws}));
           }
