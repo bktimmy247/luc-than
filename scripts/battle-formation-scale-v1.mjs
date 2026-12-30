@@ -141,7 +141,7 @@ const RUNTIME_LAYOUT=`const PORTRAIT_FORMATION=Object.freeze({rows:Object.freeze
   function battleCharacterScale(unit){
     const size=(typeof view!=="undefined"&&view.width>0&&view.height>0)?view:battleViewportSize();
     const base=battleUsesCompactFormation(size.width,size.height)?BATTLE_CHARACTER_SCALE.portrait:BATTLE_CHARACTER_SCALE.desktop;
-    return base*battleHeroVisualScale(unit);
+    return base*battleHeroVisualScale(unit)*(typeof authoredGrowth==='function'?authoredGrowth(unit):1);
   }
   function battleCharacterHorizontalScale(unit){
     const size=(typeof view!=="undefined"&&view.width>0&&view.height>0)?view:battleViewportSize();
