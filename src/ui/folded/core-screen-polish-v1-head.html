@@ -1095,7 +1095,9 @@ html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-vi
   text-align:center;white-space:normal;
 }
 html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill>span:not(.hv-scene-skill-seal){
-  display:block!important;font:inherit!important;color:inherit!important;line-height:1.25!important;white-space:normal!important;
+  display:block!important;width:auto!important;height:auto!important;max-width:100%;flex:0 0 auto;
+  background:none!important;text-shadow:none!important;font:inherit!important;color:inherit!important;
+  line-height:1.25!important;white-space:nowrap!important;
 }
 html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill-seal{
   width:clamp(48px,14.4vw,56px)!important;height:clamp(48px,14.4vw,56px)!important;flex:0 0 auto;
@@ -1144,8 +1146,14 @@ html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-vi
   border:0!important;box-shadow:none!important;color:#fff0ba!important;
   font:700 17px/1.1 'Noto Serif','Times New Roman',serif!important;text-shadow:0 1px 3px #42140d!important;
 }
-html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] :is(.vc-skill-understood,.hv-scene-skill):focus-visible{
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-skill-understood:focus-visible{
   outline:2px solid #ffe2a1!important;outline-offset:2px!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill:focus-visible{
+  outline:none!important;
+}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-popup-skills .hv-scene-skill:focus-visible .hv-scene-skill-seal{
+  outline:2px dashed #ffe2a1!important;outline-offset:3px!important;
 }
 @media(max-height:620px){
   html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"]{max-height:92dvh!important;padding:7px 11px 9px!important}

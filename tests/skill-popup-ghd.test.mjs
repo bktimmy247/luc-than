@@ -17,6 +17,7 @@ test('one skin applies only to the skill dialog, with existing GHD art and synch
  for(const asset of ['wood.webp','plaque.webp','btn-red.webp'])assert.ok(added.includes('assets/ui/kit/ghd/'+asset));
  assert.ok(added.includes('background-color:#41160e!important'));
  assert.ok(added.includes('overflow-y:auto!important'));assert.ok(added.includes('min-height:0'));
+ assert.ok(added.includes('background:none!important;text-shadow:none!important;font:inherit!important'));
  assert.ok(added.includes('aria-pressed="true"'));assert.ok(added.includes('font:700 clamp(16px,4.5vw,19px)'));
 });
 test('skill popup preserves real skill description and derives cost from original heading',()=>{
