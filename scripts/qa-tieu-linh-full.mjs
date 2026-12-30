@@ -59,7 +59,14 @@ function encode(dir,name,count,cues,t0){
  return {clip:name+'.mp4',frames:count,cues:selected.map(({cue,delay,start,ms,gain})=>({cue,delay,start,ms,gain})),info};
 }
 for(const cfg of cases){
- const row={...cfg};results.push(row);const dir=join(OUT,cfg.name);mkdirSync(dir,{recursive:true});
+ // Actual iPhone-UA render() caps paint at time-lastPaint >= 1000/30.
+ // With accumulated 1000/60 IEEE-754 ticks the threshold alternates between
+ // two and three ticks, producing arbitrary render phase across native starts.
+ // Sample cold iPhone cases at the native cap plus 1 microsecond, WITHOUT
+ // touching render(), its cap, cache, timer scheduling, or the combat clock.
+ // Normal player review footage stays exact 60 fps. Same 3.167s tail duration.
+ const frameStep=cfg.ios?1000/30+.001:STEP,tailFrames=cfg.ios?95:190;
+ const row={...cfg,sampleWallMs:frameStep,tailFrames};results.push(row);const dir=join(OUT,cfg.name);mkdirSync(dir,{recursive:true});
  const p=await br.page(cfg.w,cfg.h,cfg.dpr);const requestFrom=br.requestLog.length;
  try{
   const foe=cfg.side==='player'?'enemy':'player',session='peach-'+label+'-'+cfg.name;
@@ -111,13 +118,13 @@ for(const cfg of cases){
  const cache=window.__HV_NATIVE_ATLAS_CACHE,ensure=cache.ensure.bind(cache);cache.ensure=(k,c)=>{const im=ensure(k,c);if(k.includes('vfx-tieu-full-grove'))__tlAdmission.push([performance.now(),k,!!im,!!(im?.complete&&im.naturalWidth)]);return im;};
  window.__HV_VFX_TIMING_PROOF_ENABLED=true;window.__HV_VFX_TIMING_PROOF=[];
  const S=window.HonVietSfx;if(S&&S.play){const base=S.play.bind(S);const w=(c,o)=>{__cues.push([performance.now(),c,{accent:o?.accent||null,gain:o?.gain??1,sampleCue:o?.sampleCue||null,cuePerformanceMs:o?.cuePerformanceMs??null}]);return base(c,o)};try{S.play=w}catch(e){}if(S.play!==w)window.HonVietSfx=new Proxy(S,{get:(t,k)=>k==='play'?w:typeof t[k]==='function'?t[k].bind(t):t[k]});}__FC.freeze();})()`);
-  for(let i=0;i<4;i++)await p.evaluate(`__FC.step(${STEP})`);
+  for(let i=0;i<4;i++)await p.evaluate(`__FC.step(${frameStep})`);
   const wall0=await p.evaluate(`(()=>{const t=performance.now();window.__castDone=0;window.__castStartDate=Date.now();__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>window.__castDone=ok?performance.now():-1,e=>{window.__castDone=-1;__cues.push([performance.now(),'ERR '+e]);});return t;})()`);
   let active=null,n=0,done=0,frames=0,t0=null;const wanted=[1800,2440,2850,3140,3370,3800,4500,5500],stills=[],hpSteps=[],ages=[],flashSamples=[];let peakBytes=0;
   if(cfg.clip){mkdirSync(join(dir,'frames'),{recursive:true});const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:82});writeFileSync(join(dir,'frame-before.jpg'),Buffer.from(im.data,'base64'));}
   for(;n<(cfg.fallback?1600:1200);n++){
-   if(cfg.fallback)await sleep(STEP);
-   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${STEP});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp,u.shield||0]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],cache:__HV_NATIVE_ATLAS_CACHE.inspect().bytes,max:__HV_NATIVE_ATLAS_CACHE.inspect().maxBytes});})()`));
+   if(cfg.fallback)await sleep(frameStep);
+   const q=JSON.parse(await p.evaluate(`(async()=>{await __FC.step(${frameStep});const a=(__HV_AUTHORED_QA().actions||[]).find(x=>x.actor==='me');const hp=__HON_VIET__.getUnits().map(u=>[u.id,u.hp,u.shield||0]);return JSON.stringify({done:window.__castDone,age:a?.age??null,t:performance.now(),hp,a:a?.targets||[],cache:__HV_NATIVE_ATLAS_CACHE.inspect().bytes,max:__HV_NATIVE_ATLAS_CACHE.inspect().maxBytes});})()`));
    peakBytes=Math.max(peakBytes,q.cache);assert.ok(q.cache<=q.max,'live atlas cap');if(q.age!=null&&active==null){active=q.t;t0=q.t;row.targets=q.a;}
    if(q.age!=null&&!row.nativePlan){const plan=await p.evaluate('window.__HV_TL_PLAN_QA()');if(plan)row.nativePlan={hits:plan.hits,targets:plan.targets,plan:plan.plan,rate:plan.rate};}
    if(q.age!=null&&q.age>=3140&&!row.lingerPlan){const lp=await p.evaluate('__HV_FLOURISH_QA.lingers()');if(lp.length===cfg.n)row.lingerPlan=lp.map(({x,y,h,ms,battle})=>({x,y,h,ms,battle}));}
@@ -131,10 +138,10 @@ for(const cfg of cases){
     const mark=wanted.shift();const name='age-'+mark+'.jpg';const im=await p.send('Page.captureScreenshot',{format:'jpeg',quality:88});writeFileSync(join(dir,name),Buffer.from(im.data,'base64'));stills.push({mark,actual:q.age,file:name});
 
    }
-   if(q.done){assert.ok(q.done>0,'native action failed');if(!done){done=n;row.after=await p.evaluate(snapExpr);}if(n>=done+190)break;}
+   if(q.done){assert.ok(q.done>0,'native action failed');if(!done){done=n;row.after=await p.evaluate(snapExpr);}if(n>=done+tailFrames)break;}
   }
   assert.ok(active!==null&&done>0,'native cast did not finish');assert.ok(stills.length>=6,'native markers captured');
-  assert.ok(row.after&&n>=done+190,'full recovery and tail');row.afterTail=await p.evaluate(snapExpr);row.hpSteps=hpSteps;row.stills=stills;row.activeMs=Math.round(active-wall0);
+  assert.ok(row.after&&n>=done+tailFrames,'full recovery and tail');row.afterTail=await p.evaluate(snapExpr);row.hpSteps=hpSteps;row.stills=stills;row.activeMs=Math.round(active-wall0);
   row.peakBytes=peakBytes;if(cfg.ios)assert.ok(peakBytes<=row.definedBudget,'actual iPhone-path decode peak '+peakBytes+' within '+row.definedBudget);row.completed=true;row.ages=ages.filter((_,i)=>i%20===0);row.doneFromActive=Math.round((await p.evaluate('window.__castDone'))-active);
   row.cues=await p.evaluate('window.__cues');row.releaseCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate')?.[0]??null;row.hitCue=row.cues.find(x=>x[1]==='tieu-linh-ultimate-hit')?.[0]??null;row.cueGap=row.releaseCue!=null&&row.hitCue!=null?Math.round(row.hitCue-row.releaseCue):null;
   const hpd=row.before.map(a=>{const b=row.after.find(x=>x.id===a.id);return [a.id,b.hp-a.hp]});row.hpDelta=hpd;
@@ -185,8 +192,8 @@ for(const cfg of cases){
   if(cfg.fallback&&label==='candidate'){
    await p.send('Network.setBlockedURLs',{urls:[]});
    await p.evaluate(`(()=>{window.__tlNew={};window.__tlOld={};window.__tlCrops={};window.__tlNewCrops={};window.__tlLingers=0;window.__tlErrors=[];window.__retryDone=0;window.__retryBefore=${snapExpr};__HON_VIET__.qaForceAuthoredAction('me','ultimate').then(ok=>window.__retryDone=ok?performance.now():-1,e=>window.__retryDone=-1);})()`);
-   let d=0,j=0,peak=0;for(;j<1600;j++){await sleep(STEP);const q=await p.evaluate(`(async()=>{await __FC.step(${STEP});const c=__HV_NATIVE_ATLAS_CACHE.inspect();return {done:__retryDone,bytes:c.bytes,max:c.maxBytes}})()`);assert.ok(q.done>=0);peak=Math.max(peak,q.bytes);assert.ok(q.bytes<=q.max);if(q.done){if(!d)d=j+1;if(j>=d+190)break;}}
-   assert.ok(d&&j>=d+190,'same actor retry full recovery');
+   let d=0,j=0,peak=0;for(;j<1600;j++){await sleep(frameStep);const q=await p.evaluate(`(async()=>{await __FC.step(${frameStep});const c=__HV_NATIVE_ATLAS_CACHE.inspect();return {done:__retryDone,bytes:c.bytes,max:c.maxBytes}})()`);assert.ok(q.done>=0);peak=Math.max(peak,q.bytes);assert.ok(q.bytes<=q.max);if(q.done){if(!d)d=j+1;if(j>=d+tailFrames)break;}}
+   assert.ok(d&&j>=d+tailFrames,'same actor retry full recovery');
    row.retry={before:await p.evaluate('__retryBefore'),after:await p.evaluate(snapExpr),old:await p.evaluate('__tlOld'),newDraws:await p.evaluate('__tlNew'),lingers:await p.evaluate('__tlLingers'),peak};for(const k of ['vfx-basic-fe412f5e.webp','vfx-ultimate-72edc3f3.webp','ultimate-0-4073820c.webp'])assert.ok(row.retry.old[k]>0);
    assert.ok(row.retry.lingers>0&&Object.values(row.retry.newDraws).some(x=>x>0),'same actor restored new and full old native material');assert.deepEqual(await p.evaluate('__tlErrors'),[]);
   }
