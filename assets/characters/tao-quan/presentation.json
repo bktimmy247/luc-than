@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_tao_quan",
+  "aliases": [
+    "tao-quan",
+    "hero_splus_tao_quan",
+    "tao_quan"
+  ],
+  "referenceBodyHeight": 218,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 218,
+      "footX": 153,
+      "footY": 215.8
+    },
+    "run": {
+      "bodyHeight": 218,
+      "footX": 174,
+      "footY": 236.8
+    },
+    "basic": {
+      "bodyHeight": 218,
+      "footX": 198,
+      "footY": 277.8
+    },
+    "ultimate": {
+      "bodyHeight": 218,
+      "footX": 205,
+      "footY": 266.6
+    },
+    "hit": {
+      "bodyHeight": 218,
+      "footX": 183,
+      "footY": 259.2
+    },
+    "fall-die": {
+      "bodyHeight": 218,
+      "footX": 279,
+      "footY": 270.3
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261230-043112: one shared scale for every state; body 352px / foot line 382px measured from idle alpha at full cell, x0.62."
+}
