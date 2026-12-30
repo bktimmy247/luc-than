@@ -118,6 +118,51 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "c0426804bf5cd04fbdf47fa195155f749f3ff431f4183426b029987a08a9bd04",
       "bytes": 57508
+    },
+    "vfx-nd-full-grove": {
+      "file": "vfx-nd-full-grove-e5ba591f.webp",
+      "frames": 32,
+      "cols": 8,
+      "rows": 4,
+      "cellW": 304,
+      "cellH": 240,
+      "atlasWidth": 2432,
+      "atlasHeight": 960,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 152,
+      "foot": 120,
+      "role": "Full additive mushroom grove: wet soil mycelium 0–7; staggered solid purple cap forest 8–15; toxic pressure and torn matter at native contact 16–23; settled spore and soil debris 24–31. Original stage, old strikes, wash, linger and bloom unchanged.",
+      "generator": "scripts/hero/build-nam-doc-full.py (fixed seed offline recompose of six original V5 painted pages; no new dependencies)",
+      "sourceRevision": "61d0ffc04fa76656063f27689c8473c3387b6a32",
+      "sourceMaterials": [
+        {
+          "file": "vfx-bd-fungus-v4-crown-8aaf8068.webp",
+          "sha256": "8aaf80681365871db97020fd25c542fa9adf35a2b10676f56d2710a724a04f5f"
+        },
+        {
+          "file": "vfx-bd-fungus-v4-plume-4692e1ec.webp",
+          "sha256": "4692e1ecabb0eac3d27cdb05e5f6036667f31368615342228c2b32bf407eed65"
+        },
+        {
+          "file": "vfx-bd-fungus-v4-ground-ed7b4f93.webp",
+          "sha256": "ed7b4f9373781cfe0c2e225de3d7afb37454ddaa4af3137b20db1917a6a81249"
+        },
+        {
+          "file": "vfx-bd-fungus-v4-shock-d1abf98f.webp",
+          "sha256": "d1abf98fde95eefeaa2ac54e1ca5b377152978c351cf16f040c33fb7e6be827c"
+        },
+        {
+          "file": "vfx-bd-fungus-v4-atmosphere-ee57dd68.webp",
+          "sha256": "ee57dd6814354e482990bb7b1bb9d00633817c1ab230e132f840d187ed1d653a"
+        },
+        {
+          "file": "vfx-bd-fungus-v4-flakes-b969da11.webp",
+          "sha256": "b969da1171adfd7f01826eac8cd33d490690014e9afb93c96185d046efd2f276"
+        }
+      ],
+      "sha256": "e5ba591f769fd7bc486b7a905b8a8b9fc19e5df0d1911a5df5b1fa5e4537cb36",
+      "bytes": 2028228
     }
   },
   "sfx": {
