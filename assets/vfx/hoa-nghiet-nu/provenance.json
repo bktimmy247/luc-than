@@ -117,6 +117,31 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "4f0f4c8342743dff93e047e0c58db5cc0b64ec5771ccedbc7734ec8503a810fb",
       "bytes": 43348
+    },
+    "vfx-hoan-full-crimson": {
+      "file": "vfx-hoan-full-crimson-ab97e22e.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 288,
+      "cellH": 216,
+      "atlasWidth": 2304,
+      "atlasHeight": 648,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 144,
+      "foot": 108,
+      "role": "Additive crimson blossom: rear canopy 0–5, massive owner flower maw with painted corolla 6–12, roots and loam 13–18, petals and debris 19–23. Original stage, sweep, strike, wash and linger untouched.",
+      "generator": "scripts/hero/build-hoa-nghiet-full.py; fixed seed prepainted material, source methods adapted from prior 0d2bf232 V3",
+      "sourceRevision": "0d2bf232f8bfdc1769c4f9b58b2c37176abf2cdd",
+      "sourceMaterials": [
+        {
+          "file": "vfx-ultimate-52f51e0a.webp",
+          "sha256": "52f51e0a21e2d1c87c97a88d3105070b55e968fa94fdf59344ab79e6efc71bad"
+        }
+      ],
+      "sha256": "ab97e22ef5d23cb824d576e871c1a4118556751da451dd6a6cedaaaf05355275",
+      "bytes": 848044
     }
   },
   "sfx": {
