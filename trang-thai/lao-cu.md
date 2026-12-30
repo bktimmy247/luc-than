@@ -1,5 +1,5 @@
-# lao-cu: ĐÃ GỘP
-- Trạng thái: CHỜ DUYỆT
+# Lão Cừ (Hỏa, SSR, hộ vệ trâu giáp)
+- Trạng thái: ĐÃ GỘP
 - Ai đang làm: Bên A
 - Cập nhật: 2026-12-30 14:13
 - Nhánh, PR: PR 772, đã gộp 14:12 (bb28f338), giọng 2
