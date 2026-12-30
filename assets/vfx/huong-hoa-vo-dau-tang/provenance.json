@@ -118,6 +118,31 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "06b5f0051be73c598144989966e19c916917d91ac7ae312290499451eab08cc3",
       "bytes": 22260
+    },
+    "vfx-hh-full-incense": {
+      "file": "vfx-hh-full-incense-7be8b0c7.webp",
+      "frames": 24,
+      "cols": 6,
+      "rows": 4,
+      "cellW": 240,
+      "cellH": 176,
+      "atlasWidth": 1440,
+      "atlasHeight": 704,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 120.0,
+      "foot": 88.0,
+      "role": "Additive physical incense: bronze censer 0–4, grounded fracture 5–8, incense shafts 9–13, cinder blast 14–18, traveling ash procession 19–23; original ritual unaffected",
+      "sha256": "7be8b0c718bfc874a972e204a395f2526027f5c1652aeb8035e3dacba2a5e680",
+      "bytes": 784870,
+      "sourceRevision": "912245128ed30c9a544be7747ef111fd9ea67a40",
+      "sourceMaterials": [
+        {
+          "file": "scripts/hero/art/huong-hoa-v9-censer-source.png",
+          "sha256": "d237ad3724b30246f106b7b70f073b470b81b4eb1b62c5f47f900eae540c3dfa"
+        }
+      ],
+      "generator": "scripts/hero/build-huong-hoa-full.py; fixed seed supersampled Numpy/Pillow lit smoke, no runtime procedural art"
     }
   },
   "sfx": {

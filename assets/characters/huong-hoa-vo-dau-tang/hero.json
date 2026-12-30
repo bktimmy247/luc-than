@@ -277,8 +277,108 @@
               "entryMs": 200,
               "at": 40,
               "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng khói hương bùng lên dưới chân từng địch"
+            },
+            {
+              "clip": "vfx-hh-full-incense",
+              "frames": [
+                0,
+                4
+              ],
+              "impact": 2,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.55,
+              "lift": -0.3,
+              "x": 0.4,
+              "y": 0.08,
+              "entry": "fall",
+              "entryMs": 440,
+              "from": 0.95,
+              "at": -260,
+              "until": 2730,
+              "fade": 240,
+              "alpha": 1,
+              "source": "owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)"
+            },
+            {
+              "clip": "vfx-hh-full-incense",
+              "frames": [
+                5,
+                8
+              ],
+              "impact": 6,
+              "layer": "under",
+              "size": [
+                1.26,
+                1.4
+              ],
+              "lift": -0.62,
+              "entry": "pop",
+              "entryMs": 240,
+              "at": -180,
+              "until": 2930,
+              "fade": 200,
+              "alpha": 0.9,
+              "mirror": "alt",
+              "source": "owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)"
+            },
+            {
+              "clip": "vfx-hh-full-incense",
+              "frames": [
+                9,
+                13
+              ],
+              "impact": 11,
+              "layer": "under",
+              "size": [
+                1.04,
+                1.25
+              ],
+              "lift": -0.04,
+              "entry": "rise",
+              "entryMs": 320,
+              "at": -280,
+              "until": 2700,
+              "fade": 220,
+              "alpha": 0.96,
+              "mirror": "alt",
+              "source": "owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)"
+            },
+            {
+              "clip": "vfx-hh-full-incense",
+              "frames": [
+                14,
+                18
+              ],
+              "impact": 14,
+              "size": [
+                1.2,
+                1.45
+              ],
+              "lift": -0.47,
+              "entry": "none",
+              "at": 0,
+              "fade": 170,
+              "alpha": 0.94,
+              "mirror": "alt",
+              "source": "owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)"
             }
-          ]
+          ],
+          "sweep": {
+            "clip": "vfx-hh-full-incense",
+            "frames": [
+              19,
+              23
+            ],
+            "from": 1650,
+            "to": 2280,
+            "size": 1.45,
+            "lift": 0.3,
+            "lanes": 3,
+            "laneLag": 35,
+            "trail": 0,
+            "source": "owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)"
+          }
         }
       }
     },
