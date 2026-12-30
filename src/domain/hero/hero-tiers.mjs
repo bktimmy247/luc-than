@@ -21,7 +21,7 @@ const HERO_TIERS = Object.freeze({
   // (Long Kỳ Lệnh Chủ, #619; #620 chủ dự án xếp vào Thủy).
   // Hỏa: 14 SSR, 4 SR, 2 S
   ong_hang_pho: 'ssr', bach_dien: 'ssr', co_nuong: 'ssr', chu_tuoc_hoa_than: 'ssr', hoa_tinh_lan: 'ssr', kim_o_chien_than: 'ssr',
-  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr', hoa_co: 'ssr', song_dong: 'ssr', hong_tuyen: 'ssr', phu_tram: 'ssr', luu_ly: 'ssr', tao_quan: 'ssr',
+  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr', hoa_co: 'ssr', song_dong: 'ssr', hong_tuyen: 'ssr', phu_tram: 'ssr', luu_ly: 'ssr', lao_cu: 'ssr', tao_quan: 'ssr',
   can_hon_phan_quan: 'ss', chi_dien_hon_su: 'ss', tam_lo_hong_nu: 'ss', xich_nhat_dao_dong: 'ss',
   chuc_long_hoa_dong: 's', huong_hoa_vo_dau_tang: 's',
   // Kim: 14 SSR, 4 SR, 2 S

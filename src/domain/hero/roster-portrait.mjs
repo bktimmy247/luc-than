@@ -76,6 +76,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/kim-tien/portrait-*.webp':[54,26,9], // Eye centre from the 5% portrait grid 2026-12-28; the scissors are not the face.
   'assets/characters/phu-dong/portrait-*.webp':[46.7,34.5,10], // Eye centre from the 5% portrait grid 2026-12-30.
   'assets/characters/tao-quan/portrait-*.webp':[49.4,35,10], // Eye centre from the 5% portrait grid 2026-12-30.
+  'assets/characters/lao-cu/portrait-*.webp':[44.8,32,10], // Eye centre from the 5% portrait grid 2026-12-30.
   'assets/characters/lan-vu/portrait-*.webp':[52,30,9], // Eye centre from the 5% portrait grid 2026-12-28; the lion head is not the face.
   'assets/characters/phu-tram/portrait-*.webp':[55,41,9], // Eye centre from the 5% portrait grid 2026-12-28; the torch is not the face.
   'assets/characters/phong-dien/portrait-*.webp':[56,36,9], // Eye centre from the 5% portrait grid 2026-12-27; the kite is not the face.
