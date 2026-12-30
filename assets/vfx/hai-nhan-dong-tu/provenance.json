@@ -208,6 +208,38 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "0f77d36132a9e8097693c06b5af0fbc2d1c19961c9ca314262732a7939d7b7dd",
       "bytes": 188064
+    },
+    "vfx-hn-full-material": {
+      "file": "vfx-hn-full-material-2229adfd.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 240,
+      "cellH": 208,
+      "atlasWidth": 1920,
+      "atlasHeight": 624,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 120.0,
+      "foot": 104.0,
+      "role": "Animated thick tidal floor 0..5, rising water walls 6..11, forward breaking surge 12..17, directional curling wave 18..23; additive only, original eye and entire abyss remain",
+      "generator": "scripts/hero/build-hai-nhan-full.py",
+      "sha256": "2229adfdd2778727f57f05e946bf17009879fe9817e6a35d6dc5c015490dfd85",
+      "bytes": 774120,
+      "sourceMaterials": [
+        {
+          "file": "vfx-ultimate-0a84381e.webp",
+          "sha256": "0a84381e946bfa3365b77399294f0ba98c340cadbde64617016137576bf5d38f",
+          "sourceFrames": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      ]
     }
   },
   "sfx": {

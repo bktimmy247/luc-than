@@ -222,6 +222,80 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "strike": [
+            {
+              "clip": "vfx-hn-full-material",
+              "frames": [
+                0,
+                5
+              ],
+              "impact": 2,
+              "pieces": "one",
+              "layer": "under",
+              "entry": "pop",
+              "entryMs": 460,
+              "at": -480,
+              "until": 3380,
+              "fade": 430,
+              "size": 3.25,
+              "x": 0,
+              "y": 1.5,
+              "squash": 0.76,
+              "source": "Owner 30/12/2026: ghép toàn bộ ulti cũ với sóng nước, giữ nguyên ngưỡng hit, Nộ và mọi lớp abyss; hồ xoáy sâu lắng đọng tới cuối"
+            },
+            {
+              "clip": "vfx-hn-full-material",
+              "frames": [
+                6,
+                11
+              ],
+              "impact": 8,
+              "pieces": "one",
+              "layer": "under",
+              "entry": "rise",
+              "entryMs": 450,
+              "at": -230,
+              "until": 2710,
+              "fade": 520,
+              "size": 3.35,
+              "x": 0.1,
+              "y": 0.27,
+              "source": "Owner 30/12/2026: ghép toàn bộ ulti cũ với sóng nước, giữ nguyên ngưỡng hit, Nộ và mọi lớp abyss; vách sóng dâng sau địch, giữ mắt biển gốc ở trên"
+            },
+            {
+              "clip": "vfx-hn-full-material",
+              "frames": [
+                12,
+                17
+              ],
+              "impact": 13,
+              "entry": "none",
+              "at": 0,
+              "fade": 270,
+              "size": [
+                1.26,
+                1.43
+              ],
+              "y": 0.52,
+              "mirror": "alt",
+              "source": "Owner 30/12/2026: ghép toàn bộ ulti cũ với sóng nước, giữ nguyên ngưỡng hit, Nộ và mọi lớp abyss; ngọn sóng vỡ trên mỗi H.at thật, không thêm hit"
+            }
+          ],
+          "sweep": {
+            "clip": "vfx-hn-full-material",
+            "frames": [
+              18,
+              23
+            ],
+            "from": 1600,
+            "to": 2214,
+            "size": 1.67,
+            "lanes": 3,
+            "laneLag": 42,
+            "trail": 0,
+            "lift": 0.18,
+            "source": "Owner 30/12/2026: ghép toàn bộ ulti cũ với sóng nước, giữ nguyên ngưỡng hit, Nộ và mọi lớp abyss; luồng nước đến trước đợt va chạm"
           }
         }
       }
