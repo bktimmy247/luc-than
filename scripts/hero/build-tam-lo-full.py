@@ -100,13 +100,38 @@ def descending(i,a):
   t=rng.uniform(.1,.95);dx=-70*t+rng.uniform(-13,14);dy=-100*t+rng.uniform(-6,10)
   draw(im,a['ember'][j%8],x+dx,y+dy,rng.uniform(3,8),rng.uniform(3,7),.85*(1-.65*t),ang=rng.uniform(-90,90))
  return finish(im)
+def flame_lick(seed,phase,heat):
+ # A rising layered flame membrane with turbulent edge, copper-yellow core,
+ # dark red shell and transparent torn tips: physically different from smoke.
+ w,h=108,154;Y,X=np.mgrid[0:h,0:w].astype(np.float32)
+ t=1-Y/(h-1);x=(X-w*.5)/(w*.5)
+ rng=np.random.default_rng(seed)
+ n=np.zeros((h,w),np.float32)
+ for size,amp in [(6,.45),(15,.29),(39,.17),(84,.09)]:
+  raw=np.uint8(rng.random((size,size))*255)
+  n+=np.asarray(Image.fromarray(raw).resize((w,h),Image.Resampling.BICUBIC),np.float32)/255*amp
+ bend=.13*np.sin(t*7+phase)+.11*np.sin(t*14-phase*.7)*t
+ width=(.83*(1-t)**.76+.04)*(.85+.17*np.sin(t*17+phase)+.18*n)
+ d=np.abs(x-bend)/np.maximum(.06,width)
+ rim=np.clip((1-d)*4,0,1)*np.clip((1-t)*8,0,1)
+ curls=.5+.5*np.sin(d*8.8+t*22+phase+n*7)
+ hot=np.clip(.19+.65*(1-d)+.35*curls*n-.21*t,0,1)
+ # Rich amber core, no white or yellow-white flash.
+ rgb=np.stack([95+125*hot,18+144*hot**1.25,7+43*hot],-1)
+ alpha=rim*np.clip(.55+.45*n,0,1)*np.clip(t*14,0,1)*heat
+ out=np.dstack((np.uint8(rgb),np.uint8(alpha*255)));out[out[:,:,3]==0]=0
+ return Image.fromarray(out,'RGBA')
 def eruption(i,a):
  q=i/7;g=sm((q+.07)/.53);f=1-.43*sm((q-.52)/.48);im=plane()
  # Ground ring runs outward before a secondary rolling, irregular blast.
  draw(im,a['ground'][i],152,182,110+176*g,36+47*g,.94*f)
  for j,(x,y,base) in enumerate([(114,133,100),(194,140,90),(151,114,136)]):
   n=sm((q+.17-j*.042)/.48);w=base*(.40+.78*n);h=w*(.82+q*.16)
-  draw(im,a['blast'][(i+j*2)%10],x+(x-151)*g*.29,y-24*n,w,h,(.92-.1*j)*f,grade=(1,.88,.76))
+  draw(im,a['blast'][(i+j*2)%10],x+(x-151)*g*.29,y-24*n,w,h,(.78-.08*j)*f,grade=(1,.76,.72))
+  # Forceful tapered fire jets over the expanding smoke, windward broken tips.
+  for k in range(3):
+   fx=x+(k-1)*25+9*math.sin(i*.9+j+k);fh=(68+20*k+13*j)*(.4+.65*n)*(1-.32*q);fy=174-fh*.48
+   draw(im,flame_lick(370+j*19+k,i*.82+j+k*.2,1),fx,fy,25+12*k,fh,.92*f,ang=(k-1)*13)
  # Physically torn copper/charred chips, ballistic contact, no white star.
  rng=np.random.default_rng(2371)
  for j in range(25):
@@ -120,6 +145,8 @@ def hotfloor(i,a):
  # Molten fissure plate / dust bank retained as visual residue.
  draw(im,a['ground'][i],152,177,284,82,.78*f)
  draw(im,a['ground'][(i+2)%8],151,187,220,55,.67*f,mirror=True,grade=(.83,.6,.72))
+ for l in range(5):
+  hh=35+8*(l%3)*(1-q);draw(im,flame_lick(476+l,i*.8+l,.9),79+l*37,171-hh*.25,15+5*(l%2),hh,.71*f,ang=(l-2)*5)
  for j in range(4):
   x=60+j*62;draw(im,a['blast'][(i+j)%10],x,169-11*g,58+15*g,42+17*g,.25*f,grade=(.57,.46,.50))
  for j in range(20):

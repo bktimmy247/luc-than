@@ -33,7 +33,7 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
         assert.equal(b.source, 'owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)');
       } else if (slug === 'tam-lo-hong-nu' && b.clip === 'vfx-tamlo-full-hearth') {
         assert.equal(b.source, 'owner 30/12/2026: Tâm Lô full additive (giữ hai strike cũ, ba salvo, bloom, wash, linger và hồi máu thật)');
-        assert.equal(clips[b.clip].sha256, '00fbeed03451ad142622127b321d9171bf192eb30b990ab69ff2dcd485d80f73');
+        assert.equal(clips[b.clip].sha256, '09f0e243744abc933fbcf0663cf87d62f19514ed1d054d2ca2f0033bacbe6d8c');
         assert.equal(clips[b.clip].sourceRevision, 'c6044db485685bb85ce6206429f126be40e09857');
         assert.ok(['0,7','8,15','16,23','24,31'].includes(b.frames.join(',')));
       } else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", đợt 3 sau "Đề xuất tiếp"\)/, slug);

@@ -82,7 +82,7 @@ jobs:
           const close=(a,b,key,bound=34)=>assert.ok(Math.abs(a-b)<=bound,key+': '+a+' vs '+b);
           const boxsum=b=>Object.values(b||{}).reduce((a,b)=>a+b,0);
           const perAge=r=>{const m=new Map;for(const f of r.paintTrace.filter(f=>f.age!=null)){const a=m.get(f.age)||[];a.push(f);m.set(f.age,a);}return m;};
-          const groups=['stage','bloom','strike0','strike1'];
+          const groups=['stage','strike0','strike1'];
           const signature=z=>Object.entries(z||{}).map(([key,count])=>{const [page,crop,alpha,blend]=key.split('|');return {page,crop,alpha:Number(alpha),blend,count};}).sort((a,b)=>(a.page+'|'+a.crop+'|'+a.blend).localeCompare(b.page+'|'+b.crop+'|'+b.blend)||a.alpha-b.alpha);
           const eqRole=(x,y,r)=>{const a=signature(x.roles[r]),b=signature(y.roles[r]);return a.length===b.length&&a.every((v,i)=>v.page===b[i].page&&v.crop===b[i].crop&&v.blend===b[i].blend&&v.count===b[i].count&&Math.abs(v.alpha-b[i].alpha)<=.007);};
           const eqFx=(x,y,r)=>{const a=x.effects[r]||[],b=y.effects[r]||[];return a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=.007);};
@@ -106,6 +106,7 @@ jobs:
               assert.ok(x.peak<=x.maxBytes&&x.assets.bytes<=x.assets.maxBytes);assert.deepEqual(x.exceptions,[]);assert.deepEqual(x.missing,[]);
               for(const j of [0,1]){const p=x.oldPlans[j];assert.equal(p.seed,((p.start|0)^(j*7919+311))>>>0);assert.deepEqual(p.actual,p.expected);}
               assert.equal(x.oldPlans[0].actual.length,1,'original large rain strike retained');
+              assert.ok(x.plannedSpawns.every(y=>y.main===false),'original salvo never schedules main piece');assert.equal(x.oldRoles.bloom??0,0,'original bloom decl preserved and exactly inactive on non-main pieces');
               assert.deepEqual(Object.keys(x.oldTargetPainted).sort(),x.targets.slice().sort());assert.equal(boxsum(x.oldTargetPainted),x.oldRoles.strike1);
               assert.ok(x.actualLinger>0);for(const role of groups)assert.ok(x.oldRoles[role]>0,n+' actual original '+role);
               for(const e of ['ring','washGround','washTop'])assert.ok(x.paintTrace.some(f=>f.effects[e]?.length),n+' original '+e);
@@ -113,7 +114,7 @@ jobs:
             const mandatory=x=>x.oldPlans[1].actual.map(p=>[p.id,p.x,p.y,p.h,p.T]).sort((p,q)=>p[0].localeCompare(q[0]));
             assert.deepEqual(mandatory(a),mandatory(b),n+' identical mandatory old strike plan');
             assert.deepEqual(a.oldPlans[0].actual,b.oldPlans[0].actual,n+' identical rain plane');
-            const agesA=perAge(a),agesB=perAge(b),common=[...agesA.keys()].filter(k=>agesB.has(k));let observed={stage:0,bloom:0,strike0:0,strike1:0,ring:0,washGround:0,washTop:0};
+            const agesA=perAge(a),agesB=perAge(b),common=[...agesA.keys()].filter(k=>agesB.has(k));let observed={stage:0,strike0:0,strike1:0,ring:0,washGround:0,washTop:0};
             assert.deepEqual(b.strikeAttemptSummary.failures,[],n+' every requested original basic strike visible');
             for(const k of common){const aa=agesA.get(k),bb=agesB.get(k);
               for(const r of groups)if([...aa,...bb].some(f=>Object.keys(f.roles[r]||{}).length)){observed[r]++;assert.ok(aa.every(x=>bb.some(y=>eqRole(x,y,r)))&&bb.every(y=>aa.some(x=>eqRole(x,y,r))),n+' original '+r+' exact crop/alpha at source age '+k);}

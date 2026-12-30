@@ -120,7 +120,7 @@
       "bytes": 50090
     },
     "vfx-tamlo-full-hearth": {
-      "file": "vfx-tamlo-full-hearth-00fbeed0.webp",
+      "file": "vfx-tamlo-full-hearth-09f0e243.webp",
       "frames": 32,
       "cols": 8,
       "rows": 4,
@@ -143,8 +143,8 @@
         "vfx-tamlo-heal-0-ab68af7e.webp",
         "vfx-tamlo-healground-0-20f6284c.webp"
       ],
-      "sha256": "00fbeed03451ad142622127b321d9171bf192eb30b990ab69ff2dcd485d80f73",
-      "bytes": 1529938
+      "sha256": "09f0e243744abc933fbcf0663cf87d62f19514ed1d054d2ca2f0033bacbe6d8c",
+      "bytes": 1558492
     },
     "vfx-tamlo-full-recovery": {
       "file": "vfx-tamlo-full-recovery-6a85baf7.webp",
