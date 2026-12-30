@@ -119,6 +119,65 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "4e675b2ab32dfc12a0d845ec952a8628fcb48e4fc1cbe9395c422429a00bcc63",
       "bytes": 59296
+    },
+    "vfx-tieu-full-grove": {
+      "file": "vfx-tieu-full-grove-f751dcc9.webp",
+      "frames": 32,
+      "cols": 8,
+      "rows": 4,
+      "cellW": 288,
+      "cellH": 216,
+      "atlasWidth": 2304,
+      "atlasHeight": 864,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 144,
+      "foot": 108,
+      "role": "Additive physical peach grove: six engraved floor seal beats, six layered tree growth beats, seven root thrusts, six pressure bloom bursts, four settling mist/petal cells, three painted screen petal trails. No replaced original stage.",
+      "sha256": "f751dcc92c7aa9f9c75b06e7ed3c7d517c2451543f04e2a44df8b315789c15bd",
+      "bytes": 1094080,
+      "sourceMaterials": [
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-root-5a044ed2.webp",
+          "sha256": "5a044ed29b038896afb13f34593f85969f8ccc28ecc5e3976f04cad7c9db4a2f"
+        },
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-pressure-375755bb.webp",
+          "sha256": "375755bb8851302382cfcc08488b0c42392c01817eb34ac836de261829d70c02"
+        },
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-tree-e9f23457.webp",
+          "sha256": "e9f23457575624e46a400bdde227947cc6863b9ebd85e0d1076a6fe0a6f9d523"
+        },
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-petal-2aea2ecc.webp",
+          "sha256": "2aea2ecce9eed7f8382ae59ccabac65fbdb2088eaee4d8c76e0f891c69866cdf"
+        },
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-bloom-6401676f.webp",
+          "sha256": "6401676f525995bc63bda52a0bbe8d4e4c80740f1d7e24aa1d0c493e5cbcc443"
+        },
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-mist-68e25013.webp",
+          "sha256": "68e25013f0d54c9abf6a32f1f3a32bc8259f3f6961ccfd4a905fcad3bca0e1b9"
+        },
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-floor-70014007.webp",
+          "sha256": "7001400734eed19693d472bd60af2bd69b197a3f1a09906279efab38abe6a782"
+        },
+        {
+          "source": "prior draft #749 original generated/procedural prop, repacked/composited with depth and alpha",
+          "file": "vfx-peach-sigil-d5a735f9.webp",
+          "sha256": "d5a735f9c9894dfec4393d6c5e7f7d516be09f25438f85d5d45ab4948ff04456"
+        }
+      ]
     }
   },
   "sfx": {
