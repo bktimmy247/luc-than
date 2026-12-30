@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. CHƯA CÓ CLIP nên tướng chưa vào danh mục, người chơi chưa thấy. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở VONG_TRIEU trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "vong_trieu",
+  "slug": "vong-trieu",
+  "name": "Vọng Triều",
+  "fullName": "Vọng Triều",
+  "he": "thuy",
+  "faction": "an_ba_dao",
+  "archetype": "ranger",
+  "rarity": "ssr",
+  "color": "#2f8fd0",
+  "role": "Xạ thủ",
+  "weapon": "Cần tre móc ba lưỡi",
+  "gender": "Nam",
+  "age": "Lão niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Lão ngư cả đời ngồi chờ con nước. Lão chưa từng giật cần sớm, và cũng chưa từng để con nào sổng.",
+  "voice": {
+    "lobby": "Suỵt! Câu cá với đánh giặc cũng như nhau thôi. Cứ để nó cắn câu trước đã!",
+    "ultimate": "Cắn câu rồi! Lên!"
+  },
+  "stats": {
+    "hp": 1080,
+    "mp": 60,
+    "atk": 150,
+    "def": 62,
+    "spd": 96
+  },
+  "kit": {
+    "passive": {
+      "name": "Mồi Thả Sẵn",
+      "desc": "Kẻ địch đầu tiên đánh trúng đồng đội đang đeo [Mồi Câu] bị giật câu ngay, chịu 60% Công và mất 10 nộ. Mỗi miếng mồi giật một lần, trên sân chỉ có một miếng mồi của lão."
+    },
+    "basic": {
+      "name": "Giật Cần",
+      "power": 1.0,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Lưỡi câu móc địch hàng sau có % máu thấp nhất, gây 100% Công, rồi thả [Mồi Câu] lên đồng đội ít % máu nhất."
+    },
+    "ultimate": {
+      "name": "Nhất Câu Vạn Lãng",
+      "power": 2.0,
+      "target": "aoe",
+      "hits": 2,
+      "desc": "Giật cả con sóng lên khỏi mặt nước, nhấc toàn đội địch rồi thả rơi, tổng 200% Công lên mỗi địch."
+    }
+  }
+}

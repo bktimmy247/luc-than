@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. CHƯA CÓ CLIP nên tướng chưa vào danh mục, người chơi chưa thấy. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở LUU_LY trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "luu_ly",
+  "slug": "luu-ly",
+  "name": "Lưu Ly",
+  "fullName": "Lưu Ly",
+  "he": "hoa",
+  "faction": "an_ba_dao",
+  "archetype": "healer",
+  "rarity": "ssr",
+  "color": "#f07a2a",
+  "role": "Hồi máu",
+  "weapon": "Ống thổi thủy tinh",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Cô thợ thổi thủy tinh cõng cả cái lò trên lưng. Thứ gì hỏng vào tay cô cũng thành đồ mới.",
+  "voice": {
+    "lobby": "Vỡ rồi à? Đưa đây! Vào lò của ta, thứ gì ra cũng đẹp hơn trước!",
+    "ultimate": "Lửa lên! Nung lại hết!"
+  },
+  "stats": {
+    "hp": 1400,
+    "mp": 60,
+    "atk": 205,
+    "def": 82,
+    "spd": 104
+  },
+  "kit": {
+    "passive": {
+      "name": "Bình Hút Tà",
+      "desc": "Sau mỗi đòn thường hút một hiệu ứng xấu của đồng đội vào bình. Bình đủ 2 hiệu ứng thì đòn thường kế đập bình, trả nguyên cả hai cho kẻ trúng đòn. Dấu ấn riêng của tướng khác thì hóa thành [Thiêu Đốt]."
+    },
+    "basic": {
+      "name": "Quật Ống Thổi",
+      "power": 0.6,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Quật ống thổi vào địch đối diện, gây 60% Công, đồng thời hồi 60% Công cho đồng đội ít % máu nhất."
+    },
+    "ultimate": {
+      "name": "Lò Hồng Tái Sinh",
+      "power": 1.0,
+      "target": "aoe_ally",
+      "hits": 2,
+      "desc": "Thổi vòm thủy tinh úp lên đội mình, hút sạch hiệu ứng xấu, rồi vòm vỡ thành mưa sáng hồi 100% Công cho cả đội. Không gây sát thương."
+    }
+  }
+}

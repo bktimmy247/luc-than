@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 28/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. CHƯA CÓ CLIP nên tướng chưa vào danh mục, người chơi chưa thấy. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở LIM_NUONG trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "lim_nuong",
+  "slug": "lim-nuong",
+  "name": "Lim Nương",
+  "fullName": "Lim Nương",
+  "he": "moc",
+  "faction": "an_ba_dao",
+  "archetype": "guardian",
+  "rarity": "ssr",
+  "color": "#d8417f",
+  "role": "Hộ vệ",
+  "weapon": "Hai cánh cổng gỗ lim",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Người giữ cổng làng. Hai cánh cổng gỗ lim nàng mang theo chưa từng để lọt một ai.",
+  "voice": {
+    "lobby": "Cổng làng đã đóng. Muốn qua thì bước qua ta trước!",
+    "ultimate": "Đóng cổng!"
+  },
+  "stats": {
+    "hp": 1800,
+    "mp": 60,
+    "atk": 190,
+    "def": 122,
+    "spd": 94
+  },
+  "kit": {
+    "passive": {
+      "name": "Đóng Mở Theo Canh",
+      "desc": "Hiệp lẻ cổng đóng: đòn đơn nhắm đồng đội hàng sau dội sang nàng và giảm 30%. Hiệp chẵn cổng mở: kẻ đánh trúng nàng ăn lại 50% Công, mỗi hành động một lần."
+    },
+    "basic": {
+      "name": "Thúc Cổng",
+      "power": 0.8,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Thúc cánh cổng gỗ lim vào địch đối diện, gây 80% Công."
+    },
+    "ultimate": {
+      "name": "Lũy Tre Khép Cổng",
+      "power": 1.0,
+      "target": "aoe",
+      "hits": 2,
+      "desc": "Cổng làng trồi lên giữa sân rồi sập xuống toàn đội địch, tổng 100% Công lên mỗi địch. Cổng của nàng đóng ngay và đóng suốt hiệp sau."
+    }
+  }
+}
