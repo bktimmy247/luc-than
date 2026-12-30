@@ -29,6 +29,31 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
     assert.ok(strikes(c).length >= 1, slug + ': at least one strike');
     assert.ok(c.wash, slug + ': element wash');
     const end = Math.max(u.vfxEnd || 0, u.recovery || 0, ...u.hits);
+    if (slug === 'nam-doc-tieu-vu' && clips['vfx-nd-full-grove']) {
+      // 30/12 owner approved the four additive Nấm layers. Keep the two exact original
+      // 17/12 owner strikes and their provenance; this exception applies only to the new
+      // hash-verified material, never to any preceding owner block or another hero.
+      assert.equal(strikes(c).length, 6, slug);
+      assert.deepEqual(strikes(c).slice(0, 2).map(b => b.clip), ['vfx-ultimate', 'vfx-basic']);
+      const added = strikes(c).slice(2);
+      assert.ok(added.every(b => b.clip === 'vfx-nd-full-grove'), slug);
+      assert.deepEqual(added.map(b => b.source), [
+        'Full additive Nấm: textured wet mycelium forms before release; one fixed rear floor; old wash stays.',
+        'Full additive Nấm: staggered, grounded canopy of five original solid V5 mushroom caps behind enemies; old rings/strike remain.',
+        'Full additive Nấm: toxic pressure bursts at each actual native staged contact; soft short over-layer, leaves old bloom and strike visible.',
+        'Full additive Nấm: native-hit-relative whole-material spore/debris aftermath; no added contacts.'
+      ]);
+      assert.deepEqual(added.map(b => b.frames), [[0,7],[8,15],[16,23],[24,31]]);
+      assert.deepEqual(added.map(b => [b.layer,b.pieces,b.entry]), [
+        ['under','one',undefined], ['under','one','none'],
+        [undefined,'each','none'], ['under','each','none']
+      ]);
+      const material = clips['vfx-nd-full-grove'];
+      assert.equal(material.sha256, 'e5ba591f769fd7bc486b7a905b8a8b9fc19e5df0d1911a5df5b1fa5e4537cb36');
+      assert.equal(material.sourceRevision, '61d0ffc04fa76656063f27689c8473c3387b6a32');
+      assert.deepEqual(c.backdrop.art, ['vfx-basic', 'vfx-nd-full-grove']);
+      assert.equal(c.backdrop.theme, 'preflight-only');
+    }
     for (const b of [...strikes(c), c.sweep, c.wash, c.linger].filter(Boolean)) {
       // 29/12 owner requested retaining the old layers and adding a new authored material layer.
       // This permits only the three named Toán Bàn additions; the older provenance remains mandatory.
@@ -36,6 +61,8 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
         assert.match(b.source,/Owner 29\/12\/2026: ghép ulti mới vào ulti cũ/,slug);
       else if (slug === 'kinh-ho-yeu' && b.clip === 'vfx-kh-full-mirror')
         assert.match(b.source,/Owner 30\/12\/2026: ghép trọn ulti Kính Hồ cũ/,slug);
+      else if (slug === 'nam-doc-tieu-vu' && b.clip === 'vfx-nd-full-grove')
+        assert.match(b.source,/^Full additive Nấm: /,slug);
       else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", sau "tiếp tục đề xuất làm tướng khác"\)/, slug);
       if (b.clip) {
         const cl = clips[b.clip]; assert.ok(cl, `${slug} ${b.clip}`);
@@ -44,8 +71,15 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
       }
     }
     for (const s of strikes(c)) {
-      assert.ok(['under', undefined].includes(s.layer) && ['one', 'fill', undefined].includes(s.pieces), slug + ': known layer/pieces');
-      assert.ok(['fall', 'rise', 'pop', 'unroll', 'none'].includes(s.entry), slug + ': known entry');
+      if (slug === 'nam-doc-tieu-vu' && s.clip === 'vfx-nd-full-grove') {
+        // Exact four layer/pieces/entry combinations asserted above. The existing player
+        // treats omitted entry as none, and 'each' as one per mandatory native target.
+        assert.ok(['under', undefined].includes(s.layer) && ['one','each'].includes(s.pieces), slug);
+        assert.ok(['none',undefined].includes(s.entry), slug);
+      } else {
+        assert.ok(['under', undefined].includes(s.layer) && ['one', 'fill', undefined].includes(s.pieces), slug + ': known layer/pieces');
+        assert.ok(['fall', 'rise', 'pop', 'unroll', 'none'].includes(s.entry), slug + ': known entry');
+      }
       if (s.until) assert.ok(s.until + (s.fade || 240) <= end + 600, slug + ': a held piece ends with the ulti');
     }
     if (c.sweep) assert.ok(c.sweep.from < c.sweep.to && c.sweep.to <= u.hits[0], slug + ': sweep lands by the first hit');
@@ -70,6 +104,19 @@ test('the change is additive: everything main had is unchanged except the stage 
       assert.ok(strikes(u.cinematic).slice(1).every(b => b.clip === 'vfx-kh-full-mirror'), slug);
       assert.equal(w.cinematic.strike.clip, 'vfx-ultimate', slug);
       u.cinematic.strike = strikes(u.cinematic)[0];
+    }
+    if (slug === 'nam-doc-tieu-vu' && !strikes(w.cinematic).some(b => b.clip === 'vfx-nd-full-grove') && strikes(u.cinematic).some(b => b.clip === 'vfx-nd-full-grove')) {
+      // Only strip the four authorized opt-in presentation layers and the no-painter
+      // lease manifest. Everything originally present in main is still compared below.
+      const all = strikes(u.cinematic);
+      assert.equal(all.length, 6, slug);
+      assert.deepEqual(all.slice(0, 2), strikes(w.cinematic), 'Nấm original complete strikes retained byte-for-byte');
+      assert.ok(all.slice(2).every(b => b.clip === 'vfx-nd-full-grove'), slug);
+      assert.deepEqual(u.cinematic.backdrop.art, ['vfx-basic','vfx-nd-full-grove']);
+      assert.equal(u.cinematic.backdrop.theme, 'preflight-only');
+      assert.equal(w.cinematic.backdrop, undefined, slug);
+      u.cinematic.strike = all.slice(0, 2);
+      delete u.cinematic.backdrop;
     }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
