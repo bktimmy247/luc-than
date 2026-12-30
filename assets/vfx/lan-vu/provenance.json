@@ -452,10 +452,10 @@
       "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "lan-vu-ultimate-bay": {
-      "file": "lan-vu/ultimate-bay-7fa722fe.wav",
+      "file": "lan-vu/ultimate-bay-eca2e16f.wav",
       "source": "asset-sources/clip-audio/lan-vu/atk.aac",
-      "sha256": "7fa722fe5e479f5fe8d78010b19129d26ca2d15cd572a5109fb107e881e3915e",
-      "durationMs": 1840,
+      "sha256": "eca2e16f684ef895e2246dc81d88c55ac7cc709d9bcf5f957bc6d26352f04d4f",
+      "durationMs": 1775,
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "tiếng gió và tiếng lụa cắt từ clip quay đòn thường của chính Lân Vũ (Google Flow, 28/12/2026), xếp thành từng lượt lướt khớp đường bay của ba con lân, 29/12/2026"

@@ -68,12 +68,13 @@ test('the page really paints the flying lions: behind each hero as he is drawn, 
  assert.match(page,/function drawBattleHealBack\(context,u,time\)\{\s*if\(typeof ultActing!=='undefined'\)ultActing\.weave\(context,u,time\);/);
  assert.match(page,/drawBattleHealFront\(ctx, unit, time\); \}\);\s*ultActing\.weave\(ctx, null, time\);/);
 });
-test('the lions strike one after another: each hangs still, lunges, bites at the very moment of the blow, and the foe is thrown',()=>{
- const u=acts.ultimate,A=u.acting,B=A.flyers.map(f=>f.bites).sort((a,b)=>a[0]-b[0]);
- assert.deepEqual(B.flat(),u.hits.slice(6,12));for(let i=1;i<3;i++)assert.ok(B[i][0]-B[i-1][1]>=150,'a lion waits for the one before');
- assert.deepEqual(Object.keys(A.bites).map(Number),[6,7,8,9,10,11]);
- for(const f of A.flyers)for(const t of f.bites){const n=f.path.findIndex(k=>k.at===t),k=f.path[n],w=f.path[n+1];assert.ok(k.still&&w.still&&w.at-t>=70,'jaws hold');assert.equal(f.mouth.findLast(m=>m[0]<=t)[1],2);}
- for(const f of A.flyers){const t=f.bites[0],n=f.path.findIndex(k=>k.at===t),c=f.path[n-1];assert.ok(c.still&&t-c.at<=70&&t-c.at>=50,'a lunge, not a glide');}
+test('the three lions weave through the rows together, never at rest, and bite in passing at the very moment of the blow',()=>{
+ const u=acts.ultimate,A=u.acting,F=A.flyers;assert.equal(F.length,3);
+ assert.deepEqual(F.flatMap(f=>f.bites).sort((a,b)=>a-b),u.hits.slice(6,12));assert.deepEqual(Object.keys(A.bites).map(Number),[6,7,8,9,10,11]);
+ for(const f of F){assert.ok(f.pace>1);assert.ok(!f.path.some(k=>k.still));for(const t of f.bites)assert.equal(f.mouth.findLast(m=>m[0]<=t)[1],2);}
+ assert.ok(Math.max(...F.map(f=>f.path[0].at))<u.hits[6]-200&&Math.min(...F.map(f=>f.path.at(-1).at))>u.hits[11]+200,'all three in the air through every bite');
+ // each lion crosses at least two different rows
+ const slot=k=>T.path[T.order[Number(k.ref.slice(3))]]%3;for(const f of F)assert.equal(new Set(f.path.filter(k=>/^hop/.test(k.ref)).map(slot)).size,2);
  assert.ok(Math.min(...A.biteTrack.map(k=>k.dy??0))<-.3);
  for(let i=6;i<12;i++)assert.ok(u.sfx.some(q=>q.hit===i&&/ultimate-can-[12]$/.test(q.cue)));
 });

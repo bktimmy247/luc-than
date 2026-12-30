@@ -581,9 +581,15 @@ var ultActing=(()=>{
    o.y=o.g-o.u;const l=S.at(-1);if(l)d+=Math.hypot(o.x-l.x,o.y-l.y,(o.g-l.g)*.5);o.d=d;S.push(o);
   }
   // soft bends: every point leans on its neighbours along the path (less near both ends, which stay where they are)
-  const raw=S.map(o=>({...o})),L0=S.at(-1).d;
-  for(let i=1;i<S.length-1;i++){const R=Math.min(.62*H,S[i].d,L0-S[i].d);if(R<2)continue;let w=0,x=0,y=0,g=0,u=0;for(const e of [-1,1])for(let j=i+(e>0?1:0);j>=0&&j<raw.length;j+=e){const q=1-Math.abs(raw[j].d-raw[i].d)/R;if(q<=0)break;const k=q*(raw[Math.min(raw.length-1,j+1)].d-raw[Math.max(0,j-1)].d+1e-3);w+=k;x+=raw[j].x*k;g+=raw[j].g*k;u+=raw[j].u*k;}if(w){S[i].x=x/w;S[i].g=g/w;S[i].u=u/w;S[i].y=S[i].g-S[i].u;}}
-  for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i];b.d=a.d+Math.hypot(b.x-a.x,b.y-a.y,(b.g-a.g)*.5);}
+  for(const R0 of F.soft||[.62]){const raw=S.map(o=>({...o})),L0=S.at(-1).d;
+  for(let i=1;i<S.length-1;i++){const R=Math.min(R0*H,S[i].d,L0-S[i].d);if(R<2)continue;let w=0,x=0,y=0,g=0,u=0;for(const e of [-1,1])for(let j=i+(e>0?1:0);j>=0&&j<raw.length;j+=e){const q=1-Math.abs(raw[j].d-raw[i].d)/R;if(q<=0)break;const k=q*(raw[Math.min(raw.length-1,j+1)].d-raw[Math.max(0,j-1)].d+1e-3);w+=k;x+=raw[j].x*k;g+=raw[j].g*k;u+=raw[j].u*k;}if(w){S[i].x=x/w;S[i].g=g/w;S[i].u=u/w;S[i].y=S[i].g-S[i].u;}}
+  for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i];b.d=a.d+Math.hypot(b.x-a.x,b.y-a.y,(b.g-a.g)*.5);}}
+  // pace: never a stop. The head covers the same track at a speed that swells into every bite and eases off between two of them
+  if(F.pace){const T0=K[0].t,T1=K.at(-1).t,at=t=>S[clamp(Math.round((t-T0)/FLY_STEP),0,S.length-1)].d,A=[T0,...F.bites,T1].map(t=>({t,d:at(t)})),N=A.length-1,P=S.map(o=>({...o}));
+   const mean=i=>(A[i+1].d-A[i].d)/(A[i+1].t-A[i].t),v=A.map((_,i)=>i?i<N?Math.min(F.pace*(mean(i-1)+mean(i))/2,2.6*Math.min(mean(i-1),mean(i))):mean(N-1):mean(0));let j=0,g=0;
+   for(let i=0;i<S.length;i++){const t=T0+i*FLY_STEP;while(j<N-1&&t>=A[j+1].t)j++;const a=A[j],b=A[j+1],w=b.t-a.t,k=clamp((t-a.t)/w,0,1),k2=k*k,k3=k2*k,d=(2*k3-3*k2+1)*a.d+(k3-2*k2+k)*w*v[j]+(3*k2-2*k3)*b.d+(k3-k2)*w*v[j+1];
+    while(g<P.length-2&&P[g+1].d<d)g++;const p0=P[g],p1=P[g+1],q=p1.d>p0.d?clamp((d-p0.d)/(p1.d-p0.d),0,1):0;for(const n of ['x','g','u','y','s','d'])S[i][n]=p0[n]+(p1[n]-p0[n])*q;}
+  }
   // the back stays up: where the path turns the other way the body rolls over within half a body length
   let up=Math.sign((S[Math.min(12,S.length-1)].x-S[0].x)||1),from=up,at=-1e9;const roll=.55*H;
   for(let i=0;i<S.length;i++){const a=S[Math.max(0,i-3)],b=S[Math.min(S.length-1,i+3)],c=(b.x-a.x)/(Math.hypot(b.x-a.x,b.y-a.y)||1);if(c*up<-.3){from=S[i].d-at<roll?mix(from,up,(S[i].d-at)/roll):up;up=-up;at=S[i].d;}S[i].o=mix(from,up,clamp((S[i].d-at)/roll,0,1));}
@@ -611,7 +617,7 @@ var ultActing=(()=>{
    if(!gone){
     let a=flownTo(f,age-56),b=flownTo(f,age+56),aim=0;
     // coiled for a strike the lion looks at its prey; with its jaws shut it keeps facing the way it struck
-    for(const t of F.bites||[])if(age>=t-(t===F.bites[0]?F.aim||260:55)&&age<t+80){const o=age<t-70?q:flownTo(f,t-70);a=o;b=flownTo(f,t);aim=Math.sign(b.x-a.x);break;}
+    for(const t of F.pace?[]:F.bites||[])if(age>=t-(t===F.bites[0]?F.aim||260:55)&&age<t+80){const o=age<t-70?q:flownTo(f,t-70);a=o;b=flownTo(f,t);aim=Math.sign(b.x-a.x);break;}
     const vx=b.x-a.x,vy=b.y-a.y,vg=b.g-a.g,v=Math.hypot(vx,vy,vg)||1,near=vg/v,side=aim||(q.o<0?-1:1);
     let cell=null;for(const [t,c] of F.mouth||[]){if(age<t)break;cell=c;}
     if(cell==null)cell=near>.86?4:near>.5?3:near<-.55?5:0;
@@ -619,7 +625,7 @@ var ultActing=(()=>{
     // a strike: shrinks into itself, stretches through the lunge with its own afterimages, flattens on the body it bites
     let sx=1,sy=1,jx=0,jy=0;
     for(const t of F.bites||[]){const e=age-t;if(e<-230||e>190)continue;
-     if(e<-70){const k=clamp((e+230)/110,0,1);sx=1-.13*k;sy=1+.1*k;}
+     if(e<-70){if(F.pace)continue;const k=clamp((e+230)/110,0,1);sx=1-.13*k;sy=1+.1*k;}
      else if(e<0){sx=1.24;sy=.88;for(let n=3;n>0;n--){const o=flownTo(f,age-n*20);if(Math.hypot(o.x-q.x,o.y-q.y)>.12*H)L.push({H,g:q.g+.9-n*.01,F,head,cell,x:o.x,y:o.y,s:q.s,side,rot:rot*side,alpha:alpha*(.46-.11*n),sx,sy});}}
      else{const k=(1-e/190)**2;sx=1-.2*k;sy=1+.2*k;if(e<90){jx=Math.sin(e*.31)*.05*H*(1-e/90);jy=Math.cos(e*.27)*.03*H*(1-e/90);}}}
     L.push({H,g:q.g+1,F,head,cell,x:q.x+jx,y:q.y+jy,s:q.s,side,rot:rot*side,alpha,sx,sy});
