@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         if: matrix.side == 'baseline'
         with:
-          ref: 'ab6d5880d3b853b3fa499b9c71a44601b933ab74'
+          ref: 'e5237c911a3fff6e7e7435f3eb55a2571357f001'
           path: target
           persist-credentials: false
       - uses: actions/checkout@v4
