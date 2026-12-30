@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         if: matrix.side == 'baseline'
         with:
-          ref: '18d70ed390d9b5e93f3e9c4f567a27743d066541'
+          ref: 'e061759fce0f947e507fafdfc0c16a49a665b616'
           path: target
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -111,9 +111,30 @@ jobs:
             for(const age of common)assert.deepEqual(a.oldClock[age],b.oldClock[age],name+' exact source-age crop/target paint signature '+age);
             const intervals=x=>{const o={};for(const [age,draws] of Object.entries(x.oldClock))for(const key of Object.keys(draws)){const n=Number(age),q=o[key]||[n,n];q[0]=Math.min(q[0],n);q[1]=Math.max(q[1],n);o[key]=q;}return o;};
             const ai=intervals(a),bi=intervals(b);assert.deepEqual(Object.keys(ai).sort(),Object.keys(bi).sort(),name+' all old source-age material intervals');
-            const frameBound=cold?Math.ceil((1000/60)*3*1.4):0;
-            for(const k of Object.keys(ai)){assert.ok(Math.abs(ai[k][0]-bi[k][0])<=frameBound&&Math.abs(ai[k][1]-bi[k][1])<=frameBound,name+' old material start/end source age '+k+' '+JSON.stringify([ai[k],bi[k]]));}
-            console.log('TL_RENDER_CADENCE',name,JSON.stringify({oldLingerSamples:[a.oldLingers,b.oldLingers],oldLingerEnvelope:[a.lingerEnvelope,b.lingerEnvelope],commonSourceSamples:common.length,frameBound}));
+            // A repeated ping-pong sweep crop can be sampled at a later repetition on a different cadence;
+            // its last individual crop timestamp is not the layer end. Nonblocked casts still need exact
+            // crop endpoints. A blocked cast needs all exact crop keys, exact common-age counts (above),
+            // every native layer's entire sampled interval, and bounded nearest samples in BOTH directions.
+            // Source clock is 1.4 before release and measured 1.2 after release. 3 low-memory 60fps ticks
+            // cover at most 70 source ms. No missing group or delayed material interval is permitted.
+            const blocked=name.includes('fallback'),frameBound=blocked?Math.ceil((1000/60)*3*Math.max(1.4,a.nativePlan.rate)):0;
+            if(!blocked)for(const k of Object.keys(ai))assert.deepEqual(ai[k],bi[k],name+' exact old material source-age interval '+k);
+            const groups=x=>{const z={sweep:new Set(),strike:new Set(),area:new Set()};for(const [age,draws] of Object.entries(x.oldClock))for(const k of Object.keys(draws)){const [p,c]=k.split('|'),[sx,sy]=c.split(',').map(Number),frame=sx/492+sy/169*8;const group=p.includes('vfx-ultimate')?'area':frame<=7?'sweep':'strike';z[group].add(Number(age));}return Object.fromEntries(Object.entries(z).map(([k,v])=>[k,[...v].sort((a,b)=>a-b)]));};
+            const ga=groups(a),gb=groups(b),layerCoverage={};
+            for(const k of ['sweep','strike','area']){
+              const x=ga[k],y=gb[k];assert.ok(x.length>3&&y.length>3,name+' mandatory old paint group '+k);
+              const maxGap=q=>Math.max(...q.slice(1).map((t,i)=>t-q[i]));
+              const nearest=(q,r)=>Math.max(...q.map(t=>Math.min(...r.map(v=>Math.abs(t-v)))));
+              const d0=nearest(x,y),d1=nearest(y,x);
+              if(!blocked)assert.deepEqual(x,y,name+' exact full old group source ages '+k);
+              else {
+                assert.ok(Math.abs(x[0]-y[0])<=frameBound&&Math.abs(x.at(-1)-y.at(-1))<=frameBound,name+' full old group interval '+k);
+                assert.ok(maxGap(x)<=frameBound&&maxGap(y)<=frameBound,name+' no missing old group segment '+k);
+                assert.ok(d0<=frameBound&&d1<=frameBound,name+' each sampled source age has matching nearby group sample '+k);
+              }
+              layerCoverage[k]={intervals:[[x[0],x.at(-1)],[y[0],y.at(-1)]],samples:[x.length,y.length],maxGaps:[maxGap(x),maxGap(y)],nearest:[d0,d1]};
+            }
+            console.log('TL_RENDER_CADENCE',name,JSON.stringify({oldLingerSamples:[a.oldLingers,b.oldLingers],oldLingerEnvelope:[a.lingerEnvelope,b.lingerEnvelope],commonSourceSamples:common.length,frameBound,layerCoverage}));
             if(name.includes('fallback')){assert.deepEqual(b.newDraws,{});assert.ok(b.retry&&Object.values(b.retry.newDraws).some(x=>x>0));}else assert.equal(Object.keys(b.newDraws).length,1);
             assert.ok(b.assets.bytes<=b.assets.maxBytes);assert.equal(b.exceptions.length,0);assert.equal(b.missing.length,0);
             console.log('TL_FULL_PARITY',name,JSON.stringify({targets:b.targets.length,releaseHit:b.cueGap,hp:b.hpDelta,old:b.oldDraws,oldLingering:b.oldLingers,new:b.newDraws,cache:b.peakBytes}));

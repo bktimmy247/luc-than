@@ -197,4 +197,3 @@ for(const cfg of cases){
 await br.close();writeFileSync(builtPath,builtOriginal);const report={label,scope:'Native full built game Chromium responsive and iPhone-UA built low-memory path; deterministic QA cast, not physical iPhone. SFX cues from actual native traces, no BGM.',results};writeFileSync(join(OUT,'report.json'),JSON.stringify(report,null,2));
 console.log('HV_TL_REPORT:'+JSON.stringify(report));
 if(results.some(r=>r.error||!r.completed))process.exitCode=1;
-
