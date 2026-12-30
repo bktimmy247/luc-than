@@ -7,13 +7,13 @@ const read=p=>readFileSync(p,'utf8'),json=p=>JSON.parse(read(p)),sha=b=>createHa
 const slug='nam-doc-tieu-vu',key='vfx-nd-full-grove',h=json('assets/characters/'+slug+'/hero.json'),u=h.battle.actions.ultimate,c=u.cinematic,pack=json(h.vfxMeta),a=pack.clips[key],body=json('assets/characters/'+slug+'/runtime-meta.json'),runtime=read('src/runtime/authored-hero.js');
 test('full additive Nấm preserves every original descriptor and provenance byte, including two original strikes, old stage, wash, linger and bloom',()=>{
  const old=structuredClone(h),x=old.battle.actions.ultimate.cinematic;assert.equal(x.strike.length,6);
- assert.ok(x.strike.slice(2).every(v=>v.clip===key));x.strike=x.strike.slice(0,2);
+ assert.ok(x.strike.slice(2).every(v=>v.clip===key));x.strike=x.strike.slice(0,2);assert.deepEqual(x.backdrop.art,['vfx-basic',key]);assert.equal(x.backdrop.theme,'preflight-only');delete x.backdrop;
  assert.equal(sha(JSON.stringify(old,null,2)+'\n'),'14423d3c0040121ea5e5b2cd5d31033e7d8294a1d7273ebd1d108f62939a77cd');
  const v=structuredClone(pack);delete v.clips[key];assert.equal(sha(JSON.stringify(v,null,2)+'\n'),'da7d11558f9b96a57674eeadb7c84c1ebec8a79a766d977c72dc40c88aec6ab9');
  assert.deepEqual([u.release,...u.hits,u.vfxEnd,u.recovery],[2280,2680,4032,4032]);
  assert.equal(u.area.stage.mode,'erupt');assert.equal(u.area.stageVariant.kind,'sprout');assert.ok(c.wash&&c.linger&&c.feel.bloom);
  assert.equal(h.kit.ultimate.fx.power,2);assert.equal(h.kit.ultimate.cost,60);
- assert.ok(read('battle.html').includes(runtime));assert.ok(read('battle.html').includes(a.file));
+ assert.ok(runtime.includes('...(spec.cinematic?.backdrop?.art||[])'));assert.ok(runtime.includes('if(lv<=0||!theme||!info.def)return;'));assert.ok(read('battle.html').includes(runtime));assert.ok(read('battle.html').includes(a.file));
 });
 test('one compact native atlas content hash, 32 frames, decoded total <=28 MiB',()=>{
  const bytes=x=>x.atlasWidth*x.atlasHeight*4,old=body.clips.ultimate.pages.reduce((n,p)=>n+bytes(p),0)+bytes(pack.clips['vfx-basic'])+bytes(pack.clips['vfx-ultimate']);

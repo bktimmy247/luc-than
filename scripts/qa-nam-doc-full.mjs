@@ -195,15 +195,15 @@ for(const cfg of cases){
   const B=await p.evaluate('__ndGroveBounds');if(label==='candidate'&&!cfg.missing){assert.ok(B.length>0,'actual grove bounds captured');row.groveBounds={draws:B.length,x0:Math.min(...B.map(x=>x.x0)),x1:Math.max(...B.map(x=>x.x1)),y0:Math.min(...B.map(x=>x.y0)),y1:Math.max(...B.map(x=>x.y1))};if(cfg.w<=390)assert.ok(row.groveBounds.x0>=-.01&&row.groveBounds.x1<=1.01&&row.groveBounds.y0>=-.01&&row.groveBounds.y1<=1.01,'grove must remain within the mobile viewport: '+JSON.stringify(row.groveBounds));}
   row.admission=(await p.evaluate('__ndAdmission')).map(([t,k,im,ready])=>[Math.round(t-wall0),k,im,ready]);
   if(label==='candidate'&&!cfg.missing){
-   row.actualNewCrops=await p.evaluate('window.__ndNewCrops');
+   assert.ok(row.preflight?.ready&&row.preflight.pages===4&&row.preflight.bytes===25657856,'actual healthy lease contains every original and new native page');row.actualNewCrops=await p.evaluate('window.__ndNewCrops');
    const frames=Object.keys(row.actualNewCrops).map(k=>{const [x,y,w,h]=k.split(',').map(Number);assert.equal(w,304);assert.equal(h,240);return y/240*8+x/304;});
    for(const [lo,hi] of [[0,7],[8,15],[16,23],[24,31]])assert.ok(frames.some(f=>f>=lo&&f<=hi),'actual material group '+lo+'..'+hi);
    assert.ok(Object.values(row.actualNewDraws).some(n=>n>0),'actual new material draws');
   }
   if(cfg.missing&&label==='candidate'){
-   assert.deepEqual(row.actualNewDraws,{},'missing one page: no partial new scene');assert.ok(row.activeMs>=4000&&row.activeMs<=8000,'actual bounded original image wait + SFX preflight');
+   assert.deepEqual(row.actualNewDraws,{},'missing one page: no partial new scene');assert.ok(row.preflight&&row.preflight.pages===4&&!row.preflight.ready,'real lease covers original body, stage, basic and optional atlas');assert.equal(row.preflight.bytes,25657856);assert.ok(row.activeMs>=row.preflight.timeoutMs&&row.activeMs<=row.preflight.timeoutMs+4000,'actual bounded lease wait + SFX preflight');
    row.timeout=await p.evaluate(`(()=>{const x=window.__HV_AUTHORED_LAST_TIMEOUT;return x?{hero:x.hero,keys:x.keys,elapsed:x.at-window.__castStartDate}:null})()`);
-   assert.equal(row.timeout?.hero,'nam_doc_tieu_vu');assert.ok(row.timeout.keys.includes('vfx-nd-full-grove'));assert.ok(row.timeout.elapsed>=4000&&row.timeout.elapsed<=4100);assert.ok(row.admission.length>0,'genuine optional atlas admission attempt');
+   assert.equal(row.timeout?.hero,'nam_doc_tieu_vu');assert.ok(row.timeout.keys.includes('vfx-nd-full-grove'));assert.ok(row.timeout.elapsed>=row.preflight.timeoutMs&&row.timeout.elapsed<=row.preflight.timeoutMs+100);assert.ok(row.admission.length>0,'genuine optional atlas admission attempt');
    const req=p.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params?.request?.url?.includes('vfx-nd-full-grove-'));const ids=new Set(req.map(e=>e.params.requestId));const failed=p.events.filter(e=>e.method==='Network.loadingFailed'&&ids.has(e.params.requestId));const finished=p.events.filter(e=>e.method==='Network.loadingFinished'&&ids.has(e.params.requestId));row.blockedNetwork={requestEvents:req.length,distinctIds:ids.size,failed:failed.length,inspectorBlocked:failed.filter(x=>x.params.blockedReason==='inspector').length,finished:finished.length,encodedBytes:finished.reduce((z,x)=>z+Number(x.params.encodedDataLength||0),0)};assert.equal(row.blockedNetwork.encodedBytes,0,'blocked page transferred no payload before retry');
   }
   if(cfg.shield)assert.ok(row.shieldDelta.some(([id,d])=>id.startsWith('foe')&&d<0),'real native shield absorbed AOE damage');

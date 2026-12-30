@@ -301,7 +301,7 @@
               "layer": "under",
               "size": 2.1,
               "y": 0.06,
-              "x": -0.1,
+              "x": -0.38,
               "at": -110,
               "entry": "none",
               "fade": 490,
@@ -347,7 +347,15 @@
               "alpha": 0.92,
               "source": "Full additive Nấm: native-hit-relative whole-material spore/debris aftermath; no added contacts."
             }
-          ]
+          ],
+          "backdrop": {
+            "theme": "preflight-only",
+            "art": [
+              "vfx-basic",
+              "vfx-nd-full-grove"
+            ],
+            "source": "Cast-local preflight/lease manifest only (unknown theme has no painter in existing runtime). Pin the original basic strike before optional material, so a genuinely blocked new page cannot starve native original strike/linger/stage. No added backdrop painting or gameplay."
+          }
         }
       }
     },
