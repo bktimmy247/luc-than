@@ -640,6 +640,7 @@ var ultActing=(()=>{
   const i=current(),p=i?.acting;if(!p?.st.flyers||skipping()||reduced())return;
   if(p.weaveAt!==time){p.weaveAt=time;p.woven=flying(p,i.def,ageOf(i,time));p.wove=0;}
   const L=p.woven;while(p.wove<L.length&&(!u||u===i.actor&&p.st.onBack||L[p.wove].g<u.y))drawPiece(ctx,p,i.def,L[p.wove++]);
+  if(!u)p.weaveAt=null; // a hit stop paints the same moment again: it needs its lions again too
  }
  function flyShadows(ctx,p,age){
   const f0=p.st.flyers;ctx.save();ctx.fillStyle='#070302';

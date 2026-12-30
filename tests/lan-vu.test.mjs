@@ -77,6 +77,9 @@ test('the lions strike one after another: each hangs still, lunges, bites at the
  assert.ok(Math.min(...A.biteTrack.map(k=>k.dy??0))<-.3);
  for(let i=6;i<12;i++)assert.ok(u.sfx.some(q=>q.hit===i&&/ultimate-can-[12]$/.test(q.cue)));
 });
+test('a hit stop paints one moment twice: the flying lions are painted both times',()=>{
+ for(const f of ['battle.html','src/runtime/ult-acting.js'])assert.match(read(f),/function weave\(ctx,u,time\)\{[\s\S]{0,700}if\(!u\)p\.weaveAt=null;/);
+});
 test('no white flash, and the basic attack stays smaller than the ultimate',()=>{
  assert.equal(acts.ultimate.cinematic.impact.flash,0);assert.ok(acts.basic.impact.shake<Math.max(...acts.ultimate.acting.shakes.map(s=>s.amp)));
  for(const g of acts.ultimate.acting.grades)assert.ok(parseInt(g.color.slice(3,5),16)<80,g.color);

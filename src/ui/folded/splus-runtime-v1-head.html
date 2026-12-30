@@ -563,7 +563,7 @@
   //   hop / land       tuyệt kỹ, % Công lên MỖI địch: các cú nhảy trên lưng địch và cú ngoạm của ba con lân (hops cú, chia đều cho mỗi địch), rồi cú đáp cuối trúng cả đội.
   //   path / order     thứ tự đi qua đội hình (theo ô đứng), và cú thứ mấy trúng người thứ mấy trên đường đó.
   // hop + land = 200% lên mỗi địch, bằng một tuyệt kỹ toàn đội (luật cân bằng của chủ dự án).
-  const LAN_VU={basic:1.10,gulp:.50,gulpCap:1.00,belly:1.50,hop:1.20,land:.80,hops:12,order:[0,1,2,3,4,5,0,1,5,4,2,3],path:[0,3,1,4,2,5]};
+  const LAN_VU={basic:1.10,gulp:.50,gulpCap:1.00,belly:1.50,hop:1.20,land:.80,hops:12,order:[0,1,2,3,4,5,0,1,4,5,2,3],path:[0,3,1,4,2,5]};
   function lanVuGulp(u,source,amount,o){
     const m=u.splus.memory;if(key(u)!=='lan_vu'||!passive(u)||source.team===u.team||o.dot||o.secondary||o.reflection||m.lanVuGulp===round)return amount;
     m.lanVuGulp=round;const atk=stat(u,'atk'),eaten=Math.round(Math.min(amount*LAN_VU.gulp,atk*LAN_VU.gulpCap)),held=n(status(u,'nuotDon')?.stored);if(!(eaten>0))return amount;
