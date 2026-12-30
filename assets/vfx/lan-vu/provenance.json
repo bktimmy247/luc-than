@@ -452,13 +452,31 @@
       "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
     },
     "lan-vu-ultimate-bay": {
-      "file": "lan-vu/ultimate-bay-771d761e.wav",
+      "file": "lan-vu/ultimate-bay-eca2e16f.wav",
       "source": "asset-sources/clip-audio/lan-vu/atk.aac",
-      "sha256": "771d761eaf02928b697ac11bbb7d91f6764dfa966aafa47623e525c67bb80ad1",
+      "sha256": "eca2e16f684ef895e2246dc81d88c55ac7cc709d9bcf5f957bc6d26352f04d4f",
       "durationMs": 1775,
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "tiếng gió và tiếng lụa cắt từ clip quay đòn thường của chính Lân Vũ (Google Flow, 28/12/2026), xếp thành từng lượt lướt khớp đường bay của ba con lân, 29/12/2026"
+    },
+    "lan-vu-ultimate-can-1": {
+      "file": "lan-vu/ultimate-can-1-86afc967.wav",
+      "source": "asset-sources/clip-audio/lan-vu/atk.aac",
+      "sha256": "86afc9675b96af5e0ee67a424d73f711c2525b53cabcdf895871aa3dff35714e",
+      "durationMs": 360,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "ghép từ tiếng đập trong clip quay đòn thường và cú bổ tuyệt kỹ của chính Lân Vũ (Google Flow, 28/12/2026) cùng một nhúm tiếng pháo ultimate-phao, 30/12/2026"
+    },
+    "lan-vu-ultimate-can-2": {
+      "file": "lan-vu/ultimate-can-2-7c0c8a03.wav",
+      "source": "asset-sources/clip-audio/lan-vu/atk.aac",
+      "sha256": "7c0c8a0375461ef53071e0e0a445e714fdc7f3cf0442dd1a3e07ee712e9d6a5b",
+      "durationMs": 560,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "ghép từ tiếng đập trong clip quay đòn thường và cú bổ tuyệt kỹ của chính Lân Vũ (Google Flow, 28/12/2026) cùng một nhúm tiếng pháo ultimate-phao, 30/12/2026"
     }
   }
 }
