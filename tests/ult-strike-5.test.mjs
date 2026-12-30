@@ -63,6 +63,15 @@ test('the change is additive: everything main had is unchanged except the stage 
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
       assert.equal(u.area.stageVariant.kind, w.area.stageVariant.kind, slug + ': same variant kind');
     }
+    if (slug === 'hoa-nghiet-nu' && !Array.isArray(w.cinematic.strike)) {
+      const current = strikes(u.cinematic);
+      // Only the four newly appended native material blocks may be ignored by the old round-5 equivalence guard.
+      // The old exact single strike must still be first, and the full inverse descriptor is hashed separately.
+      assert.deepEqual(current[0], w.cinematic.strike, slug + ': owner round-5 strike kept verbatim');
+      assert.equal(current.length, 5, slug + ': exactly four new painted blocks');
+      assert.ok(current.slice(1).every(b => b.clip === 'vfx-hoan-full-crimson' && b.source.startsWith('owner 30/12/2026: Hoa Nghiệt full additive')));
+      u.cinematic.strike = current[0];
+    }
     if (slug === 'khaos') {
       // owner 18/12/2026 ("chữ ... rơi liên tục vài lần", "damage nảy tương ứng"): four word hits, the old two kept first
       assert.deepEqual(u.hits.slice(0, w.hits.length), w.hits, 'khaos: main hits kept');
