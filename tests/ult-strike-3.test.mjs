@@ -29,7 +29,9 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
     assert.ok(c.wash, slug + ': element wash');
     const end = Math.max(u.vfxEnd || 0, u.recovery || 0, ...u.hits);
     for (const b of [...strikes(c), c.sweep, c.wash, c.linger].filter(Boolean)) {
-      assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", đợt 3 sau "Đề xuất tiếp"\)/, slug);
+      if (slug === 'huong-hoa-vo-dau-tang' && b.clip === 'vfx-hh-full-incense') {
+        assert.equal(b.source, 'owner 30/12/2026: Hương Hỏa full additive (giữ nguyên cảnh lư hương, sét vàng, scatter, 2 strike cũ, wash và linger)');
+      } else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", đợt 3 sau "Đề xuất tiếp"\)/, slug);
       if (b.clip) {
         const cl = clips[b.clip]; assert.ok(cl, `${slug} ${b.clip}`);
         for (const f of b.frames) assert.ok(Number.isInteger(f) && f >= 0 && f < cl.frames, `${slug} frame ${f}`);
@@ -50,6 +52,14 @@ test('the change is additive: everything main had is unchanged except the stage 
   for (const slug of SEVEN) {
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
+    if (slug === 'huong-hoa-vo-dau-tang' && !strikes(w.cinematic).some(x => x.clip === 'vfx-hh-full-incense')) {
+      const all = strikes(u.cinematic);
+      assert.equal(all.length, 6, 'Hương Hỏa: exactly original two and four new strikes');
+      assert.deepEqual(all.slice(0, 2), strikes(w.cinematic), 'both complete old owner strikes retained');
+      assert.ok(all.slice(2).every(x => x.clip === 'vfx-hh-full-incense'), 'new material only');
+      assert.equal(u.cinematic.sweep?.clip, 'vfx-hh-full-incense');
+      u.cinematic.strike = all.slice(0, 2);
+    }
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (slug === 'chi-dien-hon-su' && !w.cinematic.spectacle) {
       assert.equal(u.cinematic.spectacle?.kind, 'soul-theatre');
