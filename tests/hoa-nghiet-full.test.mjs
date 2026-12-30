@@ -5,12 +5,12 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 const read=p=>readFileSync(p,'utf8'),json=p=>JSON.parse(read(p)),sha=b=>createHash('sha256').update(b).digest('hex');
 const slug='hoa-nghiet-nu',key='vfx-hoan-full-crimson',h=json('assets/characters/'+slug+'/hero.json'),u=h.battle.actions.ultimate,c=u.cinematic,pack=json(h.vfxMeta),a=pack.clips[key],body=json('assets/characters/'+slug+'/runtime-meta.json'),runtime=read('src/runtime/authored-hero.js'),legacy=read('src/runtime/legacy-ult-scene.js');
-test('Hoa Nghiệt complete old source descriptor unchanged after removing exactly four new strikes and restoring original single strike',()=>{
- const old=structuredClone(h),x=old.battle.actions.ultimate.cinematic;assert.equal(x.strike.length,5);assert.ok(x.strike.slice(1).every(v=>v.clip===key));x.strike=x.strike[0];
+test('Hoa Nghiệt complete old source descriptor unchanged after removing exactly four new strikes, physical petal streaks, restoring original single strike',()=>{
+ const old=structuredClone(h),x=old.battle.actions.ultimate.cinematic;assert.equal(x.strike.length,5);assert.ok(x.strike.slice(1).every(v=>v.clip===key));x.strike=x.strike[0];assert.equal(x.slashes.clip,key);delete x.slashes;
  assert.equal(sha(JSON.stringify(old,null,2)+'\n'),'2f7c1aa8c9a3b8d5f517b666f599f2e1fbe532c1ad23eacc7a22099b22000b52');
  const v=structuredClone(pack);delete v.clips[key];assert.equal(sha(JSON.stringify(v,null,2)+'\n'),'70125e7871a025dad4e4ab46f852494d7aa460d7b3eb2e5da5077fb96b7d039f');
  assert.deepEqual([u.release,...u.hits,u.vfxEnd,u.recovery],[1930,2330,4032,4032]);assert.equal(u.area.stage.mode,'wave');assert.equal(u.area.stageVariant.kind,'trail');
- assert.ok(c.sweep&&c.wash&&c.linger&&c.feel);assert.equal(h.kit.ultimate.fx.power,2);assert.equal(h.kit.ultimate.cost,60);assert.ok(read('battle.html').includes(runtime));assert.ok(read('battle.html').includes(a.file));
+ assert.ok(c.sweep&&c.wash&&c.linger&&c.feel);assert.equal(c.slashes.clip,key);assert.deepEqual(c.slashes.frames,[20,21,22]);assert.equal(c.slashes.glow,0);assert.ok(c.slashes.at>=u.hits[0]&&c.slashes.at+2*c.slashes.gap+c.slashes.ms<=u.vfxEnd);assert.ok(runtime.includes('spec.cinematic?.slashes?.clip'),'real independent painted screen layer is also preflighted by existing runtime');assert.equal(h.kit.ultimate.fx.power,2);assert.equal(h.kit.ultimate.cost,60);assert.ok(read('battle.html').includes(runtime));assert.ok(read('battle.html').includes(a.file));
  const art=JSON.parse(legacy.match(/const LEGACY_ULT_SCENE_ART=(.*?);/)[1]);assert.equal(art[slug],undefined,'no separate preexisting legacy scene; authored native chain stays');
 });
 test('one bounded optional native atlas, exact content and own source material hash',()=>{

@@ -278,8 +278,8 @@
               "impact": 4,
               "layer": "under",
               "pieces": "one",
-              "size": 2.6,
-              "x": -0.68,
+              "size": 2.42,
+              "x": -0.8,
               "y": 0.57,
               "lift": 0.03,
               "entry": "pop",
@@ -301,11 +301,11 @@
               "pieces": "one",
               "size": 2.28,
               "x": -0.66,
-              "y": 0.13,
+              "y": 0.24,
               "lift": -0.13,
               "entry": "fall",
               "entryMs": 470,
-              "from": 0.38,
+              "from": 0.12,
               "at": 0,
               "fade": 280,
               "alpha": 1,
@@ -350,7 +350,32 @@
               "mirror": "alt",
               "source": "owner 30/12/2026: Hoa Nghiệt full additive (giữ nguyên hoa gốc, wave/trail, sweep, strike, wash, linger); cánh hoa tản rồi tàn sau từng native contact"
             }
-          ]
+          ],
+          "slashes": {
+            "clip": "vfx-hoan-full-crimson",
+            "frames": [
+              20,
+              21,
+              22
+            ],
+            "count": 3,
+            "at": 2340,
+            "gap": 175,
+            "ms": 340,
+            "angle": -12,
+            "length": 0.63,
+            "thick": 0.5,
+            "harden": 1,
+            "glow": 0,
+            "crop": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "feather": 0,
+            "source": "owner 30/12/2026: Hoa Nghiệt full additive; cánh nghiệt tạt chéo ba lần theo hậu xung, dùng đúng atlas vật chất để nạp sẵn trước khi tung, không thêm sát thương"
+          }
         }
       }
     },

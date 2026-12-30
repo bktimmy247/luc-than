@@ -71,6 +71,10 @@ test('the change is additive: everything main had is unchanged except the stage 
       assert.equal(current.length, 5, slug + ': exactly four new painted blocks');
       assert.ok(current.slice(1).every(b => b.clip === 'vfx-hoan-full-crimson' && b.source.startsWith('owner 30/12/2026: Hoa Nghiệt full additive')));
       u.cinematic.strike = current[0];
+      assert.equal(u.cinematic.slashes.clip, 'vfx-hoan-full-crimson');
+      assert.ok(u.cinematic.slashes.source.startsWith('owner 30/12/2026: Hoa Nghiệt full additive'));
+      assert.equal(w.cinematic.slashes, undefined, slug + ': no original slashes overwritten');
+      delete u.cinematic.slashes;
     }
     if (slug === 'khaos') {
       // owner 18/12/2026 ("chữ ... rơi liên tục vài lần", "damage nảy tương ứng"): four word hits, the old two kept first
