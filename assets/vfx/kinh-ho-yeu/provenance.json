@@ -118,6 +118,32 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "17d1bab96e10dda8ad547ec39230ff69b7928dee1d2d6309991d5bd2ea486b4f",
       "bytes": 47486
+    },
+    "vfx-kh-full-mirror": {
+      "file": "vfx-kh-full-mirror-3ec5ed87.webp",
+      "frames": 28,
+      "cols": 7,
+      "rows": 4,
+      "cellW": 256,
+      "cellH": 220,
+      "atlasWidth": 1792,
+      "atlasHeight": 880,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 128.0,
+      "foot": 110.0,
+      "generator": "scripts/hero/build-kinh-ho-full.py",
+      "role": "Additive bronze-jade mirror: rise, fracture, physical shards, glass lake floor, directional breaker",
+      "sha256": "3ec5ed87f0b2d0611af4107d0f24f5acfcea7a8d2a393b6c46eb7648efe4e449",
+      "bytes": 1369882,
+      "sourceMaterials": [
+        {
+          "path": "asset-sources/kinh-ho-yeu-v9-mirror.png",
+          "commit": "6a881950626109438da151ff1c573b536ed83e77",
+          "sha256": "d15daabd5f1da9ba170af00324618fe5dc7dd351f3423038ee690fc91a3f0cb3",
+          "note": "Original draft art only, no earlier renderer. Offline new seeded painted water and exact textured shards."
+        }
+      ]
     }
   },
   "sfx": {

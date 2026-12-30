@@ -1,0 +1,109 @@
+name: Kính Hồ full native material QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/characters/kinh-ho-yeu/hero.json'
+      - 'assets/vfx/kinh-ho-yeu/**'
+      - 'scripts/qa-kinh-ho-full.mjs'
+      - '.github/workflows/kinh-ho-full.yml'
+permissions:
+  contents: read
+concurrency:
+  group: kinh-ho-full-v3-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.head_ref == 'dot/kinh-ho-full-additive'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'baseline'
+        with:
+          ref: 'ab6d5880d3b853b3fa499b9c71a44601b933ab74'
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'candidate'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact source
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Confirm existing video encoder
+        run: command -v ffmpeg && command -v ffprobe || echo 'Encoder unavailable; recording verified native frame sequence and SFX timing for separate offline mux.'
+      - name: Native cast and capture
+        working-directory: target
+        env:
+          HV_KH_EMIT_VIDEO: '0'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-kinh-ho-full.mjs ${{ matrix.side }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kinh-ho-full-${{ matrix.side }}
+          path: target/evidence/kinh-ho-full/
+          retention-days: 7
+  compare:
+    if: github.head_ref == 'dot/kinh-ho-full-additive'
+    needs: [native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: kinh-ho-full-*
+          path: evidence
+      - name: Exact native combat parity
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const read=label=>JSON.parse(readFileSync('evidence/kinh-ho-full-'+label+'/'+label+'/report.json','utf8'));
+          const before=read('baseline'),after=read('candidate');
+          const names=['player-x1-mobile6','enemy-x3-mobile2','player-x3-landscape2','enemy-x1-landscape6','player-x1-shield2','enemy-x1-iphone6-first','player-x1-missing-page6'];
+          for(const r of [before,after])assert.deepEqual(r.results.map(x=>x.name),names);
+          const close=(a,b,key)=>assert.ok(Math.abs(a-b)<=34,key+': '+a+' vs '+b);
+          for(let i=0;i<names.length;i++){
+            const a=before.results[i],b=after.results[i];assert.ok(a.completed&&b.completed&&!a.error&&!b.error,names[i]);
+            for(const key of ['before','after','afterTail','hpDelta','shieldDelta','targets','map','plannedStage','sourceRate'])assert.deepEqual(a[key],b[key],names[i]+' '+key);
+            // Native timestamps are sampled by the 60fps virtual clock; exact target order and source age remain locked.
+            assert.deepEqual(a.stageOffsets.map(x=>x[0]),b.stageOffsets.map(x=>x[0]),names[i]+' exact staged target order');
+            for(let k=0;k<a.stageOffsets.length;k++)assert.ok(Math.abs(a.stageOffsets[k][1]-b.stageOffsets[k][1])<=17,names[i]+' wall marker <= one 60fps frame');
+            assert.deepEqual(a.hpSteps.map(x=>x.hp),b.hpSteps.map(x=>x.hp),names[i]+' every exact native HP transition');
+            if(names[i].includes('missing-page')){
+              // The synthetic blocked-image wait can shift a sampled native render tick, not the planned source marker.
+              // Exact H.at and target order are asserted above. Compare the sampled source clock within ONE real 60fps frame at its own measured post-release rate.
+              const bound=Math.ceil((1000/60)*a.sourceRate-1e-8);
+              const deltas=a.hpSteps.map((x,j)=>{const y=b.hpSteps[j];if(x.age==null||y.age==null){assert.equal(x.age,y.age);return 0;}return Math.abs(x.age-y.age);});
+              assert.ok(deltas.every(d=>d<=bound),names[i]+' sampled source ages within one native frame');
+              console.log('KH_FULL_FALLBACK_QUANTIZATION',JSON.stringify({sourceRate:a.sourceRate,sourceFrameBound:bound,sampledDeltas:deltas,plan:a.plannedStage}));
+            }else assert.deepEqual(a.hpSteps.map(x=>x.age),b.hpSteps.map(x=>x.age),names[i]+' exact normal sampled source ages');
+            const cues=x=>x.cues.map(t=>[t[1],t[2].accent,t[2].gain,t[2].sampleCue]);
+            assert.deepEqual(cues(a),cues(b),names[i]+' native cues');
+            close(a.cueGap,b.cueGap,names[i]+' release-hit');close(a.doneFromActive,b.doneFromActive,names[i]+' recovery');
+            assert.ok(b.assets.bytes<=b.assets.maxBytes);assert.equal(b.exceptions.length,0);assert.equal(b.missing.length,0);assert.ok(a.actualOldDraws>0&&b.actualOldDraws>0,'original painted mirror layer both versions');
+            assert.ok(a.actualLinger>0&&b.actualLinger>0,names[i]+' exact old linger path painted');
+            if(!names[i].includes('missing-page')){assert.deepEqual(a.actualOldPages,b.actualOldPages,names[i]+' exact old draw counts');assert.deepEqual(a.actualOldCrops,b.actualOldCrops,names[i]+' exact old direct crop counts');assert.equal(a.actualLinger,b.actualLinger,names[i]+' exact indirect linger draws');}
+            for(const [page,crops] of Object.entries(a.actualOldCrops)){assert.ok(b.actualOldPages[page]>0,page+' actual old page');for(const crop of Object.keys(crops))assert.ok(b.actualOldCrops[page]?.[crop]>0,page+' exact source crop '+crop);}
+            if(names[i].includes('missing-page')){assert.deepEqual(b.actualNewDraws,{});assert.ok(b.retry?.contacts===6&&b.retry.tail>=190&&b.retry.linger>0&&Object.values(b.retry.newDraws).some(x=>x>0));}else assert.ok(Object.keys(b.actualNewDraws).length===1&&Object.keys(b.actualNewCrops).length>=5);
+            console.log('KH_FULL_PARITY',names[i],JSON.stringify({targets:b.targets.length,releaseHit:b.cueGap,done:b.doneFromActive,hp:b.hpDelta,cache:b.assets.bytes,max:b.assets.maxBytes,actual:b.actualNewDraws}));
+          }
+          console.log('KH_FULL_VERIFIED',names.length);
+          JS

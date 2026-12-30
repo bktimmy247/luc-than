@@ -34,6 +34,8 @@ test('each of the seven heroes adds its new blocks, owner-sourced, with its own 
       // This permits only the three named Toán Bàn additions; the older provenance remains mandatory.
       if (slug === 'toan-ban-thuong-nhan' && ['vfx-tb-royal-board','vfx-tb-royal-coin','vfx-tb-royal-burst'].includes(b.clip))
         assert.match(b.source,/Owner 29\/12\/2026: ghép ulti mới vào ulti cũ/,slug);
+      else if (slug === 'kinh-ho-yeu' && b.clip === 'vfx-kh-full-mirror')
+        assert.match(b.source,/Owner 30\/12\/2026: ghép trọn ulti Kính Hồ cũ/,slug);
       else assert.match(b.source, /owner 17\/12\/2026 \("Làm cả 7", sau "tiếp tục đề xuất làm tướng khác"\)/, slug);
       if (b.clip) {
         const cl = clips[b.clip]; assert.ok(cl, `${slug} ${b.clip}`);
@@ -61,6 +63,13 @@ test('the change is additive: everything main had is unchanged except the stage 
       // Dedicated royalty test fingerprints the unmodified canonical original and validates every new block.
       u.cinematic.strike = u.cinematic.strike.filter(b => !['vfx-tb-royal-board','vfx-tb-royal-coin','vfx-tb-royal-burst'].includes(b.clip));
       delete u.cinematic.backdrop;
+    }
+    if (slug === 'kinh-ho-yeu' && !strikes(w.cinematic).some(b => b.clip === 'vfx-kh-full-mirror')) {
+      // Remove only the five new painted strikes; the original single object must be exact.
+      assert.equal(strikes(u.cinematic).length, 6, slug);
+      assert.ok(strikes(u.cinematic).slice(1).every(b => b.clip === 'vfx-kh-full-mirror'), slug);
+      assert.equal(w.cinematic.strike.clip, 'vfx-ultimate', slug);
+      u.cinematic.strike = strikes(u.cinematic)[0];
     }
     if (w.area.stageVariant) {
       // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)

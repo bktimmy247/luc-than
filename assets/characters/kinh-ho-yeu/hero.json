@@ -239,22 +239,136 @@
             "alpha": 0.8,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; sen băng nhỏ của đòn đánh thường còn nổi dưới chân địch vài nhịp"
           },
-          "strike": {
-            "clip": "vfx-ultimate",
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                12,
+                19
+              ],
+              "impact": 17,
+              "size": [
+                0.7,
+                0.8
+              ],
+              "entry": "rise",
+              "entryMs": 260,
+              "at": 40,
+              "fill": 2,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; sen băng nở dưới chân từng địch rồi phun cột nước"
+            },
+            {
+              "clip": "vfx-kh-full-mirror",
+              "frames": [
+                0,
+                5
+              ],
+              "impact": 5,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.2,
+              "lift": -0.26,
+              "x": -0.87,
+              "y": 0.1,
+              "entry": "pop",
+              "entryMs": 380,
+              "at": -460,
+              "fade": 180,
+              "alpha": 1,
+              "source": "Owner 30/12/2026: ghép trọn ulti Kính Hồ cũ với gương đồng ngọc và mặt hồ, giữ pull/mirror, strike, wash, linger và hit/SFX gốc"
+            },
+            {
+              "clip": "vfx-kh-full-mirror",
+              "frames": [
+                6,
+                10
+              ],
+              "impact": 9,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.2,
+              "lift": -0.26,
+              "x": -0.87,
+              "y": 0.1,
+              "entry": "none",
+              "at": -60,
+              "fade": 120,
+              "alpha": 1,
+              "source": "Owner 30/12/2026: ghép trọn ulti Kính Hồ cũ với gương đồng ngọc và mặt hồ, giữ pull/mirror, strike, wash, linger và hit/SFX gốc"
+            },
+            {
+              "clip": "vfx-kh-full-mirror",
+              "frames": [
+                11,
+                16
+              ],
+              "impact": 11,
+              "pieces": "one",
+              "size": 2.2,
+              "lift": -0.26,
+              "x": -0.87,
+              "y": 0.1,
+              "entry": "none",
+              "at": 0,
+              "fade": 200,
+              "alpha": 0.98,
+              "source": "Owner 30/12/2026: ghép trọn ulti Kính Hồ cũ với gương đồng ngọc và mặt hồ, giữ pull/mirror, strike, wash, linger và hit/SFX gốc"
+            },
+            {
+              "clip": "vfx-kh-full-mirror",
+              "frames": [
+                17,
+                21
+              ],
+              "impact": 17,
+              "layer": "under",
+              "size": [
+                1.55,
+                1.72
+              ],
+              "lift": -0.72,
+              "entry": "none",
+              "at": 0,
+              "until": 3040,
+              "fade": 260,
+              "alpha": 0.94,
+              "mirror": "alt",
+              "source": "Owner 30/12/2026: ghép trọn ulti Kính Hồ cũ với gương đồng ngọc và mặt hồ, giữ pull/mirror, strike, wash, linger và hit/SFX gốc"
+            },
+            {
+              "clip": "vfx-kh-full-mirror",
+              "frames": [
+                22,
+                27
+              ],
+              "impact": 24,
+              "size": [
+                1.24,
+                1.46
+              ],
+              "lift": -0.35,
+              "entry": "none",
+              "at": 0,
+              "fade": 170,
+              "alpha": 0.94,
+              "mirror": "alt",
+              "source": "Owner 30/12/2026: ghép trọn ulti Kính Hồ cũ với gương đồng ngọc và mặt hồ, giữ pull/mirror, strike, wash, linger và hit/SFX gốc"
+            }
+          ],
+          "sweep": {
+            "clip": "vfx-kh-full-mirror",
             "frames": [
-              12,
-              19
+              22,
+              27
             ],
-            "impact": 17,
-            "size": [
-              0.7,
-              0.8
-            ],
-            "entry": "rise",
-            "entryMs": 260,
-            "at": 40,
-            "fill": 2,
-            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; sen băng nở dưới chân từng địch rồi phun cột nước"
+            "from": 1880,
+            "to": 2520,
+            "size": 1.52,
+            "lift": 0.1,
+            "lanes": 3,
+            "laneLag": 30,
+            "trail": 0,
+            "source": "Owner 30/12/2026: ghép trọn ulti Kính Hồ cũ với gương đồng ngọc và mặt hồ, giữ pull/mirror, strike, wash, linger và hit/SFX gốc"
           }
         }
       }
