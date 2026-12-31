@@ -1,2 +1,2 @@
 # Bù Nhìn (Mộc, SSR, hộ vệ trâu máu)
-- Trạng thái: ĐANG LÀM (Bên A, 31/12/2026, luật đã viết ở máy, chờ lấy khung hình từ clip)
+- Trạng thái: ĐÃ GỘP (Bên A, 31/12/2026, PR 782, 9a993da, giọng 1, tướng thứ 102)
