@@ -26,7 +26,7 @@ test('exact packed bytes, seven original input pages, one compact atlas; authore
  assert.ok(b<4*2**20&&b+old+actor<=28*2**20);const legacy=13232896;assert.ok(b+old+actor+legacy>28*2**20,'do not misrepresent separate legacy pages as within authored cap');
 });
 test('canonical fold points at exact new page and retains all old eight legacy asset descriptors',()=>{
- const b=readFileSync('battle.html','utf8'),r=readFileSync('src/runtime/legacy-ult-scene.js','utf8');const table=JSON.parse(b.match(/var AUTHORED_HEROES=(.*);\n/)[1]);assert.equal(Object.keys(table).length,87);
+ const b=readFileSync('battle.html','utf8'),r=readFileSync('src/runtime/legacy-ult-scene.js','utf8');const table=JSON.parse(b.match(/var AUTHORED_HEROES=(.*);\n/)[1]);assert.equal(Object.keys(table).length,88);
  assert.ok(JSON.stringify(table[hero.sourceId]).includes(P.file));for(const f of ['lu-chip-b184202f.webp','lu-cloud-3ac0bdd1.webp','lu-cracks-b3952f54.webp','lu-dust-f651a262.webp','lu-glow-8949b5f6.webp','lu-light-f7c7642a.webp','lu-print-00112286.webp','lu-seal-9f36f17e.webp'])assert.ok(r.includes(f));
 });
 test('only a genuinely unavailable scoped optional atlas selects exact old cast-local visual spec; next cast can use full canonical art',async()=>{

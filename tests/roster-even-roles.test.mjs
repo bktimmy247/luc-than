@@ -21,9 +21,9 @@ const retired=new Set(JSON.parse(index.match(/const RETIRED_HERO_IDS=Object\.fre
 const active=catalog.ids.filter(id=>!retired.has(id));
 const ROLE={assassin:'damage',duelist:'damage',striker:'damage',ranger:'damage',marksman:'damage',mystic:'damage',guardian:'tank',healer:'support',support:'support'};
 
-test('the 5 elements are even: 15 heroes each, Hỏa (Hồng Tuyến, Song Đồng, Phu Trạm, Táo Quân, Lưu Ly, Lão Cừ) has six more SSR heroes, Mộc (Dế Vương, Bách Túc Miêu Nương, Phong Diên, Biến Sắc, Lim Nương) has five, Thủy (Tuyết Vô Ngân, Lãng Thạch, Thủy Luân, Vọng Triều), Kim (Huyền Cầm, Tàn Nguyệt, Hồi Khắc, Kim Tiễn, Phù Đổng) five, Thổ (Cự Lực, Thanh Ngưu, Nê Pháo, Lân Vũ) has four',()=>{
+test('the 5 elements are even: 15 heroes each, Hỏa (Hồng Tuyến, Song Đồng, Phu Trạm, Táo Quân, Lưu Ly, Lão Cừ) has six more SSR heroes, Mộc (Dế Vương, Bách Túc Miêu Nương, Phong Diên, Biến Sắc, Lim Nương) has five, Thủy (Tuyết Vô Ngân, Lãng Thạch, Thủy Luân, Vọng Triều, Quy Giáp), Kim (Huyền Cầm, Tàn Nguyệt, Hồi Khắc, Kim Tiễn, Phù Đổng) five, Thổ (Cự Lực, Thanh Ngưu, Nê Pháo, Lân Vũ) has four',()=>{
   const count={};for(const id of active){const he=heroTierElement(catalog.data.heroes[id]);count[he]=(count[he]||0)+1;}
-  assert.deepEqual(count,{hoa:21,kim:20,moc:20,thuy:19,tho:19});
+  assert.deepEqual(count,{hoa:21,kim:20,moc:20,thuy:20,tho:19});
   const moved={tich_dao:'moc',da_diep:'moc',tinh_mac:'moc',nguyet_diep:'thuy',be_an:'thuy',long_ky_lenh_chu:'thuy'};
   for(const [id,he] of Object.entries(moved))assert.equal(heroTierElement(catalog.data.heroes[id]),he,id);
 });

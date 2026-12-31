@@ -262,6 +262,56 @@
   "form": "bubble",
   "sphere": 0.39
  },
+ "quy-giap": {
+  "ahead": 0.56,
+  "base": 0.5,
+  "clips": {
+   "break": {
+    "cellH": 272,
+    "cellW": 184,
+    "cols": 6,
+    "file": "hs-break-eabf8446.webp",
+    "frames": 6,
+    "rows": 1
+   },
+   "crack": {
+    "cellH": 272,
+    "cellW": 184,
+    "cols": 1,
+    "file": "hs-crack-de7eb73b.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 272,
+    "cellW": 184,
+    "cols": 6,
+    "file": "hs-front-43a5a3a2.webp",
+    "frames": 6,
+    "rows": 1
+   },
+   "hit": {
+    "cellH": 272,
+    "cellW": 184,
+    "cols": 6,
+    "file": "hs-hit-f5cb18c6.webp",
+    "frames": 6,
+    "rows": 1
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-477a9745.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "arc",
+  "half": 0.46,
+  "soak": true,
+  "tall": 1.02
+ },
  "thach-dien-phat-tu": {
   "clips": {
    "back": {

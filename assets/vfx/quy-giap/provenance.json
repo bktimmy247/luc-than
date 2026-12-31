@@ -1,0 +1,306 @@
+{
+  "source": {
+    "vfx": "clip rùa nước quay riêng cho Quy Giáp trên Flow 29/12/2026, tách nền bằng mã; không có điểm ảnh trắng",
+    "sfx": "trộn bằng scripts/hero/act-sfx.py"
+  },
+  "clips": {
+    "vfx-toe": {
+      "frames": 6,
+      "cellW": 360,
+      "cellH": 262,
+      "frameMs": 46,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 232,
+      "role": "nước toé",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-toe-de08f361.webp",
+      "cols": 6,
+      "rows": 1,
+      "atlasWidth": 2160,
+      "atlasHeight": 262,
+      "sha256": "de08f361f5fc513dab5e17236153979e1ad299f521df6ac3f5a191f49dfe9057",
+      "bytes": 103750
+    },
+    "vfx-ult-day": {
+      "frames": 3,
+      "cellW": 960,
+      "cellH": 210,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 480,
+      "foot": 105,
+      "role": "vân mai chạy trên mặt đất",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "file": "vfx-ult-day-a1de4a50.webp",
+      "cols": 1,
+      "rows": 3,
+      "atlasWidth": 960,
+      "atlasHeight": 630,
+      "sha256": "a1de4a50592878ac5900bd75a766b7c274a094a182824e28d04b5ad5ea1377ee",
+      "bytes": 179478
+    },
+    "vfx-ult-guom": {
+      "frames": 11,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 360,
+      "role": "gươm nước giáng xuống, rùa lặn, xoáy nước hút rồi vỡ",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "pageFrames": 3,
+      "pages": [
+        {
+          "file": "vfx-ult-guom-0-fb74b96e.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "fb74b96e6f21921fb69c81bc20ff715b2dc00037f27a4cee527249ae5d1f6de6",
+          "bytes": 644664
+        },
+        {
+          "file": "vfx-ult-guom-1-838179e5.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "838179e57a0131f2792298f2b65406eb0e5fe1dbf4b4a2287377afd1c207aec0",
+          "bytes": 606418
+        },
+        {
+          "file": "vfx-ult-guom-2-f9afa159.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "f9afa1595d4cffe11598f08f0f4725485b3aa4a7bb78ba930f34ec937a938e59",
+          "bytes": 481582
+        },
+        {
+          "file": "vfx-ult-guom-3-dffa1ae0.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "dffa1ae0e05e72a8329d0dc6dcdda30eb4b6b2d2e0da3127206b67eecd7149c7",
+          "bytes": 530940
+        }
+      ]
+    },
+    "vfx-ult-rua": {
+      "frames": 8,
+      "cellW": 1280,
+      "cellH": 720,
+      "frameMs": 80,
+      "blend": "source-over",
+      "pivot": 640,
+      "foot": 360,
+      "role": "vân mai nổi lên mặt nước thành rùa ngậm gươm",
+      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
+      "pageFrames": 3,
+      "pages": [
+        {
+          "file": "vfx-ult-rua-0-2578f3a3.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "2578f3a3b753bcd58bcfc5a5e83ed88fc509c4a15756cf27e61737e88952eaaf",
+          "bytes": 473264
+        },
+        {
+          "file": "vfx-ult-rua-1-fdf1a40f.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "fdf1a40fc234187e340e0c23f066079054686aae9b59f93d3a4901b27aca16e3",
+          "bytes": 663264
+        },
+        {
+          "file": "vfx-ult-rua-2-8b45e2cb.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 3840,
+          "atlasHeight": 720,
+          "sha256": "8b45e2cb58722949bfbd46745844bf89d56f0f62e07eb822ec4db019d582f4a8",
+          "bytes": 500118
+        }
+      ]
+    }
+  },
+  "sfx": {
+    "quy-giap-basic": {
+      "file": "quy-giap/basic.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "splash",
+        "sweep"
+      ],
+      "sha256": "a35804f935f6c2eec2a7071f53a19789a60edf937092c18121c74b55acc1a142",
+      "durationMs": 620,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-basic-hit": {
+      "file": "quy-giap/basic-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "knock",
+        "px:armor-impact-393843",
+        "splash"
+      ],
+      "sha256": "fb69a7f7445c56b4fd32836e76289551eadb7a72a3a986e76e4c96abbb2f7f33",
+      "durationMs": 950,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-note": {
+      "file": "quy-giap/note.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "knock",
+        "ring",
+        "splash"
+      ],
+      "sha256": "391b4e287902c2a387780ad31390f0766f3edc2467d3135f7e39eddcd578963b",
+      "durationMs": 500,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-ultimate": {
+      "file": "quy-giap/ultimate.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "sweep"
+      ],
+      "sha256": "9871f7ed20705a50916d6ffeda9a3ae9e374a24b2e30cc27f4d30d79bda027e9",
+      "durationMs": 700,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-ultimate-dam": {
+      "file": "quy-giap/ultimate-dam.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "ring",
+        "splash",
+        "sweep"
+      ],
+      "sha256": "de3affeb05b15f95122f656f7fe89890c92014dfde29e7c150a1f00f0efa6e2c",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-ultimate-rua": {
+      "file": "quy-giap/ultimate-rua.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "ring",
+        "splash"
+      ],
+      "sha256": "f25b261eed0ebce8acd7200331661c65192e7809563ca8e99396d53e282170e4",
+      "durationMs": 1300,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-ultimate-guom": {
+      "file": "quy-giap/ultimate-guom.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "ring",
+        "sweep"
+      ],
+      "sha256": "9cffaf09195aa5a7b5e09c21a8b891a93f31e73b33ad694c77523e05d8ee3d8d",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-ultimate-slam": {
+      "file": "quy-giap/ultimate-slam.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "px:supernatural-explosion-104295",
+        "ring",
+        "splash"
+      ],
+      "sha256": "e4c83919c6b8e896193e5aed5c809229f81d6b60a5555df8f8944d51685067c7",
+      "durationMs": 1800,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-ultimate-xoay": {
+      "file": "quy-giap/ultimate-xoay.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "splash",
+        "sweep"
+      ],
+      "sha256": "6b4150789849a6fd6f7a22dd4bd141273f65d9a13422f90645b9cf6600b66b06",
+      "durationMs": 850,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-ultimate-hit": {
+      "file": "quy-giap/ultimate-hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "gust",
+        "px:armor-impact-393843",
+        "ring",
+        "splash"
+      ],
+      "sha256": "c0017fcf5ed484065596e879e8db1b7d290e53173a8c56e00678b1c672af64b7",
+      "durationMs": 2000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    },
+    "quy-giap-hit": {
+      "file": "quy-giap/hit.wav",
+      "source": "scripts/hero/act-sfx.py",
+      "layers": [
+        "boom",
+        "knock",
+        "splash"
+      ],
+      "sha256": "3e2f728be8934aa758820db6f9dbcfdacd3466ad57808ee95638c26ec472241f",
+      "durationMs": 450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "trộn từ tiếng đã có của tướng, tiếng Pixabay trong repo (Pixabay Content License, xem _pixabay/index.json) và lớp tự tổng hợp; chờ chủ dự án nghe duyệt"
+    }
+  }
+}
