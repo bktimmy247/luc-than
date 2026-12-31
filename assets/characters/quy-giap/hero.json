@@ -60,13 +60,7 @@
     "drawOnTop": true,
     "events": {
       "maiChe": {
-        "vfx": "vfx-mai",
-        "sfx": "quy-giap-note",
-        "at": [
-          0.02,
-          0.62
-        ],
-        "scale": 0.62
+        "sfx": "quy-giap-note"
       }
     },
     "actions": {

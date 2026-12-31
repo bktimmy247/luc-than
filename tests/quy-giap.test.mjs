@@ -57,7 +57,7 @@ test('the texts shown to players carry the numbers of the engine',()=>{
 });
 test('every beat of the engine has a time on the stage, and every clip and cue is packaged',()=>{
  assert.equal(acts.ultimate.hits.length,T.ultShares.length);
- const named=new Set(JSON.stringify(hero.battle).match(/vfx-[a-z]+(?:-[a-z]+)*/g));assert.ok(named.size>=5);for(const id of named)assert.ok(vfx[id],id);
+ const named=new Set(JSON.stringify(hero.battle).match(/vfx-[a-z]+(?:-[a-z]+)*/g));assert.ok(named.size>=4);for(const id of named)assert.ok(vfx[id],id);
  for(const cue of [...Object.values(acts).flatMap(a=>a.sfx.map(s=>s.cue)),...Object.values(hero.battle.events).flatMap(e=>e.sfx||[])])assert.ok(hero.sfx[cue]&&existsSync(new URL('../assets/audio/sfx/'+hero.sfx[cue],import.meta.url)),cue);
  for(const [k,c] of Object.entries(vfx))for(const p of c.pages||[c])assert.ok(p.atlasWidth*p.atlasHeight*4<=12*2**20,k+' fits one page');
 });

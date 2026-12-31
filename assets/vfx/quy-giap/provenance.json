@@ -4,24 +4,6 @@
     "sfx": "trộn bằng scripts/hero/act-sfx.py"
   },
   "clips": {
-    "vfx-mai": {
-      "frames": 11,
-      "cellW": 264,
-      "cellH": 144,
-      "frameMs": 90,
-      "blend": "source-over",
-      "pivot": 132,
-      "foot": 72,
-      "role": "vòm mai rùa che đồng đội",
-      "keying": "vẽ bằng số thực, xuất thẳng RGBA",
-      "file": "vfx-mai-a028b8a7.webp",
-      "cols": 6,
-      "rows": 2,
-      "atlasWidth": 1584,
-      "atlasHeight": 288,
-      "sha256": "a028b8a79fdbff67fcc89a3d6b7f356e17479fb5d318c64404d33c8ceb3a0a23",
-      "bytes": 104996
-    },
     "vfx-toe": {
       "frames": 6,
       "cellW": 360,
