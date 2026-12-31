@@ -117,6 +117,25 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "6033b800cca72c85ff1d54fd77dafcf4312390c5d587aa37f7a9983c9aeccb8e",
       "bytes": 53374
+    },
+    "vfx-qn-full-orchard": {
+      "file": "vfx-qn-full-orchard-5975f449.webp",
+      "frames": 40,
+      "cols": 8,
+      "rows": 5,
+      "cellW": 304,
+      "cellH": 240,
+      "atlasWidth": 2432,
+      "atlasHeight": 1200,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 152.0,
+      "foot": 120.0,
+      "role": "Five material layers: woven roots, staggered fruit grove, accelerating fruit/impact, pressure debris, hanging leaves",
+      "sha256": "5975f449f0e1995f8f7b8593b29fbc6ff9fb51ee90bda1395c8ce7c893f07598",
+      "bytes": 2321454,
+      "sourceRevision": "87ffda26b6b42a818e1c9d5c9fa272bc1431e0f5",
+      "source": "Recomposited stock of this hero’s old #748 original generated transparent props (root, grove, fruit, haze, bark, leaves, fruit burst), fixed-seed offline painted material, no external assets"
     }
   },
   "sfx": {

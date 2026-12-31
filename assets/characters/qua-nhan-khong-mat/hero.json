@@ -218,6 +218,109 @@
             "tint": 0.32,
             "edge": 0.5,
             "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu hệ mộc"
+          },
+          "strike": [
+            {
+              "clip": "vfx-qn-full-orchard",
+              "frames": [
+                0,
+                7
+              ],
+              "impact": 5,
+              "pieces": "one",
+              "layer": "under",
+              "size": 2.22,
+              "y": 0.67,
+              "x": -0.32,
+              "at": -600,
+              "fade": 650,
+              "alpha": 0.92,
+              "source": "Full additive Quả Nhân: textured golden roots and walnut leaf bed forming during native anticipation; original grow stage and wash retained."
+            },
+            {
+              "clip": "vfx-qn-full-orchard",
+              "frames": [
+                8,
+                15
+              ],
+              "impact": 13,
+              "pieces": "one",
+              "layer": "under",
+              "size": 2.12,
+              "y": 0.1,
+              "x": -0.42,
+              "at": -50,
+              "fade": 620,
+              "alpha": 0.95,
+              "source": "Full additive Quả Nhân: grounded three dimensional orchard grove, staggered trees and ripe fruit behind foes; native giant growth and bloom still paint."
+            },
+            {
+              "clip": "vfx-qn-full-orchard",
+              "frames": [
+                16,
+                23
+              ],
+              "impact": 21,
+              "pieces": "each",
+              "size": [
+                0.94,
+                1.05
+              ],
+              "at": 0,
+              "entry": "fall",
+              "entryMs": 320,
+              "from": 0.85,
+              "fade": 130,
+              "alpha": 0.98,
+              "source": "Full additive Quả Nhân: heavy golden fruit accelerating down to each true staged contact, native impact frame, husk fracture; never adds hits."
+            },
+            {
+              "clip": "vfx-qn-full-orchard",
+              "frames": [
+                24,
+                31
+              ],
+              "impact": 24,
+              "pieces": "each",
+              "layer": "under",
+              "size": [
+                1.4,
+                1.4
+              ],
+              "at": 0,
+              "lift": -0.2,
+              "entry": "none",
+              "fade": 180,
+              "alpha": 0.92,
+              "source": "Full additive Quả Nhân: woody ground pressure and directional husk fragments at each real source contact."
+            },
+            {
+              "clip": "vfx-qn-full-orchard",
+              "frames": [
+                32,
+                39
+              ],
+              "impact": 32,
+              "pieces": "each",
+              "layer": "under",
+              "size": [
+                1.36,
+                1.36
+              ],
+              "at": 220,
+              "lift": -0.2,
+              "entry": "none",
+              "fade": 430,
+              "alpha": 0.78,
+              "source": "Full additive Quả Nhân: residual roots, leaf drift and warm forest dust; native heal/lifesteal and receipt remain unchanged."
+            }
+          ],
+          "backdrop": {
+            "theme": "preflight-only",
+            "art": [
+              "vfx-qn-full-orchard"
+            ],
+            "source": "Existing cast-only lease manifest for optional new painted orchard atlas. No backdrop painter and no shared renderer edits."
           }
         }
       }
