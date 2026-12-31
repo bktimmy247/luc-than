@@ -53,6 +53,57 @@
   "form": "bubble",
   "sphere": 0.39
  },
+ "bu-nhin": {
+  "ahead": 0.52,
+  "base": 0.5,
+  "clips": {
+   "break": {
+    "cellH": 272,
+    "cellW": 200,
+    "cols": 4,
+    "file": "hs-break-f278b2c6.webp",
+    "frames": 8,
+    "rows": 2
+   },
+   "crack": {
+    "cellH": 272,
+    "cellW": 200,
+    "cols": 1,
+    "file": "hs-crack-10f96315.webp",
+    "frames": 1,
+    "rows": 1
+   },
+   "front": {
+    "cellH": 272,
+    "cellW": 200,
+    "cols": 4,
+    "file": "hs-front-b6297e0d.webp",
+    "frames": 4,
+    "rows": 1
+   },
+   "hit": {
+    "cellH": 272,
+    "cellW": 200,
+    "cols": 6,
+    "file": "hs-hit-b8bfeda9.webp",
+    "frames": 6,
+    "rows": 1
+   },
+   "mote": {
+    "cellH": 40,
+    "cellW": 40,
+    "cols": 4,
+    "file": "hs-mote-3b8a01be.webp",
+    "frames": 4,
+    "rows": 1
+   }
+  },
+  "form": "arc",
+  "half": 0.46,
+  "soak": true,
+  "spend": true,
+  "tall": 0.88
+ },
  "da-diep": {
   "base": 0.2,
   "clips": {

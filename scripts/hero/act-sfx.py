@@ -444,6 +444,32 @@ J={
  # muối rơi xèo vào vết thương
  'ultimate-hit':(1.7,-12.4,.92,1.,[(0,1.,'boom',dict(f0=130,f1=48,d=.4,r=.12)),(0,1.2,'gust',dict(d=1.1,lo=2600,hi=9400,f=34)),*[(.08*i,.16,'ring',dict(f=[2093,2637,2349,3136,2794][i],d=.4,r=.12)) for i in range(5)],*[(.1+.07*i,.16,'knock',dict(f=900+110*((i*4)%6),r=.01)) for i in range(12)]]),
  'hit':(.45,-16.5,.72,.4,[(0,1.,'boom',dict(f0=165,f1=82,d=.18,r=.06)),(0,.6,'knock',dict(f=380,r=.024)),(0,.4,'gust',dict(d=.2,lo=1600,hi=6000,f=20))]),
+},
+# Bù Nhìn: rơm sột soạt, chuông mõ gỗ trên sào, cánh quạ phành phạch, lửa rơm lách tách. Cả bộ là tệp mới, không tiếng hô.
+'bu-nhin':{
+ # xoay sào một vòng: gỗ rít gió, rơm rào
+ 'basic':(.62,-15.5,.76,.5,[(0,.8,'knock',dict(f=210,r=.03)),(.04,1.1,'sweep',dict(d=.42,lo=140,hi=2900,pk=.78)),(.16,.5,'gust',dict(d=.32,lo=1400,hi=6200,f=26))]),
+ # móng vuốt quật trúng: cụp gỗ nặng, rơm bung
+ 'basic-hit':(.8,-12.8,.92,.7,[(0,1.2,'boom',dict(f0=170,f1=48,d=.36,r=.1)),(0,1.1,'knock',dict(f=330,r=.03)),(.015,.8,'knock',dict(f=560,r=.02)),(.02,.7,'gust',dict(d=.36,lo=1500,hi=6800,f=28)),*[(.05+.05*i,.16,'knock',dict(f=820+120*((i*3)%5),r=.01)) for i in range(5)]]),
+ # bước ra giữa sân, cắm sào
+ 'ultimate':(.7,-15.5,.78,.6,[(0,.9,'sweep',dict(d=.36,lo=120,hi=1800,pk=.7)),(.17,1.2,'boom',dict(f0=130,f1=46,d=.34,r=.1)),(.17,1.,'knock',dict(f=190,r=.05)),(.2,.3,'ring',dict(f=784,d=.4,r=.12))]),
+ # rơm cuộn lên thành vòng
+ 'ultimate-rom':(.8,-14.5,.84,.6,[(0,1.1,'gust',dict(d=.76,lo=700,hi=5200,f=12)),(.1,.8,'sweep',dict(d=.62,lo=160,hi=2200,pk=.85)),*[(.12+.09*i,.3,'gust',dict(d=.08,lo=300,hi=1700,f=30)) for i in range(7)]]),
+ # một lượt quạ mổ: cánh phạch, mỏ gõ lách cách
+ 'ultimate-mo':(.55,-13.6,.86,.5,[*[(.0+.045*i,.5,'gust',dict(d=.07,lo=260,hi=1800,f=34)) for i in range(4)],*[(.012+.034*i,.42-.03*i,'knock',dict(f=[900,1180,820,1320,1020,1460][i],r=.012)) for i in range(6)],(0,.7,'boom',dict(f0=190,f1=90,d=.16,r=.05))]),
+ # rơm bện: siết dây kẽo kẹt dồn lại thành khối
+ 'ultimate-ben':(1.0,-13.6,.86,.6,[*[(.04*i,.24,'knock',dict(f=240+46*((i*5)%7),r=.022)) for i in range(18)],(0,.9,'gust',dict(d=.8,lo=500,hi=4200,f=18)),(.36,1.1,'boom',dict(f0=80,f1=42,d=.6,r=.2))]),
+ # mắt bù nhìn sáng lên: hơi lửa phà
+ 'ultimate-mat':(.5,-15,.82,.5,[(0,.9,'gust',dict(d=.4,lo=180,hi=1500,f=8)),(0,.22,'ring',dict(f=196,d=.5,r=.2)),(0,.14,'ring',dict(f=294,d=.4,r=.18))]),
+ # ôm sập: ầm trầm, rơm nặng, lửa phụt
+ 'ultimate-sap':(1.9,-10.8,.95,1.1,[(0,1.6,'boom',dict(f0=140,f1=28,d=1.15,r=.32)),(0,.45,'px:supernatural-explosion-104295',dict(d=.8,out=.55,hi2=2400)),(0,1.1,'knock',dict(f=150,r=.06)),(.02,1.1,'gust',dict(d=.8,lo=500,hi=5200,f=18)),*[(.04+.05*i,.26-.012*i,'knock',dict(f=260+90*((i*5)%7),r=.018)) for i in range(14)]]),
+ # cháy rã thành tàn: lửa bùng, lách tách thưa dần
+ 'ultimate-chay':(1.8,-12.2,.92,1.,[(0,1.1,'boom',dict(f0=120,f1=44,d=.5,r=.14)),(0,1.2,'gust',dict(d=1.3,lo=380,hi=3600,f=14)),*[(.05+.075*i+.03*((i*3)%4),.24-.01*i,'knock',dict(f=1100+170*((i*4)%6),r=.007)) for i in range(16)]]),
+ # hình rơm dựng lên trước mặt đồng đội
+ 'note':(.6,-15.5,.8,.5,[(0,.8,'gust',dict(d=.3,lo=900,hi=5200,f=24)),(.05,.8,'knock',dict(f=260,r=.03)),(.09,.3,'ring',dict(f=988,d=.35,r=.12))]),
+ # nhảy sang đứng thay: rơm xào xạc, chân dộng đất
+ 'thay':(.6,-13.5,.84,.5,[(0,1.,'sweep',dict(d=.22,lo=200,hi=2600,pk=.75)),(.14,1.,'boom',dict(f0=150,f1=60,d=.24,r=.07)),(.14,.8,'knock',dict(f=240,r=.04)),(.16,.5,'gust',dict(d=.24,lo=900,hi=5200,f=26))]),
+ 'hit':(.45,-16.5,.72,.4,[(0,1.,'boom',dict(f0=160,f1=78,d=.18,r=.06)),(0,.8,'knock',dict(f=300,r=.026)),(0,.5,'gust',dict(d=.22,lo=900,hi=5000,f=22))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

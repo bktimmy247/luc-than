@@ -9,7 +9,7 @@ const art=JSON.parse(readFileSync('assets/vfx/hero-shields/shields.json','utf8')
 const LOOKS={'thiet-thi':'arc','da-diep':'arc','be-an':'bubble','ong-pho':'bubble','huong-hoa':'bubble','thach-thai-mau':'bubble',
  'thach-dien-phat-tu':'bubble','dao-ngau':'bubble','van-tuong':'bubble'};
 // Quy Giáp's shells are a share of each blow, not an amount of glass: they have their own life (the last test)
-const ART_LOOKS={...LOOKS,'quy-giap':'arc'};
+const ART_LOOKS={...LOOKS,'quy-giap':'arc','bu-nhin':'arc'};
 
 function load({reduced=false}={}){
  let draws=0,depth=0,maxDepth=0;const log=[];
@@ -124,6 +124,15 @@ test('a jump of the battle clock (a new round, a pause) does not make the shield
 test('reduced motion: still shows the shield, without the swell, the shudder or the flicker',()=>{
  const L=load({reduced:true});const u={id:'u',x:500,y:600,hp:100,team:'player',statuses:[{type:'shieldLayer',sourceId:'s',sourceHeroId:'hero_splus_da_diep',shieldRemaining:500}]};
  L.units.push(u);paint(L,u,1000);paint(L,u,1016);assert.ok(L.draws>0);assert.equal(L.sb.window.__HV_HERO_SHIELDS[0].phase,'idle');
+});
+
+test('Bù Nhìn: each guarded teammate has a straw double standing on its enemy side, gone in a burst of straw once it took its blow',()=>{
+ const L=load();const S=L.sb.S;const rom=()=>({type:'hinhRom',turns:2,power:0,sourceId:'q',sourceHeroId:'hero_splus_bu_nhin'});
+ const u={id:'u',x:500,y:600,hp:900,team:'player',statuses:[rom()]};L.units.push(u);assert.equal(S.liveShield(u).look,'bu-nhin');
+ const phases=[],moves=[];L.ctx.translate=x=>moves.push(x);let t=1000;const step=ms=>{for(let i=0;i<ms;i+=16){t+=16;paint(L,u,t);phases.push(...(L.sb.window.__HV_HERO_SHIELDS||[]).map(x=>x.phase));}};
+ step(800);assert.ok(phases.includes('idle'));assert.ok(moves.every(x=>x>500+160*.4),'in front of its hero, not over it');
+ u.statuses=[];step(16);u.statuses=[rom()];step(16);assert.equal(S.states.get('u').gone,null,'a status list missing for a frame is not a burst');
+ u.statuses=[];step(64);assert.equal(S.states.get('u').gone.kind,'break');step(900);assert.equal(S.states.has('u'),false);
 });
 
 // Owner 30/12/2026: "cái mai rùa e để vô lý thế nó nên là cái mai khum ko được che mặt mũi tay chân nhân vật hoặc là mai chắn
