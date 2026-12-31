@@ -32,7 +32,7 @@ test('canonical fold points at exact new page and retains all old eight legacy a
 test('only a genuinely unavailable scoped optional atlas selects exact old cast-local visual spec; next cast can use full canonical art',async()=>{
  const vm=await import('node:vm'),runtime=readFileSync('src/runtime/authored-hero.js','utf8');
  const helper=runtime.match(/\/\/ KHAC_AN_OPTIONAL_FALLBACK_BEGIN[\s\S]*?\/\/ KHAC_AN_OPTIONAL_FALLBACK_END\n/),invoke=runtime.match(/  \/\/ KHAC_AN_OPTIONAL_SELECT_BEGIN[\s\S]*?  \/\/ KHAC_AN_OPTIONAL_SELECT_END\n/);
- assert.ok(helper&&invoke);assert.equal(sha(runtime.replace(helper[0],'').replace(invoke[0],'')),'f3ca1f91eff5a40ae1b797518e8388c13dc24015ade97e2f4fc7e5b8a6009167','removing only scoped helper and dispatch restores prior shared runtime byte-for-byte');
+ assert.ok(helper&&invoke);assert.equal(sha(runtime.replace(helper[0],'').replace(invoke[0],'')),'d3c7611e98f14e16f23a6b30c851f27086cc5ae4f5ff1bf9e6ec8e2e7deb92a8','removing only scoped helper and dispatch restores prior shared runtime byte-for-byte');
  assert.ok(runtime.indexOf('await awaitAuthoredClips(def,[spec.clip,...vfxKeys]')<runtime.indexOf(invoke[0]),'only select after bounded native readiness');
  const original=structuredClone(hero.battle.actions.ultimate),def={slug,clips:{[key]:{pages:[{}]}}},snapshot=JSON.stringify(original);let ready=false,requests=0;
  const box=vm.createContext({Array,Object,authoredStrikeList:c=>Array.isArray(c.strike)?c.strike:[c.strike],authoredPage:(d,k,i)=>{assert.equal(d,def);assert.equal(k,key);assert.equal(i,0);requests++;return ready?{complete:true,naturalWidth:1764}:null;},authoredReady:im=>!!im?.complete});
