@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 29/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở DIEM_NUONG trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "diem_nuong",
+  "slug": "diem-nuong",
+  "name": "Diêm Nương",
+  "fullName": "Diêm Nương",
+  "he": "thuy",
+  "faction": "an_ba_dao",
+  "archetype": "marksman",
+  "rarity": "ssr",
+  "color": "#d98a78",
+  "role": "Xạ thủ",
+  "weapon": "Cào muối",
+  "gender": "Nữ",
+  "age": "Trẻ",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Cô gái ruộng muối che nửa mặt, vác cây cào rộng bằng cánh cửa. Địch càng nhiều vết, muối càng xót.",
+  "voice": {
+    "lobby": "Muối của ta mặn lắm đấy! Đã có vết thương thì đừng đứng gần ta!",
+    "ultimate": "Nắng rút biển cạn!"
+  },
+  "stats": {
+    "hp": 1380,
+    "mp": 60,
+    "atk": 200,
+    "def": 74,
+    "spd": 108
+  },
+  "kit": {
+    "passive": {
+      "name": "Xát Muối",
+      "desc": "Mỗi hiệu ứng xấu trên người địch làm đòn của Diêm Nương đau thêm 8%, tính nhiều nhất 5 cái."
+    },
+    "basic": {
+      "name": "Hất Cào Muối",
+      "power": 1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Đứng xa hất cào muối vào kẻ dính nhiều hiệu ứng xấu nhất, gây 100% Công và kéo dài mọi hiệu ứng rút máu, giảm chỉ số trên người kẻ đó thêm 1 hiệp. Chưa ai dính gì thì đánh địch đối diện."
+    },
+    "ultimate": {
+      "name": "Nắng Rút Biển Cạn",
+      "power": 2,
+      "target": "aoe_enemy",
+      "hits": 3,
+      "desc": "Triều hồng tràn sân, nắng rút cạn nước, muối kết thành khối vuông ôm lấy cả đội địch. Diêm Nương kéo cào một đường, tất cả vỡ cùng lúc rồi muối rơi xuống xèo thêm một nhịp. Tổng 200% Công lên mỗi địch."
+    }
+  }
+}
