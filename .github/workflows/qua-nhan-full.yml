@@ -1,0 +1,131 @@
+name: Quả Nhân full native material QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/characters/qua-nhan-khong-mat/hero.json'
+      - 'assets/vfx/qua-nhan-khong-mat/**'
+      - 'scripts/qa-qua-nhan-full.mjs'
+      - '.github/workflows/qua-nhan-full.yml'
+permissions:
+  contents: read
+concurrency:
+  group: qua-nhan-full-v1-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.head_ref == 'dot/qua-nhan-full-additive-20261230'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [baseline, candidate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'baseline'
+        with:
+          ref: '3833b4a4824d81232e2e9163dd97389e8871effe'
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'candidate'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build exact source
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Confirm existing video encoder
+        run: command -v ffmpeg && command -v ffprobe || echo 'Encoder unavailable; recording verified native frame sequence and SFX timing for separate offline mux.'
+      - name: Native cast and capture
+        working-directory: target
+        env:
+          HV_ND_EMIT_VIDEO: '0'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-qua-nhan-full.mjs ${{ matrix.side }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qua-nhan-full-${{ matrix.side }}
+          path: target/evidence/qua-nhan-full/
+          retention-days: 7
+  compare:
+    if: github.head_ref == 'dot/qua-nhan-full-additive-20261230'
+    needs: [native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qua-nhan-full-*
+          path: evidence
+      - name: Exact native combat parity
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const read=label=>JSON.parse(readFileSync('evidence/qua-nhan-full-'+label+'/'+label+'/report.json','utf8'));
+          const before=read('baseline'),after=read('candidate');
+          const names=['player-x1-mobile6','enemy-x3-mobile2','player-x3-landscape2','enemy-x1-landscape6','player-x1-shield2','enemy-x1-iphone6-first','player-x1-missing-page6'];
+          for(const r of [before,after])assert.deepEqual(r.results.map(x=>x.name),names);
+          const groups=['stage','bloom','caster'],eff=['ring','washGround','washTop'];
+          const perAge=r=>{const m=new Map;for(const f of r.paintTrace.filter(f=>f.age!=null)){const a=m.get(f.age)||[];a.push(f);m.set(f.age,a);}return m;};
+          const sameRoles=(x,y,role)=>{
+            const parse=z=>Object.entries(z||{}).map(([key,count])=>{const [page,crop,alpha,blend,target]=key.split('|');return {page,crop,alpha:Number(alpha),blend,target,count};}).sort((a,b)=>(a.page+'|'+a.crop+'|'+a.blend+'|'+a.target).localeCompare(b.page+'|'+b.crop+'|'+b.blend+'|'+b.target)||a.alpha-b.alpha);
+            const a=parse(x.roles[role]),b=parse(y.roles[role]);
+            return a.length===b.length&&a.every((v,i)=>v.page===b[i].page&&v.crop===b[i].crop&&v.blend===b[i].blend&&v.target===b[i].target&&v.count===b[i].count&&Math.abs(v.alpha-b[i].alpha)<=.007);
+          };
+          const sameEffects=(x,y,key)=>{const a=x.effects[key]||[],b=y.effects[key]||[];return a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<=.007);};
+          const coverage=(r,role)=>r.paintTrace.filter(f=>f.age!=null&&(groups.includes(role)?Object.keys(f.roles[role]||{}).length:f.effects[role]?.length)).map(f=>f.age);
+          const minDist=(a,b)=>Math.max(...a.map(x=>Math.min(...b.map(y=>Math.abs(x-y)))));
+          const cropKeys=(r,role)=>[...new Set(r.paintTrace.filter(f=>f.age!=null).flatMap(f=>Object.keys(f.roles[role]||{}).map(k=>{const [p,c,,b,t]=k.split('|');return [p,c,b,t].join('|');})))].sort();
+          for(let i=0;i<names.length;i++){
+            const a=before.results[i],b=after.results[i],n=names[i],blocked=n.includes('missing-page'),cold=a.ios;
+            assert.ok(a.completed&&b.completed&&!a.error&&!b.error,n);
+            for(const key of ['before','after','afterTail','hpDelta','shieldDelta','targets','map','plannedStage','plannedSpawns','sourceRate'])assert.deepEqual(a[key],b[key],n+' '+key);
+            assert.deepEqual(a.stageOffsets.map(x=>x[0]),b.stageOffsets.map(x=>x[0]),n+' exact staged target order');
+            const wallStep=cold?34:17,sourceBound=Math.ceil(wallStep*a.sourceRate+2);
+            for(let k=0;k<a.stageOffsets.length;k++)assert.ok(Math.abs(a.stageOffsets[k][1]-b.stageOffsets[k][1])<=wallStep,n+' native stage timing');
+            assert.deepEqual(a.hpSteps.map(x=>x.hp),b.hpSteps.map(x=>x.hp),n+' exact HP transition');
+            if(blocked){
+              for(let k=0;k<a.hpSteps.length;k++){const x=a.hpSteps[k],y=b.hpSteps[k];if(x.age==null||y.age==null){assert.equal(x.age,y.age);continue;}assert.ok(Math.abs(x.age-y.age)<=sourceBound,n+' native source sample within one frame');}
+            }else assert.deepEqual(a.hpSteps.map(x=>x.age),b.hpSteps.map(x=>x.age),n+' exact normal source HP ages');
+            const cues=x=>x.cues.map(t=>[t[1],t[2].accent,t[2].gain,t[2].sampleCue]);assert.deepEqual(cues(a),cues(b),n+' exact SFX');
+            for(const key of ['cueGap','doneFromActive'])assert.ok(Math.abs(a[key]-b[key])<=wallStep*2,n+' '+key);
+            for(const x of [a,b]){
+              assert.ok(x.peak<=x.maxBytes&&x.assets.bytes<=x.assets.maxBytes); if(cold)assert.ok(x.peak<=130719744);
+              assert.deepEqual(x.exceptions,[]);assert.deepEqual(x.missing,[]);
+              assert.deepEqual(Object.keys(x.stageCoverage).sort(),x.plannedSpawns.map(s=>[s.x,s.y,s.t].join(',')).sort(),n+' all native grow pieces actually painted');
+              for(const role of groups)assert.ok(x.oldRoles[role]>0,n+' original '+role);
+              for(const e of eff)assert.ok(x.paintTrace.some(f=>f.effects[e]?.length),n+' actual '+e);
+            }
+            const aa=perAge(a),bb=perAge(b),common=[...aa.keys()].filter(k=>bb.has(k)),observed={};
+            for(const role of [...groups,...eff]){
+              const ca=coverage(a,role),cb=coverage(b,role);assert.ok(ca.length&&cb.length,n+' '+role+' original coverage');
+              const bound=cold?Math.max(sourceBound,70):40;
+              assert.ok(minDist(ca,cb)<=bound&&minDist(cb,ca)<=bound,n+' '+role+' full interval coverage, no missing old layer');
+              let match=0;
+              for(const age of common){const af=aa.get(age),bf=bb.get(age),get=z=>groups.includes(role)?Object.keys(z.roles[role]||{}).length:z.effects[role]?.length;
+                if([...af,...bf].some(get)){match++;const same=groups.includes(role)?sameRoles:sameEffects;assert.ok(af.every(x=>bf.some(y=>same(x,y,role)))&&bf.every(y=>af.some(x=>same(x,y,role))),n+' original '+role+' identical native crop/target/alpha at source age '+age);}
+              }
+              assert.ok(match>0,n+' '+role+' real shared source-age observations');observed[role]={shared:match,old:ca.length,now:cb.length,maxNearest:Math.max(minDist(ca,cb),minDist(cb,ca))};
+              if(groups.includes(role))assert.deepEqual(cropKeys(a,role),cropKeys(b,role),n+' complete original crop/target keys '+role);
+              if(!cold)assert.equal(ca.length,cb.length,n+' exact warm native '+role+' samples');
+            }
+            if(blocked){assert.deepEqual(b.actualNewDraws,{});assert.ok(b.retry?.contacts===6&&b.retry.tail>=95&&Object.values(b.retry.newDraws).some(x=>x>0));}
+            else assert.ok(Object.keys(b.actualNewDraws).length===1&&Object.keys(b.actualNewCrops).length>=5);
+            console.log('QN_FULL_PARITY',n,JSON.stringify({targets:b.targets.length,releaseHit:b.cueGap,done:b.doneFromActive,hp:b.hpDelta,cache:b.peak,max:b.maxBytes,oldBefore:a.oldRoles,oldAfter:b.oldRoles,oldSharedSourceAges:observed,newDraws:b.actualNewDraws}));
+          }
+          console.log('QN_FULL_VERIFIED',names.length);
+          JS

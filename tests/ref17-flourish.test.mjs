@@ -58,6 +58,14 @@ test('the Ref17 blocks preserve the prior ultimate outside those additions',()=>
   for(const key of BLOCKS)delete ultimate.cinematic[key];
   // Round 4 separately tests the approved Nguyệt Điệp strike layers.
   if(slug==='nguyet-diep') delete ultimate.cinematic.strike;
+  // Quả Nhân full-additive orchard (30/12): remove only exact new named presentation fields.
+  // The dedicated QN contract checks all five additions and immutable original full descriptor/provenance.
+  if(slug==='qua-nhan-khong-mat'&&ultimate.cinematic.backdrop?.art?.includes('vfx-qn-full-orchard')){
+   assert.equal(ultimate.cinematic.backdrop.theme,'preflight-only');
+   assert.deepEqual(ultimate.cinematic.backdrop.art,['vfx-qn-full-orchard']);
+   assert.deepEqual(ultimate.cinematic.strike.map(x=>[x.clip,x.frames]),[[0,7],[8,15],[16,23],[24,31],[32,39]].map(fr=>['vfx-qn-full-orchard',fr]));
+   delete ultimate.cinematic.strike; delete ultimate.cinematic.backdrop;
+  }
   assert.equal(fingerprint(ultimate),PRE_REF17_ULTIMATE[slug],slug);
  }
 });
