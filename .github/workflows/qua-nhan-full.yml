@@ -98,9 +98,14 @@ jobs:
             const wallStep=cold?34:17,sourceBound=Math.ceil(wallStep*a.sourceRate+2);
             for(let k=0;k<a.stageOffsets.length;k++)assert.ok(Math.abs(a.stageOffsets[k][1]-b.stageOffsets[k][1])<=wallStep,n+' native stage timing');
             assert.deepEqual(a.hpSteps.map(x=>x.hp),b.hpSteps.map(x=>x.hp),n+' exact HP transition');
-            if(blocked){
-              for(let k=0;k<a.hpSteps.length;k++){const x=a.hpSteps[k],y=b.hpSteps[k];if(x.age==null||y.age==null){assert.equal(x.age,y.age);continue;}assert.ok(Math.abs(x.age-y.age)<=sourceBound,n+' native source sample within one frame');}
-            }else assert.deepEqual(a.hpSteps.map(x=>x.age),b.hpSteps.map(x=>x.age),n+' exact normal source HP ages');
+            // The first HP snapshot is a pre-hit sentinel, not a damage event. Prove
+            // every HP/shield matches the native pre-cast roster before accepting null vs age 0.
+            for(const r of [a,b]){
+              const first=r.hpSteps[0],roster=r.before.map(x=>[x.id,x.hp,x.shield]).sort((x,y)=>x[0].localeCompare(y[0]));
+              assert.deepEqual(JSON.parse(first.hp).sort((x,y)=>x[0].localeCompare(y[0])),roster,n+' unchanged initial HP/shield sentinel');
+              assert.ok(first.age==null||first.age===0,n+' first snapshot precedes the source hit');
+            }
+            assert.deepEqual(a.hpSteps.slice(1).map(x=>x.age),b.hpSteps.slice(1).map(x=>x.age),n+' exact real HP source-marker ages');
             const cues=x=>x.cues.map(t=>[t[1],t[2].accent,t[2].gain,t[2].sampleCue]);assert.deepEqual(cues(a),cues(b),n+' exact SFX');
             for(const key of ['cueGap','doneFromActive'])assert.ok(Math.abs(a[key]-b[key])<=wallStep*2,n+' '+key);
             for(const x of [a,b]){

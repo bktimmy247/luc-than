@@ -110,7 +110,7 @@ for(const cfg of cases){
   for(let q=0;q<4&&String(await p.evaluate('__HON_VIET__.getState().speed'))!==String(cfg.speed);q++)await p.evaluate("document.getElementById('speedButton')?.click()");
   assert.equal(String(await p.evaluate('__HON_VIET__.getState().speed')),String(cfg.speed));
   row.sound=await p.evaluate('__HON_VIET__.getState().sound');
-  await p.evaluate(`(()=>{window.__cues=[];window.__cdDraws={};window.__ndNewCrops={};window.__cdOriginalDraws=0;window.__cdOldPages={};window.__cdOldCrops={};window.__ndDrawErrors=[];window.__ndAdmission=[];window.__ndGroveBounds=[];window.__ndLingerDraws=0;const cropCanvases=new WeakMap();window.__ndTrace=[];window.__ndCurrent=null;window.__ndPlans={};window.__ndFills={};window.__ndTargets={};window.__ndOldRoles={};window.__ndOldOffscreen={};window.__qnStagePainted={};
+  await p.evaluate(`(()=>{window.__cues=[];window.__cdDraws={};window.__ndNewCrops={};window.__cdOriginalDraws=0;window.__cdOldPages={};window.__cdOldCrops={};window.__ndDrawErrors=[];window.__ndAdmission=[];window.__ndGroveBounds=[];window.__ndLingerDraws=0;const cropCanvases=new WeakMap(),bodyCanvases=new WeakMap();window.__ndTrace=[];window.__ndCurrent=null;window.__ndPlans={};window.__ndFills={};window.__ndTargets={};window.__ndOldRoles={};window.__ndOldOffscreen={};window.__qnStagePainted={};
  window.__ND_OLD_PLAN=(i,p)=>{if(!__ndPlans[i])__ndPlans[i]=JSON.parse(JSON.stringify(p));};
  window.__ND_PAINT=t=>{const age=window.__HV_ND_NATIVE_AGE_QA?.()??null;const q={age,wall:t,roles:{},effects:{},linger:0,strikeAttempts:[]};__ndTrace.push(q);__ndCurrent=q;};
  window.__ND_PAINT_END=()=>{__ndCurrent=null;};window.__ND_STRIKE_ATTEMPT=q=>{if(__ndCurrent?.age!=null)__ndCurrent.strikeAttempts.push(q);};
@@ -118,6 +118,11 @@ for(const cfg of cases){
  const old=CanvasRenderingContext2D.prototype.drawImage;
  CanvasRenderingContext2D.prototype.drawImage=function(im,...args){
  const path=String(im?.src||'');let out;try{out=old.call(this,im,...args)}catch(e){__ndDrawErrors.push({path,error:String(e)});throw e;}
+ if(bodyCanvases.has(im)&&this.canvas.isConnected){
+  const {key,crop,mirror}=bodyCanvases.get(im),role='caster';
+  __ndOldRoles[role]=(__ndOldRoles[role]||0)+1;
+  if(__ndCurrent?.age!=null){const g=__ndCurrent.roles[role]||(__ndCurrent.roles[role]={});const sig=[key,crop,Math.round(this.globalAlpha*1e6)/1e6,this.globalCompositeOperation,mirror].join('|');g[sig]=(g[sig]||0)+1;}
+ }
  if(cropCanvases.has(im)&&this.canvas.isConnected){__ndLingerDraws++;if(__ndCurrent)__ndCurrent.linger++;}
  if(path.includes('/qua-nhan-khong-mat/')){
   const c=path.match(/vfx-qn-full-orchard-[^/]+?\\.webp/);
@@ -129,6 +134,7 @@ for(const cfg of cases){
   if(known){const key=known[0];__cdOldPages[key]=(__cdOldPages[key]||0)+1;
    if(args.length===8){const crop=args.slice(0,4).join(',');const z=__cdOldCrops[key]||(__cdOldCrops[key]={});z[crop]=(z[crop]||0)+1;
     const isLinger=key==='vfx-ultimate-464df7a7.webp'&&!this.canvas.isConnected&&args[3]<192;if(isLinger)cropCanvases.set(this.canvas,key);
+    if(key==='ultimate-0-0a99dbfd.webp'&&!this.canvas.isConnected)bodyCanvases.set(this.canvas,{key,crop,mirror:String(this.getTransform().a<0)});
     const role=window.__ND_CONTEXT?.role||(!this.canvas.isConnected?'offscreen':'caster');
     __ndOldRoles[role]=(__ndOldRoles[role]||0)+1;
     if(__ndCurrent?.age!=null&&this.canvas.isConnected){const g=__ndCurrent.roles[role]||(__ndCurrent.roles[role]={});const sig=[key,crop,Math.round(this.globalAlpha*1e6)/1e6,this.globalCompositeOperation,window.__ND_CONTEXT?.key||''].join('|');g[sig]=(g[sig]||0)+1;}
