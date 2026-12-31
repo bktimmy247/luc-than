@@ -1,6 +1,6 @@
 {
   "source": {
-    "vfx": "vẽ bằng công cụ tạo ảnh Canva 30/12/2026 trên nền đen, đỉnh sáng giữ dưới mức trắng",
+    "vfx": "vfx-ult-*: cắt từ clip và tranh Google Flow 31/12/2026; hiệu ứng đòn đánh: tranh vẽ 30/12/2026 trên nền đen",
     "sfx": "tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py)"
   },
   "clips": {
@@ -21,24 +21,6 @@
       "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
       "sha256": "bec287bb405d65f489bc741b21bb20acf6b02b6e6f4c277ebf8743722f892bce",
       "bytes": 299536
-    },
-    "vfx-ult-vo": {
-      "file": "vfx-ult-vo-88b83bc1.webp",
-      "frames": 8,
-      "cols": 4,
-      "rows": 2,
-      "cellW": 640,
-      "cellH": 560,
-      "atlasWidth": 2560,
-      "atlasHeight": 1120,
-      "frameMs": 66,
-      "blend": "source-over",
-      "pivot": 320,
-      "foot": 280,
-      "role": "vòm kính vỡ, mảnh sắc văng ra tứ phía",
-      "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "88b83bc1531160d5eacc2db22c4d1b2bcac615d608001e5a7d21ff848cb16a7a",
-      "bytes": 702314
     },
     "vfx-hat": {
       "file": "vfx-hat-b93177cf.webp",
@@ -76,41 +58,119 @@
       "sha256": "2abf1fc16b7ea5b9cef13c746b60a9ccab84f269008ddd999569e7c200812521",
       "bytes": 59284
     },
+    "vfx-ult-mua": {
+      "frames": 21,
+      "cellW": 595,
+      "cellH": 335,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 286,
+      "foot": 315,
+      "role": "khối kính nổ bung thành những dòng thủy tinh lỏng rơi quanh đội",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 9,
+      "pages": [
+        {
+          "file": "vfx-ult-mua-0-5edd22e6.webp",
+          "cols": 3,
+          "rows": 3,
+          "frames": 9,
+          "atlasWidth": 1785,
+          "atlasHeight": 1005,
+          "sha256": "5edd22e691cbb27c5cd5f86976915812b04895a635cc3b6c2375f4c33da6e32f",
+          "bytes": 204822
+        },
+        {
+          "file": "vfx-ult-mua-1-52f5ce94.webp",
+          "cols": 3,
+          "rows": 3,
+          "frames": 9,
+          "atlasWidth": 1785,
+          "atlasHeight": 1005,
+          "sha256": "52f5ce946ad0408aaa1b58a46c048d2e41f1d0ed04e023f8e119bc17f047742c",
+          "bytes": 412068
+        },
+        {
+          "file": "vfx-ult-mua-2-09d952f4.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 1785,
+          "atlasHeight": 335,
+          "sha256": "09d952f4224f9c45729ddee8baac3d8c3dcfc4466029218e55c6a70f3cce2e56",
+          "bytes": 73462
+        }
+      ]
+    },
+    "vfx-ult-kinh": {
+      "file": "vfx-ult-kinh-1a70ece8.webp",
+      "cols": 8,
+      "rows": 3,
+      "atlasWidth": 800,
+      "atlasHeight": 525,
+      "sha256": "1a70ece8a360f5bda4293f4110c4a7a11fbe5067252f403feed991afb75857ac",
+      "bytes": 126800,
+      "frames": 23,
+      "cellW": 100,
+      "cellH": 175,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 50,
+      "foot": 170,
+      "role": "chất kính nóng chảy nguội thành kính lam rồi nứt, dán vào bóng từng đồng đội",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip"
+    },
+    "vfx-ult-manh": {
+      "frames": 18,
+      "cellW": 576,
+      "cellH": 324,
+      "frameMs": 48,
+      "blend": "source-over",
+      "pivot": 288,
+      "foot": 302,
+      "role": "vỏ kính vỡ tung thành mảnh lam ngọc và vàng",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 9,
+      "pages": [
+        {
+          "file": "vfx-ult-manh-0-2e96d3cf.webp",
+          "cols": 3,
+          "rows": 3,
+          "frames": 9,
+          "atlasWidth": 1728,
+          "atlasHeight": 972,
+          "sha256": "2e96d3cf27f0c1cc36d92dd72fdfba04010fa6a8bcfbc1ac65d68dd84ec36c93",
+          "bytes": 447834
+        },
+        {
+          "file": "vfx-ult-manh-1-313bb863.webp",
+          "cols": 3,
+          "rows": 3,
+          "frames": 9,
+          "atlasWidth": 1728,
+          "atlasHeight": 972,
+          "sha256": "313bb8635cf1fdbb7468ecc14a0e3f91df7842c2ed4037b0856b66a542c0bc36",
+          "bytes": 955908
+        }
+      ]
+    },
     "vfx-ult-lo": {
-      "file": "vfx-ult-lo-de86d475.webp",
-      "frames": 1,
+      "file": "vfx-ult-lo-0bad51d9.webp",
       "cols": 1,
       "rows": 1,
-      "cellW": 600,
-      "cellH": 1066,
       "atlasWidth": 600,
       "atlasHeight": 1066,
+      "sha256": "0bad51d9004b36f4d49665df0d9ccd4dafc282d109ac64866ad0387c4d24608a",
+      "bytes": 89758,
+      "frames": 1,
+      "cellW": 600,
+      "cellH": 1066,
       "frameMs": 100,
       "blend": "source-over",
       "pivot": 300,
       "foot": 533,
-      "role": "lớp nền: xưởng thổi thuỷ tinh, lò cầu rực lửa",
-      "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "de86d4753a37be687182dda7f2dcd6d31f8c60d1fb35a1e39641e843806bc173",
-      "bytes": 111664
-    },
-    "vfx-ult-vom": {
-      "file": "vfx-ult-vom-5f663eb8.webp",
-      "frames": 3,
-      "cols": 3,
-      "rows": 1,
-      "cellW": 640,
-      "cellH": 400,
-      "atlasWidth": 1920,
-      "atlasHeight": 400,
-      "frameMs": 110,
-      "blend": "source-over",
-      "pivot": 320,
-      "foot": 352,
-      "role": "vòm thuỷ tinh úp lên cả đội",
-      "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
-      "sha256": "5f663eb8f94bac209ffd61f2d279cb40c5df174548d458103f44710499d0f579",
-      "bytes": 138592
+      "role": "lớp nền: xưởng thổi thủy tinh ban đêm (tranh Google Flow 31/12/2026)",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip"
     }
   },
   "sfx": {
@@ -167,40 +227,27 @@
       "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "luu-ly-ultimate": {
-      "file": "luu-ly/ultimate-a2bd33ab.wav",
-      "source": "asset-sources/clip-audio/luu-ly/ulti.aac",
+      "file": "luu-ly/ultimate-46cabd91.wav",
+      "source": "asset-sources/clip-audio/luu-ly/tuyet-ky.aac",
       "trim": [
-        0.03,
-        1.65
+        1.12,
+        0.9
       ],
-      "sha256": "b641f41a612b9287c2ef0c26be1071f0d1be1c33783f592fec75ff8678cd23a8",
-      "durationMs": 1650,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
-    },
-    "luu-ly-ultimate-nhac": {
-      "file": "luu-ly/ultimate-nhac-152e977b.wav",
-      "source": "asset-sources/clip-audio/luu-ly/ulti.aac",
-      "trim": [
-        1.64,
-        1.02
-      ],
-      "sha256": "41d7c01a60695e4e66fb6677892b9c1b67bb6e7adc6a27664e71a50ceaaa8742",
-      "durationMs": 1020,
+      "sha256": "155d62c08bd9517208e5dd3d09a69b599caa07f98065718133ca8b1ac2920e84",
+      "durationMs": 900,
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
     },
     "luu-ly-ultimate-hit": {
-      "file": "luu-ly/ultimate-hit-cbffaba8.wav",
-      "source": "asset-sources/clip-audio/luu-ly/ulti.aac",
+      "file": "luu-ly/ultimate-hit-8894d18d.wav",
+      "source": "asset-sources/clip-audio/luu-ly/vo-kinh.aac",
       "trim": [
-        2.764,
-        1.106
+        2.68,
+        1.12
       ],
-      "sha256": "9b7704e9a9f40ccdbc195ec1c8e0c3ed64bffee568b9c73f19e778bb8c7a2b34",
-      "durationMs": 1106,
+      "sha256": "9707284f3054a9a6f3f5ee29a96743550178fafd5e7ca4d2fd64e2542cefb3db",
+      "durationMs": 1120,
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
@@ -214,6 +261,32 @@
       ],
       "sha256": "c827500f967d825c256e3477598745be57df4d21c1d16cc2f77027ea4eab108f",
       "durationMs": 350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "luu-ly-ultimate-no": {
+      "file": "luu-ly/ultimate-no-050a436e.wav",
+      "source": "asset-sources/clip-audio/luu-ly/tuyet-ky.aac",
+      "trim": [
+        2.014,
+        1.006
+      ],
+      "sha256": "5a62f9a4e0c32569d70a30b8c07e36baec56ad84c347d5b5581ff876c0de1046",
+      "durationMs": 1006,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "luu-ly-ultimate-nut": {
+      "file": "luu-ly/ultimate-nut-a28c451a.wav",
+      "source": "asset-sources/clip-audio/luu-ly/vo-kinh.aac",
+      "trim": [
+        2.23,
+        0.47
+      ],
+      "sha256": "769ca870742672dc88b3cc6922d0b829dc12376d64b982a62614c6fa84a9c9d8",
+      "durationMs": 470,
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"

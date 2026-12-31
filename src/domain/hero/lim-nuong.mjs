@@ -24,7 +24,7 @@ export const LIM_NUONG_HERO = Object.freeze({
     basic: Object.freeze({ id: 'lim_nuong.basic', name: "Thúc Cổng", description: "Thúc cánh cổng gỗ lim vào địch đối diện, gây 80% Công.", target: "1 địch", cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'lim_nuong.skill', name: "Thúc Cổng", description: "Alias hiển thị của đòn thường, Lim Nương không có Skill tiêu hao riêng.", target: "1 địch", cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'lim_nuong.ultimate', name: "Lũy Tre Khép Cổng", description: "Cổng làng trồi lên giữa sân rồi sập xuống toàn đội địch, tổng 100% Công lên mỗi địch. Cổng của nàng đóng ngay và đóng suốt hiệp sau.", target: "Toàn bộ địch",
+    ultimate: Object.freeze({ id: 'lim_nuong.ultimate', name: "Lũy Tre Khép Cổng", description: "Mở cổng làng hút cả đội địch vào trong rồi đóng sầm lại, cửa bung ra hất tất cả về chỗ cũ, tổng 100% Công lên mỗi địch. Cổng của nàng đóng ngay và đóng suốt hiệp sau.", target: "Toàn bộ địch",
       effects: ["Đóng Mở Theo Canh"], cost: 60, cooldown: 0 })
   })
 });

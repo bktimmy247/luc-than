@@ -24,7 +24,7 @@ export const VONG_TRIEU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'vong_trieu.basic', name: "Giật Cần", description: "Lưỡi câu móc địch hàng sau có % máu thấp nhất, gây 100% Công, rồi thả [Mồi Câu] lên đồng đội ít % máu nhất.", target: "1 địch", cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'vong_trieu.skill', name: "Giật Cần", description: "Alias hiển thị của đòn thường, Vọng Triều không có Skill tiêu hao riêng.", target: "1 địch", cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'vong_trieu.ultimate', name: "Nhất Câu Vạn Lãng", description: "Giật cả con sóng lên khỏi mặt nước, nhấc toàn đội địch rồi thả rơi, tổng 200% Công lên mỗi địch.", target: "Toàn bộ địch",
+    ultimate: Object.freeze({ id: 'vong_trieu.ultimate', name: "Nhất Câu Vạn Lãng", description: "Móc lưỡi câu vào mặt trăng, giật rơi xuống đầu toàn đội địch, trăng vỡ thành sóng lớn hất tung cả đội, tổng 200% Công lên mỗi địch.", target: "Toàn bộ địch",
       effects: ["Mồi Thả Sẵn"], cost: 60, cooldown: 0 })
   })
 });

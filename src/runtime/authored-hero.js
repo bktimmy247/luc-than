@@ -5718,7 +5718,8 @@ var AUTHORED_ACTING_EASE={step:()=>0,linear:k=>k,in:k=>k*k*k,out:k=>1-Math.pow(1
 function authoredActingPose(p,keys,age){
  if(!keys.length||age<keys[0].at)return null;
  const full=[];let last={ref:'home',dx:0,dy:0,rot:0,s:1,sx:1,sy:1,a:1,shake:0,flip:false};
- for(const k of keys){last={...last,shake:0,...k};full.push(last);if(k.at>age)break;}
+ const tall=p.stage&&!p.stage.wide; // a key may carry its own numbers for the tall phone field: por {dx,dy,s} (Vọng Triều's moon hangs above the enemy there too)
+ for(const k of keys){last={...last,shake:0,...k};full.push(tall&&last.por?{...last,...last.por}:last);if(k.at>age)break;}
  const b=full.at(-1),a=b.at>age?full.at(-2):b,pa=authoredActingPoint(p,a.ref,a.dx,a.dy,a.clamp);
  const sz=q=>q.s*(q.ref==='home'?1:p.k);
  if(a===b)return {...pa,rot:a.rot,s:sz(a),sx:a.sx,sy:a.sy,a:a.a,flip:a.flip,shake:a.shake,ref:a.ref,home:a.ref==='home'&&!a.dx&&!a.dy};

@@ -38,19 +38,18 @@ CUTS = {
         'basic': ('atk', 1.17, .22, .0, -17, .55),             # cần tre quất vút
         'basic-hit': ('atk', 1.17, .006, .8, -11.5, .85),      # lưỡi câu cắm, nước toé
         'giat': ('atk', 1.0, .03, .16, -15, .7),               # dây câu giật tách
-        'ultimate': ('atk', 1.17, .37, .0, -18, .5),           # quất cần vòng lớn
-        'ultimate-moc': ('ulti', .57, .01, .4, -12, .85),      # lưỡi câu cắm xuống nước
-        'ultimate-giat': ('ulti', 2.6, .04, .95, -14.5, .75),  # ghì cần, sóng dâng ầm ầm
-        'ultimate-hit': ('atk', 1.17, .008, 1.45, -9, .92),    # cả đội địch rơi xuống nước
+        'ultimate': ('tuyet-ky', .84, .34, .0, -17, .55),       # vung cần, dây rít
+        'ultimate-moc': ('tuyet-ky', .84, .01, .9, -14, .8),     # lưỡi câu móc vào mặt trăng, dây căng, trăng nứt
+        'ultimate-giat': ('tuyet-ky', 2.3, .09, .5, -13, .75),   # giật cần, trăng đứt khỏi trời
+        'ultimate-hit': ('tuyet-ky', 2.8, .006, 1.2, -9, .92),   # mặt trăng nện xuống nước, vỡ tung
         'hit': ('hit', .6, .01, .32, -15, .7),
     },
     'lim-nuong': {
         'basic': ('atk', 1.05, .36, .0, -19, .5),              # vung cánh cổng
         'basic-hit': ('atk', 1.05, .006, 1.0, -10.5, .88),     # gỗ lim nện vào giáp
-        'ultimate': ('ulti', .5, .47, .0, -19, .5),            # dang hai cánh, bản lề nghiến
-        'ultimate-khep': ('ulti', 1.15, .01, .45, -11, .88),   # hai cánh cổng sập lại
-        'ultimate-nang': ('ulti', 2.66, .61, .0, -16.5, .65),  # nhấc cả cánh cổng lên
-        'ultimate-hit': ('ulti', 2.66, .006, 1.15, -8.5, .93), # cổng làng nện xuống đất
+        'ultimate': ('tuyet-ky', 1.77, 1.1, .0, -15.5, .6),      # cổng kẹt mở, gió hút vào
+        'ultimate-khep': ('tuyet-ky', 1.77, .01, .86, -10.5, .9), # cổng đóng sầm, bên trong húc thình thình
+        'ultimate-hit': ('tuyet-ky', 2.96, .04, 1.05, -8.5, .93), # cửa bung tung, bụi và ngói rơi
         'hit': ('hit', .56, .01, .34, -15, .7),
     },
     'luu-ly': {
@@ -58,9 +57,10 @@ CUTS = {
         'basic-hit': ('atk', 1.21, .006, .5, -11.5, .85),      # đầu thuỷ tinh đập vỡ
         'hut': ('ulti', .5, .02, .4, -19, .5),                 # hơi hút vào bình
         'va-binh': ('hit', .54, .01, .42, -13.5, .8),       # bình vỡ
-        'ultimate': ('ulti', .03, .0, 1.65, -15.5, .6),        # hơi thổi đều, thuỷ tinh phồng
-        'ultimate-nhac': ('ulti', 1.66, .02, 1.0, -18, .5),    # nhấc quả cầu lên trời
-        'ultimate-hit': ('ulti', 2.77, .006, 1.1, -10, .9),    # ống cắm xuống, vòm kính vỡ
+        'ultimate': ('tuyet-ky', 2.02, .9, .0, -17, .55),        # thổi quả cầu phồng lên, nâng lên trời
+        'ultimate-no': ('tuyet-ky', 2.02, .006, 1.0, -11, .85),  # quả cầu nổ, thuỷ tinh lỏng rơi
+        'ultimate-nut': ('vo-kinh', 2.7, .47, .0, -20, .5),      # kính nứt tách tách
+        'ultimate-hit': ('vo-kinh', 2.7, .02, 1.1, -10, .9),     # vỏ kính vỡ tung
         'hit': ('hit', 1.0, .05, .3, -15, .7),
     },
 }

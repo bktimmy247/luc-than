@@ -147,19 +147,19 @@
     },
     "ultimate": {
       "frames": 18,
-      "cols": 3,
-      "cellW": 560,
-      "cellH": 311,
+      "cols": 4,
+      "cellW": 439,
+      "cellH": 348,
       "durationMs": 1800,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "ultimate-0-7968ac9d.webp",
+          "file": "ultimate-0-4d1b43a9.webp",
           "frames": 18,
-          "cols": 3,
-          "rows": 6,
-          "atlasWidth": 1680,
-          "atlasHeight": 1866
+          "cols": 4,
+          "rows": 5,
+          "atlasWidth": 1756,
+          "atlasHeight": 1740
         }
       ],
       "budgetScale": 0.5,
@@ -184,8 +184,8 @@
         100,
         100
       ],
-      "pivot": 280,
-      "foot": 298,
+      "pivot": 111,
+      "foot": 339,
       "body": 184
     },
     "hit": {

@@ -24,7 +24,7 @@ export const LUU_LY_HERO = Object.freeze({
     basic: Object.freeze({ id: 'luu_ly.basic', name: "Quật Ống Thổi", description: "Quật ống thổi vào địch đối diện, gây 60% Công, đồng thời hồi 60% Công cho đồng đội ít % máu nhất.", target: "1 địch", cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'luu_ly.skill', name: "Quật Ống Thổi", description: "Alias hiển thị của đòn thường, Lưu Ly không có Skill tiêu hao riêng.", target: "1 địch", cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'luu_ly.ultimate', name: "Lò Hồng Tái Sinh", description: "Thổi vòm thủy tinh úp lên đội mình, hút sạch hiệu ứng xấu, rồi vòm vỡ thành mưa sáng hồi 100% Công cho cả đội. Không gây sát thương.", target: "Toàn đội",
+    ultimate: Object.freeze({ id: 'luu_ly.ultimate', name: "Lò Hồng Tái Sinh", description: "Thổi quả cầu thủy tinh nổ thành mưa kính lỏng, cả đội hóa tượng kính rồi vỏ kính vỡ ra, sạch hiệu ứng xấu và hồi 100% Công cho cả đội. Không gây sát thương.", target: "Toàn đội",
       effects: ["Bình Hút Tà"], cost: 60, cooldown: 0 })
   })
 });
