@@ -8,6 +8,8 @@ const src=readFileSync('src/runtime/hero-shields.js','utf8'),battle=readFileSync
 const art=JSON.parse(readFileSync('assets/vfx/hero-shields/shields.json','utf8'));
 const LOOKS={'thiet-thi':'arc','da-diep':'arc','be-an':'bubble','ong-pho':'bubble','huong-hoa':'bubble','thach-thai-mau':'bubble',
  'thach-dien-phat-tu':'bubble','dao-ngau':'bubble','van-tuong':'bubble'};
+// Quy Giáp's shells are a share of each blow, not an amount of glass: they have their own life (the last test)
+const ART_LOOKS={...LOOKS,'quy-giap':'arc'};
 
 function load({reduced=false}={}){
  let draws=0,depth=0,maxDepth=0;const log=[];
@@ -27,9 +29,9 @@ const paint=(L,u,t)=>{L.sb.__T=t;L.sb.B(L.ctx,u,t);L.sb.F(L.ctx,u,t);};
 
 test('the clip table in the runtime is the baked shields.json, every atlas it names is committed, and Thổ A and Đình Lôi keep their own shields',()=>{
  const m=src.match(/const HERO_SHIELD_ART=(\{.*\});\n/);assert.ok(m);assert.deepEqual(JSON.parse(m[1]),art);
- assert.deepEqual(Object.keys(art).sort(),Object.keys(LOOKS).sort());
+ assert.deepEqual(Object.keys(art).sort(),Object.keys(ART_LOOKS).sort());
  for(const [look,a] of Object.entries(art)){
-  assert.equal(a.form,LOOKS[look],look);
+  assert.equal(a.form,ART_LOOKS[look],look);
   const keys=a.form==='bubble'?['front','back','hit','crack','break','mote']:['front','hit','crack','break','mote'];
   assert.deepEqual(Object.keys(a.clips).sort(),keys.sort(),look);
   for(const c of Object.values(a.clips)){assert.ok(existsSync('assets/vfx/hero-shields/'+look+'/'+c.file),c.file);assert.match(c.file,/^hs-[a-z]+-[0-9a-f]{8}\.webp$/);
@@ -122,4 +124,21 @@ test('a jump of the battle clock (a new round, a pause) does not make the shield
 test('reduced motion: still shows the shield, without the swell, the shudder or the flicker',()=>{
  const L=load({reduced:true});const u={id:'u',x:500,y:600,hp:100,team:'player',statuses:[{type:'shieldLayer',sourceId:'s',sourceHeroId:'hero_splus_da_diep',shieldRemaining:500}]};
  L.units.push(u);paint(L,u,1000);paint(L,u,1016);assert.ok(L.draws>0);assert.equal(L.sb.window.__HV_HERO_SHIELDS[0].phase,'idle');
+});
+
+// Owner 30/12/2026: "cái mai rùa e để vô lý thế nó nên là cái mai khum ko được che mặt mũi tay chân nhân vật hoặc là mai chắn
+// phía trước cũng được".
+test('Quy Giáp: each guarded teammate has a shell standing in front of it, between it and the enemy, that shudders but never cracks or breaks',()=>{
+ const L=load();const S=L.sb.S;const mai=()=>({type:'maiChe',turns:1,power:1/3,sourceId:'q',sourceHeroId:'hero_splus_quy_giap'});
+ const u={id:'u',x:500,y:600,hp:900,team:'player',statuses:[mai()]},foe={id:'f',x:1100,y:600,hp:900,team:'enemy',statuses:[mai()]};L.units.push(u,foe);
+ assert.equal(S.liveShield(u).look,'quy-giap');assert.equal(S.liveShield({id:'x',hp:1,statuses:[{...mai(),turns:0}]}),null);
+ assert.equal(S.liveShield({id:'x',hp:1,statuses:[mai(),{type:'shieldLayer',sourceId:'s',sourceHeroId:'hero_splus_be_an',shieldRemaining:50}]}).look,'be-an','one glass at a time: a real shield goes first');
+ const phases=[],moves=[];L.ctx.translate=(x)=>moves.push(x);let t=1000;
+ const step=ms=>{for(let i=0;i<ms;i+=16){t+=16;paint(L,u,t);paint(L,foe,t);phases.push(...(L.sb.window.__HV_HERO_SHIELDS||[]).filter(x=>x.id==='u').map(x=>x.phase));}};
+ step(800);assert.ok(phases.includes('idle'));
+ const a=art['quy-giap'],h=160,w=h*a.tall*a.clips.front.cellW/a.clips.front.cellH;
+ assert.ok(moves.every(x=>x>500+h*.3&&x<1100-h*.3),'on the enemy side of its hero, on both sides of the field');assert.ok(a.ahead*h-w*a.base>h*.2,'its near edge clears the face and hands');
+ const first=L.log.length;t+=16;L.sb.__T=t;L.sb.B(L.ctx,u,t);assert.ok(L.log.length>first,'painted under the roster, before the first hero of the frame');const n=L.log.length;L.sb.F(L.ctx,u,t);assert.equal(L.log.length,n,'and not again over it');
+ u.hp=700;step(200);assert.ok(phases.includes('hit'),'a blow shows');assert.ok(!phases.includes('crack'));
+ u.statuses=[];step(32);assert.equal(S.states.get('u').gone.kind,'fade');step(900);assert.equal(S.states.has('u'),false);assert.ok(!phases.includes('break'));
 });

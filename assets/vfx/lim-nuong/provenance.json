@@ -1,0 +1,246 @@
+{
+  "source": {
+    "vfx": "vfx-ult-*: cắt từ clip và tranh Google Flow 31/12/2026; hiệu ứng đòn đánh: tranh vẽ 30/12/2026 trên nền đen",
+    "sfx": "tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py)"
+  },
+  "clips": {
+    "vfx-bui": {
+      "file": "vfx-bui-45ac1947.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 370,
+      "cellH": 260,
+      "atlasWidth": 1480,
+      "atlasHeight": 520,
+      "frameMs": 54,
+      "blend": "source-over",
+      "pivot": 185,
+      "foot": 149,
+      "role": "bụi và lá bật ra chỗ cánh cổng thúc trúng",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "45ac194706545ac33c8ed78fe8511de3a354d944369013407f062dd8301ab29d",
+      "bytes": 177098
+    },
+    "vfx-la": {
+      "file": "vfx-la-c5dda1ec.webp",
+      "frames": 6,
+      "cols": 6,
+      "rows": 1,
+      "cellW": 64,
+      "cellH": 64,
+      "atlasWidth": 384,
+      "atlasHeight": 64,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 32,
+      "foot": 32,
+      "role": "lá tre, cánh dâm bụt, dăm gỗ",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "c5dda1eca85d23d16322cb809f62fc42ca5639737f5b9c3ccf9e30119e871bd2",
+      "bytes": 6748
+    },
+    "vfx-ult-cong": {
+      "frames": 51,
+      "cellW": 492,
+      "cellH": 395,
+      "frameMs": 55,
+      "blend": "source-over",
+      "pivot": 254,
+      "foot": 379,
+      "role": "cổng làng mở toang, gió xoáy hút vào, đóng sầm, bị húc phồng rồi bung tung",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-cong-0-f8bbaf74.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "f8bbaf745e67cf96d0e0092eb47c66343eb41c53df10558b83d4803af10b14f3",
+          "bytes": 250436
+        },
+        {
+          "file": "vfx-ult-cong-1-84f3f514.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "84f3f5145075fd6499fa885b758a147924dc173941bf7f331ebc5c486874c6fa",
+          "bytes": 218126
+        },
+        {
+          "file": "vfx-ult-cong-2-80ca7c07.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "80ca7c0710ba8d726e584138b4b5a8c9210242be97230dcc6effed3504aeb62a",
+          "bytes": 237320
+        },
+        {
+          "file": "vfx-ult-cong-3-0d74679f.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "0d74679f3534cf80ebd451e27730381d3f5239c8a3ffac9ae173f571858eb7ee",
+          "bytes": 273836
+        },
+        {
+          "file": "vfx-ult-cong-4-274e69a6.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "274e69a619d371729a8b0faa3185d964464dea382d34efd5f6cfebbbddb4dc2f",
+          "bytes": 281328
+        },
+        {
+          "file": "vfx-ult-cong-5-0d049138.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "0d0491387cdfd2e464428fb65bb74f3bf4b75dd318965b1abee02bdc6a9c1e05",
+          "bytes": 272118
+        },
+        {
+          "file": "vfx-ult-cong-6-9170bde7.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "9170bde778e95b6ef526746e12e3681ec98d496521470b4c58ee29b55f12dec9",
+          "bytes": 265694
+        },
+        {
+          "file": "vfx-ult-cong-7-879cf5d5.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1476,
+          "atlasHeight": 790,
+          "sha256": "879cf5d53315fab6796c46e1e14416fa9d8422ee9a3d47178e9f6879578130a3",
+          "bytes": 272170
+        },
+        {
+          "file": "vfx-ult-cong-8-399ad4c3.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 1476,
+          "atlasHeight": 395,
+          "sha256": "399ad4c3375768c1b2a6c2450c20acc514b3c46c6e48df2dbb0a5b22351ef933",
+          "bytes": 179380
+        }
+      ]
+    },
+    "vfx-ult-lang": {
+      "file": "vfx-ult-lang-d1a62679.webp",
+      "cols": 1,
+      "rows": 1,
+      "atlasWidth": 600,
+      "atlasHeight": 1066,
+      "sha256": "d1a62679f015d5b40356eb254e103227f597e330cb6f9f683e0c7773c8e2c6d7",
+      "bytes": 70768,
+      "frames": 1,
+      "cellW": 600,
+      "cellH": 1066,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 300,
+      "foot": 533,
+      "role": "lớp nền: sân làng chiều vàng (tranh Google Flow 31/12/2026)",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip"
+    }
+  },
+  "sfx": {
+    "lim-nuong-basic": {
+      "file": "lim-nuong/basic-72b85d84.wav",
+      "source": "asset-sources/clip-audio/lim-nuong/atk.aac",
+      "trim": [
+        0.69,
+        0.36
+      ],
+      "sha256": "68ef5a3a6e434a868f5e821c9b3a33a0046c9df25d336a68edb9eb718d65e810",
+      "durationMs": 360,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "lim-nuong-basic-hit": {
+      "file": "lim-nuong/basic-hit-c483fa90.wav",
+      "source": "asset-sources/clip-audio/lim-nuong/atk.aac",
+      "trim": [
+        1.044,
+        1.006
+      ],
+      "sha256": "f713daa13221dd3a745b03801e4111dd238a3f1b89595f15f4a207f6c045c27e",
+      "durationMs": 1006,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "lim-nuong-ultimate": {
+      "file": "lim-nuong/ultimate-d3e1e89f.wav",
+      "source": "asset-sources/clip-audio/lim-nuong/tuyet-ky.aac",
+      "trim": [
+        0.67,
+        1.1
+      ],
+      "sha256": "016d6538f69392465aff3b70a47db00a5ead9d14555d8c88c90fcb84ff565d52",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "lim-nuong-ultimate-khep": {
+      "file": "lim-nuong/ultimate-khep-3c8e2fa1.wav",
+      "source": "asset-sources/clip-audio/lim-nuong/tuyet-ky.aac",
+      "trim": [
+        1.76,
+        0.87
+      ],
+      "sha256": "3f8898a37da873342e414652f777d7506c02fa903ea5949df0232cdb2b9628bc",
+      "durationMs": 870,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "lim-nuong-ultimate-hit": {
+      "file": "lim-nuong/ultimate-hit-a6d1fafb.wav",
+      "source": "asset-sources/clip-audio/lim-nuong/tuyet-ky.aac",
+      "trim": [
+        2.92,
+        1.09
+      ],
+      "sha256": "c9efb3e68dce927f7c84e07d2fa20a7778481dee3577ae2b234d177c10784f15",
+      "durationMs": 1090,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "lim-nuong-hit": {
+      "file": "lim-nuong/hit-6459785c.wav",
+      "source": "asset-sources/clip-audio/lim-nuong/hit.aac",
+      "trim": [
+        0.55,
+        0.35
+      ],
+      "sha256": "a4d1aed7c96bec7ba1305a660b39374cabf7ad0440c5e73c8c3753f1ef8d5fab",
+      "durationMs": 350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    }
+  }
+}

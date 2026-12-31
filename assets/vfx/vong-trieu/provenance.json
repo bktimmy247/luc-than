@@ -1,0 +1,248 @@
+{
+  "source": {
+    "vfx": "vfx-ult-*: cắt từ clip và tranh Google Flow 31/12/2026; hiệu ứng đòn đánh: tranh vẽ 30/12/2026 trên nền đen",
+    "sfx": "tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py)"
+  },
+  "clips": {
+    "vfx-toe": {
+      "file": "vfx-toe-1236394b.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 330,
+      "cellH": 270,
+      "atlasWidth": 1320,
+      "atlasHeight": 540,
+      "frameMs": 52,
+      "blend": "source-over",
+      "pivot": 165,
+      "foot": 190,
+      "role": "nước bắn toé chỗ lưỡi câu rơi",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "1236394bcba7c87f9b3f829d254cd7737621cd4b5b139e005c166ca4e951ba53",
+      "bytes": 154904
+    },
+    "vfx-giot": {
+      "file": "vfx-giot-93a75b90.webp",
+      "frames": 5,
+      "cols": 5,
+      "rows": 1,
+      "cellW": 64,
+      "cellH": 80,
+      "atlasWidth": 320,
+      "atlasHeight": 80,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 32,
+      "foot": 44,
+      "role": "giọt nước rơi",
+      "keying": "tranh vẽ bằng công cụ tạo ảnh của Canva 30/12/2026, độ sáng trên nền đen làm độ đục, đỉnh sáng giữ dưới mức trắng",
+      "sha256": "93a75b901c312b754500b1614e64582b63a980fa7e50e34e1e1ad14bd311da6c",
+      "bytes": 10398
+    },
+    "vfx-ult-day": {
+      "file": "vfx-ult-day-6616401a.webp",
+      "cols": 4,
+      "rows": 2,
+      "atlasWidth": 1532,
+      "atlasHeight": 498,
+      "sha256": "6616401af260ec7a6ce9898a71e58c24df3c4b32f0df2e68f994e687137a5f04",
+      "bytes": 97688,
+      "frames": 7,
+      "cellW": 383,
+      "cellH": 249,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": -163,
+      "foot": 431,
+      "role": "dây câu căng, lưỡi câu móc vào mặt trăng, trăng nứt dần",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip"
+    },
+    "vfx-ult-trang": {
+      "file": "vfx-ult-trang-11a02079.webp",
+      "cols": 6,
+      "rows": 1,
+      "atlasWidth": 1134,
+      "atlasHeight": 318,
+      "sha256": "11a02079c005e56749392ee575258fe826b833e179b48963f8236b0a460ede09",
+      "bytes": 113162,
+      "frames": 6,
+      "cellW": 189,
+      "cellH": 318,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 95,
+      "foot": 219,
+      "role": "mặt trăng nứt cháy đuôi rơi xuống",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip"
+    },
+    "vfx-ult-no": {
+      "frames": 17,
+      "cellW": 566,
+      "cellH": 464,
+      "frameMs": 55,
+      "blend": "source-over",
+      "pivot": 334,
+      "foot": 427,
+      "role": "mặt trăng nện xuống vỡ tung, vành sóng bung cao",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-no-0-4db1f610.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1698,
+          "atlasHeight": 928,
+          "sha256": "4db1f610d77a441474331b19316142f62ffabc6a4f9b577c41a9fb632a138ce2",
+          "bytes": 252698
+        },
+        {
+          "file": "vfx-ult-no-1-dd5bcf5c.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 1698,
+          "atlasHeight": 928,
+          "sha256": "dd5bcf5c839ab89c0ca7089ac40b4469cee45bbcbd7ed058cb4e9ec7904671b4",
+          "bytes": 335012
+        },
+        {
+          "file": "vfx-ult-no-2-36b68e2b.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 5,
+          "atlasWidth": 1698,
+          "atlasHeight": 928,
+          "sha256": "36b68e2bbec3c317b69792f8b44a16af7a3ff422e91b834f3181870b649d8a4b",
+          "bytes": 344248
+        }
+      ]
+    },
+    "vfx-ult-bien": {
+      "file": "vfx-ult-bien-d7fbc49a.webp",
+      "cols": 1,
+      "rows": 1,
+      "atlasWidth": 600,
+      "atlasHeight": 1066,
+      "sha256": "d7fbc49a4059396ff85440fa12ffb1994f5a9e142daf1fd66453b828d2c8e7b1",
+      "bytes": 71218,
+      "frames": 1,
+      "cellW": 600,
+      "cellH": 1066,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 300,
+      "foot": 533,
+      "role": "lớp nền: biển đêm không trăng (tranh Google Flow 31/12/2026)",
+      "keying": "clip Google Flow 31/12/2026, tách nền rồi giữ nguyên màu clip"
+    }
+  },
+  "sfx": {
+    "vong-trieu-basic": {
+      "file": "vong-trieu/basic-2a55b6cb.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/atk.aac",
+      "trim": [
+        0.95,
+        0.22
+      ],
+      "sha256": "0bc390363e78497fd25ee399cf4b881b118cb7cabc37b24a369f7511a589a76d",
+      "durationMs": 220,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "vong-trieu-basic-hit": {
+      "file": "vong-trieu/basic-hit-1c24946c.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/atk.aac",
+      "trim": [
+        1.164,
+        0.806
+      ],
+      "sha256": "1037908c8edfd64c16e7b1dc50d84b2e3e2633c1d9a60dc30808a9b1e3efc924",
+      "durationMs": 806,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "vong-trieu-giat": {
+      "file": "vong-trieu/giat-d9c13276.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/atk.aac",
+      "trim": [
+        0.97,
+        0.19
+      ],
+      "sha256": "3142733fc0476001eb413807bab424d12c23e370edd6063e1fa800675cf9b783",
+      "durationMs": 190,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "vong-trieu-ultimate": {
+      "file": "vong-trieu/ultimate-0df46b41.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/tuyet-ky.aac",
+      "trim": [
+        0.5,
+        0.34
+      ],
+      "sha256": "461f15d8df0d727e3541fa09e3a1238aee81adff8e779b6fec0c3e40bd71cbc8",
+      "durationMs": 340,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "vong-trieu-ultimate-moc": {
+      "file": "vong-trieu/ultimate-moc-95f6c373.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/tuyet-ky.aac",
+      "trim": [
+        0.83,
+        0.91
+      ],
+      "sha256": "b770d34ef27bfbce1f785bb4c63034d676f33b14bb9adbb892285827998e8a8c",
+      "durationMs": 910,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "vong-trieu-ultimate-giat": {
+      "file": "vong-trieu/ultimate-giat-df880ade.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/tuyet-ky.aac",
+      "trim": [
+        2.21,
+        0.59
+      ],
+      "sha256": "cfd18fdef378cb5d87b657506876dcc4f7a10c8b74031f65b8793c0122d65990",
+      "durationMs": 590,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "vong-trieu-ultimate-hit": {
+      "file": "vong-trieu/ultimate-hit-4dbe398b.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/tuyet-ky.aac",
+      "trim": [
+        2.794,
+        1.206
+      ],
+      "sha256": "7c1ca1664442f5e53d65b448e49998e96bc66f88104385481685bfa9117efe74",
+      "durationMs": 1206,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "vong-trieu-hit": {
+      "file": "vong-trieu/hit-fbbbdeaf.wav",
+      "source": "asset-sources/clip-audio/vong-trieu/hit.aac",
+      "trim": [
+        0.59,
+        0.33
+      ],
+      "sha256": "322d909ec2e22134470b3d821c6b2e683dcdd5caedfec95a9f8778117a3a29d3",
+      "durationMs": 330,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 30/12/2026), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    }
+  }
+}
