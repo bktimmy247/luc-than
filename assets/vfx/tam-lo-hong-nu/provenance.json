@@ -118,6 +118,60 @@
       "generator": "scripts/hero/atk-scene/bake.mjs (own renderer, fixed seeds)",
       "sha256": "a6b5f9ab7fe19f4569317be7f4c4b4cc3aca11408cef7af861bf6e5c05149af2",
       "bytes": 50090
+    },
+    "vfx-tamlo-full-hearth": {
+      "file": "vfx-tamlo-full-hearth-09f0e243.webp",
+      "frames": 32,
+      "cols": 8,
+      "rows": 4,
+      "cellW": 304,
+      "cellH": 224,
+      "atlasWidth": 2432,
+      "atlasHeight": 896,
+      "frameMs": 75,
+      "blend": "source-over",
+      "pivot": 152.0,
+      "foot": 112.0,
+      "role": "Full additive bronze hearth, fused heart salvo, pressure and cinders (8-cell groups)",
+      "sourceRevision": "c6044db485685bb85ce6206429f126be40e09857",
+      "sourceMaterials": [
+        "vfx-tamlo-heart-0-61cdabb8.webp",
+        "vfx-tamlo-trail-0-1ea89d26.webp",
+        "vfx-tamlo-blast-0-6126dde3.webp",
+        "vfx-tamlo-ground-0-a5c84de5.webp",
+        "vfx-tamlo-ember-0-8412d0fe.webp",
+        "vfx-tamlo-heal-0-ab68af7e.webp",
+        "vfx-tamlo-healground-0-20f6284c.webp"
+      ],
+      "sha256": "09f0e243744abc933fbcf0663cf87d62f19514ed1d054d2ca2f0033bacbe6d8c",
+      "bytes": 1558492
+    },
+    "vfx-tamlo-full-recovery": {
+      "file": "vfx-tamlo-full-recovery-6a85baf7.webp",
+      "frames": 12,
+      "cols": 4,
+      "rows": 3,
+      "cellW": 160,
+      "cellH": 192,
+      "atlasWidth": 640,
+      "atlasHeight": 576,
+      "frameMs": 100,
+      "blend": "source-over",
+      "pivot": 80,
+      "foot": 175,
+      "role": "Actual positive ally heal only, jade heart and orbiting flecks (existing battleHealOver)",
+      "sourceRevision": "c6044db485685bb85ce6206429f126be40e09857",
+      "sourceMaterials": [
+        "vfx-tamlo-heart-0-61cdabb8.webp",
+        "vfx-tamlo-trail-0-1ea89d26.webp",
+        "vfx-tamlo-blast-0-6126dde3.webp",
+        "vfx-tamlo-ground-0-a5c84de5.webp",
+        "vfx-tamlo-ember-0-8412d0fe.webp",
+        "vfx-tamlo-heal-0-ab68af7e.webp",
+        "vfx-tamlo-healground-0-20f6284c.webp"
+      ],
+      "sha256": "6a85baf7ac8918a1edcf8af06cc07cfbb49244adaa038ecdb92d95ae4a0faa9b",
+      "bytes": 239878
     }
   },
   "sfx": {

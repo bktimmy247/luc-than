@@ -244,22 +244,182 @@
             "alpha": 0.8,
             "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng cánh hoa của đòn đánh thường còn đọng quanh chân địch vài nhịp"
           },
-          "strike": {
-            "clip": "vfx-basic",
+          "strike": [
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                9,
+                13
+              ],
+              "impact": 9,
+              "size": [
+                0.5,
+                0.6
+              ],
+              "entry": "pop",
+              "entryMs": 200,
+              "at": 0,
+              "mirror": "alt",
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; chùm hoa đào nở bung trên từng địch"
+            },
+            {
+              "clip": "vfx-tieu-full-grove",
+              "frames": [
+                0,
+                5
+              ],
+              "impact": 5,
+              "layer": "under",
+              "size": [
+                1.28,
+                1.38
+              ],
+              "at": -700,
+              "entry": "pop",
+              "entryMs": 420,
+              "step": 0,
+              "fade": 140
+            },
+            {
+              "clip": "vfx-tieu-full-grove",
+              "frames": [
+                5,
+                5
+              ],
+              "impact": 5,
+              "layer": "under",
+              "size": [
+                1.28,
+                1.38
+              ],
+              "at": -220,
+              "entry": "none",
+              "step": 0,
+              "until": 4340,
+              "fade": 390,
+              "alpha": 0.8
+            },
+            {
+              "clip": "vfx-tieu-full-grove",
+              "frames": [
+                6,
+                11
+              ],
+              "impact": 11,
+              "layer": "under",
+              "size": [
+                2.5,
+                2.5
+              ],
+              "at": -400,
+              "pieces": "one",
+              "entry": "rise",
+              "entryMs": 540,
+              "fade": 80,
+              "x": -0.48,
+              "y": 0.12
+            },
+            {
+              "clip": "vfx-tieu-full-grove",
+              "frames": [
+                11,
+                11
+              ],
+              "impact": 11,
+              "layer": "under",
+              "size": [
+                2.5,
+                2.5
+              ],
+              "at": -320,
+              "pieces": "one",
+              "entry": "none",
+              "until": 4120,
+              "fade": 580,
+              "x": -0.48,
+              "y": 0.12
+            },
+            {
+              "clip": "vfx-tieu-full-grove",
+              "frames": [
+                12,
+                18
+              ],
+              "impact": 18,
+              "layer": "over",
+              "size": [
+                1.42,
+                1.52
+              ],
+              "at": 0,
+              "entry": "none",
+              "step": 0,
+              "fade": 130,
+              "mirror": "alt"
+            },
+            {
+              "clip": "vfx-tieu-full-grove",
+              "frames": [
+                19,
+                24
+              ],
+              "impact": 19,
+              "layer": "over",
+              "size": [
+                1.34,
+                1.43
+              ],
+              "at": 0,
+              "entry": "none",
+              "step": 0,
+              "fade": 180,
+              "mirror": "alt"
+            },
+            {
+              "clip": "vfx-tieu-full-grove",
+              "frames": [
+                25,
+                28
+              ],
+              "impact": 25,
+              "layer": "under",
+              "size": [
+                1.55,
+                1.62
+              ],
+              "at": 280,
+              "entry": "pop",
+              "entryMs": 120,
+              "step": 0,
+              "until": 4380,
+              "fade": 550,
+              "alpha": 0.85
+            }
+          ],
+          "slashes": {
+            "clip": "vfx-tieu-full-grove",
             "frames": [
-              9,
-              13
+              29,
+              30,
+              31
             ],
-            "impact": 9,
-            "size": [
-              0.5,
-              0.6
+            "count": 3,
+            "at": 3140,
+            "gap": 125,
+            "ms": 400,
+            "length": 0.87,
+            "thick": 0.52,
+            "angle": -17,
+            "glow": 0,
+            "harden": 1,
+            "crop": [
+              0,
+              0.28,
+              1,
+              0.73
             ],
-            "entry": "pop",
-            "entryMs": 200,
-            "at": 0,
-            "mirror": "alt",
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; chùm hoa đào nở bung trên từng địch"
+            "feather": 0.2,
+            "source": "Petal drift from the physical native root contact; no extra damage or timing changes."
           }
         }
       }

@@ -1,0 +1,37 @@
+name: Skill popup GHD actual browser QA
+on:
+  pull_request:
+    paths:
+      - 'src/ui/hero-detail-vo-cac.css'
+      - 'src/ui/hero-detail-tabs.js'
+      - 'src/ui/folded/core-screen-polish-v1-head.html'
+      - 'src/ui/folded/hero-detail-tabs-body.html'
+      - 'scripts/qa-skill-popup-ghd.mjs'
+      - 'tests/skill-popup-ghd.test.mjs'
+      - '.github/workflows/skill-popup-ghd.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  skill-popup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - run: node --test tests/skill-popup-ghd.test.mjs
+      - name: Actual skill popup and screenshot QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-skill-popup-ghd.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: skill-popup-ghd-evidence
+          path: evidence/skill-popup-ghd/
+          retention-days: 7
+          compression-level: 0

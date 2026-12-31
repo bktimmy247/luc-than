@@ -688,6 +688,7 @@
       const understood = document.createElement('button'); understood.type = 'button'; understood.className = 'btn vc-skill-understood'; understood.textContent = 'Đã hiểu'; understood.addEventListener('click', () => sheet.close());
       let sheetOpener = null;
       let skillPopupTarget = null;
+      let skillPopupSummary = null;
       // Render a still of the current hero without moving or duplicating its live idle.
       const updatePreview = container => {
         if (!container) return;
@@ -717,6 +718,7 @@
       };
       const restoreSkillPopup = () => {
         if (!skillPopupTarget) return;
+        skillPopupSummary?.remove(); skillPopupSummary = null;
         for (const node of panels.get('skills')?.children || []) node.hidden = false;
         strip.hidden = false;
         workspace.classList.remove('is-skill-popup');
@@ -756,6 +758,16 @@
           strip.hidden = true;
           workspace.classList.add('is-skill-popup');
           const name = target.querySelector('.sn, h3, h4, strong')?.textContent?.trim();
+          // Display the existing skill cost, never a parallel skill definition.
+          skillPopupSummary = document.createElement('div'); skillPopupSummary.className = 'vc-skill-summary';
+          const kind = document.createElement('span'); kind.textContent = labels[target.dataset.skillSlot] || 'Kỹ năng';
+          skillPopupSummary.append(kind);
+          const cost = name?.match(/·\s*(\d+)\s*MP\s*$/)?.[1];
+          if (cost != null) {
+            const amount = document.createElement('strong'); amount.textContent = cost + ' Nộ';
+            skillPopupSummary.append(amount);
+          }
+          target.prepend(skillPopupSummary);
           const sourceIcon = opener?.querySelector('.hv-scene-skill-seal');
           sheetIcon.replaceChildren();
           const sourceImage = sourceIcon?.querySelector('img');
@@ -896,7 +908,7 @@
         panels.get('attributes').prepend(vcStatTable(heroStats(id)));
       }
       workspace.insertBefore(profileCopy, strip);
-      sheet.append(brandBar, skillChoices, sheetHeader, workspace, understood);
+      sheet.append(brandBar, sheetHeader, skillChoices, workspace, understood);
       body.replaceChildren(stage, medals, overview, features, sheet);
     } else body.replaceChildren(stage, dock, workspace);
 
