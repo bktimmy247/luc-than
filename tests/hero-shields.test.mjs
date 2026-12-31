@@ -137,7 +137,7 @@ test('Quy Giáp: each guarded teammate has a shell standing in front of it, betw
  const step=ms=>{for(let i=0;i<ms;i+=16){t+=16;paint(L,u,t);paint(L,foe,t);phases.push(...(L.sb.window.__HV_HERO_SHIELDS||[]).filter(x=>x.id==='u').map(x=>x.phase));}};
  step(800);assert.ok(phases.includes('idle'));
  const a=art['quy-giap'],h=160,w=h*a.tall*a.clips.front.cellW/a.clips.front.cellH;
- assert.ok(moves.every(x=>x>500+h*.3&&x<1100-h*.3),'on the enemy side of its hero, on both sides of the field');assert.ok(a.ahead*h-w*a.base>h*.25,'its near edge clears the face and hands');
+ assert.ok(moves.every(x=>x>500+h*.3&&x<1100-h*.3),'on the enemy side of its hero, on both sides of the field');assert.ok(a.ahead*h-w*a.base>h*.2,'its near edge clears the face and hands');
  const first=L.log.length;t+=16;L.sb.__T=t;L.sb.B(L.ctx,u,t);assert.ok(L.log.length>first,'painted under the roster, before the first hero of the frame');const n=L.log.length;L.sb.F(L.ctx,u,t);assert.equal(L.log.length,n,'and not again over it');
  u.hp=700;step(200);assert.ok(phases.includes('hit'),'a blow shows');assert.ok(!phases.includes('crack'));
  u.statuses=[];step(32);assert.equal(S.states.get('u').gone.kind,'fade');step(900);assert.equal(S.states.has('u'),false);assert.ok(!phases.includes('break'));

@@ -28,7 +28,7 @@ NB = 320             # bubble cell (square); the sphere's radius is RB of it
 RB = .39
 AW, AH = 176, 352    # crescent cell
 F_LOOP, F_HIT, F_BREAK = 8, 6, 8
-F_SHELL = 6          # Quy Giáp's shells are up on five heroes at once: fewer, smaller cells
+F_SHELL = 6          # Quy Giáp's shells are up on five heroes at once: fewer cells
 TAU = 2 * math.pi
 
 # ---------------------------------------------------------------- looks
@@ -52,11 +52,12 @@ LOOKS = {
     'dao-ngau':   dict(form='bubble', deep='#3a0e0a', main='#a83a2a', glow='#f08a6a', accent='#ffcf9a', pattern='glaze', mote='chip', seed=83),
     # Vạn Tượng Sơn Nhân (Thổ, whole team): a jade-and-ochre bubble with mountain mist and a ridge line at its foot
     'van-tuong':  dict(form='bubble', deep='#1e3010', main='#7aa83a', glow='#d8f09a', accent='#e8e0a0', pattern='mist', mote='mote', seed=97),
-    # Quy Giáp (Thủy, one shell for each teammate): a turtle shell of lake water standing upright between the teammate and
-    # the enemy, its back to the enemy (owner 30/12/2026: "cái mai khum ko được che mặt mũi tay chân nhân vật hoặc là mai
-    # chắn phía trước"). Slimmer and lower than a tank's crescent, and held further out, so it never covers its hero.
+    # Quy Giáp (Thủy, one shell for each teammate): his own turtle shell, solid and domed, standing upright between the
+    # teammate and the enemy with its back to the enemy (owner 30/12/2026: "mai chắn phía trước"; 31/12/2026, on a thin glass
+    # one: "nhìn nó có hợp lý làm khiên ko hay giống 1 cái cung?"). Painted: asset-sources/hero-shields/quy-giap-mai.png is
+    # cut from his approved art; here it only gets a film of lake water, a light that runs in its cracks, and its pieces.
     'quy-giap':   dict(form='arc', deep='#07344e', main='#1b9fc2', glow='#a6eef8', accent='#7fe6f2', pattern='shell', mote='drop', seed=101,
-                       cell=(112, 264), tall=1.06, ahead=.36, soak=True),
+                       cell=(184, 272), tall=1.02, ahead=.56, soak=True),
 }
 
 def C(h):
@@ -357,44 +358,33 @@ def arc_crack(look, g):
     I = np.clip(cr + halo * .5, 0, 1)
     return colourise(.6 + I * .4, look), np.clip(cr * .95 + halo * .45, 0, 1)
 
-# ---------------------------------------------------------------- SHELL (a turtle shell on its edge, back to the enemy)
-def shell_geom(W, H):
-    S = 3; g = arc_geom(W * S, H * S); v = g['v']; xx = g['xx']; w = W * S
-    p = g['p']; xo = .14 * w + .78 * w * p ** .72                      # the domed back
-    xi = .14 * w + .10 * w * (1 - p) - .07 * w * p ** 2                # the rim flares a little towards the hero
-    d = (xx - xi) / np.maximum(xo - xi, 1e-3); inside = ((d >= 0) & (d <= 1) & (np.abs(v) < 1)).astype(np.float32)
-    g.update(xo=xo, xi=xi, d=d, u=np.clip(d, 0, 1), inside=inside, tips=ss(0, .12, p), S=S); return g
-
-def shell_plates(g):
-    # seams of the plates: a rim of small ones, four broad flank plates, the ridge plates interlocking with them
-    v = np.arcsin(np.clip(g['v'], -1, 1)) / (math.pi / 2); d = g['d']; wob = lambda x, a: a * np.abs(((x * 1.) % 1) * 2 - 1)
-    b1 = .25 + .03 * np.cos(v * 9); b2 = .64 + wob(v * 2 + .5, .15) - .07
-    band = np.where(d < b1, 0, np.where(d < b2, 1, 2)); n = np.array([5.5, 2., 2.])[band]; off = np.array([0., 0., .5])[band]
-    t = v * n + off + np.where(band == 0, (d - .12) * .8, np.where(band == 1, (d - .45) * .35 * np.clip(v * 5, -1, 1), 0)); f = t - np.floor(t)
-    lo = np.select([band == 0, band == 1], [0 * d, b1], b2); hi = np.select([band == 0, band == 1], [b1, b2], 1 + 0 * d)
-    dx = np.minimum(d - lo, np.where(band == 2, 9, hi - d)) * g['W'] * .72; dy = np.minimum(f, 1 - f) / n * g['H'] * .5
-    e = np.minimum(dx, dy) / g['S']; c = np.minimum((d - lo) / np.maximum(hi - lo, .05) * 2, 9)
-    return e, f, np.clip((d - lo) / np.maximum(hi - lo, .05), 0, 1), band
-
+# ---------------------------------------------------------------- SHELL (Quy Giáp's own turtle shell, back to the enemy)
 def build_shell(look):
-    W, H = look['cell']; g = shell_geom(W, H); S = g['S']; e, f, q, band = shell_plates(g); d, v, ins = g['d'], g['v'], g['inside']
-    nz = PNoise(look['seed'], 7, 34); grain = nz(d * 5, v * 7); seam = np.exp(-(e / 1.15) ** 2); near = np.exp(-(e / 4.2) ** 2)
-    rings = .5 + .5 * np.cos(e * 1.55 + grain * 5); lit = np.clip(.30 + .55 * d - .30 * v, 0, 1)         # light from above, on the back
-    rim = np.exp(-((1 - d) / .055) ** 2) + .85 * np.exp(-(d / .045) ** 2); glow = P.blur(ins, 5 * S) * (1 - ins)
-    def down(rgb, a):
-        a = np.clip(a, 0, A_MAX); k = np.dstack([rgb * a[..., None], a]); k = k.reshape(H, S, W, S, 4).mean((1, 3)); return cap_rgb(k[..., :3] / np.maximum(k[..., 3:], 1e-3)), k[..., 3]
+    W, H = look['cell']; im = Image.open(os.path.join(ROOT, 'asset-sources', 'hero-shields', 'quy-giap-mai.png')).convert('RGBA')
+    q = min((W - 12) / im.width, (H - 12) / im.height); im = im.resize((round(im.width * q), round(im.height * q)), Image.LANCZOS)
+    cv = Image.new('RGBA', (W, H)); cv.paste(im, ((W - im.width) // 2, (H - im.height) // 2)); px = np.asarray(cv, np.float32) / 255
+    a = px[..., 3]; c = px[..., :3] * (a[..., None] > .02); xx, yy = P.grid(W, H); u = xx / W; v = yy / H
+    crack = ss(.16, .42, c[..., 2] - c[..., 0]) * a; halo = P.blur(crack, 3.2)
+    y = c @ np.array([.3, .55, .15], np.float32); solid = P.blur(a, 2.2); edge = np.clip(a - ss(.45, .98, solid), 0, 1)   # the outline
+    dome = np.exp(-(((u - .40) / .20) ** 2 + ((v - .30) / .26) ** 2)); low = ss(.55, 1.02, v) * .34 + ss(.62, .98, u) * .16      # lit from above, turning away below
+    wet = C(look['deep']) * .35 + C(look['main']) * (.20 + y[..., None] * 1.05)
+    gold = ss(.04, .16, P.blur(c[..., 0] - c[..., 2], 1.2))[..., None]; mix = .32 - .20 * gold                                    # the gold rim stays gold
+    base = c * (1 - mix) + wet * mix; base = base * (1.10 + dome[..., None] * .42 - low[..., None])
+    glow = P.blur(a, 4.5) * (1 - a) * 1.1
     def front(k):
-        ph = TAU * k / F_SHELL; run = np.exp(-((((v * .5 + .5 + d * .18 - k / F_SHELL) % 1) - .5) / .13) ** 2)      # a glint of water climbing the back
-        I = .10 + lit * .34 + rings * .13 * (1 - near) + near * .12 + seam * (.50 + .30 * run) + rim * .42 + run * .14
-        A = (.60 + .16 * lit + seam * .25 + rim * .25 + run * .05) * ins + glow * .42
-        return down(colourise(I * np.where(ins > 0, 1, .8), look, look['accent'], seam * .35 * ins), A)
+        run = np.exp(-((((v + .25 * u - k / F_SHELL) % 1) - .5) / .16) ** 2)                      # light running down the cracks, water on the back
+        lit = np.clip(crack * (.62 + .55 * run) + halo * (.22 + .30 * run), 0, 1)[..., None]
+        rgb = base + C(look['main']) * (run * .10)[..., None]; rgb = rgb * (1 - lit) + C(look['glow']) * lit * 1.02
+        rgb = rgb * (1 - edge[..., None] * .55) * (a[..., None] > .02) + C(look['main']) * (a[..., None] <= .02)
+        rgb = np.minimum(rgb, np.array([.78, .88, .90], np.float32))                             # its highlights stay tinted, never white
+        return cap_rgb(rgb), np.clip(a * .9 + glow * .38, 0, A_MAX)
     def hit(k):
-        t = k / (F_SHELL - 1); r = np.hypot(v * 1.1, (1 - d) * .55); w = np.exp(-((r - t * 1.1) / (.10 + .08 * t)) ** 2) * (1 - t) ** 1.1
-        I = np.clip((w * (.5 + seam * .7) + np.exp(-(r / .3) ** 2) * (1 - t) ** 2 * .8) * ins, 0, 1.1)
-        return down(colourise(.55 + I * .5, look), np.clip(I, 0, 1) * .95)
-    cr = np.exp(-(e / 1.6) ** 2) * ins * (grain > .5)
-    rgb0, a0 = front(0); brk = voronoi_shatter_xy(rgb0, a0, look['seed'] + 3, F_SHELL, n=16, cx=.2 * W, cy=H / 2, R=.46 * H, grav=1.0, push=(.18, -.05))
-    return [('front', [rgba(*front(k)) for k in range(F_SHELL)], F_SHELL), ('hit', [rgba(*hit(k)) for k in range(F_SHELL)], F_SHELL), ('crack', [rgba(*down(colourise(.8 + 0 * cr, look), cr))], 1), ('break', brk, F_SHELL), ('mote', mote_cells(look), 4)]
+        t = k / (F_SHELL - 1); r = np.hypot((v - .46) * 1.1, (u - .72) * .75); w = np.exp(-((r - t * .62) / (.05 + .05 * t)) ** 2) * (1 - t) ** 1.1
+        I = np.clip((w * (.45 + crack * .8 + halo * .5) + np.exp(-(r / .16) ** 2) * (1 - t) ** 2 * .7) * a, 0, 1)
+        return colourise(.55 + I * .5, look), I * .85
+    rgb0, a0 = front(0); brk = voronoi_shatter_xy(rgb0, a0, look['seed'] + 3, F_SHELL, n=16, cx=.3 * W, cy=H / 2, R=.42 * H, grav=1.0, push=(.12, -.05))
+    return [('front', [rgba(*front(k)) for k in range(F_SHELL)], F_SHELL), ('hit', [rgba(*hit(k)) for k in range(F_SHELL)], F_SHELL),
+            ('crack', [rgba(colourise(.8 + 0 * crack, look), crack * .8)], 1), ('break', brk, F_SHELL), ('mote', mote_cells(look), 4)]
 
 # ---------------------------------------------------------------- motes: the sparks that drift round each glass
 def mote_cells(look, n=4, S=40):
@@ -511,7 +501,7 @@ def main():
             clips[key] = {'file': fn, 'cols': cols, 'rows': nrows, 'cellW': cells[0].width, 'cellH': cells[0].height, 'frames': len(cells)}
             if prev:
                 os.makedirs(os.path.join(prev, name), exist_ok=True); img.save(os.path.join(prev, name, key + '.png'))
-        geo = {'sphere': RB} if look['form'] == 'bubble' else {'base': .14 if look['pattern'] == 'shell' else .2, 'half': .46}
+        geo = {'sphere': RB} if look['form'] == 'bubble' else {'base': .5 if look['pattern'] == 'shell' else .2, 'half': .46}
         geo.update({k: look[k] for k in ('tall', 'ahead', 'soak') if k in look})
         meta[name] = {'form': look['form'], **geo, 'clips': clips}
         print(name, {k: v['file'] for k, v in clips.items()}, flush=True)

@@ -263,38 +263,38 @@
   "sphere": 0.39
  },
  "quy-giap": {
-  "ahead": 0.36,
-  "base": 0.14,
+  "ahead": 0.56,
+  "base": 0.5,
   "clips": {
    "break": {
-    "cellH": 264,
-    "cellW": 112,
+    "cellH": 272,
+    "cellW": 184,
     "cols": 6,
-    "file": "hs-break-2a6c1cdf.webp",
+    "file": "hs-break-eabf8446.webp",
     "frames": 6,
     "rows": 1
    },
    "crack": {
-    "cellH": 264,
-    "cellW": 112,
+    "cellH": 272,
+    "cellW": 184,
     "cols": 1,
-    "file": "hs-crack-6ca09a3a.webp",
+    "file": "hs-crack-de7eb73b.webp",
     "frames": 1,
     "rows": 1
    },
    "front": {
-    "cellH": 264,
-    "cellW": 112,
+    "cellH": 272,
+    "cellW": 184,
     "cols": 6,
-    "file": "hs-front-87045740.webp",
+    "file": "hs-front-43a5a3a2.webp",
     "frames": 6,
     "rows": 1
    },
    "hit": {
-    "cellH": 264,
-    "cellW": 112,
+    "cellH": 272,
+    "cellW": 184,
     "cols": 6,
-    "file": "hs-hit-0383e217.webp",
+    "file": "hs-hit-f5cb18c6.webp",
     "frames": 6,
     "rows": 1
    },
@@ -310,7 +310,7 @@
   "form": "arc",
   "half": 0.46,
   "soak": true,
-  "tall": 1.06
+  "tall": 1.02
  },
  "thach-dien-phat-tu": {
   "clips": {
