@@ -534,7 +534,7 @@ var ultActing=(()=>{
  }
  function drawProp(ctx,p,def,P,age,info){
   if(P.victims)return p.st.grapple?drawGrapple(ctx,p,info,age,P.victims):drawVictims(ctx,p,info,age);
-  if(P.until!=null&&age>P.until)return;
+  if(P.until!=null&&age>P.until)return;if(P.field&&(P.field==='wide')!==!!p.stage.wide)return; // field: a prop staged for the landscape ('wide') or the portrait ('tall') field only
   if(P.keys[0].ref==='stage'&&p.stage.wide&&!P.whole){
    if(age<P.keys[0].at)return;ctx.save();if(P.blend)ctx.globalCompositeOperation=P.blend;soft(ctx,p,g=>paintProp(g,p,def,{...P,blend:null,heat:P.heat,src:P},age));ctx.restore();return;
   }
@@ -756,3 +756,22 @@ function authoredGrowth(u){
  return authoredGrowthAt(g,now,G.ms);
 }
 function authoredGrowthAt(g,now,ms){const k=Math.max(0,Math.min(1,(now-g.at)/(ms||620)));return k>=1?g.b:g.a+(g.b-g.a)*(1-Math.pow(1-k,3)*Math.cos(k*5.2));}
+/* STAND_IN_V1 */
+// Bù Nhìn (owner 29/12/2026, "Đứng Thay"): a single-target blow aimed at a badly hurt teammate finds the scarecrow in its way.
+// The engine names him before the action (standIn); the page only walks him over, plays the action, and walks him home.
+async function standInHop(unit,x,y,ms,battleId){
+ if(isAuthoredHero(unit))authoredMotions.set(unit.id,{kind:'run',start:performance.now(),speed:authoredSpeed(),duration:ms});
+ return tweenUnit(unit,x,y,ms/Math.max(.1,authoredSpeed()),battleId);
+}
+async function standInPlay(actor,action,play){
+ const battleId=state.battleId;
+ for(const u of units)if(u._standOut&&u.homeAnchor){u.x=u.homeAnchor.x;u.y=u.homeAnchor.y;u._standOut=false;} // fell there, then came back to life
+ const plan=splusCombat()?.standIn?.(actor.id,action==='ultimate'?'ultimate':'basic'),keeper=plan&&getUnit(plan.keeper),ally=plan&&getUnit(plan.ally);
+ if(!keeper?.homeAnchor||!ally?.homeAnchor)return play();
+ const home=keeper.homeAnchor,face=ally.team===TEAM_ENEMY?-1:1,h=Number(battleCharacterBody(ally)?.height)||140;
+ state.locked=true;keeper._standOut=true;
+ if(!await standInHop(keeper,ally.homeAnchor.x+face*h*.52,ally.homeAnchor.y+2,200,battleId))return;
+ try{return await play();}
+ finally{if(state.battleId===battleId&&keeper.hp>0){await standInHop(keeper,home.x,home.y,240,battleId);if(state.battleId===battleId){keeper.x=home.x;keeper.y=home.y;keeper._standOut=false;}}}
+}
+/* STAND_IN_END */

@@ -58,6 +58,11 @@ LOOKS = {
     # cut from his approved art; here it only gets a film of lake water, a light that runs in its cracks, and its pieces.
     'quy-giap':   dict(form='arc', deep='#07344e', main='#1b9fc2', glow='#a6eef8', accent='#7fe6f2', pattern='shell', mote='drop', seed=101,
                        cell=(184, 272), tall=1.02, ahead=.56, soak=True),
+    # Bù Nhìn (Mộc, one [Hình Rơm] for each teammate): his own double woven out of straw, standing between the teammate and the
+    # enemy until it takes one whole single-target blow and falls apart. Painted: asset-sources/hero-shields/bu-nhin-rom.png
+    # is the giant of his own ultimate cut down to a stake effigy; here it only sways, its eyes smoulder, and it bursts.
+    'bu-nhin':    dict(form='arc', deep='#2c1808', main='#a87430', glow='#f0c266', accent='#ff9a3c', pattern='straw', mote='chip', seed=113,
+                       cell=(200, 272), tall=.88, ahead=.52, soak=True, spend=True),
 }
 
 def C(h):
@@ -386,6 +391,27 @@ def build_shell(look):
     return [('front', [rgba(*front(k)) for k in range(F_SHELL)], F_SHELL), ('hit', [rgba(*hit(k)) for k in range(F_SHELL)], F_SHELL),
             ('crack', [rgba(colourise(.8 + 0 * crack, look), crack * .8)], 1), ('break', brk, F_SHELL), ('mote', mote_cells(look), 4)]
 
+# ---------------------------------------------------------------- STRAW (Bù Nhìn's straw double, facing the enemy)
+F_STRAW = 4
+def build_straw(look):
+    W, H = look['cell']; im = Image.open(os.path.join(ROOT, 'asset-sources', 'hero-shields', 'bu-nhin-rom.png')).convert('RGBA')
+    q = min((W - 14) / im.width, (H - 8) / im.height); im = im.resize((round(im.width * q), round(im.height * q)), Image.LANCZOS)
+    cv = Image.new('RGBA', (W, H)); cv.paste(im, ((W - im.width) // 2, H - 4 - im.height))
+    def lean(k):    # it sways on its feet like a scarecrow in the wind
+        s = math.sin(k / F_STRAW * TAU) * .022; return np.asarray(cv.transform((W, H), Image.AFFINE, (1, s, -s * (H - 6), 0, 1, 0), Image.BICUBIC), np.float32) / 255
+    def front(k):
+        px = lean(k); a = px[..., 3]; c = px[..., :3] * (a[..., None] > .02); xx, yy = P.grid(W, H)
+        glow = P.blur(a, 4.) * (1 - a) * .55; rgb = c * (a[..., None] > .02) + C(look['main']) * (a[..., None] <= .02)
+        g = rgb.mean(-1, keepdims=True); rgb = g + (rgb - g) * 1.22   # solid straw, a touch richer: it has to read on a pale floor
+        return cap_rgb(np.clip(rgb, 0, np.array([.96, .86, .66], np.float32))), np.clip(a * 1.02 + glow * .30, 0, .99)
+    def hit(k):
+        a = np.asarray(cv, np.float32)[..., 3] / 255; xx, yy = P.grid(W, H); t = k / (F_HIT - 1); r = np.hypot((yy / H - .46) * 1.1, (xx / W - .72) * .75)
+        I = np.clip((np.exp(-((r - t * .62) / (.06 + .05 * t)) ** 2) * (1 - t) ** 1.1 * .8 + np.exp(-(r / .16) ** 2) * (1 - t) ** 2 * .6) * a, 0, 1); return colourise(.55 + I * .5, look), I * .8
+    rgb0, a0 = front(0); a = np.asarray(cv, np.float32)[..., 3] / 255
+    brk = voronoi_shatter_xy(rgb0, a0, look['seed'] + 3, F_BREAK, n=44, cx=.3 * W, cy=H / 2, R=.46 * H, grav=1.0, push=(.06, -.22))
+    return [('front', [rgba(*front(k)) for k in range(F_STRAW)], F_STRAW), ('hit', [rgba(*hit(k)) for k in range(F_HIT)], F_HIT),
+            ('crack', [rgba(colourise(.4 + 0 * a, look), a * 0)], 1), ('break', brk, 4), ('mote', mote_cells(look), 4)]
+
 # ---------------------------------------------------------------- motes: the sparks that drift round each glass
 def mote_cells(look, n=4, S=40):
     rng = np.random.default_rng(look['seed'] + 31); cells = []
@@ -489,7 +515,7 @@ def main():
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
     for name, look in LOOKS.items():
         if only and name not in only: continue
-        rows = build_shell(look) if look['pattern'] == 'shell' else build_arc(look) if look['form'] == 'arc' else build_bubble(look)
+        rows = build_shell(look) if look['pattern'] == 'shell' else build_straw(look) if look['pattern'] == 'straw' else build_arc(look) if look['form'] == 'arc' else build_bubble(look)
         d = os.path.join(OUT, name); os.makedirs(d, exist_ok=True)
         for f in os.listdir(d):
             if f.startswith('hs-') and f.endswith('.webp'): os.remove(os.path.join(d, f))
@@ -501,8 +527,8 @@ def main():
             clips[key] = {'file': fn, 'cols': cols, 'rows': nrows, 'cellW': cells[0].width, 'cellH': cells[0].height, 'frames': len(cells)}
             if prev:
                 os.makedirs(os.path.join(prev, name), exist_ok=True); img.save(os.path.join(prev, name, key + '.png'))
-        geo = {'sphere': RB} if look['form'] == 'bubble' else {'base': .5 if look['pattern'] == 'shell' else .2, 'half': .46}
-        geo.update({k: look[k] for k in ('tall', 'ahead', 'soak') if k in look})
+        geo = {'sphere': RB} if look['form'] == 'bubble' else {'base': .5 if look['pattern'] in ('shell', 'straw') else .2, 'half': .46}
+        geo.update({k: look[k] for k in ('tall', 'ahead', 'soak', 'spend') if k in look})
         meta[name] = {'form': look['form'], **geo, 'clips': clips}
         print(name, {k: v['file'] for k, v in clips.items()}, flush=True)
     json.dump(meta, open(meta_path, 'w'), indent=1, sort_keys=True); open(meta_path, 'a').write('\n')

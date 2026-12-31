@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 29/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở BU_NHIN trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "bu_nhin",
+  "slug": "bu-nhin",
+  "name": "Bù Nhìn",
+  "fullName": "Bù Nhìn",
+  "he": "moc",
+  "faction": "an_ba_dao",
+  "archetype": "guardian",
+  "rarity": "ssr",
+  "color": "#c79a4c",
+  "role": "Hộ vệ",
+  "weapon": "Sào móng vuốt",
+  "gender": "Nam",
+  "age": "Không rõ",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Bù nhìn gác đồng thức dậy vì tiếng kêu của lũ trẻ chăn trâu. Con quạ trên vai là bạn, còn kẻ nào động tới bạn thì hắn đứng ra chịu thay.",
+  "voice": {
+    "lobby": "Đồng này có ta đứng gác! Muốn đụng đến bạn ta, bước qua xác rơm này đã!",
+    "ultimate": "Đồng không một bóng!"
+  },
+  "stats": {
+    "hp": 2260,
+    "mp": 60,
+    "atk": 132,
+    "def": 86,
+    "spd": 100
+  },
+  "kit": {
+    "passive": {
+      "name": "Đứng Thay",
+      "desc": "Mỗi hiệp một lần, khi đồng đội còn dưới 50% máu sắp trúng đòn đơn, Bù Nhìn nhảy sang đứng thay và chỉ chịu 70% sát thương của đòn đó."
+    },
+    "basic": {
+      "name": "Vung Sào Đuổi Quạ",
+      "power": 0.8,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Vung sào quật một địch, gây 80% Công và giảm 10% Công của kẻ đó trong 1 hiệp."
+    },
+    "ultimate": {
+      "name": "Đồng Không Một Bóng",
+      "power": 1,
+      "target": "aoe_enemy",
+      "hits": 5,
+      "desc": "Đàn quạ rơm rỉa cả đội địch ba vòng rồi gom lại thành bù nhìn khổng lồ ôm sập xuống, khiêu khích 1 hiệp, tổng 100% Công lên mỗi địch. Rơm cháy hết thì mỗi đồng đội có một [Hình Rơm], đỡ hẳn đòn đơn kế tiếp trong 2 lượt."
+    }
+  }
+}
