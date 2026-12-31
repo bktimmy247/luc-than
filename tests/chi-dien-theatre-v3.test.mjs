@@ -11,7 +11,7 @@ test('only appended Chi Dien V3 hero spectacle and provenance; old authored sour
  assert.ok(!code.includes("if(authoredTheatrePaint(info))return;"));assert.ok(read('battle.html').includes(code));
  // Removing ONLY the freshly appended painter, dispatch, selection and read-only probe restores exact main runtime.
  const oldRuntime=code.replace(/\/\/ KHAC_AN_OPTIONAL_FALLBACK_BEGIN[\s\S]*?\/\/ KHAC_AN_OPTIONAL_FALLBACK_END\n/,'').replace(/  \/\/ KHAC_AN_OPTIONAL_SELECT_BEGIN[\s\S]*?  \/\/ KHAC_AN_OPTIONAL_SELECT_END\n/,'').replace(/\/\/ Hero-scoped painter source[\s\S]*?(?=function drawAuthoredSpectacle\(ctx)/,'').replace("\n if(sp?.kind==='soul-theatre'){ctx.save();try{drawAuthoredTheatre(ctx,info,age,under);}finally{ctx.restore();}return;}",'').replace(/  \/\/ Chỉ Diện's owner-approved add-on[^\n]*\n  if\(kind==='ultimate'&&spec\.cinematic\?\.spectacle\?\.kind==='soul-theatre'\)info\.theatreActive=authoredTheatreReady\(info\);\n/,'').replace(/\/\/ QA probe \(read-only\): Chỉ Diện[\s\S]*?(?=\/\/ QA probe \(read-only\): which authored action)/,'');
- assert.equal(sha(oldRuntime),'6416ad833048427bafa2f75efab10319879dc6572a1e34f14bedff48518dfd30');
+ assert.equal(sha(oldRuntime),'97bae35a8d8d4a81f31316063c7012d30d6457b0093c5c7c2ce31df32646baa0');
  assert.equal(sha(read('src/runtime/legacy-ult-scene.js')),'a067529ca2a46ca80f802356b87228c4a974fd470999567c4fb2ac3cedaabfc1');
 });
 test('each hashed atlas source and conservative simultaneous decoded bytes',()=>{

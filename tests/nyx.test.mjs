@@ -589,5 +589,5 @@ test('NYX v10: only NYX, Biến Sắc Quái Khách, Dế Vương, Hồng Tuyến
       if (l && (l.clipLeads || l.returnEarly)) changed.push(`${d}:${kind}`);
     }
   }
-  assert.deepEqual(changed, ['bach-tuc:basic', 'bien-sac:basic', 'de-vuong:basic', 'hong-tuyen:basic', 'huyet-anh:basic', 'kim-tien:basic', 'lan-vu:basic', 'lang-thach:basic', 'lao-cu:basic', 'mi-ma:basic', 'nyx:basic', 'phu-dong:basic', 'phu-tram:basic', 'tan-nguyet:basic', 'tuyet-vo-ngan:basic'], 'only these basics opt into the new lunge timing');
+  assert.deepEqual(changed, ['bach-tuc:basic', 'bien-sac:basic', 'de-vuong:basic', 'hong-tuyen:basic', 'huyet-anh:basic', 'kim-tien:basic', 'lan-vu:basic', 'lang-thach:basic', 'lao-cu:basic', 'lim-nuong:basic', 'luu-ly:basic', 'mi-ma:basic', 'nyx:basic', 'phu-dong:basic', 'phu-tram:basic', 'tan-nguyet:basic', 'tuyet-vo-ngan:basic', 'vong-trieu:basic'], 'only these basics opt into the new lunge timing');
 });

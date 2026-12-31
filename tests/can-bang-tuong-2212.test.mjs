@@ -86,7 +86,7 @@ test('every role has its own line of base accuracy, evasion and crit, and a plac
 test('owner rule: tanks stay the sturdiest class, and hero.json agrees with the game on every base stat',()=>{
   const heroes=loadCampaignContent(index).data.heroes,ids=Object.keys(HERO_TIERS),tough=id=>heroes[id].stats.hp*(1+heroes[id].stats.def/100);
   const tanks=ids.filter(id=>heroes[id].archetype==='guardian'),softest=Math.min(...tanks.map(tough));
-  assert.equal(tanks.length,12);
+  assert.equal(tanks.length,13);
   for(const id of ids)if(!tanks.includes(id))assert.ok(tough(id)<=softest*1.08,`${id} ${tough(id)} vs softest tank ${softest}`);
   for(const id of ids){
     let pack;try{pack=JSON.parse(read(`assets/characters/${id==='van_phong'?'bach-y-van-phong':id.replaceAll('_','-')}/hero.json`));}catch{continue;}
