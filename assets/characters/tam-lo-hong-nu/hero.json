@@ -277,8 +277,97 @@
               "at": 40,
               "mirror": "alt",
               "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; tim hồng nổ tung trên đầu từng địch"
+            },
+            {
+              "clip": "vfx-tamlo-full-hearth",
+              "frames": [
+                0,
+                7
+              ],
+              "impact": 4,
+              "layer": "under",
+              "pieces": "one",
+              "size": 1.6,
+              "x": -0.28,
+              "y": -0.04,
+              "lift": 0.55,
+              "entry": "rise",
+              "entryMs": 350,
+              "at": -360,
+              "until": 2440,
+              "fade": 320,
+              "alpha": 0.94,
+              "source": "owner 30/12/2026: Tâm Lô full additive (giữ hai strike cũ, ba salvo, bloom, wash, linger và hồi máu thật)"
+            },
+            {
+              "clip": "vfx-tamlo-full-hearth",
+              "frames": [
+                8,
+                15
+              ],
+              "impact": 14,
+              "size": [
+                0.76,
+                0.84
+              ],
+              "lift": 0.24,
+              "entry": "fall",
+              "entryMs": 450,
+              "from": 1.05,
+              "at": -15,
+              "fade": 90,
+              "alpha": 1,
+              "source": "owner 30/12/2026: Tâm Lô full additive (giữ hai strike cũ, ba salvo, bloom, wash, linger và hồi máu thật)"
+            },
+            {
+              "clip": "vfx-tamlo-full-hearth",
+              "frames": [
+                16,
+                23
+              ],
+              "impact": 17,
+              "size": [
+                0.99,
+                1.1
+              ],
+              "lift": -0.05,
+              "entry": "pop",
+              "entryMs": 100,
+              "at": 0,
+              "fade": 240,
+              "alpha": 0.95,
+              "source": "owner 30/12/2026: Tâm Lô full additive (giữ hai strike cũ, ba salvo, bloom, wash, linger và hồi máu thật)"
+            },
+            {
+              "clip": "vfx-tamlo-full-hearth",
+              "frames": [
+                24,
+                31
+              ],
+              "impact": 24,
+              "layer": "under",
+              "size": [
+                1.27,
+                1.37
+              ],
+              "lift": -0.45,
+              "entry": "none",
+              "at": 80,
+              "until": 3510,
+              "fade": 300,
+              "alpha": 0.88,
+              "source": "owner 30/12/2026: Tâm Lô full additive (giữ hai strike cũ, ba salvo, bloom, wash, linger và hồi máu thật)"
             }
-          ]
+          ],
+          "backdrop": {
+            "theme": "preflight-only",
+            "art": [
+              "vfx-basic",
+              "vfx-tamlo-full-hearth",
+              "vfx-tamlo-full-recovery"
+            ],
+            "source": "owner 30/12/2026: Tâm Lô full additive (giữ hai strike cũ, ba salvo, bloom, wash, linger và hồi máu thật)"
+          }
         }
       }
     },
@@ -287,6 +376,15 @@
       "hit": "hit",
       "death": "fall-die",
       "durationMs": 4032
+    },
+    "healArt": {
+      "ultimate": {
+        "vfx": "vfx-tamlo-full-recovery",
+        "scale": 1.12,
+        "front": 0.82,
+        "ms": 1500,
+        "over": true
+      }
     }
   },
   "sfx": {

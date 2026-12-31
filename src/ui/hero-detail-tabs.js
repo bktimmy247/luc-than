@@ -68,6 +68,9 @@
     tao_quan: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/tao-quan-basic.webp', ultimate: 'assets/ui/skills/tao-quan-ultimate.webp', passive: 'assets/ui/skills/tao-quan-passive.webp' } },
     phu_dong: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/phu-dong-basic.webp', ultimate: 'assets/ui/skills/phu-dong-ultimate.webp', passive: 'assets/ui/skills/phu-dong-passive.webp' } },
     kim_tien: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/kim-tien-basic.webp', ultimate: 'assets/ui/skills/kim-tien-ultimate.webp', passive: 'assets/ui/skills/kim-tien-passive.webp' } },
+    vong_trieu: { job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/vong-trieu-basic.webp', ultimate: 'assets/ui/skills/vong-trieu-ultimate.webp', passive: 'assets/ui/skills/vong-trieu-passive.webp' } },
+    lim_nuong: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/lim-nuong-basic.webp', ultimate: 'assets/ui/skills/lim-nuong-ultimate.webp', passive: 'assets/ui/skills/lim-nuong-passive.webp' } },
+    luu_ly: { job: 'Hồi máu', skillIcons: { basic: 'assets/ui/skills/luu-ly-basic.webp', ultimate: 'assets/ui/skills/luu-ly-ultimate.webp', passive: 'assets/ui/skills/luu-ly-passive.webp' } },
     hong_tuyen: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/hong-tuyen-basic.webp', ultimate: 'assets/ui/skills/hong-tuyen-ultimate.webp', passive: 'assets/ui/skills/hong-tuyen-passive.webp' } },
     song_dong: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/song-dong-basic.webp', ultimate: 'assets/ui/skills/song-dong-ultimate.webp', passive: 'assets/ui/skills/song-dong-passive.webp' } },
     ne_phao: { job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/ne-phao-basic.webp', ultimate: 'assets/ui/skills/ne-phao-ultimate.webp', passive: 'assets/ui/skills/ne-phao-passive.webp' } },
@@ -686,6 +689,7 @@
       const understood = document.createElement('button'); understood.type = 'button'; understood.className = 'btn vc-skill-understood'; understood.textContent = 'Đã hiểu'; understood.addEventListener('click', () => sheet.close());
       let sheetOpener = null;
       let skillPopupTarget = null;
+      let skillPopupSummary = null;
       // Render a still of the current hero without moving or duplicating its live idle.
       const updatePreview = container => {
         if (!container) return;
@@ -715,6 +719,7 @@
       };
       const restoreSkillPopup = () => {
         if (!skillPopupTarget) return;
+        skillPopupSummary?.remove(); skillPopupSummary = null;
         for (const node of panels.get('skills')?.children || []) node.hidden = false;
         strip.hidden = false;
         workspace.classList.remove('is-skill-popup');
@@ -754,6 +759,16 @@
           strip.hidden = true;
           workspace.classList.add('is-skill-popup');
           const name = target.querySelector('.sn, h3, h4, strong')?.textContent?.trim();
+          // Display the existing skill cost, never a parallel skill definition.
+          skillPopupSummary = document.createElement('div'); skillPopupSummary.className = 'vc-skill-summary';
+          const kind = document.createElement('span'); kind.textContent = labels[target.dataset.skillSlot] || 'Kỹ năng';
+          skillPopupSummary.append(kind);
+          const cost = name?.match(/·\s*(\d+)\s*MP\s*$/)?.[1];
+          if (cost != null) {
+            const amount = document.createElement('strong'); amount.textContent = cost + ' Nộ';
+            skillPopupSummary.append(amount);
+          }
+          target.prepend(skillPopupSummary);
           const sourceIcon = opener?.querySelector('.hv-scene-skill-seal');
           sheetIcon.replaceChildren();
           const sourceImage = sourceIcon?.querySelector('img');
@@ -894,7 +909,7 @@
         panels.get('attributes').prepend(vcStatTable(heroStats(id)));
       }
       workspace.insertBefore(profileCopy, strip);
-      sheet.append(brandBar, skillChoices, sheetHeader, workspace, understood);
+      sheet.append(brandBar, sheetHeader, skillChoices, workspace, understood);
       body.replaceChildren(stage, medals, overview, features, sheet);
     } else body.replaceChildren(stage, dock, workspace);
 

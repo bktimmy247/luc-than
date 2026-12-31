@@ -26,13 +26,13 @@ test('exact packed bytes, seven original input pages, one compact atlas; authore
  assert.ok(b<4*2**20&&b+old+actor<=28*2**20);const legacy=13232896;assert.ok(b+old+actor+legacy>28*2**20,'do not misrepresent separate legacy pages as within authored cap');
 });
 test('canonical fold points at exact new page and retains all old eight legacy asset descriptors',()=>{
- const b=readFileSync('battle.html','utf8'),r=readFileSync('src/runtime/legacy-ult-scene.js','utf8');const table=JSON.parse(b.match(/var AUTHORED_HEROES=(.*);\n/)[1]);assert.equal(Object.keys(table).length,85);
+ const b=readFileSync('battle.html','utf8'),r=readFileSync('src/runtime/legacy-ult-scene.js','utf8');const table=JSON.parse(b.match(/var AUTHORED_HEROES=(.*);\n/)[1]);assert.equal(Object.keys(table).length,88);
  assert.ok(JSON.stringify(table[hero.sourceId]).includes(P.file));for(const f of ['lu-chip-b184202f.webp','lu-cloud-3ac0bdd1.webp','lu-cracks-b3952f54.webp','lu-dust-f651a262.webp','lu-glow-8949b5f6.webp','lu-light-f7c7642a.webp','lu-print-00112286.webp','lu-seal-9f36f17e.webp'])assert.ok(r.includes(f));
 });
 test('only a genuinely unavailable scoped optional atlas selects exact old cast-local visual spec; next cast can use full canonical art',async()=>{
  const vm=await import('node:vm'),runtime=readFileSync('src/runtime/authored-hero.js','utf8');
  const helper=runtime.match(/\/\/ KHAC_AN_OPTIONAL_FALLBACK_BEGIN[\s\S]*?\/\/ KHAC_AN_OPTIONAL_FALLBACK_END\n/),invoke=runtime.match(/  \/\/ KHAC_AN_OPTIONAL_SELECT_BEGIN[\s\S]*?  \/\/ KHAC_AN_OPTIONAL_SELECT_END\n/);
- assert.ok(helper&&invoke);assert.equal(sha(runtime.replace(helper[0],'').replace(invoke[0],'')),'f3ca1f91eff5a40ae1b797518e8388c13dc24015ade97e2f4fc7e5b8a6009167','removing only scoped helper and dispatch restores prior shared runtime byte-for-byte');
+ assert.ok(helper&&invoke);assert.equal(sha(runtime.replace(helper[0],'').replace(invoke[0],'')),'d3c7611e98f14e16f23a6b30c851f27086cc5ae4f5ff1bf9e6ec8e2e7deb92a8','removing only scoped helper and dispatch restores prior shared runtime byte-for-byte');
  assert.ok(runtime.indexOf('await awaitAuthoredClips(def,[spec.clip,...vfxKeys]')<runtime.indexOf(invoke[0]),'only select after bounded native readiness');
  const original=structuredClone(hero.battle.actions.ultimate),def={slug,clips:{[key]:{pages:[{}]}}},snapshot=JSON.stringify(original);let ready=false,requests=0;
  const box=vm.createContext({Array,Object,authoredStrikeList:c=>Array.isArray(c.strike)?c.strike:[c.strike],authoredPage:(d,k,i)=>{assert.equal(d,def);assert.equal(k,key);assert.equal(i,0);requests++;return ready?{complete:true,naturalWidth:1764}:null;},authoredReady:im=>!!im?.complete});

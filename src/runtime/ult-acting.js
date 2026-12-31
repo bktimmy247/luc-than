@@ -17,9 +17,15 @@
 //            (exit: how fast the tail follows, fade: ms the tail takes to go, soft: how far a bend is rounded, pace: how much faster than its mean speed it goes through a bite, top: bodies kept free above it for a rider, who also stays off the side edges).
 //            Head cells: 0 shut, 1 open, 2 bite, 3 three-quarter, 4 front, 5 from behind; parts {fly:n} are shed along flyer n
 //   cam, shakes, grades: camera keys, canvas shake, colour washes (never white)
+//   props[].rig    the clip was filmed together with the body (same shot, same foot point): it is drawn in the body's own pose, s = body
+//            pixels per effect pixel (Vọng Triều's line and moon, Lưu Ly's molten glass, 31/12/2026)
+//   props[].others  not drawn at the caster's own slot
+//   glass {vfx,from,lag,to,cool:[from,to],t:[[ms,cell],...],hot,cold,rim:[hot,cold],crack} (Lưu Ly 31/12/2026): every other living member of the
+//            caster's team stands frozen as a glass figure of their own shape: the filmed glass is laid inside their silhouette,
+//            it cools, cracks, and at `to` the roster paints the real body again under the filmed shards
 //   preyTrack / words (Kỳ Nương): the throw of the one foe the later hits single out (hitTargets 'prey'), and brush words
 //            [{at,ms,text:[line,...],ref,dx,dy,s,col,edge}] stamped over the field, nobody says them
-// Anchors besides 'home' and 'target': 'foes' is the centre of the enemy formation (offsets follow the real column and
+// Anchors besides 'home' and 'target': 'me' is where the caster's own body stands at that moment; 'foes' is the centre of the enemy formation (offsets follow the real column and
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
 // anchored to an empty slot is not drawn; 'prey' is that singled-out foe, 'rider0'/'rider1' the two foes trading squares (live), 'hop0'..'hop5' the foe of that landing and
 // 'mid0'.. the point halfway to the next one (hitTargets 'leap', hopTrack {keys from each landing}: Lân Vũ). 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
@@ -86,6 +92,7 @@ var ultActing=(()=>{
  /** Base point of a stage anchor, with the offset factors that belong to it; undefined for 'home' and 'target'. */
  function base(p,ref){
   if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
+  if(ref==='me'){const i=current();return {o:authoredActingPose(p,p.st.keys,p.at??(i?ageOf(i,stamp):0))||p.home,kx:1,ky:1};}
   if(ref==='stage')return {o:p.stage,kx:1,ky:p.stage.wide&&p.st?.wideRise||1};
   if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
   if(ref==='ring')return {o:p.foes,kx:1,ky:1};
@@ -393,8 +400,45 @@ var ultActing=(()=>{
   if(k>.02){ctx.save();ctx.globalAlpha*=k;drawUnit(ctx,u,time);ctx.restore();}
   return true;
  }
+ /** A comrade frozen inside glass (acting.glass): their own silhouette filled with the filmed glass, true while it stands. */
+ function frozen(ctx,u,time){
+  const i=current(),G=i?.acting.st.glass;if(!G||skipping()||reduced()||u.id===i.actor?.id||u.team!==i.actor?.team||!(u.hp>0)||typeof authoredBodyOnlyPass==='undefined')return false;
+  const p=i.acting,age=ageOf(i,time)-(G.lag||0)*((Number(u.slot)||0)%6);if(!(Math.abs(time-p.midAt)<400)||age<G.from||age>=G.to)return false;
+  const def=i.def,c=def.clips[G.vfx],im=c&&authoredPage(def,G.vfx,0,c.pages[0],c),h=authoredBodyHeight(u),in_=clamp((age-G.from)/150,0,1);
+  if(typeof drawUnitHud==='function')drawUnitHud(ctx,u,time,1);
+  if(in_<1)bodyOnly(ctx,u,time);
+  let n=0;for(const [at,f] of G.t){if(age<at)break;n=f;}
+  const cold=Math.round(clamp((age-G.cool[0])/(G.cool[1]-G.cool[0]),0,1)*8)/8,a=charred(p,u,G.hot,'kinh-nong',time,{still:true,key:1}),b=charred(p,u,G.cold,'kinh-lanh',time,{still:true,key:1});
+  const all=p.glass||(p.glass=new Map());let s=all.get(u.id);if(!s){const cv=document.createElement('canvas');cv.width=a.cv.width;cv.height=a.cv.height;all.set(u.id,s={cv,g:cv.getContext('2d'),tag:''});}
+  const tag=n+'|'+cold+'|'+(authoredReady(im)?1:0);
+  if(s.tag!==tag){
+   const g=s.g,k=s.cv.width/a.w,W=s.cv.width,H=s.cv.height,r=Math.max(1.2,.013*h*k);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
+   for(let j=0;j<8;j++)g.drawImage(a.cv,Math.cos(j*Math.PI/4)*r,Math.sin(j*Math.PI/4)*r);
+   g.globalCompositeOperation='source-in';g.fillStyle=cold<.5?G.rim[0]:G.rim[1];g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'; // the lit edge of the glass
+   if(cold<1)g.drawImage(a.cv,0,0);if(cold>0){g.globalAlpha=cold;g.drawImage(b.cv,0,0);}
+   if(authoredReady(im)){const pg=c.pages[0],w=1.5*h*k,t=1.22*h*k;g.globalCompositeOperation='source-atop';g.globalAlpha=G.a||.6;g.drawImage(im,n%pg.cols*c.cellW,Math.floor(n/pg.cols)*c.cellH,c.cellW,c.cellH,(u.x-a.x)*k-w/2,(u.y-a.y+.06*h)*k-t,w,t);g.globalAlpha=1;g.globalCompositeOperation='source-over';}
+   s.tag=tag;
+  }
+  const j=age>G.crack?Math.sin(age*.13+(Number(u.slot)||0))*.012*h*clamp((age-G.crack)/(G.to-G.crack),0,1):0;
+  s.box=a;s.seed=(Number(u.slot)||0)%6;s.end=G.to+(G.lag||0)*s.seed;
+  ctx.save();ctx.globalAlpha*=in_;ctx.drawImage(s.cv,a.x+j,a.y,a.w,a.h);ctx.restore();return true;
+ }
+ /** The shell bursts: each statue's own last picture breaks along rays from the chest and the pieces fly off the freed hero. */
+ function shatter(ctx,p,age){
+  for(const s of p.glass?.values()||[]){
+   const t=(age-s.end)/520;if(!(t>=0&&t<1))continue;const {x,y,w,h}=s.box,H=h/2.4,cx=x+w/2,cy=y+h*2.05/2.4-H*.5,n=8,R=q=>rand(q+s.seed*31,9);
+   const at=(i,r)=>{const a=(i+(R(i)-.5)*.6)/n*Math.PI*2,k=r?H*(r===1?.34+.16*R(i+40):1.5):0;return [cx+Math.cos(a)*k*.8,cy+Math.sin(a)*k];};
+   for(let i=0;i<n;i++)for(let r=0;r<2;r++){
+    const m=(i+1)%n,P=r?[at(i,1),at(i,2),at(m,2),at(m,1)]:[at(i,0),at(i,1),at(m,1)],a=(i+.5)/n*Math.PI*2,e=1-Math.pow(1-t,2.2),v=H*(r?.62:.95)*(.7+.6*R(i+9*r+60));
+    const dx=Math.cos(a)*v*e,dy=Math.sin(a)*v*.8*e-H*.16*e+H*.75*t*t,ox=cx+Math.cos(a)*H*(r?.5:.2),oy=cy+Math.sin(a)*H*(r?.55:.22);
+    ctx.save();ctx.globalAlpha*=t<.35?1:1-Math.pow((t-.35)/.65,1.3);ctx.translate(ox+dx,oy+dy);ctx.rotate((R(i+r*17+80)-.5)*3.4*e);ctx.scale(1-.25*t,1-.25*t);ctx.translate(-ox,-oy);
+    ctx.beginPath();P.forEach(([X,Y],j)=>j?ctx.lineTo(X,Y):ctx.moveTo(X,Y));ctx.clip();ctx.drawImage(s.cv,x,y,w,h);ctx.restore();
+   }
+  }
+ }
  /** Roster pass: true when the stage paints this foe; only the HP bar stays where it is, outside `front.hud`. */
  function hold(ctx,u,time){
+  if(frozen(ctx,u,time))return true;
   const q=taken(u,time);if(!q)return aside(ctx,u,time);const h=q.i.acting.st.front.hud;
   if(u.hp>0&&!(h&&q.age>=h[0]&&q.age<h[1])&&typeof drawUnitHud==='function')drawUnitHud(ctx,u,time,1);
   return true;
@@ -496,6 +540,13 @@ var ultActing=(()=>{
   }
   paintProp(ctx,p,def,P,age);
  }
+ /** One cell of a prop's clip at the origin, from its decoded page or from its one-byte picture. */
+ function stamped(ctx,p,def,P,frame,s,mirror,tag){
+  const c=def.clips[P.vfx];
+  if(!p.st.bytes?.[P.vfx]){authoredSprite(ctx,def,P.vfx,frame,0,0,s,mirror,P.blend?{alpha:1,blend:P.blend}:{alpha:1});return;}
+  const n=p.slots||(p.slots=new Map()),o=P.src||P;if(!n.has(o))n.set(o,n.size);const b=byteCell(p,def,P.vfx,frame,n.get(o)+tag);
+  if(b){if(P.blend)ctx.globalCompositeOperation=P.blend;ctx.scale(mirror?-s:s,s);ctx.drawImage(b.cv,0,0,b.c.w,b.c.h,b.c.x*b.q-c.pivot,b.c.y*b.q-c.foot,b.c.w*b.q,b.c.h*b.q);}
+ }
  function paintProp(ctx,p,def,P,age){
   if(P.glow||P.heat){
    const q=authoredActingPose(p,P.keys,age);if(!q||q.a<=.01)return;const H=authoredActingH(p,q.ref)*(q.s/(q.ref==='home'?1:p.k));
@@ -504,6 +555,12 @@ var ultActing=(()=>{
    ctx.translate(q.x,q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx*(p.f<0?-1:1),q.sy);ctx.drawImage(cv,-w/2,-h/2,w,h);ctx.restore();return;
   }
   const c=def.clips[P.vfx];if(!c||missing(p,P.keys[0].ref))return;
+  if(P.others&&'foe'+current()?.actor?.slot===P.keys[0].ref)return; // for every comrade except the caster
+  if(P.rig){
+   const v=track(P.keys,age,{a:1}),q=authoredActingPose(p,p.st.keys,age);if(!v||!q||v.a*q.a<=.01)return;
+   const body=current()?.spec.clip||'ultimate',s=p.h/def.clips.idle.body*authoredClipFix(def,body)*(P.s||1),frame=propFrame(P,c,age);
+   authoredActingPosed(ctx,p,{...q,a:q.a*v.a},age,mirror=>stamped(ctx,p,def,P,frame,s,mirror,''));return;
+  }
   const paint=(t,am,tint)=>{
    if(P.until!=null&&t>P.until)return;p.at=t;const q=authoredActingPose(p,P.keys,t);p.at=null;if(!q||q.a*am<=.01)return;
    const H=authoredActingH(p,q.ref),s=H*(P.s||1)*(P.wide&&p.stage.wide?P.wide:1)*(q.s/(q.ref==='home'?1:p.k))/c.cellH,mirror=(p.f<0)!==!!q.flip,frame=propFrame(P,c,t);
@@ -512,10 +569,7 @@ var ultActing=(()=>{
    if(P.below){const o=authoredActingPoint(p,P.below[0],0,P.below[1],false);ctx.beginPath();ctx.rect(-2000,o.y,6000,3000);ctx.clip();}
    ctx.globalAlpha*=clamp(q.a*am,0,1);ctx.translate(q.x+(q.shake?q.shake*H*Math.sin(age*.19):0),q.y);if(q.rot)ctx.rotate(q.rot*Math.PI/180*p.f);ctx.scale(q.sx,q.sy*(P.tall?clamp(p.ky*P.tall,1,1.8):1));
    if(tint){const g=authoredGhostSprite(def,P.vfx,frame,tint);if(g){ctx.scale(mirror?-s:s,s);ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);}}
-   else if(p.st.bytes?.[P.vfx]){
-    const n=p.slots||(p.slots=new Map()),o=P.src||P;if(!n.has(o))n.set(o,n.size);const b=byteCell(p,def,P.vfx,frame,n.get(o)+(am===1?'':'t'));
-    if(b){if(P.blend)ctx.globalCompositeOperation=P.blend;ctx.scale(mirror?-s:s,s);ctx.drawImage(b.cv,0,0,b.c.w,b.c.h,b.c.x*b.q-c.pivot,b.c.y*b.q-c.foot,b.c.w*b.q,b.c.h*b.q);}
-   }else authoredSprite(ctx,def,P.vfx,frame,0,0,s,mirror,P.blend?{alpha:1,blend:P.blend}:{alpha:1});
+   else stamped(ctx,p,def,P,frame,s,mirror,am===1?'':'t');
    ctx.restore();
   };
   for(const g of P.ghosts||[])for(let t=g.from;t<=g.to&&t<=age;t+=g.every){const o=(age-t)/g.ms;if(o<1&&o>.02)paint(t,(g.alpha||.4)*(1-o),g.tint);}
@@ -666,6 +720,7 @@ var ultActing=(()=>{
   for(const R of st.ribbons||[])if(on(R,'mid'))drawRibbon(ctx,p,R,age);
   if(z==='floor'&&st.flyers)flyShadows(ctx,p,age);
   (st.parts||[]).forEach((P,k)=>{if(on(P,'over'))drawParts(ctx,p,def,P,age,k);});
+  if(z==='over'&&st.glass&&!reduced())shatter(ctx,p,age);
   if(z==='over')for(const W of st.words||[])drawWords(ctx,p,W,age);
  }
  /**
@@ -675,7 +730,7 @@ var ultActing=(()=>{
   */
  const lanes=(spec,ids)=>spec.lanes.map(([row,index])=>({targets:ids.filter(id=>row==null||(Number(getUnit(id)?.slot)||0)%3===row),index}));
  /** Clips the stage draws, for the decode before the cast. */
- const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),{vfx:st.grapple?.streak?.vfx},...(st.props||[]).filter(P=>!P.heat),...(st.seam?[{vfx:st.seam.vfx},{vfx:st.seam.ember}]:[]),...(st.flyers||[]).flatMap(F=>[{vfx:F.head},{vfx:F.body}]),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>k&&!st.bytes?.[k]):[];
+ const clips=st=>st.scene?[...(st.sprites||[]).map(vfx=>({vfx})),{vfx:st.grapple?.streak?.vfx},{vfx:st.glass?.vfx},...(st.props||[]).filter(P=>!P.heat&&!st.bytes?.[P.vfx]),...(st.seam?[{vfx:st.seam.vfx},{vfx:st.seam.ember}]:[]),...(st.flyers||[]).flatMap(F=>[{vfx:F.head},{vfx:F.body}]),...(st.parts||[]),...st.frames.map(f=>({vfx:f[2]}))].map(x=>x.vfx).filter(k=>k&&!st.bytes?.[k]):[];
  /** Heat clips of a staged ultimate, decoded; the cast waits for them (they normally finish at battle start). */
  const prepare=(def,st,ms=4000)=>{const L=st?.scene?heatClips(st):[];return L.length?Promise.race([Promise.all(L.map(k=>loadHeat(def,k))),new Promise(r=>setTimeout(r,ms))]):null;};
  /** Downloads (no decode) the staged ultimates' pages at battle start, so the first cast does not wait for the network. */
