@@ -15,6 +15,7 @@ export const ANH_DANG_HERO = Object.freeze({
   profileVersion: 'anh-dang/2027-01-01', gender: "Nam", age: "Thanh niên",
   introduction: "Sát thủ mặc cả chiếc đèn kéo quân. Đèn vừa quay, bóng dưới chân ngươi đã nghe lời chàng.",
   voice: Object.freeze({ lobby: "Nhìn bóng của ngươi kìa. Hình như nó thích ta hơn.", ultimate: "Quay đi, kéo quân về đây!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/anh-dang/portrait-ba006497.webp' }),
   iconId: 'splus.anh_dang.ultimate', passiveName: "Bóng Phản Chủ",
   passive: Object.freeze({ id: 'anh_dang.passive', name: "Bóng Phản Chủ", target: 'Bản thân',
     description: "Kẻ bị chàng chém trúng thì [Mất Bóng] 2 hiệp: chàng đánh nó xuyên 25% giáp, và mỗi khi tới lượt nó, chính bóng của nó chém nó, gây 35% Công của chàng.",

@@ -15,6 +15,7 @@ export const BACH_TU_HERO = Object.freeze({
   profileVersion: 'bach-tu/2027-01-01', gender: "Nữ", age: "Thanh niên",
   introduction: "Nữ đấu sĩ bằng sứ men lam sống dậy. Cứ vỡ là vá bằng vàng, mà vết vá nào cũng cứng hơn chỗ cũ.",
   voice: Object.freeze({ lobby: "Đánh vỡ ta đi. Lần nào ráp lại ta cũng đắt giá hơn.", ultimate: "Vỡ cho các ngươi xem!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-tu/portrait-5aa8c95e.webp' }),
   iconId: 'splus.bach_tu.ultimate', passiveName: "Vết Nứt Vá Vàng",
   passive: Object.freeze({ id: 'bach_tu.passive', name: "Vết Nứt Vá Vàng", target: 'Bản thân',
     description: "Cứ mất 18% máu tối đa, thân sứ thêm một [Vá Vàng] (tối đa 4, giữ tới hết trận), mỗi vết tăng 8% Công.",

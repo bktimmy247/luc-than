@@ -1,0 +1,2041 @@
+{
+  "schema": "an-ba-dao-authored-hero/v1",
+  "id": "bach_tu",
+  "sourceId": "hero_splus_bach_tu",
+  "slug": "bach-tu",
+  "identityVersion": "kiemthe-sixstate-20270101-031249-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "an_ba_dao",
+    "archetype": "duelist",
+    "rarity": "ssr",
+    "name": "Bạch Từ",
+    "role": "Đấu sĩ",
+    "col": "#4f7fd1",
+    "stats": {
+      "hp": 1560,
+      "mp": 60,
+      "atk": 200,
+      "def": 94,
+      "spd": 103
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Vết Nứt Vá Vàng",
+      "desc": "Cứ mất 18% máu tối đa, thân sứ thêm một [Vá Vàng] (tối đa 4, giữ tới hết trận), mỗi vết tăng 8% Công."
+    },
+    "basic": {
+      "name": "Cánh Tay Sứ",
+      "cost": 0,
+      "desc": "Chém địch đối diện bằng cánh tay sứ, gây 105% Công, cộng 10% Công cho mỗi [Vá Vàng] vì mảnh sứ vỡ găm theo.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.05
+      }
+    },
+    "ultimate": {
+      "name": "Nghìn Mảnh Một Thân",
+      "cost": 60,
+      "desc": "Tự đập vỡ mình, nghìn mảnh sứ xoáy ba vòng xuyên cả đội địch rồi ráp lại thành người và tung cú đấm nổ tung mảnh sứ, tổng 145% Công lên mỗi địch. Lúc ráp lại: gỡ hết hiệu ứng xấu, hồi 18% máu tối đa và thêm 1 [Vá Vàng].",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 1.45
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/bach-tu/portrait-5aa8c95e.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/bach-tu/",
+  "vfxMeta": "assets/vfx/bach-tu/provenance.json",
+  "battle": {
+    "drawOnTop": true,
+    "tempo": {
+      "basic": 1,
+      "ultimate": 1
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 520,
+        "hits": [
+          640
+        ],
+        "vfxEnd": 1280,
+        "recovery": 1300,
+        "sfx": [
+          {
+            "cue": "bach-tu-basic-hit",
+            "at": "release",
+            "lead": 0
+          }
+        ],
+        "impact": {
+          "shake": 5
+        },
+        "feel": {
+          "holdRanged": 80,
+          "recoil": 0,
+          "flash": 0.16,
+          "dust": 2
+        },
+        "acting": {
+          "scene": true,
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              80,
+              1
+            ],
+            [
+              160,
+              2
+            ],
+            [
+              260,
+              3
+            ],
+            [
+              350,
+              4
+            ],
+            [
+              430,
+              5
+            ],
+            [
+              510,
+              6
+            ],
+            [
+              555,
+              7
+            ],
+            [
+              598,
+              8
+            ],
+            [
+              630,
+              9
+            ],
+            [
+              680,
+              10
+            ],
+            [
+              735,
+              11
+            ],
+            [
+              790,
+              12
+            ],
+            [
+              850,
+              13
+            ],
+            [
+              930,
+              14
+            ],
+            [
+              1141,
+              0
+            ]
+          ],
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 80,
+              "sy": 0.9,
+              "sx": 1.06,
+              "ease": "out"
+            },
+            {
+              "at": 170,
+              "ref": "target",
+              "dx": -1.37,
+              "dy": -0.14,
+              "sy": 1.05,
+              "sx": 0.97,
+              "ease": "in"
+            },
+            {
+              "at": 260,
+              "dx": -1.12,
+              "dy": 0,
+              "sy": 0.92,
+              "sx": 1.06,
+              "ease": "in"
+            },
+            {
+              "at": 370,
+              "dx": -1.1800000000000002,
+              "sy": 0.97,
+              "sx": 1.02,
+              "ease": "out"
+            },
+            {
+              "at": 500,
+              "dx": -1.2200000000000002,
+              "rot": -4
+            },
+            {
+              "at": 632,
+              "dx": -1.02,
+              "rot": 3,
+              "sy": 1.02,
+              "ease": "in"
+            },
+            {
+              "at": 720,
+              "dx": -1.06,
+              "rot": 1,
+              "sy": 0.97,
+              "ease": "out"
+            },
+            {
+              "at": 1030,
+              "rot": 0,
+              "sy": 1,
+              "sx": 1,
+              "a": 1
+            },
+            {
+              "at": 1140,
+              "a": 0,
+              "ease": "io"
+            },
+            {
+              "at": 1141,
+              "ref": "home",
+              "dx": 0,
+              "dy": 0,
+              "a": 0,
+              "ease": "step"
+            },
+            {
+              "at": 1280,
+              "a": 1,
+              "ease": "io"
+            }
+          ],
+          "victim": [
+            {
+              "at": 630
+            },
+            {
+              "at": 685,
+              "dx": 0.15,
+              "dy": -0.05,
+              "rot": 12,
+              "sx": 1.04,
+              "sy": 0.96,
+              "ease": "out"
+            },
+            {
+              "at": 790,
+              "dx": 0.2,
+              "dy": -0.02,
+              "rot": 8
+            },
+            {
+              "at": 910,
+              "dx": 0.22,
+              "dy": 0,
+              "rot": 10,
+              "sy": 0.94
+            },
+            {
+              "at": 1080,
+              "dx": 0,
+              "rot": 0,
+              "sx": 1,
+              "sy": 1,
+              "ease": "io"
+            }
+          ],
+          "props": [
+            {
+              "vfx": "vfx-atk-manh",
+              "z": "mid",
+              "keys": [
+                {
+                  "at": 0,
+                  "a": 0
+                },
+                {
+                  "at": 628,
+                  "a": 1,
+                  "ease": "step"
+                },
+                {
+                  "at": 1000,
+                  "a": 1
+                },
+                {
+                  "at": 1120,
+                  "a": 0
+                }
+              ],
+              "rig": true,
+              "s": 0.985,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  668,
+                  1
+                ],
+                [
+                  702,
+                  2
+                ],
+                [
+                  738,
+                  3
+                ],
+                [
+                  780,
+                  4
+                ],
+                [
+                  825,
+                  5
+                ],
+                [
+                  875,
+                  6
+                ],
+                [
+                  930,
+                  7
+                ],
+                [
+                  985,
+                  8
+                ],
+                [
+                  1030,
+                  9
+                ]
+              ],
+              "until": 1120
+            }
+          ],
+          "parts": [
+            {
+              "at": 644,
+              "n": 12,
+              "ref": "target",
+              "dx": -0.1,
+              "dy": -0.55,
+              "radial": 0.16,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                2,
+                5
+              ],
+              "ang": 0,
+              "spread": 110,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            }
+          ]
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 520,
+        "hits": [
+          1240,
+          1500,
+          1760,
+          2700
+        ],
+        "vfxEnd": 3660,
+        "recovery": 3680,
+        "holdLastMs": 1880,
+        "sfx": [
+          {
+            "cue": "bach-tu-ultimate",
+            "at": "release",
+            "lead": 40
+          },
+          {
+            "cue": "bach-tu-ultimate-loc",
+            "at": "hit",
+            "hit": 0,
+            "lead": 240
+          },
+          {
+            "cue": "bach-tu-ultimate-rap",
+            "at": "hit",
+            "hit": 3,
+            "lead": 560
+          },
+          {
+            "cue": "bach-tu-ultimate-hit",
+            "at": "hit",
+            "hit": 3,
+            "lead": 40
+          }
+        ],
+        "acting": {
+          "scene": true,
+          "fine": true,
+          "wideRise": 1.1,
+          "bytes": {
+            "vfx-ult-loc": "loc",
+            "vfx-ult-cuon": "cuon",
+            "vfx-ult-no": "no"
+          },
+          "palettes": {
+            "loc": "000000009e9a8eff352e23ffd9d8dcff66655fff898885ffb1bac4fffefdd5ff4c4e4ffffdfbe7ff131b2cffb5b5b1ff5f7294ff777976ff3a485aff909babff2e3744ffcfccc2ffeeeab1ffdee3e6ffbab186ffb6ad98ff4c3915ff595b5fffbbbfc0ff8e7c6cffbfc6ccff7b8188ff1e1b16ff6c5728ffaaaca3ff2f3237ffd3c99bff485f80ff9d8256ffa6adb0ff5f584dffe8edefff93968fff807357ffd2d4d5ff667281ffa3a2a2ff434f62fffefefeffddd49fff656d76ff968878ffc5ccd1ffaba268fff5fbfdff5f491fff474137ff969476ffc7c2b5ff242422ff7c8ca6ff6d695eff8d9192ff9ea7b2ffecebe4fffcf8b0ff6c6f6dff797e7eff534937ff243552ffecf3f8ff606365ff060506ff414344ff9b9286ff51575eff576066ff75684fff565046ffcac1a5ff7d7e72ff4b5869ffc8c8c7ff747061ffc9d1daff8e969dffdedfd0ff50698dff434950ff172537ff818689ff3e2c0fff2a1e08ff2b2418ff3a3b3cffad9b83ffc0bf8dffdcd082ff403629ffadb4b9ffdfd9b8ffbea48dffa89074ffa8a7a9ff8b8a7cffe0dfdcff938a68ff7c6835ff6f7478ff9f9f9aff817e7cffbda36fff979ca0ff73736dff4a4944ffb5b3a5ffd8dee1ffa19b7bff7d8895ff8f844fff35486bfff8e1beff4b5258ff6d80a0ff0c131dff868c8effebdea4ff59697effe0d7cdfffefcc2ffd1bf88fff1f0ecffcdcfcdff877e60ff181208ff696151ffe5e5deffa8b7cfff6d5f40ffaba599ffafafadff625541ff202e43ff5d6571ff2b3f63ffd3cbb2ff60605aff868f9bff303e52ff908f88fff7f6f3ff545553ffb8c1ccff3f5274ff8a7642ffcfd8e1ff959499ffbdbbb4ffe1e8f2ff727a82ff39424cffa4afbeffc3c4c0ffd5d3c9ff82857fff94a3b9ffa5a38cff252a31ffafa687ff7d7669ffbdcadbffc0b8a6ff979a97ffedef99ff4f4128ff515f73ffebe4ccff5d5133ffa9935dff8696acff595b56ffd7d9d4ffc5b474ffcbb497ffeacdb0fff6eed5ffb6b9bbffd5e0efff6c798bffe5e6e7ff888473ff9aa1a8ff748091ffa0a7a5ff666969ffbbb8b7b28089961d4139395eb2bac61de2dfded5b7af77a902020613696b6e94ba841a29f5c1a127a39b9c7f616360e2f4f0ec86f7f2a5cb999b97e17576814d40414b1fd8b91830f8f8f618535d6a1c8c8c984cebb0592f505050b78782847bb0b1abde7c462f2bb5898129d2d6df1dcdc4c65df1e24336e6d16777cf441c1a404141dca98c7f5d91a2b31a6c74801d437fac1cc9c8c5db8d8d84d0a3a2a2b71823301bf4e47828ee968826d0a79056817e79adf9f7f5d6976860377d6d616e9f11081794918da3f7e0b2666d6c68c115486d16252421acbbb2b182df6e54237a7d78e0a8a4af4eaf9b4e74faedb31ad9d584c85e5b634ad5cecb9a5954508240110a22",
+            "cuon": "00000000525555ff9ea49dffe3dfceff847e73ffacb2b7ffeff3f4ff72736bff30281aff9ea092ffcacac5ff7d8286ff473c1dff9e967aff777557ff253678ffbbb6a0ff091941fffefefcff5c5f5dffbbbcb6ff8f9189fff1efe4ff989a93ff6f777dffb4aa90ff87909dff4b5868ffa7a9a7ff222c38ffdfdac5ffd3dbe3ff69634effd7d7d0ffc8c5b5ff635a41ff3e4448ff878877ff5d6366ffc2c3bfff5c6676ff1c222affcfcbbaffcecec7ffaca99dfffefdefff9199a4ffb3b0a5fff8f8f6ff898063ff636868ffbfc0b9ff818891ffa9a077ff766d4cfff6eecaffa19563ff2a517dffa9a38bffa6acb1ff7a6d3cffdde4ebffbdb9abffeaece8ff050d29ff354365ffa29c8eff282a2bffe5e7e4ff203e4eff8a8882ffb9c2ccff464948ff9d9e99ffd2caa6ffabada4ff93865ffff5f4eeff5f5434ff7d7966ff6b6d67ff757d86ff1b2c49ff8a7e50ff93958fffd2d2cdff525f6eff817452ff494433fff8f3ddff797d76ffebe5c2ff3a497affd6d2c2ff9aa0a5ffefebdbff617086ff5d5b4eff909599ffc4cddaff7b7360ffaba993ff3a5e7eff555b5effb3b4adffacb7c8fffdfbe3ffbdb38dff38352bff6c7070ffa0a6acff727061ff273453ffc3bc98ff363e46ff768191ffb4af9affa6a397ffebe6d0ffadb0acffddd6b6ffeef0edff534f42ff928b76ff4b4f50ff7e827cff345364ff6b7891ff3d3f3aff787c7dff9a9071ffc3c8caff68707aff878c8affe6e5dbff4b5884ff2d3337ff6e623eff727674ffa2a19eff0f192cff5e6b97ff9a9789ffd7d1b0ffc3bfadffa4a7a0ff554b2fff65665dff49525dff979084ff94927cff161919ff8d8d80ff122d62ff8b9093ffdfdd86ffcac2a2ffdfe0ddff414b55ff969b9cff706b57ffd0d4d7ffe6dfb7ffb8bec0ff080a10ffdcdcd4ff78796fff837a5effb1a882ffcbceceff6f5523ff8395afff939fb0ffd8dbdaffc7c7c0ff666c6fffb3b8bbff7887a0ff938c6bff0a1d5fff4e6986ff8c846eff82816affb7b7b3ff9daabbff31383ffffefad1ff9f9d82ff354252ff838782ffa89b80ff9f9a90b02b201748797466bea98d5e4d564d4b4dedeae5994d5151a28a897de461626c4503010217cdc9bde170572859716e68984d525e1db2bccd1e5f6157dd94856187694b102b4e38135d856f584ed1ccc4b1a5a5b05776756bdf6b717e1eb2afa4e3434b4ad341484f754d2c092a2d322cc79e7111293507021c8482809de3e6ec1d8b887cc4dab6752a84838b4a8c34101f7e59432a615c59761007054a423a3c387a6a42859d9b8fdd3b667d82cbc4c566710b0417da200e11eceae1dd76747870547ad519b06e5d24e58f1f1838373b5a8f95a21f196e9e24646155b59992927c0f325927554a2f8fb5ada19432353e1a293e90212b2d2a8a1519271db6b3acbe",
+            "no": "00000000f1f3efff88806effd2cbadff5c5021ffa3a7a9ff666b6cffc19d5cff2c3a50ffe2ddcbff856431ffbdbcb1ff594f3bffa0a098ff889097fffefeeaff49525fffb38442ffd2b984ffa1967efffbf0bbffc8cfd5ff645a46ff8f8d82ff584415fff7dd99ff9a894effb0a87bff86877fffc9b498ff6c7580ff473812ff886022ff545b64ff8f98a5ff8f814effbec9d8ff181e24ff968e61ffc9c8c1ffdfe7f2ff7b5b2bff7c7767ffdadddafff9f9f3ffaab0baff9aa7b7ff686760ff81817cff776f59ff514629ffa9a59bff926b2bffb8b3a3ffad916eff9ea3a5fffefcc6ff919598ffcfb372ff7c8389fffefdd7ffeeeadbfffdfefdffa59457ffaa9e7dff7a6f48ffc8c2b4ff4c4b46ffdfd09effba9e76ffa37d3fffd8c39dff6f5427ffa2b1c6ffb1bdd0ffa39c8bff8f7859ffc2c3c4ffded4b3ff7d8998ff5d6775ff878a8cffcdcdc9ffc1bba5ff969fabffe3e2daff53627dff757b80ff232b37ff97866cff765c37ff91918dfffbebaaffd3dbe8ff423f37ffbbb594ff767772ff8d6c41ff967747ffbbc4cbff66440dfff1f8fcffb09b66ffe4e7e4ffc0aa80ffb7b9baff6c6035ffece0b9ff8290a7ffafad9effb2aa8fff545554ff3b4148ffc2b682ffede5c9ff2f2b22ff87784cff645730ff6d7172ff7284a1ffafb0abff8c7a3bff978d7aff444a52ffaaaaa8ffd0d6dbff66481fffebeceaffd6c78bff583a08ffd2d2cdfff8f3e2ff9a9891ffa07f52ff7c7c75ffaeb8c2ff7e6545ff6f6545ffa98950ffa8702aff87805eff60718dffe3c17cff706654ffdbe1e6ffb7bec4ffbbab95ffe7f0f8fff8efcfffcca765ff95825fff090e14ff726f66ff394861ffa3996cff989b9effb0b5b5ff9e8f70ffbaab69ff7d5419ffe9dca7ff707c91ffdcd6c4ffc5c9cbffa58a61ffead18dffc7d3e5ff9a7438ffc1c6baff817239ffcac1a5ffc7be94ffd3cdbdffd7d7d2ffa4acb3ffba9054ffb9b5aeff8d8874ff8c9cb7ff646d7bff475872ff31363cff989485ff827356ffada18cff726122ff6c5118ffbfbfbbff5c6268ff776934ff605f58ff6b0b031a98999780dbdbd1cf524318ce7d7f7fce94804979815d0825939492cd5a5c5f7cbec0be7e65480e493f280b44dcb31d1c966f4130ccbf98a81d0c053fac820a25dabb7c38bec1c2cef1f2ea7f4e5357c95a4d27a245474a78a793763e887b51d3f5f5eccf4b3f3a3ae4d7a77caaadac808a6716549d8f64ce1e202b1b6d563e43a5a5ac2c7172707fc8c5c02f7a6e6650bfae7d7baaaba7cdca52171ab5a87bcd8d3a091f03010213797c8a262b313bcc665529792e3a5219d1c69ed58385857f7f7662a836080118292b2d805a5a6322f3edd135bd91473cb30e051366592ed37b6b3dce513e1077d4d8d880593405207a6a3e7a676968d07666339fa3956784"
+          },
+          "front": {
+            "from": 1000,
+            "to": 3320,
+            "hud": [
+              1040,
+              3260
+            ]
+          },
+          "clones": [
+            {
+              "vfx": "ultimate",
+              "frame": 17,
+              "keys": [
+                {
+                  "at": 0,
+                  "ref": "foes",
+                  "dx": -1.26,
+                  "dy": 0,
+                  "s": 1.16,
+                  "a": 0,
+                  "clamp": false,
+                  "por": {
+                    "dx": -0.86
+                  }
+                },
+                {
+                  "at": 3420,
+                  "a": 1,
+                  "ease": "step"
+                },
+                {
+                  "at": 3640,
+                  "a": 0,
+                  "ease": "io"
+                }
+              ]
+            }
+          ],
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 140,
+              "sy": 0.96,
+              "sx": 1.03,
+              "ease": "out"
+            },
+            {
+              "at": 330,
+              "dy": -0.2,
+              "sy": 1.05,
+              "sx": 0.97,
+              "ease": "out"
+            },
+            {
+              "at": 460,
+              "dy": -0.22
+            },
+            {
+              "at": 520,
+              "dy": -0.05,
+              "sy": 0.95,
+              "sx": 1.05,
+              "ease": "in"
+            },
+            {
+              "at": 521,
+              "a": 0,
+              "ease": "step"
+            },
+            {
+              "at": 640,
+              "dy": -0.12,
+              "sy": 1,
+              "sx": 1,
+              "s": 1.06,
+              "ease": "out"
+            },
+            {
+              "at": 980,
+              "dy": -0.14,
+              "s": 1.08
+            },
+            {
+              "at": 1080,
+              "dx": 0.35,
+              "dy": -0.2,
+              "ease": "in"
+            },
+            {
+              "at": 1081,
+              "ref": "foes",
+              "dx": -1.5,
+              "dy": 0.05,
+              "s": 1.16,
+              "clamp": false,
+              "ease": "step",
+              "por": {
+                "dx": -1.05
+              }
+            },
+            {
+              "at": 2310,
+              "dy": 0
+            },
+            {
+              "at": 2311,
+              "a": 1,
+              "ease": "step"
+            },
+            {
+              "at": 2380,
+              "sy": 0.93,
+              "sx": 1.05,
+              "ease": "out"
+            },
+            {
+              "at": 2590,
+              "dx": -1.66,
+              "sy": 0.95,
+              "rot": -3,
+              "por": {
+                "dx": -1.2
+              }
+            },
+            {
+              "at": 2690,
+              "dx": -1.2,
+              "sy": 1.02,
+              "sx": 1.05,
+              "rot": 3,
+              "ease": "in",
+              "por": {
+                "dx": -0.8
+              }
+            },
+            {
+              "at": 2770,
+              "dx": -1.26,
+              "sy": 0.96,
+              "rot": 0,
+              "ease": "out",
+              "por": {
+                "dx": -0.86
+              }
+            },
+            {
+              "at": 2960,
+              "sy": 1,
+              "sx": 1
+            },
+            {
+              "at": 3420,
+              "a": 1
+            },
+            {
+              "at": 3421,
+              "ref": "home",
+              "por": {},
+              "dx": 0,
+              "dy": 0,
+              "s": 1,
+              "a": 0,
+              "ease": "step"
+            },
+            {
+              "at": 3640,
+              "a": 1,
+              "ease": "io"
+            },
+            {
+              "at": 3680
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              90,
+              1
+            ],
+            [
+              200,
+              2
+            ],
+            [
+              310,
+              3
+            ],
+            [
+              460,
+              4
+            ],
+            [
+              500,
+              5
+            ],
+            [
+              2320,
+              9
+            ],
+            [
+              2390,
+              10
+            ],
+            [
+              2570,
+              11
+            ],
+            [
+              2650,
+              12
+            ],
+            [
+              2690,
+              13
+            ],
+            [
+              2760,
+              14
+            ],
+            [
+              2850,
+              15
+            ],
+            [
+              2980,
+              16
+            ],
+            [
+              3120,
+              17
+            ],
+            [
+              3421,
+              0
+            ]
+          ],
+          "victims": [
+            [
+              {
+                "at": 1150
+              },
+              {
+                "at": 1230,
+                "dy": -0.12,
+                "rot": -10,
+                "ease": "in"
+              },
+              {
+                "at": 1310,
+                "dx": 0.16,
+                "dy": -0.62,
+                "rot": 120,
+                "sx": 0.94,
+                "ease": "linear"
+              },
+              {
+                "at": 1390,
+                "dx": -0.08,
+                "dy": -0.7,
+                "rot": 240,
+                "ease": "linear"
+              },
+              {
+                "at": 1470,
+                "dx": 0,
+                "dy": -0.4,
+                "rot": 360,
+                "sx": 1,
+                "ease": "linear"
+              },
+              {
+                "at": 1471,
+                "rot": 0,
+                "ease": "step"
+              },
+              {
+                "at": 1560,
+                "dy": 0,
+                "sy": 0.84,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 1670,
+                "sy": 1,
+                "sx": 1,
+                "ease": "out"
+              },
+              {
+                "at": 2690
+              },
+              {
+                "at": 2870,
+                "dx": 0.2,
+                "dy": -0.5,
+                "rot": 26,
+                "ease": "out"
+              },
+              {
+                "at": 3060,
+                "dx": 0.26,
+                "dy": 0,
+                "rot": 8,
+                "sy": 0.85,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 3240,
+                "dx": 0,
+                "rot": 0,
+                "sy": 1,
+                "sx": 1,
+                "ease": "io"
+              }
+            ],
+            [
+              {
+                "at": 1470
+              },
+              {
+                "at": 1550,
+                "dy": -0.12,
+                "rot": -10,
+                "ease": "in"
+              },
+              {
+                "at": 1630,
+                "dx": 0.16,
+                "dy": -0.62,
+                "rot": 120,
+                "sx": 0.94,
+                "ease": "linear"
+              },
+              {
+                "at": 1710,
+                "dx": -0.08,
+                "dy": -0.7,
+                "rot": 240,
+                "ease": "linear"
+              },
+              {
+                "at": 1790,
+                "dx": 0,
+                "dy": -0.4,
+                "rot": 360,
+                "sx": 1,
+                "ease": "linear"
+              },
+              {
+                "at": 1791,
+                "rot": 0,
+                "ease": "step"
+              },
+              {
+                "at": 1880,
+                "dy": 0,
+                "sy": 0.84,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 1990,
+                "sy": 1,
+                "sx": 1,
+                "ease": "out"
+              },
+              {
+                "at": 2720
+              },
+              {
+                "at": 2900,
+                "dx": 0.2,
+                "dy": -0.5,
+                "rot": 26,
+                "ease": "out"
+              },
+              {
+                "at": 3090,
+                "dx": 0.26,
+                "dy": 0,
+                "rot": 8,
+                "sy": 0.85,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 3270,
+                "dx": 0,
+                "rot": 0,
+                "sy": 1,
+                "sx": 1,
+                "ease": "io"
+              }
+            ],
+            [
+              {
+                "at": 1670
+              },
+              {
+                "at": 1750,
+                "dy": -0.12,
+                "rot": -10,
+                "ease": "in"
+              },
+              {
+                "at": 1830,
+                "dx": 0.16,
+                "dy": -0.62,
+                "rot": 120,
+                "sx": 0.94,
+                "ease": "linear"
+              },
+              {
+                "at": 1910,
+                "dx": -0.08,
+                "dy": -0.7,
+                "rot": 240,
+                "ease": "linear"
+              },
+              {
+                "at": 1990,
+                "dx": 0,
+                "dy": -0.4,
+                "rot": 360,
+                "sx": 1,
+                "ease": "linear"
+              },
+              {
+                "at": 1991,
+                "rot": 0,
+                "ease": "step"
+              },
+              {
+                "at": 2080,
+                "dy": 0,
+                "sy": 0.84,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 2190,
+                "sy": 1,
+                "sx": 1,
+                "ease": "out"
+              },
+              {
+                "at": 2744
+              },
+              {
+                "at": 2924,
+                "dx": 0.2,
+                "dy": -0.5,
+                "rot": 26,
+                "ease": "out"
+              },
+              {
+                "at": 3114,
+                "dx": 0.26,
+                "dy": 0,
+                "rot": 8,
+                "sy": 0.85,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 3294,
+                "dx": 0,
+                "rot": 0,
+                "sy": 1,
+                "sx": 1,
+                "ease": "io"
+              }
+            ],
+            [
+              {
+                "at": 1210
+              },
+              {
+                "at": 1290,
+                "dy": -0.12,
+                "rot": -10,
+                "ease": "in"
+              },
+              {
+                "at": 1370,
+                "dx": 0.16,
+                "dy": -0.62,
+                "rot": 120,
+                "sx": 0.94,
+                "ease": "linear"
+              },
+              {
+                "at": 1450,
+                "dx": -0.08,
+                "dy": -0.7,
+                "rot": 240,
+                "ease": "linear"
+              },
+              {
+                "at": 1530,
+                "dx": 0,
+                "dy": -0.4,
+                "rot": 360,
+                "sx": 1,
+                "ease": "linear"
+              },
+              {
+                "at": 1531,
+                "rot": 0,
+                "ease": "step"
+              },
+              {
+                "at": 1620,
+                "dy": 0,
+                "sy": 0.84,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 1730,
+                "sy": 1,
+                "sx": 1,
+                "ease": "out"
+              },
+              {
+                "at": 2730
+              },
+              {
+                "at": 2910,
+                "dx": 0.2,
+                "dy": -0.5,
+                "rot": 26,
+                "ease": "out"
+              },
+              {
+                "at": 3100,
+                "dx": 0.26,
+                "dy": 0,
+                "rot": 8,
+                "sy": 0.85,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 3280,
+                "dx": 0,
+                "rot": 0,
+                "sy": 1,
+                "sx": 1,
+                "ease": "io"
+              }
+            ],
+            [
+              {
+                "at": 1350
+              },
+              {
+                "at": 1430,
+                "dy": -0.12,
+                "rot": -10,
+                "ease": "in"
+              },
+              {
+                "at": 1510,
+                "dx": 0.16,
+                "dy": -0.62,
+                "rot": 120,
+                "sx": 0.94,
+                "ease": "linear"
+              },
+              {
+                "at": 1590,
+                "dx": -0.08,
+                "dy": -0.7,
+                "rot": 240,
+                "ease": "linear"
+              },
+              {
+                "at": 1670,
+                "dx": 0,
+                "dy": -0.4,
+                "rot": 360,
+                "sx": 1,
+                "ease": "linear"
+              },
+              {
+                "at": 1671,
+                "rot": 0,
+                "ease": "step"
+              },
+              {
+                "at": 1760,
+                "dy": 0,
+                "sy": 0.84,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 1870,
+                "sy": 1,
+                "sx": 1,
+                "ease": "out"
+              },
+              {
+                "at": 2704
+              },
+              {
+                "at": 2884,
+                "dx": 0.2,
+                "dy": -0.5,
+                "rot": 26,
+                "ease": "out"
+              },
+              {
+                "at": 3074,
+                "dx": 0.26,
+                "dy": 0,
+                "rot": 8,
+                "sy": 0.85,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 3254,
+                "dx": 0,
+                "rot": 0,
+                "sy": 1,
+                "sx": 1,
+                "ease": "io"
+              }
+            ],
+            [
+              {
+                "at": 1730
+              },
+              {
+                "at": 1810,
+                "dy": -0.12,
+                "rot": -10,
+                "ease": "in"
+              },
+              {
+                "at": 1890,
+                "dx": 0.16,
+                "dy": -0.62,
+                "rot": 120,
+                "sx": 0.94,
+                "ease": "linear"
+              },
+              {
+                "at": 1970,
+                "dx": -0.08,
+                "dy": -0.7,
+                "rot": 240,
+                "ease": "linear"
+              },
+              {
+                "at": 2050,
+                "dx": 0,
+                "dy": -0.4,
+                "rot": 360,
+                "sx": 1,
+                "ease": "linear"
+              },
+              {
+                "at": 2051,
+                "rot": 0,
+                "ease": "step"
+              },
+              {
+                "at": 2140,
+                "dy": 0,
+                "sy": 0.84,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 2250,
+                "sy": 1,
+                "sx": 1,
+                "ease": "out"
+              },
+              {
+                "at": 2750
+              },
+              {
+                "at": 2930,
+                "dx": 0.2,
+                "dy": -0.5,
+                "rot": 26,
+                "ease": "out"
+              },
+              {
+                "at": 3120,
+                "dx": 0.26,
+                "dy": 0,
+                "rot": 8,
+                "sy": 0.85,
+                "sx": 1.12,
+                "ease": "in"
+              },
+              {
+                "at": 3300,
+                "dx": 0,
+                "rot": 0,
+                "sy": 1,
+                "sx": 1,
+                "ease": "io"
+              }
+            ]
+          ],
+          "props": [
+            {
+              "z": "mid",
+              "victims": true,
+              "keys": [
+                {
+                  "at": 0
+                }
+              ]
+            },
+            {
+              "vfx": "vfx-ult-loc",
+              "z": "mid",
+              "keys": [
+                {
+                  "at": 0,
+                  "a": 0
+                },
+                {
+                  "at": 520,
+                  "a": 1,
+                  "ease": "step"
+                },
+                {
+                  "at": 980,
+                  "a": 1
+                },
+                {
+                  "at": 1080,
+                  "a": 0
+                }
+              ],
+              "rig": true,
+              "solo": true,
+              "s": 1.12,
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  580,
+                  1
+                ],
+                [
+                  635,
+                  2
+                ],
+                [
+                  690,
+                  3
+                ],
+                [
+                  745,
+                  4
+                ],
+                [
+                  805,
+                  5
+                ],
+                [
+                  870,
+                  6
+                ],
+                [
+                  950,
+                  7
+                ]
+              ],
+              "until": 1080
+            },
+            {
+              "vfx": "vfx-ult-cuon",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 950,
+                  "ref": "home",
+                  "dx": 0.15,
+                  "dy": 0,
+                  "s": 1.1,
+                  "clamp": false,
+                  "a": 0
+                },
+                {
+                  "at": 1040,
+                  "ref": "home",
+                  "dx": 0.5,
+                  "dy": 0,
+                  "s": 1.35,
+                  "clamp": false,
+                  "a": 1,
+                  "ease": "in"
+                },
+                {
+                  "at": 1220,
+                  "ref": "foe0",
+                  "dx": -0.1,
+                  "dy": 0.1,
+                  "s": 1.45,
+                  "clamp": false,
+                  "ease": "io"
+                },
+                {
+                  "at": 1320,
+                  "ref": "foe3",
+                  "dx": 0.1,
+                  "dy": 0.1,
+                  "s": 1.5,
+                  "clamp": false,
+                  "ease": "io"
+                },
+                {
+                  "at": 1480,
+                  "ref": "foe4",
+                  "dx": 0.05,
+                  "dy": 0.1,
+                  "s": 1.85,
+                  "clamp": false,
+                  "ease": "io"
+                },
+                {
+                  "at": 1580,
+                  "ref": "foe1",
+                  "dx": -0.2,
+                  "dy": 0.1,
+                  "s": 1.9,
+                  "clamp": false,
+                  "ease": "io"
+                },
+                {
+                  "at": 1740,
+                  "ref": "foe2",
+                  "dx": -0.1,
+                  "dy": 0.1,
+                  "s": 1.95,
+                  "clamp": false,
+                  "ease": "io"
+                },
+                {
+                  "at": 1840,
+                  "ref": "foe5",
+                  "dx": 0.1,
+                  "dy": 0.1,
+                  "s": 2,
+                  "clamp": false,
+                  "ease": "io"
+                },
+                {
+                  "at": 2080,
+                  "ref": "foes",
+                  "dx": -1.5,
+                  "dy": 0.1,
+                  "s": 1.5,
+                  "clamp": false,
+                  "ease": "io",
+                  "por": {
+                    "dx": -0.95
+                  }
+                },
+                {
+                  "at": 2210,
+                  "ref": "foes",
+                  "dx": -1.5,
+                  "dy": 0.05,
+                  "s": 1.1,
+                  "clamp": false,
+                  "a": 0,
+                  "ease": "io"
+                }
+              ],
+              "frames": [
+                [
+                  950,
+                  0
+                ],
+                [
+                  996,
+                  1
+                ],
+                [
+                  1042,
+                  2
+                ],
+                [
+                  1088,
+                  3
+                ],
+                [
+                  1134,
+                  4
+                ],
+                [
+                  1180,
+                  5
+                ],
+                [
+                  1226,
+                  6
+                ],
+                [
+                  1272,
+                  7
+                ],
+                [
+                  1318,
+                  8
+                ],
+                [
+                  1364,
+                  9
+                ],
+                [
+                  1410,
+                  10
+                ],
+                [
+                  1456,
+                  11
+                ],
+                [
+                  1502,
+                  0
+                ],
+                [
+                  1548,
+                  1
+                ],
+                [
+                  1594,
+                  2
+                ],
+                [
+                  1640,
+                  3
+                ],
+                [
+                  1686,
+                  4
+                ],
+                [
+                  1732,
+                  5
+                ],
+                [
+                  1778,
+                  6
+                ],
+                [
+                  1824,
+                  7
+                ],
+                [
+                  1870,
+                  8
+                ],
+                [
+                  1916,
+                  9
+                ],
+                [
+                  1962,
+                  10
+                ],
+                [
+                  2008,
+                  11
+                ],
+                [
+                  2054,
+                  0
+                ],
+                [
+                  2100,
+                  1
+                ],
+                [
+                  2146,
+                  2
+                ],
+                [
+                  2192,
+                  3
+                ],
+                [
+                  2238,
+                  4
+                ],
+                [
+                  2284,
+                  5
+                ],
+                [
+                  2090,
+                  12
+                ]
+              ],
+              "until": 2210
+            },
+            {
+              "vfx": "vfx-ult-loc",
+              "z": "mid",
+              "keys": [
+                {
+                  "at": 0,
+                  "a": 0
+                },
+                {
+                  "at": 2050,
+                  "a": 0
+                },
+                {
+                  "at": 2130,
+                  "a": 1
+                },
+                {
+                  "at": 2308,
+                  "a": 1
+                },
+                {
+                  "at": 2320,
+                  "a": 0,
+                  "ease": "step"
+                }
+              ],
+              "rig": true,
+              "solo": true,
+              "s": 1.12,
+              "frames": [
+                [
+                  0,
+                  7
+                ],
+                [
+                  2160,
+                  6
+                ],
+                [
+                  2210,
+                  5
+                ],
+                [
+                  2255,
+                  8
+                ]
+              ],
+              "until": 2320
+            },
+            {
+              "vfx": "vfx-ult-no",
+              "z": "over",
+              "keys": [
+                {
+                  "at": 2684,
+                  "ref": "foes",
+                  "dx": 0,
+                  "dy": -0.42,
+                  "s": 1.7,
+                  "a": 1,
+                  "clamp": false,
+                  "por": {
+                    "dy": -0.35,
+                    "s": 2.5,
+                    "sy": 1.2
+                  }
+                },
+                {
+                  "at": 2790,
+                  "s": 2.5,
+                  "ease": "out",
+                  "por": {
+                    "dy": -0.35,
+                    "s": 3.5,
+                    "sy": 1.2
+                  }
+                },
+                {
+                  "at": 3120,
+                  "s": 2.65,
+                  "a": 1,
+                  "por": {
+                    "dy": -0.35,
+                    "s": 3.7,
+                    "sy": 1.2
+                  }
+                },
+                {
+                  "at": 3340,
+                  "s": 2.8,
+                  "a": 0,
+                  "ease": "io",
+                  "por": {
+                    "dy": -0.35,
+                    "s": 3.8,
+                    "sy": 1.2
+                  }
+                }
+              ],
+              "frames": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  2714,
+                  1
+                ],
+                [
+                  2745,
+                  2
+                ],
+                [
+                  2790,
+                  3
+                ],
+                [
+                  2845,
+                  4
+                ],
+                [
+                  2905,
+                  5
+                ],
+                [
+                  2970,
+                  6
+                ],
+                [
+                  3045,
+                  7
+                ],
+                [
+                  3130,
+                  8
+                ],
+                [
+                  3220,
+                  9
+                ]
+              ],
+              "until": 3340
+            }
+          ],
+          "parts": [
+            {
+              "at": 520,
+              "n": 22,
+              "ref": "home",
+              "dx": 0,
+              "dy": -0.5,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.6,
+                5
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            },
+            {
+              "at": 2310,
+              "n": 16,
+              "ref": "foes",
+              "dx": -1.5,
+              "dy": -0.4,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.2,
+                3.6
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            },
+            {
+              "at": 2700,
+              "n": 44,
+              "ref": "foes",
+              "dx": 0,
+              "dy": -0.4,
+              "radial": 0.4,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                3,
+                9
+              ],
+              "ang": -90,
+              "spread": 360,
+              "drag": 1,
+              "g": 7,
+              "size": [
+                0.03,
+                0.1
+              ],
+              "life": [
+                460,
+                900
+              ]
+            },
+            {
+              "at": 2700,
+              "n": 26,
+              "ref": "foes",
+              "dy": -0.4,
+              "radial": 0.35,
+              "kind": "streak",
+              "col": [
+                "#e6b64a",
+                "#b8862c",
+                "#f2d27e"
+              ],
+              "v": [
+                4,
+                9.5
+              ],
+              "ang": 0,
+              "spread": 360,
+              "drag": 1.7,
+              "size": [
+                0.022,
+                0.055
+              ],
+              "life": [
+                220,
+                460
+              ]
+            },
+            {
+              "at": 1240,
+              "n": 12,
+              "ref": "foe0",
+              "dx": 0,
+              "dy": -0.5,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.8,
+                5
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            },
+            {
+              "at": 1300,
+              "n": 12,
+              "ref": "foe3",
+              "dx": 0,
+              "dy": -0.5,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.8,
+                5
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            },
+            {
+              "at": 1500,
+              "n": 12,
+              "ref": "foe1",
+              "dx": 0,
+              "dy": -0.5,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.8,
+                5
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            },
+            {
+              "at": 1560,
+              "n": 12,
+              "ref": "foe4",
+              "dx": 0,
+              "dy": -0.5,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.8,
+                5
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            },
+            {
+              "at": 1760,
+              "n": 12,
+              "ref": "foe2",
+              "dx": 0,
+              "dy": -0.5,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.8,
+                5
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            },
+            {
+              "at": 1820,
+              "n": 12,
+              "ref": "foe5",
+              "dx": 0,
+              "dy": -0.5,
+              "radial": 0.3,
+              "kind": "shard",
+              "col": [
+                "#c4c8c6",
+                "#2f5fa8",
+                "#b9c3c9",
+                "#c79a3a"
+              ],
+              "v": [
+                1.8,
+                5
+              ],
+              "ang": -90,
+              "spread": 160,
+              "drag": 1,
+              "g": 6,
+              "size": [
+                0.022,
+                0.06
+              ],
+              "life": [
+                320,
+                680
+              ]
+            }
+          ],
+          "cam": [
+            {
+              "at": 0
+            },
+            {
+              "at": 520,
+              "z": 1.08,
+              "ref": "home",
+              "dx": 0.3,
+              "dy": -0.4,
+              "ease": "io"
+            },
+            {
+              "at": 1040,
+              "z": 1.04,
+              "ref": "home",
+              "dx": 0.6,
+              "dy": -0.4
+            },
+            {
+              "at": 1240,
+              "z": 1.02,
+              "ref": "foes",
+              "dx": -0.1,
+              "dy": -0.75,
+              "ease": "io"
+            },
+            {
+              "at": 1760,
+              "z": 1.07,
+              "ref": "foes",
+              "dx": -0.1,
+              "dy": -0.1
+            },
+            {
+              "at": 2320,
+              "z": 1.04,
+              "ref": "foes",
+              "dx": -0.6,
+              "dy": -0.2,
+              "ease": "io"
+            },
+            {
+              "at": 2660,
+              "z": 1.08,
+              "ref": "foes",
+              "dx": -0.5,
+              "dy": -0.2
+            },
+            {
+              "at": 2740,
+              "z": 1.18,
+              "ref": "foes",
+              "dx": -0.1,
+              "dy": -0.1,
+              "ease": "in"
+            },
+            {
+              "at": 3100,
+              "z": 1.05,
+              "ref": "foes",
+              "dx": -0.2,
+              "dy": -0.2,
+              "ease": "out"
+            },
+            {
+              "at": 3620,
+              "z": 1,
+              "ref": "target",
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "shakes": [
+            {
+              "at": 514,
+              "ms": 200,
+              "amp": 7
+            },
+            {
+              "at": 1234,
+              "ms": 200,
+              "amp": 8
+            },
+            {
+              "at": 1494,
+              "ms": 200,
+              "amp": 8
+            },
+            {
+              "at": 1754,
+              "ms": 200,
+              "amp": 8
+            },
+            {
+              "at": 2694,
+              "ms": 560,
+              "amp": 22
+            }
+          ],
+          "grades": [
+            {
+              "color": "#08101c",
+              "alpha": 0.48,
+              "from": 40,
+              "full": 420,
+              "to": 3360,
+              "out": 280
+            }
+          ]
+        },
+        "cinematic": {
+          "source": "mảnh thân, lốc bát sứ, hoa sứ nứt vàng: cắt từ clip Google Flow 01/01/2027, tiếng cũng của những clip đó; không có lớp chớp trắng nào",
+          "impact": {
+            "hit": 3,
+            "flash": 0,
+            "shake": 0
+          }
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "bach-tu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 1100
+    }
+  },
+  "sfx": {
+    "bach-tu-basic-hit": "bach-tu/basic-hit-5f5c4978.wav",
+    "bach-tu-ultimate": "bach-tu/ultimate-46aaafec.wav",
+    "bach-tu-ultimate-loc": "bach-tu/ultimate-loc-d7035918.wav",
+    "bach-tu-ultimate-rap": "bach-tu/ultimate-rap-83ec4294.wav",
+    "bach-tu-ultimate-hit": "bach-tu/ultimate-hit-74a7fdef.wav",
+    "bach-tu-hit": "bach-tu/hit-b6ca37c4.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "kiemthe-sixstate-20270101-031249-uniform: clip quay trên Google Flow 01/01/2027 theo mẫu chủ dự án duyệt; chờ duyệt trong trận",
+    "vfx": "cắt từ clip Google Flow 01/01/2027; chờ duyệt trong trận",
+    "sfx": "tiếng gốc của clip quay tướng; chờ duyệt",
+    "timing": "chờ duyệt"
+  }
+}

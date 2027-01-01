@@ -15,6 +15,7 @@ export const DONG_CO_HERO = Object.freeze({
   profileVersion: 'dong-co/2027-01-01', gender: "Nữ", age: "Thanh niên",
   introduction: "Nữ hộ vệ đeo cả mặt trống đồng sau lưng. Ai đánh nàng thì trống kêu, mà trống kêu thì người đánh chạy không kịp.",
   voice: Object.freeze({ lobby: "Gõ đi, gõ mạnh vào. Trống của ta càng đánh càng vang.", ultimate: "Ba nhịp! Đứng cho vững!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dong-co/portrait-a76adcc9.webp' }),
   iconId: 'splus.dong_co.ultimate', passiveName: "Mặt Trống Dội Âm",
   passive: Object.freeze({ id: 'dong_co.passive', name: "Mặt Trống Dội Âm", target: 'Bản thân',
     description: "Nhận ít đi 15% sát thương. Mỗi lượt địch đánh trúng nàng, mặt trống giữ lại 1 [Nhịp Đồng] (tối đa 3).",
