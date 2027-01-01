@@ -76,35 +76,8 @@ CUTS = {
         'ultimate-no': ('ho', 2.60, .03, 1.1, -12.5, .8),      # sáu miệng hố nổ tung
         'hit': ('hit', .60, .01, .34, -15, .7),
     },
-    'dong-co': {
-        'basic-hit': ('atk', .92, .05, 1.25, -11, .88),        # quyền tung, ba vòng đồng ngân rồi vỡ
-        'ultimate': ('vfx', .70, .02, .5, -15, .7),            # mặt trống trải ra
-        'ultimate-nhip-1': ('ulti', 1.33, .04, .55, -11, .85), # giậm nhịp một
-        'ultimate-nhip-2': ('vfx', 1.20, .04, .6, -10, .88),   # giậm nhịp hai
-        'ultimate-hit': ('ulti', 2.60, .04, 1.2, -8.5, .93),   # hai nắm đấm nện mặt trống
-        'ultimate-long': ('vfx', 2.40, .0, 1.2, -12.5, .8),    # vòng lông đồng dựng lên
-        'hit': ('hit', .62, .02, .4, -15, .7),
-    },
-    'bach-tu': {
-        'basic-hit': ('atk', .97, .12, .9, -11, .88),          # lưỡi sứ quạt và vỡ
-        'ultimate': ('ulti', .92, .04, 1.0, -12, .85),         # thân nứt vỡ, mảnh xoáy
-        'ultimate-loc': ('vfx', 1.5, .0, 1.15, -14.5, .75),    # lốc bát sứ cuốn qua
-        'ultimate-rap': ('ulti', 2.58, .2, .35, -17, .6),      # mảnh ráp lại
-        'ultimate-hit': ('vfx', 2.72, .04, 1.25, -8.5, .93),   # hoa sứ nở tung
-        'hit': ('hit', .52, .02, .35, -15, .7),
-    },
-    'anh-dang': {
-        'basic': ('atk', .82, .30, .25, -17, .6),              # chìm vào bóng
-        'basic-hit': ('atk', 1.68, .17, .7, -12, .85),         # lưỡi lửa quét vòng
-        'ultimate': ('ulti', .95, .3, .6, -17, .6),            # xoay đèn
-        'ultimate-ngua': ('vfx', 1.0, .0, 1.35, -15, .75),     # kỵ binh chạy vòng
-        'ultimate-rut': ('ulti', 2.5, .25, .35, -15, .65),     # rút hai kiếm
-        'ultimate-chem': ('ulti', 2.92, .05, .35, -13, .75),   # hai nhát chéo
-        'ultimate-hit': ('vfx', 2.80, .04, 1.2, -8, .94),      # cả cây đèn nổ
-        'hit': ('hit', .58, .03, .35, -15, .7),
-    },
 }
-NGAY = {'vong-trieu': '30/12/2026', 'lim-nuong': '30/12/2026', 'luu-ly': '30/12/2026', 'xuyen-son': '01/01/2027', 'dong-co': '01/01/2027', 'bach-tu': '01/01/2027', 'anh-dang': '01/01/2027'}
+NGAY = {'vong-trieu': '30/12/2026', 'lim-nuong': '30/12/2026', 'luu-ly': '30/12/2026', 'xuyen-son': '01/01/2027'}
 
 
 def pcm(path):
