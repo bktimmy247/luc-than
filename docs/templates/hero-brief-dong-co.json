@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 01/01/2027; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở DONG_CO trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "dong_co",
+  "slug": "dong-co",
+  "name": "Đồng Cổ",
+  "fullName": "Đồng Cổ",
+  "he": "kim",
+  "faction": "an_ba_dao",
+  "archetype": "guardian",
+  "rarity": "ssr",
+  "color": "#d9a441",
+  "role": "Hộ vệ",
+  "weapon": "Mặt trống đồng",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Nữ hộ vệ đeo cả mặt trống đồng sau lưng. Ai đánh nàng thì trống kêu, mà trống kêu thì người đánh chạy không kịp.",
+  "voice": {
+    "lobby": "Gõ đi, gõ mạnh vào. Trống của ta càng đánh càng vang.",
+    "ultimate": "Ba nhịp! Đứng cho vững!"
+  },
+  "stats": {
+    "hp": 1660,
+    "mp": 60,
+    "atk": 116,
+    "def": 126,
+    "spd": 97
+  },
+  "kit": {
+    "passive": {
+      "name": "Mặt Trống Dội Âm",
+      "desc": "Nhận ít đi 15% sát thương. Mỗi lượt địch đánh trúng nàng, mặt trống giữ lại 1 [Nhịp Đồng] (tối đa 3)."
+    },
+    "basic": {
+      "name": "Đấm Dội Vòng Đồng",
+      "power": 0.85,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Đấm địch đối diện, gây 85% Công. Mỗi [Nhịp Đồng] đang giữ dội một vòng sóng đồng sang thêm một địch khác, gây 40% Công, rồi hết nhịp."
+    },
+    "ultimate": {
+      "name": "Ba Nhịp Giậm Trống",
+      "power": 1.05,
+      "target": "aoe",
+      "hits": 3,
+      "desc": "Trải mặt trống đồng khổng lồ dưới chân cả đội địch rồi giậm ba nhịp, nhịp sau nặng hơn nhịp trước, tổng 105% Công lên mỗi địch. Nhịp cuối khiêu khích cả đội địch 1 hiệp, che cả đội mình bằng khiên 8% máu tối đa của nàng trong 1 hiệp và lên đủ 3 [Nhịp Đồng]."
+    }
+  }
+}

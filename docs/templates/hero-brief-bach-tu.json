@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 01/01/2027; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở BACH_TU trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "bach_tu",
+  "slug": "bach-tu",
+  "name": "Bạch Từ",
+  "fullName": "Bạch Từ",
+  "he": "tho",
+  "faction": "an_ba_dao",
+  "archetype": "duelist",
+  "rarity": "ssr",
+  "color": "#4f7fd1",
+  "role": "Đấu sĩ",
+  "weapon": "Cánh tay sứ",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    0,
+    1,
+    2
+  ],
+  "introduction": "Nữ đấu sĩ bằng sứ men lam sống dậy. Cứ vỡ là vá bằng vàng, mà vết vá nào cũng cứng hơn chỗ cũ.",
+  "voice": {
+    "lobby": "Đánh vỡ ta đi. Lần nào ráp lại ta cũng đắt giá hơn.",
+    "ultimate": "Vỡ cho các ngươi xem!"
+  },
+  "stats": {
+    "hp": 1490,
+    "mp": 60,
+    "atk": 206,
+    "def": 89,
+    "spd": 103
+  },
+  "kit": {
+    "passive": {
+      "name": "Vết Nứt Vá Vàng",
+      "desc": "Cứ mất 18% máu tối đa, thân sứ thêm một [Vá Vàng] (tối đa 4, giữ tới hết trận), mỗi vết tăng 8% Công."
+    },
+    "basic": {
+      "name": "Cánh Tay Sứ",
+      "power": 1.05,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Chém địch đối diện bằng cánh tay sứ, gây 105% Công, cộng 10% Công cho mỗi [Vá Vàng] vì mảnh sứ vỡ găm theo."
+    },
+    "ultimate": {
+      "name": "Nghìn Mảnh Một Thân",
+      "power": 1.45,
+      "target": "aoe",
+      "hits": 4,
+      "desc": "Tự đập vỡ mình, nghìn mảnh sứ xoáy ba vòng xuyên cả đội địch rồi ráp lại thành người và tung cú đấm nổ tung mảnh sứ, tổng 145% Công lên mỗi địch. Lúc ráp lại: gỡ hết hiệu ứng xấu, hồi 18% máu tối đa và thêm 1 [Vá Vàng]."
+    }
+  }
+}
