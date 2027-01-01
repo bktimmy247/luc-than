@@ -2,7 +2,7 @@
 """Close-up pictures for the hero list (màn Tướng, Đồ Giám), one per hero, at the size a 3x phone shows them.
 
 Owner 01/01/2027: "làm nét ảnh đại diện toàn bộ tướng trong giao diện tướng". The card zooms in on the face, so the
-full-body 569x446 portrait was enlarged 2 to 3.6 times. This script crops head and shoulders around the reviewed face
+full-body 569x446 portrait was enlarged about 2 times, 3 at worst,. This script crops head and shoulders around the reviewed face
 landmark, enlarges with Real-ESRGAN x4plus (BSD-3, runs on the CPU, nothing is redrawn or uploaded) and writes
 assets/characters/<slug>/roster-avatar-<sha8>.webp (408x552, eyes at 204,192, face 145.92 px) plus the ROSTER_AVATARS
 table in src/domain/hero/roster-portrait.mjs and its folded copy.
@@ -95,7 +95,7 @@ def sr(rgb,t=96,p=12):
     for y in range(0,H,t):
         for x in range(0,W,t):
             h,w=min(t,H-y),min(t,W-x)
-            o=_run(P[:,y:y+h+2*p,x:x+w+2*p],name)[:,4*p:4*(p+h),4*p:4*(p+w)]
+            o=_run(P[:,y:y+h+2*p,x:x+w+2*p])[:,4*p:4*(p+h),4*p:4*(p+w)]
             out[4*y:4*(y+h),4*x:4*(x+w)]=o.transpose(1,2,0)
     return np.clip(out,0,1)
 def bleed(im):

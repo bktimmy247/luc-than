@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { ROSTER_AVATARS, ROSTER_AVATAR_LANDMARK, rosterAvatar, rosterPortraitLandmark, rosterPortraitStyle } from '../src/domain/hero/roster-portrait.mjs';
 
 // Owner 01/01/2027: "làm nét ảnh đại diện toàn bộ tướng trong giao diện tướng". The card zooms in on the face, so a
-// full-body 569x446 portrait was enlarged 2 to 3.6 times on a 3x phone. Each hero now has a close-up at display size.
+// full-body 569x446 portrait was enlarged about 2 times, 3 at worst, on a 3x phone. Each hero now has a close-up at display size.
 const at = path => new URL('../' + path, import.meta.url);
 const SIZE = [408, 552];
 

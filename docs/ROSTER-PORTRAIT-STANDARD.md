@@ -39,7 +39,7 @@ Tịch Dao dùng `roster-open-eyes.webp`, sinh bởi `buildTichDaoCampaignAssets
 
 ## Cập nhật 01/01/2027: ảnh cận mặt riêng cho thẻ tướng (anh: "làm nét ảnh đại diện toàn bộ tướng trong giao diện tướng")
 
-- Thẻ phóng vào mặt nên ảnh chân dung toàn thân 569x446 bị kéo to 2 đến 3,6 lần trên máy 3x. Nay mỗi tướng có thêm
+- Thẻ phóng vào mặt nên ảnh chân dung toàn thân 569x446 bị kéo to khoảng 2 lần, nặng nhất 3 lần, trên iPhone 3x (đo ở 390 px). Nay mỗi tướng có thêm
   `assets/characters/<slug>/roster-avatar-<sha8>.webp`, 408x552, mắt ở (204,192), mặt rộng 145,92 px. Chỉ danh sách Tướng và Đồ Giám dùng;
   `portrait-*.webp` giữ nguyên cho các màn khác và cho hero-doctor.
 - Bảng `ROSTER_AVATARS` trong `src/domain/hero/roster-portrait.mjs` (và bản chép trong `src/ui/folded/hero-roster-phase-a-v4-body.html`)
