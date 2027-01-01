@@ -55,7 +55,7 @@ test('no white flash, no run back, and the basic attack stays smaller than the u
  for(const K of [acts.basic.acting.keys,A.keys]){const i=K.findLastIndex(k=>k.ref==='home');assert.equal(K[i].a,0);assert.equal(K[i].ease,'step');assert.equal(K[i+1].a,1);}
 });
 test('a portrait-only offset never leaks into the keys after it',()=>{
- let por=null;for(const k of A.keys){if('por' in k)por=k.por;if(k.ref)assert.ok(!por||!Object.keys(por).length,String(k.at));}
+ let por=null;for(const k of A.keys){if('por' in k)por=k.por;if(k.ref)assert.ok('por' in k||!por||!Object.keys(por).length,String(k.at));}
 });
 test('she speaks on her own hero screen only',()=>{
  assert.ok(read('index.html').includes("xuyen_son:{hero:'assets/audio/voice-xuyen-son-hero.mp3'}"));assert.ok(existsSync(new URL('../assets/audio/voice-xuyen-son-hero.mp3',import.meta.url)));

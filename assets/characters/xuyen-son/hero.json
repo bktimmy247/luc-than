@@ -206,7 +206,10 @@
               "s": 1,
               "a": 0,
               "ease": "step",
-              "clamp": false
+              "clamp": false,
+              "por": {
+                "dx": 0.17
+              }
             },
             {
               "at": 570,
@@ -218,6 +221,9 @@
             {
               "at": 790,
               "dx": 0.5,
+              "por": {
+                "dx": 0.1
+              },
               "sy": 1.03,
               "sx": 0.98,
               "ease": "in"
@@ -245,6 +251,7 @@
             {
               "at": 1201,
               "ref": "home",
+              "por": {},
               "dx": 0,
               "dy": 0,
               "flip": false,
@@ -263,17 +270,19 @@
             },
             {
               "at": 630,
+              "dx": -0.16,
               "dy": -0.05,
               "rot": -3,
               "ease": "out"
             },
             {
               "at": 780,
+              "dx": -0.2,
               "dy": -0.02
             },
             {
               "at": 840,
-              "dx": -0.2,
+              "dx": -0.38,
               "dy": -0.1,
               "rot": -15,
               "sx": 1.06,
@@ -282,7 +291,7 @@
             },
             {
               "at": 990,
-              "dx": -0.24,
+              "dx": -0.42,
               "dy": 0,
               "rot": -7,
               "sy": 0.93
@@ -368,7 +377,7 @@
               "radial": 0.1,
               "kind": "streak",
               "col": [
-                "#dfeaf0",
+                "#c6dde8",
                 "#9fc4d2",
                 "#ffb27a"
               ],
@@ -393,7 +402,7 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 1330,
+        "release": 710,
         "hits": [
           1390,
           1650,
@@ -410,9 +419,8 @@
         "sfx": [
           {
             "cue": "xuyen-son-ultimate",
-            "at": "hit",
-            "hit": 0,
-            "lead": 1330
+            "at": "release",
+            "lead": 650
           },
           {
             "cue": "xuyen-son-ultimate-sut",
@@ -607,7 +615,9 @@
               "a": 0,
               "ease": "step",
               "clamp": false,
-              "por": {}
+              "por": {
+                "dx": -0.3
+              }
             },
             {
               "at": 1255,
@@ -656,7 +666,9 @@
               "a": 0,
               "ease": "step",
               "clamp": false,
-              "por": {}
+              "por": {
+                "dx": 0.06
+              }
             },
             {
               "at": 1515,
@@ -705,7 +717,9 @@
               "a": 0,
               "ease": "step",
               "clamp": false,
-              "por": {}
+              "por": {
+                "dx": -0.3
+              }
             },
             {
               "at": 1775,
@@ -754,7 +768,9 @@
               "a": 0,
               "ease": "step",
               "clamp": false,
-              "por": {}
+              "por": {
+                "dx": 0.06
+              }
             },
             {
               "at": 2035,
@@ -803,7 +819,9 @@
               "a": 0,
               "ease": "step",
               "clamp": false,
-              "por": {}
+              "por": {
+                "dx": -0.3
+              }
             },
             {
               "at": 2295,
@@ -852,7 +870,9 @@
               "a": 0,
               "ease": "step",
               "clamp": false,
-              "por": {}
+              "por": {
+                "dx": 0.06
+              }
             },
             {
               "at": 2555,
@@ -3286,7 +3306,7 @@
               "radial": 0.12,
               "kind": "streak",
               "col": [
-                "#e6f2f6",
+                "#c8e4ee",
                 "#a6ccd8",
                 "#ffb27a"
               ],
@@ -3346,7 +3366,7 @@
               "radial": 0.12,
               "kind": "streak",
               "col": [
-                "#e6f2f6",
+                "#c8e4ee",
                 "#a6ccd8",
                 "#ffb27a"
               ],
@@ -3406,7 +3426,7 @@
               "radial": 0.12,
               "kind": "streak",
               "col": [
-                "#e6f2f6",
+                "#c8e4ee",
                 "#a6ccd8",
                 "#ffb27a"
               ],
@@ -3466,7 +3486,7 @@
               "radial": 0.12,
               "kind": "streak",
               "col": [
-                "#e6f2f6",
+                "#c8e4ee",
                 "#a6ccd8",
                 "#ffb27a"
               ],
@@ -3526,7 +3546,7 @@
               "radial": 0.12,
               "kind": "streak",
               "col": [
-                "#e6f2f6",
+                "#c8e4ee",
                 "#a6ccd8",
                 "#ffb27a"
               ],
@@ -3586,7 +3606,7 @@
               "radial": 0.12,
               "kind": "streak",
               "col": [
-                "#e6f2f6",
+                "#c8e4ee",
                 "#a6ccd8",
                 "#ffb27a"
               ],
@@ -3719,7 +3739,7 @@
             },
             {
               "at": 1030,
-              "z": 1.1,
+              "z": 1.05,
               "ref": "foes",
               "dx": -0.2,
               "dy": -0.1,
@@ -3727,14 +3747,14 @@
             },
             {
               "at": 1390,
-              "z": 1.08,
+              "z": 1.03,
               "ref": "foes",
               "dx": -0.1,
               "dy": -0.2
             },
             {
               "at": 2690,
-              "z": 1.13,
+              "z": 1.06,
               "ref": "foes",
               "dx": 0,
               "dy": -0.2
