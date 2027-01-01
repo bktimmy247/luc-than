@@ -23,6 +23,8 @@
 //   glass {vfx,from,lag,to,cool:[from,to],t:[[ms,cell],...],hot,cold,rim:[hot,cold],crack} (Lưu Ly 31/12/2026): every other living member of the
 //            caster's team stands frozen as a glass figure of their own shape: the filmed glass is laid inside their silhouette,
 //            it cools, cracks, and at `to` the roster paints the real body again under the filmed shards
+//   pit {from,to,y} (Xuyên Sơn 01/01/2027, with front and victims): between these times nothing of a struck foe is painted lower than y
+//            bodies under its own square: it stands in the hole, whose near rim is a prop with `below`. hopTrack works there too
 //   preyTrack / words (Kỳ Nương): the throw of the one foe the later hits single out (hitTargets 'prey'), and brush words
 //            [{at,ms,text:[line,...],ref,dx,dy,s,col,edge}] stamped over the field, nobody says them
 // Anchors besides 'home' and 'target': 'me' is where the caster's own body stands at that moment; 'foes' is the centre of the enemy formation (offsets follow the real column and
@@ -467,8 +469,9 @@ var ultActing=(()=>{
  function drawVictims(ctx,p,info,age){
   if(typeof drawUnit!=='function'||typeof authoredBodyOnlyPass==='undefined')return;const time=stamp,st=p.st;
   for(const u of units.filter(u=>taken(u,time)).sort((a,b)=>a.y-b.y)){
-   const slot=(Number(u.slot)||0)%6,v=track(st.victims[slot],age,TRACK)||TRACK,h=authoredBodyHeight(u);
-   ctx.save();ctx.translate(u.x+v.dx*h*p.f,u.y+v.dy*h);if(v.rot){ctx.translate(0,-h*.45);ctx.rotate(v.rot*Math.PI/180*p.f);ctx.translate(0,h*.45);}ctx.scale(v.sx,v.sy);ctx.translate(-u.x,-u.y);
+   const slot=(Number(u.slot)||0)%6,late=age-(st.victimLag||0)*slot,v={...(track(st.victims[slot]||st.victims[0],late,TRACK)||TRACK)},h=authoredBodyHeight(u);
+   if(st.hopTrack)for(const q of p.hops||[]){const t=age-q.at,s=q.id===u.id&&t<(st.hopMs||320)&&track(st.hopTrack,t,TRACK);if(s){v.dx+=s.dx;v.dy+=s.dy;v.rot+=s.rot;v.sx*=s.sx;v.sy*=s.sy;}}
+   ctx.save();if(st.pit&&late>=st.pit.from&&late<st.pit.to){ctx.beginPath();ctx.rect(u.x-4000,u.y-4000,8000,4000+st.pit.y*h);ctx.clip();}ctx.translate(u.x+v.dx*h*p.f,u.y+v.dy*h);if(v.rot){ctx.translate(0,-h*.45);ctx.rotate(v.rot*Math.PI/180*p.f);ctx.translate(0,h*.45);}ctx.scale(v.sx,v.sy);ctx.translate(-u.x,-u.y);
    let k=-1,a=0;(st.char||[]).forEach((c,j)=>{const l=authoredCinematicLevel(c,age-(c.lag||0)*(slot%3))*(c.alpha??1);if(l>.01){k=j;a=l;}});
    if(a<.995)bodyOnly(ctx,u,time);
    if(a>0){const c=charred(p,u,st.char[k].map,k,time);ctx.globalAlpha*=a;ctx.drawImage(c.cv,c.x,c.y,c.w,c.h);}
