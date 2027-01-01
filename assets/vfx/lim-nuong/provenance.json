@@ -53,94 +53,94 @@
       "pageFrames": 6,
       "pages": [
         {
-          "file": "vfx-ult-cong-0-f8bbaf74.webp",
+          "file": "vfx-ult-cong-0-6602b1ac.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "f8bbaf745e67cf96d0e0092eb47c66343eb41c53df10558b83d4803af10b14f3",
-          "bytes": 250436
+          "sha256": "6602b1ac9a06d6d41bd2437c78c68850b92c62af03ba22d845be5cfc781c3776",
+          "bytes": 262614
         },
         {
-          "file": "vfx-ult-cong-1-84f3f514.webp",
+          "file": "vfx-ult-cong-1-7b33789e.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "84f3f5145075fd6499fa885b758a147924dc173941bf7f331ebc5c486874c6fa",
-          "bytes": 218126
+          "sha256": "7b33789eef11e43b6d4391db2d451243001dd008f95755d26cb5f7b8fc86dc58",
+          "bytes": 220754
         },
         {
-          "file": "vfx-ult-cong-2-80ca7c07.webp",
+          "file": "vfx-ult-cong-2-07df2306.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "80ca7c0710ba8d726e584138b4b5a8c9210242be97230dcc6effed3504aeb62a",
-          "bytes": 237320
+          "sha256": "07df23065fda6768ee3517eab47b03c22a37c8d87123840472fe0989bb0ddea7",
+          "bytes": 243288
         },
         {
-          "file": "vfx-ult-cong-3-0d74679f.webp",
+          "file": "vfx-ult-cong-3-9b315b41.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "0d74679f3534cf80ebd451e27730381d3f5239c8a3ffac9ae173f571858eb7ee",
-          "bytes": 273836
+          "sha256": "9b315b41d8251793c92e3a5179de606709403718e4bc14b3cce310766b44a657",
+          "bytes": 289056
         },
         {
-          "file": "vfx-ult-cong-4-274e69a6.webp",
+          "file": "vfx-ult-cong-4-bfffaec6.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "274e69a619d371729a8b0faa3185d964464dea382d34efd5f6cfebbbddb4dc2f",
-          "bytes": 281328
+          "sha256": "bfffaec635b66e2047f7395a112971809e03b0486590c8c67b5dfeb4fdb89b15",
+          "bytes": 289668
         },
         {
-          "file": "vfx-ult-cong-5-0d049138.webp",
+          "file": "vfx-ult-cong-5-d5bc6e9e.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "0d0491387cdfd2e464428fb65bb74f3bf4b75dd318965b1abee02bdc6a9c1e05",
-          "bytes": 272118
+          "sha256": "d5bc6e9e83b9157b643cf2b0dec98d639d14de0e128276d9d2f1e64b3f6b6b13",
+          "bytes": 282164
         },
         {
-          "file": "vfx-ult-cong-6-9170bde7.webp",
+          "file": "vfx-ult-cong-6-0fec1711.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "9170bde778e95b6ef526746e12e3681ec98d496521470b4c58ee29b55f12dec9",
-          "bytes": 265694
+          "sha256": "0fec17117dde4c96de686eef119ec9e68acef36e988a5da316451906042a20dd",
+          "bytes": 267048
         },
         {
-          "file": "vfx-ult-cong-7-879cf5d5.webp",
+          "file": "vfx-ult-cong-7-27c71d3c.webp",
           "cols": 3,
           "rows": 2,
           "frames": 6,
           "atlasWidth": 1476,
           "atlasHeight": 790,
-          "sha256": "879cf5d53315fab6796c46e1e14416fa9d8422ee9a3d47178e9f6879578130a3",
-          "bytes": 272170
+          "sha256": "27c71d3c1437b139fcba0c417d5313151f73e851b2d2b27cb6225eb098789656",
+          "bytes": 276970
         },
         {
-          "file": "vfx-ult-cong-8-399ad4c3.webp",
+          "file": "vfx-ult-cong-8-60998068.webp",
           "cols": 3,
           "rows": 1,
           "frames": 3,
           "atlasWidth": 1476,
           "atlasHeight": 395,
-          "sha256": "399ad4c3375768c1b2a6c2450c20acc514b3c46c6e48df2dbb0a5b22351ef933",
-          "bytes": 179380
+          "sha256": "60998068031704dce868106ce00a811736a313b6baa2c3dc9400bd311928cf6b",
+          "bytes": 183786
         }
       ]
     },
