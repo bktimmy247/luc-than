@@ -69,7 +69,7 @@ test('×10 combat stats never change who wins an S+ match', () => {
   let same = 0;
   // Rounding again (see the ×37 test below): seed 38 since Hồi Khắc joined the roster, where Tuyết Vô Ngân's ulti in
   // round 4 kills Hồ Lô at ×1 and leaves half a point of HP at ×10. Every new hero reshuffles these teams, so which
-  // close match turns is luck: with Xuyên Sơn it is 32 and 37 (he plays in neither) and no other up to 240; over 3130
+  // close match turns is luck: with Xuyên Sơn it is 32 and 37 (she plays in neither) and no other up to 240; over 3130
   // random matches it is 8, no hero standing out. 240 matches and at most 3 is a tighter rate than the former 1 in 60.
   const flipped = [];
   for (let seed = 1; seed <= 240; seed++) {
