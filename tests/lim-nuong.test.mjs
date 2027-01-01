@@ -47,3 +47,8 @@ test('ultimate: both blows on every foe, the gate shuts at once and stays shut t
  const e=make();e.beginRound(2);const n=e.events.length;assert.ok(e.act(ME,'ultimate').ok);const d=hits(e,ME,n);assert.equal(d.length,8);assert.deepEqual(gate(e),['congDong']);
  const q=make();q.beginRound(3);q.act(ME,'ultimate');q.beginRound(4);assert.deepEqual(gate(q),['congDong']);q.beginRound(6);assert.deepEqual(gate(q),['congMo']);
 });
+
+test('the denser ultimate sheet is drawn at the same body size as the other states (giữ nguyên cỡ thân)',()=>{
+ const clips=JSON.parse(readFileSync(new URL('../assets/characters/lim-nuong/runtime-meta.json',import.meta.url))).clips,scale=JSON.parse(readFileSync(new URL('../src/runtime/authored-alpha-scale.json',import.meta.url)))['lim-nuong'];
+ assert.ok(clips.ultimate.scaleFix<1);assert.equal(scale.ultimate,clips.ultimate.scaleFix);assert.equal(scale.idle,1);
+});
