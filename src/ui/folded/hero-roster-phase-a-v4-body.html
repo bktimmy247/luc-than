@@ -126,9 +126,129 @@ const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/tho-a/portrait-*.webp':[60,33,11] // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
 });
 
+// Sharp close-up for the card in the hero list: the same artwork and pose as the picture on the left, redrawn at the size
+// a 3x phone shows it (scripts/hero/roster-avatar.py). Keyed by the picture it was made from, so a hero whose portrait
+// is re-packed falls back to the new portrait until the script runs again, never to an outdated look.
+const ROSTER_AVATARS = Object.freeze({
+  'assets/characters/anh-dang/portrait-ba006497.webp':'assets/characters/anh-dang/roster-avatar-c90c7770.webp',
+  'assets/characters/bach-dien/portrait-564c49f1.webp':'assets/characters/bach-dien/roster-avatar-c67d98d2.webp',
+  'assets/characters/bach-ho-sat-than/portrait-249e4786.webp':'assets/characters/bach-ho-sat-than/roster-avatar-02ca047e.webp',
+  'assets/characters/bach-nhan-dong-nhan/portrait-4433178c.webp':'assets/characters/bach-nhan-dong-nhan/roster-avatar-ae010f21.webp',
+  'assets/characters/bach-tu/portrait-5aa8c95e.webp':'assets/characters/bach-tu/roster-avatar-c553dd7d.webp',
+  'assets/characters/bach-tuc/portrait-f868492f.webp':'assets/characters/bach-tuc/roster-avatar-aa06e020.webp',
+  'assets/characters/bach-y-van-phong/portrait-52481e5e.webp':'assets/characters/bach-y-van-phong/roster-avatar-fd127825.webp',
+  'assets/characters/be-an/avatar.webp':'assets/characters/be-an/roster-avatar-ba07cb9e.webp',
+  'assets/characters/bich-diep-thuyen-phu/portrait-a2853cdf.webp':'assets/characters/bich-diep-thuyen-phu/roster-avatar-8a27ac3f.webp',
+  'assets/characters/bien-sac/portrait-d59f8af8.webp':'assets/characters/bien-sac/roster-avatar-2d900803.webp',
+  'assets/characters/bu-nhin/portrait-8155d184.webp':'assets/characters/bu-nhin/roster-avatar-85e7db7e.webp',
+  'assets/characters/can-hon-phan-quan/portrait-36c64fdf.webp':'assets/characters/can-hon-phan-quan/roster-avatar-460f6b22.webp',
+  'assets/characters/chi-dien-hon-su/portrait-f60ea187.webp':'assets/characters/chi-dien-hon-su/roster-avatar-9a94ee31.webp',
+  'assets/characters/chu-tuoc-hoa-than/portrait-ce3db1b9.webp':'assets/characters/chu-tuoc-hoa-than/roster-avatar-c1bdf772.webp',
+  'assets/characters/chuc-long-hoa-dong/portrait-6d4de95b.webp':'assets/characters/chuc-long-hoa-dong/roster-avatar-c0c062d6.webp',
+  'assets/characters/co-nuong/avatar.webp':'assets/characters/co-nuong/roster-avatar-530d2908.webp',
+  'assets/characters/cot-luan-thiet-nu/portrait-bc2445b2.webp':'assets/characters/cot-luan-thiet-nu/roster-avatar-b2c0faf9.webp',
+  'assets/characters/cu-luc/portrait-dc8c4517.webp':'assets/characters/cu-luc/roster-avatar-0ae7136a.webp',
+  'assets/characters/da-diep/portrait-f7726a7c.webp':'assets/characters/da-diep/roster-avatar-75098851.webp',
+  'assets/characters/dang-lung-ngu-nu/portrait-efb6f1c6.webp':'assets/characters/dang-lung-ngu-nu/roster-avatar-aed48972.webp',
+  'assets/characters/dang-phat-yeu-co/portrait-fc82817c.webp':'assets/characters/dang-phat-yeu-co/roster-avatar-b74cfd33.webp',
+  'assets/characters/dao-ngau-tuong-quan/portrait-722177b7.webp':'assets/characters/dao-ngau-tuong-quan/roster-avatar-b7c741f5.webp',
+  'assets/characters/de-vuong/portrait-e436e0c1.webp':'assets/characters/de-vuong/roster-avatar-ef58ec8a.webp',
+  'assets/characters/diem-nuong/portrait-c0bbea75.webp':'assets/characters/diem-nuong/roster-avatar-f5a6116c.webp',
+  'assets/characters/dinh-ba-hai-tac-cam/portrait-122c7931.webp':'assets/characters/dinh-ba-hai-tac-cam/roster-avatar-f2611faa.webp',
+  'assets/characters/dinh-loi/owner-portrait.webp':'assets/characters/dinh-loi/roster-avatar-b94b7cbc.webp',
+  'assets/characters/dong-co/portrait-a76adcc9.webp':'assets/characters/dong-co/roster-avatar-cb84384d.webp',
+  'assets/characters/hai-nhan-dong-tu/portrait-87a63879.webp':'assets/characters/hai-nhan-dong-tu/roster-avatar-833c04f6.webp',
+  'assets/characters/hau-tho-dia-mau/portrait-993bec3c.webp':'assets/characters/hau-tho-dia-mau/roster-avatar-95d94bc7.webp',
+  'assets/characters/ho-lo-thon-thien-dong/portrait-f2fe12f0.webp':'assets/characters/ho-lo-thon-thien-dong/roster-avatar-a7bc1828.webp',
+  'assets/characters/hoa-co/portrait-672096c4.webp':'assets/characters/hoa-co/roster-avatar-804d4834.webp',
+  'assets/characters/hoa-nghiet-nu/portrait-83fcb0a2.webp':'assets/characters/hoa-nghiet-nu/roster-avatar-c7177177.webp',
+  'assets/characters/hoa-tinh-lan/portrait-ffe2a10c.webp':'assets/characters/hoa-tinh-lan/roster-avatar-0a7b1d53.webp',
+  'assets/characters/hoi-khac/portrait-4ba9fbf2.webp':'assets/characters/hoi-khac/roster-avatar-c299d217.webp',
+  'assets/characters/hong-thuong/avatar.webp':'assets/characters/hong-thuong/roster-avatar-65f294a2.webp',
+  'assets/characters/hong-tuyen/portrait-0fd16587.webp':'assets/characters/hong-tuyen/roster-avatar-c3082e10.webp',
+  'assets/characters/huong-hoa-vo-dau-tang/portrait-89af16f6.webp':'assets/characters/huong-hoa-vo-dau-tang/roster-avatar-9da2e1e0.webp',
+  'assets/characters/huyen-cam/portrait-5815367d.webp':'assets/characters/huyen-cam/roster-avatar-43f56867.webp',
+  'assets/characters/huyet-anh/portrait-74aaf951.webp':'assets/characters/huyet-anh/roster-avatar-c9cfdcf1.webp',
+  'assets/characters/khac-an-lao-tuong/portrait-35e193be.webp':'assets/characters/khac-an-lao-tuong/roster-avatar-412b48ad.webp',
+  'assets/characters/khaos/portrait-100bf64d.webp':'assets/characters/khaos/roster-avatar-f50e791c.webp',
+  'assets/characters/khiet-dan/portrait-1bb83387.webp':'assets/characters/khiet-dan/roster-avatar-7f5edbb7.webp',
+  'assets/characters/kho-lau-cham-nu/portrait-0f9cbf32.webp':'assets/characters/kho-lau-cham-nu/roster-avatar-251a3ffc.webp',
+  'assets/characters/kim-o-chien-than/portrait-a37b0bb9.webp':'assets/characters/kim-o-chien-than/roster-avatar-af1201e1.webp',
+  'assets/characters/kim-tien/portrait-8a95139b.webp':'assets/characters/kim-tien/roster-avatar-41328230.webp',
+  'assets/characters/kinh-ho-yeu/portrait-418b4d48.webp':'assets/characters/kinh-ho-yeu/roster-avatar-7c276a71.webp',
+  'assets/characters/ky-nuong/portrait-9e9e975d.webp':'assets/characters/ky-nuong/roster-avatar-52e598ad.webp',
+  'assets/characters/ky-van/avatar.webp':'assets/characters/ky-van/roster-avatar-1adad54e.webp',
+  'assets/characters/lan-vu/portrait-96259cb2.webp':'assets/characters/lan-vu/roster-avatar-e0f973a7.webp',
+  'assets/characters/lang-chan/portrait-60469c2f.webp':'assets/characters/lang-chan/roster-avatar-fa503318.webp',
+  'assets/characters/lang-nguyet/portrait-b6f1bae4.webp':'assets/characters/lang-nguyet/roster-avatar-692ea0a9.webp',
+  'assets/characters/lang-thach/portrait-4aa3f3a0.webp':'assets/characters/lang-thach/roster-avatar-cade48e6.webp',
+  'assets/characters/lang-tieu/portrait-80990ac3.webp':'assets/characters/lang-tieu/roster-avatar-df929bd6.webp',
+  'assets/characters/lang-van/portrait-55c7e56f.webp':'assets/characters/lang-van/roster-avatar-cfdefbf5.webp',
+  'assets/characters/lao-cu/portrait-86335aa2.webp':'assets/characters/lao-cu/roster-avatar-c45210e8.webp',
+  'assets/characters/lim-nuong/portrait-12ed788c.webp':'assets/characters/lim-nuong/roster-avatar-b36b5dee.webp',
+  'assets/characters/linh-dong/card.webp':'assets/characters/linh-dong/roster-avatar-7d0b48c9.webp',
+  'assets/characters/long-ky-lenh-chu/portrait-a7507c40.webp':'assets/characters/long-ky-lenh-chu/roster-avatar-2b151fc4.webp',
+  'assets/characters/luc-anh/card.webp':'assets/characters/luc-anh/roster-avatar-6d48efb7.webp',
+  'assets/characters/luu-ly/portrait-5d6047cc.webp':'assets/characters/luu-ly/roster-avatar-b9c07456.webp',
+  'assets/characters/mi-ma/portrait-4ea94adc.webp':'assets/characters/mi-ma/roster-avatar-828f3499.webp',
+  'assets/characters/mo-bia-kiem-khach/portrait-5ec3eed8.webp':'assets/characters/mo-bia-kiem-khach/roster-avatar-dc76b150.webp',
+  'assets/characters/mong-diep-lang/portrait-94476228.webp':'assets/characters/mong-diep-lang/roster-avatar-03162f98.webp',
+  'assets/characters/nam-doc-tieu-vu/portrait-a5833005.webp':'assets/characters/nam-doc-tieu-vu/roster-avatar-bc499ddb.webp',
+  'assets/characters/ne-phao/portrait-3e62f1f2.webp':'assets/characters/ne-phao/roster-avatar-5ec9997c.webp',
+  'assets/characters/nghiep-hoa-tu-la/portrait-c04d9833.webp':'assets/characters/nghiep-hoa-tu-la/roster-avatar-834fe3db.webp',
+  'assets/characters/ngu-cot-kiem-co/portrait-d6115dee.webp':'assets/characters/ngu-cot-kiem-co/roster-avatar-407795ce.webp',
+  'assets/characters/nguyet-diep/portrait-7173ac8b.webp':'assets/characters/nguyet-diep/roster-avatar-50feecb1.webp',
+  'assets/characters/nyx/portrait-ff255a87.webp':'assets/characters/nyx/roster-avatar-beedfb4b.webp',
+  'assets/characters/ong-dia/portrait-20528f0f.webp':'assets/characters/ong-dia/roster-avatar-57f0d3c6.webp',
+  'assets/characters/ong-pho/card.png':'assets/characters/ong-pho/roster-avatar-23939159.webp',
+  'assets/characters/phong-dien/portrait-1ccceda6.webp':'assets/characters/phong-dien/roster-avatar-64b81459.webp',
+  'assets/characters/phu-dong/portrait-26459422.webp':'assets/characters/phu-dong/roster-avatar-63212fb8.webp',
+  'assets/characters/phu-tram/portrait-7c478e61.webp':'assets/characters/phu-tram/roster-avatar-6b3a3894.webp',
+  'assets/characters/qua-nhan-khong-mat/portrait-de819c0e.webp':'assets/characters/qua-nhan-khong-mat/roster-avatar-b4294932.webp',
+  'assets/characters/quy-giap/portrait-19555474.webp':'assets/characters/quy-giap/roster-avatar-9317d879.webp',
+  'assets/characters/sa-lau-lao-quy/portrait-72fb8a37.webp':'assets/characters/sa-lau-lao-quy/roster-avatar-44ec2b85.webp',
+  'assets/characters/song-dong/portrait-7ea15d73.webp':'assets/characters/song-dong/roster-avatar-cc5a51e0.webp',
+  'assets/characters/tam-lo-hong-nu/portrait-6f6c7fa6.webp':'assets/characters/tam-lo-hong-nu/roster-avatar-64b14f10.webp',
+  'assets/characters/tam-ti-lao-mau/portrait-a3f68768.webp':'assets/characters/tam-ti-lao-mau/roster-avatar-8b67a2ea.webp',
+  'assets/characters/tan-nguyet/portrait-453c4f74.webp':'assets/characters/tan-nguyet/roster-avatar-b0cc6085.webp',
+  'assets/characters/tao-quan/portrait-7086aadb.webp':'assets/characters/tao-quan/roster-avatar-774c4f0a.webp',
+  'assets/characters/thach-dien-phat-tu/portrait-a47db803.webp':'assets/characters/thach-dien-phat-tu/roster-avatar-31107c2e.webp',
+  'assets/characters/thach-thai-mau/portrait-4bd8f3ac.webp':'assets/characters/thach-thai-mau/roster-avatar-3a6466bd.webp',
+  'assets/characters/thanh-de-xuan-than/portrait-b7592b7c.webp':'assets/characters/thanh-de-xuan-than/roster-avatar-6809b242.webp',
+  'assets/characters/thanh-nguu/portrait-f19d4c29.webp':'assets/characters/thanh-nguu/roster-avatar-24524c2f.webp',
+  'assets/characters/thay-mo/master-reference-v1.png':'assets/characters/thay-mo/roster-avatar-5166251c.webp',
+  'assets/characters/thiet-hac-dao-nhan/portrait-799f61c0.webp':'assets/characters/thiet-hac-dao-nhan/roster-avatar-23d5135b.webp',
+  'assets/characters/thiet-phien-ke-nu/portrait-2cb5d5f7.webp':'assets/characters/thiet-phien-ke-nu/roster-avatar-c8055115.webp',
+  'assets/characters/thiet-thi-ma-quan/portrait-cf57069a.webp':'assets/characters/thiet-thi-ma-quan/roster-avatar-6cd839f0.webp',
+  'assets/characters/tho-a/portrait-241c6872.webp':'assets/characters/tho-a/roster-avatar-aca1b8ee.webp',
+  'assets/characters/thuy-luan/portrait-5bced4b5.webp':'assets/characters/thuy-luan/roster-avatar-721a6552.webp',
+  'assets/characters/tich-dao/roster-open-eyes-a8bbd7d1.webp':'assets/characters/tich-dao/roster-avatar-9d1796e9.webp',
+  'assets/characters/tieu-linh/portrait-5e51851b.webp':'assets/characters/tieu-linh/roster-avatar-22242026.webp',
+  'assets/characters/tieu-phong/avatar.webp':'assets/characters/tieu-phong/roster-avatar-3168b572.webp',
+  'assets/characters/tinh-mac/portrait-f9047ad8.webp':'assets/characters/tinh-mac/roster-avatar-06b7511e.webp',
+  'assets/characters/toa-lien-tu-nu/portrait-55bcad72.webp':'assets/characters/toa-lien-tu-nu/roster-avatar-29b09f82.webp',
+  'assets/characters/toan-ban-thuong-nhan/portrait-923456fd.webp':'assets/characters/toan-ban-thuong-nhan/roster-avatar-5d8a65b5.webp',
+  'assets/characters/trieu-cot-ba-bong/portrait-ac7939da.webp':'assets/characters/trieu-cot-ba-bong/roster-avatar-d03cdcf6.webp',
+  'assets/characters/truc-nhan-vo-cot/portrait-a25254d8.webp':'assets/characters/truc-nhan-vo-cot/roster-avatar-6367fce0.webp',
+  'assets/characters/trung-co-dong-tu/portrait-ff2cd138.webp':'assets/characters/trung-co-dong-tu/roster-avatar-46472baf.webp',
+  'assets/characters/tu-diep-tien/portrait-6c1a0a11.webp':'assets/characters/tu-diep-tien/roster-avatar-d21b695a.webp',
+  'assets/characters/tuyet-vo-ngan/portrait-e9056f8c.webp':'assets/characters/tuyet-vo-ngan/roster-avatar-3a2cfb4e.webp',
+  'assets/characters/van-tuong-son-nhan/portrait-012593fe.webp':'assets/characters/van-tuong-son-nhan/roster-avatar-c90a885a.webp',
+  'assets/characters/vong-trieu/portrait-6f62f1dc.webp':'assets/characters/vong-trieu/roster-avatar-55c87a76.webp',
+  'assets/characters/xich-nhat-dao-dong/portrait-fbc21872.webp':'assets/characters/xich-nhat-dao-dong/roster-avatar-42314fb6.webp',
+  'assets/characters/xuyen-son/portrait-ed2e4124.webp':'assets/characters/xuyen-son/roster-avatar-14b010f0.webp'
+});
+// Every roster-avatar file has one geometry: 408x552, eyes at (204,192), face 145.92 px wide.
+const ROSTER_AVATAR_LANDMARK = Object.freeze([50, 100*192/552, 100*145.92/408]);
+
+function rosterAvatar(source) {
+  return Object.hasOwn(ROSTER_AVATARS, source) ? ROSTER_AVATARS[source] : source;
+}
+
 // Exact path first, then the hash-agnostic portrait-*.webp key of the same hero folder.
 function rosterPortraitLandmark(source) {
   if (!source) return null;
+  if (/\/roster-avatar-[0-9a-f]{8}\.webp$/.test(source)) return ROSTER_AVATAR_LANDMARK;
   return ROSTER_PORTRAIT_LANDMARKS[source] ||
     ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/portrait-[0-9a-f]+\.webp$/, 'portrait-*.webp')] ||
     ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/-[0-9a-f]{8}\.webp$/, '-*.webp')] || null;
@@ -392,7 +512,7 @@ function buildRosterView({ ids, heroes, player, powerFor, portraitFor,
       // Owner 2026-10-24: the grid stopped at 24 cards. Show exactly the official roster (no legacy tail, no cap).
       ids: [...new Set(['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id] && !isRetiredHero(id)),
       heroes: DATA.heroes, player: P,
-      powerFor: id => (globalThis.hvShownPower?.(heroPower(id)) ?? heroPower(id)), portraitFor: id => rosterPortraitSource(id, portraitSrc(id, 'card')),
+      powerFor: id => (globalThis.hvShownPower?.(heroPower(id)) ?? heroPower(id)), portraitFor: id => rosterAvatar(rosterPortraitSource(id, portraitSrc(id, 'card'))),
       ...state, element: 'all' });
     const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
     const matches = card => normalize(card.name).includes(normalize(state.query)) &&
