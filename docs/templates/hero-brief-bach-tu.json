@@ -24,10 +24,10 @@
     "ultimate": "Vỡ cho các ngươi xem!"
   },
   "stats": {
-    "hp": 1560,
+    "hp": 1490,
     "mp": 60,
-    "atk": 200,
-    "def": 94,
+    "atk": 206,
+    "def": 89,
     "spd": 103
   },
   "kit": {

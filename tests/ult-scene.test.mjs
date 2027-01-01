@@ -133,7 +133,7 @@ test('the two sides mirror each other', () => {
 });
 
 test('an empty enemy slot gets no prop and no particle of its own', () => {
-  const s = HEROES.find(x => JSON.stringify(ult(x).acting.props).includes('"foe5"'));
+  const s = HEROES.find(x => ult(x).acting.props?.some(p => p.keys?.[0]?.ref === 'foe5'));
   assert.ok(s, 'one hero strikes every slot');
   const count = alive => { const {g, info, spec} = sandbox(caster(1), six(2, alive), s); let n = 0; g.authoredSprite = () => { n++; return true; };
     for (let age = 0; age <= spec.recovery; age += 40) for (const z of ['floor', 'mid', 'over']) g.ultActing.draw(recorder().ctx, info, age, z); return n; };
