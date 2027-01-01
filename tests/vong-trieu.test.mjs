@@ -39,3 +39,8 @@ test('ultimate: two blows on every foe in the ratio of the table, the drop is th
  for(let i=0;i<6;i++){const p=d.filter(x=>x.targetId==='2:foe'+i).map(x=>x.amount);assert.ok(Math.abs(p[0]/(p[0]+p[1])-T.ultShares[0])<.01);}
  assert.ok(T.ultShares[1]>T.ultShares[0]);assert.ok(Math.abs(T.ultShares.reduce((a,b)=>a+b)-1)<1e-9);
 });
+
+test('the denser ultimate sheet is drawn at the same body size as the other states (giữ nguyên cỡ thân)',()=>{
+ const clips=JSON.parse(readFileSync(new URL('../assets/characters/vong-trieu/runtime-meta.json',import.meta.url))).clips,scale=JSON.parse(readFileSync(new URL('../src/runtime/authored-alpha-scale.json',import.meta.url)))['vong-trieu'];
+ assert.ok(clips.ultimate.scaleFix<1);assert.equal(scale.ultimate,clips.ultimate.scaleFix);assert.equal(scale.idle,1);
+});

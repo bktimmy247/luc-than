@@ -675,7 +675,7 @@
     "idle": 1,
     "run": 1,
     "basic": 1,
-    "ultimate": 1,
+    "ultimate": 0.73529,
     "hit": 1,
     "fall-die": 1
   },
@@ -683,7 +683,7 @@
     "idle": 1,
     "run": 1,
     "basic": 1,
-    "ultimate": 1,
+    "ultimate": 0.73529,
     "hit": 1,
     "fall-die": 1
   },
