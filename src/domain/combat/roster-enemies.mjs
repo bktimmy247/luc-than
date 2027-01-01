@@ -22,7 +22,7 @@ export function npcStandIn(id, roster) {
 }
 // Tướng thêm sau khi các ải đã cân (22/12/2026) không vào vòng bốc tên theo mã trận: thêm một tên là đổi quái của mọi ải.
 // Ải nào gọi đích danh thì tướng vẫn ra trận bình thường.
-export const NPC_POOL_LATER = Object.freeze(['tu_diep_tien', 'huyet_anh', 'hoa_co', 'mi_ma', 'ky_nuong', 'huyen_cam', 'tuyet_vo_ngan', 'cu_luc', 'thanh_nguu', 'tan_nguyet', 'de_vuong', 'lang_thach', 'bach_tuc', 'hoi_khac', 'ne_phao', 'hong_tuyen', 'thuy_luan', 'phong_dien', 'song_dong', 'bien_sac', 'phu_tram', 'lan_vu', 'kim_tien', 'phu_dong', 'tao_quan', 'vong_trieu', 'lim_nuong', 'luu_ly', 'lao_cu', 'quy_giap', 'diem_nuong', 'bu_nhin', 'xuyen_son']);
+export const NPC_POOL_LATER = Object.freeze(['tu_diep_tien', 'huyet_anh', 'hoa_co', 'mi_ma', 'ky_nuong', 'huyen_cam', 'tuyet_vo_ngan', 'cu_luc', 'thanh_nguu', 'tan_nguyet', 'de_vuong', 'lang_thach', 'bach_tuc', 'hoi_khac', 'ne_phao', 'hong_tuyen', 'thuy_luan', 'phong_dien', 'song_dong', 'bien_sac', 'phu_tram', 'lan_vu', 'kim_tien', 'phu_dong', 'tao_quan', 'vong_trieu', 'lim_nuong', 'luu_ly', 'lao_cu', 'quy_giap', 'diem_nuong', 'bu_nhin', 'xuyen_son', 'dong_co', 'bach_tu', 'anh_dang']);
 // Encounter stats own difficulty; roster definitions own identity and skills.
 export function rosterEnemy(def, roster, seed = '') {
   const ids = Object.keys(roster || {}).filter(id => !NPC_POOL_LATER.includes(id));
