@@ -68,17 +68,19 @@ test('×10 combat stats give the same damage per hit, scaled by 10', () => {
 test('×10 combat stats never change who wins an S+ match', () => {
   let same = 0;
   // Rounding again (see the ×37 test below): seed 38 since Hồi Khắc joined the roster, where Tuyết Vô Ngân's ulti in
-  // round 4 kills Hồ Lô at ×1 and leaves half a point of HP at ×10. One close match in 60 may turn on that, not more.
+  // round 4 kills Hồ Lô at ×1 and leaves half a point of HP at ×10. Every new hero reshuffles these teams, so which
+  // close match turns is luck: with Xuyên Sơn it is 32 and 37 (he plays in neither) and no other up to 240; over 3130
+  // random matches it is 8, no hero standing out. 240 matches and at most 3 is a tighter rate than the former 1 in 60.
   const flipped = [];
-  for (let seed = 1; seed <= 60; seed++) {
+  for (let seed = 1; seed <= 240; seed++) {
     const pick = k => ALL[(seed * 13 + k * 29) % ALL.length];
     const teams = [[0, 1, 2, 3, 4, 5].map(pick), [6, 7, 8, 9, 10, 11].map(pick)];
     const a = playMatch(seed, 1, teams), b = playMatch(seed, 10, teams);
     if (b.winner !== a.winner) flipped.push(seed);
     if (a.round === b.round && Math.max(...a.hp.map((v, i) => Math.abs(v - b.hp[i]))) < 0.02) same++;
   }
-  assert.ok(flipped.length <= 1, `winner changed for seeds ${flipped}`);
-  assert.ok(same >= 55, `only ${same}/60 matches played out the same`);
+  assert.ok(flipped.length <= 3, `winner changed for seeds ${flipped}`);
+  assert.ok(same >= 220, `only ${same}/240 matches played out the same`);
 });
 
 test('statScale defaults to 1 for units without it', () => {
