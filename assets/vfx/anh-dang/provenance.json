@@ -5,40 +5,72 @@
   },
   "clips": {
     "vfx-ult-ky": {
-      "file": "vfx-ult-ky-c792b804.webp",
-      "cols": 5,
-      "rows": 4,
-      "atlasWidth": 2010,
-      "atlasHeight": 1056,
-      "sha256": "c792b80471a578a68abbe8908e3f0509277fb9a5879290c990b24ef7861080db",
-      "bytes": 556226,
       "frames": 18,
-      "cellW": 402,
-      "cellH": 264,
+      "cellW": 692,
+      "cellH": 456,
       "frameMs": 55,
       "blend": "source-over",
-      "pivot": 202,
-      "foot": 155,
+      "pivot": 347,
+      "foot": 267,
       "role": "vòng kỵ binh bóng của đèn kéo quân chạy quanh, rồi quay vào trong",
-      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip"
+      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 9,
+      "pages": [
+        {
+          "file": "vfx-ult-ky-0-b3331c85.webp",
+          "cols": 3,
+          "rows": 3,
+          "frames": 9,
+          "atlasWidth": 2076,
+          "atlasHeight": 1368,
+          "sha256": "b3331c850aca37a6942b565a05a67bf14f888a548f7890b546b5395b2d28b47b",
+          "bytes": 563282
+        },
+        {
+          "file": "vfx-ult-ky-1-f17805a1.webp",
+          "cols": 3,
+          "rows": 3,
+          "frames": 9,
+          "atlasWidth": 2076,
+          "atlasHeight": 1368,
+          "sha256": "f17805a17fa769cfd4ffc707bbf354b48c02005138e58d95f95c8061b3b9359c",
+          "bytes": 592716
+        }
+      ]
     },
     "vfx-ult-lua": {
-      "file": "vfx-ult-lua-7496728d.webp",
-      "cols": 3,
-      "rows": 3,
-      "atlasWidth": 1428,
-      "atlasHeight": 948,
-      "sha256": "7496728df5b2f64084caf2bf45e55c710271fb601c4e017c9424839bab3f23e9",
-      "bytes": 348054,
       "frames": 8,
-      "cellW": 476,
-      "cellH": 316,
+      "cellW": 820,
+      "cellH": 548,
       "frameMs": 50,
       "blend": "source-over",
-      "pivot": 243,
-      "foot": 189,
+      "pivot": 420,
+      "foot": 327,
       "role": "cả vòng đèn nổ tung thành lửa",
-      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip"
+      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-lua-0-db5dd44b.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2460,
+          "atlasHeight": 1096,
+          "sha256": "db5dd44ba6c7e4502dd37f3681c80f2692ffa1a12648e6c364545c9a24772235",
+          "bytes": 449356
+        },
+        {
+          "file": "vfx-ult-lua-1-ffcc6ccb.webp",
+          "cols": 2,
+          "rows": 1,
+          "frames": 2,
+          "atlasWidth": 1640,
+          "atlasHeight": 548,
+          "sha256": "ffcc6ccb2952e691fafad0c63711cfd60ad3c055b3451671c95db19cdb7b9b9b",
+          "bytes": 254094
+        }
+      ]
     }
   },
   "sfx": {
