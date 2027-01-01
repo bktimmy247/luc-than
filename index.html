@@ -5529,7 +5529,7 @@ const BE_AN_META_DETAIL={"cellW":528,"cellH":336,"cols":6,"frames":30,"durationM
  function tick(){if(!cv.isConnected){image.src='';return;}const frame=Math.floor((performance.now()-start)*rate)%BE_AN_META_DETAIL.frames;if(image.complete&&image.naturalWidth){ctx.clearRect(0,0,cellW,cellH);ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%cols)*cellW,Math.floor(frame/cols)*cellH,cellW,cellH,0,0,cellW,cellH);}_lucDetailRaf=requestAnimationFrame(tick);}tick();
  }
  function startAuthoredDetailIdle(id,targetCanvas){
- let localRaf=0,disposed=false,drawnFrame=-1;
+ let localRaf=0,disposed=false,drawnFrame=-1,posterDrawn=false;
  if(!targetCanvas&&window.__AUTHORED_DETAIL_IDLE_STATE&&window.__AUTHORED_DETAIL_IDLE_STATE.id===id){const prevCv=document.getElementById('authoredDetailIdle');if(prevCv&&window.__AUTHORED_DETAIL_IDLE_STATE.cv===prevCv&&prevCv.isConnected)return;}
  if(!targetCanvas)cancelAnimationFrame(_lucDetailRaf);const cv=targetCanvas||document.getElementById('authoredDetailIdle'),m=AUTHORED_DETAIL_IDLE[id];if(!cv||!m)return;
  cv.style.setProperty('--authored-idle-ar',m.cellW+'/'+m.cellH);
@@ -5544,12 +5544,18 @@ const BE_AN_META_DETAIL={"cellW":528,"cellH":336,"cols":6,"frames":30,"durationM
  // per-frame foot offset. (Shifting by -pivot/-foot here would double-apply the anchor.)
  void pivot; void foot;
  const ox=0, oy=0;
- const ctx=cv.getContext('2d'),image=new Image();image.decoding='async';image.src=m.src;
+ const ctx=cv.getContext('2d'),image=new Image();image.decoding='async';
+ // Hình chờ: đúng khung 0 của idle này, vẽ ngay trong lúc tấm idle lớn đang tải.
+ const posterSrc=window.HV_DETAIL_POSTER?.[id],poster=posterSrc?new Image():null;if(poster)poster.src=posterSrc;
+ const fetching=window.HV_PACK?.want?.(id);
+ if(fetching)fetching.then(()=>{if(!disposed&&cv.isConnected)image.src=m.src;});else image.src=m.src;
  // Battle parity (owner 2026-10-22: the battle idle is smooth, do exactly the same): authoredBodyFrame
  // picks frame = floor(progress*frames) with a uniform clock and paints the cell on one fixed anchor.
  const total=m.durationMs;
- const start=performance.now();if(!targetCanvas)window.__AUTHORED_DETAIL_IDLE_STATE={id:id,cv:cv,start:start};
+ let start=performance.now();if(!targetCanvas)window.__AUTHORED_DETAIL_IDLE_STATE={id:id,cv:cv,start:start};
  function tick(){if(disposed||!cv.isConnected){image.src='';if(!targetCanvas)window.__AUTHORED_DETAIL_IDLE_STATE=null;return;}
+  const waiting=!(image.complete&&image.naturalWidth);
+  if(waiting&&poster){start=performance.now();if(!posterDrawn&&poster.complete&&poster.naturalWidth){posterDrawn=true;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(poster,0,0,cv.width,cv.height);}}
   const el=(performance.now()-start)%total;const frame=Math.min(m.frames-1,Math.floor(el/total*m.frames));
   // Only repaint when the authored frame changes (same pixels otherwise; saves a dpr-sized high-quality blit per rAF).
   if(frame!==drawnFrame&&image.complete&&image.naturalWidth){drawnFrame=frame;const dy=0;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%m.cols)*m.cellW,Math.floor(frame/m.cols)*m.cellH,m.cellW,m.cellH,ox,oy+dy,m.cellW*dpr,m.cellH*dpr);}
@@ -7643,6 +7649,15 @@ function integratedConfig(sessionId, battleId) {
     try { if (typeof _bachDienIdleIm !== "undefined" && _bachDienIdleIm) { _bachDienIdleIm.onload = null; if (_bachDienIdleIm.removeAttribute) _bachDienIdleIm.removeAttribute("src"); else _bachDienIdleIm.src = ""; _bachDienIdleIm = null; } } catch (_) {}
     try { window.__HV_CAMPAIGN_RELEASE_ATLASES?.(); } catch (_) {}
     if (__HV_IOS_DIRECT_BATTLE) window.__HV_BATTLE_HOST_MEMORY_RELEASE?.(overlay);
+    // Owner 01/01/2027: vào trận là phải có diễn hoạt. Đủ hình trên máy thì vào thẳng;
+    // thiếu thì tải song song ngay ở đây (có giới hạn chờ) thay vì để trận tự tải từng tấm.
+    const packWait = window.HV_PACK?.battle?.(battleConfig.heroes.map(hero => hero.sourceId || hero.sourceHeroId || hero.id), {
+      onProgress(done, total) { if (total && activeBattle?.sessionId === sessionId) loading.firstChild.textContent = `Đang tải… ${Math.floor(done / total * 100)}%`; }
+    });
+    window.HV_PACK?.hold?.(true);
+    const enter = () => {
+    if (!activeBattle || activeBattle.sessionId !== sessionId) return;
+    loading.firstChild.textContent = "Đang tải…";
     frame.src = url;
     if (activeBattle) {
       // Never reload a still-parsing battle document. On mobile/4G the old 6.5s watchdog
@@ -7669,6 +7684,8 @@ function integratedConfig(sessionId, battleId) {
           : "Đang tải chiến trường…";
       }, 1800);
     }
+    };
+    if (packWait) packWait.then(enter); else enter();
   }
 
   function syncResultIntoMongGioi(payload) {
@@ -7762,6 +7779,7 @@ function integratedConfig(sessionId, battleId) {
     frame.src = "about:blank";
     window.__HV_HOST_ATLASES.resume();
     window.__HV_BATTLE_HOST_MEMORY_RESTORE?.();
+    window.HV_PACK?.hold?.(false);
     delete frame.dataset.config;
     frame.name = "";
   }

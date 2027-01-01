@@ -1,6 +1,8 @@
 /* Owner 08/11: man tai co thanh tien do ngay sau dang nhap.
    Owner 18/12: chỉ UI và idle của đội hiện tại chặn vào Sảnh;
-   atlas chiến đấu của đội được tải nền trước tướng dự bị. Trận giữ cổng sẵn sàng riêng theo đội thực sự ra sân. */
+   atlas chiến đấu của đội được tải nền trước tướng dự bị. Trận giữ cổng sẵn sàng riêng theo đội thực sự ra sân.
+   Owner 01/01/2027 "lần đầu tiên vào game thì tải tài nguyên luôn": lần đầu (hoặc khi bản mới đổi hình) màn tải
+   lấy luôn gói của src/ui/asset-pack.js; lần sau gói đã nằm trên máy nên qua thẳng. Không có gói thì như 18/12. */
 (() => {
   const UI = [
     'assets/ui/an-ba-dao/logo-v1.webp',
@@ -67,6 +69,8 @@
 #hvBoot .hvb-trough{position:absolute;left:15.6%;right:4.6%;top:27%;bottom:25%;border-radius:999px;overflow:hidden}
 #hvBoot .hvb-fill{height:100%;width:0;background:linear-gradient(180deg,#ffe9a6 0%,#f2b73c 45%,#c97a16 100%);box-shadow:0 0 10px rgba(255,200,90,.8);transition:width .18s linear}
 #hvBoot .hvb-pct{position:absolute;left:0;width:15.6%;top:0;bottom:0;display:grid;place-items:center;color:#fff3d6;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000}
+#hvBoot .hvb-skip{appearance:none;border:0;min-height:44px;padding:8px 22px;border-radius:12px;background:rgba(26,12,4,.72);box-shadow:0 0 0 1px rgba(240,196,92,.6);color:#ffe9a6;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#hvBoot .hvb-skip[hidden]{display:none}
 #hvBoot .hvb-tip{color:#fff3d6;font-size:14px;font-weight:700;line-height:1.35;text-shadow:0 1px 2px #000;text-align:center;max-width:92%;padding:6px 14px;border-radius:12px;background:rgba(26,12,4,.66);box-shadow:0 0 0 1px rgba(240,196,92,.35)}`;
   function urlsFor(id, phase = 'battle') {
     const slug = id.replace(/_/g, '-'), base = 'assets/characters/' + slug + '/';
@@ -96,8 +100,32 @@
       }).catch(() => []);
   }
   const profileKey = () => typeof NET === 'object' ? NET?.user || null : null;
+  // Tướng của các ải sắp đánh, tính như màn Chinh chiến (hình địch là tướng thật của game).
+  function upcomingFoes(stages) {
+    try {
+      const chapter = Math.max(...(P.unlockedChapters?.length ? P.unlockedChapters : [0]));
+      const sequence = chapterBattleSequence(chapter), from = Math.max(0, Math.min(sequence.length - 1, Math.floor(Number(P.campaignStages?.[chapter]) || 0)));
+      return [...new Set(sequence.slice(from, from + stages).flatMap(battleId => {
+        const encounter = DATA.encounters[battleId];
+        return Array.isArray(encounter) ? encounter.map(enemy => gameRosterEnemy(enemy)).map(enemy => enemy?.sourceHeroId || enemy?.heroId || enemy?.id) : [];
+      }).filter(Boolean))];
+    } catch (_) { return []; }
+  }
+  function packFirstRun(squad, el, show) {
+    const pack = window.HV_PACK;
+    if (!pack?.firstRun) return Promise.resolve();
+    const control = new AbortController(), skip = el.querySelector('.hvb-skip');
+    return new Promise(resolve => {
+      const leave = () => { control.abort(); resolve(); };
+      // Mạng yếu: không giữ người chơi ở màn tải. Phần còn lại tải nốt trong lúc chơi.
+      const offer = setTimeout(() => { if (skip) { skip.hidden = false; skip.onclick = leave; } }, 20000);
+      pack.firstRun({ squad, foes: upcomingFoes(1), signal: control.signal, onProgress: show })
+        .catch(() => {}).then(() => { clearTimeout(offer); if (skip) skip.hidden = true; resolve(); });
+    });
+  }
   function scheduleBattleWarmup(profile, ids, critical) {
     const saveData = () => window.navigator?.connection?.saveData;
+    if (window.HV_PACK?.inspect?.()) { window.HV_PACK.background({ soon: upcomingFoes(4), ids }); return; }
     if (!ids.length || saveData()) return;
     let offset = 0;
     const visited = new Set(critical);
@@ -169,7 +197,7 @@
     if (shown) return shown;
     const st = document.createElement('style'); st.id = 'hvBootCss'; st.textContent = css; document.head.append(st);
     const el = document.createElement('div'); el.id = 'hvBoot';
-    el.innerHTML = '<img class="hvb-logo" src="assets/ui/an-ba-dao/logo-v1.webp" alt="An Bá Đạo"><div class="hvb-box"><div class="hvb-label">Đang tải…</div><div class="hvb-bar" role="progressbar" aria-label="Tiến độ tải game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="hvb-trough"><div class="hvb-fill"></div></div><div class="hvb-pct">0%</div></div><div class="hvb-tip">Mẹo: Xếp tướng đỡ đòn ở hàng trước để che chắn cho cả đội.</div></div>';
+    el.innerHTML = '<img class="hvb-logo" src="assets/ui/an-ba-dao/logo-v1.webp" alt="An Bá Đạo"><div class="hvb-box"><div class="hvb-label">Đang tải…</div><div class="hvb-bar" role="progressbar" aria-label="Tiến độ tải game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="hvb-trough"><div class="hvb-fill"></div></div><div class="hvb-pct">0%</div></div><div class="hvb-tip">Mẹo: Xếp tướng đỡ đòn ở hàng trước để che chắn cho cả đội.</div><button type="button" class="hvb-skip" hidden>Vào game ngay</button></div>';
     document.body.append(el);
     shown = afterPaint();
     const TIPS = ['Mẹo: Xếp tướng đỡ đòn ở hàng trước để che chắn cho cả đội.','Mẹo: Bấm Đội gợi ý nhiều lần để xem các kiểu đội khác nhau.','Mẹo: Mỗi tầng Hành Tẩu cho chọn một Phúc Duyên, chọn hợp với đội đang có.','Mẹo: Đấu Hạng mỗi tuần có thưởng theo bậc hạng.']; let tipI = 0; const tipEl = el.querySelector('.hvb-tip'); const tipT = setInterval(() => { if (!tipEl || !el.isConnected) { clearInterval(tipT); return; } tipI = (tipI + 1) % TIPS.length; tipEl.textContent = TIPS[tipI]; }, 3000);
@@ -195,9 +223,16 @@
       let n = 0, k = 0;
       const total = all.length || 1;
       label.textContent = 'Đang tải tài nguyên…';
-      const tick = () => { const v = Math.floor(n / total * 100); fill.style.width = v + '%'; pct.textContent = v + '%'; bar.setAttribute?.('aria-valuenow', String(v)); };
+      const paint = v => { fill.style.width = v + '%'; pct.textContent = v + '%'; bar.setAttribute?.('aria-valuenow', String(v)); };
+      const tick = () => paint(Math.floor(n / total * 100));
+      const mb = bytes => Math.max(1, Math.round(bytes / 1048576));
+      const packShow = (bytes, size) => {
+        if (!size) return;
+        paint(Math.min(99, Math.floor(bytes / size * 100)));
+        label.textContent = 'Đang tải tài nguyên ' + Math.min(mb(bytes), mb(size)) + '/' + mb(size) + ' MB';
+      };
       const worker = () => { const src = all[k++]; if (!src) return Promise.resolve(); return loadImg(src).then(() => { n++; tick(); return worker(); }); };
-      return Promise.all(Array.from({ length: 6 }, worker)).then(() => { tick(); label.textContent = 'Sẵn sàng!'; });
+      return packFirstRun(squad, el, packShow).then(() => Promise.all(Array.from({ length: 6 }, worker))).then(() => { paint(100); label.textContent = 'Sẵn sàng!'; });
     }).finally(() => { clearInterval(tipT); setTimeout(close, 350); });
     return shown;
   }

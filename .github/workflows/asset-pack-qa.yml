@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        label: [truoc]
+        label: [truoc, sau]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

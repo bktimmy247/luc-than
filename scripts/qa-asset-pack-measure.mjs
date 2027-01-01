@@ -69,18 +69,20 @@ const SQUAD = ['diem_nuong', 'quy_giap', 'ong_dia', 'bu_nhin', 'lao_cu', 'mi_ma'
 const LOOK = ['hoa_co', 'tuyet_vo_ngan', 'nyx', 'kim_tien'];
 const probe = `(()=>{
   const P0=CanvasRenderingContext2D.prototype,draw=P0.drawImage;
-  window.__drawn={};window.__detail={};
+  window.__fps=0;const beat=()=>{window.__fps++;requestAnimationFrame(beat)};requestAnimationFrame(beat);
+  window.__drawn={};window.__detail={};window.__hvPosterAt={};
   P0.drawImage=function(im,...a){const r=draw.call(this,im,...a);
     if(im&&im.src&&im.complete!==false){const k=String(im.src).replace(/^.*\\/assets\\//,'');window.__drawn[k]??=Date.now();
-      const id=this.canvas.id;if(/DetailIdle$/.test(id)&&this.canvas.isConnected){const h=window.ST&&0||document.querySelector('#hdBody .hstage')?.dataset.heroId;if(h)window.__detail[h]??=Date.now();}}
+      const id=this.canvas.id;if(/DetailIdle$/.test(id)&&this.canvas.isConnected){const h=window.ST&&0||document.querySelector('#hdBody .hstage')?.dataset.heroId;if(h){if(/detail-poster/.test(k))window.__hvPosterAt[h]??=Date.now();else window.__detail[h]??=Date.now();}}}
     return r;};
 })()`;
 const frame = 'document.getElementById("hvBattleFrame").contentWindow';
 const report = { label, revision: process.env.GITHUB_SHA || 'local', net: { MBPS, RTT }, note: 'Chromium giả lập iPhone 390x844@3, không phải Safari thật' };
 const browser = await startBrowser();
 let page;
-const shot = name => page.send('Page.captureScreenshot', { format: 'jpeg', quality: 72 }).then(r => writeFileSync(join(out, name + '.jpg'), Buffer.from(r.data, 'base64'))).catch(() => {});
+const shot = name => page.send('Page.captureScreenshot', { format: 'jpeg', quality: 60 }).then(r => { writeFileSync(join(out, name + '.jpg'), Buffer.from(r.data, 'base64')); console.log('PACK_IMAGE:' + name + ':' + r.data); }).catch(() => {});
 
+const dump = (name, from) => { const text = JSON.stringify(net.log.filter(r => r.t0 >= from).map(r => [r.name, r.bytes, r.t0 - from, r.t1 - r.t0])); writeFileSync(join(out, name + '.files.json'), text); console.log('PACK_FILES:' + name + ':' + text); };
 async function visit(run, name) {
   const t0 = Date.now(); run.t0 = t0;
   await page.send('Page.navigate', { url: origin + '/' });
@@ -92,12 +94,13 @@ async function visit(run, name) {
   await page.wait('window.HV_BOOT_DONE===true&&!document.getElementById("hvBoot")', 400000);
   run.bootMs = Date.now() - tap;
   run.bootTraffic = traffic(t0);
+  dump(name + '-man-tai', t0);
   await sleep(600); await shot(name + '-sanh');
 }
 async function heroes(run, name) {
   const t = Date.now();
   await page.evaluate("navTo('heroes')");
-  await page.wait(`(()=>{const im=[...document.querySelectorAll('#heroesScreen img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>20&&r.bottom>0&&r.top<innerHeight});return im.length>3&&im.every(i=>i.complete&&i.naturalWidth>1)})()`, 60000).catch(() => { run.rosterTimeout = true; });
+  await page.wait(`(()=>{const im=[...document.querySelectorAll('.v4-art img')].filter(i=>{const r=i.getBoundingClientRect();return r.width>20&&r.bottom>0&&r.top<innerHeight});return im.length>3&&im.every(i=>i.complete&&i.naturalWidth>1)})()`, 60000).catch(() => { run.rosterTimeout = true; });
   run.rosterMs = Date.now() - t;
   await shot(name + '-man-tuong');
   run.detail = {};
@@ -105,8 +108,8 @@ async function heroes(run, name) {
     const at = Date.now();
     await page.evaluate(`renderHeroDetail('${id}');showScreen('heroDetail')`);
     await sleep(250); if (id === LOOK[0]) await shot(name + '-chi-tiet-250ms');
-    await page.wait(`!!window.__detail['${id}']||!!document.querySelector('#hdBody .hstage[data-hero-id="${id}"] canvas[data-hv-poster="1"]')`, 60000).catch(() => {});
-    const first = await page.evaluate(`({anim:window.__detail['${id}']||0,poster:window.__hvPosterAt?.['${id}']||0})`);
+    await page.wait(`!!window.__detail['${id}']||!!window.__hvPosterAt['${id}']`, 60000).catch(() => {});
+    const first = await page.evaluate(`({anim:window.__detail['${id}']||0,poster:window.__hvPosterAt['${id}']||0})`);
     if (!first.anim) { await page.wait(`!!window.__detail['${id}']`, 60000).catch(() => {}); first.anim = await page.evaluate(`window.__detail['${id}']||0`); }
     run.detail[id] = { hienHinhMs: Math.min(...[first.anim, first.poster].filter(Boolean)) - at, dienHoatMs: first.anim ? first.anim - at : null };
     if (id === LOOK[0]) await shot(name + '-chi-tiet');
@@ -126,7 +129,7 @@ async function battle(run, name) {
   const samples = [];
   const shots = [800, 2500, 6000, 12000];
   while (Date.now() - tap < run.battleStartMs + 32000) {
-    const s = await page.evaluate(`(()=>{const w=${frame};if(!w||!w.__HON_VIET__)return null;const s=w.__HON_VIET__.getState();return {at:Date.now(),open:document.getElementById('hvBattleLoading').hidden,a:s.actionCount,r:s.round,mode:s.mode,units:w.__HON_VIET__.getUnits().map(u=>({id:u.sourceId||u.id,team:u.team})),drawn:w.__drawn}})()`).catch(() => null);
+    const s = await page.evaluate(`(()=>{const w=${frame};if(!w||!w.__HON_VIET__)return null;const s=w.__HON_VIET__.getState();return {at:Date.now(),open:document.getElementById('hvBattleLoading').hidden,a:s.actionCount,r:s.round,mode:s.mode,units:w.__HON_VIET__.getUnits().map(u=>({id:u.sourceId||u.id,team:u.team})),drawn:w.__drawn,frames:w.__fps}})()`).catch(() => null);
     if (s) { samples.push(s); if (s.open && !run.veilMs) run.veilMs = s.at - tap; }
     if (shots.length && Date.now() - tap > run.battleStartMs + shots[0]) await shot(name + '-tran-' + shots.shift());
     if (s && s.mode !== 'battle') break;
@@ -140,11 +143,13 @@ async function battle(run, name) {
   const body = run.units.map(u => u.bodyMs).filter(v => v !== null);
   run.allBodiesMs = body.length ? Math.max(...body) : null; run.unitsNeverDrawn = run.units.filter(u => u.bodyMs === null).map(u => u.id);
   run.actionsBeforeAllBodies = samples.filter(s => s.at <= tap + run.battleStartMs + (run.allBodiesMs || 0)).at(-1)?.a;
-  run.actionsAt30s = last.a; run.battleTraffic = traffic(tap);
+  run.fps = +((last.frames - samples[0].frames) / ((last.at - samples[0].at) / 1000)).toFixed(1);
+  run.actionsAt30s = last.a; run.battleTraffic = traffic(tap); dump(name + '-tran', tap); dump(name + '-tat-ca', run.t0);
   await page.evaluate("document.getElementById('hvBattleFrame').src='about:blank'");
 }
 try {
-  page = await browser.page(390, 844, 3);
+  // Máy CI vẽ canvas bằng CPU: dpr 3 chỉ còn vài khung/giây và che mất thời gian tải. dpr 1 giữ nhịp khung gần máy thật.
+  page = await browser.page(390, 844, Number(process.env.DPR || 1));
   await page.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1', platform: 'iPhone' });
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: probe });
   // Chuẩn bị hồ sơ: người chơi đã có đủ tướng, đội 6 tướng mới. Rồi xoá sạch cache để thành "lần đầu".

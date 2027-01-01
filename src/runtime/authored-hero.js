@@ -95,6 +95,16 @@ function authoredHoverOffset(u,hover,elapsed,duration){
  const visibleMax=Math.max(0,u.y-top-h*1.15);
  return Math.min(h*(Number(hover.height)||0)*Math.min(rise,drop),visibleMax);
 }
+// Before the first turn: every authored body on the field has a decoded idle page. Asking the shared cache again
+// each time keeps its one-at-a-time decode on iPhone. Bounded, so a broken or slow file never blocks the fight.
+const AUTHORED_BODY_WAIT_MS=6000;
+function authoredBodiesPending(){
+ const now=performance.now();authoredBodiesPending.since??=now;
+ if(now-authoredBodiesPending.since>AUTHORED_BODY_WAIT_MS)return false;
+ let pending=false;
+ for(const id of new Set(units.filter(isAuthoredHero).map(u=>u.sourceId)))if(!authoredReady(authoredPage(AUTHORED_HEROES[id],'idle',0)))pending=true;
+ return pending;
+}
 // Decode everything the side can need before it is needed: idle/hit/fall pages and all SFX cues.
 function warmAuthoredBattle(){
  const battleId=state.battleId;if(authoredWarmBattles.has(battleId))return;authoredWarmBattles.add(battleId);

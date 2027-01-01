@@ -940,3 +940,7 @@ installCampaignExitConfirm(root);
 // Approved dedicated Chinh Chiến HUD; only accepted paid campaign presentation.
 const {installDedicatedCampaignHud}=await import('./dedicated-campaign-hud-v1.mjs');
 installDedicatedCampaignHud(root);
+
+// Gói tải sẵn (owner 01/01/2027). Luôn để CUỐI: đọc đường dẫn hình và tiếng từ hai trang đã ráp xong.
+const {installAssetPack}=await import('./build/asset-pack.mjs');
+await installAssetPack(root);
