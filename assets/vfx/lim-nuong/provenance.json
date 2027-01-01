@@ -103,44 +103,44 @@
           "bytes": 587590
         },
         {
-          "file": "vfx-ult-cong-5-4afed3e2.webp",
+          "file": "vfx-ult-cong-5-0722c6e4.webp",
           "cols": 2,
           "rows": 3,
           "frames": 6,
           "atlasWidth": 1538,
           "atlasHeight": 1854,
-          "sha256": "4afed3e22e4456f80810c7107f46d356551a560728076effb123fde23dfa6d7b",
-          "bytes": 564694
+          "sha256": "0722c6e4c70e261aadaf5c58a5c248538cad10e9d920e42b060d4edfae5e4559",
+          "bytes": 564578
         },
         {
-          "file": "vfx-ult-cong-6-34225566.webp",
+          "file": "vfx-ult-cong-6-0aae0313.webp",
           "cols": 2,
           "rows": 3,
           "frames": 6,
           "atlasWidth": 1538,
           "atlasHeight": 1854,
-          "sha256": "34225566ceee43fbea56a783c45ff93d6be15270b312e4596dc861b256ccdae9",
-          "bytes": 527024
+          "sha256": "0aae031321e9e97ceab6ae8f8a325d340ebb739796b24efc97dc37bd34a1729a",
+          "bytes": 526760
         },
         {
-          "file": "vfx-ult-cong-7-890b4710.webp",
+          "file": "vfx-ult-cong-7-134dd452.webp",
           "cols": 2,
           "rows": 3,
           "frames": 6,
           "atlasWidth": 1538,
           "atlasHeight": 1854,
-          "sha256": "890b4710308485adeb6cb666a9d57f2e74dcde5d02be6d7909316f8a79faa7fe",
-          "bytes": 531220
+          "sha256": "134dd45288137b9e160e97fd57ffcdef23f6539cab240225cced9caf671a353c",
+          "bytes": 531418
         },
         {
-          "file": "vfx-ult-cong-8-ccf14088.webp",
+          "file": "vfx-ult-cong-8-e1c9d10d.webp",
           "cols": 2,
           "rows": 2,
           "frames": 3,
           "atlasWidth": 1538,
           "atlasHeight": 1236,
-          "sha256": "ccf1408858cf1daf5544b77a280bacf4a827daa303c42b0ccd557beb37fee507",
-          "bytes": 365616
+          "sha256": "e1c9d10d11f9f6ad53b274741c39090ce16e1fb7c39d0de63c93e7e588ecffdc",
+          "bytes": 365562
         }
       ]
     },

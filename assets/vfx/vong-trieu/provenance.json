@@ -41,13 +41,13 @@
       "bytes": 10398
     },
     "vfx-ult-day": {
-      "file": "vfx-ult-day-a3fe5473.webp",
+      "file": "vfx-ult-day-213e7d6a.webp",
       "cols": 3,
       "rows": 3,
       "atlasWidth": 1779,
       "atlasHeight": 1161,
-      "sha256": "a3fe54735a2df95407d1846d55bd84ba919273c7a1e3e805cf67ebf88bf73a98",
-      "bytes": 191842,
+      "sha256": "213e7d6a5b31da487963e06c86cffa9af4c1a57f292c2ff667fffe16aa512800",
+      "bytes": 190804,
       "frames": 7,
       "cellW": 593,
       "cellH": 387,
@@ -59,13 +59,13 @@
       "keying": "clip Google Flow 31/12/2026, lấy khung 1280x720 không mất nét, tách nền rồi giữ màu clip"
     },
     "vfx-ult-trang": {
-      "file": "vfx-ult-trang-18be9c94.webp",
+      "file": "vfx-ult-trang-a1181474.webp",
       "cols": 6,
       "rows": 1,
       "atlasWidth": 1758,
       "atlasHeight": 493,
-      "sha256": "18be9c94d5d9566aa3501b0adf88983064c55ddf0fe4edfa72934b84a91f6168",
-      "bytes": 205052,
+      "sha256": "a118147425dd39dadf693fc03c096c02261303e7f1356cfebb87131eb155b45b",
+      "bytes": 205056,
       "frames": 6,
       "cellW": 293,
       "cellH": 493,
@@ -89,54 +89,54 @@
       "pageFrames": 4,
       "pages": [
         {
-          "file": "vfx-ult-no-0-8574f90b.webp",
+          "file": "vfx-ult-no-0-b284b753.webp",
           "cols": 2,
           "rows": 2,
           "frames": 4,
           "atlasWidth": 1754,
           "atlasHeight": 1440,
-          "sha256": "8574f90b2b8b408b813737ea7a4e03e4571b763b063f962635783743adffe8b0",
-          "bytes": 280928
+          "sha256": "b284b7537edc28aa3d1cee6a98f9aac3a1b06d755840d56a73066494892382a3",
+          "bytes": 280756
         },
         {
-          "file": "vfx-ult-no-1-df10bc87.webp",
+          "file": "vfx-ult-no-1-9ceca4c4.webp",
           "cols": 2,
           "rows": 2,
           "frames": 4,
           "atlasWidth": 1754,
           "atlasHeight": 1440,
-          "sha256": "df10bc87994af672e2c83d9fad0fc064280b71b97fbe093b161d2e46cfcb4669",
-          "bytes": 374068
+          "sha256": "9ceca4c4b0b539720362c032f697e0251b120af59812cc3ec925be9bee32cc50",
+          "bytes": 374558
         },
         {
-          "file": "vfx-ult-no-2-6367fa00.webp",
+          "file": "vfx-ult-no-2-597f43da.webp",
           "cols": 2,
           "rows": 2,
           "frames": 4,
           "atlasWidth": 1754,
           "atlasHeight": 1440,
-          "sha256": "6367fa005eb2ce5916314ee17e0181d2ff67d7dafd3d328f38dfdf7f29787e57",
-          "bytes": 437934
+          "sha256": "597f43daec390cd8ffce67c273760a9c6f7235aa3293b9021aa005eeec57ed38",
+          "bytes": 437778
         },
         {
-          "file": "vfx-ult-no-3-970e48d7.webp",
+          "file": "vfx-ult-no-3-8c13038b.webp",
           "cols": 2,
           "rows": 2,
           "frames": 4,
           "atlasWidth": 1754,
           "atlasHeight": 1440,
-          "sha256": "970e48d77cd3dbe8b2bdf2618a935e9dc701a892e950e2e8e3fac09866bea5a9",
-          "bytes": 533708
+          "sha256": "8c13038b319075a0c9afbe8d98cdcb3155828a6383faa5d5d9b7d4c30ab110cf",
+          "bytes": 533396
         },
         {
-          "file": "vfx-ult-no-4-3e4760c4.webp",
+          "file": "vfx-ult-no-4-81b8d65e.webp",
           "cols": 1,
           "rows": 1,
           "frames": 1,
           "atlasWidth": 877,
           "atlasHeight": 720,
-          "sha256": "3e4760c49106c83eb6ca7d1e13a54d49598fa8b3fa2a788581fdd9ddc980a65f",
-          "bytes": 117730
+          "sha256": "81b8d65e850f96c5f4f89b5f489a492faee80681548a572ab33b1103e02dc7a4",
+          "bytes": 117760
         }
       ]
     },
