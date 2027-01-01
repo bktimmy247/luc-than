@@ -23,40 +23,92 @@
       "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip"
     },
     "vfx-ult-trong": {
-      "file": "vfx-ult-trong-983e3399.webp",
-      "cols": 4,
-      "rows": 6,
-      "atlasWidth": 1512,
-      "atlasHeight": 1800,
-      "sha256": "983e3399538fa08aa77504be169580e5527387011c4d3861c3e9d10d0d963f3c",
-      "bytes": 644928,
       "frames": 22,
-      "cellW": 378,
-      "cellH": 300,
+      "cellW": 738,
+      "cellH": 588,
       "frameMs": 55,
       "blend": "source-over",
-      "pivot": 189,
-      "foot": 208,
+      "pivot": 369,
+      "foot": 408,
       "role": "mặt trống đồng trải dưới chân, sao giữa trống rực lên, vòng lông chim Lạc dựng đứng",
-      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip"
+      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-trong-0-cfac644a.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2214,
+          "atlasHeight": 1176,
+          "sha256": "cfac644a5b2d85cdb85c4aa6c17975a5e5fd465da0fa78f25288ae264a7c7b02",
+          "bytes": 458856
+        },
+        {
+          "file": "vfx-ult-trong-1-e9c70951.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2214,
+          "atlasHeight": 1176,
+          "sha256": "e9c7095196ef09514bf3791f93f822a37273d61317ab914cc941467279b268af",
+          "bytes": 463288
+        },
+        {
+          "file": "vfx-ult-trong-2-a95c2043.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2214,
+          "atlasHeight": 1176,
+          "sha256": "a95c20435afedf6e2aa9c412e59a1cdb2bcecb5bf14cba0ef43c672af52797e3",
+          "bytes": 568670
+        },
+        {
+          "file": "vfx-ult-trong-3-694a64f2.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 4,
+          "atlasWidth": 2214,
+          "atlasHeight": 1176,
+          "sha256": "694a64f2f925fd1f140312c11b4974de62df06dd6636778971308699f738ecd7",
+          "bytes": 521232
+        }
+      ]
     },
     "vfx-ult-vanh": {
-      "file": "vfx-ult-vanh-881fb7e3.webp",
-      "cols": 3,
-      "rows": 3,
-      "atlasWidth": 1134,
-      "atlasHeight": 900,
-      "sha256": "881fb7e335987b6888e133eb3147dccd723e41aa495e8ce5eb531aebfea4417c",
-      "bytes": 100812,
       "frames": 9,
-      "cellW": 378,
-      "cellH": 300,
+      "cellW": 738,
+      "cellH": 588,
       "frameMs": 55,
       "blend": "source-over",
-      "pivot": 189,
-      "foot": 208,
+      "pivot": 369,
+      "foot": 408,
       "role": "nửa vành lông trước mặt, che chân đội địch",
-      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip"
+      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip",
+      "pageFrames": 6,
+      "pages": [
+        {
+          "file": "vfx-ult-vanh-0-1c699fa2.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2214,
+          "atlasHeight": 1176,
+          "sha256": "1c699fa2b8e4bb83a8642097dde57e8dd6341f765b9ee8a8a2600cbe3e71e598",
+          "bytes": 151056
+        },
+        {
+          "file": "vfx-ult-vanh-1-4ce7a50e.webp",
+          "cols": 3,
+          "rows": 1,
+          "frames": 3,
+          "atlasWidth": 2214,
+          "atlasHeight": 588,
+          "sha256": "4ce7a50ec02c85adab949fa1d12b74e67135c54c55a42de4947a60d1f5838eaf",
+          "bytes": 119028
+        }
+      ]
     }
   },
   "sfx": {

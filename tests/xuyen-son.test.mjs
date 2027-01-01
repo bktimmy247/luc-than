@@ -41,7 +41,7 @@ test('every claw of the engine has a time on the stage, and every clip and cue i
  assert.equal(U.hits.length,T.claws+1);assert.equal(U.hitTargets,'leap');
  const named=new Set(JSON.stringify(hero.battle).match(/vfx-[a-z]+(?:-[a-z]+)*/g));assert.deepEqual([...named].sort(),['vfx-ult-ho','vfx-ult-pha']);for(const id of named)assert.ok(vfx[id],id);
  for(const cue of Object.values(acts).flatMap(a=>a.sfx.map(s=>s.cue)))assert.ok(hero.sfx[cue]&&existsSync(new URL('../assets/audio/sfx/'+hero.sfx[cue],import.meta.url)),cue);
- for(const [k,c] of Object.entries(vfx))assert.ok(c.atlasWidth*c.atlasHeight*4<=12*2**20,k+' fits one page');
+ for(const [k,c] of Object.entries(vfx))for(const p of c.pages?.length?c.pages:[c])assert.ok(p.atlasWidth*p.atlasHeight*4<=12*2**20,k+' fits one page');
 });
 test('the whole team stands chest-deep in its own pit from the collapse to the last blow',()=>{
  assert.ok(A.pit.from<U.hits[0]&&A.pit.to<=U.hits[6]&&A.pit.to>U.hits[5]);assert.equal(A.victims.length,6);
