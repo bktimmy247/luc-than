@@ -15,6 +15,7 @@ export const XUYEN_SON_HERO = Object.freeze({
   profileVersion: 'xuyen-son/2027-01-01', gender: "Nữ", age: "Thanh niên",
   introduction: "Nữ thợ mỏ khoác giáp tê tê, đi dưới đất nhanh hơn người ta đi trên đường. Ai đứng yên quá lâu, nền dưới chân sẽ rỗng lúc nào không hay.",
   voice: Object.freeze({ lobby: "Đất dưới chân ngươi ấy à? Ta đào rỗng từ hôm qua rồi.", ultimate: "Xuống đây với ta!" }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/xuyen-son/portrait-7a1b5f07.webp' }),
   iconId: 'splus.xuyen_son.ultimate', passiveName: "Dưới Chân Là Hang",
   passive: Object.freeze({ id: 'xuyen_son.passive', name: "Dưới Chân Là Hang", target: 'Bản thân',
     description: "Kẻ trúng vuốt của Xuyên Sơn bị [Sụt Hố] 2 hiệp: giảm 15% tốc độ. Mọi nhát vuốt của nàng vào kẻ đang Sụt Hố chắc chắn chí mạng.",

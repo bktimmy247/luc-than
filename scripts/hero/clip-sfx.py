@@ -63,8 +63,21 @@ CUTS = {
         'ultimate-hit': ('vo-kinh', 2.7, .02, 1.1, -10, .9),     # vỏ kính vỡ tung
         'hit': ('hit', 1.0, .05, .3, -15, .7),
     },
+    'xuyen-son': {
+        'basic': ('atk', .89, .47, .26, -17, .6),              # cắm vuốt, chui xuống đất
+        'basic-hit': ('atk', 1.59, .24, .95, -11, .88),        # đất nứt, trồi lên, vuốt quét
+        'ultimate': ('ulti', 1.75, 1.33, -.40, -14.5, .7),     # bật lên, cuộn tròn khoan xuống
+        'ultimate-sut': ('ho', .69, .01, 1.0, -13.5, .75),     # nền nứt rồi sụp
+        'ultimate-vuot-1': ('atk', 1.60, .11, .27, -13, .78),  # trồi lên vuốt một nhát
+        'ultimate-vuot-2': ('atk', 1.86, .11, .30, -13, .78),
+        'ultimate-vuot-3': ('ulti', 1.86, .11, .28, -13, .78),
+        'ultimate-len': ('ulti', 1.10, .06, .34, -14, .72),    # phá đất vọt lên
+        'ultimate-hit': ('ulti', 2.42, .11, 1.3, -9, .93),     # giáng vuốt
+        'ultimate-no': ('ho', 2.60, .03, 1.1, -12.5, .8),      # sáu miệng hố nổ tung
+        'hit': ('hit', .60, .01, .34, -15, .7),
+    },
 }
-NGAY = {'vong-trieu': '30/12/2026', 'lim-nuong': '30/12/2026', 'luu-ly': '30/12/2026'}
+NGAY = {'vong-trieu': '30/12/2026', 'lim-nuong': '30/12/2026', 'luu-ly': '30/12/2026', 'xuyen-son': '01/01/2027'}
 
 
 def pcm(path):
@@ -90,7 +103,7 @@ def limit(x, peak):
 def cut(x, at, before, after, db, peak):
     i, j = round((at - before) * SR), round((at + after) * SR)
     y = x[i:j].copy()
-    a, b = min(len(y), int(.003 * SR if before < .02 else .03 * SR)), int(.012 * SR if not after else min(.22, after * .5) * SR)
+    a, b = min(len(y), int(.003 * SR if before < .02 else .03 * SR)), int(.012 * SR if after <= 0 else min(.22, after * .5) * SR)
     y[:a] *= np.linspace(0, 1, a)
     y[-b:] *= np.cos(np.linspace(0, np.pi / 2, b)) ** 2
     g = 10 ** (db / 20) / loud(y)
