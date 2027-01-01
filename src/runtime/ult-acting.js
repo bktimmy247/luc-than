@@ -32,7 +32,7 @@
 // Anchors besides 'home' and 'target': 'me' is where the caster's own body stands at that moment; 'foes' is the centre of the enemy formation (offsets follow the real column and
 // row gaps, so portrait and landscape agree) and 'foe0'..'foe5' is the living enemy of that slot; a prop or particle
 // anchored to an empty slot is not drawn; 'prey' is that singled-out foe, 'rider0'/'rider1' the two foes trading squares (live), 'hop0'..'hop5' the foe of that landing and
-// 'mid0'.. the point halfway to the next one (hitTargets 'leap', hopTrack {keys from each landing}: Lân Vũ). 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
+// 'low' the healed team's member with the smallest share of HP (Ông Địa), 'mid0'.. the point halfway to the next one (hitTargets 'leap', hopTrack {keys from each landing}: Lân Vũ). 'stage' is the middle of the screen, in units of STAGE.unit world pixels, for
 // effects painted over (almost) the whole phone screen.
 // Painted scenes (owner 24/12/2026, "duyệt các bản ulti": Trùng Cổ, Vạn Tượng): acting.painter names a scene in
 // ult-painters.js that draws each layer itself with painterApi() below; bytes {clip:palette} are its big pictures, kept as one
@@ -93,6 +93,11 @@ var ultActing=(()=>{
   return {foe,foes:{x:(F[1].x+F[4].x)/2,y:(F[1].y+F[4].y)/2},kx:Math.abs(F[4].x-F[1].x)/2/(.42*h),ky:Math.abs(F[2].y-F[0].y)/2/(1.6*h)};
  }
  function plan(p,target){Object.assign(p,anchors(target,p.h*p.k));p.stage=stage(p);return p;}
+ /** 'low': whoever of the healed team has the smallest share of HP when the stage first asks (Ông Địa's last envelope falls there); it stays with them. */
+ function lowest(p){
+  if(!p.low){const t=getUnit(p.targetId),L=t?units.filter(u=>u.team===t.team&&u.hp>0).sort((a,b)=>a.hp/(a.maxHp||1)-b.hp/(b.maxHp||1)||(a.slot||0)-(b.slot||0)):[];if(!L.length)return null;p.low={x:L[0].homeAnchor?.x??L[0].x,y:L[0].homeAnchor?.y??L[0].y};}
+  return p.low;
+ }
  /** Base point of a stage anchor, with the offset factors that belong to it; undefined for 'home' and 'target'. */
  function base(p,ref){
   if(ref==='foes')return {o:p.foes,kx:p.kx,ky:p.ky};
@@ -100,6 +105,7 @@ var ultActing=(()=>{
   if(ref==='stage')return {o:p.stage,kx:1,ky:p.stage.wide&&p.st?.wideRise||1};
   if(ref==='prey')return {o:p.prey||p.foes,kx:1,ky:1};
   if(ref==='ring')return {o:p.foes,kx:1,ky:1};
+  if(ref==='low')return {o:lowest(p)||p.foes,kx:1,ky:1};
   if(ref==='own'||ref==='mate'||ref==='seat')return {o:p[ref]||p.foes,kx:1,ky:1};
   if(typeof ref==='string'&&/^(hop|mid)\d+$/.test(ref)&&p.hops?.length){
    const L=p.hopSpots||(p.hopSpots=p.hops.map(q=>{const u=getUnit(q.id);return u?{x:u.homeAnchor?.x??u.x,y:u.homeAnchor?.y??u.y}:p.foes;})),i=Number(ref.slice(3))%L.length,a=L[i],b=L[Math.min(L.length-1,i+1)];
