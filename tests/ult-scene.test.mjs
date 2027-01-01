@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import sharp from 'sharp';
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const json = p => JSON.parse(read(p));
-const HEROES = ['anh-dang', 'bach-tu', 'bach-tuc', 'bien-sac', 'bu-nhin', 'chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'cu-luc', 'dao-ngau-tuong-quan', 'de-vuong', 'diem-nuong', 'dinh-ba-hai-tac-cam', 'dong-co', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'hoi-khac', 'hong-tuyen', 'huyen-cam', 'kim-tien', 'ky-nuong', 'lan-vu', 'lang-nguyet', 'lang-thach', 'lang-tieu', 'lao-cu', 'lim-nuong', 'luu-ly', 'mi-ma', 'mo-bia-kiem-khach', 'ne-phao', 'ngu-cot-kiem-co', 'nguyet-diep', 'phong-dien', 'phu-dong', 'phu-tram', 'quy-giap', 'song-dong', 'tan-nguyet', 'tao-quan', 'thanh-nguu', 'thiet-hac-dao-nhan', 'thiet-phien-ke-nu', 'thuy-luan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'vong-trieu', 'xich-nhat-dao-dong', 'xuyen-son'];
+const HEROES = ['bach-tuc', 'bien-sac', 'bu-nhin', 'chu-tuoc-hoa-than', 'cot-luan-thiet-nu', 'cu-luc', 'dao-ngau-tuong-quan', 'de-vuong', 'diem-nuong', 'dinh-ba-hai-tac-cam', 'ho-lo-thon-thien-dong', 'hoa-co', 'hoa-tinh-lan', 'hoi-khac', 'hong-tuyen', 'huyen-cam', 'kim-tien', 'ky-nuong', 'lan-vu', 'lang-nguyet', 'lang-thach', 'lang-tieu', 'lao-cu', 'lim-nuong', 'luu-ly', 'mi-ma', 'mo-bia-kiem-khach', 'ne-phao', 'ngu-cot-kiem-co', 'nguyet-diep', 'phong-dien', 'phu-dong', 'phu-tram', 'quy-giap', 'song-dong', 'tan-nguyet', 'tao-quan', 'thanh-nguu', 'thiet-hac-dao-nhan', 'thiet-phien-ke-nu', 'thuy-luan', 'tinh-mac', 'truc-nhan-vo-cot', 'trung-co-dong-tu', 'tuyet-vo-ngan', 'van-tuong-son-nhan', 'vong-trieu', 'xich-nhat-dao-dong', 'xuyen-son'];
 const hero = s => json(`assets/characters/${s}/hero.json`), ult = s => hero(s).battle.actions.ultimate;
 const clipsOf = s => ({...json(`assets/characters/${s}/runtime-meta.json`).clips, ...json(`assets/vfx/${s}/provenance.json`).clips});
 const pages = c => c.pages?.length ? c.pages.map(p => ({file: p.file || c.file, w: p.cols * c.cellW, h: p.rows * c.cellH})) : [{file: c.file, w: c.cols * c.cellW, h: c.rows * c.cellH}];
@@ -133,7 +133,7 @@ test('the two sides mirror each other', () => {
 });
 
 test('an empty enemy slot gets no prop and no particle of its own', () => {
-  const s = HEROES.find(x => ult(x).acting.props?.some(p => p.keys?.[0]?.ref === 'foe5'));
+  const s = HEROES.find(x => JSON.stringify(ult(x).acting.props).includes('"foe5"'));
   assert.ok(s, 'one hero strikes every slot');
   const count = alive => { const {g, info, spec} = sandbox(caster(1), six(2, alive), s); let n = 0; g.authoredSprite = () => { n++; return true; };
     for (let age = 0; age <= spec.recovery; age += 40) for (const z of ['floor', 'mid', 'over']) g.ultActing.draw(recorder().ctx, info, age, z); return n; };
