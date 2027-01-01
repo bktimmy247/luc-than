@@ -3,7 +3,7 @@
   "id": "xuyen_son",
   "sourceId": "hero_splus_xuyen_son",
   "slug": "xuyen-son",
-  "identityVersion": "kiemthe-sixstate-20270101-024918-uniform",
+  "identityVersion": "kiemthe-sixstate-20270101-025821-uniform",
   "host": {
     "he": "tho",
     "faction": "an_ba_dao",
@@ -47,7 +47,7 @@
     }
   },
   "art": {
-    "portrait": "assets/characters/xuyen-son/portrait-7a1b5f07.webp"
+    "portrait": "assets/characters/xuyen-son/portrait-ed2e4124.webp"
   },
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/xuyen-son/",
@@ -65,8 +65,8 @@
         "hits": [
           800
         ],
-        "vfxEnd": 1330,
-        "recovery": 1350,
+        "vfxEnd": 1280,
+        "recovery": 1300,
         "sfx": [
           {
             "cue": "xuyen-son-basic",
@@ -165,7 +165,7 @@
               17
             ],
             [
-              1241,
+              1201,
               0
             ]
           ],
@@ -234,16 +234,16 @@
               "sx": 1
             },
             {
-              "at": 1120,
+              "at": 1080,
               "a": 1
             },
             {
-              "at": 1240,
+              "at": 1200,
               "a": 0,
               "ease": "io"
             },
             {
-              "at": 1241,
+              "at": 1201,
               "ref": "home",
               "dx": 0,
               "dy": 0,
@@ -252,7 +252,7 @@
               "ease": "step"
             },
             {
-              "at": 1330,
+              "at": 1280,
               "a": 1,
               "ease": "io"
             }
@@ -3871,7 +3871,7 @@
     "battle"
   ],
   "approval": {
-    "animation": "kiemthe-sixstate-20270101-024918-uniform: clip quay trên Google Flow 01/01/2027 theo mẫu chủ dự án duyệt; chờ duyệt trong trận",
+    "animation": "kiemthe-sixstate-20270101-025821-uniform: clip quay trên Google Flow 01/01/2027 theo mẫu chủ dự án duyệt; chờ duyệt trong trận",
     "vfx": "cắt từ clip Google Flow 01/01/2027; chờ duyệt trong trận",
     "sfx": "tiếng gốc của clip quay tướng; chờ duyệt",
     "timing": "chờ duyệt"

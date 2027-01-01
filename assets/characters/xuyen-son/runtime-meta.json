@@ -1,23 +1,23 @@
 {
   "schema": "authored-hero-assets/v1",
-  "assetRevision": "kiemthe-sixstate-20270101-024918-uniform",
-  "source": "kiemthe-animation-packager 20270101-024918 (--framing uniform, validate_package PASS)",
+  "assetRevision": "kiemthe-sixstate-20270101-025821-uniform",
+  "source": "kiemthe-animation-packager 20270101-025821 (--framing uniform, validate_package PASS)",
   "clips": {
     "idle": {
       "frames": 30,
       "cols": 6,
-      "cellW": 320,
-      "cellH": 220,
+      "cellW": 316,
+      "cellH": 218,
       "durationMs": 2600,
       "pageFrames": 30,
       "pages": [
         {
-          "file": "idle-0-e2161eb6.webp",
+          "file": "idle-0-e720f7e7.webp",
           "frames": 30,
           "cols": 6,
           "rows": 5,
-          "atlasWidth": 1920,
-          "atlasHeight": 1100
+          "atlasWidth": 1896,
+          "atlasHeight": 1090
         }
       ],
       "budgetScale": 0.5,
@@ -54,8 +54,8 @@
         108.33333333333333,
         108.33333333333333
       ],
-      "pivot": 160,
-      "foot": 206,
+      "pivot": 158,
+      "foot": 204,
       "body": 192
     },
     "run": {
@@ -279,14 +279,14 @@
     "date": "2027-01-01"
   },
   "detail": {
-    "file": "detail-33818923.webp",
+    "file": "detail-2869eb28.webp",
     "frames": 30,
     "cols": 6,
-    "cellW": 617,
-    "cellH": 424,
+    "cellW": 616,
+    "cellH": 425,
     "durationMs": 2600,
-    "atlasWidth": 3702,
-    "atlasHeight": 2120,
+    "atlasWidth": 3696,
+    "atlasHeight": 2125,
     "note": "hero-detail screen only (full resolution); battle uses clips.idle"
   }
 }

@@ -12,8 +12,8 @@
   "clips": {
     "idle": {
       "bodyHeight": 192,
-      "footX": 160,
-      "footY": 206
+      "footX": 158,
+      "footY": 204
     },
     "run": {
       "bodyHeight": 192,
@@ -53,5 +53,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Uniform-framed six-state pack 20270101-024918: one shared scale for every state; body 384px / foot line 412px measured from idle alpha at full cell, x0.5."
+  "evidence": "Uniform-framed six-state pack 20270101-025821: one shared scale for every state; body 384px / foot line 408px measured from idle alpha at full cell, x0.5."
 }
