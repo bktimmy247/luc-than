@@ -1,10 +1,9 @@
 name: Roster avatars
 # Before/after photographs of the real hero list at iPhone size (owner 01/01/2027: "làm nét ảnh đại diện toàn bộ tướng
-# trong giao diện tướng"). "truoc" builds main, "sau" builds this branch; both run this branch's script.
+# trong giao diện tướng"). "truoc" builds main, "sau" builds the chosen branch; both run
+# that branch's script. Started by hand.
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/project-thread-ptzh7z']
 permissions:
   contents: read
 concurrency:
