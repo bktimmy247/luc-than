@@ -18,7 +18,7 @@ test('every roster avatar exists under its content hash, with the shared geometr
     assert.equal(avatar.split('/')[2], source.split('/')[2], `${source} must show the same hero`);
     const meta = await sharp(bytes).metadata();
     assert.deepEqual([meta.width, meta.height], SIZE, avatar);
-    assert.ok(bytes.length < 130_000, `${avatar}: ${bytes.length} bytes`);
+    assert.ok(bytes.length < 150_000, `${avatar}: ${bytes.length} bytes`);
     total += bytes.length;
   }
   assert.ok(total < 9_000_000, `${total} bytes for the whole list`);

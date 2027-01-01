@@ -41,6 +41,10 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           cp ../pr/scripts/qa-roster-avatars.mjs scripts/
           dbus-run-session -- node scripts/qa-roster-avatars.mjs ${{ matrix.side }}
+      - name: Print the pictures (read back from the job log)
+        if: always()
+        working-directory: target/evidence/roster-avatars/${{ matrix.side }}
+        run: for f in *.jpg report.json; do echo "HV_FILE $f"; base64 -w 20000 "$f"; done; echo HV_END
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -35,7 +35,7 @@ test('real roster installer includes the shared owner and preserves parseable ru
     const html=readFileSync(join(root,'dist/index.html'),'utf8');
     const js=html.match(/<script id="hero-roster-state-v1-js">([\s\S]*?)<\/script>/)[1];
     assert.doesNotThrow(()=>new Function(js));
-    assert.match(js,/portraitFor: id => rosterPortraitSource/);
+    assert.match(js,/portraitFor: id => rosterAvatar\(rosterPortraitSource/);
     assert.match(js,/data-portrait-reviewed/);
     assert.doesNotMatch(html,/width:168%/);
   }finally{rmSync(root,{recursive:true,force:true});}

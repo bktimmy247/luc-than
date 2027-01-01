@@ -30,7 +30,7 @@ try {
       const pos = await page.evaluate(`(()=>{const g=document.querySelector('#hvHeroRosterV4 .v4-grid');const row=document.querySelector('.v4-card').getBoundingClientRect().height+9;
         const step=Math.floor((g.clientHeight-10)/row)*row;g.scrollTop=${n}*step;return {end:${n}*step>=g.scrollHeight-g.clientHeight};})()`);
       await sleep(350);
-      const shot = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
+      const shot = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 84 });
       writeFileSync(join(out, `${tag}-${String(n).padStart(2, '0')}.jpg`), Buffer.from(shot.data, 'base64'));
       if (pos.end) break;
     }
@@ -45,7 +45,7 @@ try {
   await page.evaluate('navTo("heroes")'); await sleep(200);
   await page.click('#hvHeroRosterV4 .v4-card');
   await page.wait('!!document.querySelector("#hvHeroDetailRoot.is-open")', 20000); await sleep(2500);
-  const shot = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 90 });
+  const shot = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 84 });
   writeFileSync(join(out, 'chi-tiet.jpg'), Buffer.from(shot.data, 'base64'));
 } catch (error) { report.error = String(error.stack || error); }
 report.exceptions = page.events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails?.exception?.description || e.params.exceptionDetails?.text).slice(0, 5);
