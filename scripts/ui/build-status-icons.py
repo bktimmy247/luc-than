@@ -51,7 +51,7 @@ ICONS = [
     ('sealSulks', 14, 3, 'mark', None), ('windSeal', 15, 0, 'mark', None), ('marked', 10, 1, 'mark', None),
     ('joyMask', 15, 1, 'mark', None), ('rageMask', 15, 2, 'mark', None),
     ('huyetAn', 20, 0, 'mark', None), ('toi', 49, 0, 'mark', None),
-    ('quanCo', 24, 0, 'mark', None), ('dutChi', 47, 0, 'mark', None), ('congDong', 51, 1, 'mark', None), ('congMo', 51, 2, 'mark', None), ('binhDay', 51, 3, 'mark', None), ('lechThe', 24, 1, 'mark', None),
+    ('quanCo', 24, 0, 'mark', None), ('dutChi', 47, 0, 'mark', None), ('congDong', 51, 1, 'mark', None), ('congMo', 51, 2, 'mark', None), ('binhDay', 51, 3, 'mark', None), ('baoDo', 54, 0, 'mark', None), ('baoVang', 54, 1, 'mark', None), ('baoHong', 54, 2, 'mark', None), ('lechThe', 24, 1, 'mark', None),
     ('vetTuyet', 26, 0, 'mark', None),
     ('amPhach', 25, 0, 'mark', None), ('dayCang', 25, 1, 'mark', None),
     ('trangKhuyet', 28, 0, 'mark', None), ('banNguyet', 28, 1, 'mark', None), ('trangTron', 28, 2, 'mark', None),

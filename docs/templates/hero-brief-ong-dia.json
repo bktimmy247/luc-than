@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 29/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở ONG_DIA trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "ong_dia",
+  "slug": "ong-dia",
+  "name": "Ông Địa",
+  "fullName": "Ông Địa",
+  "he": "tho",
+  "faction": "an_ba_dao",
+  "archetype": "healer",
+  "rarity": "ssr",
+  "color": "#e2a93b",
+  "role": "Hồi máu",
+  "weapon": "Quạt mo",
+  "gender": "Nam",
+  "age": "Không rõ",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Người múa Ông Địa trong đoàn lân, mặt nạ cười đội lệch trên đầu, tay cầm quạt mo to bằng người. Đoàn lân tan từ lâu, anh vẫn đi phát lộc.",
+  "voice": {
+    "lobby": "Ha ha ha! Đầu xuân gặp Ông Địa là hên rồi đó! Lại đây, ai cũng có lộc!",
+    "ultimate": "Lộc tới rồi!"
+  },
+  "stats": {
+    "hp": 1300,
+    "mp": 60,
+    "atk": 150,
+    "def": 76,
+    "spd": 104
+  },
+  "kit": {
+    "passive": {
+      "name": "Hên Xui",
+      "desc": "Ba bao lộc Đỏ, Vàng, Hồng xáo ngẫu nhiên, phát hết cả ba mới xáo lại. Bao kế tiếp hiện trên đầu Ông Địa, cả hai bên đều thấy."
+    },
+    "basic": {
+      "name": "Quạt Mo Phát Lộc",
+      "power": 1.3,
+      "target": "ally",
+      "hits": 1,
+      "desc": "Quạt một bao lộc cho đồng đội ít % máu nhất, không đánh địch. Bao Đỏ hồi 130% Công. Bao Vàng hồi 70% Công và cho 15 Nộ. Bao Hồng hồi 45% Công cho 3 người ít % máu nhất."
+    },
+    "ultimate": {
+      "name": "Mưa Lộc Đầu Xuân",
+      "power": 0.9,
+      "target": "aoe_ally",
+      "hits": 2,
+      "desc": "Gió quạt bện hoa mai thành bóng Ông Địa bụng bự ôm bụng cười, rồi tan thành mưa hoa mai hồi 90% Công cho cả đội. Bao lì xì rơi sau cùng hồi thêm 60% Công cho người ít % máu nhất. Không gây sát thương."
+    }
+  }
+}

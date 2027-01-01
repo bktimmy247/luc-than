@@ -470,6 +470,34 @@ J={
  # nhảy sang đứng thay: rơm xào xạc, chân dộng đất
  'thay':(.6,-13.5,.84,.5,[(0,1.,'sweep',dict(d=.22,lo=200,hi=2600,pk=.75)),(.14,1.,'boom',dict(f0=150,f1=60,d=.24,r=.07)),(.14,.8,'knock',dict(f=240,r=.04)),(.16,.5,'gust',dict(d=.24,lo=900,hi=5200,f=26))]),
  'hit':(.45,-16.5,.72,.4,[(0,1.,'boom',dict(f0=160,f1=78,d=.18,r=.06)),(0,.8,'knock',dict(f=300,r=.026)),(0,.5,'gust',dict(d=.22,lo=900,hi=5000,f=22))]),
+},
+# Ông Địa: quạt mo phành phạch, trống hội, chuông nhỏ và xu leng keng, hoa rơi lách tách. Cả bộ là tệp mới, không tiếng hô.
+'ong-dia':{
+ # quạt một vòng: gió dày của cái quạt to, mo khô lạch cạch
+ 'basic':(.7,-15.5,.76,.5,[(0,1.1,'sweep',dict(d=.46,lo=120,hi=2300,pk=.72)),(.06,.6,'gust',dict(d=.4,lo=500,hi=3600,f=20)),(0,.4,'knock',dict(f=430,r=.02)),(.05,.3,'knock',dict(f=520,r=.015))]),
+ # hoa rót xuống đầu đồng đội: chuông nhỏ nối nhau đi lên
+ 'basic-hit':(1.0,-15.5,.76,.9,[*[(.0+.055*i,.42,'ring',dict(f=[1046,1318,1568,2093][i],d=.6,r=.2)) for i in range(4)],(0,.4,'gust',dict(d=.4,lo=1600,hi=6400,f=22))]),
+ # bao lộc bật nắp: giấy bật cái phựt, xu và chuông
+ 'bao':(1.0,-14,.84,.8,[(0,.8,'knock',dict(f=700,r=.012)),(.02,.6,'gust',dict(d=.12,lo=1500,hi=7000,f=36)),(.13,.55,'ring',dict(f=1568,d=.6,r=.18)),(.19,.45,'ring',dict(f=2349,d=.6,r=.2)),(.13,.5,'boom',dict(f0=220,f1=120,d=.18,r=.06))]),
+ # bao vàng: thêm một nắm xu leng keng
+ 'bao-vang':(1.1,-13.6,.86,.8,[(0,.8,'knock',dict(f=700,r=.012)),(.02,.5,'gust',dict(d=.12,lo=1500,hi=7000,f=36)),*[(.12+.045*i,.42-.03*i,'ring',dict(f=[2637,3136,2794,3520,2960,3322,3729][i],d=.28,r=.07)) for i in range(7)],(.13,.4,'ring',dict(f=1318,d=.7,r=.2))]),
+ # chạy ra trước đội, xoay quạt hai vòng
+ 'ultimate':(1.2,-14.6,.8,.7,[(0,.7,'sweep',dict(d=.3,lo=140,hi=1700,pk=.6)),*[(.1+.27*i,.9+.1*i,'sweep',dict(d=.36,lo=130,hi=2400,pk=.6)) for i in range(3)],*[(.1+.135*i,.35,'knock',dict(f=[196,262][i%2],r=.05)) for i in range(7)]]),
+ # hoa mai bện thành dải: gió xuân dày dần, chuông gió lất phất
+ 'ultimate-gio':(1.3,-15,.8,1.,[(0,1.1,'gust',dict(d=1.2,lo=400,hi=3800,f=9)),(.1,.7,'sweep',dict(d=1.,lo=160,hi=2600,pk=.85)),*[(.15+.13*i,.22,'ring',dict(f=[1175,1318,1568,1760,1976,2349,2637][i],d=.5,r=.18)) for i in range(7)]]),
+ # bóng Ông Địa hiện ra: chiêng trầm ngân, trống hội một tiếng
+ 'ultimate-hien':(1.4,-13.8,.86,1.2,[(0,1.2,'boom',dict(f0=130,f1=62,d=.6,r=.22)),(0,.4,'ring',dict(f=196,d=1.3,r=.5)),(0,.3,'ring',dict(f=294,d=1.2,r=.45)),(0,.2,'ring',dict(f=441,d=1.,r=.4)),(0,.5,'gust',dict(d=.6,lo=600,hi=3600,f=12))]),
+ # một nhịp cười rung bụng: trống hội căng, dùi gõ vành
+ 'ultimate-cuoi':(.42,-13.2,.88,.6,[(0,1.4,'boom',dict(f0=190,f1=88,d=.26,r=.09)),(0,.7,'knock',dict(f=170,r=.05)),(.075,.5,'knock',dict(f=520,r=.02)),(.0,.2,'gust',dict(d=.16,lo=1200,hi=5000,f=30))]),
+ # vung hai quạt: gió lớn hất cả trời hoa
+ 'ultimate-vung':(1.0,-13.2,.88,.8,[(0,1.4,'sweep',dict(d=.6,lo=110,hi=3000,pk=.7)),(.1,1.,'gust',dict(d=.7,lo=400,hi=4600,f=14)),(.0,.7,'boom',dict(f0=110,f1=60,d=.4,r=.14))]),
+ # mưa hoa mai: chuông sáng đổ xuống, hoa lách tách
+ 'ultimate-mua':(2.0,-12.6,.88,1.3,[(0,.8,'boom',dict(f0=150,f1=70,d=.5,r=.16)),*[(.02+.07*i,.44-.024*i,'ring',dict(f=[2093,1568,2637,1760,2349,1318,1976,1568,2093,1175,1760,1318][i],d=.9,r=.28)) for i in range(12)],(0,.7,'gust',dict(d=1.6,lo=1400,hi=6200,f=20)),*[(.1+.085*i,.14,'knock',dict(f=1300+160*((i*4)%5),r=.008)) for i in range(14)]]),
+ # bao lì xì đỏ rơi
+ 'ultimate-roi':(.5,-16.5,.7,.6,[(0,.9,'sweep',dict(d=.36,lo=300,hi=3200,pk=.9)),*[(.03+.075*i,.35,'gust',dict(d=.05,lo=1200,hi=4600,f=34)) for i in range(4)]]),
+ # bao cuối bật nắp: chuông lớn, xu, trống hội khép
+ 'loc':(1.6,-11.8,.92,1.2,[(0,1.2,'boom',dict(f0=180,f1=72,d=.5,r=.16)),(0,.8,'knock',dict(f=700,r=.012)),(.12,.6,'ring',dict(f=784,d=1.2,r=.4)),(.12,.5,'ring',dict(f=1175,d=1.1,r=.36)),(.16,.42,'ring',dict(f=1568,d=1.,r=.32)),*[(.18+.05*i,.36-.03*i,'ring',dict(f=[2637,3136,3520,2794,3322,2960,3729,3136][i],d=.3,r=.08)) for i in range(8)]]),
+ 'hit':(.45,-16.5,.72,.4,[(0,1.,'boom',dict(f0=170,f1=84,d=.18,r=.06)),(0,.7,'knock',dict(f=430,r=.022)),(0,.4,'gust',dict(d=.18,lo=700,hi=4200,f=22))]),
 }}
 for h,F in J.items():
     if sys.argv[1:] and h not in sys.argv[1:]:continue

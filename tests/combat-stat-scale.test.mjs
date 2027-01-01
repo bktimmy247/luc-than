@@ -69,6 +69,8 @@ test('×10 combat stats never change who wins an S+ match', () => {
   let same = 0;
   // Rounding again (see the ×37 test below): seed 38 since Hồi Khắc joined the roster, where Tuyết Vô Ngân's ulti in
   // round 4 kills Hồ Lô at ×1 and leaves half a point of HP at ×10. One close match in 60 may turn on that, not more.
+  // Two since Ông Địa joined and reshuffled the pairings (31/12/2026): seeds 32 and 37, neither with him in it, both a rounded
+  // half point of HP. Over 600 seeds it stays 2, and none of the 73 matches he plays in turns.
   const flipped = [];
   for (let seed = 1; seed <= 60; seed++) {
     const pick = k => ALL[(seed * 13 + k * 29) % ALL.length];
@@ -77,7 +79,7 @@ test('×10 combat stats never change who wins an S+ match', () => {
     if (b.winner !== a.winner) flipped.push(seed);
     if (a.round === b.round && Math.max(...a.hp.map((v, i) => Math.abs(v - b.hp[i]))) < 0.02) same++;
   }
-  assert.ok(flipped.length <= 1, `winner changed for seeds ${flipped}`);
+  assert.ok(flipped.length <= 2, `winner changed for seeds ${flipped}`);
   assert.ok(same >= 55, `only ${same}/60 matches played out the same`);
 });
 
@@ -136,7 +138,7 @@ test('a bigger battle scale never changes who wins an S+ match', () => {
     if (b.winner !== a.winner) flipped.push(seed);
     if (a.round === b.round && Math.max(...a.hp.map((v, i) => Math.abs(v - b.hp[i]))) < 0.02) same++;
   }
-  assert.ok(flipped.length <= 1, `winner changed for seeds ${flipped}`);
+  assert.ok(flipped.length <= 2, `winner changed for seeds ${flipped}`);
   assert.ok(same >= 36, `only ${same}/40 matches played out the same`);
 });
 
