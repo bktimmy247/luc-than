@@ -1,0 +1,189 @@
+{
+  "source": {
+    "vfx": "cắt từ clip Google Flow 01/01/2027, tách nền, giữ màu clip",
+    "sfx": "tiếng gốc của clip quay tướng (scripts/hero/clip-sfx.py)"
+  },
+  "clips": {
+    "vfx-ult-ho": {
+      "file": "vfx-ult-ho-4d696f11.webp",
+      "cols": 7,
+      "rows": 3,
+      "atlasWidth": 2380,
+      "atlasHeight": 732,
+      "sha256": "4d696f112b9824211331989e9ce89cffcce855b15de4e58d87021468fa50cd80",
+      "bytes": 428248,
+      "frames": 21,
+      "cellW": 340,
+      "cellH": 244,
+      "frameMs": 55,
+      "blend": "source-over",
+      "pivot": 144,
+      "foot": 176,
+      "role": "mặt đất nứt, sụp thành hố, rồi bị phá tung",
+      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip"
+    },
+    "vfx-ult-pha": {
+      "file": "vfx-ult-pha-81caed71.webp",
+      "cols": 3,
+      "rows": 4,
+      "atlasWidth": 1692,
+      "atlasHeight": 1120,
+      "sha256": "81caed714235d9f0291f686274f61fdb3770f4d93b518044a20058bc9fca4bb7",
+      "bytes": 264340,
+      "frames": 12,
+      "cellW": 564,
+      "cellH": 280,
+      "frameMs": 50,
+      "blend": "source-over",
+      "pivot": 268,
+      "foot": 248,
+      "role": "gai đất và đá văng quanh cú giáng cuối, hai vệt vuốt chéo",
+      "keying": "clip Google Flow 01/01/2027, tách nền rồi giữ nguyên màu clip"
+    }
+  },
+  "sfx": {
+    "xuyen-son-basic": {
+      "file": "xuyen-son/basic-ad788d8f.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/atk.aac",
+      "trim": [
+        0.42,
+        0.73
+      ],
+      "sha256": "bcfdbbbeea92a0e9ae3d38eb8f4f0a293a9d6ac8f882db9f5b61c3f660e6a155",
+      "durationMs": 730,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-basic-hit": {
+      "file": "xuyen-son/basic-hit-b806ffdb.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/atk.aac",
+      "trim": [
+        1.35,
+        1.19
+      ],
+      "sha256": "22423c5736e5f23a74c29c533459528cbac869252684c277f8e47f39000237c8",
+      "durationMs": 1190,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate": {
+      "file": "xuyen-son/ultimate-2f726579.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/ulti.aac",
+      "trim": [
+        0.42,
+        0.93
+      ],
+      "sha256": "06fc013dc930fa50bae447b7b63e75c99503f4b26e90a1c4e227ced097919389",
+      "durationMs": 930,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate-sut": {
+      "file": "xuyen-son/ultimate-sut-4b544cdb.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/ho.aac",
+      "trim": [
+        0.68,
+        1.01
+      ],
+      "sha256": "871b6c3d18342e9fa81c6e8f80d71669d7968e495c73c297a92b7d340817975f",
+      "durationMs": 1010,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate-vuot-1": {
+      "file": "xuyen-son/ultimate-vuot-1-74f3b683.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/atk.aac",
+      "trim": [
+        1.49,
+        0.38
+      ],
+      "sha256": "562063226b48d0ecd7c9c75738c9c50c854ee6775a74e5174ec85150c838e902",
+      "durationMs": 380,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate-vuot-2": {
+      "file": "xuyen-son/ultimate-vuot-2-441d5889.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/atk.aac",
+      "trim": [
+        1.75,
+        0.41
+      ],
+      "sha256": "cf50f3de24e68b4d5ca5c510d537bb86a04fcaae613f9ad8b634c56aaf2f6b19",
+      "durationMs": 410,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate-vuot-3": {
+      "file": "xuyen-son/ultimate-vuot-3-93c703bc.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/ulti.aac",
+      "trim": [
+        1.75,
+        0.39
+      ],
+      "sha256": "12cb3722d4c45a62581883565766b55fefc717e57ee4130d84d1c0bf5366c644",
+      "durationMs": 390,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate-len": {
+      "file": "xuyen-son/ultimate-len-7b5c0488.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/ulti.aac",
+      "trim": [
+        1.04,
+        0.4
+      ],
+      "sha256": "5b38adae2613546a1daed01213f09d8d093269beada0a6099aac8aa050c3ca70",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate-hit": {
+      "file": "xuyen-son/ultimate-hit-4464193e.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/ulti.aac",
+      "trim": [
+        2.31,
+        1.41
+      ],
+      "sha256": "dea5ad3a892b8e4f7c7a678fdadefcf9a2a6bf7763b80b74bb60e8a7fdb2b301",
+      "durationMs": 1410,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-ultimate-no": {
+      "file": "xuyen-son/ultimate-no-645a5a42.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/ho.aac",
+      "trim": [
+        2.57,
+        1.13
+      ],
+      "sha256": "0d86b43e1996d587f695fecca0fa7bd7ba6738b731b5342b9e57d5380e14f575",
+      "durationMs": 1130,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    },
+    "xuyen-son-hit": {
+      "file": "xuyen-son/hit-4597b5da.wav",
+      "source": "asset-sources/clip-audio/xuyen-son/hit.aac",
+      "trim": [
+        0.59,
+        0.35
+      ],
+      "sha256": "46a6d631f103dc8c5bf90e89350c0a422911ff4e812e2f2cc33987c24f692242",
+      "durationMs": 350,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "tiếng gốc của clip quay tướng (Google Flow, 01/01/2027), cắt và chỉnh độ to bằng scripts/hero/clip-sfx.py, không trộn thêm"
+    }
+  }
+}

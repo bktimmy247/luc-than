@@ -1,0 +1,53 @@
+{
+  "_help": "Tạo hình chủ dự án duyệt 31/12/2026; bộ chiêu theo ý tưởng đã gửi cùng hình. Chỉ số gốc là đề xuất cân bằng giả lập; số của chiêu chỉnh ở XUYEN_SON trong src/domain/combat/splus-mechanics.mjs.",
+  "key": "xuyen_son",
+  "slug": "xuyen-son",
+  "name": "Xuyên Sơn",
+  "fullName": "Xuyên Sơn",
+  "he": "tho",
+  "faction": "an_ba_dao",
+  "archetype": "assassin",
+  "rarity": "ssr",
+  "color": "#e07a54",
+  "role": "Sát thủ",
+  "weapon": "Vuốt đào đất",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [
+    3,
+    4,
+    5
+  ],
+  "introduction": "Nữ thợ mỏ khoác giáp tê tê, đi dưới đất nhanh hơn người ta đi trên đường. Ai đứng yên quá lâu, nền dưới chân sẽ rỗng lúc nào không hay.",
+  "voice": {
+    "lobby": "Đất dưới chân ngươi ấy à? Ta đào rỗng từ hôm qua rồi.",
+    "ultimate": "Xuống đây với ta!"
+  },
+  "stats": {
+    "hp": 1280,
+    "mp": 60,
+    "atk": 200,
+    "def": 70,
+    "spd": 117
+  },
+  "kit": {
+    "passive": {
+      "name": "Dưới Chân Là Hang",
+      "desc": "Kẻ trúng vuốt của Xuyên Sơn bị [Sụt Hố] 2 hiệp: giảm 15% tốc độ. Mọi nhát vuốt của nàng vào kẻ đang Sụt Hố chắc chắn chí mạng."
+    },
+    "basic": {
+      "name": "Trồi Sau Lưng",
+      "power": 1.2,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Chui xuống đất, trồi lên ngay sau lưng địch hàng sau có % máu thấp nhất rồi chém một nhát, gây 120% Công."
+    },
+    "ultimate": {
+      "name": "Rỗng Ruột Núi",
+      "power": 1.6,
+      "target": "aoe",
+      "hits": 7,
+      "desc": "Đào rỗng nền dưới chân cả đội địch cho chúng sụp kẹt ngang ngực, trồi lên từng hố chém từng kẻ 90% Công, rồi giáng vuốt phá tung cả hố, mỗi địch chịu thêm 70% Công."
+    }
+  }
+}
