@@ -37,3 +37,15 @@ Tịch Dao dùng `roster-open-eyes.webp`, sinh bởi `buildTichDaoCampaignAssets
 - Pipeline có cổng 9b landmark để tướng sau không lặp lại. Còn thiếu landmark từ trước: Thầy Mo (`master-reference-v1.png`),
   Đinh Lôi (`owner-portrait.webp`).
 
+## Cập nhật 01/01/2027: ảnh cận mặt riêng cho thẻ tướng (anh: "làm nét ảnh đại diện toàn bộ tướng trong giao diện tướng")
+
+- Thẻ phóng vào mặt nên ảnh chân dung toàn thân 569x446 bị kéo to 2 đến 3,6 lần trên máy 3x. Nay mỗi tướng có thêm
+  `assets/characters/<slug>/roster-avatar-<sha8>.webp`, 408x552, mắt ở (204,192), mặt rộng 145,92 px. Chỉ danh sách Tướng và Đồ Giám dùng;
+  `portrait-*.webp` giữ nguyên cho các màn khác và cho hero-doctor.
+- Bảng `ROSTER_AVATARS` trong `src/domain/hero/roster-portrait.mjs` (và bản chép trong `src/ui/folded/hero-roster-phase-a-v4-body.html`)
+  lấy đường dẫn chân dung làm khoá. Đổi chân dung thì thẻ tự dùng chân dung mới, không giữ ảnh cũ; chạy lại script để có ảnh nét.
+  Tướng mới chưa có dòng trong bảng vẫn hiện bình thường bằng chân dung.
+- Tạo ảnh: `python3 scripts/hero/roster-avatar.py <slug> [--masters <thư mục>]` (đầu file ghi thư viện và mô hình cần có). Landmark phải đúng trước.
+  Có khung ảnh gốc 1920x1080 gửi đi làm clip thì dùng khung đó, nét hơn hẳn ô `detail` trong game.
+- Xem ảnh ở cỡ thẻ trước khi commit: đúng mặt, mở mắt, không viền xanh, không cắt mũ. `scripts/qa-roster-avatars.mjs` chụp màn thật cỡ iPhone 3x
+  và đo độ kéo to từng thẻ; `tests/roster-avatar.test.mjs` khoá tên băm, kích thước, dung lượng.
