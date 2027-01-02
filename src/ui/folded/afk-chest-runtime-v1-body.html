@@ -960,7 +960,7 @@ const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
   ? createCampaignResourcePackCache({
       maxDecodedBytes: 96 * 1024 * 1024,
       maxLoading: 2,
-      clearDelayMs: 10_000,
+      clearDelayMs: 60_000,
       makeImage: () => { const image = new Image(); image.decoding = 'async'; return image; },
       load: (pack, image) => new Promise((resolve, reject) => {
         if (!image) { reject(new Error('campaign image unavailable')); return; }
@@ -1113,7 +1113,7 @@ function campaignPagedSprite(base, pack, time) {
   if(base.durations){for(;frame<base.frames-1&&elapsed>=base.durations[frame];frame++)elapsed-=base.durations[frame];}
   else frame=Math.min(base.frames-1,Math.floor(elapsed/Math.max(1,base.ms||1)));
   const page=Math.floor(frame/pack.pageFrames);
-  return {spec:{...base,...pack.pages[page],frameIndex:frame%pack.pageFrames},poster:pack.poster?{...base,...pack.poster,frameIndex:0}:null};
+  return {spec:{...base,...pack.pages[page],frameIndex:frame%pack.pageFrames},next:pack.pages[page+1]?{...base,...pack.pages[page+1]}:null,poster:pack.poster?{...base,...pack.poster,frameIndex:0}:null};
 }
 const runSpecs = {
   thay_mo: {src:'assets/owner-refresh-20261018/thay-run.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:240,foot:440,body:420,playbackRate:1},
@@ -1262,7 +1262,8 @@ const sceneImageOwner=(function createCampaignSceneImageOwner(options) {
       record.retryAt = now(); redraw();
     }
   }
-  return { image, beginFrame, endFrame, clear };
+  const failed = src => !!images.get(src)?.failed;
+  return { image, beginFrame, endFrame, clear, failed, holds: src => images.has(src) };
 })({
   images:sceneImages,cache:sceneResourceCache,packFor:campaignPackFor,
   makeImage:()=>new Image(),getScope:()=>sceneState.scope,
@@ -1274,6 +1275,19 @@ function releaseSceneAtlases(){sceneImageOwner.clear();}
 try{window.__HV_CAMPAIGN_RELEASE_ATLASES=releaseSceneAtlases;}catch(_){}
 function emptySceneImage(){return {complete:false,naturalWidth:0,naturalHeight:0};}
 function imageForScene(src,spec=null){return sceneImageOwner.image(src,spec);}
+// Hình đang hiện thì giữ nguyên tới khi hình kế tiếp tải xong: không để trống, không nhảy sang chân dung rồi nhảy về.
+const sceneHeldArt=new Map();
+const sceneReady=image=>!!image?.complete&&image.naturalWidth>0;
+// Còn đang chờ thì đồng hồ diễn đứng lại; tệp hỏng thì diễn tiếp bằng hình đang có.
+function sceneWaits(src){if(!sceneImageOwner.failed(src))sceneState.farmReady=false;}
+function sceneHold(key,image,spec,frame,tag=''){
+  if(sceneReady(image)){const held=sceneHeldArt.get(key);sceneHeldArt.set(key,{spec,frame,tag,since:held?.since??performance.now()});return null;}
+  const held=sceneHeldArt.get(key);
+  if(!held||held.tag!==tag||!sceneImageOwner.holds(held.spec.src))return null;
+  const shown=imageForScene(held.spec.src,held.spec);
+  return sceneReady(shown)?{...held,image:shown}:null;
+}
+try{const pack=window.HV_PACK;if(pack)pack.busy=()=>{const c=sceneState.active?sceneResourceCache.inspect():null;return !!c&&c.loading+c.queued>0;};}catch(_){}
 
 Object.assign(runSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/run.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":216.668}});
 Object.assign(farmAttackSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/basic.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":216.668}});
@@ -1461,10 +1475,12 @@ function drawCampaignBasicVfx(ctx,actor,farm,w,h,size) {
   const p=Math.min(1,(beat-.48)/.20),map=campaignMapView(w,h,farm.center),mob=farm.mobs[actor.target];
   const pose=campaignFarmActorPose(actor,w,h,farm),tx=map.left+mob.worldX*map.width,ty=map.top+mob.worldY*map.height-size*.45;
   const x=pose.x+(tx-pose.x)*p,y=pose.y-pose.bodyH*.55+(ty-(pose.y-pose.bodyH*.55))*p;
-  const sampled=campaignPagedSprite(base,farmVfxPacks[key],Math.min(base.frames-1,Math.floor((beat-.48)/.34*base.frames))*base.ms),spec=sampled.spec;
-  const image=imageForScene(spec.src,spec);
-  if(!image?.complete||image.naturalWidth<1){sceneState.farmReady=false;return;}
-  const frame=spec.frameIndex??Math.min(base.frames-1,Math.floor((beat-.48)/.34*base.frames)),scale=Math.min(pose.bodyH*.8/spec.cellH,pose.bodyH*1.6/spec.cellW,w*.22/spec.cellW);
+  const sampled=campaignPagedSprite(base,farmVfxPacks[key],Math.min(base.frames-1,Math.floor((beat-.48)/.34*base.frames))*base.ms);let spec=sampled.spec;
+  let image=imageForScene(spec.src,spec),frame=spec.frameIndex??Math.min(base.frames-1,Math.floor((beat-.48)/.34*base.frames));
+  const held=sceneHold('vfx:'+actor.id,image,spec,frame,farm.cycle+':'+Math.round(farm.elapsed-actor.attackTime));
+  if(!sceneReady(image)){sceneWaits(spec.src);if(!held)return;image=held.image;spec=held.spec;frame=held.frame;}
+  else if(sampled.next)imageForScene(sampled.next.src,sampled.next);
+  const scale=Math.min(pose.bodyH*.8/spec.cellH,pose.bodyH*1.6/spec.cellW,w*.22/spec.cellW);
   ctx.save();ctx.translate(x,y);ctx.scale(pose.facing,1);
   ctx.drawImage(image,frame%spec.cols*(spec.strideW||spec.cellW)+(spec.pad||0),Math.floor(frame/spec.cols)*(spec.strideH||spec.cellH)+(spec.pad||0),spec.cellW,spec.cellH,-spec.pivot*scale,-spec.foot*scale,spec.cellW*scale,spec.cellH*scale);ctx.restore();
 }
@@ -1480,6 +1496,7 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   const monster=farm.world.monster;
   const image=imageForScene(monster.src,monster);
   const ready=image.complete&&image.naturalWidth>0;
+  if(!ready&&farm.phase!=='march')sceneWaits(monster.src);
   if(layer==='monsters-back'||layer==='monsters-front') {
     // Attack atlases are requested with their spec only by the attacking actor.
 
@@ -1508,6 +1525,7 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   }
   // DOM-derived chest target stays aligned when the HUD or viewport changes.
   const chest=sceneState.chestPoint||{x:w*.12,y:h-42};
+  for(const src of ['assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp','assets/items/materials/gold.png'])imageForScene(src);
   let arriving=false;
   for(const loot of farm.loot) {
     const p=project(farm.mobs[loot.target]),ox=(loot.item?1:-1)*13;
@@ -1534,6 +1552,8 @@ function drawSceneContents(time) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const preparing = Boolean(sceneState.draft);
+  // Rời màn hay vào trận là hình đã được trả lại: bắt đầu từ dáng đứng, hiện dần như lần đầu.
+  for (const [key, held] of sceneHeldArt) if (!sceneImageOwner.holds(held.spec.src)) { sceneHeldArt.delete(key); sceneState.actorSeen?.delete(key); }
   // Only the visual farm clock waits. AFK accrual still uses its domain clock.
   sceneState.farmReady=true;
   const enemies = preparing ? preparationEnemies() : [];
@@ -1616,18 +1636,21 @@ function drawSceneContents(time) {
       const attackSprite=attack?campaignPagedSprite(attackBase,farmAttackPacks[artId],pose.castTime):null;
       const attackImage=attackSprite?imageForScene(attackSprite.spec.src,attackSprite.spec):null;
       const readyAttack=attackImage?.complete&&attackImage.naturalWidth>0;
-      if(attack&&!readyAttack)sceneState.farmReady=false;
+      if(attack&&!readyAttack)sceneWaits(attackSprite.spec.src);
+      else if(attackSprite?.next)imageForScene(attackSprite.next.src,attackSprite.next);
       const prepClock = preparing ? sceneState.preparationIdleStarts : null;
       const firstPaintAt = prepClock?.get(artId);
       const idleTime = prepClock ? (firstPaintAt == null ? 0 : Math.max(0, time - firstPaintAt)) : time;
-      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,idleTime):null;
+      const artKey=(pick.enemy?'foe:':'')+artId,held=sceneHeldArt.get(artKey);
+      // Chưa có tấm nào thì lấy dáng đứng trước; có rồi mới đổi sang chạy, đánh.
+      const preparation=preparing||farm?.phase!=='march'||!held||farm.elapsed>2500?preparationSpriteFor(pick,idleTime):null;
       const running=pose?.moving||farm?.phase==='march';
       const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(time%(runBase.frames*runBase.ms))):null;
       const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId]||storyBossSpec(pick);
       const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
       let drawSpec = spec;
       // Request the small, full-body idle first; a portrait is not an idle pose.
-      const standby = preparation?.poster;
+      const standby = preparation?.poster && !held ? {...preparation.poster, loadPriority: 1} : preparation?.poster;
       const standbyImage = standby ? imageForScene(standby.src, standby) : null;
       let image = imageForScene(spec?.src || enemyArt?.src || portraitSrc(pick.id, 'master'), spec);
       if (preparing && preparationBodiesReady && preparation?.next) {
@@ -1636,25 +1659,42 @@ function drawSceneContents(time) {
         if (prepClock && firstPaintAt == null && image.complete && image.naturalWidth > 0) prepClock.set(artId, time);
         if (!reducedMotion.matches && (!prepClock || prepClock.has(artId))) imageForScene(preparation.next.src, preparation.next);
       }
+      const wanted = drawSpec, poseKind = readyAttack ? 'attack' : running ? 'run' : 'idle';
+      if (!preparing && running && !sceneReady(image) && held?.pose !== 'run') sceneWaits(spec?.src);
+      const frameNow = wanted ? wanted.frameIndex ?? frameAt(wanted, readyAttack ? pose.castTime : time) : 0;
+      let heldFrame = null;
+      if (wanted) {
+        const keep = sceneHold(artKey, image, wanted, frameNow);
+        if (sceneReady(image)) sceneHeldArt.get(artKey).pose = poseKind;
+        else if (keep) {
+          // Dáng đứng và dáng chạy là vòng lặp nên vẫn cử động; đòn đánh thì giữ khung cuối.
+          image = keep.image; drawSpec = keep.spec;
+          heldFrame = keep.pose === 'attack' || keep.spec.frameIndex != null ? keep.frame : frameAt(keep.spec, time);
+        }
+      }
       if ((!image.complete || image.naturalWidth < 1) && standbyImage?.complete && standbyImage.naturalWidth > 0) {
         image = standbyImage; drawSpec = standby;
       }
-      if ((!image.complete || image.naturalWidth < 1) && spec && !pick.enemy && !preparing) {
-        // A hero must not disappear while its atlas is loading or was denied by
-        // budget. Use a small authored portrait as a temporary visual fallback.
+      if ((!image.complete || image.naturalWidth < 1) && spec && !pick.enemy && !preparing && sceneImageOwner.failed(spec.src) && (!standby || sceneImageOwner.failed(standby.src))) {
+        // Chỉ khi tấm của tướng thật sự hỏng mới dùng chân dung thay, không dùng trong lúc đang tải.
         const fullBody=preparationIdlePacks[artId]?.poster;
         const fallback = imageForScene(fullBody?.src||portraitSrc(pick.id, 'master'),fullBody?{...fullBody,loadPriority:1}:null);
         if (fallback.complete && fallback.naturalWidth > 0) { image = fallback; drawSpec = fullBody?{...spriteSpecs[artId],...fullBody,frameIndex:0}:null; }
       }
       if (!image.complete || image.naturalWidth < 1) return;
       ctx.save();
+      // Lần đầu có hình thì hiện dần, không bật ra đột ngột.
+      if (!preparing && !reducedMotion.matches) {
+        if (!sceneState.actorSeen?.has(artKey)) (sceneState.actorSeen ||= new Map()).set(artKey, performance.now());
+        ctx.globalAlpha = Math.min(1, .15 + (performance.now() - sceneState.actorSeen.get(artKey)) / 250);
+      }
       if (actor && !farmAttackSpecs[campaignActorArtId(pick.id)] && actor.attackTime >= 0) {
         const lean = Math.sin(actor.attackTime / actor.duration * Math.PI) * .08;
         ctx.translate(x,y); ctx.rotate(lean); ctx.translate(-x,-y);
       }
       if ((pose && pose.facing < 0) || (pick.enemy && !drawSpec?.facesParty)) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
       if (drawSpec) {
-        const frame = drawSpec.frameIndex ?? frameAt(drawSpec, readyAttack ? pose.castTime : time), scale = bodyH / drawSpec.body;
+        const frame = heldFrame ?? drawSpec.frameIndex ?? frameAt(drawSpec, readyAttack ? pose.castTime : time), scale = bodyH / drawSpec.body;
         const sx = frame % drawSpec.cols * (drawSpec.strideW || drawSpec.cellW) + (drawSpec.pad || 0);
         const sy = Math.floor(frame / drawSpec.cols) * (drawSpec.strideH || drawSpec.cellH) + (drawSpec.pad || 0);
         const registration=drawSpec.registration||{},registeredScale=registration.scale||1;
@@ -1682,7 +1722,9 @@ function sceneTick(time) {
     return;
   }
   if (time - sceneState.lastFrame >= 32) {
-    if (!sceneState.draft && !reducedMotion.matches && sceneState.farmReady!==false) sceneState.farmTime += Math.min(100, time - sceneState.lastFrame);
+    // Chờ hình tối đa 12 giây rồi diễn tiếp bằng hình đang có, không đứng mãi vì một tệp.
+    sceneState.farmHeldMs = sceneState.farmReady===false ? (sceneState.farmHeldMs||0) + Math.min(100, time - sceneState.lastFrame) : 0;
+    if (!sceneState.draft && !reducedMotion.matches && (sceneState.farmReady!==false || sceneState.farmHeldMs > 12000)) sceneState.farmTime += Math.min(100, time - sceneState.lastFrame);
     drawScene(time); sceneState.lastFrame = time;
   }
   if (!reducedMotion.matches) sceneState.raf = scheduleSceneFrame();

@@ -1,7 +1,8 @@
 // Đo chờ tải như người chơi iPhone trên 4G: lần đầu mở game, mở chi tiết tướng, vào trận, mở lại lần hai.
 // Máy chủ riêng bóp băng thông và độ trễ ở phía server (bóp bằng CDP không chạm tới service worker),
 // trả header cache giống vercel.json. Không phải Safari thật.
-//   node scripts/qa-asset-pack-measure.mjs <nhãn>     env: MBPS=9 RTT=170 OUT=evidence/asset-pack
+//   node scripts/qa-asset-pack-measure.mjs <nhãn> [--afk]   (--afk: chỉ soi màn treo máy khi hình chưa có sẵn)
+//       env: MBPS=9 RTT=170 OUT=evidence/asset-pack
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { gzipSync } from 'node:zlib';
@@ -74,7 +75,9 @@ const probe = `(()=>{
   P0.drawImage=function(im,...a){const r=draw.call(this,im,...a);
     if(im&&im.src&&im.complete!==false){const k=String(im.src).replace(/^.*\\/assets\\//,'');window.__drawn[k]??=Date.now();
       const id=this.canvas.id;if(/DetailIdle$/.test(id)&&this.canvas.isConnected){const h=window.ST&&0||document.querySelector('#hdBody .hstage')?.dataset.heroId;if(h){if(/detail-poster/.test(k))window.__hvPosterAt[h]??=Date.now();else window.__detail[h]??=Date.now();}}}
+    const farm=window.__afk;if(farm&&this.canvas===farm.canvas&&im?.src)farm.now.push(String(im.src).replace(/^.*\\/assets\\//,''));
     return r;};
+  const wipe=P0.clearRect;P0.clearRect=function(...a){const farm=window.__afk;if(farm&&this.canvas===farm.canvas){farm.frames.push([Math.round(performance.now()-farm.t0),farm.now]);farm.now=[];}return wipe.apply(this,a);};
 })()`;
 const frame = 'document.getElementById("hvBattleFrame").contentWindow';
 const report = { label, revision: process.env.GITHUB_SHA || 'local', net: { MBPS, RTT }, note: 'Chromium giả lập iPhone 390x844@3, không phải Safari thật' };
@@ -113,6 +116,33 @@ async function heroes(run, name) {
     if (!first.anim) { await page.wait(`!!window.__detail['${id}']`, 60000).catch(() => {}); first.anim = await page.evaluate(`window.__detail['${id}']||0`); }
     run.detail[id] = { hienHinhMs: Math.min(...[first.anim, first.poster].filter(Boolean)) - at, dienHoatMs: first.anim ? first.anim - at : null };
     if (id === LOOK[0]) await shot(name + '-chi-tiet');
+  }
+}
+// Đội toàn tướng chưa tải, kho và cache trống, mạng 4G: từ lúc hiện hình lần đầu, không tướng nào được mất hình hay thành chân dung.
+async function afk(run) {
+  const team = ['khiet_dan', 'nyx', 'tuyet_vo_ngan', 'hoa_co', 'huyet_anh', 'kim_tien'];
+  net.rate = 1e9; await visit(run, 'treo-may');
+  await page.evaluate(`window.HV_PACK.stop();P.squad=${JSON.stringify(team)}.map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));persist()`);
+  await sleep(1500);
+  await page.send('Network.clearBrowserCache'); await page.send('Storage.clearDataForOrigin', { origin, storageTypes: 'cache_storage' });
+  net.rate = MBPS * 125000; net.next = 0;
+  await page.evaluate("document.getElementById('hubScreen')&&navTo('hub')"); await sleep(400);
+  await page.click('#hubScreen [data-art-go="campaign"]');
+  await page.wait('(()=>{const m=document.getElementById("hvCampMap");return !!m&&!m.hidden})()', 30000);
+  const t = Date.now();
+  await page.evaluate("window.__afk={canvas:document.querySelector('#hvCampaignScene canvas'),t0:performance.now(),now:[],frames:[]}");
+  await page.click('#hvCampMap [data-cm-go]');
+  await page.wait('!document.getElementById("hvCampaignScene").hidden', 30000);
+  await page.evaluate("window.__afk.canvas=document.querySelector('#hvCampaignScene canvas')");
+  for (const wait of [1500, 3500, 8000, 14000, 20000]) { await sleep(wait); await shot('treo-may-' + Math.round((Date.now() - t) / 1000) + 's'); }
+  const frames = await page.evaluate('window.__afk.frames'); run.squad = await page.evaluate('savedSceneSquad?.().map(p=>p.id)').catch(() => null);
+  run.frames = frames.length; run.traffic = traffic(t); run.heroes = {};
+  for (const id of team) {
+    const dir = new RegExp('^characters/(?:[a-z0-9-]+/)?' + id.replace(/_/g, '[-_]') + '/'), face = /portrait|roster|card|master/;
+    const seen = frames.map(([at, files]) => [at, files.filter(f => dir.test(f))]), from = seen.findIndex(([, files]) => files.length);
+    const after = from < 0 ? [] : seen.slice(from);
+    run.heroes[id] = { firstMs: seen[from]?.[0] ?? null, frames: after.length, gone: after.filter(([, files]) => !files.length).length,
+      portrait: after.filter(([, files]) => files.length && files.every(f => face.test(f))).length, sheets: [...new Set(after.flatMap(([, files]) => files))].map(f => f.split('/').slice(1).join('/')) };
   }
 }
 async function battle(run, name) {
@@ -162,6 +192,8 @@ try {
   await page.send('Storage.clearDataForOrigin', { origin, storageTypes: 'cache_storage,service_workers,indexeddb' });
   await sleep(500); net.log.length = 0; net.rate = MBPS * 125000; net.next = 0;
 
+  if (process.argv.includes('--afk')) await afk(report.treoMay = {});
+  else {
   const first = report.lanDau = {};
   await visit(first, 'lan-dau'); await heroes(first, 'lan-dau'); await battle(first, 'lan-dau');
   first.tongMB = traffic(first.t0).MB;
@@ -169,10 +201,11 @@ try {
   const again = report.lanHai = {};
   await visit(again, 'lan-hai'); await heroes(again, 'lan-hai'); await battle(again, 'lan-hai');
   again.tongMB = traffic(again.t0).MB;
+  }
   report.errors = page.events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails.exception?.description || e.params.exceptionDetails.text).slice(0, 10);
   report.http404 = [...new Set(net.log.filter(r => r.status === 404).map(r => r.name))];
   report.pack = await page.evaluate('window.HV_PACK?.inspect?.()||null');
-  report.ok = !report.errors.length;
+  report.ok = !report.errors.length && (!report.treoMay || Object.values(report.treoMay.heroes).every(h => h.frames > 20 && !h.gone && !h.portrait));
 } catch (error) {
   report.ok = false; report.error = String(error.stack || error); await shot('loi');
 } finally {

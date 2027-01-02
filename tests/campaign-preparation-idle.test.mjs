@@ -121,7 +121,8 @@ test('real preparation draw uses a full-body idle when a page is delayed, then r
       return { src, complete: ready, naturalWidth: ready ? spec.atlasWidth : 0 };
     }
   });
-  vm.runInContext(extract('drawSceneContents'), context);
+  vm.runInContext('const sceneHeldArt=new Map(),sceneImageOwner={failed:()=>false,holds:()=>true},performance={now:()=>0},sceneReady=image=>!!image?.complete&&image.naturalWidth>0;'
+    + extract('sceneWaits') + extract('sceneHold') + extract('drawSceneContents'), context);
   context.drawSceneContents(0);
   assert.equal(drawn.length, 2);
   for (const args of drawn) assert.match(args[0].src, /\/idle-/);

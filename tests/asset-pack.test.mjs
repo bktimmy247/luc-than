@@ -22,7 +22,7 @@ test('gói: mọi tệp có thật trong dist, đúng dung lượng và mã băm
     assert.equal(data.length, size, path);
     assert.equal(createHash('sha256').update(data).digest('hex').slice(0, 8), hash, path);
   }
-  const used = new Set([pack.ui, pack.battle, pack.later, pack.scenes, ...Object.values(pack.heroes).flatMap(h => [h.d, h.b, h.s, h.u])].flat(2));
+  const used = new Set([pack.ui, pack.battle, pack.later, pack.scenes, ...Object.values(pack.heroes).flatMap(h => [h.d, h.b, h.s, h.u, h.f || []])].flat(2));
   assert.equal(used.size, pack.files.length, 'không có tệp thừa');
 });
 
@@ -36,6 +36,7 @@ test('gói: mọi tướng authored có hình chi tiết, thân đứng chờ, �
     for (const key of ['idle', 'run', 'basic', 'hit', 'fall-die', 'ultimate']) for (const page of hero.clips[key]?.pages || []) assert.ok(files.has(page.src), hero.id + ' ' + page.src);
     assert.ok(row.d.length >= 1, hero.id);
   }
+  for (const id of ['linh_dong', 'luc_anh', 'thay_mo', 'ky_van']) assert.ok(pack.heroes[id].f?.length > 5, 'hình treo máy riêng của ' + id);
 });
 
 test('ảnh chờ: đủ cho mọi idle chi tiết và đúng cỡ một ô', async () => {

@@ -128,6 +128,13 @@ export async function installAssetPack(root) {
   if (missing.length) console.warn('Asset pack: bỏ tệp không còn trong src/ui/asset-pack-shared.json: ' + missing.join(', '));
   for (const key of Object.keys(shared)) shared[key] = shared[key].filter(exists);
   const avatars = Object.values(groups).flatMap(group => group.face.filter(file => /\/roster-avatar-/.test(file)));
+  // Màn treo máy vẽ vài tướng đời đầu bằng các trang nhỏ riêng, trong trận không dùng tới.
+  const farm = {};
+  for (const file of unique(host.match(PATH_RE) || [])) {
+    const page = file.match(/^assets\/characters\/(?:(?:preparation-idle|campaign-(?:atk|vfx|run))-v1\/([^/]+)|([^/]+)\/campaign)\//);
+    const slug = page && (page[2] || ids[page[1]] || page[1].replace(/_/g, '-'));
+    if (slug && exists(file)) (farm[slug] ||= []).push(file);
+  }
   const pack = {
     ui: unique([...shared.ui, ...avatars, ...Object.values(posters)]).map(add),
     battle: unique([...shared.battle, 'assets/../battle.html']).map(add),
@@ -136,7 +143,7 @@ export async function installAssetPack(root) {
     heroes: Object.fromEntries(Object.entries(ids).filter(([, slug]) => groups[slug]).sort(([a], [b]) => a.localeCompare(b)).map(([id, slug]) => {
       const group = groups[slug];
       return [id, { d: unique([...(detail[id] ? [detail[id].src] : group.detail), ...group.face.filter(file => /\/portrait-/.test(file)), ...group.look]).map(add),
-        b: group.body.map(add), s: group.skill.map(add), u: group.ult.map(add) }];
+        b: group.body.map(add), s: group.skill.map(add), u: group.ult.map(add), ...(farm[slug] && { f: farm[slug].map(add) }) }];
     })),
     files
   };

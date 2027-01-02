@@ -78,7 +78,7 @@ export function installFarmAttackSpecs(root) {
   const pre = '    // Attack atlases are requested with their spec only by the attacking actor.';
   if (out.split(pre).length !== 2) throw new Error('FARM_SPECS: prefetch anchor not found');
   out = out.replace(pre, pre + '\n    if(farm.phase!==\'march\')for(const actor of farm.actors){const k=campaignActorArtId(actor.id),a=farmAttackSpecs[k];'
-    + 'if(a){const first=campaignPagedSprite(a,farmAttackPacks[k],0).spec;imageForScene(first.src,first);}}');
+    + 'if(a&&actor.attackTime<0&&farm.elapsed<actor.engageAt+6500){const first=campaignPagedSprite(a,farmAttackPacks[k],0).spec;imageForScene(first.src,first);}}');
   // Six idle pages + run pages + six attack pages do not fit the old scene budget (64 MiB on phones, 96 MiB on
   // desktop): the later heroes' attacks were refused every round. 128 MiB on both - still below the 144 MiB the
   // battle already runs at on phones, and the scene releases its pages when a battle opens.
