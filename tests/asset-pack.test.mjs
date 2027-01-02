@@ -50,10 +50,10 @@ test('ảnh chờ: đủ cho mọi idle chi tiết và đúng cỡ một ô', as
   for (const src of Object.values(posters)) assert.ok(ui.has(src), src);
 });
 
-function fakeWorker({ hit = null, broken = false } = {}) {
+function fakeWorker({ hit = null, broken = false, stuck = false } = {}) {
   const handlers = {}, calls = [];
   const self = { addEventListener: (name, fn) => { handlers[name] = fn; }, location: { origin: ORIGIN }, skipWaiting() {}, clients: { claim() {} } };
-  vm.runInNewContext(read('src/sw.js'), { self, URL, caches: { open: async () => { if (broken) throw new Error('đầy'); return { match: async key => { calls.push(key); return hit; } }; } }, fetch: async () => 'mạng' });
+  vm.runInNewContext(read('src/sw.js'), { self, URL, Date, clearTimeout, setTimeout: (fn, ms) => setTimeout(fn, ms / 50), caches: { open: () => stuck ? new Promise(() => { calls.push('chờ'); }) : Promise.resolve().then(() => { if (broken) throw new Error('đầy'); return { match: async key => { calls.push(key); return hit; } }; }) }, fetch: async () => 'mạng' });
   return { calls, ask(path, { method = 'GET', headers = {} } = {}) {
     let answer = null;
     handlers.fetch({ request: { method, url: path.startsWith('http') ? path : ORIGIN + path, headers: { has: name => name in headers } }, respondWith: value => { answer = value; } });
@@ -64,12 +64,16 @@ test('service worker: chỉ trả hình đã cất, HTML/API/nhạc theo đoạn
   const worker = fakeWorker({ hit: 'kho' });
   assert.equal(await worker.ask('/assets/a.webp'), 'kho');
   assert.deepEqual(worker.calls, ['/assets/a.webp']);
-  for (const [path, options] of [['/'], ['/battle.html?embedded=1'], ['/api/health'], ['/asset-pack.json'], ['/assets/a.webp?v=2'], ['https://khac.test/assets/a.webp'],
+  for (const [path, options] of [['/'], ['/battle.html?embedded=1'], ['/api/health'], ['/asset-pack.json'], ['/assets/qa/x.js'], ['/assets/a.json'], ['/assets/a.webp?v=2'], ['https://khac.test/assets/a.webp'],
     ['/assets/a.mp3', { headers: { range: 1 } }], ['/assets/a.webp', { headers: { 'x-hv-pack': 1 } }], ['/assets/a.webp', { method: 'HEAD' }]]) assert.equal(worker.ask(path, options), null, path);
   assert.equal(await worker.ask('/battle.html?embedded=1&session=x&pack=1'), 'kho');
   assert.equal(worker.calls.at(-1), '/battle.html');
   assert.equal(await fakeWorker().ask('/assets/a.webp'), 'mạng', 'chưa có trong kho');
   assert.equal(await fakeWorker({ broken: true }).ask('/assets/a.webp'), 'mạng', 'kho hỏng vẫn chơi được');
+  const jammed = fakeWorker({ stuck: true });
+  assert.equal(await jammed.ask('/assets/a.webp'), 'mạng', 'kho kẹt thì hết hạn chờ là ra mạng');
+  assert.equal(await jammed.ask('/assets/b.webp'), 'mạng');
+  assert.equal(jammed.calls.length, 1, 'kẹt một lần thì các hình sau không phải chờ nữa');
 });
 
 const body = text => new TextEncoder().encode(text);
@@ -82,13 +86,13 @@ function manifest(content) {
     dich: { d: [], b: [[at('dich-to.webp'), at('dich-nho.webp')]], s: [], u: [at('dich-u.webp')] } } };
 }
 const CONTENT = { '../battle.html': '<trận>', 'nhac.mp3': 'nhạc', 'ui.webp': 'ui', 'san.webp': 'sân', 'an-d.webp': 'd', 'an-b.webp': 'bb', 'an-s.webp': 'sss', 'an-u.webp': 'uuuu', 'dich-to.webp': 'to', 'dich-nho.webp': 'nho', 'dich-u.webp': 'du' };
-function client({ content = CONTENT, kho = new Map(), respond, storage = true } = {}) {
+function client({ content = CONTENT, kho = new Map(), respond, storage = true, jam = '' } = {}) {
   const asked = [];
   const url = key => new URL(key, ORIGIN).pathname;
-  const cache = { match: async key => kho.get(url(key))?.clone(), put: async (key, value) => { kho.set(url(key), value); }, delete: async key => kho.delete(url(key)), keys: async () => [...kho.keys()].map(key => ({ url: ORIGIN + key })) };
+  const cache = { match: async key => kho.get(url(key))?.clone(), put: async (key, value) => { if (jam === 'put') return new Promise(() => {}); kho.set(url(key), value); }, delete: async key => kho.delete(url(key)), keys: () => jam === 'keys' ? new Promise(() => {}) : Promise.resolve([...kho.keys()].map(key => ({ url: ORIGIN + key }))) };
   const window = { location: {}, addEventListener() {}, navigator: { userAgent: 'iPhone', ...(storage ? { serviceWorker: { register: async () => ({}) } } : {}) }, caches: storage ? {} : undefined };
   window.top = window;
-  const context = { window, location: { pathname: '/' }, document: { baseURI: ORIGIN + '/', hidden: false }, caches: { open: async () => cache }, URL, Response, Blob, AbortController, setTimeout, clearTimeout, console,
+  const context = { window, location: { pathname: '/' }, document: { baseURI: ORIGIN + '/', hidden: false }, caches: { open: async () => cache }, URL, Response, Blob, AbortController, setTimeout: jam ? (fn, ms) => setTimeout(fn, ms / 50) : setTimeout, clearTimeout, console,
     fetch: async (path, options) => {
       if (path === 'asset-pack.json') return new Response(JSON.stringify(manifest(content)));
       const name = path.replace('assets/', ''); asked.push(name);
@@ -133,6 +137,11 @@ test('tệp lỗi, tệp cụt, máy không có kho: không kẹt và không c�
   assert.ok(broken.pack.has('assets/ui.webp')); assert.ok(!broken.pack.has('assets/an-b.webp')); assert.ok(!broken.kho.has('/assets/an-s.webp'));
   const offline = client({ respond: () => { throw new Error('mất mạng'); } });
   assert.equal(await offline.pack.firstRun({ squad: ['an'], foes: ['dich'] }), false);
+  for (const jam of ['put', 'keys']) {
+    const stuck = client({ jam });
+    assert.equal(await stuck.pack.firstRun({ squad: ['an'] }), true, 'kho kẹt (' + jam + ') vẫn tải xong và vào được game');
+    assert.equal(stuck.pack.page(), false);
+  }
   const bare = client({ storage: false });
   assert.equal(await bare.pack.firstRun({ squad: ['an'] }), true);
   assert.equal(plain(bare.pack.inspect()).stored, false);

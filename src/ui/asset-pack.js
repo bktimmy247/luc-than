@@ -14,8 +14,13 @@
   const lowMemory = /iPad|iPhone|iPod/i.test(String(nav.userAgent || '')) || (nav.platform === 'MacIntel' && Number(nav.maxTouchPoints || 0) > 1);
   const heroKey = id => { const raw = String(id || '').replace(/^hero_splus_/, '').replace(/-/g, '_'); return pack?.heroes[raw] ? raw : null; };
 
-  let pack = null, store = null, dirty = 0, saveTimer = 0, paused = false, rush = 0, stopped = false, diskFull = false;
+  let pack = null, store = null, jams = 0, dirty = 0, saveTimer = 0, paused = false, rush = 0, stopped = false, diskFull = false;
   const have = new Set(), known = Object.create(null), flights = new Map();
+  // Lệnh với kho có thể treo vĩnh viễn khi trình duyệt kẹt kho: quá hạn thì coi như máy không có kho.
+  const within = (ms, work) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('kho không trả lời')), ms);
+    Promise.resolve(work).then(resolve, reject).finally(() => clearTimeout(timer));
+  });
   const stats = { bytes: 0, files: 0, failed: 0 };
 
   async function open() {
@@ -27,10 +32,10 @@
       if (window.caches && nav.serviceWorker) {
         // Không chờ worker: lượt tải đầu tiên chạy được cả khi nó chưa kịp nhận trang.
         nav.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
-        store = await caches.open(CACHE);
-        await takeStock(next);
+        store = await within(3000, caches.open(CACHE));
+        await within(5000, takeStock(next));
       }
-    } catch (_) { store = null; }
+    } catch (_) { store = null; have.clear(); }
     pack = next;
     return pack;
   }
@@ -52,7 +57,7 @@
   }
   async function saveIndex() {
     clearTimeout(saveTimer); saveTimer = 0; dirty = 0;
-    try { await store?.put(INDEX_KEY, new Response(JSON.stringify(known), { headers: { 'Content-Type': 'application/json' } })); } catch (_) {}
+    try { if (store) await within(5000, store.put(INDEX_KEY, new Response(JSON.stringify(known), { headers: { 'Content-Type': 'application/json' } }))); } catch (_) {}
   }
   function noteSaved() {
     if (++dirty >= 12) { saveIndex(); return; }
@@ -83,12 +88,13 @@
         parts.push(data); got = data.byteLength; onBytes?.(got);
       }
       if (got !== file[1]) throw new Error(url + ' size ' + got);
+      clearTimeout(timer);
       if (store && !diskFull) {
         try {
           const key = keyOf(file);
-          await store.put(key, new Response(new Blob(parts, { type }), { headers: { 'Content-Type': type, 'Content-Length': String(got) } }));
+          await within(8000, store.put(key, new Response(new Blob(parts, { type }), { headers: { 'Content-Type': type, 'Content-Length': String(got) } })));
           known[key] = file[2]; noteSaved();
-        } catch (error) { if (error?.name === 'QuotaExceededError') diskFull = true; }
+        } catch (error) { if (error?.name === 'QuotaExceededError') diskFull = true; else if (++jams > 3) store = null; }
       }
       have.add(i); stats.files++; stats.bytes += got;
       return true;
