@@ -4,6 +4,10 @@ Khi làm hoặc sửa **ultimate** của bất kỳ tướng nào (animation, VF
 
 Khi bắt tay làm ulti, đọc thêm **`docs/VFX-HUONG-DAN-CHI-TIET.md`** (17/12/2026, viết lại 19/12/2026). Đọc mục 0 (thước đo sáng tạo: mỗi tướng một ulti chữ ký, bốn nhịp gồng/phóng/cao trào/dư âm, các lớp cảnh, học game thương mại) và mục 16–19 (vì sao một đợt bị chê tầm thường, lựa chọn đã chốt cho từng tướng, tướng chạy runtime cũ, checklist) trước khi đề xuất. Sổ tay còn có: sổ tay chi tiết cho agent về file và đường đi dữ liệu, các khối `strike`/`sweep`/`wash`/`linger`/`slashes`, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng (`AUTHORED_VFX_HOLD`), vệt chém sắc nét, lấp mép bằng đối xứng, sát thương ulti đánh 1 địch (200% × địch còn sống, trần 600%), quay video trước/sau trong trận thật, test và lỗi có sẵn trên main, làm cùng agent khác.
 
+## Đòn đánh thường (ATK) có lực (26/12/2026)
+
+Khi làm hoặc sửa **đòn đánh thường** của bất kỳ tướng nào (kể cả tướng mới), đọc **`docs/ATK-CO-LUC-GUIDE.md`** trước: luật của chủ dự án, bảy nhịp của một đòn có lực kèm số đo, nhịp nào chỉnh ở file nào, đòn mẫu đã duyệt, và danh sách kiểm trước khi gửi video. Ngắn gọn: tướng lấy đà và đánh bằng thân mình, tăng tốc vào địch, hình với số và tiếng chạm cùng lúc, địch bị hất theo hướng đòn, đánh xong lướt về chỗ; nhỏ hơn hẳn ulti của chính tướng đó.
+
 ## Quy chuẩn tích hợp tướng mới (Bắt buộc từ 19/10/2026)
 
 Khi nhận yêu cầu tích hợp tướng mới vào An Bá Đạo (hoặc "thêm tướng mới", "tích hợp tướng", "làm tướng mới"), agent bắt buộc đọc và làm theo **`docs/HERO-INTEGRATION-STANDARD.md`**.
