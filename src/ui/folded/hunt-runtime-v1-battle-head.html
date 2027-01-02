@@ -11,12 +11,15 @@
     dong_ho_cat_vo: [280, 360],
     crystal: [78, 96]
   });
+  // Owner 01/01/2027: trận nào cũng tải sẵn 16 MB hình boss dù không có boss, chặn hình tướng.
+  // Mỗi hình chỉ được tải khi có đơn vị mang hình đó thật sự lên sân.
   const huntImages = {};
   Object.keys(HUNT_ART).forEach((form) => {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = HUNT_ART[form];
-    huntImages[form] = img;
+    let img = null;
+    Object.defineProperty(huntImages, form, { enumerable: true, get() {
+      if (!img) { img = new Image(); img.decoding = "async"; img.src = HUNT_ART[form]; }
+      return img;
+    } });
   });
 
   function inferHuntForm(unit) {
@@ -235,15 +238,21 @@
     return keys.length ? keys[0] : null;
   }
 
-  const huntAnimImages = {};
+  // Lần đầu vẽ một boss thì lấy trọn bộ động tác của riêng boss đó, để đòn đầu đã có hình.
+  const huntAnimImages = {}, huntAnimLoaded = {};
   Object.keys(HUNT_ANIM).forEach((slugKey) => {
-    huntAnimImages[slugKey] = {};
-    Object.keys(HUNT_ANIM[slugKey].clips).forEach((key) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.src = HUNT_ANIM[slugKey].clips[key].src;
-      huntAnimImages[slugKey][key] = img;
-    });
+    Object.defineProperty(huntAnimImages, slugKey, { enumerable: true, get() {
+      if (!huntAnimLoaded[slugKey]) {
+        const set = huntAnimLoaded[slugKey] = {};
+        Object.keys(HUNT_ANIM[slugKey].clips).forEach((key) => {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = HUNT_ANIM[slugKey].clips[key].src;
+          set[key] = img;
+        });
+      }
+      return huntAnimLoaded[slugKey];
+    } });
   });
   function huntAnimClip(unit, now) {
     if ((unit.hp || 0) <= 0) {
@@ -269,10 +278,10 @@
   }
   function huntAnimDebug() {
     const out = { draws: 0, fails: 0, lastForm: null, lastKey: null, lastState: null, lastErr: null, imgs: {} };
-    Object.keys(huntAnimImages).forEach((f) => {
+    Object.keys(huntAnimLoaded).forEach((f) => {
       out.imgs[f] = {};
-      Object.keys(huntAnimImages[f]).forEach((k) => {
-        const i = huntAnimImages[f][k];
+      Object.keys(huntAnimLoaded[f]).forEach((k) => {
+        const i = huntAnimLoaded[f][k];
         out.imgs[f][k] = { ok: !!(i.complete && i.naturalWidth), w: i.naturalWidth || 0 };
       });
     });
