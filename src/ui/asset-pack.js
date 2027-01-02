@@ -14,7 +14,7 @@
   const lowMemory = /iPad|iPhone|iPod/i.test(String(nav.userAgent || '')) || (nav.platform === 'MacIntel' && Number(nav.maxTouchPoints || 0) > 1);
   const heroKey = id => { const raw = String(id || '').replace(/^hero_splus_/, '').replace(/-/g, '_'); return pack?.heroes[raw] ? raw : null; };
 
-  let pack = null, store = null, dirty = 0, saveTimer = 0, paused = false, stopped = false, diskFull = false;
+  let pack = null, store = null, dirty = 0, saveTimer = 0, paused = false, rush = 0, stopped = false, diskFull = false;
   const have = new Set(), known = Object.create(null), flights = new Map();
   const stats = { bytes: 0, files: 0, failed: 0 };
 
@@ -160,21 +160,33 @@
   function background({ soon = [], ids = [] } = {}) {
     if (trail || !pack) return trail;
     const saving = () => nav.connection?.saveData || nav.connection?.type === 'cellular';
-    const hold = () => paused || document.hidden;
+    const hold = () => paused || rush > 0 || document.hidden;
     return trail = (async () => {
       await fetchAll(heroFiles(soon, 'bsu'), { width: 2, low: true, hold });
       if (saving()) return;
-      for (const id of ids) {
+      // Hình chi tiết của mọi tướng trước (bấm tướng nào cũng có), rồi mới tới bộ trận của từng tướng.
+      const passes = [pack.later, ...ids.map(id => heroFiles([id], 'd')), pack.scenes, ...ids.map(id => heroFiles([id], 'bsu'))];
+      for (const list of passes) {
         if (stopped || diskFull) return;
-        await fetchAll(heroFiles([id], 'dbsu'), { width: 2, low: true, hold });
+        await fetchAll(list, { width: 2, low: true, hold });
       }
     })();
   }
   // Vừa bấm xem một tướng: lấy hình chi tiết của tướng đó trước, không đợi tới lượt.
-  function want(id) { const list = pack ? pending(heroFiles([id], 'd')) : []; return list.length ? fetchAll(list, { width: 2 }) : null; }
+  function want(id) {
+    const all = pack ? heroFiles([id], 'd') : [], list = pending(all);
+    if (!list.length) return null;
+    rush++;
+    const done = () => { rush--; };
+    // Idle chi tiết nằm đầu nhóm: có nó là diễn hoạt chạy, không chờ biểu tượng và tiếng nói.
+    const idle = have.has(all[0]) ? null : load(all[0]);
+    fetchAll(list, { width: 3 }).then(done, done);
+    return idle;
+  }
 
   window.HV_PACK = { ready, firstRun, battle, background, want,
     hold(on) { paused = !!on; }, stop() { stopped = true; },
+    page: () => !!store && have.has(pack?.page),
     has: path => { const i = pack?.files.findIndex(file => 'assets/' + file[0] === path); return i >= 0 && have.has(i); },
     inspect: () => pack && ({ files: pack.files.length, have: have.size, MB: +(sizeOf([...have]) / 1048576).toFixed(1),
       allMB: +(sizeOf(pack.files.map((_, i) => i)) / 1048576).toFixed(1), stored: !!store, diskFull, paused, ...stats }) };

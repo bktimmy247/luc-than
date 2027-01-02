@@ -54,7 +54,7 @@ export function groupHeroFiles({ battle, host, slugs, ready = {}, mobileSwap = {
   const inHost = unique(host.match(PATH_RE) || []).filter(exists);
   const sfx = unique([...battle.matchAll(/"([a-z0-9-]+\/[A-Za-z0-9_\-.\/]+\.(?:wav|mp3|m4a))"/g)].map(m => 'assets/audio/sfx/' + m[1])).filter(exists);
   const bySlug = {};
-  const slot = slug => (bySlug[slug] ||= { face: [], detail: [], body: [], skill: [], ult: [] });
+  const slot = slug => (bySlug[slug] ||= { face: [], look: [], detail: [], body: [], skill: [], ult: [] });
   // Bản thay thế (ready-v1, mobile) được thêm qua tệp gốc, không tính hai lần.
   const swapped = new Set([...Object.values(ready).flatMap(v => [v.desktop?.src, v.mobile?.src]), ...Object.values(mobileSwap).map(v => v.src)]);
   const pick = file => {
@@ -66,6 +66,8 @@ export function groupHeroFiles({ battle, host, slugs, ready = {}, mobileSwap = {
   };
   for (const file of unique([...inBattle, ...inHost])) {
     const match = file.match(/^assets\/(characters|vfx)\/([^/]+)\/(.+)$/);
+    const look = file.match(/^assets\/(?:ui\/skills\/(.+)-(?:basic|ultimate|passive)|audio\/voice-(.+)-hero)\.[a-z0-9]+$/);
+    if (look && slugs.has(look[1] || look[2])) { slot(look[1] || look[2]).look.push(file); continue; }
     if (!match || !slugs.has(match[2]) || swapped.has(file)) continue;
     const [, kind, slug, name] = match, group = slot(slug);
     if (/^(roster-avatar|portrait|card|avatar|dialogue)/.test(name)) { group.face.push(file); continue; }
@@ -108,6 +110,9 @@ export async function installAssetPack(root) {
     groups[slug]?.[pack === 'dinh-shield' ? 'skill' : 'body'].push(...(persistent[pack]?.pages || []).map(page => page.src));
   }
 
+  // Ông Phở (bản trong trận) còn các tấm động tác nằm ngoài thư mục tướng.
+  groups['ong-pho']?.skill.push(...[11, 12, 13, 14, 15].map(n => `assets/battle-runtime/embedded-${n}.png`).filter(exists));
+
   const files = [], index = new Map();
   const add = file => {
     if (typeof file !== 'string') return [add(file.d), add(file.m)];
@@ -118,19 +123,24 @@ export async function installAssetPack(root) {
     return index.get(file);
   };
   const shared = JSON.parse(readFileSync(join(root, 'src/ui/asset-pack-shared.json'), 'utf8'));
-  const missing = [...shared.ui, ...shared.battle].filter(file => !exists(file));
-  if (missing.length) throw new Error('Asset pack: shared file missing ' + missing.join(', '));
+  const missing = Object.values(shared).flat().filter(file => !exists(file));
+  // Danh sách chung chỉ để tải sẵn: hình bị đổi tên thì game vẫn tự tải, không chặn bản build của người khác.
+  if (missing.length) console.warn('Asset pack: bỏ tệp không còn trong src/ui/asset-pack-shared.json: ' + missing.join(', '));
+  for (const key of Object.keys(shared)) shared[key] = shared[key].filter(exists);
   const avatars = Object.values(groups).flatMap(group => group.face.filter(file => /\/roster-avatar-/.test(file)));
   const pack = {
     ui: unique([...shared.ui, ...avatars, ...Object.values(posters)]).map(add),
-    battle: unique(shared.battle).map(add),
+    battle: unique([...shared.battle, 'assets/../battle.html']).map(add),
+    later: unique(shared.later).map(add),
+    scenes: unique(battle.match(/assets\/battle\/backgrounds-v1\/[\w.-]+\.(?:png|webp)/g) || []).filter(exists).map(add),
     heroes: Object.fromEntries(Object.entries(ids).filter(([, slug]) => groups[slug]).sort(([a], [b]) => a.localeCompare(b)).map(([id, slug]) => {
       const group = groups[slug];
-      return [id, { d: unique([...group.face.filter(file => /\/portrait-/.test(file)), ...(detail[id] ? [detail[id].src] : group.detail)]).map(add),
+      return [id, { d: unique([...(detail[id] ? [detail[id].src] : group.detail), ...group.face.filter(file => /\/portrait-/.test(file)), ...group.look]).map(add),
         b: group.body.map(add), s: group.skill.map(add), u: group.ult.map(add) }];
     })),
     files
   };
+  pack.page = index.get('assets/../battle.html');
   const json = JSON.stringify(pack);
   writeFileSync(join(dist, 'asset-pack.json'), json);
   writeFileSync(join(dist, 'sw.js'), readFileSync(join(root, 'src/sw.js'), 'utf8'));

@@ -7630,7 +7630,7 @@ function integratedConfig(sessionId, battleId) {
       sessionStorage.setItem("hvQaQuery", qaQuery);
     } catch (_) {}
     const fixtureSuffix = pageParams.get("qaCombatFixture") === "l05a" ? "&qaCombatFixture=l05a" : "";
-    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=20260924-entry4${qaSuffix}${fixtureSuffix}${battleId==='__hunt'?'&battleId=__hunt&vHunt=2':''}`;
+    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=20260924-entry4${qaSuffix}${fixtureSuffix}${battleId==='__hunt'?'&battleId=__hunt&vHunt=2':''}${window.HV_PACK?.page?.()?'&pack=1':''}`;
     // Keep the unlocked host audio device through iPhone/iPad battles. The
     // existing host image/atlas release runs before iframe load. Direct entry
     // remains the recovery path for unsupported nested previews or a stalled load.

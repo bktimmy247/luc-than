@@ -1,8 +1,15 @@
 name: Asset pack loading QA
-# Đo chờ tải (iPhone giả lập, 4G): bản gốc trên main so với nhánh đang làm.
+# Đo chờ tải như người chơi iPhone trên 4G (Chromium giả lập): lần đầu mở game, xem tướng, vào trận, mở lại.
+# Số trước khi có gói tải sẵn: run 53146934919, job "truoc" (main aaa4e9a).
 on:
-  push:
-    branches: ['perf/tai-san-tai-nguyen']
+  pull_request:
+    paths:
+      - 'src/sw.js'
+      - 'src/ui/asset-pack.js'
+      - 'src/ui/boot-loader.js'
+      - 'scripts/build/asset-pack.mjs'
+      - 'scripts/qa-asset-pack-measure.mjs'
+      - '.github/workflows/asset-pack-qa.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,32 +19,21 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        label: [truoc, sau]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Base code for "truoc"
-        if: matrix.label == 'truoc'
-        run: |
-          cp -r scripts /tmp/qa-scripts
-          git fetch -q --depth=1 origin aaa4e9a46c369f44898fc2b27e1c74b75b165845
-          git checkout -q FETCH_HEAD
-          cp /tmp/qa-scripts/qa-asset-pack-measure.mjs scripts/
       - run: npm install --no-audit --no-fund
       - run: npm run build | tail -5
       - name: Measure
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          node scripts/qa-asset-pack-measure.mjs ${{ matrix.label }}
+          node scripts/qa-asset-pack-measure.mjs sau
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: asset-pack-${{ matrix.label }}
+          name: asset-pack-measure
           path: evidence/asset-pack/
-          retention-days: 14
+          retention-days: 7

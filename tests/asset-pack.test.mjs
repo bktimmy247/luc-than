@@ -22,7 +22,7 @@ test('gói: mọi tệp có thật trong dist, đúng dung lượng và mã băm
     assert.equal(data.length, size, path);
     assert.equal(createHash('sha256').update(data).digest('hex').slice(0, 8), hash, path);
   }
-  const used = new Set([pack.ui, pack.battle, ...Object.values(pack.heroes).flatMap(h => [h.d, h.b, h.s, h.u])].flat(2));
+  const used = new Set([pack.ui, pack.battle, pack.later, pack.scenes, ...Object.values(pack.heroes).flatMap(h => [h.d, h.b, h.s, h.u])].flat(2));
   assert.equal(used.size, pack.files.length, 'không có tệp thừa');
 });
 
@@ -66,6 +66,8 @@ test('service worker: chỉ trả hình đã cất, HTML/API/nhạc theo đoạn
   assert.deepEqual(worker.calls, ['/assets/a.webp']);
   for (const [path, options] of [['/'], ['/battle.html?embedded=1'], ['/api/health'], ['/asset-pack.json'], ['/assets/a.webp?v=2'], ['https://khac.test/assets/a.webp'],
     ['/assets/a.mp3', { headers: { range: 1 } }], ['/assets/a.webp', { headers: { 'x-hv-pack': 1 } }], ['/assets/a.webp', { method: 'HEAD' }]]) assert.equal(worker.ask(path, options), null, path);
+  assert.equal(await worker.ask('/battle.html?embedded=1&session=x&pack=1'), 'kho');
+  assert.equal(worker.calls.at(-1), '/battle.html');
   assert.equal(await fakeWorker().ask('/assets/a.webp'), 'mạng', 'chưa có trong kho');
   assert.equal(await fakeWorker({ broken: true }).ask('/assets/a.webp'), 'mạng', 'kho hỏng vẫn chơi được');
 });
@@ -75,11 +77,11 @@ const hashed = text => createHash('sha256').update(text).digest('hex').slice(0, 
 function manifest(content) {
   const files = Object.entries(content).map(([path, text]) => [path, body(text).length, hashed(text)]);
   const at = path => files.findIndex(file => file[0] === path);
-  return { ui: [at('ui.webp')], battle: [at('san.webp')], files, heroes: {
+  return { ui: [at('ui.webp')], battle: [at('san.webp'), at('../battle.html')], later: [at('nhac.mp3')], scenes: [], page: at('../battle.html'), files, heroes: {
     an: { d: [at('an-d.webp')], b: [at('an-b.webp')], s: [at('an-s.webp')], u: [at('an-u.webp')] },
     dich: { d: [], b: [[at('dich-to.webp'), at('dich-nho.webp')]], s: [], u: [at('dich-u.webp')] } } };
 }
-const CONTENT = { 'ui.webp': 'ui', 'san.webp': 'sân', 'an-d.webp': 'd', 'an-b.webp': 'bb', 'an-s.webp': 'sss', 'an-u.webp': 'uuuu', 'dich-to.webp': 'to', 'dich-nho.webp': 'nho', 'dich-u.webp': 'du' };
+const CONTENT = { '../battle.html': '<trận>', 'nhac.mp3': 'nhạc', 'ui.webp': 'ui', 'san.webp': 'sân', 'an-d.webp': 'd', 'an-b.webp': 'bb', 'an-s.webp': 'sss', 'an-u.webp': 'uuuu', 'dich-to.webp': 'to', 'dich-nho.webp': 'nho', 'dich-u.webp': 'du' };
 function client({ content = CONTENT, kho = new Map(), respond, storage = true } = {}) {
   const asked = [];
   const url = key => new URL(key, ORIGIN).pathname;
@@ -100,7 +102,7 @@ function client({ content = CONTENT, kho = new Map(), respond, storage = true } 
 test('lần đầu tải đủ đội và địch có báo tiến độ; lần sau không tải lại; bản mới chỉ tải tệp đã đổi', async () => {
   const first = client(), seen = [];
   assert.equal(await first.pack.firstRun({ squad: ['an'], foes: ['hero_splus_dich'], onProgress: (done, total) => seen.push([done, total]) }), true);
-  assert.deepEqual([...first.asked].sort(), ['an-b.webp', 'an-s.webp', 'an-u.webp', 'dich-nho.webp', 'san.webp', 'ui.webp'], 'iPhone lấy bản nhỏ');
+  assert.deepEqual([...first.asked].sort(), ['../battle.html', 'an-b.webp', 'an-s.webp', 'an-u.webp', 'dich-nho.webp', 'san.webp', 'ui.webp'], 'iPhone lấy bản nhỏ');
   const [done, total] = seen.at(-1);
   assert.equal(done, total); assert.ok(total > 0);
   await new Promise(resolve => setTimeout(resolve, 1700)); // sổ kho ghi trễ 1,5 giây
@@ -109,6 +111,8 @@ test('lần đầu tải đủ đội và địch có báo tiến độ; lần s
   await again.pack.firstRun({ squad: ['an'], foes: ['dich'] });
   assert.deepEqual(again.asked, []);
   assert.equal(again.pack.battle(['an']), null, 'đủ hình thì vào trận thẳng');
+  assert.equal(again.pack.page(), true);
+  assert.ok(first.kho.has('/battle.html'));
 
   const changed = client({ kho: first.kho, content: { ...CONTENT, 'an-b.webp': 'bản mới' } });
   await changed.pack.firstRun({ squad: ['an'], foes: ['dich'] });
@@ -132,6 +136,27 @@ test('tệp lỗi, tệp cụt, máy không có kho: không kẹt và không c�
   const bare = client({ storage: false });
   assert.equal(await bare.pack.firstRun({ squad: ['an'] }), true);
   assert.equal(plain(bare.pack.inspect()).stored, false);
+  assert.equal(bare.pack.page(), false, 'không có kho thì trang trận đi đường mạng');
+});
+
+test('bấm xem tướng: lấy idle chi tiết trước, có rồi thì không bắt chờ', async () => {
+  const run = client(); await run.pack.ready;
+  const wait = run.pack.want('an');
+  assert.ok(wait); assert.equal(await wait, true); assert.ok(run.pack.has('assets/an-d.webp'));
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(run.pack.want('an'), null); assert.equal(run.pack.want('khong-co'), null);
+});
+
+test('trận thường không tải hình boss: mỗi hình boss chỉ tải khi boss lên sân', () => {
+  for (const file of ['src/ui/hunt-battle-visual.js', 'src/ui/folded/hunt-runtime-v1-battle-head.html']) {
+    const text = read(file);
+    assert.match(text, /Object\.defineProperty\(huntImages, form/); assert.match(text, /Object\.defineProperty\(huntAnimImages, slugKey/);
+  }
+  const made = [];
+  class Image { set src(value) { made.push(value); } }
+  const window = {}; window.window = window;
+  vm.runInNewContext(read('src/ui/hunt-battle-visual.js'), { window, Image, document: { readyState: 'complete', addEventListener() {}, documentElement: { dataset: {} } }, performance, requestAnimationFrame() {}, setTimeout() {}, setInterval() {}, innerWidth: 390, console, location: { search: '' }, URLSearchParams });
+  assert.deepEqual(made, []);
 });
 
 test('màn tải và trận nối đúng vào gói, chữ trên màn không có chú thích kỹ thuật', () => {

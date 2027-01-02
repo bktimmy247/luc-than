@@ -137,7 +137,7 @@ async function battle(run, name) {
   }
   const last = samples.at(-1), slug = id => String(id).replace(/^hero_splus_/, '').replace(/_/g, '-');
   run.units = last.units.map(u => {
-    const own = Object.entries(last.drawn).filter(([k]) => k.startsWith('characters/' + slug(u.id) + '/') || k.includes('/' + u.id + '/'));
+    const own = Object.entries(last.drawn).filter(([k]) => k.startsWith('characters/' + slug(u.id) + '/') || k.includes('/' + u.id + '/') || (u.id === 'ong_hang_pho' && /embedded-1[1-5]/.test(k)));
     return { id: u.id, team: u.team, bodyMs: own.length ? Math.min(...own.map(([, t]) => t)) - tap - run.battleStartMs : null };
   });
   const body = run.units.map(u => u.bodyMs).filter(v => v !== null);
