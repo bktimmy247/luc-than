@@ -166,9 +166,9 @@
   function background({ soon = [], ids = [] } = {}) {
     if (trail || !pack) return trail;
     const saving = () => nav.connection?.saveData || nav.connection?.type === 'cellular';
-    const hold = () => paused || rush > 0 || document.hidden;
+    const hold = () => paused || rush > 0 || document.hidden || !!window.HV_PACK.busy?.();
     return trail = (async () => {
-      await fetchAll(heroFiles(soon, 'bsu'), { width: 2, low: true, hold });
+      await fetchAll(heroFiles(soon, 'bfsu'), { width: 2, low: true, hold });
       if (saving()) return;
       // Hình chi tiết của mọi tướng trước (bấm tướng nào cũng có), rồi mới tới bộ trận của từng tướng.
       const passes = [pack.later, ...ids.map(id => heroFiles([id], 'd')), pack.scenes, ...ids.map(id => heroFiles([id], 'bsu'))];

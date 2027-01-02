@@ -106,5 +106,6 @@ export function createCampaignSceneImageOwner(options) {
       record.retryAt = now(); redraw();
     }
   }
-  return { image, beginFrame, endFrame, clear };
+  const failed = src => !!images.get(src)?.failed;
+  return { image, beginFrame, endFrame, clear, failed, holds: src => images.has(src) };
 }
