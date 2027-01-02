@@ -32,7 +32,11 @@ test('một tấm hỏng thì tướng đó vẫn đứng yên trên sân và c�
   assert.ok(run.farmTime > 24_000, 'qua hết một vòng: ' + run.farmTime);
 });
 test('mọi tấm của một tướng đều hỏng thì mới dùng chân dung, và giữ yên', async () => {
-  const run = await simulateAfk({ html, squad: SQUADS['tướng mới'], sizeOf, bytesPerMs: 20_000, rtt: 20, seconds: 60, fail: src => /characters\/quy-giap\//.test(src) });
+  const run = await simulateAfk({ html, squad: SQUADS['tướng mới'], sizeOf, bytesPerMs: 20_000, rtt: 20, seconds: 60, fail: src => /quy[-_]giap/.test(src) && !src.startsWith('portrait/') });
   assert.ok(run.heroes.quy_giap.bust >= 1);
   assert.ok(run.farmTime > 10_000);
+});
+test('ảnh khung đầu đã có từ lần tải đầu: cả đội có mặt ngay, không chờ tấm hoạt hình', async () => {
+  const run = await simulateAfk({ html, squad: SQUADS['tướng mới'], sizeOf, bytesPerMs: 1125, rtt: 170, seconds: 20, stocked: file => /detail-poster/.test(file) });
+  for (const [id, hero] of Object.entries(run.heroes)) assert.ok(hero.first < 400, id + ' hiện sau ' + hero.first + ' ms');
 });

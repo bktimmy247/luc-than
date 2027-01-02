@@ -1287,6 +1287,14 @@ function sceneHold(key,image,spec,frame,tag=''){
   const shown=imageForScene(held.spec.src,held.spec);
   return sceneReady(shown)?{...held,image:shown}:null;
 }
+// Ảnh khung đầu của dáng đứng (rõ gấp đôi, cùng khung cùng điểm đặt chân) đã tải từ lần đầu vào game: tướng có mặt ngay.
+function sceneDetailPoster(id,base){
+  const src=window.HV_DETAIL_POSTER?.[id],clip=typeof AUTHORED_DETAIL_IDLE==='object'?AUTHORED_DETAIL_IDLE?.[id]:null;
+  if(!src||!clip||!base?.cellW)return null;
+  const k=clip.cellW/base.cellW;
+  if(Math.abs(clip.cellH/base.cellH/k-1)>.02)return null;
+  return {src,frames:1,cols:1,cellW:clip.cellW,cellH:clip.cellH,pivot:base.pivot*k,foot:base.foot*k,body:base.body*k,frameIndex:0,loadPriority:2};
+}
 try{const pack=window.HV_PACK;if(pack)pack.busy=()=>{const c=sceneState.active?sceneResourceCache.inspect():null;return !!c&&c.loading+c.queued>0;};}catch(_){}
 
 Object.assign(runSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/run.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":216.668}});
@@ -1494,6 +1502,8 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   const project=m=>({x:map.left+m.worldX*map.width,y:map.top+m.worldY*map.height});
   const size=Math.min(52,w*.115,h*.085);
   const monster=farm.world.monster;
+  // Đội hình lên trước: quái và vật phẩm chưa xuất hiện ở đầu chặng thì chưa giành lượt tải.
+  if(farm.phase==='march'&&farm.elapsed<1000&&!sceneImages.has(monster.src))return;
   const image=imageForScene(monster.src,monster);
   const ready=image.complete&&image.naturalWidth>0;
   if(!ready&&farm.phase!=='march')sceneWaits(monster.src);
@@ -1650,7 +1660,7 @@ function drawSceneContents(time) {
       const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
       let drawSpec = spec;
       // Request the small, full-body idle first; a portrait is not an idle pose.
-      const standby = preparation?.poster && !held ? {...preparation.poster, loadPriority: 1} : preparation?.poster;
+      const standby = preparation?.poster && !held ? (!preparing && sceneDetailPoster(artId, spriteSpecs[artId])) || {...preparation.poster, loadPriority: 1} : preparation?.poster;
       const standbyImage = standby ? imageForScene(standby.src, standby) : null;
       let image = imageForScene(spec?.src || enemyArt?.src || portraitSrc(pick.id, 'master'), spec);
       if (preparing && preparationBodiesReady && preparation?.next) {

@@ -124,7 +124,9 @@ async function afk(run) {
   net.rate = 1e9; await visit(run, 'treo-may');
   await page.evaluate(`window.HV_PACK.stop();P.squad=${JSON.stringify(team)}.map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));persist()`);
   await sleep(1500);
-  await page.send('Network.clearBrowserCache'); await page.send('Storage.clearDataForOrigin', { origin, storageTypes: 'cache_storage' });
+  // Giữ gói của lần tải đầu (giao diện, ảnh khung đầu), chỉ bỏ mọi hình riêng của sáu tướng này.
+  await page.send('Network.clearBrowserCache');
+  await page.evaluate(`(async()=>{const c=await caches.open('hv-assets-v1');for(const k of await c.keys())if(/characters\\/(?:${team.map(t => t.replace(/_/g, '-')).join('|')})\\//.test(k.url))await c.delete(k);})()`);
   net.rate = MBPS * 125000; net.next = 0;
   await page.evaluate("document.getElementById('hubScreen')&&navTo('hub')"); await sleep(400);
   await page.click('#hubScreen [data-art-go="campaign"]');
@@ -138,7 +140,7 @@ async function afk(run) {
   const frames = await page.evaluate('window.__afk.frames'); run.squad = await page.evaluate('savedSceneSquad?.().map(p=>p.id)').catch(() => null);
   run.frames = frames.length; run.traffic = traffic(t); run.heroes = {};
   for (const id of team) {
-    const dir = new RegExp('^characters/(?:[a-z0-9-]+/)?' + id.replace(/_/g, '[-_]') + '/'), face = /portrait|roster|card|master/;
+    const dir = new RegExp('^characters/(?:[a-z0-9-]+/)?' + id.replace(/_/g, '[-_]') + '[/-]'), face = /portrait|roster|card|master/;
     const seen = frames.map(([at, files]) => [at, files.filter(f => dir.test(f))]), from = seen.findIndex(([, files]) => files.length);
     const after = from < 0 ? [] : seen.slice(from);
     run.heroes[id] = { firstMs: seen[from]?.[0] ?? null, frames: after.length, gone: after.filter(([, files]) => !files.length).length,

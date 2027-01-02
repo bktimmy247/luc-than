@@ -1,11 +1,12 @@
 // Chạy bộ vẽ màn treo máy (Chinh chiến) lấy từ dist/index.html trong máy ảo Node: đồng hồ giả, mạng giả
 // (một đường truyền, có độ trễ, tệp đã tải thì lấy lại từ cache), rồi ghi mỗi khung hình từng tướng đang vẽ gì.
 import vm from 'node:vm';
+import { readInlineJson } from '../../scripts/build/asset-pack.mjs';
 import { createCampaignResourcePackCache, campaignResourceKey } from '../../src/assets/campaign-resource-pack-cache.mjs';
 
 const FRAME_MS = 1000 / 60;
 
-export async function simulateAfk({ html, squad, sizeOf, bytesPerMs, rtt, seconds = 60, fail = () => false }) {
+export async function simulateAfk({ html, squad, sizeOf, bytesPerMs, rtt, seconds = 60, fail = () => false, stocked = () => false }) {
   const start = html.indexOf('const sceneState ='), end = html.indexOf('function resizeScene(', start);
   if (start < 0 || end < start) throw new Error('AFK renderer boundary');
   const constant = name => html.match(new RegExp('const ' + name + '\\s*=\\s*[\\s\\S]*?;\\n'))?.[0] || `const ${name}={};`;
@@ -20,7 +21,7 @@ export async function simulateAfk({ html, squad, sizeOf, bytesPerMs, rtt, second
     set src(file) {
       this.file = file;
       let done = now + 15;
-      if (!stored.has(file)) done = lineFree = Math.max(now + rtt, lineFree) + sizeOf(file) / bytesPerMs;
+      if (!stored.has(file) && !stocked(file)) done = lineFree = Math.max(now + rtt, lineFree) + sizeOf(file) / bytesPerMs;
       after(done, () => {
         if (this.file !== file) return;
         if (fail(file)) { this.onerror?.(new Error('404')); return; }
@@ -36,6 +37,7 @@ export async function simulateAfk({ html, squad, sizeOf, bytesPerMs, rtt, second
     requestAnimationFrame: run => { const job = { run }; frames.push(job); return job; }, cancelAnimationFrame: cancel,
     document: { hidden: false, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [] },
     location: { search: '' }, matchMedia: () => ({ matches: false }), attackRangeFor: () => 'melee',
+    HV_DETAIL_POSTER: JSON.parse(html.match(/window\.HV_DETAIL_POSTER=(\{.*?\});/)[1]), AUTHORED_DETAIL_IDLE: readInlineJson(html, 'AUTHORED_DETAIL_IDLE'),
     portraitSrc: id => 'portrait/' + id, __HV_CAMPAIGN_LOW_MEMORY: true, context2d, squad };
   scope.window = scope;
   vm.createContext(scope);
@@ -49,11 +51,11 @@ export async function simulateAfk({ html, squad, sizeOf, bytesPerMs, rtt, second
     var api = { tick: time => sceneTick(time), farmTime: () => sceneState.farmTime, cache: () => sceneResourceCache.inspect(),
       art: Object.fromEntries(squad.map(pick => {
         const key = campaignActorArtId(pick.id), files = (base, pack) => [base?.src, pack?.poster?.src, ...(pack?.pages || []).map(page => page.src)].filter(Boolean);
-        return [key, { portrait: ['portrait/' + pick.id], attack: files(farmAttackSpecs[key], farmAttackPacks[key]),
+        return [key, { portrait: ['portrait/' + pick.id], poster: [HV_DETAIL_POSTER[key]].filter(Boolean), attack: files(farmAttackSpecs[key], farmAttackPacks[key]),
           run: files(specForAfk(pick), farmRunPacks[key]), idle: files(spriteSpecs[key], preparationIdlePacks[key]) }];
       })) };`, scope);
 
-  const { api } = scope, kinds = ['portrait', 'attack', 'run', 'idle'];
+  const { api } = scope, kinds = ['portrait', 'attack', 'run', 'idle', 'poster'];
   const history = Object.fromEntries(Object.keys(api.art).map(id => [id, []]));
   let peak = 0;
   for (; now < seconds * 1000; now += FRAME_MS) {
