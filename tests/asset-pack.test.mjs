@@ -144,6 +144,9 @@ test('bấm xem tướng: lấy idle chi tiết trước, có rồi thì không 
   const wait = run.pack.want('an');
   assert.ok(wait); assert.equal(await wait, true); assert.ok(run.pack.has('assets/an-d.webp'));
   await new Promise(resolve => setTimeout(resolve, 20));
+  const quiet = client(); await quiet.pack.ready;
+  assert.equal(await quiet.pack.want('an', true), true, 'hình dựng sẵn vẫn được tải');
+  assert.equal(quiet.pack.want('an', true), null);
   assert.equal(run.pack.want('an'), null); assert.equal(run.pack.want('khong-co'), null);
 });
 

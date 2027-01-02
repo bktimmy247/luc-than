@@ -5547,7 +5547,7 @@ const BE_AN_META_DETAIL={"cellW":528,"cellH":336,"cols":6,"frames":30,"durationM
  const ctx=cv.getContext('2d'),image=new Image();image.decoding='async';
  // Hình chờ: đúng khung 0 của idle này, vẽ ngay trong lúc tấm idle lớn đang tải.
  const posterSrc=window.HV_DETAIL_POSTER?.[id],poster=posterSrc?new Image():null;if(poster)poster.src=posterSrc;
- const fetching=window.HV_PACK?.want?.(id);
+ const fetching=window.HV_PACK?.want?.(id,cv.dataset?.quiet==='1');
  if(fetching)fetching.then(()=>{if(!disposed&&cv.isConnected)image.src=m.src;});else image.src=m.src;
  // Battle parity (owner 2026-10-22: the battle idle is smooth, do exactly the same): authoredBodyFrame
  // picks frame = floor(progress*frames) with a uniform clock and paints the cell on one fixed anchor.

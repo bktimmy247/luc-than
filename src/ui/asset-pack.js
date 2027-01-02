@@ -173,9 +173,18 @@
     })();
   }
   // Vừa bấm xem một tướng: lấy hình chi tiết của tướng đó trước, không đợi tới lượt.
-  function want(id) {
+  // Hình dựng sẵn ở màn khác (quiet) thì xếp hàng, nhường tướng người chơi đang bấm xem.
+  let quietLine = Promise.resolve();
+  function want(id, quiet = false) {
     const all = pack ? heroFiles([id], 'd') : [], list = pending(all);
     if (!list.length) return null;
+    if (quiet) {
+      if (have.has(all[0])) return null;
+      return quietLine = quietLine.then(async () => {
+        while (rush > 0) await new Promise(resolve => setTimeout(resolve, 250));
+        return load(all[0], true);
+      });
+    }
     rush++;
     const done = () => { rush--; };
     // Idle chi tiết nằm đầu nhóm: có nó là diễn hoạt chạy, không chờ biểu tượng và tiếng nói.

@@ -77,7 +77,7 @@
       thay_mo: typeof startOwnerRefreshDetailIdle === 'function' ? cv => startOwnerRefreshDetailIdle('thay_mo', cv) : null
     };
     if (d[id]) return d[id];
-    if (typeof AUTHORED_DETAIL_IDLE === 'object' && AUTHORED_DETAIL_IDLE[id] && typeof startAuthoredDetailIdle === 'function') return cv => startAuthoredDetailIdle(id, cv);
+    if (typeof AUTHORED_DETAIL_IDLE === 'object' && AUTHORED_DETAIL_IDLE[id] && typeof startAuthoredDetailIdle === 'function') return cv => { cv.dataset.quiet = '1'; return startAuthoredDetailIdle(id, cv); };
     return null;
   }
   function loadMeta(id) {

@@ -29,7 +29,7 @@ async function fixture(page,kind='long'){
 async function enter(page,row,direct,train=false){
  if(train){await page.click('#hubScreen .art-dock [data-art-go="daily"]');await page.wait('!!document.querySelector("#hvLichRoot.is-open:not([hidden])")');await page.click('#hvLichRoot [data-lich-spoke="train"]');await page.wait('!!document.querySelector("#hvTrainRoot.is-open:not([hidden])")');await page.click('#hvTrainRoot [data-train-fight]');}
  else{await enterCampaignScene(page);await page.click('#hvCampaignScene [data-hv-afk-challenge]');}
- await page.wait('!!sessionStorage.getItem("hvBattleHostLease")&&!!document.getElementById("hvBattleFrame")?.dataset.config',30000);
+ await page.wait('!!sessionStorage.getItem("hvBattleHostLease")&&!!document.getElementById("hvBattleFrame")?.dataset.config&&document.getElementById("hvBattleFrame").src.includes("battle.html")',60000);
  row.accepted=await page.evaluate('(()=>({lease:JSON.parse(sessionStorage.getItem("hvBattleHostLease")),stamina:P.stamina}))()');
  expect(row.accepted.lease.mode===(train?'train':'campaign')&&row.accepted.stamina===(train?116:114),'entry charge/lease mismatch');
  if(direct){await page.evaluate("(()=>{const f=document.getElementById('hvBattleFrame');window.name='hvBattleConfig:'+encodeURIComponent(f.dataset.config);location.assign(f.src);return true;})()");await page.wait("location.pathname.endsWith('/battle.html')",60000);}
